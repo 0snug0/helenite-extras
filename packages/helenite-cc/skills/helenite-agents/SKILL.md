@@ -44,6 +44,7 @@ Other rules:
 - `runsOn` is `claude` or `local-model`. **A local-model agent cannot have triggers**, tool rules or a permission mode.
 - `autonomy: auto` cannot be combined with `permissionMode: bypassPermissions`. Avoid `bypassPermissions` altogether unless the user insists.
 - Triggers: `queue.status` (with `to`: backlog, ready, doing, review, done or dropped), `session.end` (with `agent`: the id to watch), `app.start`, `vault.file` (with `glob` and `event`: create, modify, delete or rename), `schedule` (one of `at: "HH:MM"`, `every: "6h"`, `cron: "0 9 * * 1"`). Each may have a `cooldown` of at least 30s (default 5m). An event an agent caused never starts another agent's trigger.
+- `remoteControl: true` (a `claude` agent) starts its sessions with Remote Control, so the user can follow and answer them from the Claude app and claude.ai/code. Leave it out unless the user asks.
 - `canCall` lists agent ids this agent may start with the `agent_run` tool. Leave it empty unless the job needs a hand-off; each id must be an existing agent.
 - Agents that can design agents: only give `agents.read` / `agents.propose` in `may` when the user asks for exactly that.
 
