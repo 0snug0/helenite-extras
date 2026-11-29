@@ -578,6 +578,7 @@ ui.action(cell, 'delete', { app, subject: 'Notes', onClick: remove }); // asks t
 | `moveUp` | Icon: arrow up | Moving an item up in an ordered list |
 | `moveDown` | Icon: arrow down | Moving an item down |
 | `reconnect` | Primary: Reconnect | Signing a connection in again |
+| `copy` | Icon: copy | Copying a snippet or value to the clipboard (in a vault app, call `copyText(text)` from its `onClick`) |
 
 `delete` and `remove` need `app` and `subject`, and always confirm with a danger modal: "Delete X? This cannot be undone." or "Remove X?". Only your `onClick` runs on a yes. Change the copy with `title`, `message` and `confirmText` (the modal's action button), for example a delete that moves to the trash: `{ title: 'Move Ideas.md to the trash', message: 'Move Ideas.md to the trash?', confirmText: 'Move to trash' }`.
 

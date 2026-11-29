@@ -30,6 +30,7 @@ export const KIT_ICONS: Record<string, Shape[]> = {
   "more-horizontal": [c(12, 12, 1), c(19, 12, 1), c(5, 12, 1)],
   check: [p("M20 6 9 17l-5-5")],
   plus: [p("M5 12h14"), p("M12 5v14")],
+  copy: [["rect", { width: "14", height: "14", x: "8", y: "8", rx: "2", ry: "2" }], p("M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2")],
   search: [c(11, 11, 8), p("m21 21-4.3-4.3")],
   // densityAction's two states
   "align-justify": [l(3, 6, 21, 6), l(3, 12, 21, 12), l(3, 18, 21, 18)],

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import * as ui from "@helenite/ui";
 import * as kit from "../src";
-import { choose, confirm, form, getBridge, menu, modal, notice, openUrl, prompt, promptSecret, setBridge } from "../src";
+import { choose, confirm, copyText, form, getBridge, menu, modal, notice, openUrl, prompt, promptSecret, setBridge } from "../src";
 import { fakeHost } from "./setup";
 
 describe("re-exports from @helenite/ui", () => {
@@ -12,6 +12,26 @@ describe("re-exports from @helenite/ui", () => {
   });
   it("drops the parts @helenite/ui replaced, and the old o-only control shapes", () => {
     for (const k of ["sortableTable", "sortRows", "select", "checkbox"]) expect(k in kit, k).toBe(false);
+  });
+});
+
+describe("copyText", () => {
+  it("copies through the host and says so", async () => {
+    const copy = vi.fn(async () => true);
+    const { api, calls } = fakeHost();
+    setBridge({ ...api, ui: { ...api.ui, copy } });
+    expect(await copyText("a = 1")).toBe(true);
+    expect(copy).toHaveBeenCalledWith("a = 1");
+    expect(calls.notice.at(-1)).toEqual(["Copied", { kind: "success", timeoutMs: 2000 }]);
+  });
+  it("says how to copy by hand when the host cannot", async () => {
+    const { api, calls } = fakeHost();
+    setBridge({ ...api, ui: { ...api.ui, copy: undefined } });
+    expect(await copyText("x")).toBe(false);
+    const refused = { ...api, ui: { ...api.ui, copy: vi.fn(async () => { throw Object.assign(new Error("r"), { code: "copy-rate" }); }) } };
+    setBridge(refused);
+    expect(await copyText("x")).toBe(false);
+    expect(calls.notice.at(-1)?.[1]).toEqual({ kind: "error" });
   });
 });
 

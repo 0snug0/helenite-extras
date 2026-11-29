@@ -1483,7 +1483,7 @@ declare module 'helenite/internal/ui/src/key-value' {
 
 declare module 'helenite/internal/ui/src/actions' {
   import type { ButtonVariant } from "helenite/internal/ui/src/button";
-  export type ActionId = "back" | "close" | "reset" | "useDefault" | "editInHome" | "configure" | "turnOff" | "delete" | "open" | "remove" | "add" | "moveUp" | "moveDown" | "reconnect";
+  export type ActionId = "back" | "close" | "reset" | "useDefault" | "editInHome" | "configure" | "turnOff" | "delete" | "open" | "remove" | "add" | "moveUp" | "moveDown" | "reconnect" | "copy";
   /**
    * The standard actions' icon, label and button variant. `ui.action` (the helenite module) and ui-kit's `action` draw
    * from this one table, so a plugin's Delete and an app's Delete look and read the same.
