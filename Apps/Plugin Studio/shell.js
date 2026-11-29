@@ -89,6 +89,8 @@ export async function mountShell(root, api, { nav: NAV, pages, prefix = "app", p
 		pane.el.replaceChildren();
 		const ctx = {
 			api,
+			// This page's own id: go(ctx.id, params) moves within the page, and the tab's Back button returns.
+			id: page,
 			go: (p, params) => router.go(p, params),
 			back: () => router.back(),
 			get params() { return pane.params; },
@@ -138,7 +140,7 @@ export async function mountShell(root, api, { nav: NAV, pages, prefix = "app", p
 		for (const cb of [...pane.listeners]) { try { cb(params); } catch { /* a page's listener must not break navigation */ } }
 		if (lastKey) Promise.resolve(api.store.set(lastKey, page)).catch(() => {});
 		// Tell the host the page changed, so the tab's Back/Forward buttons walk the pages like a browser (the first page replaces).
-		if (placement !== "embed" && api.view && api.view.page) { try { api.view.page({ page, ...params }, { replace: !reported }); } catch { /* an older host */ } reported = true; }
+		if (placement !== "embed" && api.view && api.view.page) { try { api.view.page({ ...params, page }, { replace: !reported }); } catch { /* an older host */ } reported = true; }
 		load(page);
 	}
 

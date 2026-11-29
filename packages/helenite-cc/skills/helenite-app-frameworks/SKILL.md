@@ -49,6 +49,17 @@ view.js, view.css       BUILD OUTPUT. Never edit; run the build.
 
 Edit `src/` (and `app.md` in the project; the build copies it into the vault), build, then `app_reload` (the host also reloads open views when `view.js` changes). Narrow `vault.read` in `app.md` to the folders the app needs, and add `vault.write` only if it edits notes.
 
+## Back and Forward (required)
+
+Every app must work with the Back and Forward buttons at the top of its tab. The host cannot see an app's screens: a section, an opened item or a wizard step held only in `useState` leaves those buttons dead. As soon as there is more than one screen, hold it in the route:
+
+```jsx
+const [{ tab, item }, go] = useRoute({ tab: "recent", item: "" });
+// <button onClick={() => go({ tab: "all" })}>All</button>   draw the screen from tab and item
+```
+
+Vanilla: `watchRoute({ tab: "recent" }, draw)` and `go({ tab: "all" })`. Both also take deep links, and work when the app is a page of a multi-page shell. Route values are short ids (letters, digits, `_ . : / -`, at most 10 keys): name a note by an id or an index, not by a path with spaces. Filters, sorting and expanded rows are not screens; `go(next, { replace: true })` updates the current step without adding one. A project made before `useRoute` existed: take `src/helenite/` from a freshly scaffolded app.
+
 ## Reading notes
 
 `useNotes({ from, where, filter, sort, limit })` returns `{ notes, loading, error, refresh }`. Each note is `{ path, basename, mtime, fm }` (`fm` is the frontmatter).
@@ -74,4 +85,4 @@ Adding a CSS framework or design system is the same idea: a layer folder (`templ
 
 ## Before telling the user it is done
 
-Build, `app_open`, look at it with real notes, click each control, and check an empty vault state and an error state. Report what you saw.
+Build, `app_open`, look at it with real notes, click each control, and check an empty vault state and an error state. Visit each screen and confirm the tab's Back and Forward buttons walk them. Report what you saw.

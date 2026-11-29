@@ -52,3 +52,51 @@ export function createNotes(api) {
 		refreshAll: () => Promise.all([...stores.values()].map((s) => s.refresh())),
 	};
 }
+
+/**
+ * Route values travel as strings; an empty one is the same as none. The host keeps only what a link may carry, so the
+ * rest is dropped here too (with a warning): otherwise the app would show a screen Back never returns to.
+ */
+function routeOf(params) {
+	const out = {};
+	for (const [k, v] of Object.entries(params ?? {})) {
+		if (v == null || v === "") continue;
+		const value = String(v);
+		if (/^[A-Za-z][\w-]{0,40}$/.test(k) && /^[\w.:/-]{1,200}$/.test(value) && Object.keys(out).length < 10) out[k] = value;
+		else console.warn(`route: dropped ${k}=${value} (values are short ids without spaces, at most 10 keys)`);
+	}
+	return out;
+}
+
+/**
+ * Where the app is, kept in step with the tab's Back and Forward buttons. Every app must work with them, so every screen
+ * change (a section, an opened item, a wizard step) goes through `go`, never through component state alone.
+ * Values are short ids (letters, digits, _ . : / -, at most 10 keys): the host drops any other, a path with a space
+ * among them. `page` is the multi-page shell's ctx when the app is one of its pages; the shell keeps the history then,
+ * and the key `page` names the shell's page, so a route there cannot use it.
+ */
+export function createRoute(api, page = null) {
+	const listeners = new Set();
+	const own = (next) => { const to = routeOf(next); if (page) delete to.page; return to; };
+	let params = own(page ? page.params : api.view?.params);
+	const set = (next) => { params = next; listeners.forEach((fn) => fn(params)); };
+	// An embed has no tab buttons of its own. `replace` updates the current history entry instead of adding one.
+	const report = (replace) => { if (api.view?.placement !== "embed") api.view?.page?.(params, { replace }); };
+	let off;
+	if (page) off = page.onParams?.((next) => set(own(next)));
+	else {
+		report(true);
+		// Back, Forward and deep links arrive here. Reporting what Back sent adds nothing; a deep link adds an entry.
+		off = api.view?.onNavigate?.((next) => { set(own(next)); report(false); });
+	}
+	return {
+		get: () => params,
+		subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); },
+		go(next, { replace = false } = {}) {
+			if (page) return page.go(page.id, own(next));
+			set(own(next));
+			report(replace);
+		},
+		dispose: () => { off?.(); listeners.clear(); },
+	};
+}

@@ -114,6 +114,8 @@ Every call is a message to the host, checked against the manifest in the main pr
 
 ## Pages and deep links
 
+**Back and Forward are required.** Every app must work with the Back and Forward buttons at the top of its tab. An app's screens are invisible to the host until the app reports them: call `api.view.page(params, { replace: true })` for the screen shown on load, `api.view.page(params)` on every change of screen, and draw what `api.view.onNavigate` hands back. The `app-pages` shell does this for its pages (move within a page with `ctx.go(ctx.id, params)`), and the `app-vite` template does it through `useRoute` (Preact) or `watchRoute` and `go` (vanilla).
+
 One app can have many pages. The host gives a view string params, and the app decides what they mean (the usual one is `page`).
 
 - `api.view.params`: the params this view was opened with, a frozen object, `{}` when there are none. Read it once at mount.

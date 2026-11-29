@@ -34,6 +34,10 @@ Copy `dist/` into a plugins folder and restart Helenite:
 
 Then turn it on in Settings, Community plugins. Helenite reloads an enabled plugin by itself when its `main.js`, `manifest.json` or `styles.css` changes, so after that, copying a new build is enough.
 
+## Back and Forward
+
+Every view this plugin registers must work with the tab's Back and Forward buttons. Keep where the view is in `getState` / `setState` and move by asking the leaf for the new state; see "Back and Forward" in `docs/dev/plugins.md`.
+
 ## The `helenite` types
 
 `@helenite/types` is private to the helenite-extras repository and not on npm, so create-helenite copied its file into `types/helenite.d.ts`. To update it, build it in your helenite-extras checkout and copy it over:

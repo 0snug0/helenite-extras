@@ -31,6 +31,10 @@ Plugin UI (settings tabs, modals, buttons, tables): use the `helenite` module's 
 
 For an app with several sections or state, or lists driven by notes, use the `helenite-app-frameworks` skill (`--template app-vite`, Vite + Preact) instead of hand-writing DOM code.
 
+## Back and Forward (required)
+
+Every app must work with the Back and Forward buttons at the top of its tab (also when editing an app that lacks it). The host only knows the screens the app reports: `api.view.page(params, { replace: true })` for the screen shown on load, `api.view.page(params)` on each change of screen, and `api.view.onNavigate(cb)` to draw the one Back, Forward or a deep link asks for. The `app-pages` shell does this for page switches, and a screen inside a page goes through `ctx.go(ctx.id, params)` drawn from `ctx.params` / `ctx.onParams` (an app whose `shell.js` has no `ctx.id` passes the page's own id). `app-vite` apps use `useRoute` / `watchRoute` (see helenite-app-frameworks).
+
 ## Multi-page apps
 
 Build ONE app with pages, not several apps, when the screens share services, secrets or data (Home, Movies, TV and Settings are one `media` app). The user approves one permission set, a Settings page can set the keys every page uses, and a page can deep-link to another. Keep separate apps only when they are unrelated or need different permissions.
@@ -49,5 +53,5 @@ Start with `node packages/create-helenite/bin.mjs <dir> --template app-pages`. I
 
 **Migrating older apps.** An app cannot read another app's store or secrets. Merge stores with a one-time script run on the vault (see `templates/movie-tv/setup/migrate-to-media.mjs`): copy each key as `<page>:<key>` into the new app's `.helenite/apps/<id>/store.json`, never overwrite an existing key, never touch the sources. Merge each old `settings.json` the same way (same key names). Secrets live in the keychain and cannot be copied: tell the user to set them again on the Settings page.
 
-**Before telling the user it is done:** open the app (`app_open`), click every nav button and look at each page, trigger one setup state and one deep link (`page=<id>` on the fence), confirm the nav still works after a page fails, take a screenshot of each page, read `plugin_logs` with the app id, and run the app's unit tests, if it has any, with a test runner. Fix what you saw, then report.
+**Before telling the user it is done:** open the app (`app_open`), click every nav button and look at each page, walk back and forward through them with the tab's buttons, trigger one setup state and one deep link (`page=<id>` on the fence), confirm the nav still works after a page fails, take a screenshot of each page, read `plugin_logs` with the app id, and run the app's unit tests, if it has any, with a test runner. Fix what you saw, then report.
 

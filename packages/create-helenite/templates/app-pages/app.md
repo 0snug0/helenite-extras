@@ -31,3 +31,7 @@ Link to a page from a note:
 ```
 
 To add a page: make `pages/<name>/index.js`, then add it to `NAV` and `PAGES` in `view.js`.
+
+## Back and Forward
+
+The app must work with the tab's Back and Forward buttons. Switching pages with the nav or `ctx.go` already does. A screen inside a page (an opened item, a tab, a step) goes through `ctx.go(ctx.id, params)` and is drawn from `ctx.params` and `ctx.onParams`, never from a variable alone. Param values are short ids (no spaces).
