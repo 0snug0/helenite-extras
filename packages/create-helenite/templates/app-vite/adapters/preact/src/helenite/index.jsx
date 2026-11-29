@@ -2,7 +2,7 @@
 // Helenite comes from here, so changing framework means changing this file and vite.adapter.mjs, not the app.
 import { createContext, render } from "preact";
 import { useCallback, useContext, useEffect, useMemo, useState } from "preact/hooks";
-import { createNotes, select } from "./core.js";
+import { createNotes, createRoute, select } from "./core.js";
 
 const Ctx = createContext(null);
 
@@ -14,15 +14,27 @@ export function defineApp(Component) {
 	return function mount(root, second) {
 		const page = second && second.api ? second : null;
 		const api = page ? page.api : second;
-		const value = { api, notes: createNotes(api), page };
+		let route;
+		const value = { api, notes: createNotes(api), page, route: () => (route ??= createRoute(api, page)) };
 		render(<Ctx.Provider value={value}><Component /></Ctx.Provider>, root);
-		return () => render(null, root);
+		return () => { route?.dispose(); render(null, root); };
 	};
 }
 
 export const useApi = () => useContext(Ctx).api;
 /** The multi-page shell's ctx (go, back, params, onParams, onHide, setStatus, store), or null when mounted as an app. */
 export const usePage = () => useContext(Ctx).page;
+
+/**
+ * `useRoute(defaults)` -> [route, go]: which screen the app shows. Use it for every screen change, so the tab's Back
+ * and Forward buttons work: `const [{ tab }, go] = useRoute({ tab: "recent" }); go({ tab: "all" })`.
+ */
+export function useRoute(defaults) {
+	const route = useContext(Ctx).route();
+	const [params, setParams] = useState(route.get());
+	useEffect(() => { setParams(route.get()); return route.subscribe(setParams); }, [route]);
+	return [{ ...defaults, ...params }, route.go];
+}
 
 /** `useNotes({ from, where, filter, sort, limit })` -> { notes, loading, error, refresh }. `from` and `where` go to the host. */
 export function useNotes(spec) {

@@ -89,6 +89,34 @@ Access is all or nothing per account and vault: a vault that Home lets use an ac
 - `capabilities` in `accountTypes` are labels only (an `id`, a `label`, a `risk` shown in Settings). They grant and refuse nothing, and methods may map to them for display.
 - `http` and `paths` on a capability are ignored if present (old manifests keep loading). Requests are bounded by host, not by method or path.
 
+## Back and Forward
+
+**Required.** Every view a plugin registers must work with the Back and Forward buttons at the top of its tab. Helenite records a tab's history from view states: whatever the user would call "another screen" (a tab inside the view, an opened item, a wizard step) belongs in `getState` / `setState`, and the view moves there by asking its leaf. Drawing the new screen straight from a click handler leaves Back doing nothing.
+
+```ts
+class MyView extends ItemView {
+  private page = 'list';
+  getViewType() { return VIEW; }
+  getDisplayText() { return 'My view'; }
+  getState() { return { page: this.page }; }
+  async setState(state: any, result: ViewStateResult) {
+    this.page = typeof state?.page === 'string' ? state.page : this.page;
+    this.draw();
+    result.history = true; // Obsidian records the step when a view says so
+    await super.setState(state, result);
+  }
+  async onOpen() { this.draw(); }
+  private draw() { /* from this.page; a click calls this.go(...) */ }
+  private go(page: string) { void this.leaf.setViewState({ type: VIEW, state: { page } }); }
+}
+```
+
+- `getState` returns the whole place, so a state from earlier in the history restores it completely.
+- `setState` does not wait on the network or the disk: draw what you have, then load.
+- Filters, sorting, scrolling and opening a collapsed row are not screens; leave them out.
+- Drafts the user has typed stay on the view instance; a step back inside the view must not throw them away.
+- A view with its header hidden has no buttons to press: keep the header.
+
 ## Settings tabs
 
 Use `PluginSettingTab` as in Obsidian, and draw the page with the `ui.settings` parts so it matches Helenite's own settings:

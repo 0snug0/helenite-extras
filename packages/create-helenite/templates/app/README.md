@@ -15,6 +15,17 @@ The full guide is `docs/dev/vault-apps.md` in the helenite-extras repository.
 
 There is no build step: Helenite loads `view.js` as an ES module.
 
+## Back and Forward
+
+Every app must work with the tab's Back and Forward buttons. This one has a single screen, so there is nothing to walk yet. As soon as it gets a second one, report each screen and draw what comes back:
+
+```js
+let screen = { ...api.view.params };
+api.view.page(screen, { replace: true });          // the screen on load
+const show = (next) => { screen = next; draw(); api.view.page(screen); };   // every change the user makes
+const off = api.view.onNavigate((p) => show({ ...p }));   // Back, Forward and deep links; call off() in the cleanup
+```
+
 ## Install it
 
 Copy this folder into a vault's `Apps` folder, for example `<vault>/Apps/{{name}}/`. Helenite watches `Apps/` and picks it up (the command "Apps: Rescan apps" does it by hand). Open it with "Apps: Open app…", or embed it in a note:

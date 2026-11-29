@@ -1,3 +1,5 @@
+// Every app must work with the tab's Back and Forward buttons: pick the screen with useRoute (from ./helenite), not with
+// component state, as soon as there is more than one.
 import "./style.css";
 import { defineApp } from "./helenite/index.jsx";
 import App from "./App.jsx";

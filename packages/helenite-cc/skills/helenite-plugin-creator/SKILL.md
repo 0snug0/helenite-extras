@@ -76,6 +76,8 @@ If Scope is **Home with per-vault settings**, tag each key in `manifest.json` un
 
 ## 4. Build and check
 
+**Required of every view:** it works with the tab's Back and Forward buttons. Say so in the brief, build it as the helenite-plugins skill shows ("Back and Forward"), and walk its screens with the buttons before reporting.
+
 1. Create it: `plugin_scaffold {id, name, scope, template}` (template from the main surface: `sidebar-view`, `ribbon-action`, `command` or `settings-tab`; use `settings-tab` for a code-block plugin and add the processor), or the TypeScript template for Shareable (rebuild and copy `dist/` after each change; Helenite hot-reloads when `main.js` changes).
 2. Write settings first: a `DEFAULTS` object, `Object.assign({}, DEFAULTS, await this.loadData())`, `saveData` on change, and the settings tab from the outline. Then the core feature.
 3. `plugin_reload {id}`. If it says `no such plugin`, the folder is new and Helenite reads plugin folders at startup: ask the user to restart Helenite, then reload. Read `plugin_logs {id}` after every reload.

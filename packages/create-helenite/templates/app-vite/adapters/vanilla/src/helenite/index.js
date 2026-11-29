@@ -1,5 +1,6 @@
-// The vanilla adapter: defineApp(fn) where fn(root, { api, notes, page }) returns a cleanup, and watchNotes for data.
-import { createNotes, select } from "./core.js";
+// The vanilla adapter: defineApp(fn) where fn(root, { api, notes, page }) returns a cleanup, watchNotes for data, and
+// watchRoute / go for the screen shown.
+import { createNotes, createRoute, select } from "./core.js";
 
 let current = null;
 
@@ -7,10 +8,29 @@ export function defineApp(fn) {
 	return function mount(root, second) {
 		const page = second && second.api ? second : null;
 		const api = page ? page.api : second;
-		current = { api, notes: createNotes(api), page };
-		return fn(root, current);
+		const app = (current = { api, notes: createNotes(api), page, route: null });
+		const wrap = (cleanup) => () => { app.route?.dispose(); if (typeof cleanup === "function") cleanup(); };
+		const done = fn(root, app);
+		return typeof done?.then === "function" ? done.then(wrap) : wrap(done);
 	};
 }
+
+const route = () => (current.route ??= createRoute(current.api, current.page));
+
+/**
+ * Calls `cb(route)` now and whenever the screen changes (`go`, Back, Forward, a deep link); returns the unsubscribe.
+ * Draw the screen from here, so the tab's Back and Forward buttons work.
+ */
+export function watchRoute(defaults, cb) {
+	const r = route();
+	const emit = (params) => cb({ ...defaults, ...params });
+	const off = r.subscribe(emit);
+	emit(r.get());
+	return off;
+}
+
+/** Shows another screen, as a step the Back button returns from: `go({ tab: "all" })`. */
+export const go = (params, opts) => route().go(params, opts);
 
 /** Calls `cb({ notes, loading, error })` now and on every change; returns the unsubscribe. */
 export function watchNotes(spec, cb) {

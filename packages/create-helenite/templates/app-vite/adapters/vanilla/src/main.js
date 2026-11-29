@@ -1,3 +1,5 @@
+// Every app must work with the tab's Back and Forward buttons: pick the screen with watchRoute and go (from ./helenite),
+// as soon as there is more than one.
 import "./style.css";
 import { defineApp, watchNotes } from "./helenite/index.js";
 

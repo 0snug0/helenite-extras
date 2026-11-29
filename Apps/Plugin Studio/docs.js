@@ -361,6 +361,30 @@ export const GUIDES = [
 				"links": []
 			},
 			{
+				"id": "back-and-forward",
+				"title": "Back and Forward",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "**Required.** Every view a plugin registers must work with the Back and Forward buttons at the top of its tab. Helenite records a tab's history from view states: whatever the user would call \"another screen\" (a tab inside the view, an opened item, a wizard step) belongs in `getState` / `setState`, and the view moves there by asking its leaf. Drawing the new screen straight from a click handler leaves Back doing nothing."
+					},
+					{
+						"code": "class MyView extends ItemView {\n  private page = 'list';\n  getViewType() { return VIEW; }\n  getDisplayText() { return 'My view'; }\n  getState() { return { page: this.page }; }\n  async setState(state: any, result: ViewStateResult) {\n    this.page = typeof state?.page === 'string' ? state.page : this.page;\n    this.draw();\n    result.history = true; // Obsidian records the step when a view says so\n    await super.setState(state, result);\n  }\n  async onOpen() { this.draw(); }\n  private draw() { /* from this.page; a click calls this.go(...) */ }\n  private go(page: string) { void this.leaf.setViewState({ type: VIEW, state: { page } }); }\n}",
+						"lang": "ts"
+					},
+					{
+						"list": [
+							"`getState` returns the whole place, so a state from earlier in the history restores it completely.",
+							"`setState` does not wait on the network or the disk: draw what you have, then load.",
+							"Filters, sorting, scrolling and opening a collapsed row are not screens; leave them out.",
+							"Drafts the user has typed stay on the view instance; a step back inside the view must not throw them away.",
+							"A view with its header hidden has no buttons to press: keep the header."
+						]
+					}
+				],
+				"links": []
+			},
+			{
 				"id": "settings-tabs",
 				"title": "Settings tabs",
 				"level": 2,
@@ -2762,6 +2786,9 @@ export const GUIDES = [
 				"title": "Pages and deep links",
 				"level": 2,
 				"blocks": [
+					{
+						"text": "**Back and Forward are required.** Every app must work with the Back and Forward buttons at the top of its tab. An app's screens are invisible to the host until the app reports them: call `api.view.page(params, { replace: true })` for the screen shown on load, `api.view.page(params)` on every change of screen, and draw what `api.view.onNavigate` hands back. The `app-pages` shell does this for its pages (move within a page with `ctx.go(ctx.id, params)`), and the `app-vite` template does it through `useRoute` (Preact) or `watchRoute` and `go` (vanilla)."
+					},
 					{
 						"text": "One app can have many pages. The host gives a view string params, and the app decides what they mean (the usual one is `page`)."
 					},
