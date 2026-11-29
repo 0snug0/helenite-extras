@@ -2,7 +2,7 @@ import type { ButtonVariant } from "./button";
 
 export type ActionId =
   | "back" | "close" | "reset" | "useDefault" | "editInHome" | "configure" | "turnOff" | "delete" | "open"
-  | "remove" | "add" | "moveUp" | "moveDown" | "reconnect";
+  | "remove" | "add" | "moveUp" | "moveDown" | "reconnect" | "copy";
 
 /**
  * The standard actions' icon, label and button variant. `ui.action` (the helenite module) and ui-kit's `action` draw
@@ -23,6 +23,7 @@ export const STANDARD_ACTIONS: Record<ActionId, { icon: string; label: string; v
   moveUp: { icon: "arrow-up", label: "Move up", variant: "icon" },
   moveDown: { icon: "arrow-down", label: "Move down", variant: "icon" },
   reconnect: { icon: "refresh-cw", label: "Reconnect", variant: "primary" },
+  copy: { icon: "copy", label: "Copy", variant: "icon" },
 };
 
 /** The confirm copy for the actions that ask first. Remove does not claim the thing is gone for good. */

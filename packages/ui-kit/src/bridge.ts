@@ -33,6 +33,8 @@ export interface HostUi {
   /** Resolves with the chosen item id, or `null` when dismissed. */
   menu(spec: MenuSpec): Promise<string | null>;
   notice(text: string, opts?: { kind?: NoticeKind; timeoutMs?: number }): void | Promise<void>;
+  /** Writes text to the clipboard (a frame has no clipboard of its own). Absent on an older host. */
+  copy?(text: string): Promise<unknown>;
   /** Lifts an embedded frame over the window while the app draws its own overlay (legacy path). */
   overlay?(on: boolean): void | Promise<void>;
 }
@@ -64,6 +66,23 @@ export function getBridge(): KitApi {
 
 export const modal = (spec: ModalSpec) => getBridge().ui.modal(spec);
 export const notice = (text: string, opts?: { kind?: NoticeKind; timeoutMs?: number }) => { void getBridge().ui.notice(text, opts); };
+
+/**
+ * Copies `text` to the clipboard through the host and says so in a notice ("Copied", or `done`). Resolves `false`, with an
+ * error notice, when the host cannot copy (an older Helenite, a burst of copies). Pair it with the `copy` standard action.
+ */
+export async function copyText(text: string, done = "Copied"): Promise<boolean> {
+  const ui = getBridge().ui;
+  try {
+    if (!ui.copy) throw new Error("no clipboard");
+    await ui.copy(String(text));
+  } catch {
+    notice("Could not copy. Select the text and press ⌘C or Ctrl+C.", { kind: "error" });
+    return false;
+  }
+  notice(done, { kind: "success", timeoutMs: 2000 });
+  return true;
+}
 
 type Values = FieldValues;
 

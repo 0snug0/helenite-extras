@@ -5,7 +5,7 @@
 import { mountShell } from "./shell.js";
 import { button, chip, errorState, tabs, toolbar } from "./ui-kit.js";
 
-// Nav buttons, in order. Every id needs an entry in PAGES. "home" is where an unknown page id lands.
+// Nav buttons, in order. Every id needs an entry in PAGES. The first page in PAGES is where an unknown page id lands.
 const NAV = [["home", "Home"], ["about", "About"]];
 // The path is built at runtime so nothing resolves a page before it is asked for.
 const page = name => () => import(/* @vite-ignore */ `./pages/${name}/index.js`);

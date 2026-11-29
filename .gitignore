@@ -6,3 +6,6 @@ out/
 .env
 .env.*
 .emit-*
+# Per-user vault state when this repository is opened as a vault
+.helenite/
+.obsidian/

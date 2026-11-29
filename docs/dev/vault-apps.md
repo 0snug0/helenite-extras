@@ -105,6 +105,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.data.list(contract)`, `api.data.act(contract, action, record)` | the contract in `data` |
 | `api.ui.modal(spec)`, `api.ui.menu(spec)`, `api.ui.notice(text, { kind?, timeoutMs? })` | nothing: drawn by the host (see the UI kit below, which builds these specs) |
 | `api.ui.icons(names)` | nothing: up to 100 Lucide names in; `{ name: [[tag, attrs], …] }` out, the shapes of a 24x24 stroked icon, with unknown names left out (the UI kit draws them for you) |
+| `api.ui.copy(text)` | nothing: the host writes up to 200,000 characters to the clipboard (a frame has none), on a click (at most 10 in 10 seconds). The kit's `copyText(text)` does it and says "Copied"; pair it with the `copy` standard action |
 | `api.ui.overlay(on)` | nothing: lifts the frame over the whole window, below a host strip (see below) |
 | `api.agent.ask(text)` | `agent: true` |
 | `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |

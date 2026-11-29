@@ -28,6 +28,7 @@ Same options objects as the `helenite` module's overlays, without the `app` argu
 | `form({ title, fields, action, danger? })` | `FieldValues \| null`: strings, booleans, and a string array for a `multi` field |
 | `menu(items, { x, y })` | nothing; runs the chosen item's `onClick` |
 | `notice(text, { kind?, timeoutMs? })` | nothing |
+| `copyText(text, done?)` | `boolean`: the host wrote the clipboard (a frame has none), then a "Copied" notice; `false` with an error notice when it could not. Use it as the `copy` action's `onClick` |
 
 `prompt` has no `validate`: the host draws the dialog, so a callback cannot cross the bridge. Check the value after it resolves.
 
@@ -41,7 +42,7 @@ The `helenite` module's standard-action parts, for frames:
 
 | Call | Draws |
 | --- | --- |
-| `action(parent, id, { onClick, label?, variant?, subject?, title?, message?, confirmText? })` | A standard action from `STANDARD_ACTIONS` (`back`, `close`, `reset`, `useDefault`, `editInHome`, `configure`, `turnOff`, `delete`, `open`, `remove`, `add`, `moveUp`, `moveDown`, `reconnect`) with its icon, label and variant. `delete` and `remove` need a `subject` and ask in a host `confirm` first ("Delete <subject>? This cannot be undone.") |
+| `action(parent, id, { onClick, label?, variant?, subject?, title?, message?, confirmText? })` | A standard action from `STANDARD_ACTIONS` (`back`, `close`, `reset`, `useDefault`, `editInHome`, `configure`, `turnOff`, `delete`, `open`, `remove`, `add`, `moveUp`, `moveDown`, `reconnect`, `copy`) with its icon, label and variant. `delete` and `remove` need a `subject` and ask in a host `confirm` first ("Delete <subject>? This cannot be undone.") |
 | `moreButton(parent, items, label?)` | An icon button (`more-horizontal`) that opens `items()` as a host menu under it |
 | `menuButton(parent, { text, items, variant? })` | A text button with a chevron (`is-menu`, `aria-haspopup="menu"`) that opens `items()` under it |
 | `paneHeader(contentEl, actions)`, `densityAction(density, onChange)` | The icon-button row at the top of a pane, and its one line / two lines toggle. Same functions as `ui.paneHeader` and `ui.densityAction` |
