@@ -21,9 +21,9 @@ Copy `dist/manifest.json` and `dist/main.js` into `<vault>/.obsidian/plugins/sam
 | File | Parts |
 | --- | --- |
 | `src/main.ts` | `form`, `prompt`, `notice`, `statusText` in the status bar, `countBadge` on a ribbon icon |
-| `src/view.ts` | `tabs`, `paneHeader`, `densityAction` |
+| `src/view.ts` | `tabs`, `paneHeader`, `densityAction`, `watchPane`, `paneContext` |
 | `src/pages/items.ts` | `toolbar`, `searchInput`, `dropdown`, `segmented`, `listGroup`, `listRow`, `emptyState` |
-| `src/pages/board.ts` | `board`, `moreButton` |
+| `src/pages/board.ts` | `board`, `moreButton`; in a side panel the same items as `listGroup`s ([panes](../../../docs/dev/panes.md)) |
 | `src/pages/inputs.ts` | `button`, `field`, `textInput`, `toggle`, `slider`, `checkList`, `choiceList`, `pickerGrid`, `composer` |
 | `src/pages/status.ts` | `callout`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `meter`, `barChart`, `loadingState`, `loadingLine`, `emptyState`, `errorState`, `settings.row` |
 | `src/pages/cards.ts` | `card`, `disclosure`, `keyValue`, `codeBlock`, `thread`, `threadText` |

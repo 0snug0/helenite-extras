@@ -26,6 +26,7 @@ Open Settings, **Design system** in Home. It draws every part, live in the curre
 | A labelled input | `ui.field` with `ui.textInput`, `ui.toggle`, `ui.dropdown` or `ui.slider` in its `control`; `fill: true` for a full-width one |
 | A list of records | `ui.table`, with `ui.action` buttons in its `actions` column |
 | Rows in a sidebar pane | `ui.listRow` in a `ui.listGroup`, with `ui.paneHeader` above |
+| A different design in a side panel or a narrow pane | `ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md) |
 | Nothing to show, loading, failed | `ui.emptyState`, `ui.loadingState`, `ui.errorState` |
 | A status | `ui.badge`, `ui.statusDot`, `ui.statusText`, `ui.countBadge` |
 | Who someone is: a person or an agent, as initials in a circle | `ui.avatar` |

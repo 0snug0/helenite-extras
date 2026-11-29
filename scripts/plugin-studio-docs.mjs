@@ -18,6 +18,7 @@ export const GUIDES = [
 	{ id: "design-system", file: "docs/dev/design-system.md", kind: "plugin" },
 	{ id: "parts", file: "docs/design-system/README.md", kind: "plugin" },
 	{ id: "vault-apps", file: "docs/dev/vault-apps.md", kind: "app" },
+	{ id: "panes", file: "docs/dev/panes.md", kind: "plugin" },
 	{ id: "themes", file: "docs/dev/themes.md", kind: "theme" },
 	{ id: "testing", file: "docs/dev/testing.md", kind: "plugin" },
 	{ id: "publishing", file: "docs/dev/publishing.md", kind: "plugin" },
@@ -49,7 +50,7 @@ export const PARTS = {
 	card: "cards", disclosure: "disclosure", artwork: "media", mediaGrid: "media", mediaCard: "media", figures: "figures",
 	rating: "figures", statTiles: "figures", sectionHeading: "headings", monthGrid: "month", frameDialog: "frame-dialog",
 	popover: "popovers", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",
-	paneHeader: "pane-header", densityAction: "pane-header", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
+	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-header", watchPane: "pane-header", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
 	meter: "meters", barChart: "bar-chart", thread: "threads", threadText: "threads", board: "boards", cardGrid: "card-grid",
 	posterRow: "poster-row", picker: "picker", calendarStrip: "calendar-strip", settings: "plugin-only",
 };

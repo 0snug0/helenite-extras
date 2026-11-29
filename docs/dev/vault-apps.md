@@ -108,9 +108,13 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.ui.copy(text)` | nothing: the host writes up to 200,000 characters to the clipboard (a frame has none), on a click (at most 10 in 10 seconds). The kit's `copyText(text)` does it and says "Copied"; pair it with the `copy` standard action |
 | `api.ui.overlay(on)` | nothing: lifts the frame over the whole window, below a host strip (see below) |
 | `api.agent.ask(text)` | `agent: true` |
-| `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
+| `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#vault-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
 
 Every call is a message to the host, checked against the manifest in the main process. A refused call rejects with an error. The frame-side api is `packages/apps-runtime/src/sandbox/api.js`, and the checks are in `packages/apps-runtime/src/main/broker.ts`.
+
+## A design per pane
+
+An app can be opened in, or moved to, a tab, a side panel, the bottom dock or a note. `paneContext` and `watchPane` from the UI kit say which, `api.view.placement` and `<html data-placement>` carry it, and [panes.md](./panes.md) has the patterns.
 
 ## Pages and deep links
 

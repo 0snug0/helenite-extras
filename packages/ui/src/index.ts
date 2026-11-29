@@ -69,3 +69,5 @@ export { STANDARD_ACTIONS, ACTION_CONFIRMS } from "./actions";
 export type { ActionId } from "./actions";
 export { paneHeader, densityAction } from "./pane-header";
 export type { PaneHeaderAction, ListDensity } from "./pane-header";
+export { paneContext, watchPane } from "./pane";
+export type { Pane, PaneRegion, PaneOptions, PaneWatch } from "./pane";

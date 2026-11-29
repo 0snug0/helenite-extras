@@ -29,6 +29,8 @@ In a helenite-extras checkout (or `extras/` in the app), `node packages/create-h
 
 Plugin UI (settings tabs, modals, buttons, tables): use the `helenite` module's parts and follow `docs/design-system/README.md`; Settings, Design system shows each one live. Plugins: see the helenite-plugins skill and `docs/dev/plugins.md`.
 
+A design per pane: list the panes the app is made for in `placement`, and draw for the one it is in. `paneContext(root)` / `watchPane(root, render)` from `./ui-kit.js` give `{ region, compact, width }` (`compact` in a side panel or under 400px); `api.view.placement` follows a moved tab (`api.view.onPlacement(cb)`); CSS can use `html[data-placement="sidebar"]`. Compact keeps one primary action, one-line rows grouped with counts, and a way to everything else. Guide: `docs/dev/panes.md`.
+
 For an app with several sections or state, or lists driven by notes, use the `helenite-app-frameworks` skill (`--template app-vite`, Vite + Preact) instead of hand-writing DOM code.
 
 ## Back and Forward (required)

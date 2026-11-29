@@ -2222,6 +2222,59 @@ function paneHeader(contentEl, actions2) {
   return header;
 }
 
+// packages/ui/src/pane.ts
+var COMPACT_BELOW = 400;
+var SLACK = 16;
+var PLACEMENTS = { sidebar: "sidebar", dock: "bottom", embed: "embed", tab: "main", job: "main" };
+function where(el2) {
+  if (el2.closest(".mod-left-split")) return { region: "sidebar", side: "left" };
+  if (el2.closest(".mod-right-split")) return { region: "sidebar", side: "right" };
+  if (el2.closest(".mod-bottom-split")) return { region: "bottom", side: null };
+  if (el2.closest(".mod-root")) return { region: "main", side: null };
+  const region = PLACEMENTS[el2.ownerDocument.documentElement.dataset.placement ?? ""];
+  return region ? { region, side: null } : null;
+}
+function pane(at, width, o, slack = 0) {
+  const { region, side } = at ?? { region: "main", side: null };
+  const below = o.compactBelow ?? COMPACT_BELOW;
+  const compact = region === "sidebar" || below > 0 && width > 0 && width < below + slack;
+  return { region, side, compact, width };
+}
+function paneContext(el2, o = {}) {
+  return pane(where(el2), el2.clientWidth, o);
+}
+function watchPane(el2, onChange, o = {}) {
+  let current2 = paneContext(el2, o);
+  let width = current2.width;
+  let stopped = false;
+  const refresh = () => {
+    if (stopped) return;
+    const at = where(el2);
+    if (!at && !el2.isConnected) return;
+    width = el2.clientWidth || width;
+    const previous = current2;
+    const slack = previous.compact && previous.region !== "sidebar" ? SLACK : 0;
+    current2 = { ...pane(at, width, o, slack), width: el2.clientWidth };
+    if (current2.region !== previous.region || current2.side !== previous.side || current2.compact !== previous.compact) onChange(current2, previous);
+  };
+  const win = el2.ownerDocument.defaultView;
+  const sizes = win?.ResizeObserver ? new win.ResizeObserver(refresh) : null;
+  sizes?.observe(el2);
+  const placement = win?.MutationObserver ? new win.MutationObserver(refresh) : null;
+  placement?.observe(el2.ownerDocument.documentElement, { attributes: true, attributeFilter: ["data-placement"] });
+  return {
+    get pane() {
+      return current2;
+    },
+    refresh,
+    stop() {
+      stopped = true;
+      sizes?.disconnect();
+      placement?.disconnect();
+    }
+  };
+}
+
 // packages/ui-kit/src/bridge.ts
 var current = null;
 var listeners = [];
@@ -2823,6 +2876,7 @@ export {
   onBridge,
   openMenu,
   openUrl,
+  paneContext,
   paneHeader,
   peekBridge,
   picker,
@@ -2850,5 +2904,6 @@ export {
   thread,
   threadText,
   toggle,
-  toolbar
+  toolbar,
+  watchPane
 };
