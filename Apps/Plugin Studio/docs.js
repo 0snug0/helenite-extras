@@ -584,6 +584,10 @@ export const GUIDES = [
 									"`ui.listRow` in a `ui.listGroup`, with `ui.paneHeader` above"
 								],
 								[
+									"A different design in a side panel or a narrow pane",
+									"`ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md)"
+								],
+								[
 									"Nothing to show, loading, failed",
 									"`ui.emptyState`, `ui.loadingState`, `ui.errorState`"
 								],
@@ -951,7 +955,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`."
+						"text": "`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `Pane`, `PaneRegion`, `PaneOptions`, `PaneWatch`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`."
 					},
 					{
 						"text": "`helenite` is provided by Helenite at run time. Mark it external in your bundler (like `obsidian`). Obsidian itself has no such module, so `require('helenite')` throws there."
@@ -2101,6 +2105,27 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-panecontext-ui-watchpane",
+				"title": "ui.paneContext, ui.watchPane",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const watch = ui.watchPane(this.contentEl, (pane) => this.render(pane));\nthis.register(() => watch.stop());\n// in the view's onResize(): watch.refresh();\nif (ui.paneContext(this.contentEl).compact) drawList();",
+						"lang": "ts"
+					},
+					{
+						"text": "Which pane a view is in, so it can draw the design that fits. A `Pane` is `{ region, side, compact, width }`: `region` is `main`, `sidebar`, `bottom` or `embed`; `side` is `left` or `right` in a side panel (null in a vault app, which is not told); `compact` is true in a side panel and anywhere narrower than `compactBelow` (400px; `0` for side panels only). `watchPane` calls back, with the new pane and the previous one, only when `region`, `side` or `compact` changes; a hidden view keeps its last design. Its handle has `pane`, `refresh()` and `stop()`. Both read the element's surroundings only, so they work in `@helenite/ui-kit` too. Patterns for the two designs are in [panes.md](../dev/panes.md)."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "pane-header",
+						"title": "Pane header"
+					}
+				]
+			},
+			{
 				"id": "ui-densityaction",
 				"title": "ui.densityAction",
 				"level": 3,
@@ -2749,7 +2774,7 @@ export const GUIDES = [
 								],
 								[
 									"`api.settings`, `api.app`, `api.view`",
-									"nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`."
+									"nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#vault-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`."
 								]
 							]
 						}
@@ -2778,6 +2803,23 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "actions",
 						"title": "Standard actions"
+					}
+				]
+			},
+			{
+				"id": "a-design-per-pane",
+				"title": "A design per pane",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "An app can be opened in, or moved to, a tab, a side panel, the bottom dock or a note. `paneContext` and `watchPane` from the UI kit say which, `api.view.placement` and `<html data-placement>` carry it, and [panes.md](./panes.md) has the patterns."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "pane-header",
+						"title": "Pane header"
 					}
 				]
 			},
@@ -3113,6 +3155,227 @@ export const GUIDES = [
 				"blocks": [
 					{
 						"text": "A view is an ES module with a default export, so you can test it with vitest under jsdom: import `view.js`, call it with a root element and a fake `api` (an object with the calls the view uses), and check the DOM. `plugins/core-build/test/create-helenite.test.ts` does this for the template. See [testing.md](./testing.md)."
+					}
+				],
+				"links": []
+			}
+		]
+	},
+	{
+		"id": "panes",
+		"title": "Designing for panes",
+		"file": "docs/dev/panes.md",
+		"kind": "plugin",
+		"sections": [
+			{
+				"id": "intro",
+				"title": "Overview",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "A view can be opened in, or dragged to, any pane: the main area, a popout window, the left or right side panel, or the bottom dock. A design that works at 1200px is usually wrong at 300px. So ask which pane the view is in, and draw the design that fits it."
+					},
+					{
+						"table": {
+							"head": [
+								"`region`",
+								"Where",
+								"Room",
+								"Draw"
+							],
+							"rows": [
+								[
+									"`main`",
+									"A tab, a split, a popout window",
+									"Wide, unless split narrow",
+									"The full design"
+								],
+								[
+									"`sidebar` (`side`: `left` or `right`)",
+									"A side panel",
+									"About 300px wide, tall",
+									"The compact design"
+								],
+								[
+									"`bottom`",
+									"The bottom dock",
+									"Wide, short",
+									"The full design, scrolling"
+								],
+								[
+									"`embed`",
+									"A vault app inside a note",
+									"The note's width, the app's own height",
+									"Something small and self-contained"
+								]
+							]
+						}
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "ask-which-pane-the-view-is-in",
+				"title": "Ask which pane the view is in",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "`ui.paneContext(el)` answers once; `ui.watchPane(el, onChange)` also says when it changes. Both return a `Pane`: `{ region, side, compact, width }`. `compact` is true in a side panel, and anywhere the element is narrower than 400px (`compactBelow` changes that; `0` leaves only the side panels compact)."
+					},
+					{
+						"code": "import { ItemView } from 'obsidian';\nimport { ui, type PaneWatch } from 'helenite';\n\nclass TasksView extends ItemView {\n  private watch: PaneWatch | null = null;\n\n  async onOpen() {\n    this.watch = ui.watchPane(this.contentEl, () => this.render());\n    this.register(() => this.watch?.stop());\n    this.render();\n  }\n\n  // Helenite calls this after a tab is moved, so the design follows at once.\n  onResize() { this.watch?.refresh(); }\n\n  render() {\n    this.contentEl.empty();\n    if (this.watch?.pane.compact) this.renderList(this.contentEl);\n    else this.renderBoard(this.contentEl);\n  }\n}",
+						"lang": "ts"
+					},
+					{
+						"text": "The callback runs only when `region`, `side` or `compact` changes, not on every pixel of a resize, so redrawing in it is cheap. A hidden view (a closed panel, a background tab) keeps its last design, and a view that became compact by narrowing stays so until it is 16px past the line, so a scrollbar in one design cannot flip it back and forth."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "pane-header",
+						"title": "Pane header"
+					}
+				]
+			},
+			{
+				"id": "patterns",
+				"title": "Patterns",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "**One view, two designs.** Register one view type and switch inside it. A second \"sidebar\" view type leaves the wrong design in place when someone drags the tab."
+					},
+					{
+						"text": "**Keep the data outside the design.** Both designs draw from the same state in your plugin. Switching is then one redraw, and nothing is lost. Keep what the user did to the view (groups closed, \"show more\") on the view, or in `app.saveLocalStorage`."
+					},
+					{
+						"text": "**Compact keeps the essentials; the rest is one step away.** Every feature stays reachable, but not all of it is on screen:"
+					},
+					{
+						"table": {
+							"head": [
+								"In the full design",
+								"In the compact design"
+							],
+							"rows": [
+								[
+									"A toolbar of buttons and toggles",
+									"The one primary action (`ui.button`, \"New ticket\"), and `ui.moreButton` for the rest"
+								],
+								[
+									"A board, or a grid of cards",
+									"`ui.listRow` in a `ui.listGroup` per column, with the count in the group's head"
+								],
+								[
+									"A table with several columns",
+									"One line per row: the name, one `meta`, a badge only when it matters"
+								],
+								[
+									"Buttons on each card",
+									"A click that opens the editor (`ui.dialog`), and the row's `menu`, with a `more-horizontal` row action that opens it too (a right-click alone is easy to miss, and a keyboard cannot do it)"
+								],
+								[
+									"A long column",
+									"The first ten rows, then \"Show more\""
+								],
+								[
+									"Statistics, filters, history",
+									"Leave them out, and offer \"Open full view\" in the ⋯ menu"
+								]
+							]
+						}
+					},
+					{
+						"text": "Keep what the user must not miss: an error, or why something is not running, belongs in both designs (`ui.callout`)."
+					},
+					{
+						"text": "A view's `contentEl` has no padding of its own, so put `hel-page` on the compact design's container (`el.toggleClass('hel-page', compact)`) to keep it off the panel's edges."
+					},
+					{
+						"text": "**Offer the side panel.** Dragging the tab works, but a command and a pane-menu item say that it can be done:"
+					},
+					{
+						"code": "this.addCommand({\n  id: 'open-right',\n  name: 'Open in right sidebar',\n  callback: async () => {\n    const ws = this.app.workspace;\n    const leaf = ws.getLeavesOfType(VIEW_TYPE).find((l) => l.getRoot() === ws.rightSplit) ?? ws.getRightLeaf(false);\n    if (!leaf) return;\n    await leaf.setViewState({ type: VIEW_TYPE, active: true });\n    await ws.revealLeaf(leaf);\n  },\n});",
+						"lang": "ts"
+					},
+					{
+						"text": "For a menu item, override `onPaneMenu(menu, source)` on the view, add the item, and call `super.onPaneMenu(menu, source)`."
+					},
+					{
+						"text": "**\"Open\" means the full view.** When both can be open, the ribbon icon and the plain \"Open\" command should find or make a leaf outside the side panels, and leave a side panel's view where it is. `getLeavesOfType` also returns the side panel's leaf, so filter it out by `getRoot()`."
+					},
+					{
+						"text": "The core Work queue plugin does all of this: a board in the main area, and in a side panel a \"New ticket\" button over a list of tickets grouped by status (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`)."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "buttons",
+						"title": "Buttons"
+					},
+					{
+						"kind": "section",
+						"id": "menus",
+						"title": "Menus"
+					},
+					{
+						"kind": "section",
+						"id": "list-rows",
+						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
+					},
+					{
+						"kind": "section",
+						"id": "callouts",
+						"title": "Callouts"
+					}
+				]
+			},
+			{
+				"id": "vault-apps",
+				"title": "Vault apps",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "An app's frame is told its placement, not the side: `paneContext` and `watchPane` from `ui-kit.js` give the same `Pane`, with `side: null`. List the panes your app is designed for in the manifest (`placement: [tab, sidebar]`, see [vault-apps.md](./vault-apps.md))."
+					},
+					{
+						"code": "import { paneContext, watchPane } from \"./ui-kit.js\";\n\nexport default function mount(root, api) {\n  let watch;\n  const render = () => {\n    root.replaceChildren();\n    if ((watch?.pane ?? paneContext(root)).compact) drawList(root);\n    else drawGrid(root);\n  };\n  watch = watchPane(root, render);\n  render();\n  return () => watch.stop();\n}",
+						"lang": "js"
+					},
+					{
+						"list": [
+							"`api.view.placement` is `tab`, `sidebar`, `dock`, `embed` or `job`. When the tab is moved it changes, and `api.view.onPlacement(cb)` calls you (it returns an unsubscribe). `watchPane` already listens.",
+							"For styling alone, no script is needed: `<html>` carries `data-placement`, so `html[data-placement=\"sidebar\"] .grid { grid-template-columns: 1fr; }`.",
+							"An app that must run on an older Helenite checks first: `api.view.onPlacement?.(render)`."
+						]
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "pane-header",
+						"title": "Pane header"
+					}
+				]
+			},
+			{
+				"id": "running-in-obsidian-too",
+				"title": "Running in Obsidian too",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "`ui` exists only in Helenite. In Obsidian, ask the workspace yourself, in `onOpen` and `onResize`:"
+					},
+					{
+						"code": "const root = this.leaf.getRoot();\nconst compact = root === this.app.workspace.leftSplit || root === this.app.workspace.rightSplit;",
+						"lang": "ts"
 					}
 				],
 				"links": []
@@ -5142,6 +5405,23 @@ export const EXAMPLES = [
 		]
 	},
 	{
+		"id": "parts-ui-panecontext-ui-watchpane-ui-panecontext-ui-watchpane",
+		"title": "ui.paneContext, ui.watchPane",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const watch = ui.watchPane(this.contentEl, (pane) => this.render(pane));\nthis.register(() => watch.stop());\n// in the view's onResize(): watch.refresh();\nif (ui.paneContext(this.contentEl).compact) drawList();",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-panecontext-ui-watchpane",
+		"links": [
+			{
+				"kind": "section",
+				"id": "pane-header",
+				"title": "Pane header"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-densityaction-ui-densityaction",
 		"title": "ui.densityAction",
 		"kind": "plugin",
@@ -5277,6 +5557,40 @@ export const EXAMPLES = [
 				"kind": "section",
 				"id": "buttons",
 				"title": "Buttons"
+			}
+		]
+	},
+	{
+		"id": "panes-ask-which-pane-the-view-is-in-ask-which-pane-the-view-is-in",
+		"title": "Ask which pane the view is in",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "import { ItemView } from 'obsidian';\nimport { ui, type PaneWatch } from 'helenite';\n\nclass TasksView extends ItemView {\n  private watch: PaneWatch | null = null;\n\n  async onOpen() {\n    this.watch = ui.watchPane(this.contentEl, () => this.render());\n    this.register(() => this.watch?.stop());\n    this.render();\n  }\n\n  // Helenite calls this after a tab is moved, so the design follows at once.\n  onResize() { this.watch?.refresh(); }\n\n  render() {\n    this.contentEl.empty();\n    if (this.watch?.pane.compact) this.renderList(this.contentEl);\n    else this.renderBoard(this.contentEl);\n  }\n}",
+		"guide": "panes",
+		"guideTitle": "Designing for panes",
+		"section": "ask-which-pane-the-view-is-in",
+		"links": [
+			{
+				"kind": "section",
+				"id": "pane-header",
+				"title": "Pane header"
+			}
+		]
+	},
+	{
+		"id": "panes-vault-apps-vault-apps",
+		"title": "Vault apps",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { paneContext, watchPane } from \"./ui-kit.js\";\n\nexport default function mount(root, api) {\n  let watch;\n  const render = () => {\n    root.replaceChildren();\n    if ((watch?.pane ?? paneContext(root)).compact) drawList(root);\n    else drawGrid(root);\n  };\n  watch = watchPane(root, render);\n  render();\n  return () => watch.stop();\n}",
+		"guide": "panes",
+		"guideTitle": "Designing for panes",
+		"section": "vault-apps",
+		"links": [
+			{
+				"kind": "section",
+				"id": "pane-header",
+				"title": "Pane header"
 			}
 		]
 	},

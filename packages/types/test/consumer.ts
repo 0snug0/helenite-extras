@@ -110,7 +110,7 @@ const box: Field = { id: 'sync', kind: 'checkbox', label: 'Sync', detail: 'Every
 void ui.form({}, { title: 'Connect Git', fields: [multi, box], action: 'Connect' }).then((v: FieldValues | null) => v?.caps);
 
 // The host parts.
-import type { DialogContext, NoticeHandle, SettingsCardHandle, VaultScope } from 'helenite';
+import type { DialogContext, NoticeHandle, Pane, PaneRegion, PaneWatch, SettingsCardHandle, VaultScope } from 'helenite';
 void ui.dialog<string>({}, {
   title: 'Import notes', width: 'wide', cancel: false, doc: document,
   render: (body: HTMLElement, ctx: DialogContext<string>) => { body.append('x'); ctx.setError(null); return () => undefined; },
@@ -124,6 +124,12 @@ const n: NoticeHandle = ui.notice('Saved', { action: { text: 'Undo', onClick: ()
 n.setText('Saved again');
 n.hide();
 ui.paneHeader(document.body, [{ icon: 'plus', label: 'New', onClick: (e: MouseEvent) => e }]);
+const paneWatch: PaneWatch = ui.watchPane(document.body, (pane: Pane, previous: Pane) => { if (pane.compact !== previous.compact) paneWatch.refresh(); }, { compactBelow: 480 });
+const region: PaneRegion = ui.paneContext(document.body).region;
+const side: 'left' | 'right' | null = paneWatch.pane.side;
+void region;
+void side;
+paneWatch.stop();
 const sc: SettingsCardHandle = ui.settings.card(document.body, { name: 'Claude Code', icon: 'terminal', status: { text: 'Ready', tone: 'warning' } });
 sc.head.setDesc('claude');
 sc.setStatus(null);

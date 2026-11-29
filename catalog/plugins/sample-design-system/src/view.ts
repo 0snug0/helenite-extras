@@ -1,8 +1,8 @@
 // The "Design-system parts" tab: a pane header, tabs, and one page per tab.
 import { ItemView, type WorkspaceLeaf } from 'obsidian';
-import { ui, type TabsHandle } from 'helenite';
+import { ui, type PaneWatch, type TabsHandle } from 'helenite';
 import type SampleDesignSystemPlugin from './main';
-import { drawBoard } from './pages/board';
+import { drawBoard, drawBoardList } from './pages/board';
 import { drawCards } from './pages/cards';
 import { drawDialogs } from './pages/dialogs';
 import { drawInputs } from './pages/inputs';
@@ -30,6 +30,8 @@ export class SampleView extends ItemView {
   private stale = false;
   /** Kept here so a redraw after a save does not lose the search or the layout. */
   private filter: ItemFilter = { query: '', kind: 'all', layout: 'list' };
+  /** Which pane the view is in: the Board page is a list in a side panel or a narrow pane. */
+  private watch: PaneWatch | null = null;
 
   constructor(leaf: WorkspaceLeaf, private plugin: SampleDesignSystemPlugin) {
     super(leaf);
@@ -57,7 +59,18 @@ export class SampleView extends ItemView {
         this.drawPage();
       },
     });
+    // Only the page that has a second design is redrawn, so what was typed on another page stays.
+    this.watch = ui.watchPane(this.contentEl, () => {
+      this.dragging = false;
+      if (this.page === 'board') this.drawPage();
+    });
+    this.register(() => this.watch?.stop());
     this.refresh();
+  }
+
+  /** Called after the tab is moved, among other resizes. */
+  onResize(): void {
+    this.watch?.refresh();
   }
 
   /** Redraws what shows the plugin's data, after a drag if one is under way. The Inputs page holds what the user typed, so it is left alone. */
@@ -94,13 +107,15 @@ export class SampleView extends ItemView {
   private drawPage(): void {
     const el = this.contentEl;
     while (this.tabs?.el.nextSibling) this.tabs.el.nextSibling.remove();
+    const compact = this.watch?.pane.compact ?? ui.paneContext(el).compact;
     // A board fills its pane: the class goes on the board's container, and the board is drawn straight into it.
-    el.toggleClass('hel-board-page', this.page === 'board');
-    if (this.page === 'board') return drawBoard(el, this.plugin, (dragging) => this.hold(dragging));
+    el.toggleClass('hel-board-page', this.page === 'board' && !compact);
+    if (this.page === 'board' && !compact) return drawBoard(el, this.plugin, (dragging) => this.hold(dragging));
     const page = el.createDiv();
     // The page's padding and the space between its cards and states.
     page.addClass('hel-page');
-    if (this.page === 'items') drawItems(page, this.plugin, this.filter);
+    if (this.page === 'board') drawBoardList(page, this.plugin);
+    else if (this.page === 'items') drawItems(page, this.plugin, this.filter);
     else if (this.page === 'inputs') drawInputs(page);
     else if (this.page === 'status') drawStatus(page);
     else if (this.page === 'cards') drawCards(page);

@@ -9,6 +9,7 @@ Start with [getting-started.md](./getting-started.md): a working plugin in five 
 | [getting-started.md](./getting-started.md) | Scaffold, build, install and turn on a plugin. |
 | [plugins.md](./plugins.md) | Lifecycle, the manifest and its `helenite` range, settings tabs, commands and the ribbon, data, permissions, running in Obsidian too. |
 | [design-system.md](./design-system.md) | The `ui` parts: which one to use for what, and where the reference is. |
+| [panes.md](./panes.md) | A design per pane: side panel, main area, bottom dock and embed; `ui.watchPane`, the patterns, and vault apps' placement. |
 | [themes.md](./themes.md) | Variables, public classes, light and dark, snippets, and what reaches vault apps. |
 | [vault-apps.md](./vault-apps.md) | `app.md`, views, the capability `api`, `@helenite/ui-kit`, and the sandbox. |
 | [testing.md](./testing.md) | Unit tests, the plugin test harness, typechecking against `@helenite/types`, screenshots. |

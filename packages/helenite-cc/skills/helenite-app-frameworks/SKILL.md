@@ -36,6 +36,8 @@ Both are optional layers over the framework adapter: `--style tailwind` (Tailwin
 
 Every app root `.app` is a size container (`container-type: inline-size`), so layout answers the width of the tab, sidebar or embed the app sits in and rearranges live as it is resized. Use `.app-grid` (or the design system's `Grid`) for cards that reflow, and `@container app (max-width: 30rem) { ... }` (or Tailwind's `@md:` variants) for anything else. Never size layout from the window (`@media`, `100vw`); keep the `.app` root class.
 
+When a side panel should show a different design, not only a narrower one, branch on the pane: `watchPane(root, render)` from the UI kit gives `compact` (true in a side panel or under 400px), and `api.view.placement` follows a moved tab. Declare the panes in the view's `placement`, and see `docs/dev/panes.md` for what compact keeps.
+
 ## The layout
 
 ```

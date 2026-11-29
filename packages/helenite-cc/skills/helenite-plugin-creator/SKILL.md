@@ -70,6 +70,8 @@ Write the answers into the brief (`summary_update_section {section: 'Decisions'}
 
 ## 3. Design the settings page
 
+For a sidebar view, or any view the user may drag to a side panel, plan both designs (full and compact) as `helenite-plugins` describes under "A design per pane".
+
 Turn the settings list into a page plan before writing code, using the mapping in [settings-ui.md](settings-ui.md). The plan is a short outline: sections, each row with its part, key, type and default. For more than about eight settings, or for lists of records, push detail into `ui.settings.subpageRow` pages rather than one long page. Show the outline in the session note (`Plan`); do not ask for approval unless the user wanted to review it.
 
 If Scope is **Home with per-vault settings**, tag each key in `manifest.json` under `helenite.settings` (`global`, `overridable` or `vault`) and say which in the outline.

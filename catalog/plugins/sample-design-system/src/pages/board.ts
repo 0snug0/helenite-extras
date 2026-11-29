@@ -4,6 +4,18 @@ import { STATUSES } from '../data';
 import { itemMenu, openItem } from '../item-parts';
 import type SampleDesignSystemPlugin from '../main';
 
+/** The board where it does not fit (a side panel, a narrow pane): one line per item, grouped by lane. */
+export function drawBoardList(el: HTMLElement, plugin: SampleDesignSystemPlugin): void {
+  ui.button(ui.toolbar(el, { label: 'Board' }), { text: 'Add item', icon: 'plus', variant: 'primary', onClick: () => void plugin.addItem() });
+  for (const status of STATUSES) {
+    const items = plugin.data.items.filter((i) => i.status === status.id);
+    const group = ui.listGroup(el, { title: status.text, count: items.length });
+    for (const item of items) {
+      ui.listRow(group.body, { title: item.name, meta: item.kind, onClick: () => void openItem(plugin, item), menu: () => itemMenu(plugin, item) });
+    }
+  }
+}
+
 /** `hold` stops redraws while a card is dragged: a redraw would take the card away. */
 export function drawBoard(el: HTMLElement, plugin: SampleDesignSystemPlugin, hold: (dragging: boolean) => void): void {
   const board = ui.board(el, {
