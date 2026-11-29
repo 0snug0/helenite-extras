@@ -49,6 +49,10 @@ describe("Finesse modal styling", () => {
     expect(css).toContain(".hel-modal-actions:has(.hel-button.is-busy) { cursor: progress; }");
   });
 
+  it("a message wraps a word longer than the dialog, such as a web address", () => {
+    expect(rule(".hel-modal .hel-modal-message {")).toContain("overflow-wrap: anywhere");
+  });
+
   it("the close button takes the focus ring", () => {
     expect(css).toContain(".hel-modal > .modal-close-button:focus-visible { outline: none; box-shadow: var(--hel-ring-focus); }");
   });
