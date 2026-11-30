@@ -28,6 +28,8 @@ export class SampleView extends ItemView {
   private header: HTMLElement | null = null;
   private dragging = false;
   private stale = false;
+  /** Frees what the drawn page holds. */
+  private leavePage = () => {};
   /** Kept here so a redraw after a save does not lose the search or the layout. */
   private filter: ItemFilter = { query: '', kind: 'all', layout: 'list' };
   /** Which pane the view is in: the Board page is a list in a side panel or a narrow pane. */
@@ -65,6 +67,7 @@ export class SampleView extends ItemView {
       if (this.page === 'board') this.drawPage();
     });
     this.register(() => this.watch?.stop());
+    this.register(() => this.leavePage());
     this.refresh();
   }
 
@@ -106,6 +109,8 @@ export class SampleView extends ItemView {
 
   private drawPage(): void {
     const el = this.contentEl;
+    this.leavePage();
+    this.leavePage = () => {};
     while (this.tabs?.el.nextSibling) this.tabs.el.nextSibling.remove();
     const compact = this.watch?.pane.compact ?? ui.paneContext(el).compact;
     // A board fills its pane: the class goes on the board's container, and the board is drawn straight into it.
@@ -116,7 +121,7 @@ export class SampleView extends ItemView {
     page.addClass('hel-page');
     if (this.page === 'board') drawBoardList(page, this.plugin);
     else if (this.page === 'items') drawItems(page, this.plugin, this.filter);
-    else if (this.page === 'inputs') drawInputs(page);
+    else if (this.page === 'inputs') this.leavePage = drawInputs(page, this.app);
     else if (this.page === 'status') drawStatus(page);
     else if (this.page === 'cards') drawCards(page);
     else drawDialogs(page, this.plugin);

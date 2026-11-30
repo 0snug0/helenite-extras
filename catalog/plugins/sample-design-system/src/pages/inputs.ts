@@ -1,7 +1,9 @@
 // Buttons and form controls. `ui.settings.section` is a heading and its container, in a view as in a settings tab.
+import type { App } from 'obsidian';
 import { ui } from 'helenite';
 
-export function drawInputs(el: HTMLElement): void {
+/** Returns what frees the page's editor, for when the page is drawn over. */
+export function drawInputs(el: HTMLElement, app: App): () => void {
   const buttons = ui.toolbar(ui.settings.section(el, 'Buttons'), { label: 'Button variants' });
   ui.button(buttons, { text: 'Default' });
   ui.button(buttons, { text: 'Primary', variant: 'primary' });
@@ -69,4 +71,9 @@ export function drawInputs(el: HTMLElement): void {
     onAttach: () => [{ name: 'notes.md' }],
     onSubmit: (text) => void ui.notice(`Sent: ${text}`),
   });
+
+  // Markdown that is not a file is written in the app's own editor, not in a text box.
+  const markdown = ui.field(ui.settings.section(el, 'Markdown'), { label: 'Notes', hint: 'Markdown works.', fill: true });
+  const notes = ui.markdownField(app, markdown.control, { value: 'Read the **first** chapter.\n\n- [ ] take notes', rows: 3 });
+  return () => notes.destroy();
 }
