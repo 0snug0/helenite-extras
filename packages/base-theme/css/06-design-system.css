@@ -296,6 +296,7 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-toolbar > .hel-toolbar-end { margin-inline-start: auto; }
 .hel-toolbar > .search-input-container { flex: 0 1 16em; min-width: 8em; }
 .hel-toolbar > :is(.hel-segmented, .hel-toggle, .hel-select) { flex: none; }
+.hel-toolbar > .hel-select { max-width: 100%; } /* a long option must not push a narrow pane sideways */
 /* Finesse Tabs: a flat strip on a hairline; muted text, normal text on hover, the chosen tab medium weight with a 2px indicator. */
 .hel-tabs { display: flex; gap: var(--size-4-1); border-bottom: 1px solid var(--background-modifier-border); margin-bottom: var(--size-4-3); }
 /* button.hel-tab outranks base.css's button:not(.clickable-icon) and its :hover, which would draw each tab as a filled button */

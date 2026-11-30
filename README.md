@@ -13,7 +13,7 @@ git clone https://github.com/0snug0/helenite-extras.git
 In Helenite, choose **Open folder as vault** and pick the clone, then open [Start here](<Start here.md>). Its apps are in the vault straight away, with nothing to install or build:
 
 - **Design System**: every design-system part live, with code you can edit and run, and the theme's tokens.
-- **Plugin Studio**: the guides and examples from `docs/`, linked to the Design System app.
+- **Plugin Studio**: the guides and examples from `docs/`, a form for a new project and a design-system check of your projects, linked to the Design System app.
 
 What Helenite writes while the folder is open (its config folder, app grants, session notes) is ignored by git.
 
@@ -43,7 +43,7 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | `catalog/plugins/*` | Plugins that ship from here |
 | `templates/movie-tv` | A vault template; its `Apps/Media` is a catalog app |
 | `Apps/Design System` | A vault app showing every `@helenite/ui-kit` part and the theme's tokens. `scripts/design-system-app.mjs` regenerates its generated files (tests fail while they are stale; see [its README](<Apps/Design System/README.md>)) |
-| `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/` and a form that makes a new plugin, app or theme (with your agent, or a command to copy), linked to the Design System app. Open this repository as a vault to use it; `scripts/plugin-studio-docs.mjs` regenerates its `docs.js` and `ui-kit.js` (a test fails while they are stale) |
+| `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/` a form that makes a new plugin, app or theme (with your agent, or a command to copy), and a design-system check of a project, linked to the Design System app. Open this repository as a vault to use it; `scripts/plugin-studio-docs.mjs` regenerates its `docs.js`, `ui-kit.js` and `check/data.js` (a test fails while they are stale). The check also runs as `node scripts/design-check.mjs <folder>` ([Check a project](docs/dev/design-system.md#check-a-project)) |
 | `catalog.json` | What the plugin browser lists |
 
 ## The catalog

@@ -901,6 +901,166 @@ export const GUIDES = [
 						"title": "Notices"
 					}
 				]
+			},
+			{
+				"id": "check-a-project",
+				"title": "Check a project",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "A checker says where a plugin, vault app or theme drifts from the design system, and what to use instead. Plugin Studio's **Check** page shows it for the projects in the open vault; the same rules run from a terminal, from a helenite-extras checkout:"
+					},
+					{
+						"code": "node scripts/design-check.mjs <folder>... [--json] [--kind plugin|app|theme|code]",
+						"lang": ""
+					},
+					{
+						"text": "From the Helenite app's repository the script is `extras/scripts/design-check.mjs`. It works on any folder, including `.helenite/themes/<Name>`, which no app may read. Each line is `file:line  rule  reason -> use`, with the Design System page to open. It exits 0 when it finds nothing, 1 with findings, 2 on bad usage. The kind comes from the folder (`app.md`: app; `theme.css` and `manifest.json` with no `main.js` or `src/`: theme; `manifest.json`: plugin; else code), unless `--kind` says it. It reads CSS, JavaScript and TypeScript, and skips `node_modules`, `dist`, `vendor`, tests, `*.config.*` files, `ui-kit.js`, `ui-kit.css`, generated files and, beside `src/` and a build config, the built `view.js`, `view.css` and `main.js`. Linked folders are not followed."
+					},
+					{
+						"text": "It reads the code as text, so it misses what is built at run time (an element made by your own helper, a class name put together from parts)."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "rules-for-plugins-apps-and-code",
+				"title": "Rules for plugins, apps and code",
+				"level": 3,
+				"blocks": [
+					{
+						"table": {
+							"head": [
+								"Rule",
+								"Finds",
+								"Use"
+							],
+							"rows": [
+								[
+									"`colour`",
+									"A hex, `rgb()`, `hsl()` or named colour in a declaration (custom properties too); in code, a string that is a colour or a colour in an inline style",
+									"A theme variable (`--text-*`, `--background-*`, `--color-*`, `--shadow-*`). `transparent`, `currentColor`, `inherit` and a `var()` fallback are fine"
+								],
+								[
+									"`spacing`",
+									"A px in padding, margin or gap that equals a `--size-*` token",
+									"That token. 0, 1px and values off the scale are fine"
+								],
+								[
+									"`radius`",
+									"A px radius that equals a `--radius-*` token",
+									"That token"
+								],
+								[
+									"`font`",
+									"A literal font family, a px size or numeric weight that has a token, in `font` too",
+									"`--font-interface`, `--font-text`, `--font-monospace`, `--font-ui-*`, `--font-medium`…"
+								],
+								[
+									"`control`",
+									"A button, input, select, textarea, table or dialog built by hand, `new Notice()`, `window.confirm`, `prompt` or `alert`",
+									"The part"
+								],
+								[
+									"`restyle`",
+									"A rule that changes the look (colour, background, border, radius, shadow, font, padding, height) of a `.hel-*` class or of a bare control element",
+									"A part's option or a `--hel-*` variable; a look no part has goes into the design system. Layout is yours"
+								],
+								[
+									"`unknown`",
+									"A `hel-` class or `--hel-` variable the design system does not have",
+									"The closest name; your own names do not start with `hel-`"
+								]
+							]
+						}
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "modals",
+						"title": "Modals"
+					},
+					{
+						"kind": "tokens",
+						"title": "Tokens"
+					}
+				]
+			},
+			{
+				"id": "rules-for-themes",
+				"title": "Rules for themes",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "Setting variables is a theme's job, so a theme is checked only for these:"
+					},
+					{
+						"table": {
+							"head": [
+								"Rule",
+								"Finds",
+								"Use"
+							],
+							"rows": [
+								[
+									"`unknown`",
+									"A `hel-` class or `--hel-` variable that does not exist",
+									"The closest name"
+								],
+								[
+									"`root-var`",
+									"A `--hel-*` variable declared on `:root`, where it resolves to nothing",
+									"`body`, `.theme-light` or `.theme-dark`"
+								],
+								[
+									"`part-colour`",
+									"A literal colour in a `.hel-*` rule",
+									"A variable set under `.theme-light` and `.theme-dark`"
+								],
+								[
+									"`obsidian-class`",
+									"`.mod-cta` or `.mod-warning` styled without a `hel-` class",
+									"`.hel-button.mod-cta`"
+								]
+							]
+						}
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "buttons",
+						"title": "Buttons"
+					},
+					{
+						"kind": "tokens",
+						"title": "Tokens"
+					}
+				]
+			},
+			{
+				"id": "keep-a-finding",
+				"title": "Keep a finding",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "Where the code is right, say why in a comment on the finding's line, or alone on the line above:"
+					},
+					{
+						"code": "/* hel-ignore colour: the brand's own green */\n.stars { --hel-rating-color: #00c030; }",
+						"lang": "css"
+					},
+					{
+						"text": "In code it is `// hel-ignore <rule>: reason`. Ignored findings are listed apart, with their reason. A comment with no reason, or with a rule that does not exist, ignores nothing and is a finding itself (`ignore`)."
+					}
+				],
+				"links": [
+					{
+						"kind": "tokens",
+						"title": "Tokens"
+					}
+				]
 			}
 		]
 	},
@@ -4138,6 +4298,22 @@ export const EXAMPLES = [
 			}
 		],
 		"derived": true
+	},
+	{
+		"id": "design-system-keep-a-finding-keep-a-finding",
+		"title": "Keep a finding",
+		"kind": "theme",
+		"lang": "css",
+		"code": "/* hel-ignore colour: the brand's own green */\n.stars { --hel-rating-color: #00c030; }",
+		"guide": "design-system",
+		"guideTitle": "The design system",
+		"section": "keep-a-finding",
+		"links": [
+			{
+				"kind": "tokens",
+				"title": "Tokens"
+			}
+		]
 	},
 	{
 		"id": "parts-plugins-that-run-in-obsidian-too-plugins-that-run-in-obsidian-too",

@@ -17,9 +17,11 @@ export const Card = ({ title, class: c, children, ...p }) => (
 
 /** variant: "default" | "primary" | "ghost" | "danger"; size: "md" | "sm". */
 export const Button = ({ variant = "default", size = "md", class: c, children, ...p }) => (
+	// hel-ignore control: the Modern design system draws its own parts
 	<button type="button" class={cx("ds-button", variant !== "default" && `is-${variant}`, size === "sm" && "is-sm", c)} {...p}>{children}</button>
 );
 
+// hel-ignore control: the Modern design system draws its own parts
 export const Input = ({ class: c, ...p }) => <input class={cx("ds-input", c)} {...p} />;
 
 /** tone: "default" | "accent" | "success" | "danger". */
@@ -35,6 +37,7 @@ export const ListItem = ({ onClick, class: c, children, ...p }) => <li class={cx
 /** tabs: [{ id, label }]; the caller owns `value` and `onChange(id)`. */
 export const Tabs = ({ tabs, value, onChange }) => (
 	<div class="ds-tabs" role="tablist">
+		{/* hel-ignore control: the Modern design system draws its own parts */}
 		{tabs.map((t) => <button type="button" role="tab" key={t.id} class="ds-tab" aria-selected={t.id === value ? "true" : "false"} onClick={() => onChange(t.id)}>{t.label}</button>)}
 	</div>
 );

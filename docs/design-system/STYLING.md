@@ -210,7 +210,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-tabs` | The tab strip from `ui.tabs`. Finesse Tabs: a flat strip on a hairline; muted text, normal text on hover (with a faint indicator); the chosen tab is normal text with a 2px `--hel-tab-indicator` underline (default `--text-normal`); `--hel-ring-focus` on keyboard focus. |
 | `hel-tab` | One tab. `is-active` marks the chosen one. |
 | `hel-tab-badge` | The count shown on a tab: a muted pill with tabular numbers; on the chosen tab an accent tint with `--text-accent`. Hidden at 0. |
-| `hel-toolbar` | A row of controls made by `ui.toolbar`, on one baseline, `--hel-toolbar-gap` apart (default `--size-4-2`). A search box in it is 16em wide at most. |
+| `hel-toolbar` | A row of controls made by `ui.toolbar`, on one baseline, `--hel-toolbar-gap` apart (default `--size-4-2`). A search box in it is 16em wide at most, and a dropdown no wider than the toolbar. |
 | `hel-toolbar-end` | Add to a child of `hel-toolbar` to push it, and what follows, to the far end. |
 
 ### Callouts and cards

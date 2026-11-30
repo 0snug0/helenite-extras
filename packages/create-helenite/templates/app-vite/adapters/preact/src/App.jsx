@@ -9,6 +9,7 @@ export default function App() {
 			{loading && <p class="muted">Loading…</p>}
 			{error && <p>Could not read notes: {String(error.message ?? error)}</p>}
 			<ul>{notes.map((n) => <li key={n.path}>{n.basename}</li>)}</ul>
+			{/* hel-ignore control: the plain starter has no parts; --design-system modern, or ui-kit.js, brings them */}
 			<button onClick={refresh}>Refresh</button>
 		</div>
 	);

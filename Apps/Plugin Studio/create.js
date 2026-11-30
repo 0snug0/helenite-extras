@@ -136,6 +136,7 @@ export function brief(p) {
 		app: `Reload the apps (app_reload), open it (app_open ${p.id}), look at it (view_screenshot) and read its logs (plugin_logs).`,
 		theme: "Tell me to pick it under Settings, Appearance. Check it in light and in dark.",
 	}[p.kind];
+	const checked = `node ${p.repo}scripts/design-check.mjs ${quote(p.folder)}`;
 	return `Create a Helenite ${NOUN[p.kind]} in this vault, then make it do what is described.
 
 Name: ${p.name}${p.id ? `\nId: ${p.id}` : ""}
@@ -154,5 +155,10 @@ ${scaffoldCommand(p)}
 \`\`\`
 
 3. Change it to do what is described. ${parts} Do not hard-code a colour, spacing, radius or font where a token exists, do not hand-build a control a part covers, and do not restyle a part with CSS${p.kind === "theme" ? " outside the public classes" : ""}. The parts and tokens are in ${p.repo}docs/design-system/README.md and STYLING.md.
-4. ${finish}`;
+4. ${finish}
+5. Run the design-system check and fix its findings:
+
+\`\`\`sh
+${checked}
+\`\`\``;
 }

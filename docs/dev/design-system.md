@@ -62,3 +62,49 @@ Open Settings, **Design system** in Home. It draws every part, live in the curre
 ## In vault apps
 
 `@helenite/ui-kit` re-exports the parts that draw into the page with the same signatures, and adds overlays (`confirm`, `prompt`, `choose`, `form`, `menu`, `notice`) drawn by the host through the app's `api`. Not all of those work yet; see [vault-apps.md](./vault-apps.md#the-ui-kit).
+
+## Check a project
+
+A checker says where a plugin, vault app or theme drifts from the design system, and what to use instead. Plugin Studio's **Check** page shows it for the projects in the open vault; the same rules run from a terminal, from a helenite-extras checkout:
+
+```
+node scripts/design-check.mjs <folder>... [--json] [--kind plugin|app|theme|code]
+```
+
+From the Helenite app's repository the script is `extras/scripts/design-check.mjs`. It works on any folder, including `.helenite/themes/<Name>`, which no app may read. Each line is `file:line  rule  reason -> use`, with the Design System page to open. It exits 0 when it finds nothing, 1 with findings, 2 on bad usage. The kind comes from the folder (`app.md`: app; `theme.css` and `manifest.json` with no `main.js` or `src/`: theme; `manifest.json`: plugin; else code), unless `--kind` says it. It reads CSS, JavaScript and TypeScript, and skips `node_modules`, `dist`, `vendor`, tests, `*.config.*` files, `ui-kit.js`, `ui-kit.css`, generated files and, beside `src/` and a build config, the built `view.js`, `view.css` and `main.js`. Linked folders are not followed.
+
+It reads the code as text, so it misses what is built at run time (an element made by your own helper, a class name put together from parts).
+
+### Rules for plugins, apps and code
+
+| Rule | Finds | Use |
+| --- | --- | --- |
+| `colour` | A hex, `rgb()`, `hsl()` or named colour in a declaration (custom properties too); in code, a string that is a colour or a colour in an inline style | A theme variable (`--text-*`, `--background-*`, `--color-*`, `--shadow-*`). `transparent`, `currentColor`, `inherit` and a `var()` fallback are fine |
+| `spacing` | A px in padding, margin or gap that equals a `--size-*` token | That token. 0, 1px and values off the scale are fine |
+| `radius` | A px radius that equals a `--radius-*` token | That token |
+| `font` | A literal font family, a px size or numeric weight that has a token, in `font` too | `--font-interface`, `--font-text`, `--font-monospace`, `--font-ui-*`, `--font-medium`… |
+| `control` | A button, input, select, textarea, table or dialog built by hand, `new Notice()`, `window.confirm`, `prompt` or `alert` | The part |
+| `restyle` | A rule that changes the look (colour, background, border, radius, shadow, font, padding, height) of a `.hel-*` class or of a bare control element | A part's option or a `--hel-*` variable; a look no part has goes into the design system. Layout is yours |
+| `unknown` | A `hel-` class or `--hel-` variable the design system does not have | The closest name; your own names do not start with `hel-` |
+
+### Rules for themes
+
+Setting variables is a theme's job, so a theme is checked only for these:
+
+| Rule | Finds | Use |
+| --- | --- | --- |
+| `unknown` | A `hel-` class or `--hel-` variable that does not exist | The closest name |
+| `root-var` | A `--hel-*` variable declared on `:root`, where it resolves to nothing | `body`, `.theme-light` or `.theme-dark` |
+| `part-colour` | A literal colour in a `.hel-*` rule | A variable set under `.theme-light` and `.theme-dark` |
+| `obsidian-class` | `.mod-cta` or `.mod-warning` styled without a `hel-` class | `.hel-button.mod-cta` |
+
+### Keep a finding
+
+Where the code is right, say why in a comment on the finding's line, or alone on the line above:
+
+```css
+/* hel-ignore colour: the brand's own green */
+.stars { --hel-rating-color: #00c030; }
+```
+
+In code it is `// hel-ignore <rule>: reason`. Ignored findings are listed apart, with their reason. A comment with no reason, or with a rule that does not exist, ignores nothing and is a finding itself (`ignore`).
