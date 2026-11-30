@@ -158,7 +158,8 @@ export function matchPair(a: MeetingNote, b: MeetingNote, o: MatchOptions = {}):
   const score = titleScore(a, b);
   const minutes = a.start && b.start ? Math.abs(minutesOf(a.start) - minutesOf(b.start)) : undefined;
   const base = { a: a.path, b: b.path, score, date: a.date || b.date, ...(minutes === undefined ? {} : { minutes }) };
-  if (a.eventId && a.eventId === b.eventId) return { ...base, reason: 'event-id' };
+  // A recurring series shares one event id across occurrences, so the id only counts on the same date (or when a date is missing).
+  if (a.eventId && a.eventId === b.eventId && (!a.date || !b.date || a.date === b.date)) return { ...base, reason: 'event-id' };
   if (!a.date || a.date !== b.date) return null;
   // Two different calendar events: only a near-identical title says they are one meeting.
   const differentEvents = !!a.eventId && !!b.eventId;

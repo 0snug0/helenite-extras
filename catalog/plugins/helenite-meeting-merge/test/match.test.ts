@@ -28,9 +28,13 @@ describe('similarity', () => {
 });
 
 describe('matchPair', () => {
-  it('pairs by event id first, even across dates', () => {
-    const c = matchPair(note('Meetings/a.md', { 'Event-id': 'evt1' }), note('Meetings/b.md', { 'Event-id': 'evt1', Date: '2026-03-05' }));
-    expect(c?.reason).toBe('event-id');
+  it('pairs by event id on the same date, or when one note has no date', () => {
+    expect(matchPair(note('Meetings/a.md', { 'Event-id': 'evt1' }), note('Meetings/b.md', { 'Event-id': 'evt1' }))?.reason).toBe('event-id');
+    expect(matchPair(note('Meetings/a.md', { 'Event-id': 'evt1' }), note('Meetings/b.md', { 'Event-id': 'evt1', Date: '' }))?.reason).toBe('event-id');
+  });
+
+  it('does not pair occurrences of a recurring event on different dates', () => {
+    expect(matchPair(note('Meetings/a.md', { 'Event-id': 'evt1' }), note('Meetings/b.md', { 'Event-id': 'evt1', Date: '2026-03-11' }))).toBeNull();
   });
 
   it('pairs by start time within the window on the same date', () => {
