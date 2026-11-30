@@ -1,12 +1,13 @@
-// Automatically clicks the Cloudflare Turnstile "Verify you are human" checkbox.
-// Runs inside the challenges.cloudflare.com iframe (requires all_frames: true).
-setTimeout(() => {
-  const cb = document.querySelector('input[type="checkbox"]');
-  if (!cb) return;
-  const rect = cb.getBoundingClientRect();
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
-  for (const type of ['mouseover', 'mousemove', 'mousedown', 'mouseup', 'click']) {
-    cb.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y }));
+// Supplemental Cloudflare Turnstile auto-click running inside the challenges.cloudflare.com
+// iframe. The main process already attempts a CDP hardware click; this is a fallback that
+// runs at the extension layer with retry logic.
+const selectors = ['input[type="checkbox"]', '.ctp-checkbox-label', '[id^="cf-chl-widget"]'];
+let tries = 0;
+const tryClick = () => {
+  for (const sel of selectors) {
+    const el = document.querySelector(sel);
+    if (el) { el.click(); return; }
   }
-}, 1500);
+  if (++tries < 10) setTimeout(tryClick, 500);
+};
+setTimeout(tryClick, 1000);
