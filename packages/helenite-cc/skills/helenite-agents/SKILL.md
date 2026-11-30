@@ -11,7 +11,7 @@ An agent is a markdown note in Home's `Agents/` folder: what it runs on, what it
 
 Call `mcp__helenite__agents_capabilities` first, every time, and design only from its answer. Nothing below replaces it.
 
-- `harnesses`: each installed or known CLI, whether this vault may launch it, its capability flags, `usableForAgents` and `why`. Today only Claude Code has `usableForAgents: true`. Other harnesses (Codex, Gemini CLI, OpenCode) are listed but cannot run an agent yet; `why` says what is missing (no hooks, so tool rules would be advice only; no session ids, so Helenite cannot track its sessions). Tell the user that if they ask for one, and offer Claude Code instead.
+- `harnesses`: each installed or known CLI, whether this vault may launch it, its capability flags, `usableForAgents` and `why`. Today only Claude Code has `usableForAgents: true`. Other harnesses (Codex, Antigravity CLI as `agy`, OpenCode) are listed but cannot run an agent yet; `why` says what is missing (no hooks, so tool rules would be advice only; no session ids, so Helenite cannot track its sessions). Tell the user that if they ask for one, and offer Claude Code instead.
 - `claude`: the models, efforts and permission modes an agent may use.
 - `localModel`: whether the local model is available. A local-model agent only chooses between options a feature gives it; it cannot write or run anything.
 - `roles`: what features offer, each with its `actions` (ids like `queue.get`). An agent may do only the actions listed in its `may`.
