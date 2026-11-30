@@ -42,6 +42,8 @@ export async function uiKitBundle() {
   const { version } = JSON.parse(readFileSync(join(repoRoot, 'packages/ui-kit/package.json'), 'utf8'));
   const out = await build({
     entryPoints: [join(repoRoot, 'packages/ui-kit/src/index.ts')],
+    // The bundle names each source file in a comment: relative to this repository, wherever the build runs from.
+    absWorkingDir: repoRoot,
     bundle: true,
     format: 'esm',
     platform: 'browser',
