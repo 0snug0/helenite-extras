@@ -5,7 +5,7 @@
 import { mountShell } from "./shell.js";
 import { button, chip, errorState, tabs, toolbar } from "./ui-kit.js";
 
-// "guides" is where an unknown page id lands. Create and Check are filled by later parts (HELENITE-233, HELENITE-234).
+// "guides" is where an unknown page id lands. Check is filled by a later part (HELENITE-234).
 const NAV = [["guides", "Guides"], ["examples", "Examples"], ["create", "Create"], ["check", "Check"]];
 const page = name => () => import(/* @vite-ignore */ `./pages/${name}/index.js`);
 const PAGES = { guides: page("guides"), examples: page("examples"), create: page("create"), check: page("check") };

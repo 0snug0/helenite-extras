@@ -5,4 +5,3 @@
 .app-status[hidden] { display: none; }
 .app-body { flex: 1; min-height: 0; overflow: auto; }
 .app-page[hidden] { display: none; }
-.app-scope { color: var(--text-normal); }

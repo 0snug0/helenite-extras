@@ -17,6 +17,9 @@ export const GUIDES = [
 					},
 					{
 						"text": "The `sh` blocks on this page are run, in order, by the app's `plugins/core-build/test/create-helenite.test.ts`, so they stay correct. (The test starts no app: it loads the plugin into the test harness instead, and links `npm install`'s packages from the repository instead of downloading them.)"
+					},
+					{
+						"text": "In a vault that holds this repository, the **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run."
 					}
 				],
 				"links": []

@@ -3,7 +3,7 @@ helenite-app: 1
 id: {{id}}
 name: {{nameYaml}}
 version: 0.1.0
-description: "A starter multi-page Helenite app: a nav bar and two pages (Home, About) that link to each other."
+description: {{descriptionYaml}}
 theme: inherit
 views:
   - id: main

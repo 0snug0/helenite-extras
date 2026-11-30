@@ -5,16 +5,17 @@
 //                                 it calls cb(params) instead. Listen here to react to a new deep link.
 // A deep link (a note's `helenite-app <id> page=about from=note`, openApp(id, { params })) arrives the same way, so a page must
 // treat its params as read-only: show or focus something, never change data because a link says so.
-import { button } from "../../ui-kit.js";
+import { button, sectionHeading, statusText, toolbar } from "../../ui-kit.js";
 
 export default async function mount(host, ctx) {
-	const root = host.createDiv({ cls: "app-scope" });
-	root.createEl("h2", { text: "About" });
-	const from = root.createEl("p");
+	// hel-page is the design system's page spacing, so a page needs no CSS of its own.
+	const root = host.createDiv({ cls: "hel-page" });
+	sectionHeading(root, { title: "About", level: 1 });
+	const from = statusText(root, "", "muted");
 	const draw = (params) => { from.textContent = params.from ? `You came here from ${params.from}.` : "You opened this page directly."; };
 	draw(ctx.params);
 	const off = ctx.onParams(draw);
-	const actions = root.createDiv({ cls: "app-actions" });
+	const actions = toolbar(root, { label: "About" });
 	button(actions, { text: "Back", onClick: () => ctx.back() });
 	button(actions, { text: "Home", variant: "primary", onClick: () => ctx.go("home") });
 	return () => { off(); root.remove(); };

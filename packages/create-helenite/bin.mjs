@@ -31,7 +31,7 @@ const ID = /^[a-z][a-z0-9-]{1,40}$/;
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite [--name "My thing"] [--id my-thing] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--app-dir <vault>/Apps/My\ Thing]';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--app-dir <vault>/Apps/My\ Thing]';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -39,7 +39,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', appDir: null, style: 'none', designSystem: 'none', list: false };
+  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', appDir: null, style: 'none', designSystem: 'none', description: null, list: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') {
@@ -50,7 +50,7 @@ function parseArgs(argv) {
       out.list = true;
       continue;
     }
-    const m = /^--(template|name|id|framework|app-dir|style|design-system)(?:=(.*))?$/.exec(a);
+    const m = /^--(template|name|id|description|framework|app-dir|style|design-system)(?:=(.*))?$/.exec(a);
     if (m) {
       const value = m[2] ?? argv[++i];
       if (value === undefined || value === '') fail(`--${m[1]} needs a value.\n${USAGE}`);
@@ -74,11 +74,20 @@ function parseArgs(argv) {
 }
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+// What the project says it is (its manifest, or a theme's README) unless --description says otherwise.
+const DESCRIPTIONS = {
+  plugin: 'A Helenite plugin: a command, a ribbon icon that opens a form, and a settings tab.',
+  theme: 'A Helenite theme.',
+  app: 'A starter Helenite app: a card with a table, a button and a notice.',
+  'app-pages': 'A starter multi-page Helenite app: a nav bar and two pages (Home, About) that link to each other.',
+  'app-vite': 'A starter app built with Vite: it lists the notes it is allowed to read.',
+};
 const titleOf = (id) => id.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
 function names(args) {
   const id = args.id ?? slug(args.name ?? basename(resolve(args.dir)));
-  if (!ID.test(id)) fail(`"${id}" is not a valid id: use 2 to 41 lowercase letters, digits and hyphens, starting with a letter (--id my-thing).`);
+  // A theme has no id (its folder and manifest carry the name), so a name that makes none, such as "80s", is fine there.
+  if (args.template !== 'theme' && !ID.test(id)) fail(`"${id}" is not a valid id: use 2 to 41 lowercase letters, digits and hyphens, starting with a letter (--id my-thing).`);
   if (args.template === 'plugin' && id.startsWith('core-')) fail(`"${id}" starts with core-, which Helenite keeps for its built-in plugins.`);
   const name = (args.name ?? titleOf(id)).trim();
   if (!name || BAD_NAME.test(name)) fail(`${JSON.stringify(name)} is not a valid name: leave out slashes, line breaks and control characters, and do not start it with a dot.`);
@@ -110,6 +119,9 @@ const vars = {
   nameYaml: JSON.stringify(name), // a YAML double-quoted scalar (JSON's escapes are YAML's), quotes included
   nameCss: name.replaceAll('*/', '* /'), // inside a CSS /* comment */
 };
+// One line, however it was typed.
+const description = args.description?.replace(/\s+/g, ' ').trim() || DESCRIPTIONS[args.template];
+Object.assign(vars, { description, descriptionJson: JSON.stringify(description), descriptionYaml: JSON.stringify(description) });
 const extra = {};
 if (args.template === 'plugin') {
   const types = heleniteTypes();
@@ -165,7 +177,7 @@ if (args.template === 'app-vite') {
 else cpSync(join(here, 'templates', args.template), dest, { recursive: true });
 for (const file of files(dest)) {
   const text = readFileSync(file, 'utf8');
-  const filled = text.replace(/\{\{(id|name|nameJs|nameJson|nameYaml|nameCss|helenite)\}\}/g, (_, k) => vars[k] ?? fail(`template ${relative(dest, file)} uses {{${k}}}, which ${args.template} does not set`));
+  const filled = text.replace(/\{\{(id|name|nameJs|nameJson|nameYaml|nameCss|description|descriptionJson|descriptionYaml|helenite)\}\}/g, (_, k) => vars[k] ?? fail(`template ${relative(dest, file)} uses {{${k}}}, which ${args.template} does not set`));
   if (filled !== text) writeFileSync(file, filled);
 }
 // npm pack leaves out files named .gitignore, so the templates carry it as `gitignore`.
