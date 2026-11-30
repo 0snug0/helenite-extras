@@ -89,13 +89,20 @@ export function timeGrid(parent, o) {
 	let visible = 1;
 	let first = Math.max(0, Math.min(o.index ?? 0, days.length - 1));
 	const shown = () => days.slice(first, first + visible);
+	root.style.setProperty("--home-tg-count", String(count));
+	root.style.setProperty("--home-tg-min", `${minPx}px`);
+	// CSS sizes the columns (style.css, .home-tg-inner); this only says how many whole columns fit and reads back the
+	// width it got, for the scroll position and the title.
 	const size = () => {
 		const width = scroll.clientWidth - GUTTER;
 		if (width <= 0) return false;
 		const next = columnLayout(width, count, minPx);
-		if (next.colPx === colPx && next.visible === visible) return false;
-		({ colPx, visible } = next);
-		root.style.setProperty("--home-tg-col", `${colPx}px`);
+		if (next.visible !== visible) root.style.setProperty("--home-tg-count", String(next.visible));
+		const col = scroll.querySelector(".home-tg-col");
+		const px = (col && col.getBoundingClientRect().width) || next.colPx;
+		if (px === colPx && next.visible === visible) return false;
+		colPx = px;
+		visible = next.visible;
 		scroll.scrollLeft = first * colPx;
 		return true;
 	};
@@ -202,7 +209,8 @@ export function timeGrid(parent, o) {
 	let settle = null;
 	listen(scroll, "scroll", () => {
 		if (scroll.scrollTop !== lastTop) { lastTop = scroll.scrollTop; memory.scroll = lastTop; memory.touchedAt = Date.now(); }
-		if (!colPx || days.length < 2) return;
+		if (!colPx && !size()) return;
+		if (days.length < 2) return;
 		const i = indexAt(scroll.scrollLeft, colPx, days.length);
 		if (i !== first) { first = i; report(); }
 		win.clearTimeout(settle);

@@ -52,9 +52,16 @@
 	overflow: auto;
 	overscroll-behavior: contain;
 	background: var(--background-primary);
+	/* The box's width comes from the page, never from its (wide) strip of days; the columns size from it in CSS, so
+	   they are right even when the page is drawn while hidden and no resize is reported. */
+	container-type: inline-size;
+	min-width: 0;
 }
 .home-tg.is-strip .home-tg-scroll { scroll-snap-type: x mandatory; scroll-padding-left: var(--home-tg-gutter); }
-.home-tg-inner { width: calc(var(--home-tg-gutter) + var(--home-tg-col) * var(--home-tg-days)); }
+.home-tg-inner {
+	--home-tg-col: max(var(--home-tg-min, 0px), (100cqw - var(--home-tg-gutter)) / var(--home-tg-count, 1));
+	width: calc(var(--home-tg-gutter) + var(--home-tg-col) * var(--home-tg-days));
+}
 .home-tg-top { position: sticky; top: 0; z-index: 25; background: var(--background-primary); }
 .home-tg-head, .home-tg-allday { display: flex; border-bottom: 1px solid var(--background-modifier-border); }
 .home-tg-gutter { flex: none; width: var(--home-tg-gutter); position: sticky; left: 0; z-index: 2; align-self: stretch; background: var(--background-primary); }
