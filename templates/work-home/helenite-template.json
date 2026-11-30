@@ -1,0 +1,13 @@
+{
+  "name": "Work Home",
+  "description": "A work vault with one Home app: today's schedule with Prep, follow-up drafts and duplicate meetings, email to triage, customers met this week or month, and the weekly review. Sample notes included; every folder and field is a setting.",
+  "version": "0.1.0",
+  "minHelenite": "0.1.0",
+  "setup": "setup/SETUP.md",
+  "data": {},
+  "asks": [
+    "Where do your meeting, account, email, chat draft and weekly review notes live, and which frontmatter fields do they use?",
+    "Which field on a meeting note names the customer account?",
+    "Do you run the Work Bridge plugin (for Prep, Triage and the other actions)?"
+  ]
+}

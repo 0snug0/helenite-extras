@@ -42,6 +42,7 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | `docs/dev`, `docs/design-system` | The developer guide and the design-system reference |
 | `catalog/plugins/*` | Plugins that ship from here |
 | `templates/movie-tv` | A vault template; its `Apps/Media` is a catalog app |
+| `templates/work-home` | A work vault template with sample notes; its `Apps/Home` is a catalog app with five pages (Today, Follow-ups, Inbox, Customers, Review), built with Vite and Preact from `setup/home-app`, and a request contract for actions a vault plugin runs ([its README](templates/work-home/README.md)) |
 | `Apps/Design System` | A vault app showing every `@helenite/ui-kit` part and the theme's tokens. `scripts/design-system-app.mjs` regenerates its generated files (tests fail while they are stale; see [its README](<Apps/Design System/README.md>)) |
 | `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/` a form that makes a new plugin, app or theme (with your agent, or a command to copy), and a design-system check of a project, linked to the Design System app. Open this repository as a vault to use it; `scripts/plugin-studio-docs.mjs` regenerates its `docs.js`, `ui-kit.js` and `check/data.js` (a test fails while they are stale). The check also runs as `node scripts/design-check.mjs <folder>` ([Check a project](docs/dev/design-system.md#check-a-project)) |
 | `catalog.json` | What the plugin browser lists |

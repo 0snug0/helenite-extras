@@ -161,7 +161,7 @@ The multi-page shell (a nav bar, one pane per page kept alive, an error pane wit
 
 ## Authoring with a framework (spike)
 
-`--template app-vite` writes a Vite + Preact source tree (`--framework vanilla` writes the same without one) that builds into the plain `view.js` and `view.css` the frame loads, so nothing above changes. Components read notes with `useNotes({ from, where })` instead of calling `api.notes.query` by hand. The framework is an adapter folder, so another one is added without touching the data layer. Comparison and numbers: `docs/superpowers/specs/2026-11-19-vite-apps-spike.md`.
+`--template app-vite` writes a Vite + Preact source tree (`--framework vanilla` writes the same without one) that builds into the plain `view.js` and `view.css` the frame loads, so nothing above changes. Components read notes with `useNotes({ from, where })` instead of calling `api.notes.query` by hand. The framework is an adapter folder, so another one is added without touching the data layer. Comparison and numbers: `docs/superpowers/specs/2026-11-19-vite-apps-spike.md`. A worked example with several pages, the UI kit drawn from Preact, settings for every folder and field, and unit tests of its pure helpers is the Work Home app: its source is `templates/work-home/setup/home-app`, built into `templates/work-home/Apps/Home` ([its README](../../templates/work-home/README.md)).
 
 ## The UI kit
 

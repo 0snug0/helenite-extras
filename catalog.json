@@ -119,6 +119,19 @@
         "view.css",
         "view.js"
       ]
+    },
+    {
+      "id": "home",
+      "name": "Work Home",
+      "kind": "app",
+      "description": "A work vault's home page: today's schedule with Prep, follow-up drafts and duplicate meetings, email to triage, customers met this week or month, and the weekly review. Every folder and field is a setting; actions go through a request file a vault plugin serves.",
+      "author": "Helenite",
+      "path": "templates/work-home/Apps/Home",
+      "files": [
+        "app.md",
+        "view.css",
+        "view.js"
+      ]
     }
   ]
 }

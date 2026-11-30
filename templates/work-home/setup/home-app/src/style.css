@@ -1,0 +1,28 @@
+/* Work Home's layout. Spacing and sizes are the tokens below on .home, and colours are theme variables only, so the
+   vault's theme and its light and dark modes carry into the app. Every control is a UI-kit part, styled by the design
+   system; nothing here restyles a .hel-* class. .app is a size container: the layout answers the pane's width. */
+.app { container-type: inline-size; container-name: app; color: var(--text-normal); }
+.home {
+	--home-gap: var(--size-4-3);
+	--home-pad: var(--size-4-4);
+	--home-side: 18rem;
+	display: grid;
+	gap: var(--home-gap);
+	padding: var(--home-pad);
+}
+.home-page { display: grid; gap: var(--home-gap); min-width: 0; }
+.home-row { display: grid; gap: var(--home-gap); grid-template-columns: minmax(0, 1fr) var(--home-side); align-items: start; }
+.home-main, .home-side { min-width: 0; }
+.home-link { color: var(--text-accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.home-link:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.home-prose { max-width: 46rem; line-height: var(--line-height-normal); font-family: var(--font-text); }
+.home-prose p, .home-prose ul { margin: 0 0 var(--size-4-3); }
+.home-prose ul { padding-left: var(--size-4-6); }
+.home-prose h4 { margin: var(--size-4-4) 0 var(--size-4-2); }
+.home-prose code { font-family: var(--font-monospace); background: var(--code-background); border-radius: var(--radius-s); padding: 0 var(--size-2-1); }
+@container app (max-width: 46rem) {
+	.home-row { grid-template-columns: minmax(0, 1fr); }
+}
+@container app (max-width: 30rem) {
+	.home { --home-pad: var(--size-4-2); --home-gap: var(--size-4-2); }
+}
