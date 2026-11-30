@@ -80,12 +80,12 @@ export default async function mount(host, ctx) {
 
 		const agent = kit.card(page, { title: "With your agent" });
 		h(agent.body, "p", `Your newest agent session gets a brief and makes the ${NOUN[p.kind]} (one starts if none is running). It scaffolds with create-helenite, then builds what the description asks for.`);
-		kit.button(agent.body, { text: "Send to agent", icon: "bot", variant: "primary", onClick: send });
+		kit.button(kit.toolbar(agent.body, { label: "With your agent" }), { text: "Send to agent", icon: "bot", variant: "primary", onClick: send });
 		if (!p.ok) {
 			kit.emptyState(page, "Enter a name to see the brief, the command and how to open the result.");
 			return p;
 		}
-		const shown = kit.disclosure(agent.footer, { title: "The brief it gets", compact: true });
+		const shown = kit.disclosure(page, { title: "The brief it gets", compact: true });
 		snippet(shown.body, brief(p), { label: "Brief" });
 
 		const terminal = kit.card(page, { title: "In a terminal" });

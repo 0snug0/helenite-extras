@@ -252,6 +252,7 @@ button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srg
    host they always lose to base.css and to a theme. */
 .hel-field { display: flex; flex-direction: column; gap: var(--size-4-1); margin-bottom: var(--size-4-3); }
 .hel-field.is-inline { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--size-4-3); row-gap: var(--size-4-1); }
+.hel-field[hidden] { display: none; } /* a form hides a field that does not apply; the display above would override [hidden] */
 .hel-field.is-inline > .hel-field-hint, .hel-field.is-inline > .hel-field-error { grid-column: 2; }
 .hel-field-label { font-size: var(--font-ui-small); font-weight: var(--font-medium, 500); color: var(--text-normal); }
 .hel-field-control { display: flex; flex-wrap: wrap; gap: var(--size-4-2); align-items: center; min-width: 0; }
