@@ -4,6 +4,8 @@ This page takes you from nothing to a working Helenite plugin: scaffold it, buil
 
 The `sh` blocks on this page are run, in order, by the app's `plugins/core-build/test/create-helenite.test.ts`, so they stay correct. (The test starts no app: it loads the plugin into the test harness instead, and links `npm install`'s packages from the repository instead of downloading them.)
 
+In a vault that holds this repository, the **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run.
+
 ## Before you start
 
 You need Node 22 or later, npm, and a Helenite app checkout (cloned with `--recursive`, so `extras/` holds this repository) where `pnpm install` has run. To run the dev build, Electron needs its binary (`node node_modules/electron/install.js` in `apps/desktop` if `electron` says it is missing); in a fresh checkout, also build the terminal helpers once: `node packages/pty-host/scripts/build.mjs` and `node packages/agent-bridge/scripts/build.mjs`.

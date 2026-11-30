@@ -3,7 +3,7 @@ helenite-app: 1
 id: {{id}}
 name: {{nameYaml}}
 version: 0.1.0
-description: "A starter app built with Vite: it lists the notes it is allowed to read."
+description: {{descriptionYaml}}
 theme: inherit
 views:
   - id: main

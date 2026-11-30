@@ -24,6 +24,12 @@ describe("Finesse field styling", () => {
     expect(rule(`${FILL}:is(textarea.hel-input, .hel-choice-list, .hel-check-list, .hel-picker-grid)`)).toContain("flex: 1 1 100%; min-width: 0");
   });
 
+  it("a hidden field takes no space, inline or not", () => {
+    const hidden = css.indexOf("\n.hel-field[hidden] { display: none; }");
+    // After .is-inline's display: both have one class and one attribute or class, so the later rule wins.
+    expect(hidden).toBeGreaterThan(css.indexOf("\n.hel-field.is-inline {"));
+  });
+
   it("STYLING.md names the modifier", () => {
     expect(styling.split("\n").find((l) => l.startsWith("| `hel-field` |"))).toContain("`is-fill`");
   });

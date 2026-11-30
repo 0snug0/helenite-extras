@@ -43,7 +43,7 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | `catalog/plugins/*` | Plugins that ship from here |
 | `templates/movie-tv` | A vault template; its `Apps/Media` is a catalog app |
 | `Apps/Design System` | A vault app showing every `@helenite/ui-kit` part and the theme's tokens. `scripts/design-system-app.mjs` regenerates its generated files (tests fail while they are stale; see [its README](<Apps/Design System/README.md>)) |
-| `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/`, linked to the Design System app. Open this repository as a vault to use it; `scripts/plugin-studio-docs.mjs` regenerates its `docs.js` and `ui-kit.js` (a test fails while they are stale) |
+| `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/` and a form that makes a new plugin, app or theme (with your agent, or a command to copy), linked to the Design System app. Open this repository as a vault to use it; `scripts/plugin-studio-docs.mjs` regenerates its `docs.js` and `ui-kit.js` (a test fails while they are stale) |
 | `catalog.json` | What the plugin browser lists |
 
 ## The catalog

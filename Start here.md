@@ -7,7 +7,7 @@ This vault is helenite-extras: Helenite's design system, SDK, developer docs, an
 Run **Apps: Open app…** from the command palette, or use the apps below. Helenite asks you to allow each one the first time.
 
 - **Design System**: every part live above its code, which you can edit and run, and the theme's tokens ([about](<Apps/Design System/README.md>)).
-- **Plugin Studio**: the guides and examples for plugins, vault apps and themes.
+- **Plugin Studio**: the guides and examples for plugins, vault apps and themes, and a **Create** page that makes a new one.
 
 ```helenite-app design-system
 ```
@@ -24,7 +24,12 @@ Run **Apps: Open app…** from the command palette, or use the apps below. Helen
 
 ## Make something
 
-From a terminal in this folder, after `pnpm install`:
+Run `pnpm install` in this folder once. Then fill in Plugin Studio's **Create** page, which hands the work to your agent or shows the command to copy:
+
+```helenite-app plugin-studio page=create height=520
+```
+
+Or run the scaffolder yourself:
 
 ```
 node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app
