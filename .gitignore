@@ -6,6 +6,11 @@ out/
 .env
 .env.*
 .emit-*
-# Per-user vault state when this repository is opened as a vault
+# Per-user vault state when this repository is opened as a vault: the config folder (settings, layout, app grants and
+# storage), session notes, the trash and agent state
 .helenite/
 .obsidian/
+.trash/
+.omc/
+.claude/
+/Chats/

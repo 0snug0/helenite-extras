@@ -2,7 +2,24 @@
 
 The Helenite design system (`packages/ui`, `ui-kit`, `types`, `base-theme`), SDK (`create-helenite`, `connectors`), agent skills (`helenite-cc`), docs, and the catalog of plugins, themes and apps that Helenite installs from.
 
-The Helenite app mounts this repository as a git submodule at `extras/`. It also builds on its own:
+## Open it as a vault
+
+To write a plugin, an app or a theme, clone this repository and open the folder in Helenite as a vault:
+
+```
+git clone https://github.com/0snug0/helenite-extras.git
+```
+
+In Helenite, choose **Open folder as vault** and pick the clone, then open [Start here](<Start here.md>). Its apps are in the vault straight away, with nothing to install or build:
+
+- **Design System**: every design-system part live, with code you can edit and run, and the theme's tokens.
+- **Plugin Studio**: the guides and examples from `docs/`, linked to the Design System app.
+
+What Helenite writes while the folder is open (its config folder, app grants, session notes) is ignored by git.
+
+## Build it
+
+The Helenite app mounts this repository as a git submodule at `extras/`, and lists `extras/Apps` so the same apps show up in its vault. The repository also builds on its own:
 
 ```
 pnpm install
@@ -25,6 +42,7 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | `docs/dev`, `docs/design-system` | The developer guide and the design-system reference |
 | `catalog/plugins/*` | Plugins that ship from here |
 | `templates/movie-tv` | A vault template; its `Apps/Media` is a catalog app |
+| `Apps/Design System` | A vault app showing every `@helenite/ui-kit` part and the theme's tokens. `scripts/design-system-app.mjs` regenerates its generated files (tests fail while they are stale; see [its README](<Apps/Design System/README.md>)) |
 | `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/`, linked to the Design System app. Open this repository as a vault to use it; `scripts/plugin-studio-docs.mjs` regenerates its `docs.js` and `ui-kit.js` (a test fails while they are stale) |
 | `catalog.json` | What the plugin browser lists |
 
@@ -41,6 +59,8 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | `repo` | Or an item in another GitHub repository (`owner/name`): installed as an Obsidian-style release (plugin) or theme repository |
 
 Exactly one of `path` and `repo`. The app reads `catalog.json` at the latest release tag and drops any entry that breaks these rules (`scripts/catalog.mjs` is the reference; `node --test test/` checks the real file). The browser shows extras and Obsidian side by side and the extras entry wins on the same id. Design systems are not installed from the browser yet (they are used through `create-helenite --design-system`).
+
+The apps in `Apps/` are not catalog entries: they come with a clone of this repository, where they match the sources and docs beside them. The catalog's in-repository paths stay `catalog/` and `templates/`.
 
 ## Releasing
 

@@ -1,0 +1,49 @@
+/* @helenite/ui-kit: the parts @helenite/ui does not provide (card grid, posters, picker, calendar strip). Every @helenite/ui
+   part (buttons, tables, states, badges, form controls, tabs, toolbar, card, lists) is styled by design-system.css; a
+   card grid's cards are `ui.card`'s hel-card, hel-card-body and hel-card-title, styled there too.
+   Styled only by theme variables (--background-*, --text-*, --interactive-*, --size-*, --radius-*).
+   No literal colours: a theme switch reaches the frame because the host forwards every --* property. */
+
+.hel-card-main:focus-visible, .hel-poster-item:focus-visible, .hel-cal-day:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+
+/* cards and posters */
+.hel-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--hel-card-min, 150px), 1fr)); gap: var(--size-4-3); }
+.hel-card-main { all: unset; display: flex; flex-direction: column; width: 100%; cursor: pointer; color: var(--text-normal); }
+.hel-card-main:hover { background: var(--background-modifier-hover); }
+.hel-card-poster, .hel-poster { aspect-ratio: 2 / 3; background: var(--background-modifier-hover); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hel-card-poster img, .hel-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hel-poster-initial { font-size: var(--font-ui-large); color: var(--text-faint); }
+.hel-card-sub, .hel-card-meta { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.hel-card-badges { display: flex; flex-wrap: wrap; gap: var(--size-4-1); }
+.hel-card-remove { position: absolute; top: var(--size-4-1); right: var(--size-4-1); border: 0; border-radius: var(--radius-s); background: var(--background-primary); color: var(--text-muted); cursor: pointer; opacity: 0; }
+.hel-card:hover .hel-card-remove, .hel-card-remove:focus-visible { opacity: 1; }
+.hel-row-title { font-size: var(--font-ui-medium); margin: 0 0 var(--size-4-2); }
+.hel-row-track { display: flex; gap: var(--size-4-3); overflow-x: auto; padding-bottom: var(--size-4-2); scroll-snap-type: x proximity; }
+.hel-poster-item { all: unset; flex: 0 0 110px; cursor: pointer; scroll-snap-align: start; color: var(--text-normal); }
+.hel-poster-item .hel-poster { border-radius: var(--radius-s); }
+.hel-poster-title { font-size: var(--font-ui-smaller); margin-top: var(--size-4-1); }
+.hel-poster-sub { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+
+/* picker */
+.hel-picker { display: flex; flex-direction: column; gap: var(--size-4-2); }
+.hel-picker-list { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-s); max-height: 22em; overflow-y: auto; background: var(--background-primary); }
+.hel-option { display: flex; justify-content: space-between; gap: var(--size-4-3); padding: var(--size-4-2) var(--size-4-3); cursor: pointer; font-size: var(--font-ui-small); color: var(--text-normal); }
+.hel-option:hover, .hel-option.is-active { background: var(--background-modifier-hover); }
+.hel-option.is-selected { background: var(--interactive-accent); color: var(--text-on-accent); }
+.hel-option.is-disabled { opacity: .5; cursor: default; }
+.hel-option-detail { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.hel-option.is-selected .hel-option-detail { color: inherit; }
+.hel-option-none { padding: var(--size-4-3); color: var(--text-muted); text-align: center; }
+
+/* calendar strip */
+.hel-cal { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--size-4-1); }
+.hel-cal-day { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--size-4-2); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-s); background: var(--background-secondary); color: var(--text-normal); font: inherit; cursor: pointer; }
+.hel-cal-day:hover { background: var(--background-modifier-hover); }
+.hel-cal-day.is-today { border-color: var(--interactive-accent); }
+.hel-cal-day.is-selected { background: var(--interactive-accent); color: var(--text-on-accent); }
+.hel-cal-dow { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.hel-cal-day.is-selected .hel-cal-dow { color: inherit; }
+.hel-cal-num { font-size: var(--font-ui-medium); font-weight: var(--font-semibold); }
+.hel-cal-dots { display: flex; gap: 2px; min-height: 6px; }
+.hel-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); display: inline-block; }
+.hel-cal-more { font-size: var(--font-ui-smaller); color: var(--text-faint); }
