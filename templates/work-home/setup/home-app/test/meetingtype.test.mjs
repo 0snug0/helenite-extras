@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TYPES, accountInTitle, classifyInvite, contextOf, customerGuess, listOf, selfOf } from "../src/lib/meetingtype.js";
+import { NO_PREP, TYPES, accountInTitle, classifyInvite, contextOf, customerGuess, hasPrep, listOf, prepArgs, prepReadyText, selfOf } from "../src/lib/meetingtype.js";
 
 // Made-up people and domains: example.com is "us", the rest are customers, a partner, candidates and calendars.
 const ME = "me@example.com";
@@ -84,4 +84,26 @@ test("a customer meeting with no account guesses a name from the customer's doma
 	assert.equal(customerGuess(CASES[1][1], opts), "Agency");
 	assert.equal(customerGuess(ev("x", [ME, "a@reseller.test", "b@mail.prospect.co.uk"]), opts), "Prospect");
 	assert.equal(customerGuess(ev("x", [ME, "a@gmail.com"]), opts), "");
+});
+
+test("Prep: hidden for company and focus only, and the type goes with the request", () => {
+	assert.deepEqual([...NO_PREP], ["company", "focus"]);
+	for (const t of Object.keys(TYPES)) assert.equal(hasPrep(t), !["company", "focus"].includes(t), t);
+	const e = { title: "NorCal Pod Huddle", date: "2026-11-30", start: "11:30" };
+	assert.deepEqual(prepArgs(e, { eventId: "abc", type: "pod" }), { eventId: "abc", title: "NorCal Pod Huddle", date: "2026-11-30", start: "11:30", type: "pod" });
+	assert.deepEqual(prepArgs(e, { eventId: "abc", account: "Acme", meeting: "Meetings/x.md", type: "customer" }),
+		{ eventId: "abc", title: "NorCal Pod Huddle", date: "2026-11-30", start: "11:30", account: "Acme", meeting: "Meetings/x.md", type: "customer" });
+	assert.equal("type" in prepArgs(e, { type: "unknown" }), false, "an unknown type is left to the bridge");
+	assert.equal("type" in prepArgs(e, { type: "bogus" }), false);
+});
+
+test("the prep notice names the type", () => {
+	assert.equal(prepReadyText("pod", "Meetings/2026/11/20261130-Pod.md", "Pod"), "Pod prep is ready: 20261130-Pod.md");
+	assert.equal(prepReadyText("customer-internal", "", "Acme review"), "Customer-internal prep is ready for Acme review");
+	assert.equal(prepReadyText("unknown", "a/b.md", "x"), "Prep is ready: b.md");
+});
+
+test("the schedule's kind wins over the invite", () => {
+	assert.equal(classifyInvite(ev("Weekly Forecast", [ME, ...us("a", "b")], ME, { kind: "pod" }), opts), "pod");
+	assert.equal(classifyInvite(ev("Weekly Forecast", [ME, ...us("a", "b")], ME, { kind: "nonsense" }), opts), "team");
 });

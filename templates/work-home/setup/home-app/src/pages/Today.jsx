@@ -8,7 +8,7 @@ import { addDays, clockLabel, isoWeek, parseYmd, startOfWeek, ymd } from "../lib
 import { OVERRIDE_PREFIX, accountFor, hide, isHidden, overridesOf, unhide } from "../lib/schedule.js";
 import { accountNames, accountNote, accountsMet, matchMeeting, meetingsBetween, prepNoteFor } from "../lib/meetings.js";
 import { filterEvents, filtersOf, firstName, isPast, multiCountOf, openDate, rangeTitle, responseOf, scheduleParams, stepOf, stripOf, viewLabel, viewOf, viewSize } from "../lib/timegrid.js";
-import { accountInTitle, classifyInvite, contextOf, customerGuess, selfOf } from "../lib/meetingtype.js";
+import { TYPES, accountInTitle, classifyInvite, contextOf, customerGuess, hasPrep, prepArgs, prepReadyText, selfOf } from "../lib/meetingtype.js";
 import { personLine, timeGrid } from "../components/TimeGrid.js";
 
 const RESPONSE_TEXT = { tentative: "tentative", needsAction: "no response", declined: "declined" };
@@ -91,15 +91,16 @@ export default function Today() {
 	const nav = (next = {}, f = filters, opts) => go(scheduleParams({ view, date, filters: f, ...next }), opts);
 	const move = (n) => nav({ date: ymd(addDays(parseYmd(openDate(view, date)), n * stepOf(view))) });
 
-	// The matched meeting note supplies what the schedule may lack: the event id; the account is the one shown.
-	const prep = (ev, account) => {
+	// The matched meeting note supplies what the schedule may lack: the event id; the account and type are the ones shown
+	// (the type picks the bridge's prompt for that kind of meeting).
+	const prep = (ev, account, type) => {
 		const n = notes.get(ev.id)?.note;
 		const eventId = (ev.source !== "note" ? ev.id : "") || String(n?.fm?.[s.eventIdField] ?? "").trim();
-		return requests.run(`prep:${ev.id}`, "prep", { eventId, title: ev.title, date: ev.date, start: ev.start, ...(account ? { account } : {}), ...(n?.path ? { meeting: n.path } : {}) }, {
-			label: "Prep",
+		return requests.run(`prep:${ev.id}`, "prep", prepArgs(ev, { eventId, account, meeting: n?.path ?? "", type }), {
+			label: TYPES[type] && type !== "unknown" ? `${TYPES[type].label} prep` : "Prep",
 			done: (out) => {
 				const path = typeof out === "string" ? out : out?.path;
-				notice(path ? `Prep is ready: ${path.split("/").pop()}` : `Prep is ready for ${ev.title}`, { kind: "success" });
+				notice(prepReadyText(type, path, ev.title), { kind: "success" });
 				if (path) api.workspace.openNote(path);
 				refresh();
 			},
@@ -171,15 +172,17 @@ export default function Today() {
 		else chip(line, { icon: "plus", label: "Assign this meeting to an account", cls: "home-mini", onClick: () => pickAccount(ev) });
 
 		// 3. Prep, or the prep note once there is one (so a second click cannot write over a brief), and the organizer. A
-		// focus block, an event or a company meeting has nothing to prep.
+		// focus block or a company meeting has nothing to prep.
 		const p = el(c, "div", "home-ev-line");
 		if (prepNote) {
 			const a = link(p, "", () => api.workspace.openNote(prepNote.path));
 			renderIcon(el(a, "span", "home-ev-icon"), "file-text");
 			a.append("Prep note");
-		} else if (!["focus", "event", "company"].includes(type)) {
+		} else if (hasPrep(type)) {
 			const busy = requests.busy.has(`prep:${ev.id}`);
-			const b = chip(p, { icon: "sparkles", text: busy ? "Prepping…" : "Prep", label: `Prep for ${ev.title}`, onClick: () => prep(ev, account) });
+			const kind = TYPES[type] && type !== "unknown" ? ` (${TYPES[type].label})` : "";
+			const b = chip(p, { icon: "sparkles", text: busy ? "Prepping…" : "Prep", label: `Prep for ${ev.title}${kind}`, onClick: () => prep(ev, account, type) });
+			if (kind) b.title = `${TYPES[type].label} prep`;
 			if (busy) { b.disabled = true; b.setAttribute("aria-busy", "true"); }
 		}
 		const who = firstName(ev.owner);

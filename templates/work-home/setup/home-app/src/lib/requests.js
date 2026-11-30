@@ -10,7 +10,7 @@
 
 /** The actions a bridge serves, and the args each takes. */
 export const ACTIONS = {
-	prep: ["eventId", "title", "date", "start"],
+	prep: ["eventId", "title", "date", "start", "account", "meeting", "type"],
 	triage: [],
 	followups: [],
 	"combine-parts": ["path"],

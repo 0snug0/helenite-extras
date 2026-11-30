@@ -71,3 +71,8 @@ test("a half-written result is read again; another request's result is ignored; 
 	} });
 	assert.equal(await sendRequest(f.api, "summarize", { path: "Reviews/2026-W48.md" }, { ...f.o, folder: "Other/Requests/", bridgeMs: 10_000 }), 2);
 });
+
+test("prep takes the account, the meeting note and the type", () => {
+	const args = { eventId: "e", title: "T", date: "2026-11-30", start: "13:30", account: "Acme", meeting: "Meetings/x.md", type: "customer" };
+	assert.deepEqual(requestOf("1-abcdef", "prep", args, new Date(0)).args, args);
+});

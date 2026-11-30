@@ -28,6 +28,27 @@ const KEYWORDS = [
 ];
 const PERSONAL = new Set(["gmail.com", "googlemail.com", "yahoo.com", "hotmail.com", "outlook.com", "live.com", "icloud.com", "me.com", "aol.com", "proton.me", "protonmail.com"]);
 
+/** Types with nothing to prep: the card shows no Prep button, and the bridge refuses one. */
+export const NO_PREP = Object.freeze(["company", "focus"]);
+export const hasPrep = (type) => !NO_PREP.includes(type);
+
+/**
+ * The prep request's args for a meeting: the event id (the matched meeting note's when the schedule has none), the
+ * account shown, the meeting note and the type (left out when unknown, so the bridge works it out).
+ */
+export function prepArgs(ev, { eventId = "", account = "", meeting = "", type = "" } = {}) {
+	return {
+		eventId, title: ev.title, date: ev.date, start: ev.start,
+		...(account ? { account } : {}), ...(meeting ? { meeting } : {}), ...(type && TYPES[type] && type !== "unknown" ? { type } : {}),
+	};
+}
+
+/** The notice once a prep is written: "Pod prep is ready: <file>". */
+export function prepReadyText(type, path, title) {
+	const label = type && type !== "unknown" && TYPES[type] ? `${TYPES[type].label} prep` : "Prep";
+	return path ? `${label} is ready: ${String(path).split("/").pop()}` : `${label} is ready for ${title}`;
+}
+
 /** A list setting ("a.com, b.com" or ["a.com"]) as lower-case items. */
 export const listOf = (v) => (Array.isArray(v) ? v : String(v ?? "").split(",")).map((x) => String(x).trim().toLowerCase()).filter(Boolean);
 
