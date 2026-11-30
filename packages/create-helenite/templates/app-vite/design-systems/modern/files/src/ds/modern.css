@@ -18,6 +18,7 @@ body {
 	--ds-danger: var(--text-error, var(--color-red));
 	--ds-success: var(--text-success, var(--color-green));
 	--ds-ring: color-mix(in srgb, var(--ds-accent) 45%, transparent);
+	/* hel-ignore colour: the Modern design system's own soft shadow, mixed down from black */
 	--ds-shadow: 0 1px 2px color-mix(in srgb, black 12%, transparent), 0 4px 12px color-mix(in srgb, black 8%, transparent);
 	--ds-gap: var(--size-4-3, 12px);
 }
@@ -29,13 +30,13 @@ body {
 	/* Responsive: columns that fit the container (--ds-min is the narrowest a column gets) and re-wrap as it resizes. */
 	.ds-grid { display: grid; gap: var(--ds-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ds-min, 14rem)), 1fr)); }
 	.ds-muted { color: var(--ds-muted); }
-	.ds-title { margin: 0; font-size: 1.25em; font-weight: 600; letter-spacing: -0.01em; color: var(--ds-text); }
+	.ds-title { margin: 0; font-size: 1.25em; font-weight: var(--font-semibold, 600); letter-spacing: -0.01em; color: var(--ds-text); }
 
 	.ds-card { background: var(--ds-surface-2); border: 1px solid var(--ds-border); border-radius: var(--ds-radius); box-shadow: var(--ds-shadow); color: var(--ds-text); }
-	.ds-card-header { padding: var(--ds-gap) calc(var(--ds-gap) * 1.25) 0; font-weight: 600; }
+	.ds-card-header { padding: var(--ds-gap) calc(var(--ds-gap) * 1.25) 0; font-weight: var(--font-semibold, 600); }
 	.ds-card-body { padding: calc(var(--ds-gap) * 1.25); display: flex; flex-direction: column; gap: var(--ds-gap); }
 
-	.ds-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 2.25em; padding: 0 1em; font: inherit; font-weight: 500; line-height: 1; color: var(--ds-text); background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-sm); box-shadow: none; cursor: pointer; transition: background-color .12s, border-color .12s, box-shadow .12s; }
+	.ds-button { display: inline-flex; align-items: center; justify-content: center; gap: var(--size-2-3, 6px); height: 2.25em; padding: 0 1em; font: inherit; font-weight: var(--font-medium, 500); line-height: 1; color: var(--ds-text); background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-sm); box-shadow: none; cursor: pointer; transition: background-color .12s, border-color .12s, box-shadow .12s; }
 	.ds-button:hover:not(:disabled) { background: var(--ds-hover); }
 	.ds-button:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ds-ring); }
 	.ds-button:disabled { opacity: .5; cursor: not-allowed; }
@@ -50,12 +51,12 @@ body {
 	.ds-input:focus { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-ring); }
 	.ds-input::placeholder { color: var(--ds-muted); }
 
-	.ds-badge { display: inline-flex; align-items: center; padding: .1em .6em; font-size: .8em; font-weight: 500; border-radius: 999px; color: var(--ds-muted); background: var(--ds-hover); }
+	.ds-badge { display: inline-flex; align-items: center; padding: .1em .6em; font-size: .8em; font-weight: var(--font-medium, 500); border-radius: 999px; color: var(--ds-muted); background: var(--ds-hover); }
 	.ds-badge.is-accent { color: var(--ds-accent); background: color-mix(in srgb, var(--ds-accent) 15%, transparent); }
 	.ds-badge.is-success { color: var(--ds-success); background: color-mix(in srgb, var(--ds-success) 15%, transparent); }
 	.ds-badge.is-danger { color: var(--ds-danger); background: color-mix(in srgb, var(--ds-danger) 15%, transparent); }
 
-	.ds-stat { display: flex; flex-direction: column; gap: 2px; }
+	.ds-stat { display: flex; flex-direction: column; gap: var(--size-2-1, 2px); }
 	.ds-stat-value { font-size: 1.8em; font-weight: 650; letter-spacing: -0.02em; line-height: 1.1; color: var(--ds-text); }
 	.ds-stat-label { font-size: .85em; color: var(--ds-muted); }
 
@@ -65,14 +66,14 @@ body {
 	.ds-list-item.is-clickable { cursor: pointer; }
 	.ds-list-item.is-clickable:hover { background: var(--ds-hover); }
 
-	.ds-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--ds-border); }
+	.ds-tabs { display: flex; gap: var(--size-2-1, 2px); border-bottom: 1px solid var(--ds-border); }
 	.ds-tab { padding: .5em .9em; font: inherit; color: var(--ds-muted); background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: 0; box-shadow: none; cursor: pointer; }
 	.ds-tab:hover { color: var(--ds-text); }
 	.ds-tab[aria-selected="true"] { color: var(--ds-text); border-bottom-color: var(--ds-accent); }
 	.ds-tab:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ds-ring); }
 
-	.ds-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: calc(var(--ds-gap) * 2); text-align: center; color: var(--ds-muted); border: 1px dashed var(--ds-border); border-radius: var(--ds-radius); }
-	.ds-empty-title { font-weight: 600; color: var(--ds-text); }
+	.ds-empty { display: flex; flex-direction: column; align-items: center; gap: var(--size-2-3, 6px); padding: calc(var(--ds-gap) * 2); text-align: center; color: var(--ds-muted); border: 1px dashed var(--ds-border); border-radius: var(--ds-radius); }
+	.ds-empty-title { font-weight: var(--font-semibold, 600); color: var(--ds-text); }
 }
 
 /* Narrow containers (a sidebar, a small tab): tighter spacing, scrolling tabs, wrapping rows. The nearest size container
