@@ -5,8 +5,9 @@
   "description": "Scaffolds a Helenite plugin, theme, vault app or multi-page vault app: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages.",
   "type": "module",
   "bin": { "create-helenite": "bin.mjs" },
-  "files": ["bin.mjs", "assets.mjs", "vendor.mjs", "templates", "vendor", "README.md"],
+  "files": ["bin.mjs", "import-obsidian.mjs", "assets.mjs", "vendor.mjs", "templates", "vendor", "README.md"],
   "scripts": {
-    "prepack": "node vendor.mjs"
+    "prepack": "node vendor.mjs",
+    "test": "node --test test/"
   }
 }

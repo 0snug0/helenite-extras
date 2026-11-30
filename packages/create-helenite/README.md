@@ -1,6 +1,6 @@
 # create-helenite
 
-Scaffolds a Helenite plugin, theme, vault app or multi-page vault app. Private: it is not on npm, so run it from a helenite-extras checkout (or `extras/` in the app).
+Scaffolds a Helenite plugin, theme, vault app or multi-page vault app, and imports an Obsidian vault (below). Private: it is not on npm, so run it from a helenite-extras checkout (or `extras/` in the app).
 
 ```
 node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style tailwind] [--design-system modern]
@@ -21,6 +21,51 @@ Templates are in `templates/<template>/`. `{{id}}` and (plugin) `{{helenite}}` a
 `pnpm pack` runs `vendor.mjs` first, which saves the types, the ui-kit bundle and the shell files in `vendor/`, so the tarball also works away from a checkout.
 
 Guide: [docs/dev](../../docs/dev/README.md). Tests: `plugins/core-build/test/create-helenite.test.ts`.
+
+## Importing an Obsidian vault
+
+```
+node packages/create-helenite/bin.mjs --import-obsidian <source> <dest> [--rules rules.json] [--apply] [--force]
+```
+
+Copies an Obsidian vault into a new Helenite vault, leaving out the clutter and tidying frontmatter. It never writes to `<source>`, and refuses a `<dest>` inside it.
+
+- **Dry run** (the default): writes only `<dest>/Import report.md`, which lists the totals, the files skipped (by rule), remapped, the frontmatter changes, the link rewrites, the links it cannot resolve, collisions (two files landing on one path, compared without case: the first is kept) and the Obsidian community plugins found, with whether each is enabled.
+- **`--apply`**: copies the files. Notes get their frontmatter normalized and their links rewritten; every other file is copied byte for byte (with its modified time). It refuses a `<dest>` holding anything but `Import report.md` unless `--force`, and writes the report too.
+
+Links are resolved as Obsidian does (a full path with or without `.md`, else a unique name, case-insensitive). A wikilink or embed (`[[path|alias]]`, `![[path#heading]]`, `[[path#^block]]`) or a relative markdown link is rewritten only when it would find another file, or none, after the import, keeping its heading, block and alias. A bare name that still finds its note stays as it is. Links in code are left alone.
+
+### Rules
+
+`--rules rules.json` is merged over the built-in defaults: arrays concatenate, objects merge key by key, and a `true`/`false` replaces the default.
+
+```json
+{
+  "skip": ["Archive/**"],
+  "skipEmpty": true,
+  "skipNames": ["Untitled*.md", "Untitled*.base"],
+  "remap": [{ "match": "^Notes/(\\d{4})-(\\d{2})-\\d{2} (.*)$", "to": "Meetings/$1/$2/$3" }],
+  "frontmatter": {
+    "keyAliases": { "type": "Type" },
+    "unquote": true,
+    "valueAliases": { "Type": { "interview": "Interview" } },
+    "dropKeys": []
+  }
+}
+```
+
+| Rule | What it does |
+| --- | --- |
+| `skip` | Globs over the vault-relative path: `**` spans folders (`**/` also matches none), `*` and `?` stay within one, `[0-9]` is a class. A `folder/**` glob skips the folder without reading it. Defaults: `.obsidian/**`, `.trash/**`, `.git/**`, `**/.DS_Store`, `**/*.bak`, `**/*.bak.*`, `**/*.bak[0-9]*.*`, `.smart-env/**`, `.makemd/**`, `**/.space/**`, `**/.omc/**`, `.claude/**`, `.claudian/**`, `.obsidian-backup*/**`, `**/node_modules/**`. |
+| `skipEmpty` | Skips notes that are empty or only whitespace (default `true`). |
+| `skipNames` | Globs over the file name alone (defaults above). |
+| `remap` | `{ match, to }` pairs: `match` is a regular expression tested on the vault-relative POSIX path, the first that matches wins, and the path becomes `path.replace(match, to)` (so `$1` is a group). Unmatched files keep their path. |
+| `frontmatter.keyAliases` | Renames a top-level key (`type` to `Type`), unless the note already has the new key. |
+| `frontmatter.unquote` | `"Email"` becomes `Email` when the plain value reads back as the same string (not `"42"`, `"yes"`, `"2024-01-01"`, `"a: b"` or `"[[Note]]"`), for values and list items (default `true`). |
+| `frontmatter.valueAliases` | Per key (after `keyAliases`), replaces a whole value or list item. |
+| `frontmatter.dropKeys` | Removes these top-level keys and their nested lines. |
+
+Frontmatter is edited line by line, never re-serialized, so key order, comments and line endings stay as they were. Symlinks are not followed (the report lists them). `.canvas` and `.base` files are copied as they are, so a path inside one that points at a remapped file is not updated. Tests: `test/import-obsidian.test.mjs` (`pnpm --filter create-helenite test`).
 
 ## Adding a CSS framework or design system
 

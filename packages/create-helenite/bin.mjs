@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// create-helenite: scaffolds a Helenite plugin, theme, vault app or multi-page vault app from templates/<template>.
+// create-helenite: scaffolds a Helenite plugin, theme, vault app or multi-page vault app from templates/<template>,
+// or imports an Obsidian vault (--import-obsidian, in import-obsidian.mjs).
 // Guide: docs/dev/getting-started.md in the helenite-extras repository.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
@@ -31,7 +32,7 @@ const ID = /^[a-z][a-z0-9-]{1,40}$/;
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--app-dir <vault>/Apps/My\ Thing]';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--app-dir <vault>/Apps/My\ Thing]\n       node packages/create-helenite/bin.mjs --import-obsidian <source> <dest> [--rules rules.json] [--apply] [--force]';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -105,6 +106,11 @@ function files(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
 }
 
+// --import-obsidian copies an Obsidian vault into a new Helenite vault (import-obsidian.mjs); it scaffolds nothing.
+if (process.argv.includes('--import-obsidian')) {
+  const { main } = await import('./import-obsidian.mjs');
+  process.exit(main(process.argv.slice(2)));
+}
 const args = parseArgs(process.argv.slice(2));
 const { id, name } = names(args);
 const dest = resolve(args.dir);
