@@ -33,7 +33,12 @@ export default function Today() {
 	const step = view === "week" ? 7 : 1;
 	const move = (n) => go({ page: "today", view, date: ymd(addDays(parseYmd(date), n * step)) });
 
-	const prep = (ev) => requests.run(`prep:${ev.id}`, "prep", { eventId: ev.source === "json" ? ev.id : "", title: ev.title, date: ev.date, start: ev.start }, {
+	// The matched meeting note supplies what the schedule may lack: the event id and the account.
+	const prep = (ev) => {
+		const n = notes.get(ev.id);
+		const eventId = (ev.source === "json" ? ev.id : "") || String(n?.fm?.[s.eventIdField] ?? "").trim();
+		const account = String(n?.fm?.[s.accountField] ?? "").trim();
+		return requests.run(`prep:${ev.id}`, "prep", { eventId, title: ev.title, date: ev.date, start: ev.start, ...(account ? { account } : {}), ...(n?.path ? { meeting: n.path } : {}) }, {
 		label: "Prep",
 		done: (out) => {
 			const path = typeof out === "string" ? out : out?.path;
@@ -42,6 +47,7 @@ export default function Today() {
 			refresh();
 		},
 	});
+	};
 
 	const drawSchedule = (el) => {
 		const title = view === "week" ? `Schedule · week of ${dayLabel(ymd(monday))}` : `Schedule · ${dayLabel(date)}${date === todayDate ? " (today)" : ""}`;

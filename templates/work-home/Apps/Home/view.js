@@ -1747,18 +1747,23 @@ function ir() {
 		page: "today",
 		view: p,
 		date: q(J(sn(m), e * S))
-	}), ee = (t) => s.run(`prep:${t.id}`, "prep", {
-		eventId: t.source === "json" ? t.id : "",
-		title: t.title,
-		date: t.date,
-		start: t.start
-	}, {
-		label: "Prep",
-		done: (n) => {
-			let r = typeof n == "string" ? n : n?.path;
-			U(r ? `Prep is ready: ${r.split("/").pop()}` : `Prep is ready for ${t.title}`, { kind: "success" }), r && e.workspace.openNote(r), l();
-		}
-	}), w = (t) => {
+	}), ee = (n) => {
+		let r = b.get(n.id), i = (n.source === "json" ? n.id : "") || String(r?.fm?.[t.eventIdField] ?? "").trim(), a = String(r?.fm?.[t.accountField] ?? "").trim();
+		return s.run(`prep:${n.id}`, "prep", {
+			eventId: i,
+			title: n.title,
+			date: n.date,
+			start: n.start,
+			...a ? { account: a } : {},
+			...r?.path ? { meeting: r.path } : {}
+		}, {
+			label: "Prep",
+			done: (t) => {
+				let r = typeof t == "string" ? t : t?.path;
+				U(r ? `Prep is ready: ${r.split("/").pop()}` : `Prep is ready for ${n.title}`, { kind: "success" }), r && e.workspace.openNote(r), l();
+			}
+		});
+	}, w = (t) => {
 		let n = H(t, {
 			title: p === "week" ? `Schedule · week of ${mn(q(h))}` : `Schedule · ${mn(m)}${m === f ? " (today)" : ""}`,
 			icon: "calendar"
