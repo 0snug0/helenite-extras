@@ -189,7 +189,13 @@ for (const [rel, text] of Object.entries(extra)) {
 
 const rel = relative(process.cwd(), dest);
 const shown = rel && !rel.startsWith('..') ? rel : dest;
-const next = {
+// Written straight where Helenite loads it from (a vault's Apps folder, a themes folder): there is nothing to copy.
+const into = basename(dirname(dest));
+const next = into === 'Apps' && (args.template === 'app' || args.template === 'app-pages') ? [
+  '  Approve its permissions and open it with the command "Apps: Open app…".',
+] : into === 'themes' && args.template === 'theme' ? [
+  `  Pick "${name}" in Settings, Appearance, under Themes.`,
+] : {
   plugin: [
     `  cd ${shown}`,
     '  npm install',
@@ -219,4 +225,4 @@ const next = {
     '  and open it with the command "Apps: Open app…". Add pages under pages/ and list them in view.js.',
   ],
 }[args.template];
-console.log(`Created ${args.template} "${name}" (${id}) in ${shown}\n\nNext:\n${next.join('\n')}\n\nGuide: docs/dev/getting-started.md`);
+console.log(`Created ${args.template} "${name}"${args.template === 'theme' ? '' : ` (${id})`} in ${shown}\n\nNext:\n${next.join('\n')}\n\nGuide: docs/dev/getting-started.md`);

@@ -79,6 +79,14 @@ test('the brief carries the description, the scaffold command, the folders not t
   for (const kind of ['plugin', 'app', 'theme']) assert.ok(openSteps(project({ kind, name: 'N1' })).length >= 2);
 });
 
+test('a theme needs no id, so a name that makes none still works, and it says only to pick it', (t) => {
+  const dir = vault(t);
+  const r = run(dir, command(project({ kind: 'theme', name: '80s' })));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Created theme "80s" in [\s\S]*Pick "80s" in Settings, Appearance/);
+  assert.doesNotMatch(r.stdout, /Copy /);
+});
+
 for (const name of NAMES) {
   test(`theme ${JSON.stringify(name)}: the command writes it into the vault's themes, once`, (t) => {
     const dir = vault(t);
