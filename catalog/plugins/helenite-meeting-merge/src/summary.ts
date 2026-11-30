@@ -5,12 +5,22 @@ import { escapeMarkers, findBlocks, isEmptyBlock, replaceInner, splitFrontmatter
 export const SUMMARY = 'MEETING SUMMARY';
 
 /** The note's filled source blocks, in the order they appear. */
+/** The source names to look for: upper case, never the combined summary itself (it must not feed on itself). */
+const wanted = (names: string[]): Set<string> => new Set(names.map((n) => n.trim().toUpperCase()).filter((n) => n && n !== SUMMARY));
+
+/** A block's name as a source: `ZOOM NOTES`, or `ZOOM NOTES (merged)` for the copy a merge added. */
+const label = (b: Block): string => (b.merged ? `${b.name} (merged)` : b.name);
+
+/** The distinct source names of these blocks: a merged copy of a source is that source. */
+export const sourceNames = (blocks: Block[]): string[] => [...new Set(blocks.map((b) => b.name))];
+
+/** The note's filled source blocks, in the order they appear; a merge's copy `X (merged)` counts as source X too. */
 export function sourceBlocks(text: string, names: string[]): Block[] {
-  const want = new Set(names.map((n) => n.trim().toUpperCase()));
+  const want = wanted(names);
   const seen = new Set<string>();
   return findBlocks(splitFrontmatter(text).body).filter((b) => {
-    if (!want.has(b.name) || isEmptyBlock(b) || seen.has(b.name)) return false;
-    seen.add(b.name);
+    if (!want.has(b.name) || isEmptyBlock(b) || seen.has(label(b))) return false;
+    seen.add(label(b));
     return true;
   });
 }
@@ -18,7 +28,7 @@ export function sourceBlocks(text: string, names: string[]): Block[] {
 /** A short fingerprint of the sources (FNV-1a), so the summary is written again only when they change. */
 export function sourceHash(blocks: Block[]): string {
   let h = 0x811c9dc5;
-  const text = blocks.map((b) => `${b.name}\u0000${b.inner.trim()}`).join('\u0001');
+  const text = blocks.map((b) => `${label(b)}\u0000${b.inner.trim()}`).join('\u0001');
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);
     h = Math.imul(h, 0x01000193) >>> 0;
@@ -121,7 +131,7 @@ export function modelFreeSummary(blocks: Block[], threshold = 0.85): string {
 
 /** The prompt sent to the summary command on stdin. */
 export function commandPrompt(blocks: Block[]): string {
-  const parts = blocks.map((b) => `=== ${b.name} ===\n${b.inner.trim()}`);
+  const parts = blocks.map((b) => `=== ${label(b)} ===\n${b.inner.trim()}`);
   return [
     'Several tools summarized the same meeting. Combine their summaries into one.',
     'Write markdown only: #### headings (for example Key Outcomes, Decisions, Action Items) with bullet points under them.',
@@ -144,7 +154,7 @@ export function cleanCommandOutput(out: string): string {
 
 /** The block's content: a line naming the sources, then the summary. */
 export function summaryContent(summary: string, blocks: Block[]): string {
-  const names = blocks.map((b) => b.name.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()));
+  const names = sourceNames(blocks).map((n) => n.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()));
   return `*Combined from ${names.join(' and ')}.*\n\n${summary.trim()}`;
 }
 
@@ -179,7 +189,7 @@ export interface SourceRange {
  * the lines after such a heading until the user opens them; a block with no heading of its own is never hidden.
  */
 export function sourceRanges(text: string, names: string[]): SourceRange[] {
-  const want = new Set(names.map((n) => n.trim().toUpperCase()));
+  const want = wanted(names);
   const lineAt = (offset: number) => text.slice(0, offset).split('\n').length - 1;
   const lines = text.split('\n');
   const out: SourceRange[] = [];
@@ -187,6 +197,12 @@ export function sourceRanges(text: string, names: string[]): SourceRange[] {
     if (!want.has(b.name)) continue;
     let h = lineAt(b.start) - 1;
     while (h >= 0 && !lines[h].trim()) h--;
+    // A merged copy right after its source block is hidden with it.
+    const prev = out[out.length - 1];
+    if (prev && prev.to === h) {
+      prev.to = lineAt(b.end);
+      continue;
+    }
     if (h < 0 || !/^#{1,6}[ \t]+\S/.test(lines[h])) continue;
     out.push({ name: b.name, heading: h, to: lineAt(b.end) });
   }

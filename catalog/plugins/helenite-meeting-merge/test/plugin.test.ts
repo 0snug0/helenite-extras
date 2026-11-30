@@ -156,3 +156,27 @@ it('combines the summaries shortly after a meeting note gets a second source', a
   await until(() => expect(disk(path)).toContain('<!-- BEGIN MEETING SUMMARY -->\n*Combined from Zoom Notes and Local Summary.*\n\n- Ship it.\n- Write the notes\n<!-- END MEETING SUMMARY -->'));
   await until(() => expect(disk(path)).toMatch(/Summary-Sources:\n\s+- ZOOM NOTES\n\s+- LOCAL SUMMARY/));
 });
+
+it('merges and keeps separate only meeting notes, and merges only a pair it finds', async () => {
+  const { plugin, has } = await setup();
+  const acme = 'Meetings/20260304-Acme __ Corp - Demo.md';
+  await expect(plugin.merge(acme, 'People/Lee Park.md')).rejects.toThrow(/not a meeting note/);
+  await expect(plugin.merge(acme, 'Meetings/20260304-Globex sync.md')).rejects.toThrow(/not a duplicate pair/);
+  await expect(plugin.keepSeparate(acme, 'People/Lee Park.md')).rejects.toThrow(/not a meeting note/);
+  expect(has('People/Lee Park.md') && has('Meetings/20260304-Globex sync.md')).toBe(true);
+});
+
+it('leaves the other note in place when another writer replaced the kept note during the merge', async () => {
+  const { app, plugin, disk, has } = await setup();
+  const survivor = 'Meetings/20260304-Acme __ Corp - Demo.md';
+  const loser = 'Meetings/20260304-Acme <> Corp - Demo.md';
+  const fm = app.fileManager;
+  const original = fm.processFrontMatter.bind(fm);
+  fm.processFrontMatter = async (file: any, fn: any) => {
+    await original(file, fn);
+    if (file.path === survivor) await app.vault.modify(file, CAL); // a sync tool writes its own copy over the merge
+  };
+  await expect(plugin.merge(survivor, loser)).rejects.toThrow(/changed while merging/);
+  expect(has(loser)).toBe(true);
+  expect(disk(loser)).toBe(LOCAL);
+});

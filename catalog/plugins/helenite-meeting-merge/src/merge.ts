@@ -37,37 +37,44 @@ export function mergeFrontmatter(survivor: Record<string, unknown>, loser: Recor
   return out;
 }
 
-/** Which marker block wins when both notes have it: a filled one over an empty one, then the longer one. */
-const loserWins = (s: Block, l: Block): boolean => !isEmptyBlock(l) && (isEmptyBlock(s) || l.inner.trim().length > s.inner.trim().length);
-
 const lineKey = (line: string): string => line.trim().replace(/\s+/g, ' ');
+const blockKey = (inner: string): string => inner.split('\n').map(lineKey).filter(Boolean).join('\n');
 
 interface Chunk {
   text: string;
-  /** A marker block or a code fence: kept or dropped whole, never line by line. */
+  /** A marker block or a code fence: kept or dropped whole, by its exact text. */
   atomic: boolean;
 }
 
-/** Text cut into lines, with each marker block and each fenced code block as one piece. */
+const LIST_ITEM = /^(\s*)(?:[-*+]|\d+[.)])[ \t]/;
+const indentOf = (line: string): number => /^\s*/.exec(line)![0].length;
+const isTableLine = (line: string): boolean => line.trim().startsWith('|');
+
+/**
+ * Text cut into units: each marker block and each fenced code block, each list item with the lines indented under it,
+ * each table (its run of `|` lines), and every other line on its own.
+ */
 function chunks(text: string): Chunk[] {
   const out: Chunk[] = [];
   const pushLines = (part: string) => {
-    let fence: string[] | null = null;
-    let mark = '';
-    for (const line of part.split('\n')) {
+    const lines = part.split('\n');
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
       const f = /^\s*(```+|~~~+)/.exec(line);
-      if (fence) {
-        fence.push(line);
-        if (f && line.trim().startsWith(mark)) {
-          out.push({ text: fence.join('\n'), atomic: true });
-          fence = null;
-        }
-      } else if (f) {
-        fence = [line];
-        mark = f[1];
-      } else out.push({ text: line, atomic: false });
+      if (f) {
+        let j = i + 1;
+        while (j < lines.length && !lines[j].trim().startsWith(f[1])) j++;
+        out.push({ text: lines.slice(i, j + 1).join('\n'), atomic: true });
+        i = j;
+        continue;
+      }
+      let j = i + 1;
+      const item = LIST_ITEM.exec(line);
+      if (item) while (j < lines.length && lines[j].trim() && indentOf(lines[j]) > item[1].length) j++;
+      else if (isTableLine(line)) while (j < lines.length && isTableLine(lines[j])) j++;
+      out.push({ text: lines.slice(i, j).join('\n'), atomic: false });
+      i = j - 1;
     }
-    if (fence) out.push({ text: fence.join('\n'), atomic: true });
   };
   let at = 0;
   for (const b of findBlocks(text)) {
@@ -79,9 +86,12 @@ function chunks(text: string): Chunk[] {
   return out;
 }
 
-/** Adds what `extra` has that `target` lacks to the end of `target`'s text, before its trailing blank lines. */
+/**
+ * Adds the units of `extra` that `target` lacks to the end of `target`'s text, before its trailing blank lines. A unit
+ * counts as present only when the survivor has all its lines in a row; a unit `extra` repeats is kept each time.
+ */
 function appendUnique(target: string, extra: string, skipTitle: boolean): string {
-  const have = new Set(target.split('\n').map(lineKey));
+  const have = `\n${target.split('\n').map(lineKey).join('\n')}\n`;
   const hasTitle = /^#[ \t]/m.test(target);
   const add: string[] = [];
   for (const c of chunks(extra)) {
@@ -89,13 +99,10 @@ function appendUnique(target: string, extra: string, skipTitle: boolean): string
       if (!target.includes(c.text.trim())) add.push(c.text);
       continue;
     }
-    const k = lineKey(c.text);
+    const k = c.text.split('\n').map(lineKey).join('\n');
     if (!k) add.push('');
     else if (skipTitle && hasTitle && /^#[ \t]/.test(c.text.trim())) continue;
-    else if (!have.has(k)) {
-      have.add(k);
-      add.push(c.text);
-    }
+    else if (!have.includes(`\n${k}\n`)) add.push(c.text);
   }
   const text = add.join('\n').replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n');
   if (!text.trim()) return target;
@@ -104,33 +111,43 @@ function appendUnique(target: string, extra: string, skipTitle: boolean): string
   return `${head}${head ? '\n' : ''}${text}${tail.length ? tail : '\n'}`;
 }
 
-/** Where a marker block of this name is in the sections, if anywhere. */
-function locate(sections: Section[], name: string): { index: number; block: Block } | null {
+/** The section holding the first marker block of this name, if any, and that section's blocks of the name. */
+function locate(sections: Section[], name: string): { index: number; blocks: Block[] } | null {
   for (let i = 0; i < sections.length; i++) {
-    const block = findBlocks(sections[i].content).find((b) => b.name === name);
-    if (block) return { index: i, block };
+    const blocks = findBlocks(sections[i].content).filter((b) => b.name === name);
+    if (blocks.length) return { index: i, blocks };
   }
   return null;
 }
 
 /**
- * The survivor's body with the loser's added. Marker blocks both have keep the filled or longer one; a block only the
- * loser has comes with its section. Sections both have get the loser's lines the survivor lacks; sections only the loser
- * has are added at the end. Nothing the loser's human-written sections say is lost.
+ * The survivor's body with the loser's added. A marker block both have: an empty one is filled from the other; two filled
+ * ones that differ are both kept, the loser's as `<!-- BEGIN X (merged) -->` right after the survivor's. A block only the
+ * loser has comes with its section. Sections both have get the loser's list items, tables and lines the survivor lacks;
+ * sections only the loser has are added at the end. Nothing the loser's human-written sections say is lost.
  */
 export function mergeBodies(survivor: string, loser: string): string {
   const sections = splitSections(survivor);
   for (const ls of splitSections(loser)) {
-    let content = ls.content;
-    const blocks = findBlocks(content);
-    for (let i = blocks.length - 1; i >= 0; i--) {
-      const lb = blocks[i];
+    const blocks = findBlocks(ls.content);
+    const moved: Block[] = [];
+    for (const lb of blocks) {
       const found = locate(sections, lb.name);
       if (!found) continue;
+      moved.push(lb);
+      if (isEmptyBlock(lb) || found.blocks.some((b) => blockKey(b.inner) === blockKey(lb.inner))) continue;
       const target = sections[found.index];
-      if (loserWins(found.block, lb)) target.content = replaceInner(target.content, found.block, lb.inner);
-      content = content.slice(0, lb.start) + content.slice(lb.end);
+      const empty = found.blocks.find(isEmptyBlock);
+      if (empty) {
+        target.content = replaceInner(target.content, empty, lb.inner);
+        continue;
+      }
+      const after = found.blocks[found.blocks.length - 1].end;
+      const copy = `<!-- BEGIN ${lb.name} (merged) -->\n${lb.inner.replace(/^\n+|\s+$/g, '')}\n<!-- END ${lb.name} (merged) -->`;
+      target.content = `${target.content.slice(0, after)}\n${copy}${target.content.slice(after)}`;
     }
+    let content = ls.content;
+    for (const lb of moved.reverse()) content = content.slice(0, lb.start) + content.slice(lb.end);
     const same = sections.find((s) => headingKey(s.heading) === headingKey(ls.heading) && (s.heading === null) === (ls.heading === null));
     if (same) {
       same.content = appendUnique(same.content, content, ls.heading === null);
@@ -154,28 +171,73 @@ export interface LinkTargets {
   markdown: string;
 }
 
+/** `text` with `fn` applied to everything outside code: fenced code blocks and inline code spans are left as they are. */
+function outsideCode(text: string, fn: (prose: string) => string): string {
+  const inline = (prose: string) => prose.split(/((?<!`)(`+)(?!`)[^\n]*?(?<!`)\2(?!`))/).map((part, i) => (i % 3 === 0 ? fn(part) : i % 3 === 1 ? part : '')).join('');
+  let out = '';
+  let prose = '';
+  let fence: string | null = null;
+  for (const line of text.split(/(?<=\n)/)) {
+    const f = /^\s*(```+|~~~+)/.exec(line);
+    if (fence === null && !f) {
+      prose += line;
+      continue;
+    }
+    if (fence === null) {
+      out += inline(prose);
+      prose = '';
+      fence = f![1];
+    } else if (f && line.trim().startsWith(fence)) fence = null;
+    out += line;
+  }
+  return out + inline(prose);
+}
+
+/**
+ * `text` with each markdown link and embed outside code that `fn` gives a new path for rewritten to it. `fn` gets every
+ * target that is a path (no scheme), decoded and with `#...` cut off; null leaves the link as it is. merge() uses it to
+ * keep the loser's relative links working from the survivor's folder.
+ */
+export function rebaseLinks(text: string, fn: (path: string) => string | null): string {
+  return outsideCode(text, (prose) =>
+    prose.replace(/(!?\[[^\]\n]*\]\()(<[^>\n]+>|[^)\s]+)(\))/g, (all, open: string, raw: string, close: string) => {
+      const bare = raw.replace(/^<|>$/g, '');
+      const hash = bare.indexOf('#');
+      const path = hash < 0 ? bare : bare.slice(0, hash);
+      if (!path || /^[a-z][a-z0-9+.-]*:/i.test(path)) return all;
+      let decoded = path;
+      try {
+        decoded = decodeURI(path);
+      } catch {
+        return all;
+      }
+      const next = fn(decoded);
+      if (next === null) return all;
+      const sub = hash < 0 ? '' : bare.slice(hash);
+      return `${open}${raw.startsWith('<') ? `<${next}${sub}>` : `${encodeURI(next)}${sub}`}${close}`;
+    }),
+  );
+}
+
 /**
  * `text` with every link to the loser pointed at the survivor: wikilinks and embeds (keeping a heading or block
- * reference and an alias) and markdown links. `isLoser` says whether a link target resolves to the loser.
+ * reference and an alias, and a table's escaped `\|`) and markdown links, outside code. `isLoser` says whether a link
+ * target resolves to the loser.
  */
 export function rewriteLinks(text: string, isLoser: (target: string) => boolean, to: LinkTargets): string {
-  let out = text.replace(/(!?)\[\[([^\]|#^\n]+)((?:#|\^)[^\]|\n]*)?(\|[^\]\n]*)?\]\]/g, (all, bang: string, target: string, sub = '', alias = '') =>
-    isLoser(target.trim()) ? `${bang}[[${to.wiki}${sub}${alias}]]` : all,
+  const out = outsideCode(text, (prose) =>
+    prose.replace(/(!?)\[\[([^\]|#^\n]+?)((?:#|\^)[^\]|\n]*?)?(\\?\|[^\]\n]*)?\]\]/g, (all, bang: string, target: string, sub = '', alias = '') =>
+      isLoser(target.trim()) ? `${bang}[[${to.wiki}${sub}${alias}]]` : all,
+    ),
   );
-  out = out.replace(/(!?\[[^\]\n]*\]\()(<[^>\n]+>|[^)\s]+)(\))/g, (all, open: string, raw: string, close: string) => {
-    const bare = raw.replace(/^<|>$/g, '');
-    const hash = bare.indexOf('#');
-    const path = hash < 0 ? bare : bare.slice(0, hash);
-    if (/^[a-z][a-z0-9+.-]*:/i.test(path) || !/\.md$/i.test(path)) return all;
-    let decoded = path;
-    try {
-      decoded = decodeURI(path);
-    } catch {
-      return all;
-    }
-    if (!isLoser(decoded)) return all;
-    const sub = hash < 0 ? '' : bare.slice(hash);
-    return `${open}${raw.startsWith('<') ? `<${to.markdown}${sub}>` : `${encodeURI(to.markdown)}${sub}`}${close}`;
-  });
-  return out;
+  return rebaseLinks(out, (path) => (/\.md$/i.test(path) && isLoser(path) ? to.markdown : null));
+}
+
+/** The relative path from the note at `fromNote` to the file at `toPath`, both vault paths. */
+export function relativePath(fromNote: string, toPath: string): string {
+  const from = fromNote.split('/').slice(0, -1);
+  const to = toPath.split('/');
+  let i = 0;
+  while (i < from.length && i < to.length - 1 && from[i] === to[i]) i++;
+  return [...from.slice(i).map(() => '..'), ...to.slice(i)].join('/');
 }

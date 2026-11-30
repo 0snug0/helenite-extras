@@ -28,7 +28,7 @@ Run **Find duplicate meetings** (or **Open duplicate meetings in right sidebar**
 
 The review view lists each pair with the reason and the generated sections each note has. Click a title to open the note (Ctrl or Cmd: in a new tab), or a row for the pair's details; the tab's Back and Forward buttons move between them.
 
-**Merge** keeps one note: the one with an event id, then the one with more attendees, then the older one. It gets the other's properties (its own values win; lists are joined), its marker blocks (an empty block is filled; of two filled ones the longer stays) and every human-written line it lacks, under the same heading or as a new section at the end. Links to the other note, anywhere in the vault, point at the kept note; then the other note goes to the trash. **Keep separate** writes `Merge-Kept` in both notes, so the pair is not offered again.
+**Merge** keeps one note: the one with an event id, then the one with more attendees, then the older one. It gets the other's properties (its own values win; lists are joined), its marker blocks (an empty block is filled; when both are filled and differ, the other's is added right after as `<!-- BEGIN X (merged) -->`, which counts as source X for the combined summary) and every human-written list item (with its sub-items), table and line it lacks, under the same heading or as a new section at the end. The other note's relative links and embeds are adjusted when the kept note is in another folder. Links to the other note, anywhere in the vault, point at the kept note (not inside code); then the other note goes to the trash. If the kept note no longer has the merged text just before that (another writer replaced it), the other note is left in place and you are told. **Keep separate** writes `Merge-Kept` in both notes, so the pair is not offered again.
 
 ## Combined summary
 
@@ -42,7 +42,7 @@ Generated sections are marker blocks, each under a heading:
 <!-- END ZOOM NOTES -->
 ```
 
-When a meeting note has two or more filled blocks named in **Source sections** (default `ZOOM NOTES, LOCAL SUMMARY`), it gets one `### Summary` with a `<!-- BEGIN MEETING SUMMARY -->` block after its title, and the properties `Summary-Sources` and `Summary-Hash`. Later runs replace only the inside of that block, and only when the sources changed. Nothing outside the block is edited, and `<!--` / `-->` inside it are escaped so it cannot end itself.
+When a meeting note has two or more filled blocks named in **Source sections** (default `ZOOM NOTES, LOCAL SUMMARY`), it gets one `### Summary` with a `<!-- BEGIN MEETING SUMMARY -->` block after its title, and the properties `Summary-Sources` and `Summary-Hash`. `MEETING SUMMARY` itself is never a source. Later runs replace only the inside of that block, and only when the sources changed. Nothing outside the block is edited, and `<!--` / `-->` inside it are escaped so it cannot end itself.
 
 - **Model-free** (default): for each heading in any source, the points of every source under it, near-duplicates (85% alike) kept once, a checkbox ticked if any copy is.
 - **A command** (desktop only): runs **Command** (default `claude -p`) in your login shell in the vault folder, with the sources and instructions on stdin, and uses its stdout. If it fails, writes nothing or runs past 2 minutes, the model-free summary is used and the error is logged to the console.
@@ -58,6 +58,10 @@ await mm.merge(pathA, pathB);         // { survivor, removed, linksUpdated }
 await mm.keepSeparate(pathA, pathB);
 await mm.summarize(path);             // { path, written, reason, sources }
 ```
+
+`merge` throws unless both paths are meeting notes and `findDuplicates()` offers them as a pair; `keepSeparate` throws for a note that is not a meeting note.
+
+A tool that writes meeting notes as whole files (a calendar or recorder sync) should find its note by `Event-id`, not by file name: after a merge the other file name is gone, and a writer that recreates or overwrites it brings the duplicate back. A merge checks the kept note just before trashing the other one and stops if it was overwritten meanwhile.
 
 ## Development
 

@@ -21,6 +21,8 @@ export interface Block {
   innerStart: number;
   innerEnd: number;
   inner: string;
+  /** `<!-- BEGIN X (merged) -->`: another note's copy of block X, added by a merge. It counts as X. */
+  merged: boolean;
 }
 
 const BEGIN = /<!--[ \t]*BEGIN[ \t]+([A-Z0-9][A-Z0-9_]*(?:[ -][A-Z0-9_]+)*)\b[^\n]*?-->/g;
@@ -32,11 +34,12 @@ export function findBlocks(text: string): Block[] {
   let m: RegExpExecArray | null;
   while ((m = BEGIN.exec(text))) {
     const name = m[1];
-    const end = new RegExp(`<!--[ \\t]*END[ \\t]+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[ \\t]*-->`, 'g');
+    // Like BEGIN, an END may have text after the name (`<!-- END ZOOM NOTES (auto) -->`), but not more of a name.
+    const end = new RegExp(`<!--[ \\t]*END[ \\t]+${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![ -]?[A-Z0-9_])[^\\n]*?-->`, 'g');
     end.lastIndex = m.index + m[0].length;
     const e = end.exec(text);
     if (!e) continue;
-    out.push({ name, start: m.index, end: e.index + e[0].length, innerStart: m.index + m[0].length, innerEnd: e.index, inner: text.slice(m.index + m[0].length, e.index) });
+    out.push({ name, start: m.index, end: e.index + e[0].length, innerStart: m.index + m[0].length, innerEnd: e.index, inner: text.slice(m.index + m[0].length, e.index), merged: /\(merged\)/i.test(m[0]) });
     BEGIN.lastIndex = e.index + e[0].length;
   }
   return out;

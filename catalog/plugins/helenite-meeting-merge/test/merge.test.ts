@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findBlocks, joinSections, splitFrontmatter, splitSections } from '../src/markdown';
-import { chooseSurvivor, mergeBodies, mergeFrontmatter, rewriteLinks } from '../src/merge';
+import { chooseSurvivor, mergeBodies, mergeFrontmatter, rebaseLinks, relativePath, rewriteLinks } from '../src/merge';
 
 const CAL = `# Acme Corp - Demo
 
@@ -50,6 +50,13 @@ describe('marker blocks and sections', () => {
     const blocks = findBlocks(LOCAL);
     expect(blocks.map((b) => b.name)).toEqual(['LOCAL SUMMARY', 'ZOOM NOTES']);
     expect(blocks[0].inner).toContain('## Key Outcomes');
+  });
+
+  it('reads an END marker with text after its name, but not one of a longer name', () => {
+    const b = findBlocks('<!-- BEGIN ZOOM NOTES (auto) -->\nx\n<!-- END ZOOM NOTES (auto) -->');
+    expect(b.map((x) => [x.name, x.inner, x.merged])).toEqual([['ZOOM NOTES', '\nx\n', false]]);
+    expect(findBlocks('<!-- BEGIN ZOOM -->\nx\n<!-- END ZOOM NOTES -->')).toEqual([]);
+    expect(findBlocks('<!-- BEGIN ZOOM NOTES (merged) -->\nx\n<!-- END ZOOM NOTES (merged) -->')[0].merged).toBe(true);
   });
 
   it('ignores a BEGIN without its END', () => {
@@ -122,11 +129,25 @@ describe('mergeBodies', () => {
     expect(merged).toContain('<!-- BEGIN LOCAL SUMMARY (do not edit, regenerated) -->\n## Key Outcomes\n- Tour went well\n### Notes\n- not a real heading of the note\n<!-- END LOCAL SUMMARY -->');
   });
 
-  it('keeps the longer of two filled blocks', () => {
-    const a = '### Zoom Notes\n<!-- BEGIN ZOOM NOTES -->\n- short\n<!-- END ZOOM NOTES -->\n';
-    const b = '### Zoom Notes\n<!-- BEGIN ZOOM NOTES -->\n- a longer version of it\n<!-- END ZOOM NOTES -->\n';
-    expect(mergeBodies(a, b)).toBe(b);
-    expect(mergeBodies(b, a)).toBe(b);
+  it('keeps both of two different filled blocks: the other as a merged block under the same heading', () => {
+    const a = '### Zoom Notes\n<!-- BEGIN ZOOM NOTES -->\n- only the survivor says this\n<!-- END ZOOM NOTES -->\n\n### Notes\n- n\n';
+    const b = '### Zoom Notes\n<!-- BEGIN ZOOM NOTES -->\n- a longer version of it, from the other note\n<!-- END ZOOM NOTES -->\n';
+    const once = mergeBodies(a, b);
+    expect(once).toBe(
+      '### Zoom Notes\n<!-- BEGIN ZOOM NOTES -->\n- only the survivor says this\n<!-- END ZOOM NOTES -->\n' +
+        '<!-- BEGIN ZOOM NOTES (merged) -->\n- a longer version of it, from the other note\n<!-- END ZOOM NOTES (merged) -->\n\n### Notes\n- n\n',
+    );
+    expect(findBlocks(once).map((x) => x.name)).toEqual(['ZOOM NOTES', 'ZOOM NOTES']);
+    // The same content twice is kept once, and merging again adds nothing.
+    expect(mergeBodies(a, a)).toBe(a);
+    expect(mergeBodies(once, b)).toBe(once);
+  });
+
+  it('adds whole list items (with their sub-items) and whole tables the survivor lacks, repeats included', () => {
+    const s = '### Notes\n- Pricing\n  - $10\n- Same\n  - kid\n\n| a | b |\n| - | - |\n| 1 | 2 |\n';
+    const l = '### Notes\n- Same\n  - kid\n- Pricing\n  - $20\n- Next\n  - Next\n\n| a | b |\n| - | - |\n| 1 | 3 |\n\n- x\n- x\n';
+    expect(mergeBodies(s, l)).toBe(`${s}- Pricing\n  - $20\n- Next\n  - Next\n\n| a | b |\n| - | - |\n| 1 | 3 |\n\n- x\n- x\n`);
+    expect(mergeBodies(l, l)).toBe(l);
   });
 
   it('merging a note into itself changes nothing', () => {
@@ -160,5 +181,30 @@ describe('rewriteLinks', () => {
         'Attendee: "[[New Meeting|x]]"',
       ].join('\n'),
     );
+  });
+
+  it('repoints a wikilink with an escaped pipe, as in a table', () => {
+    expect(rewriteLinks('| [[Old Meeting\\|x]] | [[Old Meeting#Notes\\|y]] |', isLoser, to)).toBe('| [[New Meeting\\|x]] | [[New Meeting#Notes\\|y]] |');
+  });
+
+  it('leaves links in inline code and code fences alone', () => {
+    const text = '`[[Old Meeting]]` and [[Old Meeting]] and ``a`[[Old Meeting]]``\n```\n[[Old Meeting]] [a](Old%20Meeting.md)\n```\n[b](Old%20Meeting.md)\n';
+    expect(rewriteLinks(text, isLoser, to)).toBe(
+      '`[[Old Meeting]]` and [[New Meeting]] and ``a`[[Old Meeting]]``\n```\n[[Old Meeting]] [a](Old%20Meeting.md)\n```\n[b](Meetings/New%20Meeting.md)\n',
+    );
+  });
+});
+
+describe('rebaseLinks', () => {
+  it('gives the path from one note to a file', () => {
+    expect(relativePath('Meetings/A.md', 'Meetings/img/a.png')).toBe('img/a.png');
+    expect(relativePath('Calendar/2026/A.md', 'Meetings/img/a b.png')).toBe('../../Meetings/img/a b.png');
+    expect(relativePath('A.md', 'Meetings/x.md')).toBe('Meetings/x.md');
+  });
+
+  it('rewrites markdown links and embeds the map knows, outside code', () => {
+    const map = (p: string) => (p === 'img/a b.png' ? '../Meetings/img/a b.png' : p === 'x.md' ? '../Meetings/x.md' : null);
+    const text = '![](img/a%20b.png) [x](<x.md#h>) [w](https://e.test/x.md) [n](none.md) `![](img/a%20b.png)`\n';
+    expect(rebaseLinks(text, map)).toBe('![](../Meetings/img/a%20b.png) [x](<../Meetings/x.md#h>) [w](https://e.test/x.md) [n](none.md) `![](img/a%20b.png)`\n');
   });
 });

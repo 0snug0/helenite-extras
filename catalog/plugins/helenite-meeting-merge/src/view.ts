@@ -154,7 +154,7 @@ export class ReviewView extends ItemView {
       if (this.pairs) this.pairs = this.pairs.filter((x) => x !== p);
       if (this.a === p.a && this.b === p.b) this.go({});
     } catch (e) {
-      notify(`Could not finish: ${errorText(e)}`, 'error');
+      if (!(e as { notified?: boolean }).notified) notify(`Could not finish: ${errorText(e)}`, 'error');
     } finally {
       this.busy.delete(key);
       this.draw();

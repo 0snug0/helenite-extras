@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { escapeMarkers, findBlocks } from '../src/markdown';
+import { mergeSettings, parseList } from '../src/settings';
 import { cleanCommandOutput, commandPrompt, modelFreeSummary, sourceBlocks, sourceHash, sourceRanges, summaryContent, writeSummary } from '../src/summary';
 
 const SOURCES = ['ZOOM NOTES', 'LOCAL SUMMARY'];
@@ -148,5 +149,19 @@ describe('sourceRanges', () => {
 
   it('skips a block with no heading of its own', () => {
     expect(sourceRanges('- text\n<!-- BEGIN ZOOM NOTES -->\nx\n<!-- END ZOOM NOTES -->', SOURCES)).toEqual([]);
+  });
+});
+
+describe('source names', () => {
+  it('counts a merged copy of a source as that source, and never the summary itself', () => {
+    const text = '### Zoom\n<!-- BEGIN ZOOM NOTES -->\n- a\n<!-- END ZOOM NOTES -->\n<!-- BEGIN ZOOM NOTES (merged) -->\n- b\n<!-- END ZOOM NOTES (merged) -->\n\n### Summary\n<!-- BEGIN MEETING SUMMARY -->\n- a\n<!-- END MEETING SUMMARY -->\n';
+    expect(sourceBlocks(text, ['ZOOM NOTES', ' meeting summary ']).map((b) => b.inner.trim())).toEqual(['- a', '- b']);
+    expect(sourceRanges(text, ['ZOOM NOTES', 'MEETING SUMMARY'])).toEqual([{ name: 'ZOOM NOTES', heading: 0, to: 6 }]);
+    expect(summaryContent('x', sourceBlocks(text, ['ZOOM NOTES']))).toBe('*Combined from Zoom Notes.*\n\nx');
+  });
+
+  it('saved source names are trimmed, upper case, once, and never the summary', () => {
+    expect(mergeSettings({ sources: [' zoom notes ', 'Meeting Summary', 'ZOOM NOTES', '', 3] }).sources).toEqual(['ZOOM NOTES']);
+    expect(parseList('local summary, meeting summary')).toEqual(['LOCAL SUMMARY']);
   });
 });

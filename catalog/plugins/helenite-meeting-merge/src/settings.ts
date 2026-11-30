@@ -1,4 +1,5 @@
 // Settings: the defaults, their merge with saved data, and which notes count as meetings. No obsidian import, so tested alone.
+import { SUMMARY } from './summary';
 
 export type Generator = 'model-free' | 'command';
 
@@ -54,16 +55,19 @@ export function mergeSettings(saved: unknown): Settings {
     const v = s[key];
     const d = DEFAULTS[key];
     if (Array.isArray(d)) {
-      if (Array.isArray(v)) (out as any)[key] = v.filter((x) => typeof x === 'string');
+      if (Array.isArray(v)) (out as any)[key] = cleanNames(v.filter((x): x is string => typeof x === 'string'));
     } else if (typeof v === typeof d) (out as any)[key] = v;
   }
   if (out.generator !== 'model-free' && out.generator !== 'command') out.generator = DEFAULTS.generator;
   return out;
 }
 
+/** Source names trimmed, upper case and once each, without the combined summary's own name (it cannot be a source). */
+const cleanNames = (names: string[]): string[] => [...new Set(names.map((s) => s.trim().toUpperCase()).filter((s) => s && s !== SUMMARY))];
+
 /** "ZOOM NOTES, local summary" -> ["ZOOM NOTES", "LOCAL SUMMARY"]. */
 export function parseList(text: string): string[] {
-  return [...new Set(text.split(',').map((s) => s.trim().toUpperCase()).filter(Boolean))];
+  return cleanNames(text.split(','));
 }
 
 /** `**` any depth, `*` within one folder, `?` one character. A glob without wildcards matches that folder and below. */

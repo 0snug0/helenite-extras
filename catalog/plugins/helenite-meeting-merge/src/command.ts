@@ -6,7 +6,8 @@ export const COMMAND_TIMEOUT_MS = 120_000;
 
 /**
  * Runs `command` in the user's login shell (so a tool installed in their profile's PATH is found), writes `input` to
- * its stdin and resolves to its stdout. Rejects when it cannot start, exits with an error or runs past `timeoutMs`.
+ * its stdin and resolves to its stdout. Rejects when it cannot start, exits with an error or runs past `timeoutMs` (then
+ * it and every process it started are stopped).
  */
 export function runCommand(command: string, input: string, o: { cwd?: string; timeoutMs?: number } = {}): Promise<string> {
   const cp = require('node:child_process') as typeof import('node:child_process');
@@ -16,7 +17,8 @@ export function runCommand(command: string, input: string, o: { cwd?: string; ti
   return new Promise((resolve, reject) => {
     let child: ChildProcess;
     try {
-      child = cp.spawn(shell, args, { cwd: o.cwd, env: process.env, stdio: ['pipe', 'pipe', 'pipe'] });
+      // Its own process group (not on Windows), so a timeout stops what the command started too, not just the shell.
+      child = cp.spawn(shell, args, { cwd: o.cwd, env: process.env, stdio: ['pipe', 'pipe', 'pipe'], detached: !win });
     } catch (e) {
       reject(e);
       return;
@@ -32,7 +34,12 @@ export function runCommand(command: string, input: string, o: { cwd?: string; ti
       else resolve(out);
     };
     const timer = setTimeout(() => {
-      child.kill('SIGTERM');
+      try {
+        if (win || !child.pid) throw new Error('no process group');
+        process.kill(-child.pid, 'SIGTERM');
+      } catch {
+        child.kill('SIGTERM');
+      }
       finish(new Error(`timed out after ${Math.round((o.timeoutMs ?? COMMAND_TIMEOUT_MS) / 1000)} s`));
     }, o.timeoutMs ?? COMMAND_TIMEOUT_MS);
     child.stdout?.on('data', (d) => (out += String(d)));
