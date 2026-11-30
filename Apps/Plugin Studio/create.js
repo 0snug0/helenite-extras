@@ -22,14 +22,14 @@ export const REPOS = [
 
 // create-helenite's own rules (bin.mjs), repeated so the form can say what is wrong before anything runs.
 const ID = /^[a-z][a-z0-9-]{1,40}$/;
-const BAD_NAME = /[/\u0000-\u001f\u007f  ]|^\./;
+const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
 /** Ids of the apps helenite-extras ships: a second app with one of them would not load. */
 const TAKEN_APPS = ["plugin-studio", "design-system"];
 
 export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 // Control characters never reach a terminal: what is typed here is pasted into one.
-const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f  ]/g;
+const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029]/g;
 const clean = (s) => String(s ?? "").replace(/\r\n?/g, "\n").replace(CONTROL, " ").trim();
 const oneLine = (s) => clean(s).replace(/\s+/g, " ");
 
