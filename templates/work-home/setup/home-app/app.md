@@ -62,6 +62,10 @@ settings:
   priorityField: { default: "Priority", label: "Email priority field (high, medium, low)" }
   reasonField: { default: "Reason", label: "Email field saying why it needs you" }
   reviewSection: { default: "Summary", label: "Section of the weekly review to show" }
+  hourHeight: { default: 120, label: "Pixels per hour in the schedule (120 fits three lines in a 30-minute meeting)" }
+  multiDayCount: { default: 3, label: "Days in the schedule's multi-day view (2 to 5)" }
+  internalDomains: { default: "", label: "Your company's email domains, comma-separated (else your own address's domain)" }
+  partnerDomains: { default: "", label: "Partners' email domains, comma-separated (a meeting with only them is a Partner meeting)" }
   customerColumns: { default: "", label: "Extra Customers columns, as field:label pairs separated by commas" }
   chatLabel: { default: "Slack", label: "What chat drafts are called" }
   bridgeHelp: { default: "Install the Work Bridge plugin in this vault and turn it on in Settings, Community plugins. It serves the requests in System/Requests.", label: "How to start Work Bridge (shown when it is not running)" }

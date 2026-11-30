@@ -16,32 +16,76 @@ export function minutesOf(hhmm) {
 /** A Date's minutes since its midnight. */
 export const minutesNow = (d) => d.getHours() * 60 + d.getMinutes();
 
+// ---- views: Day, a few days from the chosen one (`multi`), and the week; the days sit side by side in a strip ----
+
+export const VIEWS = ["day", "multi", "week"];
+
+/** The route's view (`view`), "day" by default. */
+export const viewOf = (route = {}) => (VIEWS.includes(route.view) ? route.view : "day");
+
+/** The multi-day view's number of days: the setting, kept to 2 to 5 (3 by default). */
+export const multiCountOf = (s = {}) => Math.min(5, Math.max(2, Math.round(Number(s.multiDayCount)) || 3));
+
+/** How many days a view fits in the width, and the least column width: `{ count, minPx }`. */
+export const viewSize = (view, multiCount = 3) => (view === "week" ? { count: 5, minPx: 150 } : view === "multi" ? { count: multiCount, minPx: 170 } : { count: 1, minPx: 0 });
+
+/** The view's label in the toggle: "Day", "3 days", "Week". */
+export const viewLabel = (view, multiCount = 3) => (view === "week" ? "Week" : view === "multi" ? `${multiCount} days` : "Day");
+
+/** Days ‹ and › move: a week in the week view, else one. */
+export const stepOf = (view) => (view === "week" ? 7 : 1);
+
 /**
- * The days a view shows, as "YYYY-MM-DD": the day itself, or the week's Monday to Friday plus a Saturday or Sunday only
- * when it has a timed event.
+ * The columns that fit `width` pixels (the gutter left out): `count` days sharing it, each at least `minPx`; when they
+ * do not fit, fewer whole days (one at least). `{ visible, colPx }`.
  */
-export function visibleDays(view, date, events = []) {
-	const day = parseYmd(date);
-	if (!day) return [];
-	if (view !== "week") return [ymd(day)];
-	const monday = startOfWeek(day);
-	const out = [];
-	for (let i = 0; i < 7; i++) {
-		const d = ymd(addDays(monday, i));
-		if (i < 5 || events.some((e) => !e.allDay && e.date === d)) out.push(d);
-	}
-	return out;
+export function columnLayout(width, count, minPx = 0) {
+	const w = Math.max(0, Number(width) || 0);
+	const visible = Math.max(1, Math.min(count, minPx > 0 ? Math.floor(w / minPx) : count));
+	return { visible, colPx: Math.max(minPx, w / visible) };
 }
 
-/** The toolbar's title: "Monday, November 30, 2026", or "Nov 30 – Dec 6, 2026" for the week. */
-export function rangeTitle(view, date) {
+const range = (from, n) => Array.from({ length: n }, (_, i) => ymd(addDays(from, i)));
+
+/**
+ * The strip of days a view draws for `date`, and where it opens: `{ days, index }`. Day: the day. Multi: 14 days from
+ * the date. Week: the week before to the week after (21 days), open on the date. `keep` (the strip on screen) is kept
+ * while the date is inside it with a week to its right (and, for the week, a day to its left), so a scroll that moves
+ * the date does not rebuild the strip.
+ */
+export function stripOf(view, date, keep = null) {
 	const d = parseYmd(date);
-	if (!d) return "";
-	if (view !== "week") return `${WEEKDAYS[d.getDay()]}, ${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
-	const a = startOfWeek(d);
-	const b = addDays(a, 6);
+	if (!d) return { days: [], index: 0 };
+	if (view !== "multi" && view !== "week") return { days: [ymd(d)], index: 0 };
+	if (keep?.view === view) {
+		const i = keep.days.indexOf(ymd(d));
+		if (i >= (view === "week" ? 1 : 0) && i + 7 <= keep.days.length) return { days: keep.days, index: i };
+	}
+	if (view === "multi") return { days: range(d, 14), index: 0 };
+	const days = range(addDays(startOfWeek(d), -7), 21);
+	return { days, index: days.indexOf(ymd(d)) };
+}
+
+/** The strip's first whole column at `scrollLeft`. */
+export const indexAt = (scrollLeft, colPx, length) => Math.max(0, Math.min(length - 1, Math.round((Number(scrollLeft) || 0) / (colPx || 1))));
+
+/** The date the view opens on: the week's Monday for the week view, else the date itself. */
+export const openDate = (view, date) => (view === "week" && parseYmd(date) ? ymd(startOfWeek(parseYmd(date))) : date);
+
+/** The toolbar's title for the days on screen: "Monday, November 30, 2026", or "Nov 30 – Dec 2, 2026". */
+export function rangeTitle(days) {
+	const list = (Array.isArray(days) ? days : [days]).map(parseYmd).filter(Boolean);
+	if (!list.length) return "";
+	const a = list[0];
+	const b = list[list.length - 1];
+	if (list.length === 1) return `${WEEKDAYS[a.getDay()]}, ${MONTHS[a.getMonth()]} ${a.getDate()}, ${a.getFullYear()}`;
 	const short = (x) => `${MONTHS[x.getMonth()].slice(0, 3)} ${x.getDate()}`;
 	return `${short(a)} – ${short(b)}, ${b.getFullYear()}`;
+}
+
+/** The route of the schedule: view (left out for the day) and date, with the filters that differ from the defaults. */
+export function scheduleParams({ view = "day", date, filters = FILTER_DEFAULTS }) {
+	return { page: "today", ...(view !== "day" ? { view } : {}), ...(date ? { date } : {}), ...filterParams(filters) };
 }
 
 // ---- filters, kept in the route as "1" / "0" so Back and Forward restore them ----

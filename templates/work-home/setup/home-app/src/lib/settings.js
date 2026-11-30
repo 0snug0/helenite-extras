@@ -45,6 +45,11 @@ export const DEFAULTS = {
 	reasonField: "Reason",
 	// review
 	reviewSection: "Summary",
+	// the schedule's time grid and meeting types (domains: comma-separated, or a list in settings.json)
+	hourHeight: 120,
+	multiDayCount: 3,
+	internalDomains: "",
+	partnerDomains: "",
 	// optional sections and words
 	customerColumns: "",
 	chatLabel: "Slack",

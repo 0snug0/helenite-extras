@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { allDayOn, boxOf, filterEvents, filterParams, filtersOf, firstName, hourRange, isPast, layoutDay, minutesOf, nowTop, rangeTitle, responseOf, spanOf, visibleDays } from "../src/lib/timegrid.js";
+import { allDayOn, boxOf, columnLayout, filterEvents, filterParams, filtersOf, firstName, hourRange, indexAt, isPast, layoutDay, minutesOf, multiCountOf, nowTop, openDate, rangeTitle, responseOf, scheduleParams, spanOf, stepOf, stripOf, viewLabel, viewOf, viewSize } from "../src/lib/timegrid.js";
 
 const ev = (id, start, end, more = {}) => ({ id, date: "2026-11-30", start, end, allDay: false, ...more });
 const lanes = (items) => Object.fromEntries(items.map((it) => [it.ev.id, [it.lane, it.lanes]]));
@@ -69,18 +69,69 @@ test("filters travel in the route as 1 and 0, only when they differ from the def
 	for (const f of [{ declined: true, noresp: false, hidden: true }, { declined: false, noresp: true, hidden: true }]) assert.deepEqual(filtersOf(filterParams(f)), f);
 });
 
-test("the week shows Monday to Friday, and a weekend day only with a timed meeting", () => {
-	assert.deepEqual(visibleDays("day", "2026-12-05"), ["2026-12-05"]);
-	assert.deepEqual(visibleDays("week", "2026-12-02"), ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]);
-	const sat = [{ date: "2026-12-05", start: "10:00", allDay: false }, { date: "2026-12-06", allDay: true }];
-	assert.deepEqual(visibleDays("week", "2026-11-30", sat).slice(5), ["2026-12-05"]);
-	assert.deepEqual(visibleDays("week", "nope"), []);
+test("views: day, multi and week from the route; the multi-day count is kept to 2 to 5", () => {
+	assert.equal(viewOf({}), "day");
+	assert.equal(viewOf({ view: "multi" }), "multi");
+	assert.equal(viewOf({ view: "week" }), "week");
+	assert.equal(viewOf({ view: "month" }), "day");
+	assert.deepEqual([multiCountOf({}), multiCountOf({ multiDayCount: 4 }), multiCountOf({ multiDayCount: 9 }), multiCountOf({ multiDayCount: 1 }), multiCountOf({ multiDayCount: "x" })], [3, 4, 5, 2, 3]);
+	assert.deepEqual(["day", "multi", "week"].map((v) => viewLabel(v, 3)), ["Day", "3 days", "Week"]);
+	assert.equal(viewLabel("multi", 4), "4 days");
+	assert.deepEqual(viewSize("multi", 3), { count: 3, minPx: 170 });
+	assert.deepEqual(viewSize("week"), { count: 5, minPx: 150 });
+	assert.deepEqual(viewSize("day"), { count: 1, minPx: 0 });
+	assert.deepEqual([stepOf("day"), stepOf("multi"), stepOf("week")], [1, 1, 7]);
 });
 
-test("titles: the day in full, the week from Monday to Sunday", () => {
-	assert.equal(rangeTitle("day", "2026-11-30"), "Monday, November 30, 2026");
-	assert.equal(rangeTitle("week", "2026-12-02"), "Nov 30 – Dec 6, 2026");
-	assert.equal(rangeTitle("week", "2026-12-30"), "Dec 28 – Jan 3, 2027");
+test("widths: the days share the width at their least width, else fewer whole days show", () => {
+	// a 900px tab and a 1400px one, less the 48px gutter
+	assert.deepEqual(columnLayout(852, 3, 170), { visible: 3, colPx: 284 });
+	assert.deepEqual(columnLayout(852, 5, 150), { visible: 5, colPx: 170.4 });
+	assert.deepEqual(columnLayout(1352, 5, 150), { visible: 5, colPx: 270.4 });
+	assert.deepEqual(columnLayout(700, 5, 150), { visible: 4, colPx: 175 });
+	assert.deepEqual(columnLayout(400, 3, 170), { visible: 2, colPx: 200 });
+	assert.deepEqual(columnLayout(120, 3, 170), { visible: 1, colPx: 170 });
+	assert.deepEqual(columnLayout(852, 1, 0), { visible: 1, colPx: 852 });
+	assert.deepEqual(columnLayout(0, 3, 170), { visible: 1, colPx: 170 });
+	assert.equal(indexAt(568, 284, 14), 2);
+	assert.equal(indexAt(600, 284, 14), 2);
+	assert.equal(indexAt(-5, 284, 14), 0);
+	assert.equal(indexAt(99999, 284, 14), 13);
+});
+
+test("strips: the day; 14 days from the date; the week before to the week after, open on the date", () => {
+	assert.deepEqual(stripOf("day", "2026-12-05"), { days: ["2026-12-05"], index: 0 });
+	const multi = stripOf("multi", "2026-11-30");
+	assert.equal(multi.days.length, 14);
+	assert.deepEqual([multi.days[0], multi.days[13], multi.index], ["2026-11-30", "2026-12-13", 0]);
+	const week = stripOf("week", "2026-11-30");
+	assert.equal(week.days.length, 21);
+	assert.deepEqual([week.days[0], week.days[20], week.index], ["2026-11-23", "2026-12-13", 7]);
+	assert.deepEqual(stripOf("multi", "nope"), { days: [], index: 0 });
+	// a scroll that moves the date keeps the strip while there is a week to the right (and a day to the left of a week)
+	assert.deepEqual(stripOf("multi", "2026-12-03", { view: "multi", days: multi.days }), { days: multi.days, index: 3 });
+	assert.equal(stripOf("multi", "2026-12-10", { view: "multi", days: multi.days }).days[0], "2026-12-10");
+	assert.equal(stripOf("multi", "2026-11-29", { view: "multi", days: multi.days }).days[0], "2026-11-29");
+	assert.equal(stripOf("week", "2026-12-02", { view: "week", days: week.days }).index, 9);
+	assert.equal(stripOf("week", "2026-11-23", { view: "week", days: week.days }).days[0], "2026-11-16");
+	assert.equal(stripOf("week", "2026-12-02", { view: "multi", days: multi.days }).days.length, 21);
+	assert.equal(openDate("week", "2026-12-03"), "2026-11-30");
+	assert.equal(openDate("multi", "2026-12-03"), "2026-12-03");
+});
+
+test("titles: one day in full, a few days from the first to the last", () => {
+	assert.equal(rangeTitle(["2026-11-30"]), "Monday, November 30, 2026");
+	assert.equal(rangeTitle("2026-11-30"), "Monday, November 30, 2026");
+	assert.equal(rangeTitle(["2026-11-30", "2026-12-01", "2026-12-02"]), "Nov 30 – Dec 2, 2026");
+	assert.equal(rangeTitle(["2026-12-30", "2026-12-31", "2027-01-01"]), "Dec 30 – Jan 1, 2027");
+	assert.equal(rangeTitle([]), "");
+});
+
+test("the schedule's route: the view (none for the day), the date and the filters off their defaults", () => {
+	assert.deepEqual(scheduleParams({ view: "day", date: "2026-11-30" }), { page: "today", date: "2026-11-30" });
+	assert.deepEqual(scheduleParams({ view: "multi", date: "2026-12-01", filters: { declined: true, noresp: true, hidden: false } }), { page: "today", view: "multi", date: "2026-12-01", declined: "1" });
+	const back = scheduleParams({ view: "week", date: "2026-11-30", filters: { declined: false, noresp: false, hidden: true } });
+	assert.deepEqual([viewOf(back), back.date, filtersOf(back)], ["week", "2026-11-30", { declined: false, noresp: false, hidden: true }]);
 });
 
 test("all-day events are on each day they cover; past, and first names", () => {

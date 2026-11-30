@@ -35,34 +35,47 @@
 	--home-ev-noresp: var(--color-orange);
 	--home-ev-declined: var(--color-red);
 	--home-now: var(--color-red);
-	--home-tg-gutter: 3.6em;
+	--home-tg-gutter: 3rem;
+	--home-tg-col: 10rem;
+	--home-tg-days: 1;
 	position: relative;
-	font-size: var(--font-ui-small);
-	line-height: 1.3;
+	font-size: var(--font-ui-smaller);
+	line-height: var(--size-4-4);
 }
 .home-tg-bar { flex-wrap: wrap; margin-bottom: var(--size-4-2); }
 .home-tg-title { flex: 1; font-weight: var(--font-semibold); font-size: var(--font-ui-medium); margin: 0 var(--size-4-2); white-space: nowrap; }
-.home-tg-scroll { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); overflow: hidden; background: var(--background-primary); }
-.home-tg-scroll.is-focused { overflow: auto; }
-.home-tg-top { position: sticky; top: 0; z-index: 5; background: var(--background-primary); }
+/* One box scrolls both ways: the wheel moves the hours at once (no click first), sideways snaps to a day; at its ends
+   the scroll does not pass to the page. */
+.home-tg-scroll {
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+	overflow: auto;
+	overscroll-behavior: contain;
+	background: var(--background-primary);
+}
+.home-tg.is-strip .home-tg-scroll { scroll-snap-type: x mandatory; scroll-padding-left: var(--home-tg-gutter); }
+.home-tg-inner { width: calc(var(--home-tg-gutter) + var(--home-tg-col) * var(--home-tg-days)); }
+.home-tg-top { position: sticky; top: 0; z-index: 25; background: var(--background-primary); }
 .home-tg-head, .home-tg-allday { display: flex; border-bottom: 1px solid var(--background-modifier-border); }
-.home-tg-gutter { flex: 0 0 var(--home-tg-gutter); }
-.home-tg-hd { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; align-items: center; gap: var(--size-2-3); padding: var(--size-2-1) 0; border-left: 1px solid var(--background-modifier-border); }
+.home-tg-gutter { flex: none; width: var(--home-tg-gutter); position: sticky; left: 0; z-index: 2; align-self: stretch; background: var(--background-primary); }
+.home-tg-hd { flex: none; width: var(--home-tg-col); box-sizing: border-box; display: flex; justify-content: center; align-items: center; gap: var(--size-2-3); padding: var(--size-2-1) 0; border-left: 1px solid var(--background-modifier-border); }
 .home-tg-dow { font-size: var(--font-ui-smaller); text-transform: uppercase; color: var(--text-muted); }
 .home-tg-dom { display: inline-block; min-width: 1.7em; line-height: 1.7em; text-align: center; border-radius: 50%; font-size: var(--font-ui-medium); }
 .home-tg-hd.is-today .home-tg-dow { color: var(--text-accent); }
 .home-tg-hd.is-today .home-tg-dom { background: var(--interactive-accent); color: var(--text-on-accent); }
-.home-tg-allday-day { flex: 1 1 0; min-width: 0; border-left: 1px solid var(--background-modifier-border); padding: 1px var(--size-2-1); }
+.home-tg-allday-day { flex: none; width: var(--home-tg-col); box-sizing: border-box; min-width: 0; border-left: 1px solid var(--background-modifier-border); padding: 1px var(--size-2-1); }
 .home-tg-chip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--background-modifier-hover); border-radius: var(--radius-s); padding: 0 var(--size-2-2); margin: 1px 0; }
 .home-tg-body { display: flex; position: relative; }
-.home-tg-hours { flex: 0 0 var(--home-tg-gutter); position: relative; }
+.home-tg-hours { flex: none; width: var(--home-tg-gutter); position: sticky; left: 0; z-index: 22; background: var(--background-primary); }
 .home-tg-hour { position: absolute; right: var(--size-2-3); transform: translateY(-0.55em); font-size: var(--font-ui-smaller); color: var(--text-muted); white-space: nowrap; }
-.home-tg-col { flex: 1 1 0; min-width: 0; position: relative; border-left: 1px solid var(--background-modifier-border); }
+.home-tg-col { flex: none; width: var(--home-tg-col); box-sizing: border-box; position: relative; scroll-snap-align: start; border-left: 1px solid var(--background-modifier-border); }
 .home-tg-line { position: absolute; left: 0; right: 0; border-top: 1px solid var(--background-modifier-border); opacity: 0.6; }
 .home-tg-empty { padding: var(--size-4-8); text-align: center; color: var(--text-muted); }
 .home-tg-now { position: absolute; left: 0; right: 0; border-top: 2px solid var(--home-now); z-index: 10; pointer-events: none; }
 .home-tg-now::before { content: ""; position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--home-now); }
 
+/* A card: three lines of 16px in a 30-minute slot (time and title; type and what it is about; Prep and organizer). A
+   meeting shorter than 30 minutes shows its first line only, the rest in its tooltip and once opened. */
 .home-ev {
 	--home-ev: var(--home-ev-accepted);
 	position: absolute;
@@ -71,31 +84,75 @@
 	padding: var(--size-2-1) var(--size-2-3);
 	border-radius: var(--radius-s);
 	border: 1px solid var(--background-primary);
-	border-left: 4px solid var(--home-ev);
-	background: color-mix(in srgb, var(--home-ev) 28%, var(--background-primary));
+	border-left: 3px solid var(--home-ev);
+	background: color-mix(in srgb, var(--home-ev) 22%, var(--background-primary));
 	z-index: 1;
 }
-.home-ev.is-noresp { --home-ev: var(--home-ev-noresp); background: color-mix(in srgb, var(--home-ev) 22%, var(--background-primary)); }
-.home-ev.is-tentative { --home-ev: var(--home-ev-tentative); background: color-mix(in srgb, var(--home-ev) 22%, var(--background-primary)); }
-.home-ev.is-declined { --home-ev: var(--home-ev-declined); background: color-mix(in srgb, var(--home-ev) 14%, var(--background-primary)); }
+.home-ev.is-noresp { --home-ev: var(--home-ev-noresp); background: color-mix(in srgb, var(--home-ev) 18%, var(--background-primary)); }
+.home-ev.is-tentative { --home-ev: var(--home-ev-tentative); background: color-mix(in srgb, var(--home-ev) 18%, var(--background-primary)); }
+.home-ev.is-declined { --home-ev: var(--home-ev-declined); background: color-mix(in srgb, var(--home-ev) 12%, var(--background-primary)); }
 .home-ev.is-declined .home-ev-title { text-decoration: line-through; }
 .home-ev.is-hidden { border-style: dashed; }
 .home-ev.is-past { opacity: 0.6; }
-.home-ev:hover { opacity: 1; }
+.home-ev:hover, .home-ev:focus-within { opacity: 1; }
 .home-ev.is-open { overflow: visible; height: auto !important; min-height: var(--home-ev-h); z-index: 20; opacity: 1; box-shadow: var(--shadow-l); }
-.home-ev-title { font-weight: var(--font-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 1.4em; }
-.home-ev-time { color: var(--text-muted); font-weight: var(--font-normal); margin-right: var(--size-2-3); }
-.home-ev-line { display: flex; align-items: center; gap: var(--size-2-2); white-space: nowrap; overflow: hidden; min-width: 0; }
-.home-ev-line > .home-link, .home-ev-line > span { overflow: hidden; text-overflow: ellipsis; }
-.home-ev.is-open .home-ev-title, .home-ev.is-open .home-ev-line { white-space: normal; overflow: visible; }
-.home-ev-owner { color: var(--text-muted); }
-.home-ev-icon { display: inline-flex; flex: none; width: 1em; height: 1em; margin-right: var(--size-2-1); }
+.home-ev-title, .home-ev-line { height: var(--size-4-4); line-height: var(--size-4-4); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.home-ev-title { font-weight: var(--font-semibold); padding-right: var(--size-4-4); }
+.home-ev-time { margin-right: var(--size-2-2); }
+.home-ev-line { display: flex; align-items: center; gap: var(--size-2-2); color: var(--text-muted); }
+.home-ev-line > .home-link, .home-ev-line > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-ev.is-short .home-ev-line { display: none; }
+.home-ev.is-open .home-ev-line { display: flex; }
+.home-ev.is-open .home-ev-title, .home-ev.is-open .home-ev-line { height: auto; white-space: normal; overflow: visible; }
+.home-ev-owner { display: inline-flex; align-items: center; min-width: 0; }
+.home-ev-icon { display: inline-flex; flex: none; width: var(--size-4-3); height: var(--size-4-3); margin-right: var(--size-2-1); }
 .home-ev-icon svg { width: 100%; height: 100%; }
 .home-ev .home-link { color: var(--text-normal); }
-.home-ev .home-link.is-guess { font-style: italic; opacity: 0.7; }
-.home-ev-mini { flex: none; }
-.home-ev-x { position: absolute; top: 0; right: 1px; opacity: 0; }
-.home-ev:hover .home-ev-x, .home-ev-x:focus-visible, .home-ev-x.is-armed { opacity: 0.8; }
+.home-ev .home-link.is-guess { font-style: italic; opacity: 0.8; }
+
+/* Compact controls inside a card: real buttons in theme colours, with a focus ring. The account's x and + and the hide
+   button show on hover, on focus and once the card is open. */
+.home-chip {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-1);
+	height: var(--size-4-4);
+	padding: 0 var(--size-2-3);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	background: var(--background-primary);
+	color: var(--text-normal);
+	font: inherit;
+	font-size: var(--font-ui-smaller);
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: none;
+}
+.home-chip:hover { background: var(--background-modifier-hover); }
+.home-chip:disabled { cursor: default; opacity: 0.7; }
+.home-chip .home-ev-icon { width: var(--size-4-3); height: var(--size-4-3); margin: 0; }
+.home-mini {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--size-4-4);
+	height: var(--size-4-4);
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-s);
+	background: transparent;
+	color: var(--text-muted);
+	cursor: pointer;
+	box-shadow: none;
+	opacity: 0;
+}
+.home-mini .home-ev-icon { margin: 0; }
+.home-mini:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.home-chip:focus-visible, .home-mini:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.home-ev:hover .home-mini, .home-ev:focus-within .home-mini, .home-ev.is-open .home-mini, .home-mini.is-armed { opacity: 1; }
+.home-ev-x { position: absolute; top: 0; right: 0; }
 .home-ev-x.is-armed { color: var(--text-error); }
 
 .home-tip {

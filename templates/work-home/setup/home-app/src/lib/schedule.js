@@ -5,7 +5,7 @@
 //     end, organizer, account }] } with ISO start and end, and the calendar's event ids.
 //   - a JSON file for the window the note covers (default System/State/.schedule-week.json): { written, from, to,
 //     events: [{ id, series, summary, start, end, allDay, response, organizer, owner, attendees, account,
-//     account_source, link, htmlLink, location }] }, declined meetings included, with the own response
+//     account_source, kind, link, htmlLink, location }] }, declined meetings included, with the own response
 //     (accepted | tentative | needsAction | declined).
 // The week's JSON wins for its days, then today's JSON for its day, because they carry the event ids a meeting note can
 // be matched by; only the week's JSON has responses.
@@ -163,7 +163,7 @@ export function parseScheduleWeek(text) {
 			attendees: Array.isArray(e.attendees) ? e.attendees.map(String) : [],
 			response: RESPONSES.includes(e.response) ? e.response : "accepted",
 			link: String(e.link ?? ""), htmlLink: String(e.htmlLink ?? ""), location: String(e.location ?? ""),
-			account: String(e.account ?? ""), accountSource: String(e.account_source ?? ""), source: "week",
+			account: String(e.account ?? ""), accountSource: String(e.account_source ?? ""), kind: String(e.kind ?? ""), source: "week",
 		};
 		if (!byDate.has(ev.date)) byDate.set(ev.date, []);
 		byDate.get(ev.date).push(ev);
