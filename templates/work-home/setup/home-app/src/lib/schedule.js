@@ -3,8 +3,13 @@
 //     "| Time | Meeting | Owner | Link |" with times like "1:30 PM – 2:00 PM" (or "All day"), "_Nothing scheduled._" when empty;
 //   - a JSON file for today (default System/State/.schedule-today.json): { date, events: [{ id, series, summary, start,
 //     end, organizer, account }] } with ISO start and end, and the calendar's event ids.
-// The JSON wins for its day, because it carries the event ids a meeting note can be matched by.
-import { MONTH_INDEX, ymd } from "./dates.js";
+//   - a JSON file for the window the note covers (default System/State/.schedule-week.json): { written, from, to,
+//     events: [{ id, series, summary, start, end, allDay, response, organizer, owner, attendees, account,
+//     account_source, link, htmlLink, location }] }, declined meetings included, with the own response
+//     (accepted | tentative | needsAction | declined).
+// The week's JSON wins for its days, then today's JSON for its day, because they carry the event ids a meeting note can
+// be matched by; only the week's JSON has responses.
+import { MONTH_INDEX, parseYmd, ymd } from "./dates.js";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -131,6 +136,55 @@ export function parseScheduleJson(text) {
 	return { date, events: events.filter((e) => e.date === date).sort(byStart) };
 }
 
+const RESPONSES = ["accepted", "tentative", "needsAction", "declined"];
+const isoDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s ?? ""));
+
+/**
+ * Parses the week's JSON into `{ from, to, written, days: [{ date, events }] }`, one day for every date from `from` to
+ * `to` (empty ones too, so they replace the note's), or null when it is not that shape. A timed event is on the day it
+ * starts (`endDate` says when it ends); an all-day one too, with its exclusive end date as `endDate`.
+ */
+export function parseScheduleWeek(text) {
+	let data;
+	try { data = JSON.parse(String(text ?? "")); } catch { return null; }
+	if (!data || !Array.isArray(data.events) || !isoDay(data.from) || !isoDay(data.to)) return null;
+	const byDate = new Map();
+	for (let d = parseYmd(data.from); ymd(d) <= data.to; d.setDate(d.getDate() + 1)) byDate.set(ymd(d), []);
+	for (const e of data.events) {
+		const allDay = e.allDay === true || isoDay(e.start);
+		const start = local(e.start);
+		const end = local(e.end);
+		if (!start.date) continue;
+		const title = String(e.summary ?? e.title ?? "").trim() || "(no title)";
+		const ev = {
+			id: String(e.id ?? noteEventId(start.date, start.time, title)), series: String(e.series ?? ""), title,
+			date: start.date, start: allDay ? "" : start.time, end: allDay ? "" : end.time, endDate: end.date || start.date, allDay,
+			owner: ownerOf(e.owner || e.organizer), organizer: String(e.organizer ?? ""),
+			attendees: Array.isArray(e.attendees) ? e.attendees.map(String) : [],
+			response: RESPONSES.includes(e.response) ? e.response : "accepted",
+			link: String(e.link ?? ""), htmlLink: String(e.htmlLink ?? ""), location: String(e.location ?? ""),
+			account: String(e.account ?? ""), accountSource: String(e.account_source ?? ""), source: "week",
+		};
+		if (!byDate.has(ev.date)) byDate.set(ev.date, []);
+		byDate.get(ev.date).push(ev);
+	}
+	const days = [...byDate].map(([date, events]) => ({ date, events: events.sort(byStart) })).sort((a, b) => a.date.localeCompare(b.date));
+	return { from: data.from, to: data.to, written: String(data.written ?? ""), days };
+}
+
+/**
+ * The schedule from whichever files there are (each a text or null): the week's JSON for its days, today's JSON for its
+ * day, the note for the rest. `{ days, synced, responses }`: `responses` is true when the week's JSON was read, the only
+ * source that says which meetings were declined or not answered.
+ */
+export function combineSchedule({ week = null, today = null, note = null } = {}, now = new Date()) {
+	const parsed = note === null ? { days: [], synced: "" } : parseScheduleNote(note, now);
+	let days = mergeSchedule(parsed.days, today === null ? null : parseScheduleJson(today));
+	const w = week === null ? null : parseScheduleWeek(week);
+	if (w) days = [...days.filter((d) => d.date < w.from || d.date > w.to), ...w.days].sort((a, b) => a.date.localeCompare(b.date));
+	return { days, synced: parsed.synced || w?.written || "", responses: !!w };
+}
+
 /** The note's days with the JSON's day put in place of (or beside) the note's, in date order. */
 export function mergeSchedule(noteDays = [], today = null) {
 	const days = noteDays.filter((d) => !today || d.date !== today.date).map((d) => ({ ...d }));
@@ -171,4 +225,31 @@ export function unhide(hidden = EMPTY_HIDDEN, ev) {
 		events: (hidden.events ?? []).filter((id) => id !== ev.id),
 		series: (hidden.series ?? []).filter((id) => !ev.series || id !== ev.series),
 	};
+}
+
+// ---- the account of a meeting, and the user's override of it, kept in api.store as "account-override:<eventId>" ----
+
+export const OVERRIDE_PREFIX = "account-override:";
+
+/** The overrides among the store's keys: `{ eventId: account }` ("" means the user removed the account). */
+export function overridesOf(all = {}) {
+	const out = {};
+	for (const [k, v] of Object.entries(all ?? {})) if (k.startsWith(OVERRIDE_PREFIX) && typeof v === "string") out[k.slice(OVERRIDE_PREFIX.length)] = v;
+	return out;
+}
+
+/**
+ * The account a meeting is shown and prepped with: `{ account, source }`. The user's override wins (`source`
+ * "override", or "removed" with no account); else the schedule's ("schedule", or "guess" when the sync guessed it from an
+ * email domain); else the meeting note's account field ("note").
+ */
+export function accountFor(ev, note, overrides, s) {
+	if (Object.hasOwn(overrides ?? {}, ev.id)) {
+		const account = String(overrides[ev.id]).trim();
+		return { account, source: account ? "override" : "removed" };
+	}
+	if (ev.account) return { account: ev.account, source: /guess|domain/i.test(ev.accountSource ?? "") ? "guess" : "schedule" };
+	const v = note?.fm?.[s.accountField];
+	const account = String((Array.isArray(v) ? v[0] : v) ?? "").trim();
+	return account ? { account, source: "note" } : { account: "", source: "" };
 }

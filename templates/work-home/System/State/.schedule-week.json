@@ -1,0 +1,286 @@
+{
+  "written": "2026-11-30T16:00:00.000Z",
+  "from": "2026-11-30",
+  "to": "2026-12-07",
+  "events": [
+    {
+      "id": "standup_20261130T170000Z",
+      "series": "standup",
+      "summary": "Team standup",
+      "start": "2026-11-30T09:00:00-08:00",
+      "end": "2026-11-30T09:30:00-08:00",
+      "allDay": false,
+      "response": "accepted",
+      "organizer": "jordan.lee@example.com",
+      "owner": "jordan.lee",
+      "attendees": [
+        "me@example.com",
+        "jordan.lee@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/standup_20261130T170000Z",
+      "location": ""
+    },
+    {
+      "id": "acmedemo1",
+      "series": "",
+      "summary": "Acme Corp | Platform demo",
+      "start": "2026-11-30T11:00:00-08:00",
+      "end": "2026-11-30T12:00:00-08:00",
+      "allDay": false,
+      "response": "accepted",
+      "organizer": "sam.rivera@example.com",
+      "owner": "sam.rivera",
+      "attendees": [
+        "me@example.com",
+        "sam.rivera@example.com",
+        "alex.kim@acme.example"
+      ],
+      "account": "Acme Corp",
+      "account_source": "assigned",
+      "link": "https://example.com/meet/acme",
+      "htmlLink": "https://calendar.example.com/event/acmedemo1",
+      "location": ""
+    },
+    {
+      "id": "roadmap1",
+      "series": "",
+      "summary": "Roadmap review",
+      "start": "2026-11-30T11:30:00-08:00",
+      "end": "2026-11-30T12:30:00-08:00",
+      "allDay": false,
+      "response": "needsAction",
+      "organizer": "riley.chen@example.com",
+      "owner": "riley.chen",
+      "attendees": [
+        "me@example.com",
+        "riley.chen@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/roadmap1",
+      "location": ""
+    },
+    {
+      "id": "globexkick1",
+      "series": "",
+      "summary": "Globex POV kickoff",
+      "start": "2026-11-30T14:00:00-08:00",
+      "end": "2026-11-30T14:30:00-08:00",
+      "allDay": false,
+      "response": "accepted",
+      "organizer": "sam.rivera@example.com",
+      "owner": "sam.rivera",
+      "attendees": [
+        "me@example.com",
+        "sam.rivera@example.com"
+      ],
+      "account": "Globex",
+      "account_source": "assigned",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/globexkick1",
+      "location": ""
+    },
+    {
+      "id": "pipeline1",
+      "series": "",
+      "summary": "Pipeline review",
+      "start": "2026-11-30T14:00:00-08:00",
+      "end": "2026-11-30T15:00:00-08:00",
+      "allDay": false,
+      "response": "declined",
+      "organizer": "morgan.diaz@example.com",
+      "owner": "morgan.diaz",
+      "attendees": [
+        "me@example.com",
+        "morgan.diaz@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/pipeline1",
+      "location": ""
+    },
+    {
+      "id": "focus_20261130T000000Z",
+      "series": "focus",
+      "summary": "Focus time",
+      "start": "2026-11-30T16:00:00-08:00",
+      "end": "2026-11-30T16:30:00-08:00",
+      "allDay": false,
+      "response": "accepted",
+      "organizer": "me@example.com",
+      "owner": "me",
+      "attendees": [
+        "me@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/focus_20261130T000000Z",
+      "location": ""
+    },
+    {
+      "id": "offsite1",
+      "series": "",
+      "summary": "Company offsite",
+      "start": "2026-12-01",
+      "end": "2026-12-02",
+      "allDay": true,
+      "response": "accepted",
+      "organizer": "events@example.com",
+      "owner": "events",
+      "attendees": [
+        "me@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/offsite1",
+      "location": "Main office"
+    },
+    {
+      "id": "initech2",
+      "series": "",
+      "summary": "Initech pricing follow-up",
+      "start": "2026-12-01T10:00:00-08:00",
+      "end": "2026-12-01T10:45:00-08:00",
+      "allDay": false,
+      "response": "tentative",
+      "organizer": "riley.chen@example.com",
+      "owner": "riley.chen",
+      "attendees": [
+        "me@example.com",
+        "riley.chen@example.com"
+      ],
+      "account": "Initech",
+      "account_source": "attendee-domain",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/initech2",
+      "location": ""
+    },
+    {
+      "id": "standup_20261202T170000Z",
+      "series": "standup",
+      "summary": "Team standup",
+      "start": "2026-12-02T09:00:00-08:00",
+      "end": "2026-12-02T09:30:00-08:00",
+      "allDay": false,
+      "response": "accepted",
+      "organizer": "jordan.lee@example.com",
+      "owner": "jordan.lee",
+      "attendees": [
+        "me@example.com",
+        "jordan.lee@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/standup_20261202T170000Z",
+      "location": ""
+    },
+    {
+      "id": "acmedeep1",
+      "series": "",
+      "summary": "Acme Corp technical deep dive",
+      "start": "2026-12-02T13:00:00-08:00",
+      "end": "2026-12-02T14:00:00-08:00",
+      "allDay": false,
+      "response": "accepted",
+      "organizer": "sam.rivera@example.com",
+      "owner": "sam.rivera",
+      "attendees": [
+        "me@example.com",
+        "sam.rivera@example.com"
+      ],
+      "account": "Acme Corp",
+      "account_source": "assigned",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/acmedeep1",
+      "location": ""
+    },
+    {
+      "id": "umbrella2",
+      "series": "",
+      "summary": "Umbrella security review",
+      "start": "2026-12-02T13:30:00-08:00",
+      "end": "2026-12-02T14:00:00-08:00",
+      "allDay": false,
+      "response": "needsAction",
+      "organizer": "pat.wong@umbrella.example",
+      "owner": "pat.wong",
+      "attendees": [
+        "me@example.com",
+        "pat.wong@umbrella.example"
+      ],
+      "account": "Umbrella",
+      "account_source": "attendee-domain",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/umbrella2",
+      "location": ""
+    },
+    {
+      "id": "allhands1",
+      "series": "",
+      "summary": "All-hands",
+      "start": "2026-12-03T10:00:00-08:00",
+      "end": "2026-12-03T11:00:00-08:00",
+      "allDay": false,
+      "response": "declined",
+      "organizer": "ceo@example.com",
+      "owner": "ceo",
+      "attendees": [
+        "me@example.com",
+        "ceo@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/allhands1",
+      "location": ""
+    },
+    {
+      "id": "standup_20261204T170000Z",
+      "series": "standup",
+      "summary": "Team standup",
+      "start": "2026-12-04T09:00:00-08:00",
+      "end": "2026-12-04T09:30:00-08:00",
+      "allDay": false,
+      "response": "accepted",
+      "organizer": "jordan.lee@example.com",
+      "owner": "jordan.lee",
+      "attendees": [
+        "me@example.com",
+        "jordan.lee@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/standup_20261204T170000Z",
+      "location": ""
+    },
+    {
+      "id": "oneone_20261204T230000Z",
+      "series": "oneone",
+      "summary": "Weekly one-to-one",
+      "start": "2026-12-04T15:00:00-08:00",
+      "end": "2026-12-04T15:30:00-08:00",
+      "allDay": false,
+      "response": "accepted",
+      "organizer": "jordan.lee@example.com",
+      "owner": "jordan.lee",
+      "attendees": [
+        "me@example.com",
+        "jordan.lee@example.com"
+      ],
+      "account": "",
+      "account_source": "",
+      "link": "",
+      "htmlLink": "https://calendar.example.com/event/oneone_20261204T230000Z",
+      "location": ""
+    }
+  ]
+}

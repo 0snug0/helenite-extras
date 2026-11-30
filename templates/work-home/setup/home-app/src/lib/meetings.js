@@ -133,3 +133,32 @@ export function accountNote(accounts, name) {
 	return want ? accounts.find((n) => String(n.basename).toLowerCase() === want) ?? null : null;
 }
 
+
+/**
+ * The prep note of an event among `notes` (the accounts folder's): a note of the prep type whose event-id field is the
+ * event's id (or its series'), else one of the same day whose meeting field is the event's title (80% similar).
+ */
+export function prepNoteFor(ev, notes, s) {
+	const ids = new Set([ev.id, baseId(ev.id)].filter(Boolean));
+	let best = null;
+	let score = 0.8;
+	for (const n of notes) {
+		if (text(n.fm?.[s.typeField]).toLowerCase() !== String(s.prepType).toLowerCase()) continue;
+		const id = text(n.fm?.[s.eventIdField]);
+		if (id && (ids.has(id) || ids.has(baseId(id)))) return n;
+		if (id || dayOf(n.fm?.[s.meetingDateField]) !== ev.date) continue;
+		const sc = similarity(ev.title, text(n.fm?.[s.prepMeetingField]));
+		if (sc >= score) { best = n; score = sc; }
+	}
+	return best;
+}
+
+/** The accounts there are notes for: the notes named after the folder they are in ("Accounts/Active/Acme/Acme.md"), sorted. */
+export function accountNames(notes) {
+	const names = new Set();
+	for (const n of notes) {
+		const parts = String(n.path ?? "").split("/");
+		if (parts.length > 1 && parts.at(-2) === n.basename) names.add(n.basename);
+	}
+	return [...names].sort((a, b) => a.localeCompare(b));
+}

@@ -11,6 +11,7 @@ export const DEFAULTS = {
 	reviewsFolder: "Reviews",
 	scheduleNote: "System/Schedule.md",
 	scheduleJson: "System/State/.schedule-today.json",
+	scheduleEventsFile: "System/State/.schedule-week.json",
 	requestsFolder: "System/Requests",
 	// note types and kinds
 	typeField: "Type",
@@ -28,6 +29,9 @@ export const DEFAULTS = {
 	partOfField: "Part-Of",
 	partKeptField: "Part-Kept",
 	partsDays: 21,
+	// prep notes (under the accounts folder)
+	prepType: "Prep",
+	prepMeetingField: "Meeting",
 	// draft and email fields
 	draftTitleField: "Source-Task",
 	subjectField: "Subject",

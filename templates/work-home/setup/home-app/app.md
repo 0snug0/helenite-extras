@@ -20,6 +20,7 @@ vault:
     - "Reviews/**"
     - "System/Schedule.md"
     - "System/State/.schedule-today.json"
+    - "System/State/.schedule-week.json"
     - "System/Requests/**"
   write:
     - "System/Requests/**"
@@ -32,6 +33,7 @@ settings:
   reviewsFolder: { default: "Reviews", label: "Folder of weekly reviews (named like 2026-W48)" }
   scheduleNote: { default: "System/Schedule.md", label: "Schedule note (one section per day, a table per day)" }
   scheduleJson: { default: "System/State/.schedule-today.json", label: "Today's schedule as JSON, with event ids (optional)" }
+  scheduleEventsFile: { default: "System/State/.schedule-week.json", label: "The schedule's days as JSON, with event ids and your responses (optional, read first)" }
   requestsFolder: { default: "System/Requests", label: "Folder the app writes requests to, served by Work Bridge" }
   typeField: { default: "Type", label: "Field that holds a note's type" }
   meetingType: { default: "Meeting", label: "Type of a meeting note" }
@@ -47,6 +49,8 @@ settings:
   partOfField: { default: "Part-Of", label: "Field linking a second recording to the first" }
   partKeptField: { default: "Part-Kept", label: "Field set when the parts are kept separate" }
   partsDays: { default: 21, label: "Days back to look for meetings recorded in two parts" }
+  prepType: { default: "Prep", label: "Type of a prep note (under the accounts folder; its event-id field names the meeting)" }
+  prepMeetingField: { default: "Meeting", label: "Prep note field with the meeting's title (matched with its date when it has no event id)" }
   draftTitleField: { default: "Source-Task", label: "Draft field with the task it follows up" }
   subjectField: { default: "Subject", label: "Email subject field" }
   emailToField: { default: "Reply-To", label: "Email draft recipients field" }

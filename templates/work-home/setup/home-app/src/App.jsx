@@ -6,7 +6,7 @@ import { callout, sectionHeading, setBridge, tabs } from "./ui-kit.js";
 import { AppCtx, Kit, actionButton, useRequests, useStored } from "./ui.jsx";
 import { notesIn, readSettings } from "./lib/settings.js";
 import { addDays, isoWeek, ymd } from "./lib/dates.js";
-import { mergeSchedule, parseScheduleJson, parseScheduleNote } from "./lib/schedule.js";
+import { combineSchedule } from "./lib/schedule.js";
 import { draftsOf, inboxOf } from "./lib/lists.js";
 import { splitParts } from "./lib/meetings.js";
 import Today from "./pages/Today.jsx";
@@ -23,22 +23,23 @@ const PAGES = [
 	{ id: "review", text: "Review", Page: Review },
 ];
 
-/** The schedule note and today's JSON, read together: `{ days, synced, loading, error, refresh }`. */
+/**
+ * The schedule, from the week's JSON, today's JSON and the schedule note (each optional), read together:
+ * `{ days, synced, responses, loading, error, refresh }`.
+ */
 function useSchedule(api, s) {
-	const [state, setState] = useState({ days: [], synced: "", loading: true, error: null });
+	const [state, setState] = useState({ days: [], synced: "", responses: false, loading: true, error: null });
 	const [tick, setTick] = useState(0);
 	useEffect(() => {
 		let on = true;
 		const read = (path) => api.vault.read(path).then((t) => t, () => null);
-		Promise.all([read(s.scheduleNote), read(s.scheduleJson)]).then(([note, json]) => {
+		Promise.all([read(s.scheduleEventsFile), read(s.scheduleJson), read(s.scheduleNote)]).then(([week, today, note]) => {
 			if (!on) return;
-			if (note === null && json === null) { setState({ days: [], synced: "", loading: false, error: `No schedule yet: ${s.scheduleNote} was not found.` }); return; }
-			const parsed = note === null ? { days: [], synced: "" } : parseScheduleNote(note);
-			const today = json === null ? null : parseScheduleJson(json);
-			setState({ days: mergeSchedule(parsed.days, today), synced: parsed.synced, loading: false, error: null });
+			if (week === null && today === null && note === null) { setState({ days: [], synced: "", responses: false, loading: false, error: `No schedule yet: ${s.scheduleNote} was not found.` }); return; }
+			setState({ ...combineSchedule({ week, today, note }), loading: false, error: null });
 		});
 		return () => { on = false; };
-	}, [api, s.scheduleNote, s.scheduleJson, tick]);
+	}, [api, s.scheduleEventsFile, s.scheduleNote, s.scheduleJson, tick]);
 	return { ...state, refresh: () => setTick((t) => t + 1) };
 }
 

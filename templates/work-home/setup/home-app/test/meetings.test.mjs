@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULTS } from "../src/lib/settings.js";
-import { accountNote, accountsMet, linkTarget, matchMeeting, meetingsBetween, normalizeTitle, parseColumns, similarity, splitParts } from "../src/lib/meetings.js";
+import { accountNames, accountNote, accountsMet, prepNoteFor, linkTarget, matchMeeting, meetingsBetween, normalizeTitle, parseColumns, similarity, splitParts } from "../src/lib/meetings.js";
 
 const s = { ...DEFAULTS };
 const note = (path, fm) => ({ path, basename: path.split("/").pop().replace(/\.md$/, ""), mtime: 0, fm: { Type: "Meeting", ...fm } });
@@ -62,4 +62,18 @@ test("split parts: part-of set, part-kept not, within the window", () => {
 	assert.equal(parts[0].firstPath, "Meetings/2026/11/20261124-Globex kickoff.md");
 	assert.equal(parts[0].firstTitle, "Globex kickoff");
 	assert.equal(meetingsBetween(notes, s, "2026-11-30", "2026-11-30").length, 2, "an email note is not a meeting");
+});
+
+test("the prep note of a meeting: by event id (or its series), else the same day and a like title", () => {
+	const prep = (path, fm) => ({ path, basename: path.split("/").pop().replace(/\.md$/, ""), fm: { Type: "Prep", ...fm } });
+	const notes = [
+		{ path: "Accounts/Active/Acme/Acme.md", basename: "Acme", fm: { Type: "Account" } },
+		prep("Accounts/Active/Acme/Prep/2026-11-30 - Demo.md", { "Event-id": "abc", Date: "2026-11-30", Meeting: "Demo" }),
+		prep("Accounts/Active/Acme/Prep/2026-11-30 - Pricing.md", { Date: "2026-11-30", Meeting: "Acme | Pricing review" }),
+	];
+	assert.equal(prepNoteFor({ id: "abc_20261130T170000Z", title: "Other", date: "2026-11-30" }, notes, s)?.basename, "2026-11-30 - Demo");
+	assert.equal(prepNoteFor({ id: "zzz", title: "Acme <> Pricing review", date: "2026-11-30" }, notes, s)?.basename, "2026-11-30 - Pricing");
+	assert.equal(prepNoteFor({ id: "zzz", title: "Acme <> Pricing review", date: "2026-12-01" }, notes, s), null);
+	assert.equal(prepNoteFor({ id: "zzz", title: "Demo", date: "2026-11-30" }, notes, s), null, "a note with another event id is another meeting");
+	assert.deepEqual(accountNames([...notes, { path: "Accounts/Active/Globex/Globex.md", basename: "Globex" }]), ["Acme", "Globex"]);
 });

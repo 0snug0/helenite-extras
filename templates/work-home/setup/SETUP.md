@@ -10,7 +10,7 @@ If a folder differs, change the matching glob under `vault.read` in `Apps/Home/a
 
 ## 2. The schedule
 
-Ask how the calendar reaches the vault. The Today page reads `System/Schedule.md` (one section per day, a table per day: see the README) and, for today, `System/State/.schedule-today.json` with the calendar's event ids. If the user's sync writes elsewhere, set `scheduleNote` and `scheduleJson`, and add both paths to `vault.read`.
+Ask how the calendar reaches the vault. The Today page reads `System/Schedule.md` (one section per day, a table per day: see the README) and, for today, `System/State/.schedule-today.json` with the calendar's event ids; best of all `System/State/.schedule-week.json`, the same days with ids and the user's responses, declined meetings included (its shape is in the README). If the user's sync writes elsewhere, set `scheduleNote`, `scheduleJson` and `scheduleEventsFile`, and add the paths to `vault.read`.
 
 ## 3. Work Bridge
 
