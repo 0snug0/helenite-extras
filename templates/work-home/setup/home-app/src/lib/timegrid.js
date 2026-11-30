@@ -170,7 +170,7 @@ export function isPast(ev, now) {
 	return spanOf(ev).b <= minutesNow(now);
 }
 
-/** "eric.lugo" or "eric.lugo@example.com" to "Eric". */
+/** "jordan.lee" or "jordan.lee@example.com" to "Jordan". */
 export function firstName(owner) {
 	const n = String(owner ?? "").split("@")[0].split(/[._-]/)[0];
 	return n ? n[0].toUpperCase() + n.slice(1) : "";
