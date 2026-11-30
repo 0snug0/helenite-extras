@@ -5,7 +5,7 @@ description: Helenite micro-app package format, capability API, connectors and j
 
 # Micro-apps
 
-An app is a folder (usually `Apps/<Name>/`) with:
+An app is a folder (usually `Apps/<Name>/`; a vault can list more app folders, such as `extras/Apps`, in `<configDir>/app-folders.json` as `{ "folders": [...] }`: see "More app folders" in `docs/dev/vault-apps.md`) with:
 
 ```
 app.md        manifest (frontmatter) + human docs
