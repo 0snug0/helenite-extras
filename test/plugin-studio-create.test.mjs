@@ -32,7 +32,7 @@ function vault(t) {
   return dir;
 }
 /** The command as shown, less the install this repository has already had. */
-const run = (cwd, text) => spawnSync('sh', ['-e', '-c', text.replace(/^pnpm install &&\n/, '')], { cwd, encoding: 'utf8' });
+const run = (cwd, text) => spawnSync('sh', ['-e', '-c', text.replace(/pnpm install &&\n/, '')], { cwd, encoding: 'utf8' });
 
 // Quotes, `$(…)`, backticks, a backslash and a leading hyphen: each is data, never shell syntax.
 const NAMES = ["Eric's Notes", 'Say "Hi" $(touch PWNED) `touch PWNED`', 'Back\\slash & co;', '-n', 'Café ✨'];
@@ -150,4 +150,23 @@ test('plugin: the project goes to Projects/, and the install step never overwrit
   writeFileSync(join(dir, p.installed, 'main.js'), 'someone else');
   assert.notEqual(run(dir, installStep).status, 0);
   assert.equal(readFileSync(join(dir, p.installed, 'main.js'), 'utf8'), 'someone else');
+});
+
+test('plugin: with a plugin of that id installed, the command stops before it writes anything', (t) => {
+  const dir = vault(t);
+  const p = project({ name: 'Taken' });
+  mkdirSync(join(dir, p.installed), { recursive: true });
+  const r = run(dir, command(p));
+  assert.notEqual(r.status, 0);
+  assert.match(r.stderr, /\.helenite\/plugins\/taken is already there/);
+  assert.ok(!existsSync(join(dir, 'Projects')));
+});
+
+test('app-vite --app-dir: the app.md written into the app folder has its placeholders filled in', (t) => {
+  const dir = vault(t);
+  const r = spawnSync(process.execPath, [join(root, 'packages/create-helenite/bin.mjs'), 'src-project', '--template', 'app-vite', '--name', 'Built', '--description', 'Built elsewhere.', '--app-dir', 'Apps/Built'], { cwd: dir, encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const manifest = readFileSync(join(dir, 'Apps/Built/app.md'), 'utf8');
+  assert.doesNotMatch(manifest, /\{\{/);
+  assert.match(manifest, /^description: "Built elsewhere\."$/m);
 });

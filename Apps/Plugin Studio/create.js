@@ -81,9 +81,12 @@ const build = (p) => `(cd ${quote(p.folder)} && npm install && npm run build)`;
 // The last mkdir has no -p: it fails, and nothing is copied, when a plugin with this id is there already.
 const install = (p) => `mkdir -p .helenite/plugins &&\nmkdir ${quote(p.installed)} &&\ncp ${quote(p.folder)}/dist/* ${quote(`${p.installed}/`)}`;
 
+// Said before anything is downloaded or written, not by the install step's mkdir at the very end.
+const notInstalled = (p) => `{ [ ! -e ${quote(p.installed)} ] || { echo ${quote(`${p.installed} is already there`)} >&2; false; }; }`;
+
 /** Everything an author without an agent runs, from the vault's folder, to get something Helenite can load. */
 export function command(p) {
-	return p.kind === "plugin" ? [scaffoldCommand(p), build(p), install(p)].join(" &&\n") : scaffoldCommand(p);
+	return p.kind === "plugin" ? [notInstalled(p), scaffoldCommand(p), build(p), install(p)].join(" &&\n") : scaffoldCommand(p);
 }
 
 /** A plugin's later builds: copy into the folder the first command made. */

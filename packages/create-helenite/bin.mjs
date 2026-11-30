@@ -166,12 +166,10 @@ if (args.template === 'app-vite') {
   const manifestFile = join(dest, 'app.md');
   writeFileSync(manifestFile, readFileSync(manifestFile, 'utf8').replace(/^(description:.*)$/m, `$1\n${stackLine}`));
   // --app-dir: the project (node_modules, src) lives outside the vault, which indexes everything under it; `npm run build`
-  // writes view.js, view.css and app.md into the app folder in the vault. app.md is written now so the app is listed at once.
+  // writes view.js, view.css and app.md into the app folder in the vault.
   if (args.appDir) {
     const appDir = resolve(args.appDir);
     writeFileSync(join(dest, 'helenite.json'), `${JSON.stringify({ appDir }, null, 2)}\n`);
-    mkdirSync(appDir, { recursive: true });
-    cpSync(join(dest, 'app.md'), join(appDir, 'app.md'));
   }
 }
 else cpSync(join(here, 'templates', args.template), dest, { recursive: true });
@@ -179,6 +177,12 @@ for (const file of files(dest)) {
   const text = readFileSync(file, 'utf8');
   const filled = text.replace(/\{\{(id|name|nameJs|nameJson|nameYaml|nameCss|description|descriptionJson|descriptionYaml|helenite)\}\}/g, (_, k) => vars[k] ?? fail(`template ${relative(dest, file)} uses {{${k}}}, which ${args.template} does not set`));
   if (filled !== text) writeFileSync(file, filled);
+}
+// --app-dir gets app.md now, once its placeholders are filled in, so the app is listed before the first build.
+if (args.template === 'app-vite' && args.appDir) {
+  const appDir = resolve(args.appDir);
+  mkdirSync(appDir, { recursive: true });
+  cpSync(join(dest, 'app.md'), join(appDir, 'app.md'));
 }
 // npm pack leaves out files named .gitignore, so the templates carry it as `gitignore`.
 if (existsSync(join(dest, 'gitignore'))) renameSync(join(dest, 'gitignore'), join(dest, '.gitignore'));

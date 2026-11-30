@@ -12,8 +12,13 @@ export default async function mount(host, ctx) {
 	kit.setBridge(api);
 	let saved = "";
 	try { saved = (await ctx.store.get("repo")) ?? ""; } catch { saved = ""; }
+	if (!REPOS.some((r) => r.value === saved)) saved = "";
 	const form = { kind: "plugin", name: "", id: "", description: "", template: "app", repo: saved };
 	let tried = false;
+	// Both outlive a redraw: a brief on its way, and whether the user opened the brief.
+	let sending = false;
+	let briefOpen = false;
+	let sendButton = null;
 
 	const doc = host.ownerDocument;
 	const bar = kit.toolbar(host, { label: "Create" });
@@ -49,13 +54,19 @@ export default async function mount(host, ctx) {
 	}
 
 	async function send() {
-		const p = checked();
+		const p = sending ? null : checked();
 		if (!p) return;
+		sending = true;
+		sendButton.setBusy(true);
 		try {
-			await api.agent.ask(brief(p));
+			// false: this Helenite has no agent to hand it to.
+			if ((await api.agent.ask(brief(p))) === false) throw new Error("no agent is available");
 			kit.notice("Sent to your agent session", { kind: "success" });
 		} catch (err) {
 			kit.notice(`The agent could not be reached: ${err?.message ?? err}. Run the command yourself instead.`, { kind: "error" });
+		} finally {
+			sending = false;
+			sendButton.setBusy(false);
 		}
 	}
 
@@ -80,12 +91,13 @@ export default async function mount(host, ctx) {
 
 		const agent = kit.card(page, { title: "With your agent" });
 		h(agent.body, "p", `Your newest agent session gets a brief and makes the ${NOUN[p.kind]} (one starts if none is running). It scaffolds with create-helenite, then builds what the description asks for.`);
-		kit.button(kit.toolbar(agent.body, { label: "With your agent" }), { text: "Send to agent", icon: "bot", variant: "primary", onClick: send });
+		sendButton = kit.button(kit.toolbar(agent.body, { label: "With your agent" }), { text: "Send to agent", icon: "bot", variant: "primary", onClick: send });
+		sendButton.setBusy(sending);
 		if (!p.ok) {
 			kit.emptyState(page, "Enter a name to see the brief, the command and how to open the result.");
 			return p;
 		}
-		const shown = kit.disclosure(page, { title: "The brief it gets", compact: true });
+		const shown = kit.disclosure(page, { title: "The brief it gets", compact: true, open: briefOpen, onToggle: (open) => { briefOpen = open; shown.setOpen(open); } });
 		snippet(shown.body, brief(p), { label: "Brief" });
 
 		const terminal = kit.card(page, { title: "In a terminal" });
