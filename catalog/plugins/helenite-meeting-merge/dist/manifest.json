@@ -1,0 +1,12 @@
+{
+  "id": "helenite-meeting-merge",
+  "name": "Meeting Merge",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "One note per meeting. Finds meeting notes written twice by different tools and merges them, and combines several generated summaries in a note into one.",
+  "author": "Helenite",
+  "isDesktopOnly": false,
+  "main": "main.js",
+  "helenite": "^0.1.0",
+  "permissions": ["fs:vault", "shell"]
+}

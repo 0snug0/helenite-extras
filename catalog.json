@@ -26,6 +26,19 @@
       ]
     },
     {
+      "id": "helenite-meeting-merge",
+      "name": "Meeting Merge",
+      "kind": "plugin",
+      "description": "One note per meeting. Finds meeting notes written twice by different tools and merges them, and combines several generated summaries in a note into one.",
+      "author": "Helenite",
+      "path": "catalog/plugins/helenite-meeting-merge/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "sample-design-system",
       "name": "Design system (sample)",
       "kind": "plugin",

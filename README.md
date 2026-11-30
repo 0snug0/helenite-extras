@@ -60,6 +60,8 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 
 Exactly one of `path` and `repo`. The app reads `catalog.json` at the latest release tag and drops any entry that breaks these rules (`scripts/catalog.mjs` is the reference; `node --test test/` checks the real file). The browser shows extras and Obsidian side by side and the extras entry wins on the same id. Design systems are not installed from the browser yet (they are used through `create-helenite --design-system`).
 
+The catalog's own plugins are in `catalog/plugins/`, each with its source, tests and built `dist/`. One of them, **Meeting Merge** (`helenite-meeting-merge`), keeps one note per meeting: it finds meeting notes written twice by different tools (same event id, start time or title), merges them with links updated, and combines several generated summaries in a note into one block. See [its README](catalog/plugins/helenite-meeting-merge/README.md).
+
 The apps in `Apps/` are not catalog entries: they come with a clone of this repository, where they match the sources and docs beside them. The catalog's in-repository paths stay `catalog/` and `templates/`.
 
 ## Releasing
