@@ -17,6 +17,23 @@ Start from the template: `node packages/create-helenite/bin.mjs my-app --templat
 
 Helenite finds every folder under `<vault>/Apps` with an `app.md` and watches it: adding an app, or saving a file in one, reloads it in open views. "Apps: Rescan apps" rescans by hand. A manifest error is reported for that folder and the others still load.
 
+### More app folders
+
+A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`, or `.obsidian/` in Home):
+
+```json
+{ "folders": ["extras/Apps"] }
+```
+
+Each listed folder is scanned the same way as `Apps/`: one level deep, every subfolder with an `app.md`. Nothing outside `Apps/` is scanned unless it is listed. The helenite repository lists `extras/Apps`, so the apps of helenite-extras show up there from the submodule, and the same folder is `Apps/` when helenite-extras is opened as a vault on its own: no copies.
+
+- A listed folder must be a vault-relative path whose real path (symlinks followed) is inside the vault. An absolute path, one with `..` that climbs out, a hidden folder, or a link that leads outside the vault is refused, with an error in the Apps pane.
+- An app folder under `Apps/` or a listed folder may be a symlink, followed only when it resolves inside the vault. Saving a file where a linked app really lives reloads it.
+- Two apps with the same id: the one in `Apps/` (or in the folder listed first) loads, the other is reported as `duplicate app id <id>: … is skipped`.
+- Approvals and secrets are filed per folder. An app from `Apps/` keeps `<vault>/<id>`; one from a listed folder is filed as `<vault>/<id>@<folder>`, so an app that takes the same id from another folder is asked again and never sees another app's keys. Per-app storage (`.helenite/apps/<id>`) is by id.
+- The Apps pane tags an app from a listed folder with that folder, and "App info" shows its path. Embeds and deep links name the app by id, wherever it lives.
+- The list is read on every scan: after editing it, run "Apps: Rescan apps" or reopen the Apps pane. Apps cannot change it (the config folder is never readable or writable by an app).
+
 ## app.md
 
 ```yaml
