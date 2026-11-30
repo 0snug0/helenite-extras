@@ -141,6 +141,24 @@ export const GUIDES = [
 				"links": []
 			},
 			{
+				"id": "importing-an-obsidian-vault",
+				"title": "Importing an Obsidian vault",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "To bring an existing Obsidian vault over, copy it into a new folder with `create-helenite`. It never changes the original. Start with a dry run, which writes only a report:"
+					},
+					{
+						"code": "node packages/create-helenite/bin.mjs --import-obsidian ~/Obsidian/MyVault ~/Helenite/MyVault",
+						"lang": "sh"
+					},
+					{
+						"text": "Open `~/Helenite/MyVault/Import report.md`: what it would skip (the `.obsidian` folder, `.trash`, `.bak` files, empty and `Untitled` notes, tool caches) and why, the frontmatter it would tidy, the links it would rewrite or cannot resolve, and the Obsidian community plugins the vault used. To move folders or rename frontmatter keys, write a rules file (see [create-helenite's README](../../packages/create-helenite/README.md#importing-an-obsidian-vault)) and pass `--rules rules.json`. When the report looks right, run the same command with `--apply`, then open the new folder as a vault in Helenite."
+					}
+				],
+				"links": []
+			},
+			{
 				"id": "next",
 				"title": "Next",
 				"level": 2,
