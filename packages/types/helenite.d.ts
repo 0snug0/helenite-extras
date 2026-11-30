@@ -7,13 +7,14 @@ declare module 'helenite' {
   export const version: typeof heleniteModule.version;
   /** Helenite's design-system parts. */
   export const ui: typeof heleniteModule.ui;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/helenite-module';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { avatar, badge, barChart, board, button, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, thread, threadText, toggle, toolbar, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
+  import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
   import { menu, menuButton, moreButton } from 'helenite/internal/obsidian-api/src/ui/design/menu';
   import { densityAction, paneHeader } from 'helenite/internal/obsidian-api/src/ui/design/pane-header';
   import { vaultScope } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
@@ -26,6 +27,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, } from 'helenite/internal/ui/src/index';
   export type { ConfirmOptions, PromptOptions, ChooseOptions, FormOptions } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   export type { DialogOptions, DialogAction, DialogContext, DialogSidePanel } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
+  export type { MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
   export type { MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle } from 'helenite/internal/obsidian-api/src/ui/design/menu';
   export type { NoticeOptions, NoticeHandle } from 'helenite/internal/obsidian-api/src/ui/design/notice';
   export type { ActionId, ActionOptions } from 'helenite/internal/obsidian-api/src/ui/design/actions';
@@ -68,6 +70,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       listRow: typeof listRow;
       listGroup: typeof listGroup;
       composer: typeof composer;
+      markdownField: typeof markdownField;
       keyValue: typeof keyValue;
       codeBlock: typeof codeBlock;
       meter: typeof meter;
@@ -149,6 +152,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           listRow: typeof listRow;
           listGroup: typeof listGroup;
           composer: typeof composer;
+          markdownField: typeof markdownField;
           keyValue: typeof keyValue;
           codeBlock: typeof codeBlock;
           meter: typeof meter;
@@ -1719,6 +1723,45 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
    * passes to `ctx.close`, or `null` on a cancel (the Cancel button, Escape, the backdrop).
    */
   export function dialog<T>(app: AnyApp, o: DialogOptions<T>): Promise<T | null>;
+}
+
+declare module 'helenite/internal/obsidian-api/src/ui/design/markdown-field' {
+  import type { ComposerField } from 'helenite/internal/ui/src/index';
+  import type { AnyApp } from 'helenite/internal/obsidian-api/src/ui/helpers';
+  export interface MarkdownFieldOptions {
+      value?: string;
+      placeholder?: string;
+      /** The accessible name, when there is no visible label (a field's label or a composer names it otherwise). */
+      label?: string;
+      /** The box's smallest height in lines (default 3). Inside a composer, the composer's `rows` counts. */
+      rows?: number;
+      /** The text after the user changes it (not when `input.value` is set). */
+      onInput?: (value: string) => void;
+      /** The key the form or composer around it sends on, so that key adds no line. Default `mod-enter`, as `ui.composer`'s `mod-enter`. */
+      submitOn?: 'enter' | 'mod-enter';
+      /**
+       * `text` (the default) formats the markdown and draws nothing that runs or loads: no images, embeds, callouts, code
+       * block or plugin editor extensions, so it is safe for text someone else wrote. `full` draws what a note would.
+       */
+      preview?: 'text' | 'full';
+      /** Takes a paste in place of the editor when it returns true. */
+      onPaste?: (e: ClipboardEvent) => boolean;
+  }
+  /** The text box: a textarea-shaped element (`ui.composer`'s `createInput` takes it) backed by the editor. */
+  export type MarkdownFieldInput = ComposerField & {
+      /** Puts text at the caret (over the selection), built from the character on either side of it. */
+      insert(build: (before: string, after: string) => string): void;
+      selectedText(): string;
+  };
+  export interface MarkdownFieldHandle {
+      /** The box. */
+      el: HTMLElement;
+      input: MarkdownFieldInput;
+      focus(): void;
+      /** Frees the editor and removes the box: call it when what shows the field closes or redraws. */
+      destroy(): void;
+  }
+  export function markdownField(app: AnyApp, parent: HTMLElement, o?: MarkdownFieldOptions): MarkdownFieldHandle;
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/design/menu' {

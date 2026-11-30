@@ -2009,6 +2009,32 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-markdownfield",
+				"title": "ui.markdownField",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const field = ui.markdownField(this.app, el, { placeholder: 'Describe it', rows: 6, onInput: (md) => {} });\nfield.input.value = '**Hello**'; // read or set the markdown\nfield.destroy(); // when what shows it closes or redraws\n\n// As a composer's box:\nlet box;\nui.composer(el, {\n  submitOn: 'mod-enter', onSubmit: (md) => {},\n  createInput: (parent) => (box = ui.markdownField(this.app, parent, { placeholder: 'Reply' })).input,\n});",
+						"lang": "js"
+					},
+					{
+						"text": "The box for markdown that is not a file (a comment, a description, a prompt), formatted as it is typed by the app's own Live Preview editor. Use it wherever the user writes markdown; only a note's own view edits files. Enter continues a list. `submitOn` names the key the form around it sends on (`'mod-enter'`, the default, or `'enter'`), so that key adds no line. By default (`preview: 'text'`) only formatting is drawn: no images, embeds, callouts, code-block or plugin editor extensions, so it is safe for text someone else wrote. `preview: 'full'` draws what a note would. It needs the app, so it is not in `ui-kit`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
+					},
+					{
+						"kind": "section",
+						"id": "composer",
+						"title": "Composer"
+					}
+				]
+			},
+			{
 				"id": "ui-composer",
 				"title": "ui.composer",
 				"level": 3,
@@ -5316,6 +5342,28 @@ export const EXAMPLES = [
 			}
 		],
 		"derived": true
+	},
+	{
+		"id": "parts-ui-markdownfield-ui-markdownfield",
+		"title": "ui.markdownField",
+		"kind": "plugin",
+		"lang": "js",
+		"code": "const field = ui.markdownField(this.app, el, { placeholder: 'Describe it', rows: 6, onInput: (md) => {} });\nfield.input.value = '**Hello**'; // read or set the markdown\nfield.destroy(); // when what shows it closes or redraws\n\n// As a composer's box:\nlet box;\nui.composer(el, {\n  submitOn: 'mod-enter', onSubmit: (md) => {},\n  createInput: (parent) => (box = ui.markdownField(this.app, parent, { placeholder: 'Reply' })).input,\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-markdownfield",
+		"links": [
+			{
+				"kind": "section",
+				"id": "plugin-only",
+				"title": "Plugin-only parts"
+			},
+			{
+				"kind": "section",
+				"id": "composer",
+				"title": "Composer"
+			}
+		]
 	},
 	{
 		"id": "parts-ui-composer-ui-composer",

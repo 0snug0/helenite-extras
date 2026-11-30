@@ -413,6 +413,23 @@ Rows for a sidebar pane list. A row has a title and optionally an `icon`, a stat
 
 `listGroup` is a collapsible group: a header with a chevron, the title and an optional `count`, and a `body` to put the rows in. Clicking the header (or Enter) toggles it and calls `onToggle` with the new state. Use `emptyState` with `variant: 'pane'` when a pane has no rows.
 
+### ui.markdownField
+
+```js
+const field = ui.markdownField(this.app, el, { placeholder: 'Describe it', rows: 6, onInput: (md) => {} });
+field.input.value = '**Hello**'; // read or set the markdown
+field.destroy(); // when what shows it closes or redraws
+
+// As a composer's box:
+let box;
+ui.composer(el, {
+  submitOn: 'mod-enter', onSubmit: (md) => {},
+  createInput: (parent) => (box = ui.markdownField(this.app, parent, { placeholder: 'Reply' })).input,
+});
+```
+
+The box for markdown that is not a file (a comment, a description, a prompt), formatted as it is typed by the app's own Live Preview editor. Use it wherever the user writes markdown; only a note's own view edits files. Enter continues a list. `submitOn` names the key the form around it sends on (`'mod-enter'`, the default, or `'enter'`), so that key adds no line. By default (`preview: 'text'`) only formatting is drawn: no images, embeds, callouts, code-block or plugin editor extensions, so it is safe for text someone else wrote. `preview: 'full'` draws what a note would. It needs the app, so it is not in `ui-kit`.
+
 ### ui.composer
 
 ```ts
