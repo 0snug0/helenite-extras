@@ -42,6 +42,46 @@ describe("Design System app", () => {
     }
   });
 
+  it("reports each screen to the tab's history, the first replacing it, and draws what Back hands it", async () => {
+    const { default: mount } = await load<{ default: Mount }>("view.js");
+    const reports: [Record<string, string>, boolean][] = [];
+    let navigate: (p: Record<string, string>) => void = () => {};
+    const api = {
+      ...fakeHost().api,
+      view: { params: {}, placement: "tab", onNavigate: (fn: typeof navigate) => { navigate = fn; return () => {}; }, page: (p: Record<string, string>, o: { replace: boolean }) => { reports.push([p, o.replace]); } },
+      store: { get: async () => undefined, set: async () => {} },
+    };
+    const root = document.body.appendChild(document.createElement("div"));
+    const unmount = await mount(root, api);
+    await flush();
+    const click = (text: string) => [...root.querySelectorAll("button")].find((b) => b.textContent?.trim() === text)!.click();
+    click("Next");
+    click("Tokens");
+    click("Components");
+    expect(reports).toEqual([
+      [{ page: "components", section: "buttons" }, true],
+      [{ page: "components", section: "segmented" }, false],
+      [{ page: "tokens" }, false],
+      [{ page: "components", section: "segmented" }, false],
+    ]);
+    // Back: the app draws what it is handed and reports exactly that, which the host does not add again.
+    reports.length = 0;
+    navigate({ page: "components", section: "buttons" });
+    expect(root.querySelector('textarea[aria-label="Code for Buttons"]')).not.toBeNull();
+    expect(reports).toEqual([[{ page: "components", section: "buttons" }, false]]);
+    unmount();
+  });
+
+  it("an embed reports nothing", async () => {
+    const { default: mount } = await load<{ default: Mount }>("view.js");
+    const page = vi.fn();
+    const root = document.body.appendChild(document.createElement("div"));
+    const unmount = await mount(root, { ...fakeHost().api, view: { params: { section: "tables" }, placement: "embed", page, onNavigate: () => () => {} } });
+    await flush();
+    expect(page).not.toHaveBeenCalled();
+    unmount();
+  });
+
   it("mounts, shows each component its page parameter names, and opens the tokens page", async () => {
     const { SECTIONS } = await load<{ SECTIONS: Section[] }>("sections.js");
     const { default: mount } = await load<{ default: Mount }>("view.js");

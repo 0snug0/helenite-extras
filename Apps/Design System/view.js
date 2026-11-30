@@ -29,12 +29,31 @@ export default async function mount(root, api) {
 	// A page is mounted on its first visit, then hidden and kept, so its state survives switching tabs.
 	const panes = {};
 	let current = first;
+	// The tab's Back and Forward buttons walk the screens the app reports: a page, and on Components the component. The
+	// screen shown on load replaces the tab's entry. An embed has no history of its own.
+	let section = null;
+	let switching = false;
+	let reported = false;
+	function report() {
+		if (placement === "embed" || (current === "components" && !section)) return; // the page says when it draws one
+		try {
+			api.view?.page?.(current === "components" ? { page: current, section } : { page: current }, { replace: !reported });
+			reported = true;
+		} catch {} // an older host
+	}
+	const onSection = (id) => {
+		section = id;
+		if (!switching) report();
+	};
 	function show(id, p = {}) {
+		switching = true;
 		current = known(id) ?? "components";
 		tabs.setValue(current);
 		for (const [k, pane] of Object.entries(panes)) pane.el.hidden = k !== current;
 		if (panes[current]?.page) panes[current].page.navigate?.(p);
 		else load(current, p);
+		switching = false;
+		report();
 		Promise.resolve(store?.set(lastKey, current)).catch(() => {});
 	}
 	function load(id, p) {
@@ -43,7 +62,7 @@ export default async function mount(root, api) {
 		el.hidden = id !== current;
 		panes[id] = { el, page: null };
 		try {
-			panes[id].page = PAGES[id][1](el, { api, store, params: p });
+			panes[id].page = PAGES[id][1](el, { api, store, params: p, onSection });
 		} catch (e) {
 			el.empty();
 			kit.errorState(el, `Could not load ${PAGES[id][0]}: ${e?.message ?? e}`, () => load(id, p));

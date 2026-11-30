@@ -9,7 +9,7 @@ const SAVED = "components:section";
 const HEAD_LINES = 1;
 const wrap = (code) => `export default async (ui, el) => {\n${code}\n}`;
 
-export default function components(host, { store, params }) {
+export default function components(host, { store, params, onSection }) {
 	const indexOf = (id) => SECTIONS.findIndex((s) => s.id === id);
 	const bar = kit.toolbar(host, { label: "Components" });
 	const pick = kit.dropdown(bar, {
@@ -87,6 +87,7 @@ export default function components(host, { store, params }) {
 		if (edit.ran === null) runOriginal(stage, s);
 		else runEdited(stage, s, edit.ran);
 		Promise.resolve(store?.set(SAVED, s.id)).catch(() => {});
+		onSection?.(s.id);
 	}
 
 	/** A fresh, empty preview in the stage: a muted card; a `row` demo (buttons, badges) draws into a toolbar in it, so it wraps with gaps. */

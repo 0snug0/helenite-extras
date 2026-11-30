@@ -7,7 +7,7 @@ A Helenite vault app that shows the design system: every `@helenite/ui-kit` part
 | File | What it is |
 | --- | --- |
 | `app.md` | The manifest (frontmatter) and the app's own docs (body). `theme: inherit` loads the user's theme in the frame; `isolate` keeps the design system's own look. |
-| `view.js` | The view: the Components and Tokens tabs. |
+| `view.js` | The view: the Components and Tokens tabs. It reports each screen (a page, and the component shown) to the tab, so Back and Forward walk them. |
 | `pages/components/index.js` | One part at a time: preview and its editable code. Run imports the edited code as a `blob:` module (`code: true` in `app.md`) and shows its errors in the preview. |
 | `pages/tokens/index.js` | Every CSS variable in the frame, grouped in a table with a preview. |
 | `sections.js` | The demos: Helenite's Settings gallery adapted for a frame, plus ui-kit's own parts. Generated; do not edit it. |
