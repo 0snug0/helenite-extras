@@ -260,6 +260,8 @@ function drawThread(parent, msgs, api) {
 	});
 }
 
+let summaryFolded = false; // the Summary card stays folded or open as you move between emails
+
 /** Emails to triage: `{ api, s, rows, byPath, itemId, status, go, act }`; `act(row, action)` sets a status. */
 export function inboxSplit(host, o) {
 	const { api, s, rows, byPath, itemId: want, status, go, act } = o;
@@ -312,6 +314,11 @@ export function inboxSplit(host, o) {
 		const sum = bullets(raw, "SUMMARY"), todo = bullets(raw, "ACTIONS");
 		if (sum.length || todo.length) {
 			const c = card(sumHost, { title: "Summary", icon: "list", compact: true });
+			const fold = el(c.head, "button", ["hx-fold"]);
+			renderIcon(fold, "chevron-down");
+			const setFold = (on) => { summaryFolded = on; c.el.classList.toggle("is-folded", on); fold.title = on ? "Show summary" : "Hide summary"; fold.setAttribute("aria-label", fold.title); fold.setAttribute("aria-expanded", String(!on)); };
+			fold.onclick = () => setFold(!summaryFolded);
+			setFold(summaryFolded);
 			for (const [label, items] of [["", sum], ["What to do", todo]]) {
 				if (!items.length) continue;
 				if (label) el(c.body, "div", ["hx-mail-label"], label);
