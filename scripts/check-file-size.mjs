@@ -5,7 +5,7 @@
 //   MAX_LINES=300 node scripts/check-file-size.mjs     override the limit for one run
 //
 // Other repositories (the helenite app, new projects from create-helenite) import checkFileSize and pass their own folders.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,7 +54,8 @@ export function reportFileSize(folders, options) {
   return 0;
 }
 
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
+// Compared by real path: a symlinked checkout or /tmp (a link to /private/tmp on macOS) must not make the script exit 0 without checking.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const folders = process.argv.slice(2);
   process.exit(reportFileSize(folders.length ? folders : [resolve(here, '..')]));
 }
