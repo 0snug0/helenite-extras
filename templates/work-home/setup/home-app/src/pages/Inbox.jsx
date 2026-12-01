@@ -1,12 +1,17 @@
 // Inbox: the email notes a mail triage writes, by status (the route's `status`, changed in place: a filter is not a
 // new screen), highest priority first, and a Triage now button that asks the bridge to run the triage again.
 import { useMemo } from "preact/hooks";
-import { badge, card, emptyState, errorState, loadingState, notice, segmented, table, toolbar } from "../ui-kit.js";
+import { card, emptyState, errorState, loadingState, notice, segmented, statusDot, table, toolbar } from "../ui-kit.js";
 import { Kit, actionButton, useApp } from "../ui.jsx";
 import { inboxOf, inboxStatuses } from "../lib/lists.js";
 
 const TONE = { high: "danger", medium: "warning", low: "default" };
 const when = (ms) => (Number.isFinite(ms) && ms ? new Date(ms).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "");
+const ACTIONS = [
+	{ status: "archived", text: "Archive", icon: "archive", done: "Archived" },
+	{ status: "spam", text: "Spam", icon: "shield-alert", done: "Marked as spam" },
+	{ status: "dismissed", text: "Dismiss", icon: "x", done: "Dismissed" },
+];
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default function Inbox() {
@@ -15,6 +20,14 @@ export default function Inbox() {
 	const statuses = useMemo(() => inboxStatuses(emails.notes, s), [emails.notes, s]);
 	const status = route.status === "all" || statuses.some((x) => x.status === route.status) ? route.status : "open";
 	const rows = useMemo(() => inboxOf(emails.notes, s, status), [emails.notes, s, status]);
+
+	const setStatus = async (r, a) => {
+		try {
+			await api.notes.update(r.path, { [s.statusField]: a.status });
+			notice(`${a.done}: ${r.subject}`, { kind: "success" });
+			emails.refresh();
+		} catch (e) { notice(`Could not update the email: ${e?.message ?? e}`, { kind: "error" }); }
+	};
 
 	const draw = (el) => {
 		const c = card(el, { title: "Email to triage", icon: "mail" });
@@ -33,14 +46,16 @@ export default function Inbox() {
 		if (!rows.length) { emptyState(c.body, status === "open" ? "Nothing is waiting on you." : `No email is ${status}.`, { variant: "inline" }); return; }
 		table(c.body, {
 			rows,
-			onRowClick: (r) => api.workspace.openNote(r.path),
 			columns: [
-				{ key: "priority", title: "", fit: true, cell: (r, td) => { if (r.priority) badge(td, cap(r.priority), TONE[r.priority] ?? "default"); } },
+				{ key: "priority", title: "", fit: true, cell: (r, td) => { if (r.priority) statusDot(td, TONE[r.priority] ?? "default", `${cap(r.priority)} priority`); } },
 				{ key: "received", title: "Received", fit: true, cell: (r) => when(r.received) },
-				{ key: "subject", title: "Email", cell: (r) => r.subject },
+				{ key: "subject", title: "Email", cell: (r, td) => { actionButton(td, { text: r.subject, variant: "link", onClick: () => api.workspace.openNote(r.path) }); } },
 				{ key: "from", title: "From", truncate: true, cell: (r) => r.from },
 				{ key: "reason", title: "Why it needs you", cell: (r) => r.reason },
 			],
+			actions: (r, cell) => {
+				for (const a of ACTIONS) if (r.status !== a.status) actionButton(cell, { variant: "icon", icon: a.icon, label: a.text, onClick: () => setStatus(r, a) });
+			},
 		});
 	};
 

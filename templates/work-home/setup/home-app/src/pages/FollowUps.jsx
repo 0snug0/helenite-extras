@@ -2,19 +2,11 @@
 // api.store until refreshed) and meetings recorded in two parts. Nothing is sent from here: the drafts open as notes.
 import { badge, card, copyText, emptyState, errorState, loadingState, notice, statusText, table, toolbar } from "../ui-kit.js";
 import { Kit, actionButton, useApp } from "../ui.jsx";
+import { useEffect } from "preact/hooks";
 import { addDays, dayLabel, dayOf, ymd } from "../lib/dates.js";
+import { brandIcon } from "../lib/brand.js";
 import { draftMessage, draftsOf } from "../lib/lists.js";
 import { meetingTitle, splitParts } from "../lib/meetings.js";
-
-const ago = (iso) => {
-	const ms = Date.now() - new Date(iso).getTime();
-	if (!Number.isFinite(ms)) return "";
-	const min = Math.round(ms / 60000);
-	if (min < 1) return "just now";
-	if (min < 60) return `${min} min ago`;
-	const h = Math.round(min / 60);
-	return h < 48 ? `${h} h ago` : `${Math.round(h / 24)} days ago`;
-};
 
 const validPair = (p) => p && typeof p.a === "string" && typeof p.b === "string" && p.a && p.b;
 
@@ -40,7 +32,7 @@ export default function FollowUps() {
 		table(c.body, {
 			rows,
 			columns: [
-				{ key: "kind", title: "", fit: true, cell: (r, td) => { badge(td, r.kind === "email" ? "Email" : s.chatLabel, r.kind === "email" ? "accent" : "default"); } },
+				{ key: "kind", title: "", fit: true, cell: (r, td) => { if (!brandIcon(td, r.kind, s.chatLabel)) badge(td, r.kind === "email" ? "Email" : s.chatLabel, r.kind === "email" ? "accent" : "default"); } },
 				{ key: "title", title: "Follow-up", cell: (r, td) => { link(td, r.title, r.path); } },
 				{ key: "to", title: "To", truncate: true, cell: (r) => r.to },
 				{ key: "due", title: "Due", fit: true, cell: (r, td) => { if (r.due) badge(td, dayLabel(r.due), r.due < today ? "danger" : "default"); } },
@@ -52,7 +44,13 @@ export default function FollowUps() {
 					if (text) await copyText(text);
 					else notice("This draft has no message block to copy yet.");
 				} });
-				actionButton(cell, { text: "Open", onClick: () => open(r.path) });
+				actionButton(cell, { variant: "icon", icon: "x", label: "Dismiss", onClick: async () => {
+					try {
+						await api.notes.update(r.path, { [s.statusField]: "dismissed" });
+						notice(`Dismissed: ${r.title}`, { kind: "success" });
+						refresh();
+					} catch (e) { notice(`Could not dismiss the follow-up: ${e?.message ?? e}`, { kind: "error" }); }
+				} });
 			},
 		});
 	};
@@ -60,19 +58,18 @@ export default function FollowUps() {
 	const items = (duplicates.items ?? []).filter(validPair);
 	const dropPair = (p) => setDuplicates({ ...duplicates, items: items.filter((x) => !(x.a === p.a && x.b === p.b)) });
 
-	const drawDuplicates = (el) => {
-		const c = card(el, { title: "Possible duplicate meetings", icon: "copy" });
-		const bar = toolbar(c.head, { label: "Duplicates" });
-		if (duplicates.at) statusText(bar, `Checked ${ago(duplicates.at)}`);
-		actionButton(bar, { text: duplicates.at ? "Check again" : "Find duplicates", busyText: "Checking…", busy: requests.busy.has("find-duplicates"), onClick: () => requests.run("find-duplicates", "find-duplicates", {}, {
+	// Checked once on its own; the card only shows when there is a pair to merge.
+	useEffect(() => {
+		if (duplicates.at) return;
+		requests.run("find-duplicates", "find-duplicates", {}, {
 			label: "Find duplicates",
-			done: (out) => {
-				const found = Array.isArray(out) ? out.filter(validPair) : [];
-				setDuplicates({ at: new Date().toISOString(), items: found });
-				notice(found.length ? `${found.length} possible duplicate${found.length === 1 ? "" : "s"}` : "No duplicate meetings found", { kind: "success" });
-			},
-		}) });
-		if (!items.length) { emptyState(c.body, duplicates.at ? "No meetings look duplicated." : "Not checked yet: Find duplicates asks Work Bridge to compare the meeting notes.", { variant: "inline" }); return; }
+			done: (out) => setDuplicates({ at: new Date().toISOString(), items: Array.isArray(out) ? out.filter(validPair) : [] }),
+		});
+	}, []);
+
+	const drawDuplicates = (el) => {
+		if (!items.length) return;
+		const c = card(el, { title: "Possible duplicate meetings", icon: "copy" });
 		table(c.body, {
 			rows: items,
 			columns: [

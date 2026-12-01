@@ -178,3 +178,10 @@
 }
 .home-tip[hidden] { display: none; }
 .home-tip::before { content: ""; position: absolute; top: -5px; left: 50%; transform: translateX(-50%); border: 5px solid transparent; border-top: 0; border-bottom-color: var(--background-modifier-message); }
+
+/* Table link buttons: a button centres its text, so wrapped titles looked centred. Fill the cell and left-align. */
+.hel-table td .hel-button.is-link { display: block; width: 100%; text-align: left; }
+
+/* Brand logos (Gmail, Slack) in the drafts table. */
+.home-brand { display: inline-flex; vertical-align: middle; }
+.home-brand svg { width: 18px; height: 18px; }

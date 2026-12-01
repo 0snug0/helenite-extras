@@ -70,10 +70,10 @@ test("filters travel in the route as 1 and 0, only when they differ from the def
 });
 
 test("views: day, multi and week from the route; the multi-day count is kept to 2 to 5", () => {
-	assert.equal(viewOf({}), "day");
+	assert.equal(viewOf({}), "multi");
 	assert.equal(viewOf({ view: "multi" }), "multi");
 	assert.equal(viewOf({ view: "week" }), "week");
-	assert.equal(viewOf({ view: "month" }), "day");
+	assert.equal(viewOf({ view: "month" }), "multi");
 	assert.deepEqual([multiCountOf({}), multiCountOf({ multiDayCount: 4 }), multiCountOf({ multiDayCount: 9 }), multiCountOf({ multiDayCount: 1 }), multiCountOf({ multiDayCount: "x" })], [3, 4, 5, 2, 3]);
 	assert.deepEqual(["day", "multi", "week"].map((v) => viewLabel(v, 3)), ["Day", "3 days", "Week"]);
 	assert.equal(viewLabel("multi", 4), "4 days");
@@ -128,8 +128,8 @@ test("titles: one day in full, a few days from the first to the last", () => {
 });
 
 test("the schedule's route: the view (none for the day), the date and the filters off their defaults", () => {
-	assert.deepEqual(scheduleParams({ view: "day", date: "2026-11-30" }), { page: "today", date: "2026-11-30" });
-	assert.deepEqual(scheduleParams({ view: "multi", date: "2026-12-01", filters: { declined: true, noresp: true, hidden: false } }), { page: "today", view: "multi", date: "2026-12-01", declined: "1" });
+	assert.deepEqual(scheduleParams({ view: "multi", date: "2026-11-30" }), { page: "today", date: "2026-11-30" });
+	assert.deepEqual(scheduleParams({ view: "day", date: "2026-12-01", filters: { declined: true, noresp: true, hidden: false } }), { page: "today", view: "day", date: "2026-12-01", declined: "1" });
 	const back = scheduleParams({ view: "week", date: "2026-11-30", filters: { declined: false, noresp: false, hidden: true } });
 	assert.deepEqual([viewOf(back), back.date, filtersOf(back)], ["week", "2026-11-30", { declined: false, noresp: false, hidden: true }]);
 });

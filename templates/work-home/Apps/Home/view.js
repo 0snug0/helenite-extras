@@ -66,19 +66,19 @@ function k() {
 }
 function A(e, t, n, r, i, a, o, s, c, l, u) {
 	var d, f, p, m, _, v, y = r && r.__k || g, b = t.length;
-	for (c = j(n, t, y, c, b), d = 0; d < b; d++) (p = n.__k[d]) != null && (f = p.__i != -1 && y[p.__i] || h, p.__i = d, v = ne(e, p, f, i, a, o, s, c, l, u), m = p.__e, p.ref && f.ref != p.ref && (f.ref && se(f.ref, null, p), u.push(p.ref, p.__c || m, p)), _ == null && m != null && (_ = m), 4 & p.__u ? (c = M(p, c, e), f.__e && (f.__e = null)) : typeof p.type == "function" && v !== void 0 ? c = v : m && (c = m.nextSibling), p.__u &= -7);
+	for (c = j(n, t, y, c, b), d = 0; d < b; d++) (p = n.__k[d]) != null && (f = p.__i != -1 && y[p.__i] || h, p.__i = d, v = ne(e, p, f, i, a, o, s, c, l, u), m = p.__e, p.ref && f.ref != p.ref && (f.ref && se(f.ref, null, p), u.push(p.ref, p.__c || m, p)), _ == null && m != null && (_ = m), 4 & p.__u ? (c = ee(p, c, e), f.__e && (f.__e = null)) : typeof p.type == "function" && v !== void 0 ? c = v : m && (c = m.nextSibling), p.__u &= -7);
 	return n.__e = _, c;
 }
 function j(e, t, n, r, i) {
 	var a, o, s, c, l, u = n.length, d = u, f = 0;
-	for (e.__k = Array(i), a = 0; a < i; a++) (o = t[a]) != null && typeof o != "boolean" && typeof o != "function" ? (typeof o == "string" || typeof o == "number" || typeof o == "bigint" || o.constructor == String ? o = e.__k[a] = S(null, o, null, null, null) : v(o) ? o = e.__k[a] = S(C, { children: o }, null, null, null) : o.constructor === void 0 && o.__b > 0 ? o = e.__k[a] = S(o.type, o.props, o.key, o.ref ? o.ref : null, o.__v) : e.__k[a] = o, c = a + f, o.__ = e, o.__b = e.__b + 1, s = null, (l = o.__i = ee(o, n, c, d)) != -1 && (d--, (s = n[l]) && (s.__u |= 2)), s == null || s.__v == null ? (l == -1 && (i > u ? f-- : i < u && f++), typeof o.type != "function" && (o.__u |= 4)) : l != c && (l == c - 1 ? f-- : l == c + 1 ? f++ : (l > c ? f-- : f++, o.__u |= 4))) : e.__k[a] = null;
+	for (e.__k = Array(i), a = 0; a < i; a++) (o = t[a]) != null && typeof o != "boolean" && typeof o != "function" ? (typeof o == "string" || typeof o == "number" || typeof o == "bigint" || o.constructor == String ? o = e.__k[a] = S(null, o, null, null, null) : v(o) ? o = e.__k[a] = S(C, { children: o }, null, null, null) : o.constructor === void 0 && o.__b > 0 ? o = e.__k[a] = S(o.type, o.props, o.key, o.ref ? o.ref : null, o.__v) : e.__k[a] = o, c = a + f, o.__ = e, o.__b = e.__b + 1, s = null, (l = o.__i = M(o, n, c, d)) != -1 && (d--, (s = n[l]) && (s.__u |= 2)), s == null || s.__v == null ? (l == -1 && (i > u ? f-- : i < u && f++), typeof o.type != "function" && (o.__u |= 4)) : l != c && (l == c - 1 ? f-- : l == c + 1 ? f++ : (l > c ? f-- : f++, o.__u |= 4))) : e.__k[a] = null;
 	if (d) for (a = 0; a < u; a++) (s = n[a]) != null && !(2 & s.__u) && (s.__e == r && (r = T(s)), ce(s, s));
 	return r;
 }
-function M(e, t, n) {
+function ee(e, t, n) {
 	var r, i;
 	if (typeof e.type == "function") {
-		for (r = e.__k, i = 0; r && i < r.length; i++) r[i] && (r[i].__ = e, t = M(r[i], t, n));
+		for (r = e.__k, i = 0; r && i < r.length; i++) r[i] && (r[i].__ = e, t = ee(r[i], t, n));
 		return t;
 	}
 	e.__e != t && (t && e.type && !t.parentNode && (t = T(e)), t = n.insertBefore(e.__e, t || null));
@@ -87,7 +87,7 @@ function M(e, t, n) {
 	while (t != null && t.nodeType == 8);
 	return t;
 }
-function ee(e, t, n, r) {
+function M(e, t, n, r) {
 	var i, a, o, s = e.key, c = e.type, l = t[n], u = l != null && !(2 & l.__u);
 	if (l === null && s == null || u && s == l.key && c == l.type) return n;
 	if (r > +!!u) {
@@ -127,7 +127,7 @@ function te(e) {
 	};
 }
 function ne(e, n, r, i, a, o, s, c, l, u) {
-	var d, f, p, m, h, _, x, S, E, D, O, k, j, M, ee, N, P = n.type;
+	var d, f, p, m, h, _, x, S, E, D, O, k, j, ee, M, N, P = n.type;
 	if (n.constructor !== void 0) return null;
 	128 & r.__u && (l = !!(32 & r.__u), o = [c = n.__e = r.__e]), (d = t.__b) && d(n);
 	e: if (typeof P == "function") {
@@ -145,11 +145,11 @@ function ne(e, n, r, i, a, o, s, c, l, u) {
 					p.componentDidUpdate(h, _, x);
 				});
 			}
-			if (p.context = k, p.props = E, p.__P = e, p.__e = !1, j = t.__r, M = 0, D) p.state = p.__s, p.__d = !1, j && j(n), d = p.render(p.props, p.state, p.context), g.push.apply(p.__h, p._sb), p._sb = [];
+			if (p.context = k, p.props = E, p.__P = e, p.__e = !1, j = t.__r, ee = 0, D) p.state = p.__s, p.__d = !1, j && j(n), d = p.render(p.props, p.state, p.context), g.push.apply(p.__h, p._sb), p._sb = [];
 			else do
 				p.__d = !1, j && j(n), d = p.render(p.props, p.state, p.context), p.state = p.__s;
-			while (p.__d && ++M < 25);
-			p.state = p.__s, p.getChildContext != null && (i = y(y({}, i), p.getChildContext())), D && !m && p.getSnapshotBeforeUpdate != null && (x = p.getSnapshotBeforeUpdate(h, _)), ee = d != null && d.type === C && d.key == null ? ae(d.props.children) : d, c = A(e, v(ee) ? ee : [ee], n, r, i, a, o, s, c, l, u), p.base = n.__e, n.__u &= -161, p.__h.length && s.push(p), S && (p.__E = p.__ = null);
+			while (p.__d && ++ee < 25);
+			p.state = p.__s, p.getChildContext != null && (i = y(y({}, i), p.getChildContext())), D && !m && p.getSnapshotBeforeUpdate != null && (x = p.getSnapshotBeforeUpdate(h, _)), M = d != null && d.type === C && d.key == null ? ae(d.props.children) : d, c = A(e, v(M) ? M : [M], n, r, i, a, o, s, c, l, u), p.base = n.__e, n.__u &= -161, p.__h.length && s.push(p), S && (p.__E = p.__ = null);
 		} catch (e) {
 			if (s.length = f, n.__v = null, l || o != null) {
 				if (e.then) {
@@ -1908,7 +1908,7 @@ var Sr = (e) => e.getHours() * 60 + e.getMinutes(), Cr = [
 	"day",
 	"multi",
 	"week"
-], wr = (e = {}) => Cr.includes(e.view) ? e.view : "day", Tr = (e = {}) => Math.min(5, Math.max(2, Math.round(Number(e.multiDayCount)) || 3)), Er = (e, t = 3) => e === "week" ? {
+], wr = (e = {}) => Cr.includes(e.view) ? e.view : "multi", Tr = (e = {}) => Math.min(5, Math.max(2, Math.round(Number(e.multiDayCount)) || 3)), Er = (e, t = 3) => e === "week" ? {
 	count: 5,
 	minPx: 150
 } : e === "multi" ? {
@@ -1962,10 +1962,10 @@ function Pr(e) {
 	let i = (e) => `${vr[e.getMonth()].slice(0, 3)} ${e.getDate()}`;
 	return `${i(n)} – ${i(r)}, ${r.getFullYear()}`;
 }
-function Fr({ view: e = "day", date: t, filters: n = Ir }) {
+function Fr({ view: e = "multi", date: t, filters: n = Ir }) {
 	return {
 		page: "today",
-		...e === "day" ? {} : { view: e },
+		...e === "multi" ? {} : { view: e },
 		...t ? { date: t } : {},
 		...Rr(n)
 	};
@@ -2242,15 +2242,15 @@ function bi(e, t) {
 	}
 	let O = 0, k = 1, A = Math.max(0, Math.min(t.index ?? 0, n.length - 1)), j = () => n.slice(A, A + k);
 	y.style.setProperty("--home-tg-count", String(c)), y.style.setProperty("--home-tg-min", `${l}px`);
-	let M = () => {
+	let ee = () => {
 		let e = C.clientWidth - gi;
 		if (e <= 0) return !1;
 		let t = kr(e, c, l);
 		t.visible !== k && y.style.setProperty("--home-tg-count", String(t.visible));
 		let n = C.querySelector(".home-tg-col"), r = n && n.getBoundingClientRect().width || t.colPx;
 		return r === O && t.visible === k ? !1 : (O = r, k = t.visible, C.scrollLeft = A * O, !0);
-	}, ee = () => t.onRange?.(j());
-	M(), ee();
+	}, M = () => t.onRange?.(j());
+	ee(), M();
 	let N = null, P = () => {};
 	if (!x) Q(w, "home-tg-empty", t.empty ?? "No meetings in this range.");
 	else {
@@ -2324,20 +2324,20 @@ function bi(e, t) {
 		};
 		k();
 		let A = h.requestAnimationFrame?.(() => {
-			P(), M(), k(), ee();
+			P(), ee(), k(), M();
 		});
 		g.push(() => A && h.cancelAnimationFrame?.(A));
 	}
 	let te = C.scrollTop, ne = null;
 	if (_(C, "scroll", () => {
-		if (C.scrollTop !== te && (te = C.scrollTop, p.scroll = te, p.touchedAt = Date.now()), !O && !M() || n.length < 2) return;
+		if (C.scrollTop !== te && (te = C.scrollTop, p.scroll = te, p.touchedAt = Date.now()), !O && !ee() || n.length < 2) return;
 		let e = Mr(C.scrollLeft, O, n.length);
-		e !== A && (A = e, ee()), h.clearTimeout(ne), ne = h.setTimeout(() => {
+		e !== A && (A = e, M()), h.clearTimeout(ne), ne = h.setTimeout(() => {
 			p.scroll = C.scrollTop, p.touchedAt = Date.now(), t.onSettle?.(n[A]);
 		}, vi);
 	}, { passive: !0 }), g.push(() => h.clearTimeout(ne)), h.ResizeObserver) {
 		let e = new h.ResizeObserver(() => {
-			M() && ee(), P();
+			ee() && M(), P();
 		});
 		e.observe(C), g.push(() => e.disconnect());
 	}
@@ -2420,7 +2420,7 @@ function Di() {
 		date: f,
 		filters: t,
 		...e
-	}), n), M = (e) => j({ date: G(q(K(Nr(d, f)), e * Or(d))) }), ee = (n, r, i) => {
+	}), n), ee = (e) => j({ date: G(q(K(Nr(d, f)), e * Or(d))) }), M = (n, r, i) => {
 		let a = k.get(n.id)?.note, o = (n.source === "note" ? "" : n.id) || String(a?.fm?.[t.eventIdField] ?? "").trim();
 		return s.run(`prep:${n.id}`, "prep", ti(n, {
 			eventId: o,
@@ -2519,7 +2519,7 @@ function Di() {
 				icon: "sparkles",
 				text: e ? "Prepping…" : "Prep",
 				label: `Prep for ${n.title}${t}`,
-				onClick: () => ee(n, c, u)
+				onClick: () => M(n, c, u)
 			});
 			t && (r.title = `${Z[u].label} prep`), e && (r.disabled = !0, r.setAttribute("aria-busy", "true"));
 		}
@@ -2568,12 +2568,12 @@ function Di() {
 			variant: "icon",
 			icon: "chevron-left",
 			label: `Previous ${i}`,
-			onClick: () => M(-1)
+			onClick: () => ee(-1)
 		}), W(r, {
 			variant: "icon",
 			icon: "chevron-right",
 			label: `Next ${i}`,
-			onClick: () => M(1)
+			onClick: () => ee(1)
 		});
 		let a = $(r, "span", "home-tg-title", Pr(T.slice(w.index, w.index + Er(d, p).count)));
 		et(r, {
@@ -2744,17 +2744,17 @@ function Di() {
 		})]
 	});
 }
+// src/lib/brand.js
+var Oi = (e, t) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="${e}" width="18" height="18">${t}</svg>`, ki = Oi("Gmail", "<path fill=\"#4285F4\" d=\"M1.636 21h3.819v-9.273L0 7.636v11.727C0 20.267.733 21 1.636 21z\"/><path fill=\"#34A853\" d=\"M18.545 21h3.819c.903 0 1.636-.733 1.636-1.636V7.636l-5.455 4.091z\"/><path fill=\"#FBBC04\" d=\"M18.545 4.636v7.091L24 7.636V5.455c0-2.023-2.309-3.178-3.927-1.964z\"/><path fill=\"#EA4335\" d=\"M5.455 11.727V4.636L12 9.545l6.545-4.909v7.091L12 16.636z\"/><path fill=\"#C5221F\" d=\"M0 5.455v2.181l5.455 4.091V4.636L3.927 3.491C2.309 2.277 0 3.432 0 5.455z\"/>"), Ai = Oi("Slack", "<path fill=\"#E01E5A\" d=\"M5.042 15.165a2.528 2.528 0 0 1-2.52 2.523A2.528 2.528 0 0 1 0 15.165a2.527 2.527 0 0 1 2.522-2.52h2.52v2.52zM6.313 15.165a2.527 2.527 0 0 1 2.521-2.52 2.527 2.527 0 0 1 2.521 2.52v6.313A2.528 2.528 0 0 1 8.834 24a2.528 2.528 0 0 1-2.521-2.522v-6.313z\"/><path fill=\"#36C5F0\" d=\"M8.834 5.042a2.528 2.528 0 0 1-2.521-2.52A2.528 2.528 0 0 1 8.834 0a2.528 2.528 0 0 1 2.521 2.522v2.52H8.834zM8.834 6.313a2.528 2.528 0 0 1 2.521 2.521 2.528 2.528 0 0 1-2.521 2.521H2.522A2.528 2.528 0 0 1 0 8.834a2.528 2.528 0 0 1 2.522-2.521h6.312z\"/><path fill=\"#2EB67D\" d=\"M18.956 8.834a2.528 2.528 0 0 1 2.522-2.521A2.528 2.528 0 0 1 24 8.834a2.528 2.528 0 0 1-2.522 2.521h-2.522V8.834zM17.688 8.834a2.528 2.528 0 0 1-2.523 2.521 2.527 2.527 0 0 1-2.52-2.521V2.522A2.527 2.527 0 0 1 15.165 0a2.528 2.528 0 0 1 2.523 2.522v6.312z\"/><path fill=\"#ECB22E\" d=\"M15.165 18.956a2.528 2.528 0 0 1 2.523 2.522A2.528 2.528 0 0 1 15.165 24a2.527 2.527 0 0 1-2.52-2.522v-2.522h2.52zM15.165 17.688a2.527 2.527 0 0 1-2.52-2.523 2.526 2.526 0 0 1 2.52-2.52h6.313A2.527 2.527 0 0 1 24 15.165a2.528 2.528 0 0 1-2.522 2.523h-6.313z\"/>");
+function ji(e, t, n) {
+	let r = t === "email" ? ki : /^slack$/i.test(n) ? Ai : "";
+	if (!r) return !1;
+	let i = e.ownerDocument.createElement("span");
+	return i.className = "home-brand", i.innerHTML = r, e.append(i), !0;
+}
 // src/pages/FollowUps.jsx
-var Oi = (e) => {
-	let t = Date.now() - new Date(e).getTime();
-	if (!Number.isFinite(t)) return "";
-	let n = Math.round(t / 6e4);
-	if (n < 1) return "just now";
-	if (n < 60) return `${n} min ago`;
-	let r = Math.round(n / 60);
-	return r < 48 ? `${r} h ago` : `${Math.round(r / 24)} days ago`;
-}, ki = (e) => e && typeof e.a == "string" && typeof e.b == "string" && e.a && e.b;
-function Ai() {
+var Mi = (e) => e && typeof e.a == "string" && typeof e.b == "string" && e.a && e.b;
+function Ni() {
 	let { api: e, s: t, data: n, duplicates: r, setDuplicates: i, requests: a, refresh: o } = sn(), { emails: s, chats: c, meetings: l } = n, u = G(/* @__PURE__ */ new Date()), d = new Map(l.notes.map((e) => [e.path, e])), f = (e) => {
 		let n = d.get(e);
 		return n ? ar(n, t) : e.split("/").pop().replace(/\.md$/, "");
@@ -2794,7 +2794,7 @@ function Ai() {
 					title: "",
 					fit: !0,
 					cell: (e, n) => {
-						at(n, e.kind === "email" ? "Email" : t.chatLabel, e.kind === "email" ? "accent" : "default");
+						ji(n, e.kind, t.chatLabel) || at(n, e.kind === "email" ? "Email" : t.chatLabel, e.kind === "email" ? "accent" : "default");
 					}
 				},
 				{
@@ -2827,44 +2827,47 @@ function Ai() {
 					}
 				}
 			],
-			actions: (t, n) => {
-				t.kind === "chat" && W(n, {
+			actions: (n, r) => {
+				n.kind === "chat" && W(r, {
 					variant: "icon",
 					icon: "copy",
 					label: "Copy the message",
 					onClick: async () => {
-						let n = tr(await e.vault.read(t.path).catch(() => ""));
-						n ? await Mt(n) : V("This draft has no message block to copy yet.");
+						let t = tr(await e.vault.read(n.path).catch(() => ""));
+						t ? await Mt(t) : V("This draft has no message block to copy yet.");
 					}
-				}), W(n, {
-					text: "Open",
-					onClick: () => p(t.path)
+				}), W(r, {
+					variant: "icon",
+					icon: "x",
+					label: "Dismiss",
+					onClick: async () => {
+						try {
+							await e.notes.update(n.path, { [t.statusField]: "dismissed" }), V(`Dismissed: ${n.title}`, { kind: "success" }), o();
+						} catch (e) {
+							V(`Could not dismiss the follow-up: ${e?.message ?? e}`, { kind: "error" });
+						}
+					}
 				});
 			}
 		}) : nt(r.body, "No follow-ups waiting to be sent.", { variant: "inline" });
-	}, g = (r.items ?? []).filter(ki), _ = (e) => i({
+	}, g = (r.items ?? []).filter(Mi), _ = (e) => i({
 		...r,
 		items: g.filter((t) => t.a !== e.a || t.b !== e.b)
-	}), v = (e) => {
-		let n = _t(e, {
+	});
+	Ee(() => {
+		r.at || a.run("find-duplicates", "find-duplicates", {}, {
+			label: "Find duplicates",
+			done: (e) => i({
+				at: (/* @__PURE__ */ new Date()).toISOString(),
+				items: Array.isArray(e) ? e.filter(Mi) : []
+			})
+		});
+	}, []);
+	let v = (e) => {
+		g.length && lt(_t(e, {
 			title: "Possible duplicate meetings",
 			icon: "copy"
-		}), s = pt(n.head, { label: "Duplicates" });
-		r.at && st(s, `Checked ${Oi(r.at)}`), W(s, {
-			text: r.at ? "Check again" : "Find duplicates",
-			busyText: "Checking…",
-			busy: a.busy.has("find-duplicates"),
-			onClick: () => a.run("find-duplicates", "find-duplicates", {}, {
-				label: "Find duplicates",
-				done: (e) => {
-					let t = Array.isArray(e) ? e.filter(ki) : [];
-					i({
-						at: (/* @__PURE__ */ new Date()).toISOString(),
-						items: t
-					}), V(t.length ? `${t.length} possible duplicate${t.length === 1 ? "" : "s"}` : "No duplicate meetings found", { kind: "success" });
-				}
-			})
-		}), g.length ? lt(n.body, {
+		}).body, {
 			rows: g,
 			columns: [
 				{
@@ -2916,7 +2919,7 @@ function Ai() {
 					})
 				});
 			}
-		}) : nt(n.body, r.at ? "No meetings look duplicated." : "Not checked yet: Find duplicates asks Work Bridge to compare the meeting notes.", { variant: "inline" });
+		});
 	}, y = fr(l.notes, t, G(q(/* @__PURE__ */ new Date(), -t.partsDays)));
 	return /* @__PURE__ */ R("div", {
 		class: "home-page",
@@ -3011,22 +3014,47 @@ function Ai() {
 	});
 }
 // src/pages/Inbox.jsx
-var ji = {
+var Pi = {
 	high: "danger",
 	medium: "warning",
 	low: "default"
-}, Mi = (e) => Number.isFinite(e) && e ? new Date(e).toLocaleString(void 0, {
+}, Fi = (e) => Number.isFinite(e) && e ? new Date(e).toLocaleString(void 0, {
 	month: "short",
 	day: "numeric",
 	hour: "numeric",
 	minute: "2-digit"
-}) : "", Ni = (e) => e.charAt(0).toUpperCase() + e.slice(1);
-function Pi() {
+}) : "", Ii = [
+	{
+		status: "archived",
+		text: "Archive",
+		icon: "archive",
+		done: "Archived"
+	},
+	{
+		status: "spam",
+		text: "Spam",
+		icon: "shield-alert",
+		done: "Marked as spam"
+	},
+	{
+		status: "dismissed",
+		text: "Dismiss",
+		icon: "x",
+		done: "Dismissed"
+	}
+], Li = (e) => e.charAt(0).toUpperCase() + e.slice(1);
+function Ri() {
 	let { api: e, s: t, route: n, go: r, data: i, requests: a, refresh: o } = sn(), { emails: s } = i, c = L(() => er(s.notes, t), [s.notes, t]), l = n.status === "all" || c.some((e) => e.status === n.status) ? n.status : "open", u = L(() => $n(s.notes, t, l), [
 		s.notes,
 		t,
 		l
-	]);
+	]), d = async (n, r) => {
+		try {
+			await e.notes.update(n.path, { [t.statusField]: r.status }), V(`${r.done}: ${n.subject}`, { kind: "success" }), s.refresh();
+		} catch (e) {
+			V(`Could not update the email: ${e?.message ?? e}`, { kind: "error" });
+		}
+	};
 	return /* @__PURE__ */ R("div", {
 		class: "home-page",
 		children: /* @__PURE__ */ R(U, {
@@ -3034,12 +3062,12 @@ function Pi() {
 				let i = _t(n, {
 					title: "Email to triage",
 					icon: "mail"
-				}), d = pt(i.head, { label: "Inbox" });
-				et(d, {
+				}), f = pt(i.head, { label: "Inbox" });
+				et(f, {
 					label: "Status",
 					options: [...c.map((e) => ({
 						value: e.status,
-						text: `${Ni(e.status)} (${e.count})`
+						text: `${Li(e.status)} (${e.count})`
 					})), {
 						value: "all",
 						text: "All"
@@ -3049,7 +3077,7 @@ function Pi() {
 						page: "inbox",
 						status: e
 					}, { replace: !0 })
-				}), W(d, {
+				}), W(f, {
 					text: "Triage now",
 					busyText: "Triaging…",
 					busy: a.busy.has("triage"),
@@ -3061,26 +3089,31 @@ function Pi() {
 					})
 				}), s.loading ? rt(i.body, "Reading email notes…") : s.error ? it(i.body, `Could not read ${t.emailFolder}: ${s.error.message ?? s.error}`, s.refresh, { variant: "inline" }) : u.length ? lt(i.body, {
 					rows: u,
-					onRowClick: (t) => e.workspace.openNote(t.path),
 					columns: [
 						{
 							key: "priority",
 							title: "",
 							fit: !0,
 							cell: (e, t) => {
-								e.priority && at(t, Ni(e.priority), ji[e.priority] ?? "default");
+								e.priority && ot(t, Pi[e.priority] ?? "default", `${Li(e.priority)} priority`);
 							}
 						},
 						{
 							key: "received",
 							title: "Received",
 							fit: !0,
-							cell: (e) => Mi(e.received)
+							cell: (e) => Fi(e.received)
 						},
 						{
 							key: "subject",
 							title: "Email",
-							cell: (e) => e.subject
+							cell: (t, n) => {
+								W(n, {
+									text: t.subject,
+									variant: "link",
+									onClick: () => e.workspace.openNote(t.path)
+								});
+							}
 						},
 						{
 							key: "from",
@@ -3093,7 +3126,15 @@ function Pi() {
 							title: "Why it needs you",
 							cell: (e) => e.reason
 						}
-					]
+					],
+					actions: (e, t) => {
+						for (let n of Ii) e.status !== n.status && W(t, {
+							variant: "icon",
+							icon: n.icon,
+							label: n.text,
+							onClick: () => d(e, n)
+						});
+					}
 				}) : nt(i.body, l === "open" ? "Nothing is waiting on you." : `No email is ${l}.`, { variant: "inline" });
 			},
 			deps: [
@@ -3108,7 +3149,7 @@ function Pi() {
 	});
 }
 // src/pages/Customers.jsx
-function Fi() {
+function zi() {
 	let { api: e, s: t, route: n, go: r, data: i } = sn(), { meetings: a, accounts: o } = i, s = n.range === "month" ? "month" : "week", c = L(() => ur(t.customerColumns), [t.customerColumns]), l = L(() => {
 		let e = /* @__PURE__ */ new Date();
 		return lr(a.notes, t, {
@@ -3201,9 +3242,9 @@ function Fi() {
 	});
 }
 // src/lib/markdown.js
-var Ii = (e) => String(e ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
-function Li(e, t) {
-	let n = Ii(e).split(/\r?\n/), r = String(t).trim().toLowerCase(), i = 0, a = [];
+var Bi = (e) => String(e ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+function Vi(e, t) {
+	let n = Bi(e).split(/\r?\n/), r = String(t).trim().toLowerCase(), i = 0, a = [];
 	for (let e of n) {
 		let t = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(e);
 		if (i) {
@@ -3213,7 +3254,7 @@ function Li(e, t) {
 	}
 	return a.join("\n").trim();
 }
-function Ri(e) {
+function Hi(e) {
 	let t = [], n = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|\*\*([^*]+)\*\*|(?<!\w)__([^_]+)__(?!\w)|\*([^*\s][^*]*)\*|(?<!\w)_([^_\s][^_]*)_(?!\w)|`([^`]+)`/g, r = 0;
 	for (let i of String(e ?? "").matchAll(n)) i.index > r && t.push({
 		t: "text",
@@ -3224,10 +3265,10 @@ function Ri(e) {
 		text: (i[2] ?? i[1].split("/").pop()).trim()
 	}) : i[3] || i[4] ? t.push({
 		t: "bold",
-		children: Ri(i[3] ?? i[4])
+		children: Hi(i[3] ?? i[4])
 	}) : i[5] || i[6] ? t.push({
 		t: "italic",
-		children: Ri(i[5] ?? i[6])
+		children: Hi(i[5] ?? i[6])
 	}) : t.push({
 		t: "code",
 		text: i[7]
@@ -3237,11 +3278,11 @@ function Ri(e) {
 		text: e.slice(r)
 	}), t;
 }
-function zi(e) {
+function Ui(e) {
 	let t = [], n = [], r = null, i = () => {
 		n.length && t.push({
 			type: "p",
-			inline: Ri(n.join(" "))
+			inline: Hi(n.join(" "))
 		}), n = [], r && t.push(r), r = null;
 	};
 	for (let a of String(e ?? "").split(/\r?\n/)) {
@@ -3249,27 +3290,27 @@ function zi(e) {
 		e.trim() ? o ? (i(), t.push({
 			type: "h",
 			level: o[1].length,
-			inline: Ri(o[2])
+			inline: Hi(o[2])
 		})) : s ? (n.length && (t.push({
 			type: "p",
-			inline: Ri(n.join(" "))
+			inline: Hi(n.join(" "))
 		}), n = []), r ??= {
 			type: "list",
 			items: []
-		}, r.items.push(Ri(s[1]))) : (r &&= (t.push(r), null), n.push(e.trim())) : i();
+		}, r.items.push(Hi(s[1]))) : (r &&= (t.push(r), null), n.push(e.trim())) : i();
 	}
 	return i(), t;
 }
 // src/pages/Review.jsx
-var Bi = /^\d{4}-W\d{2}$/;
-function Vi({ api: e, tokens: t, resolve: n }) {
+var Wi = /^\d{4}-W\d{2}$/;
+function Gi({ api: e, tokens: t, resolve: n }) {
 	return t.map((t, r) => {
-		if (t.t === "bold") return /* @__PURE__ */ R("strong", { children: /* @__PURE__ */ R(Vi, {
+		if (t.t === "bold") return /* @__PURE__ */ R("strong", { children: /* @__PURE__ */ R(Gi, {
 			api: e,
 			tokens: t.children,
 			resolve: n
 		}) }, r);
-		if (t.t === "italic") return /* @__PURE__ */ R("em", { children: /* @__PURE__ */ R(Vi, {
+		if (t.t === "italic") return /* @__PURE__ */ R("em", { children: /* @__PURE__ */ R(Gi, {
 			api: e,
 			tokens: t.children,
 			resolve: n
@@ -3286,8 +3327,8 @@ function Vi({ api: e, tokens: t, resolve: n }) {
 		return /* @__PURE__ */ R("span", { children: t.text }, r);
 	});
 }
-function Hi() {
-	let { api: e, s: t, route: n, go: r, data: i, requests: a } = sn(), { reviews: o, meetings: s, accounts: c } = i, l = L(() => o.notes.filter((e) => Bi.test(e.basename)).sort((e, t) => t.basename.localeCompare(e.basename)), [o.notes]), u = l.find((e) => e.basename === n.week) ?? l[0] ?? null, [d, f] = we({
+function Ki() {
+	let { api: e, s: t, route: n, go: r, data: i, requests: a } = sn(), { reviews: o, meetings: s, accounts: c } = i, l = L(() => o.notes.filter((e) => Wi.test(e.basename)).sort((e, t) => t.basename.localeCompare(e.basename)), [o.notes]), u = l.find((e) => e.basename === n.week) ?? l[0] ?? null, [d, f] = we({
 		path: "",
 		text: null,
 		error: null
@@ -3361,7 +3402,7 @@ function Hi() {
 				week: e.basename
 			})
 		});
-	}, b = u && d.path === u.path && d.text !== null, x = b ? zi(Li(d.text, t.reviewSection)) : [];
+	}, b = u && d.path === u.path && d.text !== null, x = b ? Ui(Vi(d.text, t.reviewSection)) : [];
 	return /* @__PURE__ */ R("div", {
 		class: "home-page",
 		children: [
@@ -3384,15 +3425,15 @@ function Hi() {
 			}),
 			b && (x.length ? /* @__PURE__ */ R("div", {
 				class: "home-prose",
-				children: x.map((t, n) => t.type === "list" ? /* @__PURE__ */ R("ul", { children: t.items.map((t, n) => /* @__PURE__ */ R("li", { children: /* @__PURE__ */ R(Vi, {
+				children: x.map((t, n) => t.type === "list" ? /* @__PURE__ */ R("ul", { children: t.items.map((t, n) => /* @__PURE__ */ R("li", { children: /* @__PURE__ */ R(Gi, {
 					api: e,
 					tokens: t,
 					resolve: m
-				}) }, n)) }, n) : t.type === "h" ? /* @__PURE__ */ R("h4", { children: /* @__PURE__ */ R(Vi, {
+				}) }, n)) }, n) : t.type === "h" ? /* @__PURE__ */ R("h4", { children: /* @__PURE__ */ R(Gi, {
 					api: e,
 					tokens: t.inline,
 					resolve: m
-				}) }, n) : /* @__PURE__ */ R("p", { children: /* @__PURE__ */ R(Vi, {
+				}) }, n) : /* @__PURE__ */ R("p", { children: /* @__PURE__ */ R(Gi, {
 					api: e,
 					tokens: t.inline,
 					resolve: m
@@ -3409,7 +3450,7 @@ function Hi() {
 	});
 }
 // src/App.jsx
-var Ui = [
+var qi = [
 	{
 		id: "today",
 		text: "Today",
@@ -3418,25 +3459,25 @@ var Ui = [
 	{
 		id: "followups",
 		text: "Follow-ups",
-		Page: Ai
+		Page: Ni
 	},
 	{
 		id: "inbox",
 		text: "Inbox",
-		Page: Pi
+		Page: Ri
 	},
 	{
 		id: "customers",
 		text: "Customers",
-		Page: Fi
+		Page: zi
 	},
 	{
 		id: "review",
 		text: "Review",
-		Page: Hi
+		Page: Ki
 	}
 ];
-function Wi(e, t) {
+function Ji(e, t) {
 	let [n, r] = we({
 		days: [],
 		synced: "",
@@ -3480,8 +3521,8 @@ function Wi(e, t) {
 		refresh: () => a((e) => e + 1)
 	};
 }
-function Gi() {
-	let e = qe(), t = L(() => (Dt(e), dn(e.settings)), [e]), [n, r] = Je({ page: "today" }), i = Ui.find((e) => e.id === n.page) ?? Ui[0], a = Ye({ from: fn(t.meetingsFolder) }), o = Ye({ from: fn(t.emailFolder) }), s = Ye({ from: fn(t.chatFolder) }), c = Ye({ from: fn(t.accountsFolder) }), l = Ye({ from: `${t.reviewsFolder.replace(/\/+$/, "")}/*.md` }), u = Wi(e, t), [d, f] = cn(e, "duplicates", {
+function Yi() {
+	let e = qe(), t = L(() => (Dt(e), dn(e.settings)), [e]), [n, r] = Je({ page: "today" }), i = qi.find((e) => e.id === n.page) ?? qi[0], a = Ye({ from: fn(t.meetingsFolder) }), o = Ye({ from: fn(t.emailFolder) }), s = Ye({ from: fn(t.chatFolder) }), c = Ye({ from: fn(t.accountsFolder) }), l = Ye({ from: `${t.reviewsFolder.replace(/\/+$/, "")}/*.md` }), u = Ji(e, t), [d, f] = cn(e, "duplicates", {
 		at: "",
 		items: []
 	}), [p, m] = cn(e, "hidden", {
@@ -3489,7 +3530,16 @@ function Gi() {
 		series: []
 	}), h = ln(e, t.requestsFolder, t.bridgeHelp), g = () => {
 		a.refresh(), o.refresh(), s.refresh(), c.refresh(), l.refresh(), u.refresh();
-	}, _ = L(() => {
+	};
+	Ee(() => {
+		let e = () => {
+			document.visibilityState === "visible" && g();
+		}, t = setInterval(e, 3e4);
+		return document.addEventListener("visibilitychange", e), () => {
+			clearInterval(t), document.removeEventListener("visibilitychange", e);
+		};
+	});
+	let _ = L(() => {
 		let e = Zn(o.notes.filter((e) => e.path.startsWith(`${t.draftsEmailFolder}/`)), s.notes, t).length, n = G(q(/* @__PURE__ */ new Date(), -t.partsDays));
 		return {
 			drafts: e,
@@ -3533,14 +3583,10 @@ function Gi() {
 					class: "home-head",
 					deps: [b],
 					draw: (e) => {
-						W(wt(e, {
+						wt(e, {
 							title: "Home",
 							extra: b,
 							level: 1
-						}).actions, {
-							text: "Refresh",
-							icon: "refresh-cw",
-							onClick: g
 						});
 					}
 				}),
@@ -3553,7 +3599,7 @@ function Gi() {
 					],
 					draw: (e) => {
 						ft(e, {
-							tabs: Ui.map((e) => ({
+							tabs: qi.map((e) => ({
 								id: e.id,
 								text: e.text,
 								badge: e.id === "followups" ? _.drafts + _.duplicates + _.parts : e.id === "inbox" ? _.inbox : 0
@@ -3583,5 +3629,5 @@ function Gi() {
 	});
 }
 // src/main.jsx
-var Ki = Ke(Gi);
-export { Ki as default };
+var Xi = Ke(Yi);
+export { Xi as default };

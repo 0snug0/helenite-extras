@@ -61,6 +61,14 @@ export default function App() {
 
 	const refresh = () => { meetings.refresh(); emails.refresh(); chats.refresh(); accounts.refresh(); reviews.refresh(); schedule.refresh(); };
 
+	// Keeps the lists current without a button: every 30 s, and when the window comes back into view.
+	useEffect(() => {
+		const tick = () => { if (document.visibilityState === "visible") refresh(); };
+		const id = setInterval(tick, 30000);
+		document.addEventListener("visibilitychange", tick);
+		return () => { clearInterval(id); document.removeEventListener("visibilitychange", tick); };
+	});
+
 	// What the "Needs you" card and the nav badges count.
 	const counts = useMemo(() => {
 		const drafts = draftsOf(emails.notes.filter((n) => n.path.startsWith(`${s.draftsEmailFolder}/`)), chats.notes, s).length;
@@ -77,8 +85,7 @@ export default function App() {
 		<AppCtx.Provider value={ctx}>
 			<div class="app home">
 				<Kit class="home-head" deps={[thisWeek]} draw={(el) => {
-					const h = sectionHeading(el, { title: "Home", extra: thisWeek, level: 1 });
-					actionButton(h.actions, { text: "Refresh", icon: "refresh-cw", onClick: refresh });
+					sectionHeading(el, { title: "Home", extra: thisWeek, level: 1 });
 				}} />
 				<Kit class="home-nav" deps={[page.id, counts.drafts + counts.duplicates + counts.parts, counts.inbox]} draw={(el) => {
 					tabs(el, {

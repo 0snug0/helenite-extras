@@ -20,8 +20,8 @@ export const minutesNow = (d) => d.getHours() * 60 + d.getMinutes();
 
 export const VIEWS = ["day", "multi", "week"];
 
-/** The route's view (`view`), "day" by default. */
-export const viewOf = (route = {}) => (VIEWS.includes(route.view) ? route.view : "day");
+/** The route's view (`view`), "multi" (today and the next days) by default. */
+export const viewOf = (route = {}) => (VIEWS.includes(route.view) ? route.view : "multi");
 
 /** The multi-day view's number of days: the setting, kept to 2 to 5 (3 by default). */
 export const multiCountOf = (s = {}) => Math.min(5, Math.max(2, Math.round(Number(s.multiDayCount)) || 3));
@@ -84,8 +84,8 @@ export function rangeTitle(days) {
 }
 
 /** The route of the schedule: view (left out for the day) and date, with the filters that differ from the defaults. */
-export function scheduleParams({ view = "day", date, filters = FILTER_DEFAULTS }) {
-	return { page: "today", ...(view !== "day" ? { view } : {}), ...(date ? { date } : {}), ...filterParams(filters) };
+export function scheduleParams({ view = "multi", date, filters = FILTER_DEFAULTS }) {
+	return { page: "today", ...(view !== "multi" ? { view } : {}), ...(date ? { date } : {}), ...filterParams(filters) };
 }
 
 // ---- filters, kept in the route as "1" / "0" so Back and Forward restore them ----
