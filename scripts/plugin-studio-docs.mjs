@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Builds `Apps/Plugin Studio/docs.js` (and its `ui-kit.js` bundle) from the developer guide (docs/dev) and the design-system reference
-// (docs/design-system/README.md), so the app never holds hand-copied text. `--check` exits 1 when a committed file is
-// stale (test/plugin-studio.test.mjs runs it). Run `node scripts/plugin-studio-docs.mjs` after editing those docs or ui-kit.
-import { readFileSync, writeFileSync } from "node:fs";
+// (docs/design-system/README.md), so the app never holds hand-copied text, and `check/data.js`, the names and tokens the
+// design-system checks know, from the base theme, ui-kit.css and STYLING.md. `--check` exits 1 when a committed file is
+// stale (test/plugin-studio.test.mjs runs it). Run `node scripts/plugin-studio-docs.mjs` after editing those files or ui-kit.
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { uiKitBundle } from "../packages/create-helenite/assets.mjs";
@@ -32,7 +33,7 @@ export const DS_SECTIONS = {
 	tables: "Tables", states: "States", badges: "Badges and status dots", notices: "Notices", controls: "Form controls",
 	tabs: "Tabs and toolbar", status: "Status, counts and chips", avatars: "Avatars", swatches: "Swatches",
 	"picker-grids": "Icon and colour grids", callouts: "Callouts", cards: "Cards", disclosure: "Disclosure cards",
-	page: "Page spacing", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
+	page: "Page spacing", responsive: "Responsive layouts", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
 	month: "Month grid", "frame-dialog": "Frame dialog", popovers: "Popovers", "check-lists": "Check lists",
 	"choice-lists": "Choice lists", "list-rows": "List rows and groups", "pane-header": "Pane header", composer: "Composer",
 	"key-value": "Key-value lists", "code-block": "Code blocks", meters: "Meters", "bar-chart": "Bar chart",
@@ -50,8 +51,8 @@ export const PARTS = {
 	countBadge: "status", chip: "status", avatar: "avatars", swatch: "swatches", pickerGrid: "picker-grids", callout: "callouts",
 	card: "cards", disclosure: "disclosure", artwork: "media", mediaGrid: "media", mediaCard: "media", figures: "figures",
 	rating: "figures", statTiles: "figures", sectionHeading: "headings", monthGrid: "month", frameDialog: "frame-dialog",
-	popover: "popovers", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",
-	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-header", watchPane: "pane-header", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
+	popover: "popovers", markdownField: "plugin-only", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",
+	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-header", watchPane: "pane-header", responsive: "responsive", watchFormat: "responsive", columnGrid: "responsive", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
 	meter: "meters", barChart: "bar-chart", thread: "threads", threadText: "threads", board: "boards", cardGrid: "card-grid",
 	posterRow: "poster-row", picker: "picker", calendarStrip: "calendar-strip", settings: "plugin-only",
 };
@@ -203,7 +204,7 @@ export function examplesOf(guides) {
 }
 
 /** Parts that draw into the page take the same options in a vault app: `ui.x(` becomes `x(` imported from the app's ui-kit.js. */
-const PAGE_PARTS = new Set(Object.keys(PARTS).filter((n) => !["dialog", "settings", "confirm", "prompt", "choose", "form", "modal", "menu", "notice", "action", "STANDARD_ACTIONS", "copyText", "moreButton", "menuButton"].includes(n)));
+const PAGE_PARTS = new Set(Object.keys(PARTS).filter((n) => !["dialog", "markdownField", "settings", "confirm", "prompt", "choose", "form", "modal", "menu", "notice", "action", "STANDARD_ACTIONS", "copyText", "moreButton", "menuButton"].includes(n)));
 export function forApp(code) {
 	if (/\bapp\b|\bthis\./.test(code)) return null; // needs the plugin's app, or lives in a plugin class
 	const names = [...new Set([...code.matchAll(/\bui\.([A-Za-z_]+)/g)].map((m) => m[1]))];
@@ -229,9 +230,63 @@ export function render() {
 	].join("\n");
 }
 
+const THEME = "packages/base-theme/css";
+
+/**
+ * What the design-system checks know: every `hel-` class and `--hel-` variable the base theme and ui-kit.css define or
+ * STYLING.md names (a name it ends with `*` covers all that begin so), and the px and weight values that have a token.
+ */
+export function designNames() {
+	const read = (file) => readFileSync(join(root, file), "utf8");
+	// Comments define nothing: "--hel-table-*" in one is not a variable (as helenite's STYLING.md test reads them).
+	const css = [...readdirSync(join(root, THEME)).sort().map((f) => `${THEME}/${f}`), "packages/ui-kit/src/ui-kit.css"]
+		.map(read).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+	const classes = new Set([...css.matchAll(/\.(hel-[a-z0-9-]+)/g)].map((m) => m[1]));
+	const variables = new Set(css.match(/--hel-[a-z0-9-]+/g));
+	const prefixes = new Set();
+	for (const [, span] of read("docs/design-system/STYLING.md").matchAll(/`([^`\n]+)`/g)) {
+		for (const [, name, star] of span.matchAll(/(?<![\w-])((?:--)?hel-[a-z0-9-]*)(\*?)/g)) {
+			// "hel-<part>" names a pattern, and "hel-*" would let any name pass.
+			if (star) {
+				if (/^(--)?hel-./.test(name)) prefixes.add(name);
+			} else if (!name.endsWith("-")) (name.startsWith("--") ? variables : classes).add(name);
+		}
+	}
+	const theme = read(`${THEME}/01-variables.css`);
+	/** value -> token, the first declared winning. */
+	const tokens = (re) => {
+		const out = {};
+		for (const [, token, value] of theme.matchAll(re)) out[value] ??= token;
+		return out;
+	};
+	const sorted = (set) => [...set].sort();
+	return {
+		CLASSES: sorted(classes),
+		VARIABLES: sorted(variables),
+		PREFIXES: sorted(prefixes),
+		TOKENS: {
+			// The 4px grid before the 2px one: 4px is --size-4-1.
+			size: { ...tokens(/(--size-2-\d+):\s*(\d+px);/g), ...tokens(/(--size-4-\d+):\s*(\d+px);/g) },
+			radius: tokens(/(--radius-[a-z]+):\s*(\d+px);/g),
+			fontSize: tokens(/(--font-ui-[a-z]+):\s*(\d+px);/g),
+			weight: tokens(/(--font-[a-z]+):\s*([1-9]00);/g),
+		},
+		PARTS,
+	};
+}
+
+export function renderData() {
+	return [
+		"// Generated by scripts/plugin-studio-docs.mjs from the base theme, ui-kit.css and STYLING.md. Do not edit:",
+		"// change those files and run `node scripts/plugin-studio-docs.mjs` (a test fails while this file is stale).",
+		...Object.entries(designNames()).map(([name, value]) => `export const ${name} = ${JSON.stringify(value, null, "\t")};`),
+		"",
+	].join("\n");
+}
+
 /** The generated files, by name inside the app folder. */
 export async function outputs() {
-	return { "docs.js": render(), "ui-kit.js": await uiKitBundle() };
+	return { "docs.js": render(), "ui-kit.js": await uiKitBundle(), "check/data.js": renderData() };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

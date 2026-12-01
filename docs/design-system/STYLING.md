@@ -172,6 +172,8 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-stat` / `hel-stat-value` / `hel-stat-label` | One tile (a button, `is-clickable`, when it has `onClick`), its number (`--hel-stat-size`, 24px) and what it counts. |
 | `hel-heading` | `ui.sectionHeading`: a title line. `is-level-1` (a page title), `is-level-2`, `is-level-3`. |
 | `hel-heading-title` / `hel-heading-extra` / `hel-heading-actions` | The heading, the faint note after it, and the buttons at the end of the line (not shown while empty). |
+| `hel-responsive` | `ui.responsive`: a block that is a size container named `hel-responsive`, with its format in `data-format`. Restyle what is in it with `@container hel-responsive (max-width: 30rem)` or `[data-format="narrow"]`. |
+| `hel-column-grid` | `ui.columnGrid`: as many equal columns as fit, none narrower than `--hel-column-min` (240px), one when the pane is narrower. |
 | `hel-month` | `ui.monthGrid`: seven columns of days, each with room for `--hel-month-rows` (3) events. `--hel-month-slot` and `--hel-month-line` size an event. |
 | `hel-month-weekday` / `hel-month-day` / `hel-month-num` | The column names, a day (`is-today`, `is-outside` the month) and its number. |
 | `hel-month-events` / `hel-month-event` | A day's events and one of them (a link when it has `onClick`). |
@@ -210,7 +212,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-tabs` | The tab strip from `ui.tabs`. Finesse Tabs: a flat strip on a hairline; muted text, normal text on hover (with a faint indicator); the chosen tab is normal text with a 2px `--hel-tab-indicator` underline (default `--text-normal`); `--hel-ring-focus` on keyboard focus. |
 | `hel-tab` | One tab. `is-active` marks the chosen one. |
 | `hel-tab-badge` | The count shown on a tab: a muted pill with tabular numbers; on the chosen tab an accent tint with `--text-accent`. Hidden at 0. |
-| `hel-toolbar` | A row of controls made by `ui.toolbar`, on one baseline, `--hel-toolbar-gap` apart (default `--size-4-2`). A search box in it is 16em wide at most. |
+| `hel-toolbar` | A row of controls made by `ui.toolbar`, on one baseline, `--hel-toolbar-gap` apart (default `--size-4-2`). A search box in it is 16em wide at most, and a dropdown no wider than the toolbar. |
 | `hel-toolbar-end` | Add to a child of `hel-toolbar` to push it, and what follows, to the far end. |
 
 ### Callouts and cards
@@ -366,6 +368,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-composer` | `ui.composer`: a text box and a send button. `is-busy` while a submit runs. |
 | `hel-composer-input` | The `<textarea>`: the Finesse input ring, hover ring and accent focus ring (`--hel-ring-focus`). |
 | `hel-composer-host` | The element `createInput` added, drawn as the box in place of the `<textarea>`: the same fill, text and input, hover and focus rings, at least `--hel-composer-rows` (from `rows`) lines tall, scrolling past `--hel-composer-max-height` (320px). A textarea or input inside gives up its own box. A CodeMirror editor inside gives up its own padding, height and line width; its cursor, selection and placeholder follow the theme, and image embeds are thumbnails `--hel-composer-thumb-size` (52px) tall with the `--hel-composer-thumb-cursor` cursor. |
+| `hel-markdown-field` | `ui.markdownField`: the Live Preview editor for markdown that is not a file, drawn as the same box as `hel-composer-host`, on its own or inside a composer. Height from `--hel-composer-rows` up to `--hel-composer-max-height` (320px). |
 | `hel-composer-send` | The send button (a `hel-button`). |
 | `hel-composer-hint` | The line under the box. |
 | `hel-composer-attach` | The attach button (`onAttach`), a `clickable-icon` before the box; the composer then has `has-attach`. Muted, normal text on hover. |

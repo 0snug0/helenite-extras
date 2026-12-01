@@ -4,7 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
+import { formatSource, heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = ['plugin', 'theme', 'app', 'app-pages', 'app-vite'];
@@ -130,6 +130,7 @@ if (args.template === 'plugin') {
 }
 if (args.template === 'app' || args.template === 'app-pages') extra['ui-kit.js'] = await uiKitBundle();
 if (args.template === 'app-pages') Object.assign(extra, pagesShell());
+if (args.template === 'app-vite') extra['src/helenite/format.ts'] = formatSource();
 
 mkdirSync(dest, { recursive: true });
 if (args.template === 'app-vite') {

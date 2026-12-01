@@ -102,9 +102,16 @@
 /* page: hel-page goes on what holds a view's content (contentEl, or a wrapper under its tabs). It pads it and keeps the
    boxed blocks in it, and in its settings sections, from touching what is above and below them. */
 .hel-page { box-sizing: border-box; padding: var(--size-4-3); }
-:is(.hel-page, .hel-page > .hel-section) > :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid) + * { margin-block-start: var(--size-4-3); }
-:is(.hel-page, .hel-page > .hel-section) > * + :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid) { margin-block-start: var(--size-4-3); }
+:is(.hel-page, .hel-page > .hel-section, .hel-page > .hel-responsive) > :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid, .hel-column-grid) + * { margin-block-start: var(--size-4-3); }
+:is(.hel-page, .hel-page > .hel-section, .hel-page > .hel-responsive) > * + :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid, .hel-column-grid) { margin-block-start: var(--size-4-3); }
 .hel-page > .setting-item-heading:first-child { padding-top: 0; } /* the page's padding is the space above it */
+
+/* responsive (ui.responsive): a block that is its own size container, so what is in it answers its width, not the
+   window's. It says its format in data-format. */
+.hel-responsive { container: hel-responsive / inline-size; width: 100%; min-width: 0; }
+/* column grid (ui.columnGrid): as many to a row as fit, one when the pane is narrower than a column. */
+.hel-column-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--hel-column-min, 240px)), 1fr)); gap: var(--size-4-3); align-items: start; }
+.hel-column-grid > * { min-width: 0; }
 
 /* board (ui.board): a row of lanes that scrolls sideways; each lane's cards scroll on their own and keep their full height.
    hel-board-page goes on the container: it fills the pane, and the board takes what the rows above it leave. */
@@ -115,6 +122,9 @@
 .hel-board-page > .hel-card > .hel-card-body { overflow-x: auto; } /* a table in a card above the board keeps its actions reachable in a narrow pane */
 .hel-board { display: flex; align-items: stretch; gap: var(--hel-board-gap, var(--size-4-3)); flex: 1 1 auto; height: 100%; min-height: 0; overflow-x: auto; }
 .hel-board-page > .hel-board { flex: 1 1 0; }
+/* A board that ui.responsive draws is one level down: the block takes the board's place in the column. */
+.hel-board-page > .hel-responsive:has(> .hel-board) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+.hel-board-page > .hel-responsive > .hel-board { flex: 1 1 0; }
 .hel-board-lane { display: flex; flex-direction: column; flex: 0 0 var(--hel-board-lane-width, 280px); min-height: 0; }
 .hel-board-lane-head { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--size-4-2); min-height: var(--input-height); margin-bottom: var(--size-4-2); }
 .hel-board-lane-head:empty { display: none; }
@@ -281,19 +291,21 @@
 :where(textarea.hel-composer-input) { color: var(--text-normal); background-color: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow); border-radius: var(--input-radius); }
 .hel-composer-hint { grid-column: 1 / -1; font-size: var(--font-ui-smaller); color: var(--text-faint); }
 /* A custom input (createInput): what it added is drawn as the textarea's box; an editor inside gives up its own box, sizes and scrolling to it */
-.hel-composer > .hel-composer-host { box-sizing: border-box; min-width: 0; height: auto; min-height: calc(var(--hel-composer-rows, 3) * 1.5em + 2 * var(--size-4-1)); max-height: var(--hel-composer-max-height, 320px); overflow-y: auto; padding: var(--size-4-1) var(--size-4-2); font-family: inherit; font-size: var(--font-ui-small); line-height: 1.5; color: var(--text-normal); background-color: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow); border-radius: var(--input-radius); cursor: text; outline: none; transition: box-shadow 0.12s ease-in-out; }
-.hel-composer > .hel-composer-host:hover:not(:focus-within) { box-shadow: var(--input-shadow-hover); }
-.hel-composer > .hel-composer-host:focus-within { box-shadow: var(--hel-ring-focus); }
-.hel-composer > .hel-composer-host > [contenteditable], .hel-composer > .hel-composer-host .cm-editor .cm-content { min-height: calc(var(--hel-composer-rows, 3) * 1.5em); outline: none; }
+.hel-composer > .hel-composer-host, .markdown-source-view.hel-markdown-field { box-sizing: border-box; min-width: 0; height: auto; min-height: calc(var(--hel-composer-rows, 3) * 1.5em + 2 * var(--size-4-1)); max-height: var(--hel-composer-max-height, 320px); overflow-y: auto; padding: var(--size-4-1) var(--size-4-2); font-family: inherit; font-size: var(--font-ui-small); line-height: 1.5; color: var(--text-normal); background-color: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow); border-radius: var(--input-radius); cursor: text; outline: none; transition: box-shadow 0.12s ease-in-out; }
+.hel-composer > .hel-composer-host:hover:not(:focus-within), .markdown-source-view.hel-markdown-field:hover:not(:focus-within) { box-shadow: var(--input-shadow-hover); }
+.hel-composer > .hel-composer-host:focus-within, .markdown-source-view.hel-markdown-field:focus-within { box-shadow: var(--hel-ring-focus); }
+.hel-composer > .hel-composer-host > [contenteditable], .hel-composer > .hel-composer-host .cm-editor .cm-content, .markdown-source-view.hel-markdown-field .cm-editor .cm-content { min-height: calc(var(--hel-composer-rows, 3) * 1.5em); outline: none; }
 .hel-composer > .hel-composer-host > :is(textarea, input), .hel-composer > .hel-composer-host > :is(textarea, input):is(:hover, :focus) { width: 100%; height: auto; margin: 0; padding: 0; border: 0; outline: none; background: transparent; box-shadow: none; font: inherit; color: inherit; resize: none; }
 .hel-composer > .hel-composer-host > textarea { min-height: calc(var(--hel-composer-rows, 3) * 1.5em); }
-.hel-composer > .hel-composer-host .cm-editor { height: auto; font-size: inherit; background: transparent; outline: none; }
-.hel-composer > .hel-composer-host .cm-editor .cm-scroller { height: auto; padding: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
-.hel-composer > .hel-composer-host .cm-editor .cm-sizer, .hel-composer > .hel-composer-host .cm-editor .cm-contentContainer { max-width: none; margin: 0; padding: 0; }
-.hel-composer > .hel-composer-host .cm-editor .cm-content { max-width: none; margin: 0; padding: 0; font-family: inherit; font-size: inherit; }
-.hel-composer > .hel-composer-host .cm-editor .cm-line { padding: 0; }
-.hel-composer > .hel-composer-host .cm-editor .cm-activeLine { background: transparent; }
-.hel-composer > .hel-composer-host .cm-editor .cm-placeholder { color: var(--text-faint); }
-.hel-composer > .hel-composer-host .cm-editor .cm-cursor, .hel-composer > .hel-composer-host .cm-editor .cm-dropCursor { border-left: 1.5px solid var(--text-normal); }
-.hel-composer > .hel-composer-host .cm-editor .cm-selectionBackground, .hel-composer > .hel-composer-host .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: var(--text-selection); }
-.hel-composer > .hel-composer-host .image-embed img { display: block; max-width: 100%; max-height: var(--hel-composer-thumb-size, 52px); margin: var(--size-4-1) 0; border: 1px solid var(--background-modifier-border); border-radius: var(--hel-control-radius, 6px); cursor: var(--hel-composer-thumb-cursor, auto); }
+.hel-composer > .hel-composer-host .cm-editor, .markdown-source-view.hel-markdown-field .cm-editor { height: auto; font-size: inherit; background: transparent; outline: none; }
+.hel-composer > .hel-composer-host .cm-editor .cm-scroller, .markdown-source-view.hel-markdown-field .cm-editor .cm-scroller { height: auto; padding: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
+.hel-composer > .hel-composer-host .cm-editor .cm-sizer, .hel-composer > .hel-composer-host .cm-editor .cm-contentContainer, .markdown-source-view.hel-markdown-field .cm-editor .cm-sizer, .markdown-source-view.hel-markdown-field .cm-editor .cm-contentContainer { max-width: none; margin: 0; padding: 0; }
+.hel-composer > .hel-composer-host .cm-editor .cm-content, .markdown-source-view.hel-markdown-field .cm-editor .cm-content { max-width: none; margin: 0; padding: 0; font-family: inherit; font-size: inherit; }
+.hel-composer > .hel-composer-host .cm-editor .cm-line, .markdown-source-view.hel-markdown-field .cm-editor .cm-line { padding: 0; }
+.hel-composer > .hel-composer-host .cm-editor .cm-activeLine, .markdown-source-view.hel-markdown-field .cm-editor .cm-activeLine { background: transparent; }
+.hel-composer > .hel-composer-host .cm-editor .cm-placeholder, .markdown-source-view.hel-markdown-field .cm-editor .cm-placeholder { color: var(--text-faint); }
+.hel-composer > .hel-composer-host .cm-editor .cm-cursor, .hel-composer > .hel-composer-host .cm-editor .cm-dropCursor, .markdown-source-view.hel-markdown-field .cm-editor .cm-cursor, .markdown-source-view.hel-markdown-field .cm-editor .cm-dropCursor { border-left: 1.5px solid var(--text-normal); }
+.hel-composer > .hel-composer-host .cm-editor .cm-selectionBackground, .hel-composer > .hel-composer-host .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .markdown-source-view.hel-markdown-field .cm-editor .cm-selectionBackground, .markdown-source-view.hel-markdown-field .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: var(--text-selection); }
+.hel-composer > .hel-composer-host .image-embed img, .markdown-source-view.hel-markdown-field .image-embed img { display: block; max-width: 100%; max-height: var(--hel-composer-thumb-size, 52px); margin: var(--size-4-1) 0; border: 1px solid var(--background-modifier-border); border-radius: var(--hel-control-radius, 6px); cursor: var(--hel-composer-thumb-cursor, auto); }
+/* ui.markdownField: the same box on its own (its rules sit with the host's above); in a field it takes the row */
+.hel-field-control > .markdown-source-view.hel-markdown-field { flex: 1 1 100%; width: 100%; }

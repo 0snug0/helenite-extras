@@ -1,5 +1,8 @@
 /*
- * The app's own CSS. The frame already loads the design-system stylesheet, so the parts in view.js (button, card,
+ * The app's own CSS. Lay out from the app's own width, which changes as its panel is resized: columnGrid, or
+ * @container hel-responsive (max-width: 30rem) { ... } inside responsive(). Not @media, which sees only the window.
+ *
+ * The frame already loads the design-system stylesheet, so the parts in view.js (button, card,
  * table) need nothing here. Use Obsidian's CSS variables (var(--text-muted), var(--size-4-2)) rather than fixed
  * colours, so the app follows the user's theme.
  *

@@ -1,8 +1,10 @@
 // Parts that group content: cards, disclosure cards, key-value lists, code blocks, comment threads, and the parts for
-// collections with artwork and figures (media cards, ratings, stat tiles, headings, a month grid).
+// collections with artwork and figures (media cards, ratings, stat tiles, headings, a month grid), and the parts that
+// change the layout as the panel is resized.
 import { ui } from 'helenite';
 
-export function drawCards(el: HTMLElement): void {
+/** Returns what frees the page: the layouts watching its width. */
+export function drawCards(el: HTMLElement): () => void {
   const card = ui.card(ui.settings.section(el, 'Card'), { title: 'Reading list', icon: 'file-text' });
   ui.statusText(card.body, 'Synced a minute ago', 'success');
   ui.button(card.footer, { text: 'Open', onClick: () => void ui.notice('Opened Reading list') });
@@ -44,4 +46,23 @@ export function drawCards(el: HTMLElement): void {
   ui.threadText(ui.card(asked.el, { compact: true, title: 'Ada', icon: 'user' }).body, 'Should this go in the archive?');
   const answer = asked.replies().entry();
   ui.threadText(ui.card(answer.el, { compact: true, title: 'You', icon: 'user', tone: 'accent' }).body, 'Not yet.\nAfter the review.');
+
+  // Rows in a narrow pane, a table where there is room: drawn again as the panel is resized across a width.
+  const shelves = [{ name: 'Reading list', notes: '12' }, { name: 'Ideas', notes: '4' }];
+  const layout = ui.responsive(ui.settings.section(el, 'Responsive layout'), {
+    render: (area, format) => {
+      if (format === 'narrow') for (const s of shelves) ui.listRow(area, { title: s.name, meta: s.notes });
+      else ui.table(area, { columns: [{ key: 'name', title: 'Shelf', cell: (s) => s.name }, { key: 'notes', title: 'Notes', cell: (s) => s.notes }], rows: shelves });
+    },
+  });
+  // Cards side by side that re-wrap by themselves.
+  const wrapping = ui.columnGrid(ui.settings.section(el, 'Column grid'), { min: 200 });
+  for (const s of shelves) ui.card(wrapping, { title: s.name, compact: true });
+  // The same watch on an element of your own, to change something without redrawing it.
+  const status = ui.statusText(el, `Format: ${layout.format}`);
+  const watch = ui.watchFormat(layout.el, (format) => status.setText(`Format: ${format}`));
+  return () => {
+    layout.stop();
+    watch.stop();
+  };
 }

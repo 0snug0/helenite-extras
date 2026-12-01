@@ -222,6 +222,22 @@ ui.disclosure(page, { title: 'About this list', summary: 'Notes and links' });
 ui.emptyState(page, 'Nothing here yet.');
 ui.errorState(page, 'Could not load the items.', () => {});
 } },
+{ id: "responsive", title: "Responsive layouts", row: false, code: "const films = [{ title: 'Kite Weather', year: '2024' }, { title: 'Margins', year: '2021' }];\n// drag the box's bottom corner: the layout follows its own width, as it does when a panel is resized\nconst box = el.createDiv({ attr: { style: 'resize: horizontal; overflow: auto; width: 100%; max-width: 100%' } });\nui.responsive(box, {\n  render: (area, format) => { // narrow (under 480px), medium, wide (from 760px)\n    ui.statusText(area, 'Format: ' + format);\n    if (format === 'narrow') for (const f of films) ui.listRow(area, { title: f.title, meta: f.year });\n    else ui.table(area, { columns: [{ key: 'title', title: 'Film', cell: (f) => f.title }, { key: 'year', title: 'Year', cell: (f) => f.year }], rows: films });\n  },\n});\n// cards: as many to a row as fit, with no redraw\nconst cards = ui.columnGrid(el, { min: 160 });\ncards.style.flexBasis = '100%';\nfor (const f of films) ui.card(cards, { title: f.title });", run: (ui, el) => {
+const films = [{ title: 'Kite Weather', year: '2024' }, { title: 'Margins', year: '2021' }];
+// drag the box's bottom corner: the layout follows its own width, as it does when a panel is resized
+const box = el.createDiv({ attr: { style: 'resize: horizontal; overflow: auto; width: 100%; max-width: 100%' } });
+ui.responsive(box, {
+  render: (area, format) => { // narrow (under 480px), medium, wide (from 760px)
+    ui.statusText(area, 'Format: ' + format);
+    if (format === 'narrow') for (const f of films) ui.listRow(area, { title: f.title, meta: f.year });
+    else ui.table(area, { columns: [{ key: 'title', title: 'Film', cell: (f) => f.title }, { key: 'year', title: 'Year', cell: (f) => f.year }], rows: films });
+  },
+});
+// cards: as many to a row as fit, with no redraw
+const cards = ui.columnGrid(el, { min: 160 });
+cards.style.flexBasis = '100%';
+for (const f of films) ui.card(cards, { title: f.title });
+} },
 { id: "media", title: "Posters and media cards", row: false, code: "const grid = ui.mediaGrid(el, { minWidth: 120 });\ngrid.style.flexBasis = '100%';\nconst card = ui.mediaCard(grid, { art: { title: 'The Salt Orchard', onClick: () => {} }, title: 'The Salt Orchard', detail: 'A made-up film.' });\nui.button(card.footer, { text: 'Search' });\n// selected: something is open for it; focused: a link led here\nui.mediaCard(grid, { art: { title: 'Kite Weather' }, title: 'Kite Weather', selected: true });\nui.mediaCard(grid, { art: { title: 'Margins' }, title: 'Margins', focused: true });\nui.mediaCard(grid, { art: { title: 'Polar Low' }, title: 'Polar Low', plain: true });\nconst results = ui.mediaGrid(el, { minWidth: 280 });\nresults.style.flexBasis = '100%';\nconst row = ui.mediaCard(results, { art: { title: 'Glass Orchestra' }, layout: 'row', title: 'Glass Orchestra (2016)', detail: 'A search result: small artwork, text beside it, a button at the end.' });\nui.button(row.footer, { text: 'Add' });", run: (ui, el) => {
 const grid = ui.mediaGrid(el, { minWidth: 120 });
 grid.style.flexBasis = '100%';
@@ -596,10 +612,11 @@ el.append(ui.calendarStrip({
   onSelect: (day, events) => ui.notice(day + ': ' + events.length + ' events'),
 }).el);
 } },
-{ id: "plugin-only", title: "Plugin-only parts", row: false, code: "// Two families stay in the helenite module that plugins use:\nui.callout(el, { tone: 'info', text: 'ui.dialog draws a plugin\\'s own content in a modal. An app frame cannot draw outside itself, so it sends the host a modal spec instead: ui.confirm, ui.prompt, ui.choose, ui.form and ui.modal.' });\nui.callout(el, { tone: 'info', text: 'ui.settings.* (sections, summary and sub-page rows, settings cards, vault scope) are rows in Helenite\\'s Settings window, built on Obsidian\\'s Setting. An app has no settings tab; use ui.field, ui.toggle, ui.dropdown and ui.card.' });\nui.button(el, { text: 'See them in Settings, Design system', variant: 'link', onClick: () => ui.notice('Open Settings, then Design system') });", run: (ui, el) => {
+{ id: "plugin-only", title: "Plugin-only parts", row: false, code: "// Two families stay in the helenite module that plugins use:\nui.callout(el, { tone: 'info', text: 'ui.dialog draws a plugin\\'s own content in a modal. An app frame cannot draw outside itself, so it sends the host a modal spec instead: ui.confirm, ui.prompt, ui.choose, ui.form and ui.modal.' });\nui.callout(el, { tone: 'info', text: 'ui.settings.* (sections, summary and sub-page rows, settings cards, vault scope) are rows in Helenite\\'s Settings window, built on Obsidian\\'s Setting. An app has no settings tab; use ui.field, ui.toggle, ui.dropdown and ui.card.' });\nui.callout(el, { tone: 'info', text: 'ui.markdownField is the app\\'s own markdown editor, so only a plugin has it. An app takes markdown in ui.textInput({ multiline: true }).' });\nui.button(el, { text: 'See them in Settings, Design system', variant: 'link', onClick: () => ui.notice('Open Settings, then Design system') });", run: (ui, el) => {
 // Two families stay in the helenite module that plugins use:
 ui.callout(el, { tone: 'info', text: 'ui.dialog draws a plugin\'s own content in a modal. An app frame cannot draw outside itself, so it sends the host a modal spec instead: ui.confirm, ui.prompt, ui.choose, ui.form and ui.modal.' });
 ui.callout(el, { tone: 'info', text: 'ui.settings.* (sections, summary and sub-page rows, settings cards, vault scope) are rows in Helenite\'s Settings window, built on Obsidian\'s Setting. An app has no settings tab; use ui.field, ui.toggle, ui.dropdown and ui.card.' });
+ui.callout(el, { tone: 'info', text: 'ui.markdownField is the app\'s own markdown editor, so only a plugin has it. An app takes markdown in ui.textInput({ multiline: true }).' });
 ui.button(el, { text: 'See them in Settings, Design system', variant: 'link', onClick: () => ui.notice('Open Settings, then Design system') });
 } },
 ];

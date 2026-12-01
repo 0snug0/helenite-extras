@@ -587,6 +587,14 @@ export const GUIDES = [
 									"`ui.listRow` in a `ui.listGroup`, with `ui.paneHeader` above"
 								],
 								[
+									"A layout that changes as its panel is resized (a list when narrow, a table when wide)",
+									"`ui.responsive` (or `ui.watchFormat` on your own element); [Responsive layouts](./panes.md#responsive-layouts)"
+								],
+								[
+									"Cards side by side that re-wrap as the pane narrows",
+									"`ui.columnGrid`"
+								],
+								[
 									"A different design in a side panel or a narrow pane",
 									"`ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md)"
 								],
@@ -748,6 +756,11 @@ export const GUIDES = [
 					},
 					{
 						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
+					},
+					{
+						"kind": "section",
 						"id": "states",
 						"title": "States"
 					},
@@ -899,6 +912,176 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "notices",
 						"title": "Notices"
+					}
+				]
+			},
+			{
+				"id": "check-a-project",
+				"title": "Check a project",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "A checker says where a plugin, vault app or theme drifts from the design system, and what to use instead. Plugin Studio's **Check** page shows it for the projects in the open vault; the same rules run from a terminal, from a helenite-extras checkout:"
+					},
+					{
+						"code": "node scripts/design-check.mjs <folder>... [--json] [--kind plugin|app|theme|code]",
+						"lang": ""
+					},
+					{
+						"text": "From the Helenite app's repository the script is `extras/scripts/design-check.mjs`. It works on any folder, including `.helenite/themes/<Name>`, which no app may read. Each line is `file:line  rule  reason -> use`, with the Design System page to open. It exits 0 when it finds nothing, 1 with findings, 2 on bad usage. The kind comes from the folder (`app.md`: app; `theme.css` and `manifest.json` with no `main.js` or `src/`: theme; `manifest.json`: plugin; else code), unless `--kind` says it. It reads CSS, JavaScript and TypeScript, and skips `node_modules`, `dist`, `vendor`, tests, `*.config.*` files, `ui-kit.js`, `ui-kit.css`, generated files and, beside `src/` and a build config, the built `view.js`, `view.css` and `main.js`. Linked folders are not followed."
+					},
+					{
+						"text": "It reads the code as text, so it misses what is built at run time (an element made by your own helper, a class name put together from parts)."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "rules-for-plugins-apps-and-code",
+				"title": "Rules for plugins, apps and code",
+				"level": 3,
+				"blocks": [
+					{
+						"table": {
+							"head": [
+								"Rule",
+								"Finds",
+								"Use"
+							],
+							"rows": [
+								[
+									"`colour`",
+									"A hex, `rgb()`, `hsl()` or named colour in a declaration (custom properties too); in code, a string that is a colour or a colour in an inline style",
+									"A theme variable (`--text-*`, `--background-*`, `--color-*`, `--shadow-*`). `transparent`, `currentColor`, `inherit` and a `var()` fallback are fine"
+								],
+								[
+									"`spacing`",
+									"A px in padding, margin or gap that equals a `--size-*` token",
+									"That token. 0, 1px and values off the scale are fine"
+								],
+								[
+									"`radius`",
+									"A px radius that equals a `--radius-*` token",
+									"That token"
+								],
+								[
+									"`font`",
+									"A literal font family, a px size or numeric weight that has a token, in `font` too",
+									"`--font-interface`, `--font-text`, `--font-monospace`, `--font-ui-*`, `--font-medium`…"
+								],
+								[
+									"`control`",
+									"A button, input, select, textarea, table or dialog built by hand, `new Notice()`, `window.confirm`, `prompt` or `alert`",
+									"The part"
+								],
+								[
+									"`window-width`",
+									"A `@media` query on the window's width, which does not change when a panel is resized",
+									"A container query (`@container`) in `ui.responsive` or an element with `container-type: inline-size`, or `ui.columnGrid`"
+								],
+								[
+									"`restyle`",
+									"A rule that changes the look (colour, background, border, radius, shadow, font, padding, height) of a `.hel-*` class or of a bare control element",
+									"A part's option or a `--hel-*` variable; a look no part has goes into the design system. Layout is yours"
+								],
+								[
+									"`unknown`",
+									"A `hel-` class or `--hel-` variable the design system does not have",
+									"The closest name; your own names do not start with `hel-`"
+								]
+							]
+						}
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
+					},
+					{
+						"kind": "section",
+						"id": "modals",
+						"title": "Modals"
+					},
+					{
+						"kind": "tokens",
+						"title": "Tokens"
+					}
+				]
+			},
+			{
+				"id": "rules-for-themes",
+				"title": "Rules for themes",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "Setting variables is a theme's job, so a theme is checked only for these:"
+					},
+					{
+						"table": {
+							"head": [
+								"Rule",
+								"Finds",
+								"Use"
+							],
+							"rows": [
+								[
+									"`unknown`",
+									"A `hel-` class or `--hel-` variable that does not exist",
+									"The closest name"
+								],
+								[
+									"`root-var`",
+									"A `--hel-*` variable declared on `:root`, where it resolves to nothing",
+									"`body`, `.theme-light` or `.theme-dark`"
+								],
+								[
+									"`part-colour`",
+									"A literal colour in a `.hel-*` rule",
+									"A variable set under `.theme-light` and `.theme-dark`"
+								],
+								[
+									"`obsidian-class`",
+									"`.mod-cta` or `.mod-warning` styled without a `hel-` class",
+									"`.hel-button.mod-cta`"
+								]
+							]
+						}
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "buttons",
+						"title": "Buttons"
+					},
+					{
+						"kind": "tokens",
+						"title": "Tokens"
+					}
+				]
+			},
+			{
+				"id": "keep-a-finding",
+				"title": "Keep a finding",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "Where the code is right, say why in a comment on the finding's line, or alone on the line above:"
+					},
+					{
+						"code": "/* hel-ignore colour: the brand's own green */\n.stars { --hel-rating-color: #00c030; }",
+						"lang": "css"
+					},
+					{
+						"text": "In code it is `// hel-ignore <rule>: reason`. Ignored findings are listed apart, with their reason. A comment with no reason, or with a rule that does not exist, ignores nothing and is a finding itself (`ignore`)."
+					}
+				],
+				"links": [
+					{
+						"kind": "tokens",
+						"title": "Tokens"
 					}
 				]
 			}
@@ -1849,6 +2032,32 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-markdownfield",
+				"title": "ui.markdownField",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const field = ui.markdownField(this.app, el, { placeholder: 'Describe it', rows: 6, onInput: (md) => {} });\nfield.input.value = '**Hello**'; // read or set the markdown\nfield.destroy(); // when what shows it closes or redraws\n\n// As a composer's box:\nlet box;\nui.composer(el, {\n  submitOn: 'mod-enter', onSubmit: (md) => {},\n  createInput: (parent) => (box = ui.markdownField(this.app, parent, { placeholder: 'Reply' })).input,\n});",
+						"lang": "js"
+					},
+					{
+						"text": "The box for markdown that is not a file (a comment, a description, a prompt), formatted as it is typed by the app's own Live Preview editor. Use it wherever the user writes markdown; only a note's own view edits files. Enter continues a list. `submitOn` names the key the form around it sends on (`'mod-enter'`, the default, or `'enter'`), so that key adds no line. By default (`preview: 'text'`) only formatting is drawn: no images, embeds, callouts, code-block or plugin editor extensions, so it is safe for text someone else wrote. `preview: 'full'` draws what a note would. It needs the app, so it is not in `ui-kit`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
+					},
+					{
+						"kind": "section",
+						"id": "composer",
+						"title": "Composer"
+					}
+				]
+			},
+			{
 				"id": "ui-composer",
 				"title": "ui.composer",
 				"level": 3,
@@ -2121,6 +2330,51 @@ export const GUIDES = [
 					}
 				],
 				"links": [
+					{
+						"kind": "section",
+						"id": "pane-header",
+						"title": "Pane header"
+					}
+				]
+			},
+			{
+				"id": "ui-responsive-ui-watchformat-ui-columngrid",
+				"title": "ui.responsive, ui.watchFormat, ui.columnGrid",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const view = ui.responsive(this.contentEl, {\n  render: (el, format) => {\n    if (format === 'narrow') for (const t of tasks) ui.listRow(el, { title: t.title, meta: t.due });\n    else ui.table(el, { columns, rows: tasks });\n  },\n});\nthis.register(() => view.stop());\n// when the data changes: view.redraw();",
+						"lang": "ts"
+					},
+					{
+						"text": "A layout that changes as its panel is resized. `render(el, format)` draws into an emptied `el` at the start and again each time the block's own width crosses into another format; what it returns is called before the next drawing and on `stop()`. The formats are `narrow` (below 480px), `medium` and `wide` (from 760px); `formats: { list: 0, board: 640 }` names your own, each with the narrowest width in px it is used from. The handle has `el`, `format`, `width`, `refresh()`, `redraw()` and `stop()`. A format widens only 16px past its line, so a scrollbar cannot flip it to and fro, and a hidden view keeps its last one. A redraw replaces what is in `el`: keep what was typed, opened or selected in your own state. Without `render` the block only says its format, in `data-format` and to `onChange`. The block takes its parent's width and never sizes itself from its content, so put it in something that has a width (a view, a card, a dialog), not in a shrink-to-fit one."
+					},
+					{
+						"text": "`watchFormat(el, (format, previous) => ..., { formats })` is the same watch on an element you already have; it returns `{ format, width, refresh(), stop() }`. It calls back on changes only: draw the first format yourself (`draw(watch.format)`)."
+					},
+					{
+						"text": "`columnGrid(el, { min })` draws blocks side by side, as many to a row as fit (none narrower than `min`, 240px), and returns the element. CSS only, so nothing is redrawn: use it for cards."
+					},
+					{
+						"text": "Which one: [Responsive layouts](../dev/panes.md#responsive-layouts). For a design that depends on the pane rather than the width (a side panel), use `ui.watchPane`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
+					},
+					{
+						"kind": "section",
+						"id": "list-rows",
+						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "tables",
+						"title": "Tables"
+					},
 					{
 						"kind": "section",
 						"id": "pane-header",
@@ -3246,6 +3500,87 @@ export const GUIDES = [
 				"links": []
 			},
 			{
+				"id": "responsive-layouts",
+				"title": "Responsive layouts",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "**Every view must still work when its panel is resized.** The user drags a divider and the view's width changes while the window's does not, so lay out from the view's own width, never the window's (`@media`, `100vw`, `window.innerWidth`). Check it by dragging the panel from wide to about 300px and back."
+					},
+					{
+						"text": "Use the lightest of these that gives the layout you need:"
+					},
+					{
+						"table": {
+							"head": [
+								"To",
+								"Use"
+							],
+							"rows": [
+								[
+									"Re-wrap cards or tiles",
+									"`ui.columnGrid`, `ui.mediaGrid`, `ui.statTiles`: CSS only"
+								],
+								[
+									"Restyle (stack a row, hide a detail, tighten spacing)",
+									"A container query: `@container hel-responsive (max-width: 30rem) { ... }` inside `ui.responsive`, or your own element with `container-type: inline-size`"
+								],
+								[
+									"Draw different parts (a list when narrow, a table or a board when wide)",
+									"`ui.responsive`"
+								],
+								[
+									"Choose by the pane, not only the width (side panel, bottom dock)",
+									"`ui.watchPane`, below"
+								]
+							]
+						}
+					},
+					{
+						"code": "import { ItemView } from 'obsidian';\nimport { ui, type ResponsiveHandle } from 'helenite';\n\nclass FilmsView extends ItemView {\n  private layout: ResponsiveHandle | null = null;\n\n  async onOpen() {\n    this.layout = ui.responsive(this.contentEl, {\n      render: (el, format) => {\n        if (format === 'narrow') for (const f of this.films) ui.listRow(el, { title: f.title, meta: f.year });\n        else ui.table(el, { columns: this.columns, rows: this.films });\n      },\n    });\n    this.register(() => this.layout?.stop());\n  }\n\n  onResize() { this.layout?.refresh(); }\n}",
+						"lang": "ts"
+					},
+					{
+						"text": "The default formats are `narrow` (below 480px), `medium` and `wide` (from 760px), and `formats` names your own. `render` runs only when the format changes (and on `redraw()`, for new data), not on every pixel. A redraw replaces what it drew, so keep what the user typed, selected or opened in your own state and draw from it. Options: [the part reference](../design-system/README.md#uiresponsive-uiwatchformat-uicolumngrid)."
+					},
+					{
+						"text": "A vault app uses the same parts from `ui-kit.js`: `responsive(root, { render })`. An `app-vite` app has `useFormat()` (Preact) or `watchFormat` from `./helenite/`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
+					},
+					{
+						"kind": "section",
+						"id": "media",
+						"title": "Posters and media cards"
+					},
+					{
+						"kind": "section",
+						"id": "figures",
+						"title": "Figures, ratings and stat tiles"
+					},
+					{
+						"kind": "section",
+						"id": "pane-header",
+						"title": "Pane header"
+					},
+					{
+						"kind": "section",
+						"id": "list-rows",
+						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "tables",
+						"title": "Tables"
+					}
+				]
+			},
+			{
 				"id": "ask-which-pane-the-view-is-in",
 				"title": "Ask which pane the view is in",
 				"level": 2,
@@ -4227,6 +4562,22 @@ export const EXAMPLES = [
 			}
 		],
 		"derived": true
+	},
+	{
+		"id": "design-system-keep-a-finding-keep-a-finding",
+		"title": "Keep a finding",
+		"kind": "theme",
+		"lang": "css",
+		"code": "/* hel-ignore colour: the brand's own green */\n.stars { --hel-rating-color: #00c030; }",
+		"guide": "design-system",
+		"guideTitle": "The design system",
+		"section": "keep-a-finding",
+		"links": [
+			{
+				"kind": "tokens",
+				"title": "Tokens"
+			}
+		]
 	},
 	{
 		"id": "parts-plugins-that-run-in-obsidian-too-plugins-that-run-in-obsidian-too",
@@ -5231,6 +5582,28 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-markdownfield-ui-markdownfield",
+		"title": "ui.markdownField",
+		"kind": "plugin",
+		"lang": "js",
+		"code": "const field = ui.markdownField(this.app, el, { placeholder: 'Describe it', rows: 6, onInput: (md) => {} });\nfield.input.value = '**Hello**'; // read or set the markdown\nfield.destroy(); // when what shows it closes or redraws\n\n// As a composer's box:\nlet box;\nui.composer(el, {\n  submitOn: 'mod-enter', onSubmit: (md) => {},\n  createInput: (parent) => (box = ui.markdownField(this.app, parent, { placeholder: 'Reply' })).input,\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-markdownfield",
+		"links": [
+			{
+				"kind": "section",
+				"id": "plugin-only",
+				"title": "Plugin-only parts"
+			},
+			{
+				"kind": "section",
+				"id": "composer",
+				"title": "Composer"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-composer-ui-composer",
 		"title": "ui.composer",
 		"kind": "plugin",
@@ -5542,6 +5915,33 @@ export const EXAMPLES = [
 		]
 	},
 	{
+		"id": "parts-ui-responsive-ui-watchformat-ui-columngrid-ui-responsive-ui-watchformat-ui-columngrid",
+		"title": "ui.responsive, ui.watchFormat, ui.columnGrid",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const view = ui.responsive(this.contentEl, {\n  render: (el, format) => {\n    if (format === 'narrow') for (const t of tasks) ui.listRow(el, { title: t.title, meta: t.due });\n    else ui.table(el, { columns, rows: tasks });\n  },\n});\nthis.register(() => view.stop());\n// when the data changes: view.redraw();",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-responsive-ui-watchformat-ui-columngrid",
+		"links": [
+			{
+				"kind": "section",
+				"id": "responsive",
+				"title": "Responsive layouts"
+			},
+			{
+				"kind": "section",
+				"id": "list-rows",
+				"title": "List rows and groups"
+			},
+			{
+				"kind": "section",
+				"id": "tables",
+				"title": "Tables"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-densityaction-ui-densityaction",
 		"title": "ui.densityAction",
 		"kind": "plugin",
@@ -5681,6 +6081,33 @@ export const EXAMPLES = [
 		]
 	},
 	{
+		"id": "panes-responsive-layouts-responsive-layouts",
+		"title": "Responsive layouts",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "import { ItemView } from 'obsidian';\nimport { ui, type ResponsiveHandle } from 'helenite';\n\nclass FilmsView extends ItemView {\n  private layout: ResponsiveHandle | null = null;\n\n  async onOpen() {\n    this.layout = ui.responsive(this.contentEl, {\n      render: (el, format) => {\n        if (format === 'narrow') for (const f of this.films) ui.listRow(el, { title: f.title, meta: f.year });\n        else ui.table(el, { columns: this.columns, rows: this.films });\n      },\n    });\n    this.register(() => this.layout?.stop());\n  }\n\n  onResize() { this.layout?.refresh(); }\n}",
+		"guide": "panes",
+		"guideTitle": "Designing for panes",
+		"section": "responsive-layouts",
+		"links": [
+			{
+				"kind": "section",
+				"id": "responsive",
+				"title": "Responsive layouts"
+			},
+			{
+				"kind": "section",
+				"id": "list-rows",
+				"title": "List rows and groups"
+			},
+			{
+				"kind": "section",
+				"id": "tables",
+				"title": "Tables"
+			}
+		]
+	},
+	{
 		"id": "panes-ask-which-pane-the-view-is-in-ask-which-pane-the-view-is-in",
 		"title": "Ask which pane the view is in",
 		"kind": "plugin",
@@ -5789,6 +6216,7 @@ export const DS_SECTIONS = {
 	"cards": "Cards",
 	"disclosure": "Disclosure cards",
 	"page": "Page spacing",
+	"responsive": "Responsive layouts",
 	"media": "Posters and media cards",
 	"figures": "Figures, ratings and stat tiles",
 	"headings": "Section headings",
