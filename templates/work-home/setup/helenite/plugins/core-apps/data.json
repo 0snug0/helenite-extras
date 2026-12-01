@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "id": "home",
+      "title": "Home",
+      "icon": "house",
+      "target": "app:home"
+    }
+  ]
+}

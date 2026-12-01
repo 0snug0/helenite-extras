@@ -1,0 +1,16 @@
+{
+  "name": "work-home",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "watch": "vite build --watch",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  },
+  "dependencies": {
+    "preact": "^10.29.0"
+  }
+}
