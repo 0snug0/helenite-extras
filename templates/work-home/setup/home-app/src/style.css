@@ -188,3 +188,14 @@
 
 /* Tooltips (lib/tooltip.js): a quiet label drawn on the page, so a card never clips it. */
 .home-tip { position: fixed; z-index: 1000; max-width: 28em; padding: var(--size-4-1) var(--size-4-2); border-radius: var(--radius-s); background: var(--background-secondary); color: var(--text-normal); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-s); font-size: var(--font-ui-smaller); line-height: 1.4; white-space: pre-line; pointer-events: none; }
+
+/* Account picker (components/AccountPicker.js): a panel under the chip you clicked; the vault's accounts, then Salesforce's. */
+.home-picker { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: var(--size-4-1); padding: var(--size-4-2); border-radius: var(--radius-m); background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-l); }
+.home-picker-title { font-size: var(--font-ui-smaller); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-picker-input { width: 100%; box-sizing: border-box; }
+.home-picker-list { max-height: 240px; overflow-y: auto; }
+.home-picker-group { padding: var(--size-4-1) var(--size-4-2) 0; font-size: var(--font-ui-smaller); color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.04em; }
+.home-picker-item { padding: var(--size-4-1) var(--size-4-2); border-radius: var(--radius-s); cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-picker-item.is-active { background: var(--background-modifier-hover); }
+.home-picker-use { color: var(--text-muted); }
+.home-picker-status { padding: 0 var(--size-4-2); font-size: var(--font-ui-smaller); color: var(--text-muted); }

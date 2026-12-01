@@ -17,6 +17,7 @@ export const ACTIONS = {
 	"merge-meetings": ["a", "b"],
 	"keep-separate": ["a", "b"],
 	"find-duplicates": [],
+	"search-accounts": ["query"],
 	summarize: ["path"],
 };
 

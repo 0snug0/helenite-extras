@@ -2,7 +2,7 @@
 // route so Back and Forward walk them), each meeting with its type, its note, its account, Prep and hide; the "Needs you"
 // card and this week's numbers.
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { card, choose, emptyState, errorState, listRow, loadingState, menu, notice, prompt, renderIcon, segmented, statTiles, toolbar } from "../ui-kit.js";
+import { card, emptyState, errorState, listRow, loadingState, menu, notice, renderIcon, segmented, statTiles, toolbar } from "../ui-kit.js";
 import { Kit, actionButton, useApp } from "../ui.jsx";
 import { addDays, clockLabel, isoWeek, parseYmd, startOfWeek, ymd } from "../lib/dates.js";
 import { OVERRIDE_PREFIX, accountFor, hide, isHidden, overridesOf, unhide } from "../lib/schedule.js";
@@ -10,6 +10,9 @@ import { accountNames, accountNote, accountsMet, matchMeeting, meetingsBetween, 
 import { filterEvents, filtersOf, firstName, isPast, multiCountOf, openDate, rangeTitle, responseOf, scheduleParams, stepOf, stripOf, viewLabel, viewOf, viewSize } from "../lib/timegrid.js";
 import { TYPES, accountInTitle, classifyInvite, contextOf, customerGuess, hasPrep, prepArgs, prepReadyText, selfOf } from "../lib/meetingtype.js";
 import { personLine, timeGrid } from "../components/TimeGrid.js";
+import { openAccountPicker } from "../components/AccountPicker.js";
+import { isPrepped, meetingNotePath, meetingNoteText } from "../lib/meetingnote.js";
+import { sendRequest } from "../lib/requests.js";
 
 const RESPONSE_TEXT = { tentative: "tentative", needsAction: "no response", declined: "declined" };
 const shortTime = (hhmm) => clockLabel(hhmm).replace(/ [AP]M$/, "");
@@ -91,12 +94,34 @@ export default function Today() {
 	const nav = (next = {}, f = filters, opts) => go(scheduleParams({ view, date, filters: f, ...next }), opts);
 	const move = (n) => nav({ date: ymd(addDays(parseYmd(openDate(view, date)), n * stepOf(view))) });
 
-	// The matched meeting note supplies what the schedule may lack: the event id; the account and type are the ones shown
-	// (the type picks the bridge's prompt for that kind of meeting).
-	const prep = (ev, account, type) => {
+	/** The meeting's note: the one matched, else a new one made from the event (so a click and Prep share one note). */
+	const ensureNote = async (ev, account = "") => {
+		const found = notes.get(ev.id)?.note;
+		if (found) return found.path;
+		const path = meetingNotePath(ev, s);
+		try {
+			if (await api.vault.read(path).then(() => true, () => false)) return path; // there already: never write over it
+			await api.vault.write(path, meetingNoteText(ev, s, { account }));
+			refresh();
+			return path;
+		} catch (e) {
+			notice(`Could not create the meeting note: ${e?.message ?? e}`, { kind: "error" });
+			return null;
+		}
+	};
+	const openNote = async (ev, account = "") => {
+		const path = await ensureNote(ev, account);
+		if (path) api.workspace.openNote(path);
+	};
+
+	// The meeting note supplies what the schedule may lack: the event id; the account and type are the ones shown (the type
+	// picks the bridge's prompt for that kind of meeting). The brief is written into the note's Prep section.
+	const prep = async (ev, account, type) => {
+		const meeting = await ensureNote(ev, account);
+		if (!meeting) return;
 		const n = notes.get(ev.id)?.note;
 		const eventId = (ev.source !== "note" ? ev.id : "") || String(n?.fm?.[s.eventIdField] ?? "").trim();
-		return requests.run(`prep:${ev.id}`, "prep", prepArgs(ev, { eventId, account, meeting: n?.path ?? "", type }), {
+		return requests.run(`prep:${ev.id}`, "prep", prepArgs(ev, { eventId, account, meeting, type }), {
 			label: TYPES[type] && type !== "unknown" ? `${TYPES[type].label} prep` : "Prep",
 			done: (out) => {
 				const path = typeof out === "string" ? out : out?.path;
@@ -107,18 +132,17 @@ export default function Today() {
 		});
 	};
 
-	/** Asks for the meeting's account: a list of the vault's accounts when it is short, else a name to type. */
-	const pickAccount = async (ev, seed = "") => {
-		const title = `Assign "${ev.title}" to an account`;
+	/** Asks for the meeting's account with a picker under `anchor`: the vault's accounts, then Salesforce's, as you type. */
+	const pickAccount = (ev, seed, anchor) => {
 		const lower = ev.title.toLowerCase();
 		const suggested = names.filter((n) => lower.includes(n.toLowerCase()));
-		let chosen;
-		if (names.length && names.length <= 40) chosen = await choose({ title, options: [...suggested, ...names.filter((n) => !suggested.includes(n))].map((n) => ({ value: n, text: n })) });
-		else {
-			const typed = await prompt({ title, label: "Account", value: seed || suggested[0] || "", action: "Assign" });
-			chosen = typed && (names.find((n) => n.toLowerCase() === typed.trim().toLowerCase()) ?? typed.trim());
-		}
-		if (chosen) setOverride(ev.id, chosen);
+		openAccountPicker(anchor, {
+			title: `Assign "${ev.title}" to an account`,
+			names: [...suggested, ...names.filter((n) => !suggested.includes(n))],
+			seed: seed || suggested[0] || "",
+			search: (query) => sendRequest(api, "search-accounts", { query }, { folder: s.requestsFolder }).then((out) => (Array.isArray(out) ? out : [])),
+			onPick: (name) => setOverride(ev.id, name),
+		});
 	};
 
 	/** A meeting's account (shown, prepped with), its type and its second line: `{ account, source, type, context }`. */
@@ -148,15 +172,15 @@ export default function Today() {
 	};
 
 	const drawEvent = (c, { ev }) => {
-		const { note, prep: prepNote } = notes.get(ev.id) ?? {};
+		const { note, prep: legacyPrep } = notes.get(ev.id) ?? {};
 		const { account, source, type, guess, context } = infoOf(ev);
 		c.dataset.type = type;
-		// 1. 12:00 Title (the start without AM or PM); the title opens the meeting note, else the calendar event.
+		// 1. 12:00 Title (the start without AM or PM); the title opens the meeting note, making it when there is none. The
+		// calendar event is one click away, beside it.
 		const t = el(c, "div", "home-ev-title");
 		el(t, "span", "home-ev-time", shortTime(ev.start));
-		if (note) link(t, ev.title, () => api.workspace.openNote(note.path));
-		else if (ev.htmlLink && api.workspace.openUrl) link(t, ev.title, () => api.workspace.openUrl(ev.htmlLink));
-		else el(t, "span", "", ev.title);
+		link(t, ev.title, () => openNote(ev, account));
+		if (ev.htmlLink && api.workspace.openUrl) chip(t, { icon: "calendar", label: "Open in Google Calendar", cls: "home-mini", onClick: () => api.workspace.openUrl(ev.htmlLink) });
 
 		// 2. The type's icon and what the meeting is about: the account opens its note; a guess from an email domain is
 		// asked about. x removes the account from this meeting, + picks one (both on hover, on focus and when open).
@@ -164,20 +188,20 @@ export default function Today() {
 		renderIcon(el(line, "span", "home-ev-icon"), context.icon);
 		const isCustomer = type === "customer" || type === "customer-internal";
 		const target = account && accountNote(accounts.notes, account);
-		if (guess) link(line, `${guess}?`, () => pickAccount(ev, guess), "is-guess").title = "Guessed from an email domain: pick the real account";
-		else if (isCustomer && account && source === "guess" && !target) link(line, `${account}?`, () => pickAccount(ev, account), "is-guess").title = "Guessed from an email domain: pick the real account";
+		if (guess) link(line, `${guess}?`, (e) => pickAccount(ev, guess, e.currentTarget), "is-guess").title = "Guessed from an email domain: pick the real account";
+		else if (isCustomer && account && source === "guess" && !target) link(line, `${account}?`, (e) => pickAccount(ev, account, e.currentTarget), "is-guess").title = "Guessed from an email domain: pick the real account";
 		else if (isCustomer && target) link(line, context.text, () => api.workspace.openNote(target.path));
 		else el(line, "span", "", context.text);
 		if (account) chip(line, { icon: "x", label: `Remove ${account} from this meeting`, cls: "home-mini", onClick: () => setOverride(ev.id, "") });
-		else chip(line, { icon: "plus", label: "Assign this meeting to an account", cls: "home-mini", onClick: () => pickAccount(ev) });
+		else chip(line, { icon: "plus", label: "Assign this meeting to an account", cls: "home-mini", onClick: (e) => pickAccount(ev, "", e.currentTarget) });
 
 		// 3. Prep, or the prep note once there is one (so a second click cannot write over a brief), and the organizer. A
 		// focus block or a company meeting has nothing to prep.
 		const p = el(c, "div", "home-ev-line");
-		if (prepNote) {
-			const a = link(p, "", () => api.workspace.openNote(prepNote.path));
+		if (isPrepped(note) || legacyPrep) {
+			const a = link(p, "", () => api.workspace.openNote(isPrepped(note) ? note.path : legacyPrep.path));
 			renderIcon(el(a, "span", "home-ev-icon"), "file-text");
-			a.append("Prep note");
+			a.append("Prep");
 		} else if (hasPrep(type)) {
 			const busy = requests.busy.has(`prep:${ev.id}`);
 			const kind = TYPES[type] && type !== "unknown" ? ` (${TYPES[type].label})` : "";
