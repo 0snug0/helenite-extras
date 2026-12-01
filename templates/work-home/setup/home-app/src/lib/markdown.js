@@ -23,14 +23,15 @@ export function section(text, name) {
 /** Inline tokens: `{ t: "text"|"code", text }`, `{ t: "link", target, text }` and `{ t: "bold"|"italic", children }`. */
 export function inline(text) {
 	const out = [];
-	const re = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|\*\*([^*]+)\*\*|(?<!\w)__([^_]+)__(?!\w)|\*([^*\s][^*]*)\*|(?<!\w)_([^_\s][^_]*)_(?!\w)|`([^`]+)`/g;
+	const re = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|\*\*([^*]+)\*\*|(?<!\w)__([^_]+)__(?!\w)|\*([^*\s][^*]*)\*|(?<!\w)_([^_\s][^_]*)_(?!\w)|`([^`]+)`|\[([^\]]+)\]\((https?:[^)\s]+)\)/g;
 	let last = 0;
 	for (const m of String(text ?? "").matchAll(re)) {
 		if (m.index > last) out.push({ t: "text", text: text.slice(last, m.index) });
 		if (m[1]) out.push({ t: "link", target: m[1].trim(), text: (m[2] ?? m[1].split("/").pop()).trim() });
 		else if (m[3] || m[4]) out.push({ t: "bold", children: inline(m[3] ?? m[4]) });
 		else if (m[5] || m[6]) out.push({ t: "italic", children: inline(m[5] ?? m[6]) });
-		else out.push({ t: "code", text: m[7] });
+		else if (m[7]) out.push({ t: "code", text: m[7] });
+		else out.push({ t: "ext", text: m[8], url: m[9] });
 		last = m.index + m[0].length;
 	}
 	if (last < String(text ?? "").length) out.push({ t: "text", text: text.slice(last) });

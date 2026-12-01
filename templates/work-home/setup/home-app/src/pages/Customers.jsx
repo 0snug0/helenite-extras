@@ -8,6 +8,7 @@ import { Kit, actionButton, useApp, useStored } from "../ui.jsx";
 import { attachResize, widthsFor } from "../lib/colresize.js";
 import { addDays, dateLabel, rangeStart, ymd } from "../lib/dates.js";
 import Account from "./Account.jsx";
+import Meeting from "./Meeting.jsx";
 import { accountNote, accountStatus, accountsMet, nextMeetings, parseColumns } from "../lib/meetings.js";
 
 const NEXT_DAYS = 90;
@@ -32,6 +33,7 @@ function twoLines(td, primary, secondary = "", tone) {
 
 export default function Customers() {
 	const { route } = useApp();
+	if (route.view === "meeting" && route.path) return <Meeting />;
 	return route.view === "account" && route.account ? <Account /> : <CustomerList />;
 }
 
@@ -59,7 +61,7 @@ function CustomerList() {
 		return [...rows].sort((a, b) => (get(a) < get(b) ? -sign : get(a) > get(b) ? sign : 0) || a.account.localeCompare(b.account));
 	}, [rows, sort]);
 	const current = selected ? rows.find((r) => r.account === selected) ?? null : null;
-	const open = (path) => api.workspace.openNote(path);
+	const open = (path) => go({ page: "customers", range, view: "meeting", path, ...(selected ? { account: selected } : {}) });
 	const pick = (key) => setSort((p) => (p.key === key ? { key, dir: p.dir === "asc" ? "desc" : "asc" } : { key, dir: key === "last" || key === "count" ? "desc" : "asc" }));
 
 	const drawTable = (el) => {

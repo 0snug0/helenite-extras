@@ -3821,7 +3821,13 @@ function Ia() {
 	let b = () => r({
 		page: "customers",
 		range: n.range === "month" ? "month" : "week"
-	}), x = (t) => e.workspace.openNote(t), S = v.find((e) => /^account$/i.test(e.label)), C = v.filter((e) => /^opportunit/i.test(e.label));
+	}), x = (e) => r({
+		page: "customers",
+		range: n.range === "month" ? "month" : "week",
+		view: "meeting",
+		path: e,
+		account: s
+	}), S = (t) => e.workspace.openNote(t), C = v.find((e) => /^account$/i.test(e.label)), w = v.filter((e) => /^opportunit/i.test(e.label));
 	return /* @__PURE__ */ R("div", {
 		class: "home-page",
 		children: [/* @__PURE__ */ R(K, {
@@ -3854,14 +3860,14 @@ function Ia() {
 					}
 				]);
 				let a = n.body.ownerDocument.createElement("div");
-				a.classList.add("home-cust-actions"), n.body.append(a), S?.url && q(a, {
+				a.classList.add("home-cust-actions"), n.body.append(a), C?.url && q(a, {
 					text: "Open in Salesforce",
 					icon: "external-link",
 					variant: "primary",
-					onClick: () => e.workspace.openUrl(S.url)
+					onClick: () => e.workspace.openUrl(C.url)
 				}), l && q(a, {
 					text: "Open markdown note",
-					onClick: () => x(l.path)
+					onClick: () => S(l.path)
 				});
 			},
 			deps: [
@@ -3870,7 +3876,7 @@ function Ia() {
 				m.length,
 				p.length,
 				h?.path,
-				S?.url,
+				C?.url,
 				c,
 				!!l
 			]
@@ -3931,18 +3937,18 @@ function Ia() {
 							value: g(e.label),
 							empty: "—"
 						});
-						S?.rest && r.push({
+						C?.rest && r.push({
 							key: "Account",
-							value: S.rest
+							value: C.rest
 						});
-						for (let e of C) r.push({
+						for (let e of w) r.push({
 							key: e.label,
 							value: [e.name, e.rest].filter(Boolean).join(" · ")
 						});
 						if (!r.length) tt(n.body, "Nothing from Salesforce on this account yet.", { variant: "inline" });
 						else {
 							xt(n.body, r);
-							for (let t of C) t.url && q(n.body, {
+							for (let t of w) t.url && q(n.body, {
 								text: `Open ${t.name}`,
 								variant: "link",
 								onClick: () => e.workspace.openUrl(t.url)
@@ -3977,20 +3983,350 @@ function Ia() {
 		})]
 	});
 }
+// src/lib/markdown.js
+var La = (e) => String(e ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+function Ra(e, t) {
+	let n = La(e).split(/\r?\n/), r = String(t).trim().toLowerCase(), i = 0, a = [];
+	for (let e of n) {
+		let t = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(e);
+		if (i) {
+			if (t && t[1].length <= i) break;
+			a.push(e);
+		} else t && t[2].trim().toLowerCase() === r && (i = t[1].length);
+	}
+	return a.join("\n").trim();
+}
+function za(e) {
+	let t = [], n = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|\*\*([^*]+)\*\*|(?<!\w)__([^_]+)__(?!\w)|\*([^*\s][^*]*)\*|(?<!\w)_([^_\s][^_]*)_(?!\w)|`([^`]+)`|\[([^\]]+)\]\((https?:[^)\s]+)\)/g, r = 0;
+	for (let i of String(e ?? "").matchAll(n)) i.index > r && t.push({
+		t: "text",
+		text: e.slice(r, i.index)
+	}), i[1] ? t.push({
+		t: "link",
+		target: i[1].trim(),
+		text: (i[2] ?? i[1].split("/").pop()).trim()
+	}) : i[3] || i[4] ? t.push({
+		t: "bold",
+		children: za(i[3] ?? i[4])
+	}) : i[5] || i[6] ? t.push({
+		t: "italic",
+		children: za(i[5] ?? i[6])
+	}) : i[7] ? t.push({
+		t: "code",
+		text: i[7]
+	}) : t.push({
+		t: "ext",
+		text: i[8],
+		url: i[9]
+	}), r = i.index + i[0].length;
+	return r < String(e ?? "").length && t.push({
+		t: "text",
+		text: e.slice(r)
+	}), t;
+}
+function Ba(e) {
+	let t = [], n = [], r = null, i = () => {
+		n.length && t.push({
+			type: "p",
+			inline: za(n.join(" "))
+		}), n = [], r && t.push(r), r = null;
+	};
+	for (let a of String(e ?? "").split(/\r?\n/)) {
+		let e = a.trimEnd(), o = /^(#{1,6})\s+(.*)$/.exec(e), s = /^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.*)$/.exec(e);
+		e.trim() ? o ? (i(), t.push({
+			type: "h",
+			level: o[1].length,
+			inline: za(o[2])
+		})) : s ? (n.length && (t.push({
+			type: "p",
+			inline: za(n.join(" "))
+		}), n = []), r ??= {
+			type: "list",
+			items: []
+		}, r.items.push(za(s[1]))) : (r &&= (t.push(r), null), n.push(e.trim())) : i();
+	}
+	return i(), t;
+}
+// src/lib/meetingview.js
+var Va = (e) => String(e).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+function Ha(e) {
+	let t = String(e).toLowerCase();
+	return /action item|next step|follow.?up/.test(t) ? "action" : /decision|commitment/.test(t) ? "decision" : /objection|gap|risk|pending|open question|concern/.test(t) ? "watch" : "";
+}
+var Ua = (e) => e.type === "list" ? !e.items.some((e) => e.some((e) => (e.text ?? "").trim() || e.children?.length)) : e.type === "p" && !e.inline.some((e) => (e.text ?? "").trim().replace(/^[-*+]$/, "") || e.children?.length);
+function Wa(e) {
+	return e.map((e) => e.type === "list" ? {
+		...e,
+		items: e.items.filter((e) => e.some((e) => (e.text ?? "").trim() || e.children?.length))
+	} : e).filter((e) => !Ua(e));
+}
+var Ga = (e) => e.reduce((e, t) => e + (t.type === "list" ? t.items.length : 0), 0);
+function Ka(e) {
+	let t = La(e).replace(/<!--[\s\S]*?-->/g, "").split(/\r?\n/), n = t.some((e) => /^###\s/.test(e)) ? 3 : t.some((e) => /^##\s/.test(e)) ? 2 : 1, r = RegExp(`^#{${n}}\\s+(.*?)\\s*#*\\s*$`), i = RegExp(`^#{${n + 1}}\\s+(.*?)\\s*#*\\s*$`), a = [], o = null, s = null, c = (e) => {
+		(s ?? o)?.lines.push(e);
+	};
+	for (let e of t) {
+		let t = r.exec(e), n = i.exec(e);
+		t ? (o = a.find((e) => e.title.toLowerCase() === t[1].toLowerCase()), o || (o = {
+			title: t[1],
+			lines: [],
+			subs: []
+		}, a.push(o)), s = null) : n && o ? (s = o.subs.find((e) => e.title.toLowerCase() === n[1].toLowerCase()), s || (s = {
+			title: n[1],
+			lines: []
+		}, o.subs.push(s))) : c(e);
+	}
+	return a.map((e) => ({
+		id: Va(e.title),
+		title: e.title,
+		intro: Wa(Ba(e.lines.join("\n"))),
+		subs: e.subs.map((t) => ({
+			id: `${Va(e.title)}-${Va(t.title)}`,
+			title: t.title,
+			tone: Ha(t.title),
+			blocks: Wa(Ba(t.lines.join("\n")))
+		})).filter((e) => e.blocks.length)
+	})).filter((e) => e.intro.length || e.subs.length);
+}
+function qa(e, t = ["sysdig.com"]) {
+	let n = String(e ?? "").trim(), [r, i = ""] = n.split("@");
+	return {
+		name: r.split(/[._-]+/).filter(Boolean).map((e) => e[0].toUpperCase() + e.slice(1)).join(" ") || n,
+		email: n,
+		internal: t.includes(i.toLowerCase())
+	};
+}
+// src/pages/Meeting.jsx
+var Ja = (e) => Array.isArray(e) ? e[0] : e, Ya = (e) => String(Ja(e) ?? "").trim(), Xa = (e) => (Array.isArray(e) ? e : e ? [e] : []).map((e) => String(e).trim()).filter(Boolean);
+function Za({ api: e, tokens: t, resolve: n }) {
+	return t.map((t, r) => {
+		if (t.t === "bold") return /* @__PURE__ */ R("strong", { children: /* @__PURE__ */ R(Za, {
+			api: e,
+			tokens: t.children,
+			resolve: n
+		}) }, r);
+		if (t.t === "italic") return /* @__PURE__ */ R("em", { children: /* @__PURE__ */ R(Za, {
+			api: e,
+			tokens: t.children,
+			resolve: n
+		}) }, r);
+		if (t.t === "code") return /* @__PURE__ */ R("code", { children: t.text }, r);
+		if (t.t === "ext") return /* @__PURE__ */ R("a", {
+			class: "home-link",
+			role: "link",
+			tabIndex: 0,
+			title: t.url,
+			onClick: (n) => {
+				n.preventDefault(), e.workspace.openUrl(t.url);
+			},
+			children: t.text
+		}, r);
+		if (t.t === "link") {
+			let i = n(t.target);
+			return i ? /* @__PURE__ */ R(Xt, {
+				api: e,
+				path: i,
+				children: t.text
+			}, r) : /* @__PURE__ */ R("span", { children: t.text }, r);
+		}
+		return /* @__PURE__ */ R("span", { children: t.text }, r);
+	});
+}
+function Qa({ api: e, blocks: t, resolve: n }) {
+	return t.map((t, r) => t.type === "list" ? /* @__PURE__ */ R("ul", { children: t.items.map((t, r) => /* @__PURE__ */ R("li", { children: /* @__PURE__ */ R(Za, {
+		api: e,
+		tokens: t,
+		resolve: n
+	}) }, r)) }, r) : t.type === "h" ? /* @__PURE__ */ R("h5", { children: /* @__PURE__ */ R(Za, {
+		api: e,
+		tokens: t.inline,
+		resolve: n
+	}) }, r) : /* @__PURE__ */ R("p", { children: /* @__PURE__ */ R(Za, {
+		api: e,
+		tokens: t.inline,
+		resolve: n
+	}) }, r));
+}
+var $a = {
+	action: "Action items",
+	decision: "Decisions",
+	watch: "Open"
+};
+function eo() {
+	let { api: e, s: t, route: n, go: r, data: i } = Qt(), { meetings: a, accounts: o } = i, s = String(n.path ?? ""), c = a.notes.find((e) => e.path === s) ?? null, [l, u] = we({
+		path: "",
+		text: null,
+		error: null
+	});
+	Ee(() => {
+		if (!s) return;
+		let t = !0;
+		return e.vault.read(s).then((e) => t && u({
+			path: s,
+			text: e,
+			error: null
+		}), (e) => t && u({
+			path: s,
+			text: null,
+			error: e
+		})), () => {
+			t = !1;
+		};
+	}, [
+		e,
+		s,
+		c?.mtime
+	]);
+	let d = L(() => {
+		let e = /* @__PURE__ */ new Map();
+		for (let t of [...o.notes, ...a.notes]) e.has(t.basename.toLowerCase()) || e.set(t.basename.toLowerCase(), t.path);
+		return e;
+	}, [o.notes, a.notes]), f = (e) => d.get(e.split("/").pop().replace(/\.md$/, "").toLowerCase()) ?? "", p = l.path === s && l.text !== null, m = L(() => p ? Ka(l.text) : [], [p, l.text]), h = c?.fm ?? {}, g = Ya(h[t.accountField]), _ = X(h[t.meetingDateField]), v = c ? er(c, t) : s.split("/").pop().replace(/\.md$/, ""), y = Xa(h.Attendees).map((e) => qa(e)), b = m.filter((e) => e.id !== "attendees" && e.id !== "salesforce-context"), x = m.find((e) => e.id === "salesforce-context"), S = b.flatMap((e) => e.subs), w = {
+		action: S.filter((e) => e.tone === "action"),
+		decision: S.filter((e) => e.tone === "decision"),
+		watch: S.filter((e) => e.tone === "watch")
+	}, T = (e) => document.getElementById(`note-${e}`)?.scrollIntoView({
+		behavior: "smooth",
+		block: "start"
+	}), E = () => e.workspace.openNote(s), D = () => r(g ? {
+		page: "customers",
+		range: n.range === "month" ? "month" : "week",
+		view: "account",
+		account: g
+	} : {
+		page: "customers",
+		range: "week"
+	});
+	return /* @__PURE__ */ R("div", {
+		class: "home-page",
+		children: [
+			/* @__PURE__ */ R(K, {
+				draw: (e) => {
+					let t = U(e, {
+						title: v,
+						icon: "file-text"
+					});
+					q(t.head, {
+						text: g || "All customers",
+						icon: "arrow-left",
+						onClick: D
+					}), q(t.head, {
+						text: "Open markdown",
+						onClick: E
+					});
+					let n = t.body.ownerDocument.createElement("div");
+					n.classList.add("home-cust-badges"), t.body.append(n), _ && H(n, mn(_), "accent"), g && H(n, g);
+					let r = Ya(h["SF-Account-Type"]);
+					if (r && H(n, r), !y.length) return;
+					let i = t.body.ownerDocument.createElement("div");
+					i.classList.add("home-note-people"), t.body.append(i);
+					for (let e of y) {
+						let t = H(i, e.name, e.internal ? "default" : "accent");
+						t.title = e.email;
+					}
+				},
+				deps: [
+					v,
+					g,
+					_,
+					s,
+					c?.mtime
+				]
+			}),
+			/* @__PURE__ */ R(K, {
+				draw: (e) => {
+					s ? l.error && l.path === s ? rt(e, `Could not read ${s}`, void 0, { variant: "inline" }) : p ? !b.length && !x && tt(e, "This note has no sections yet.", { variant: "inline" }) : nt(e, "Reading the meeting…") : tt(e, "No meeting selected.", { variant: "inline" });
+				},
+				deps: [
+					s,
+					l,
+					p,
+					b.length
+				]
+			}),
+			p && (b.length > 0 || x) && /* @__PURE__ */ R(C, { children: [/* @__PURE__ */ R(K, {
+				draw: (e) => {
+					let t = Object.entries(w).filter(([, e]) => e.length).map(([e, t]) => ({
+						value: String(t.reduce((e, t) => e + Ga(t.blocks), 0) || t.length),
+						label: $a[e].toLowerCase(),
+						onClick: () => T(t[0].id)
+					}));
+					t.length && yt(e, t);
+				},
+				deps: [m]
+			}), /* @__PURE__ */ R("div", {
+				class: "home-note",
+				children: [/* @__PURE__ */ R("nav", {
+					class: "home-note-outline",
+					"aria-label": "Sections",
+					children: [b.map((e) => /* @__PURE__ */ R("div", { children: [/* @__PURE__ */ R("button", {
+						type: "button",
+						class: "home-note-nav",
+						onClick: () => T(e.id),
+						children: e.title
+					}), e.subs.map((e) => /* @__PURE__ */ R("button", {
+						type: "button",
+						class: `home-note-nav is-sub${e.tone ? ` tone-${e.tone}` : ""}`,
+						onClick: () => T(e.id),
+						children: e.title
+					}, e.id))] }, e.id)), x && /* @__PURE__ */ R("button", {
+						type: "button",
+						class: "home-note-nav",
+						onClick: () => T(x.id),
+						children: x.title
+					})]
+				}), /* @__PURE__ */ R("div", {
+					class: "home-note-main",
+					children: [...b, ...x ? [x] : []].map((t) => /* @__PURE__ */ R("section", {
+						id: `note-${t.id}`,
+						class: "home-note-sec",
+						children: [
+							/* @__PURE__ */ R("h3", { children: t.title }),
+							t.intro.length > 0 && /* @__PURE__ */ R("div", {
+								class: "home-prose",
+								children: /* @__PURE__ */ R(Qa, {
+									api: e,
+									blocks: t.intro,
+									resolve: f
+								})
+							}),
+							t.subs.map((t) => /* @__PURE__ */ R("details", {
+								id: `note-${t.id}`,
+								class: `home-note-sub${t.tone ? ` tone-${t.tone}` : ""}`,
+								open: !0,
+								children: [/* @__PURE__ */ R("summary", { children: [/* @__PURE__ */ R("span", { children: t.title }), /* @__PURE__ */ R("span", {
+									class: "home-note-count",
+									children: Ga(t.blocks) || ""
+								})] }), /* @__PURE__ */ R("div", {
+									class: "home-prose",
+									children: /* @__PURE__ */ R(Qa, {
+										api: e,
+										blocks: t.blocks,
+										resolve: f
+									})
+								})]
+							}, t.id))
+						]
+					}, t.id))
+				})]
+			})] })
+		]
+	});
+}
 // src/pages/Customers.jsx
-var La = 90, Ra = (e) => /^(active|won|customer)$/i.test(e) ? "accent" : /^(inactive|closed|churned|lost)$/i.test(e) ? "default" : "danger";
-function za(e, t, n = "", r) {
+var to = 90, no = (e) => /^(active|won|customer)$/i.test(e) ? "accent" : /^(inactive|closed|churned|lost)$/i.test(e) ? "default" : "danger";
+function ro(e, t, n = "", r) {
 	e.classList.add("home-cust-cell");
 	let i = e.ownerDocument.createElement("div");
 	i.classList.add("home-cust-l1"), i.textContent = t;
 	let a = e.ownerDocument.createElement("div");
 	a.classList.add("home-cust-l2"), typeof n == "function" ? n(a) : a.textContent = n, e.append(i, a), e.title = [t, typeof n == "string" ? n : ""].filter(Boolean).join(" · "), r && (i.dataset.tone = r);
 }
-function Ba() {
+function io() {
 	let { route: e } = Qt();
-	return e.view === "account" && e.account ? /* @__PURE__ */ R(Ia, {}) : /* @__PURE__ */ R(Va, {});
+	return e.view === "meeting" && e.path ? /* @__PURE__ */ R(eo, {}) : e.view === "account" && e.account ? /* @__PURE__ */ R(Ia, {}) : /* @__PURE__ */ R(ao, {});
 }
-function Va() {
+function ao() {
 	let { api: e, s: t, route: n, go: r, data: i } = Qt(), { meetings: a, accounts: o } = i, s = n.range === "month" ? "month" : "week", c = n.account ? String(n.account) : "", [l, u] = we({
 		key: "last",
 		dir: "desc"
@@ -3999,7 +4335,7 @@ function Va() {
 			start: ln(s, e),
 			end: J(e),
 			columns: p
-		}), r = ar(a.notes, t, J(Y(e, 1)), J(Y(e, La)));
+		}), r = ar(a.notes, t, J(Y(e, 1)), J(Y(e, to)));
 		return n.map((e) => {
 			let n = fr(o.notes, e.account);
 			return {
@@ -4024,7 +4360,13 @@ function Va() {
 			count: (e) => e.meetings.length
 		}, t = e[l.key] ?? e.last, n = l.dir === "asc" ? 1 : -1;
 		return [...m].sort((e, r) => (t(e) < t(r) ? -n : t(e) > t(r) ? n : 0) || e.account.localeCompare(r.account));
-	}, [m, l]), g = c ? m.find((e) => e.account === c) ?? null : null, _ = (t) => e.workspace.openNote(t), v = (e) => u((t) => t.key === e ? {
+	}, [m, l]), g = c ? m.find((e) => e.account === c) ?? null : null, _ = (e) => r({
+		page: "customers",
+		range: s,
+		view: "meeting",
+		path: e,
+		...c ? { account: c } : {}
+	}), v = (e) => u((t) => t.key === e ? {
 		key: e,
 		dir: t.dir === "asc" ? "desc" : "asc"
 	} : {
@@ -4081,7 +4423,7 @@ function Va() {
 						{
 							value: String(o),
 							label: "with nothing next",
-							title: `No meeting booked in the next ${La} days`
+							title: `No meeting booked in the next ${to} days`
 						}
 					]);
 					let u = !g, _ = [
@@ -4116,8 +4458,8 @@ function Va() {
 								title: "Account",
 								sortable: !0,
 								width: `${b.account}px`,
-								cell: (e, t) => za(t, e.account, (t) => {
-									e.status && H(t, e.status, Ra(e.status)), t.append(`${e.status ? " " : ""}${e.meetings.length} ${e.meetings.length === 1 ? "meeting" : "meetings"}`);
+								cell: (e, t) => ro(t, e.account, (t) => {
+									e.status && H(t, e.status, no(e.status)), t.append(`${e.status ? " " : ""}${e.meetings.length} ${e.meetings.length === 1 ? "meeting" : "meetings"}`);
 								})
 							},
 							{
@@ -4125,20 +4467,20 @@ function Va() {
 								title: "Last",
 								sortable: !0,
 								width: `${b.last}px`,
-								cell: (e, t) => za(t, mn(e.meetings[0].date), e.meetings[0].title)
+								cell: (e, t) => ro(t, mn(e.meetings[0].date), e.meetings[0].title)
 							},
 							{
 								key: "next",
 								title: "Next",
 								sortable: !0,
 								width: `${b.next}px`,
-								cell: (e, t) => e.next ? za(t, mn(e.next.date), e.next.title) : za(t, "None", "Nothing booked")
+								cell: (e, t) => e.next ? ro(t, mn(e.next.date), e.next.title) : ro(t, "None", "Nothing booked")
 							},
 							...u ? p.map((e) => ({
 								key: `x:${e.label}`,
 								title: e.label,
 								width: `${b[`x:${e.label}`]}px`,
-								cell: (t, n) => za(n, t.extra[e.label] ?? "", "")
+								cell: (t, n) => ro(n, t.extra[e.label] ?? "", "")
 							})) : []
 						]
 					}).el, b, y, (e) => f({
@@ -4175,7 +4517,7 @@ function Va() {
 						})
 					}), g.status) {
 						let e = t.body.ownerDocument.createElement("div");
-						e.classList.add("home-cust-badges"), t.body.append(e), H(e, g.status, Ra(g.status));
+						e.classList.add("home-cust-badges"), t.body.append(e), H(e, g.status, no(g.status));
 					}
 					xt(t.body, [
 						{
@@ -4231,76 +4573,16 @@ function Va() {
 		})
 	});
 }
-// src/lib/markdown.js
-var Ha = (e) => String(e ?? "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
-function Ua(e, t) {
-	let n = Ha(e).split(/\r?\n/), r = String(t).trim().toLowerCase(), i = 0, a = [];
-	for (let e of n) {
-		let t = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(e);
-		if (i) {
-			if (t && t[1].length <= i) break;
-			a.push(e);
-		} else t && t[2].trim().toLowerCase() === r && (i = t[1].length);
-	}
-	return a.join("\n").trim();
-}
-function Wa(e) {
-	let t = [], n = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]+))?\]\]|\*\*([^*]+)\*\*|(?<!\w)__([^_]+)__(?!\w)|\*([^*\s][^*]*)\*|(?<!\w)_([^_\s][^_]*)_(?!\w)|`([^`]+)`/g, r = 0;
-	for (let i of String(e ?? "").matchAll(n)) i.index > r && t.push({
-		t: "text",
-		text: e.slice(r, i.index)
-	}), i[1] ? t.push({
-		t: "link",
-		target: i[1].trim(),
-		text: (i[2] ?? i[1].split("/").pop()).trim()
-	}) : i[3] || i[4] ? t.push({
-		t: "bold",
-		children: Wa(i[3] ?? i[4])
-	}) : i[5] || i[6] ? t.push({
-		t: "italic",
-		children: Wa(i[5] ?? i[6])
-	}) : t.push({
-		t: "code",
-		text: i[7]
-	}), r = i.index + i[0].length;
-	return r < String(e ?? "").length && t.push({
-		t: "text",
-		text: e.slice(r)
-	}), t;
-}
-function Ga(e) {
-	let t = [], n = [], r = null, i = () => {
-		n.length && t.push({
-			type: "p",
-			inline: Wa(n.join(" "))
-		}), n = [], r && t.push(r), r = null;
-	};
-	for (let a of String(e ?? "").split(/\r?\n/)) {
-		let e = a.trimEnd(), o = /^(#{1,6})\s+(.*)$/.exec(e), s = /^\s*[-*+]\s+(?:\[[ xX]\]\s+)?(.*)$/.exec(e);
-		e.trim() ? o ? (i(), t.push({
-			type: "h",
-			level: o[1].length,
-			inline: Wa(o[2])
-		})) : s ? (n.length && (t.push({
-			type: "p",
-			inline: Wa(n.join(" "))
-		}), n = []), r ??= {
-			type: "list",
-			items: []
-		}, r.items.push(Wa(s[1]))) : (r &&= (t.push(r), null), n.push(e.trim())) : i();
-	}
-	return i(), t;
-}
 // src/pages/Review.jsx
-var Ka = /^\d{4}-W\d{2}$/;
-function qa({ api: e, tokens: t, resolve: n }) {
+var oo = /^\d{4}-W\d{2}$/;
+function so({ api: e, tokens: t, resolve: n }) {
 	return t.map((t, r) => {
-		if (t.t === "bold") return /* @__PURE__ */ R("strong", { children: /* @__PURE__ */ R(qa, {
+		if (t.t === "bold") return /* @__PURE__ */ R("strong", { children: /* @__PURE__ */ R(so, {
 			api: e,
 			tokens: t.children,
 			resolve: n
 		}) }, r);
-		if (t.t === "italic") return /* @__PURE__ */ R("em", { children: /* @__PURE__ */ R(qa, {
+		if (t.t === "italic") return /* @__PURE__ */ R("em", { children: /* @__PURE__ */ R(so, {
 			api: e,
 			tokens: t.children,
 			resolve: n
@@ -4317,8 +4599,8 @@ function qa({ api: e, tokens: t, resolve: n }) {
 		return /* @__PURE__ */ R("span", { children: t.text }, r);
 	});
 }
-function Ja() {
-	let { api: e, s: t, route: n, go: r, data: i, requests: a } = Qt(), { reviews: o, meetings: s, accounts: c } = i, l = L(() => o.notes.filter((e) => Ka.test(e.basename)).sort((e, t) => t.basename.localeCompare(e.basename)), [o.notes]), u = l.find((e) => e.basename === n.week) ?? l[0] ?? null, [d, f] = we({
+function co() {
+	let { api: e, s: t, route: n, go: r, data: i, requests: a } = Qt(), { reviews: o, meetings: s, accounts: c } = i, l = L(() => o.notes.filter((e) => oo.test(e.basename)).sort((e, t) => t.basename.localeCompare(e.basename)), [o.notes]), u = l.find((e) => e.basename === n.week) ?? l[0] ?? null, [d, f] = we({
 		path: "",
 		text: null,
 		error: null
@@ -4392,7 +4674,7 @@ function Ja() {
 				week: e.basename
 			})
 		});
-	}, b = u && d.path === u.path && d.text !== null, x = b ? Ga(Ua(d.text, t.reviewSection)) : [];
+	}, b = u && d.path === u.path && d.text !== null, x = b ? Ba(Ra(d.text, t.reviewSection)) : [];
 	return /* @__PURE__ */ R("div", {
 		class: "home-page",
 		children: [
@@ -4415,15 +4697,15 @@ function Ja() {
 			}),
 			b && (x.length ? /* @__PURE__ */ R("div", {
 				class: "home-prose",
-				children: x.map((t, n) => t.type === "list" ? /* @__PURE__ */ R("ul", { children: t.items.map((t, n) => /* @__PURE__ */ R("li", { children: /* @__PURE__ */ R(qa, {
+				children: x.map((t, n) => t.type === "list" ? /* @__PURE__ */ R("ul", { children: t.items.map((t, n) => /* @__PURE__ */ R("li", { children: /* @__PURE__ */ R(so, {
 					api: e,
 					tokens: t,
 					resolve: m
-				}) }, n)) }, n) : t.type === "h" ? /* @__PURE__ */ R("h4", { children: /* @__PURE__ */ R(qa, {
+				}) }, n)) }, n) : t.type === "h" ? /* @__PURE__ */ R("h4", { children: /* @__PURE__ */ R(so, {
 					api: e,
 					tokens: t.inline,
 					resolve: m
-				}) }, n) : /* @__PURE__ */ R("p", { children: /* @__PURE__ */ R(qa, {
+				}) }, n) : /* @__PURE__ */ R("p", { children: /* @__PURE__ */ R(so, {
 					api: e,
 					tokens: t.inline,
 					resolve: m
@@ -4440,7 +4722,7 @@ function Ja() {
 	});
 }
 // src/App.jsx
-var Ya = [
+var lo = [
 	{
 		id: "today",
 		text: "Today",
@@ -4459,15 +4741,15 @@ var Ya = [
 	{
 		id: "customers",
 		text: "Customers",
-		Page: Ba
+		Page: io
 	},
 	{
 		id: "review",
 		text: "Review",
-		Page: Ja
+		Page: co
 	}
 ];
-function Xa(e, t) {
+function uo(e, t) {
 	let [n, r] = we({
 		days: [],
 		synced: "",
@@ -4511,8 +4793,8 @@ function Xa(e, t) {
 		refresh: () => a((e) => e + 1)
 	};
 }
-function Za() {
-	let e = qe(), t = L(() => (wt(e), nn(e.settings)), [e]), [n, r] = Je({ page: "today" }), i = Ya.find((e) => e.id === n.page) ?? Ya[0], a = Ye({ from: rn(t.meetingsFolder) }), o = Ye({ from: rn(t.emailFolder) }), s = Ye({ from: rn(t.chatFolder) }), c = Ye({ from: rn(t.accountsFolder) }), l = Ye({ from: `${t.reviewsFolder.replace(/\/+$/, "")}/*.md` }), u = Xa(e, t), [d, f] = $t(e, "duplicates", {
+function fo() {
+	let e = qe(), t = L(() => (wt(e), nn(e.settings)), [e]), [n, r] = Je({ page: "today" }), i = lo.find((e) => e.id === n.page) ?? lo[0], a = Ye({ from: rn(t.meetingsFolder) }), o = Ye({ from: rn(t.emailFolder) }), s = Ye({ from: rn(t.chatFolder) }), c = Ye({ from: rn(t.accountsFolder) }), l = Ye({ from: `${t.reviewsFolder.replace(/\/+$/, "")}/*.md` }), u = uo(e, t), [d, f] = $t(e, "duplicates", {
 		at: "",
 		items: []
 	}), [p, m] = $t(e, "hidden", {
@@ -4590,7 +4872,7 @@ function Za() {
 					],
 					draw: (e) => {
 						lt(e, {
-							tabs: Ya.map((e) => ({
+							tabs: lo.map((e) => ({
 								id: e.id,
 								text: e.text,
 								badge: e.id === "followups" ? v.drafts + v.duplicates + v.parts : e.id === "inbox" ? v.inbox : 0
@@ -4620,5 +4902,5 @@ function Za() {
 	});
 }
 // src/main.jsx
-var Qa = Ke(Za);
-export { Qa as default };
+var po = Ke(fo);
+export { po as default };

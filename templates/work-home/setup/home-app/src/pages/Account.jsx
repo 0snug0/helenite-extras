@@ -44,7 +44,8 @@ export default function Account() {
 	}, [api, newest?.path]);
 
 	const back = () => go({ page: "customers", range: route.range === "month" ? "month" : "week" });
-	const open = (path) => api.workspace.openNote(path);
+	const open = (path) => go({ page: "customers", range: route.range === "month" ? "month" : "week", view: "meeting", path, account: name });
+	const openMarkdown = (path) => api.workspace.openNote(path);
 	const sfAccount = sf.find((r) => /^account$/i.test(r.label));
 	const sfOpp = sf.filter((r) => /^opportunit/i.test(r.label));
 
@@ -66,7 +67,7 @@ export default function Account() {
 		row.classList.add("home-cust-actions");
 		c.body.append(row);
 		if (sfAccount?.url) actionButton(row, { text: "Open in Salesforce", icon: "external-link", variant: "primary", onClick: () => api.workspace.openUrl(sfAccount.url) });
-		if (note) actionButton(row, { text: "Open markdown note", onClick: () => open(note.path) });
+		if (note) actionButton(row, { text: "Open markdown note", onClick: () => openMarkdown(note.path) });
 	};
 
 	const drawDeal = (el) => {

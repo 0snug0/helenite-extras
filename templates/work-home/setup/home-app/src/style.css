@@ -30,6 +30,33 @@
 .home-cust-l1, .home-cust-l2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.4em; line-height: 1.4; }
 .home-cust-l2 { color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .home-cust-l2 .hel-badge { margin-right: var(--size-2-2); }
+/* Meeting page: an outline beside the note's sections; what you owe, what was settled and what is open get an accent. */
+.home-note-people { display: flex; flex-wrap: wrap; gap: var(--size-2-2); }
+.home-note { display: grid; grid-template-columns: minmax(10rem, 14rem) minmax(0, 1fr); gap: var(--home-gap); align-items: start; }
+.home-note-outline { position: sticky; top: 0; display: grid; gap: var(--size-2-1); align-content: start; max-height: 80vh; overflow: auto; }
+.home-note-nav { display: block; width: 100%; text-align: left; background: none; border: 0; box-shadow: none; padding: var(--size-2-2) var(--size-4-2); border-radius: var(--radius-s); color: var(--text-muted); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.home-note-nav:hover { background: var(--background-modifier-hover); color: var(--text-normal); }
+.home-note-nav.is-sub { padding-left: var(--size-4-5); font-size: var(--font-ui-smaller); }
+.home-note-nav:not(.is-sub) { color: var(--text-normal); font-weight: var(--font-semibold); margin-top: var(--size-2-2); }
+.home-note-nav.tone-action { box-shadow: inset 2px 0 0 var(--interactive-accent); }
+.home-note-nav.tone-decision { box-shadow: inset 2px 0 0 var(--color-green, var(--text-success, #4caf50)); }
+.home-note-nav.tone-watch { box-shadow: inset 2px 0 0 var(--color-orange, var(--text-warning, #e0a030)); }
+.home-note-main { display: grid; gap: var(--home-gap); min-width: 0; }
+.home-note-sec { background: var(--background-secondary); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); padding: var(--size-4-4) var(--size-4-5); min-width: 0; scroll-margin-top: var(--size-4-3); }
+.home-note-sec > h3 { margin: 0 0 var(--size-4-3); font-size: var(--font-ui-large); }
+.home-note-sub { border-top: 1px solid var(--background-modifier-border); padding: var(--size-4-2) 0 var(--size-4-2) var(--size-4-3); margin-top: var(--size-4-2); border-left: 3px solid transparent; scroll-margin-top: var(--size-4-3); }
+.home-note-sub > summary { display: flex; justify-content: space-between; gap: var(--size-4-2); cursor: pointer; font-weight: var(--font-semibold); list-style: none; }
+.home-note-sub > summary::-webkit-details-marker { display: none; }
+.home-note-sub > summary::before { content: "▸"; display: inline-block; width: 1.1em; color: var(--text-muted); transition: transform 0.1s; }
+.home-note-sub[open] > summary::before { transform: rotate(90deg); }
+.home-note-sub > summary > span:first-child { flex: 1; }
+.home-note-count { color: var(--text-muted); font-weight: normal; font-size: var(--font-ui-smaller); }
+.home-note-sub.tone-action { border-left-color: var(--interactive-accent); }
+.home-note-sub.tone-decision { border-left-color: var(--color-green, var(--text-success, #4caf50)); }
+.home-note-sub.tone-watch { border-left-color: var(--color-orange, var(--text-warning, #e0a030)); }
+.home-note .home-prose { max-width: none; }
+.home-note .home-prose h5 { margin: var(--size-4-3) 0 var(--size-2-2); }
+@media (max-width: 800px) { .home-note { grid-template-columns: minmax(0, 1fr); } .home-note-outline { position: static; max-height: none; } }
 .home-cust-trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .home-cust .hel-kv-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 720px) {
