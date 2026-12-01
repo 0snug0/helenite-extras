@@ -199,3 +199,45 @@
 .home-picker-item.is-active { background: var(--background-modifier-hover); }
 .home-picker-use { color: var(--text-muted); }
 .home-picker-status { padding: 0 var(--size-4-2); font-size: var(--font-ui-smaller); color: var(--text-muted); }
+
+/* Item views (lib/itemviews.js): Follow-ups and Inbox as a list on the left and the chosen item on the right. */
+.hx-split { display: grid; gap: var(--size-4-4); grid-template-columns: minmax(300px, 440px) 1fr; align-items: start; }
+.hx-side { display: flex; flex-direction: column; max-height: 70vh; overflow: hidden; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); background: var(--background-secondary); }
+.hx-tabs { display: flex; gap: var(--size-4-1); padding: var(--size-4-2); border-bottom: 1px solid var(--background-modifier-border); }
+.hx-tab { padding: 2px 8px; border: 0; border-radius: var(--radius-s); box-shadow: none; background: none; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.hx-tab.is-active { background: var(--background-modifier-hover); color: var(--text-normal); }
+.hx-rowlist { display: flex; flex-direction: column; min-width: 0; overflow-y: auto; }
+.hx-row { display: flex; align-items: center; gap: var(--size-4-2); box-sizing: border-box; width: 100%; max-width: 100%; height: auto; padding: var(--size-4-2) var(--size-4-3); border: 0; border-bottom: 1px solid var(--background-modifier-border); border-radius: 0; box-shadow: none; background: none; text-align: left; cursor: pointer; }
+.hx-row.is-active { background: var(--background-modifier-hover); box-shadow: inset 3px 0 0 var(--interactive-accent); }
+.hx-row-icon { flex: none; color: var(--text-muted); }
+.hx-row-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.hx-row-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-normal); }
+.hx-row-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.hx-row-x { display: inline-flex; flex: none; height: auto; padding: 4px; border: 0; box-shadow: none; background: none; color: var(--text-muted); opacity: 0; }
+.hx-row:hover .hx-row-x, .hx-row:focus-within .hx-row-x, .hx-row.is-active .hx-row-x { opacity: 1; }
+.hx-row-x:hover { background: var(--background-modifier-hover); color: var(--text-error); }
+.hx-row.is-overdue { background: color-mix(in srgb, var(--text-error) 14%, transparent); }
+.hx-row.is-overdue .hx-row-title, .hx-row.is-overdue .hx-row-sub { color: var(--text-error); }
+.hx-row.is-overdue:hover, .hx-row.is-overdue.is-active { background: color-mix(in srgb, var(--text-error) 24%, transparent); }
+.hx-row.is-overdue.is-active { box-shadow: inset 3px 0 0 var(--text-error); }
+.hx-main, .hx-triage { display: flex; flex-direction: column; gap: var(--size-4-3); min-width: 0; }
+.hx-title { margin: 0; font-size: var(--font-ui-large); }
+.hx-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-2); }
+.hx-facts { display: flex; flex-direction: column; gap: var(--size-4-1); }
+.hx-field { display: flex; gap: var(--size-4-2); }
+.hx-field-label { flex: none; width: 7em; color: var(--text-muted); }
+.hx-field-value { min-width: 0; }
+.hx-muted { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.hx-check { display: flex; align-items: center; gap: var(--size-4-2); padding: 2px 0; }
+.hx-draft { box-sizing: border-box; width: 100%; min-height: 10em; font-family: inherit; line-height: 1.5; }
+.hx-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--size-4-2); }
+.hx-actions-left, .hx-actions-right { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }
+.hx-hint { color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.hx-empty { padding: var(--size-4-4); color: var(--text-muted); }
+.hx-triage-top { display: flex; align-items: center; justify-content: space-between; }
+.hx-triage-count { color: var(--text-muted); }
+.hx-preview { max-height: 16em; overflow-y: auto; padding-top: var(--size-4-3); border-top: 1px solid var(--background-modifier-border); color: var(--text-normal); line-height: 1.5; white-space: pre-wrap; }
+@container app (max-width: 40rem) {
+	.hx-split { grid-template-columns: 1fr; }
+	.hx-side { max-height: 14rem; }
+}
