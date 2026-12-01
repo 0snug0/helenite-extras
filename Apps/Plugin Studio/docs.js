@@ -4286,7 +4286,8 @@ export const GUIDES = [
 						"list": [
 							"CSS: split into numbered parts (`06a-…`, `06b-…`); the build concatenates them in name order.",
 							"A vault app: put each page in `src/pages/`, shared helpers in `src/lib/`, and keep `App` to the shell and routing.",
-							"A generated file over the limit is fine; split the source it comes from if that is over the limit."
+							"A generated file over the limit is fine; split the source it comes from if that is over the limit.",
+							"A build whose output lands in a vault writes that first line itself, as the `create-helenite` templates do (`banner` in `vite.config.mjs` and `build.mjs`). A project made before they did needs the same line added."
 						]
 					}
 				],
