@@ -5,6 +5,7 @@
 const DATA = "99_Internal/Data/tv-home.json";
 const BLOCKED = "99_Internal/Data/tv-recs-blocked.json";   // read by tv_home.py; "x" appends here
 const { DateTime } = dv.luxon;
+const { ui } = require("helenite");   // Helenite's design-system parts
 const part = input?.part ?? "upnext";
 const root = dv.container.createDiv({ cls: "tv-home" });
 
@@ -114,16 +115,15 @@ function posterRow(parent, items, { blockable = false, dateLabel = null } = {}) 
 		if (p.why || p.label) card.createDiv({ cls: "tv-card-why", text: p.why ?? p.label, attr: { title: p.why ?? p.label } });
 		streams(card, p.streams, p.mine);
 		if (blockable) {
-			const x = card.createEl("button", { cls: "tv-card-x", text: "✕", attr: { "aria-label": `Never recommend ${p.title}` } });
-			x.addEventListener("click", async () => {
-				x.disabled = true;
+			const x = ui.button(card, { variant: "icon", icon: "x", label: `Never recommend ${p.title}`, onClick: async () => {
 				try {
 					const cur = JSON.parse(await app.vault.adapter.read(BLOCKED).catch(() => "{}")).blocked ?? [];
 					if (!cur.some(b => b.tmdb_id === p.tmdb_id)) cur.push({ tmdb_id: p.tmdb_id, title: p.title, date: today });
 					await app.vault.adapter.write(BLOCKED, JSON.stringify({ blocked: cur }, null, 1));
 					card.remove();
-				} catch (e) { x.disabled = false; x.setText("!"); console.error(e); }
-			});
+				} catch (e) { x.setText("!"); console.error(e); }
+			} });
+			x.el.addClass("tv-card-x");
 		}
 	}
 	return row;

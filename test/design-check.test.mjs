@@ -333,9 +333,9 @@ test('script: bad usage exits 2', (t) => {
 
 // ---- this repository ----
 
-/** What must stay clean. templates/movie-tv's views are generated from another vault: docs/design-system/AUDIT.md lists them. */
+/** What must stay clean. */
 const CLEAN = [
-  'Apps/Plugin Studio', 'Apps/Design System', 'templates/movie-tv/Apps/Media', 'templates/work-home/setup/home-app',
+  'Apps/Plugin Studio', 'Apps/Design System', 'templates/movie-tv', 'templates/work-home/setup/home-app',
   ...['catalog/plugins', 'packages/create-helenite/templates'].flatMap((dir) => readdirSync(join(root, dir)).filter((n) => !n.startsWith('.')).map((n) => `${dir}/${n}`)),
 ];
 

@@ -752,20 +752,4 @@ Sweep in every PR: replace that unit's `new Notice(` with `ui.notice` (99 call l
 
 ## Open check findings
 
-What `node scripts/design-check.mjs` (HELENITE-234, [Check a project](../dev/design-system.md#check-a-project)) still reports in this repository, at 2026-11-30. `Apps/Plugin Studio`, `Apps/Design System`, `catalog/plugins/*`, `packages/create-helenite/templates/*` and `templates/movie-tv/Apps/Media` report none, and `test/design-check.test.mjs` keeps them so. What is left is `templates/movie-tv`'s views, which the Helenite app's `scripts/sync-movie-tv-template.mjs` generates from a vault outside the repository: fix them there (HELENITE-289), never by hand here.
-
-142 findings in 10 files, all under `templates/movie-tv/`:
-
-| File | colour | spacing | radius | font | control | Total |
-| --- | --- | --- | --- | --- | --- | --- |
-| `99_Internal/Views/film-credits/view.css` | 1 | 7 | 2 | 4 | 0 | 14 |
-| `99_Internal/Views/movie-calendar/view.css` | 1 | 11 | 2 | 5 | 0 | 19 |
-| `99_Internal/Views/movie-calendar/view.js` | 0 | 0 | 0 | 0 | 2 | 2 |
-| `99_Internal/Views/movie-recs/view.css` | 3 | 17 | 3 | 0 | 0 | 23 |
-| `99_Internal/Views/movie-recs/view.js` | 0 | 0 | 0 | 0 | 5 | 5 |
-| `99_Internal/Views/movie-row/view.css` | 2 | 10 | 2 | 0 | 0 | 14 |
-| `99_Internal/Views/movie-stats/view.css` | 2 | 16 | 2 | 4 | 0 | 24 |
-| `99_Internal/Views/movie-stats/view.js` | 0 | 0 | 0 | 0 | 1 | 1 |
-| `99_Internal/Views/tv-home/view.css` | 10 | 18 | 5 | 6 | 0 | 39 |
-| `99_Internal/Views/tv-home/view.js` | 0 | 0 | 0 | 0 | 1 | 1 |
-
+None, at 2026-11-30. `node scripts/design-check.mjs` (HELENITE-234, [Check a project](../dev/design-system.md#check-a-project)) reports nothing in `Apps/Plugin Studio`, `Apps/Design System`, `catalog/plugins/*`, `packages/create-helenite/templates/*`, `templates/movie-tv` and `templates/work-home/setup/home-app`, and `test/design-check.test.mjs` keeps them so. `templates/movie-tv`'s DataviewJS views (HELENITE-289) are the template's own source. They keep two brand colours with a `hel-ignore colour:` reason: Letterboxd's green and Plex's yellow.

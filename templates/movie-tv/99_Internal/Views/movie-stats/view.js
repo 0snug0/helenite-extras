@@ -10,6 +10,7 @@
 // Hovering a bar shows its count; clicking one (or a stat tile) rewrites the
 // "Movie Selection" base to that set of films and opens it.
 const { DateTime } = dv.luxon;
+const { ui } = require("helenite");   // Helenite's design-system parts
 
 const fl = new Function("module", await app.vault.adapter.read("99_Internal/Views/films-lib.js"))(undefined);
 const tv = !!input?.tv;
@@ -174,15 +175,13 @@ async function render() {
 
 	// ---- nav
 	const nav = root.createDiv({ cls: "ms-nav" });
-	const btn = (text, label, delta) => {
+	const btn = (icon, label, delta) => {
 		const i = years.indexOf(year) + delta;
-		const b = nav.createEl("button", { cls: "ms-btn", text, attr: { "aria-label": label } });
-		if (i < 0 || i >= years.length) b.disabled = true;
-		else b.addEventListener("click", () => { state.year = years[i]; renderAll(); });
+		ui.button(nav, { variant: "icon", icon, label, disabled: i < 0 || i >= years.length, onClick: () => { state.year = years[i]; renderAll(); } });
 	};
-	btn("‹", "Previous year", -1);
+	btn("chevron-left", "Previous year", -1);
 	nav.createDiv({ cls: "ms-year", text: String(year) });
-	btn("›", "Next year", 1);
+	btn("chevron-right", "Next year", 1);
 	if (isCurrent) nav.createSpan({ cls: "ms-asof", text: `through ${now.toFormat("LLL d")}` });
 
 	if (!rows.length) {
