@@ -1,6 +1,6 @@
 # Styling contract
 
-Helenite's design-system parts are styled by `packages/base-theme/css/06-design-system.css`. The extra parts that vault apps get from `@helenite/ui-kit` are styled by `packages/ui-kit/src/ui-kit.css`. This page lists every class and variable in both files, so a theme or plugin can restyle a part without reading the stylesheet.
+Helenite's design-system parts are styled by the `06*-design-system-*.css` files in `packages/base-theme/css/`. The extra parts that vault apps get from `@helenite/ui-kit` are styled by `packages/ui-kit/src/ui-kit.css`. This page lists every class and variable in both files, so a theme or plugin can restyle a part without reading the stylesheet.
 
 ## Rules
 
@@ -192,7 +192,7 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 
 ### Form controls, tabs and toolbar
 
-Each control also carries Obsidian's class for the same control, so a theme's look for it applies: `dropdown`, `checkbox-container` (with `is-enabled` when on), `search-input-container`, `slider`. App frames have no Obsidian stylesheet, so `06-design-system.css` copies those looks under `:where()`, with no specificity: in the host, base.css and the theme always win.
+Each control also carries Obsidian's class for the same control, so a theme's look for it applies: `dropdown`, `checkbox-container` (with `is-enabled` when on), `search-input-container`, `slider`. App frames have no Obsidian stylesheet, so the `06*-design-system-*.css` files copy those looks under `:where()`, with no specificity: in the host, base.css and the theme always win.
 
 | Class | What it is |
 | --- | --- |
@@ -452,7 +452,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 
 ### Vault app parts (`@helenite/ui-kit`)
 
-Defined in `packages/ui-kit/src/ui-kit.css`. Only vault apps use these. The parts ui-kit re-exports from `@helenite/ui` (form controls, tabs, toolbar, card, lists and the rest) are styled by `06-design-system.css` (above).
+Defined in `packages/ui-kit/src/ui-kit.css`. Only vault apps use these. The parts ui-kit re-exports from `@helenite/ui` (form controls, tabs, toolbar, card, lists and the rest) are styled by those files (above).
 
 | Class | What it is |
 | --- | --- |

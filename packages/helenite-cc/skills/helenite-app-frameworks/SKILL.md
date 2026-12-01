@@ -88,3 +88,7 @@ Adding a CSS framework or design system is the same idea: a layer folder (`templ
 ## Before telling the user it is done
 
 Build, `app_open`, look at it with real notes, click each control, and check an empty vault state and an error state. Visit each screen and confirm the tab's Back and Forward buttons walk them. Report what you saw.
+
+## Code rules
+
+Write modules, not one big file: no hand-written source file over 500 lines (generated output, tests, fixtures and vendor code are exempt). One definition lives in `rules/code-rules.json` of helenite-extras, explained in `docs/dev/code-rules.md`. Edit `src/`, never the built `view.js`; check with `npm run check:size` (scaffolded projects have it).

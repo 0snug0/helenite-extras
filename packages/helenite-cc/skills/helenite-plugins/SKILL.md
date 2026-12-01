@@ -26,3 +26,7 @@ Helenite implements the Obsidian plugin API (clean room). A plugin is a folder w
 **A design per pane.** A view can be dragged to a side panel, so a view with more than a simple list draws two designs from the same data: `ui.watchPane(this.contentEl, () => this.render())` (call `watch.refresh()` in `onResize()`, `watch.stop()` on unload) and `watch.pane.compact` picks one. Compact keeps one primary action, `ui.listRow`s in `ui.listGroup`s with counts, errors, and a row menu or ⋯ menu for the rest; offer "Open in right sidebar" as a command. One view type, not two. Guide: `docs/dev/panes.md`.
 
 **API essentials.** `class X extends Plugin { async onload() {…} onunload() {…} }`; `this.addCommand`, `this.addRibbonIcon`, `this.registerView`, `this.addSettingTab`, `this.loadData()/saveData()`, `this.registerEvent(app.workspace.on(...))`, `this.app.vault.read/modify/getMarkdownFiles`, `this.app.metadataCache.getFileCache(file)`, `ItemView`, `Modal`, `Notice`, `Setting`. Style with theme CSS variables (`var(--background-primary)`, `var(--text-normal)`), never hard-coded colours. Clean up everything in `onunload` (use `register*` helpers).
+
+## Code rules
+
+Write modules, not one big file: no hand-written source file over 500 lines (generated output, tests, fixtures and vendor code are exempt). One definition lives in `rules/code-rules.json` of helenite-extras, explained in `docs/dev/code-rules.md`. Edit `src/`, never the built `view.js`; check with `npm run check:size` (scaffolded projects have it).

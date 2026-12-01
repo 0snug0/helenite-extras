@@ -57,3 +57,6 @@ Start with `node packages/create-helenite/bin.mjs <dir> --template app-pages`. I
 
 **Before telling the user it is done:** open the app (`app_open`), click every nav button and look at each page, walk back and forward through them with the tab's buttons, trigger one setup state and one deep link (`page=<id>` on the fence), confirm the nav still works after a page fails, take a screenshot of each page, read `plugin_logs` with the app id, and run the app's unit tests, if it has any, with a test runner. Fix what you saw, then report.
 
+## Code rules
+
+Write modules, not one big file: no hand-written source file over 500 lines (generated output, tests, fixtures and vendor code are exempt). One definition lives in `rules/code-rules.json` of helenite-extras, explained in `docs/dev/code-rules.md`. Edit `src/`, never the built `view.js`; check with `npm run check:size` (scaffolded projects have it).

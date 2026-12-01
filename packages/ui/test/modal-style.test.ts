@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { designSystemCss } from "./ds-css";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync(resolve(__dirname, "../../base-theme/css/06-design-system.css"), "utf8");
+const css = designSystemCss();
 const vars = readFileSync(resolve(__dirname, "../../base-theme/css/01-variables.css"), "utf8");
 const styling = readFileSync(resolve(__dirname, "../../../docs/design-system/STYLING.md"), "utf8");
 const rules = css.split("\n").filter((l) => /^\.hel-modal\b/.test(l));

@@ -1,0 +1,13 @@
+{
+  "$comment": "The one place Helenite's code rules are defined. scripts/check-file-size.mjs reads it, the helenite repo's `pnpm check:size` reads it, create-helenite copies it into new projects, and docs/dev/code-rules.md explains it. Change a rule here, not in a copy.",
+  "version": 1,
+  "maxLines": 500,
+  "extensions": ["ts", "tsx", "js", "mjs", "cjs", "jsx", "css"],
+  "exemptDirs": ["node_modules", "dist", "out", "fixtures", "vendor", "__snapshots__", "test", "tests", "__tests__", "spikes", ".scratch", "results", ".git", ".claude", ".omc", ".helenite"],
+  "exemptFilePattern": "\\.(test|spec|d)\\.[cm]?[jt]sx?$|\\.min\\.(js|css)$",
+  "generated": {
+    "$comment": "A file whose first lines say it is generated or bundled is output, not source: the limit applies to the source it comes from.",
+    "headLines": 3,
+    "pattern": "generated (by|from)|bundled by|do not edit"
+  }
+}
