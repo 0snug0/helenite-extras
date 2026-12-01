@@ -36,6 +36,9 @@ function Blocks({ api, blocks, resolve }) {
 
 const TONE_LABEL = { action: "Action items", decision: "Decisions", watch: "Open" };
 
+// hel-ignore control: an outline entry is a text link that scrolls to a section, not an action button
+const Jump = ({ cls, onGo, children }) => <button type="button" class={cls} onClick={onGo}>{children}</button>;
+
 export default function Meeting() {
 	const { api, s, route, go, data } = useApp();
 	const { meetings, accounts } = data;
@@ -121,11 +124,11 @@ export default function Meeting() {
 						<nav class="home-note-outline" aria-label="Sections">
 							{shown.map((x) => (
 								<div key={x.id}>
-									<button type="button" class="home-note-nav" onClick={() => jump(x.id)}>{x.title}</button>
-									{x.subs.map((u) => <button key={u.id} type="button" class={`home-note-nav is-sub${u.tone ? ` tone-${u.tone}` : ""}`} onClick={() => jump(u.id)}>{u.title}</button>)}
+									<Jump cls="home-note-nav" onGo={() => jump(x.id)}>{x.title}</Jump>
+									{x.subs.map((u) => <Jump key={u.id} cls={`home-note-nav is-sub${u.tone ? ` tone-${u.tone}` : ""}`} onGo={() => jump(u.id)}>{u.title}</Jump>)}
 								</div>
 							))}
-							{sfSection && <button type="button" class="home-note-nav" onClick={() => jump(sfSection.id)}>{sfSection.title}</button>}
+							{sfSection && <Jump cls="home-note-nav" onGo={() => jump(sfSection.id)}>{sfSection.title}</Jump>}
 						</nav>
 						<div class="home-note-main">
 							{[...shown, ...(sfSection ? [sfSection] : [])].map((x) => (
