@@ -11,7 +11,7 @@ export default async function mount(host, ctx) {
 	// hel-page is the design system's page spacing, so a page needs no CSS of its own.
 	const root = host.createDiv({ cls: "hel-page" });
 	sectionHeading(root, { title: "About", level: 1 });
-	const from = statusText(root, "", "muted");
+	const from = statusText(root, "");
 	const draw = (params) => { from.textContent = params.from ? `You came here from ${params.from}.` : "You opened this page directly."; };
 	draw(ctx.params);
 	const off = ctx.onParams(draw);
