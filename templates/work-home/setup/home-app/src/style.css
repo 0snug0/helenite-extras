@@ -248,8 +248,9 @@
 .hx-main { display: flex; flex-direction: column; gap: var(--size-4-3); min-width: 0; min-height: 0; overflow-y: auto; padding-right: var(--size-4-2); }
 .hx-main > * { flex: none; }
 .hx-triage { display: flex; flex-direction: column; gap: var(--size-4-3); min-width: 0; }
-.hx-fold { margin-left: auto; display: inline-flex; padding: 2px; border: 0; box-shadow: none; background: none; color: var(--text-muted); cursor: pointer; }
-.hx-fold:hover { color: var(--text-normal); }
+.hx-fold { margin-left: auto; display: inline-flex; padding: 2px; color: var(--text-muted); }
+.hx-fold-head { cursor: pointer; user-select: none; }
+.hx-fold-head:hover .hx-fold { color: var(--text-normal); }
 .hx-fold svg { transition: transform 0.15s; }
 .is-folded .hx-fold svg { transform: rotate(-90deg); }
 .is-folded > .hel-card-body { display: none; }

@@ -171,24 +171,24 @@ export function followSplit(host, o) {
 	const srcTask = text(fm(note, "Source-Task"));
 	const srcDate = text(fm(note, "Source-Date"));
 	if (srcPath || srcTask) {
-		const c = card(main, { title: "Source", icon: "calendar", compact: true });
+		const c = fcard(main, { title: "Source", icon: "calendar", compact: true });
 		if (srcPath) {
 			const a = el(c.body, "a", ["home-link"], srcPath.split("/").pop().replace(/\.md$/, "") + (srcDate ? ` · ${srcDate}` : ""));
 			a.onclick = (ev) => { ev.preventDefault(); api.workspace.openNote(srcPath); };
 		}
 		if (srcTask) el(c.body, "div", ["hx-muted"], `Task: ${srcTask}`);
 	}
-	if (reason) el(card(main, { title: "Why it needs you", icon: "info", compact: true }).body, "div", [], reason);
+	if (reason) el(fcard(main, { title: "Why it needs you", icon: "info", compact: true }).body, "div", [], reason);
 	const attach = list(fm(note, "Attach-Before-Send"));
 	if (attach.length) {
-		const c = card(main, { title: "Attach before sending", icon: "paperclip", compact: true });
+		const c = fcard(main, { title: "Attach before sending", icon: "paperclip", compact: true });
 		for (const a of attach) {
 			const l = el(c.body, "label", ["hx-check"]);
 			el(l, "input", []).type = "checkbox";
 			el(l, "span", [], a);
 		}
 	}
-	const dc = card(main, { title: "Draft", icon: "pencil", compact: true });
+	const dc = fcard(main, { title: "Draft", icon: "pencil", compact: true });
 	const ta = el(dc.body, "textarea", ["hx-draft"]);
 	ta.rows = 10;
 	ta.placeholder = "Reading the draft…";
@@ -260,7 +260,27 @@ function drawThread(parent, msgs, api) {
 	});
 }
 
-let summaryFolded = false; // the Summary card stays folded or open as you move between emails
+const foldedCards = new Set(); // titles of folded cards: a card stays folded or open as you move between items
+
+/** A card whose header toggles its body (chevron on the right, Enter/Space too); the state is kept per title. */
+function fcard(parent, o) {
+	const c = card(parent, o);
+	const fold = el(c.head, "span", ["hx-fold"]);
+	renderIcon(fold, "chevron-down");
+	c.head.classList.add("hx-fold-head");
+	c.head.tabIndex = 0;
+	c.head.setAttribute("role", "button");
+	const set = (on) => {
+		if (on) foldedCards.add(o.title); else foldedCards.delete(o.title);
+		c.el.classList.toggle("is-folded", on);
+		c.head.setAttribute("aria-expanded", String(!on));
+	};
+	const toggle = () => set(!foldedCards.has(o.title));
+	c.head.onclick = toggle;
+	c.head.onkeydown = (ev) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === c.head) { ev.preventDefault(); toggle(); } };
+	set(foldedCards.has(o.title));
+	return c;
+}
 
 /** Emails to triage: `{ api, s, rows, byPath, itemId, status, go, act }`; `act(row, action)` sets a status. */
 export function inboxSplit(host, o) {
@@ -301,11 +321,11 @@ export function inboxSplit(host, o) {
 	const facts = el(main, "div", ["hx-facts"]);
 	field(facts, "From", r.from);
 	field(facts, "Received", when(r.received));
-	if (r.reason) el(card(main, { title: "Why it needs you", icon: "info", compact: true }).body, "div", [], r.reason);
+	if (r.reason) el(fcard(main, { title: "Why it needs you", icon: "info", compact: true }).body, "div", [], r.reason);
 	const sumHost = el(main, "div", []);
 	const pv = el(main, "div", ["hx-thread"]);
 	el(pv, "div", ["hx-muted"], "Reading the email…");
-	const dcard = card(main, { title: "Drafted response", icon: "pencil", compact: true });
+	const dcard = fcard(main, { title: "Drafted response", icon: "pencil", compact: true });
 	dcard.el.hidden = true;
 	const dv = el(dcard.body, "div", ["hx-mail"]);
 	api.vault.read(r.path).then((raw) => {
@@ -313,12 +333,7 @@ export function inboxSplit(host, o) {
 		pv.textContent = "";
 		const sum = bullets(raw, "SUMMARY"), todo = bullets(raw, "ACTIONS");
 		if (sum.length || todo.length) {
-			const c = card(sumHost, { title: "Summary", icon: "list", compact: true });
-			const fold = el(c.head, "button", ["hx-fold"]);
-			renderIcon(fold, "chevron-down");
-			const setFold = (on) => { summaryFolded = on; c.el.classList.toggle("is-folded", on); fold.title = on ? "Show summary" : "Hide summary"; fold.setAttribute("aria-label", fold.title); fold.setAttribute("aria-expanded", String(!on)); };
-			fold.onclick = () => setFold(!summaryFolded);
-			setFold(summaryFolded);
+			const c = fcard(sumHost, { title: "Summary", icon: "list", compact: true });
 			for (const [label, items] of [["", sum], ["What to do", todo]]) {
 				if (!items.length) continue;
 				if (label) el(c.body, "div", ["hx-mail-label"], label);
