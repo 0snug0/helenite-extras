@@ -10,23 +10,23 @@
 .movie-week {
 	display: flex;
 	align-items: stretch;
-	gap: 8px;
+	gap: var(--size-4-2);
 	overflow-x: auto;
-	padding-bottom: 8px;
+	padding-bottom: var(--size-4-2);
 }
 .movie-week .movie-day {
 	flex: 0 0 auto;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	padding: 6px 8px 8px;
+	padding: var(--size-2-3) var(--size-4-2) var(--size-4-2);
 	border: 1px solid var(--background-modifier-border);
-	border-radius: 10px;
+	border-radius: var(--radius-l);
 	background: var(--background-secondary);
 }
 .movie-week .movie-day-films {
 	display: flex;
-	gap: 12px;
+	gap: var(--size-4-3);
 }
 .movie-week .movie-card {
 	flex: 0 0 120px;
@@ -43,14 +43,14 @@
 	color: var(--text-muted);
 	font-variant-numeric: tabular-nums;
 	text-align: center;
-	margin-bottom: 6px;
+	margin-bottom: var(--size-2-3);
 }
 .movie-week .movie-poster {
 	width: 120px;
 	aspect-ratio: 2 / 3;
 	object-fit: cover;
-	border-radius: 6px;
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
 	transition: transform 120ms ease;
 }
 .movie-week .movie-card:hover .movie-poster {
@@ -60,12 +60,12 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 8px;
+	padding: var(--size-4-2);
 	background: var(--background-modifier-border);
 	font-size: var(--font-ui-small);
 }
 .movie-week .movie-year {
-	margin-top: 6px;
+	margin-top: var(--size-2-3);
 	font-size: var(--font-ui-smaller);
 	line-height: 1.25;
 	min-height: 1.25em;
@@ -88,7 +88,7 @@
 .movie-week .movie-stars {
 	position: relative;
 	display: inline-block;
-	margin-top: 4px;
+	margin-top: var(--size-4-1);
 	font-size: 14px;
 	line-height: 1;
 	height: 1em;
@@ -102,15 +102,15 @@
 	position: absolute;
 	inset: 0 auto 0 0;
 	overflow: hidden;
-	color: #00c030;   /* Letterboxd green */
+	color: #00c030;   /* hel-ignore colour: Letterboxd's brand green */
 }
 .movie-week .movie-stars-none {
 	visibility: hidden;
 }
 
 .film-scores { width: 100%; display: flex; flex-direction: column; gap: 1px; margin: 1px 0 3px; font-size: var(--font-ui-smaller); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.film-scores .film-scores-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-height: 1.5em; }
-.film-scores .film-score { display: inline-flex; align-items: center; gap: 4px; color: var(--text-normal); text-decoration: none; }
+.film-scores .film-scores-line { display: flex; justify-content: space-between; align-items: center; gap: var(--size-4-1); min-height: 1.5em; }
+.film-scores .film-score { display: inline-flex; align-items: center; gap: var(--size-4-1); color: var(--text-normal); text-decoration: none; }
 .film-scores a.film-score:hover { text-decoration: underline; }
 .film-scores .film-score-icon { flex: none; display: block; }
 

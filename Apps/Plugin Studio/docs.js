@@ -516,6 +516,9 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
+						"text": "A DataviewJS view (`dv.view`) in a Helenite vault gets them the same way, with `const { ui } = require(\"helenite\");`. Obsidian has no such module."
+					},
+					{
 						"text": "Every part is `name(parent, options)` and returns a handle (modals take `app` first and return a promise). The full reference, with every option and handle method, is [docs/design-system/README.md](../design-system/README.md). Every class and `--hel-*` variable is in [STYLING.md](../design-system/STYLING.md)."
 					}
 				],

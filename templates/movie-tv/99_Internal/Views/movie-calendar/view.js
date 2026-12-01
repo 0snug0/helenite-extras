@@ -3,6 +3,7 @@
 // Every day cell is the same size and reserves three two-line slots. A day with
 // four or more films shows two plus a "+N more" slot that opens the full list.
 const { DateTime } = dv.luxon;
+const { ui } = require("helenite");   // Helenite's design-system parts
 const SLOTS = 3;
 
 const fl = new Function("module", await app.vault.adapter.read("99_Internal/Views/films-lib.js"))(undefined);
@@ -66,17 +67,12 @@ function render() {
 		.reduce((n, [, l]) => n + l.length, 0);
 
 	const nav = root.createDiv({ cls: "movie-cal-nav" });
-	const btn = (text, label, fn, disabled = false) => {
-		const b = nav.createEl("button", { cls: "movie-cal-btn", text, attr: { "aria-label": label } });
-		if (disabled) b.disabled = true;
-		else b.addEventListener("click", () => { fn(); render(); });
-		return b;
-	};
-	btn("‹", "Previous month", () => state.offset--);
+	const btn = (look, fn, disabled = false) => ui.button(nav, { ...look, disabled, onClick: () => { fn(); render(); } });
+	btn({ variant: "icon", icon: "chevron-left", label: "Previous month" }, () => state.offset--);
 	nav.createDiv({ cls: "movie-cal-title", text: month.toFormat("LLLL yyyy") });
-	btn("›", "Next month", () => state.offset++, state.offset >= 0);
+	btn({ variant: "icon", icon: "chevron-right", label: "Next month" }, () => state.offset++, state.offset >= 0);
 	nav.createDiv({ cls: "movie-cal-count", text: `${monthCount} film${monthCount === 1 ? "" : "s"}` });
-	if (state.offset !== 0) btn("Today", "Back to this month", () => (state.offset = 0));
+	if (state.offset !== 0) btn({ text: "Today", label: "Back to this month" }, () => { state.offset = 0; });
 
 	const grid = root.createDiv({ cls: "movie-cal-grid" });
 	for (const wd of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) grid.createDiv({ cls: "movie-cal-weekday", text: wd });
@@ -95,8 +91,8 @@ function render() {
 		const shown = films.length > SLOTS ? films.slice(0, SLOTS - 1) : films;
 		for (const p of shown) film(slots, p);
 		if (films.length > SLOTS) {
-			const more = slots.createEl("button", { cls: "movie-cal-more", text: `+${films.length - shown.length} more` });
-			more.addEventListener("click", e => { e.stopPropagation(); popover(cell, d, films); });
+			const more = ui.button(slots, { text: `+${films.length - shown.length} more`, onClick: e => { e.stopPropagation(); popover(cell, d, films); } });
+			more.el.addClass("movie-cal-more");
 		}
 	}
 }

@@ -7,7 +7,7 @@
 	border-bottom: 1px solid var(--background-modifier-border);
 }
 .film-crew-label {
-	font-weight: 600;
+	font-weight: var(--font-semibold);
 	margin-right: 0.8em;
 }
 .film-crew-job {
@@ -17,15 +17,15 @@
 .film-cast {
 	display: flex;
 	flex-direction: column;
-	gap: 2px;
-	padding: 8px 0 10px;
+	gap: var(--size-2-1);
+	padding: var(--size-4-2) 0 10px;
 }
 .film-cast .film-cast-card {
 	display: flex;
 	align-items: center;
 	gap: 18px;
-	padding: 6px 8px;
-	border-radius: 10px;
+	padding: var(--size-2-3) var(--size-4-2);
+	border-radius: var(--radius-l);
 	color: var(--text-normal);
 	text-decoration: none;
 	background: none;
@@ -55,17 +55,17 @@
 	justify-content: center;
 	color: var(--text-faint);
 	font-size: 1.4em;
-	font-weight: 600;
+	font-weight: var(--font-semibold);
 }
 .film-cast .film-cast-name {
-	font-weight: 600;
+	font-weight: var(--font-semibold);
 	line-height: 1.3;
 }
 .film-cast a.film-cast-card:hover .film-cast-name {
 	text-decoration: underline;
 }
 .film-cast .film-cast-role {
-	margin-top: 2px;
+	margin-top: var(--size-2-1);
 	color: var(--text-muted);
 	line-height: 1.3;
 }
@@ -78,18 +78,18 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	padding: 0 8px;
+	padding: 0 var(--size-4-2);
 	font-size: var(--font-ui-small);
 	color: var(--text-muted);
 	white-space: nowrap;
 }
 .film-cast .film-cast-seen-eye {
 	display: flex;
-	color: #00c030;
+	color: #00c030;   /* hel-ignore colour: Letterboxd's brand green */
 }
 .film-scores {
 	display: flex;
-	gap: 8px;
+	gap: var(--size-4-2);
 	padding-bottom: 0.6em;
 	border-bottom: 1px solid var(--background-modifier-border);
 }
@@ -99,8 +99,8 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	padding: 6px 4px;
-	border-radius: 10px;
+	padding: var(--size-2-3) var(--size-4-1);
+	border-radius: var(--radius-l);
 	color: var(--text-normal) !important;
 	text-decoration: none !important;
 	background: none !important;
@@ -112,7 +112,7 @@
 .film-scores a.film-score::after { display: none; }		/* no external-link arrow */
 .film-scores .film-score-value {
 	font-size: 1.15em;
-	font-weight: 600;
+	font-weight: var(--font-semibold);
 }
 .film-scores .film-score-label {
 	font-size: var(--font-ui-smaller);
