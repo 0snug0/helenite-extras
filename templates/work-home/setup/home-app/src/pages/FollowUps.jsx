@@ -22,7 +22,7 @@ export default function FollowUps() {
 	const drawDrafts = (el) => {
 		const c = card(el, { title: "Drafts", icon: "send" });
 		const bar = toolbar(c.head, { label: "Drafts" });
-		actionButton(bar, { text: "Draft follow-ups", busyText: "Drafting…", busy: requests.busy.has("followups"), onClick: () => requests.run("followups", "followups", {}, {
+		actionButton(bar, { variant: "icon", icon: "pencil", label: "Draft follow-ups", busy: requests.busy.has("followups"), onClick: () => requests.run("followups", "followups", {}, {
 			label: "Draft follow-ups", done: (out) => { notice(typeof out === "string" && out ? out : "Follow-ups drafted", { kind: "success" }); refresh(); },
 		}) });
 		if (emails.loading || chats.loading) { loadingState(c.body, "Reading drafts…"); return; }
@@ -39,7 +39,7 @@ export default function FollowUps() {
 				{ key: "status", title: "Status", fit: true, cell: (r, td) => { statusText(td, r.status, r.status === "drafted" ? "accent" : "default"); } },
 			],
 			actions: (r, cell) => {
-				if (r.kind === "chat") actionButton(cell, { variant: "icon", icon: "copy", label: "Copy the message", onClick: async () => {
+				if (r.kind === "chat") actionButton(cell, { variant: "icon", icon: "copy", label: "Copy response", onClick: async () => {
 					const text = draftMessage(await api.vault.read(r.path).catch(() => ""));
 					if (text) await copyText(text);
 					else notice("This draft has no message block to copy yet.");
@@ -55,7 +55,8 @@ export default function FollowUps() {
 		});
 	};
 
-	const items = (duplicates.items ?? []).filter(validPair);
+	// A pair is only shown while both notes exist: one already merged away would fail to merge again.
+	const items = (duplicates.items ?? []).filter((p) => validPair(p) && byPath.has(p.a) && byPath.has(p.b));
 	const dropPair = (p) => setDuplicates({ ...duplicates, items: items.filter((x) => !(x.a === p.a && x.b === p.b)) });
 
 	// Checked once on its own; the card only shows when there is a pair to merge.
@@ -93,9 +94,8 @@ export default function FollowUps() {
 	const parts = splitParts(meetings.notes, s, ymd(addDays(new Date(), -s.partsDays)));
 
 	const drawParts = (el) => {
+		if (meetings.loading || !parts.length) return; // the card is only there when there is a pair to combine
 		const c = card(el, { title: "Recorded in two parts", icon: "split" });
-		if (meetings.loading) { loadingState(c.body, "Reading meetings…"); return; }
-		if (!parts.length) { emptyState(c.body, `No meeting in the last ${s.partsDays} days was recorded in two parts.`, { variant: "inline" }); return; }
 		table(c.body, {
 			rows: parts,
 			columns: [

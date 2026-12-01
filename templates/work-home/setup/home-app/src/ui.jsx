@@ -20,7 +20,7 @@ export function Kit({ draw, deps, class: cls }) {
 
 /** A button that shows a busy state while its request runs. */
 export function actionButton(parent, { text, busyText, busy, variant, icon, label, onClick }) {
-	const b = button(parent, { text: busy ? busyText ?? `${text}…` : text, variant, icon, label, onClick });
+	const b = button(parent, { text: busy ? busyText ?? (text ? `${text}…` : undefined) : text, variant, icon, label, onClick });
 	if (busy) { b.setBusy(true); b.setDisabled(true); }
 	return b;
 }

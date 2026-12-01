@@ -185,3 +185,6 @@
 /* Brand logos (Gmail, Slack) in the drafts table. */
 .home-brand { display: inline-flex; vertical-align: middle; }
 .home-brand svg { width: 18px; height: 18px; }
+
+/* Tooltips (lib/tooltip.js): a quiet label drawn on the page, so a card never clips it. */
+.home-tip { position: fixed; z-index: 1000; max-width: 28em; padding: var(--size-4-1) var(--size-4-2); border-radius: var(--radius-s); background: var(--background-secondary); color: var(--text-normal); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-s); font-size: var(--font-ui-smaller); line-height: 1.4; white-space: pre-line; pointer-events: none; }

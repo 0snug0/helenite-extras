@@ -1,6 +1,6 @@
 // Work Home: a work vault's home page. Five pages in one app, chosen by the route's `page`, so the tab's Back and
 // Forward buttons and deep links (```helenite-app home page=inbox```) walk them. Every folder and field is a setting.
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { useApi, useNotes, useRoute } from "./helenite/index.jsx";
 import { callout, sectionHeading, setBridge, tabs } from "./ui-kit.js";
 import { AppCtx, Kit, actionButton, useRequests, useStored } from "./ui.jsx";
@@ -9,6 +9,7 @@ import { addDays, isoWeek, ymd } from "./lib/dates.js";
 import { combineSchedule } from "./lib/schedule.js";
 import { draftsOf, inboxOf } from "./lib/lists.js";
 import { splitParts } from "./lib/meetings.js";
+import { installTooltips } from "./lib/tooltip.js";
 import Today from "./pages/Today.jsx";
 import FollowUps from "./pages/FollowUps.jsx";
 import Inbox from "./pages/Inbox.jsx";
@@ -61,6 +62,10 @@ export default function App() {
 
 	const refresh = () => { meetings.refresh(); emails.refresh(); chats.refresh(); accounts.refresh(); reviews.refresh(); schedule.refresh(); };
 
+	// Tooltips half a second after the pointer rests on something.
+	const root = useRef(null);
+	useEffect(() => installTooltips(root.current), []);
+
 	// Keeps the lists current without a button: every 30 s, and when the window comes back into view.
 	useEffect(() => {
 		const tick = () => { if (document.visibilityState === "visible") refresh(); };
@@ -83,7 +88,7 @@ export default function App() {
 
 	return (
 		<AppCtx.Provider value={ctx}>
-			<div class="app home">
+			<div class="app home" ref={root}>
 				<Kit class="home-head" deps={[thisWeek]} draw={(el) => {
 					sectionHeading(el, { title: "Home", extra: thisWeek, level: 1 });
 				}} />
