@@ -21,7 +21,7 @@ const notes = [
 test("titles normalise the separators sync tools disagree on", () => {
 	assert.equal(normalizeTitle("20261130-Acme _ Demo"), "acme demo");
 	assert.equal(normalizeTitle("Acme <> Demo"), "acme demo");
-	assert.equal(similarity("Sysdig __ Bastion", "Sysdig <> Bastion"), 1);
+	assert.equal(similarity("Acme __ Bastion", "Acme <> Bastion"), 1);
 	assert.ok(similarity("Acme demo", "Globex kickoff") < 0.5);
 	assert.equal(similarity("", "x"), 0);
 });

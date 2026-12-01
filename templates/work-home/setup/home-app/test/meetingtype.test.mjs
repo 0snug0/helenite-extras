@@ -6,7 +6,7 @@ import { NO_PREP, TYPES, accountInTitle, classifyInvite, contextOf, customerGues
 const ME = "me@example.com";
 const us = (...names) => names.map((n) => `${n}@example.com`);
 const GROUP = "c_0123456789abcdefghij@group.calendar.google.com";
-const opts = { internalDomains: ["example.com"], partnerDomains: "reseller.test", self: ME, accountNames: ["Acme Rentals", "Fal.ai", "Bridgeco"] };
+const opts = { internalDomains: ["example.com"], partnerDomains: "reseller.test", self: ME, accountNames: ["Acme Rentals", "Globex", "Bridgeco"] };
 const ev = (title, attendees = [], organizer = ME, more = {}) => ({ title, attendees, organizer, ...more });
 
 // The 24 invites of the meeting-type test, with the guessed type as the expected one.
@@ -27,7 +27,7 @@ const CASES = [
 	[14, ev("Me _ Alex quick sync for meetings", [ME, "alex@example.com"], "alex@example.com"), "1x1"],
 	[15, ev("acme rentals internal planning", [ME, "ae@example.com"]), "customer-internal"],
 	[16, ev("Acme Rentals Follow Up", [ME, ...us("ae"), "a@acmerentals.test", "b@acmerentals.test", "c@reseller.test", "d@reseller.test"]), "customer"],
-	[17, ev("Fal.ai containerd question", []), "customer-internal"],
+	[17, ev("Globex containerd question", []), "customer-internal"],
 	[18, ev("Bridgeco runtime security demo", []), "customer"],
 	[19, ev("University Team Sync and Platform Overview", [ME, ...us("ae"), "a@univ.test", "b@univ.test"]), "customer"],
 	[20, ev("Panel Interview - Senior Enterprise Account Executive", [ME, ...us("a", "b", "c", "d", "e"), "cand@gmail.com"], "a@example.com"), "interview"],
