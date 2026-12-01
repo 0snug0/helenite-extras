@@ -7,9 +7,9 @@
 .movie-recs {
 	display: flex;
 	align-items: stretch;
-	gap: 8px;
+	gap: var(--size-4-2);
 	overflow-x: auto;
-	padding-bottom: 8px;
+	padding-bottom: var(--size-4-2);
 }
 .movie-recs .movie-rec {
 	flex: 0 0 150px;
@@ -17,9 +17,9 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	padding: 8px;
+	padding: var(--size-4-2);
 	border: 1px solid var(--background-modifier-border);
-	border-radius: 10px;
+	border-radius: var(--radius-l);
 	background: var(--background-secondary);
 	text-align: center;
 }
@@ -28,8 +28,8 @@
 	width: 132px;
 	aspect-ratio: 2 / 3;
 	background: var(--background-modifier-border) center / cover no-repeat;
-	border-radius: 6px;
-	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+	border-radius: var(--radius-m);
+	box-shadow: var(--shadow-s);
 	transition: transform 120ms ease;
 }
 .movie-recs .movie-rec-poster-link:hover .movie-rec-poster { transform: translateY(-3px); }
@@ -37,13 +37,13 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	padding: 8px;
+	padding: var(--size-4-2);
 	background: var(--background-modifier-border);
 	font-size: var(--font-ui-small);
 	color: var(--text-normal);
 }
 .movie-recs .movie-rec-year {
-	margin-top: 6px;
+	margin-top: var(--size-2-3);
 	font-size: var(--font-ui-smaller);
 	line-height: 1.25;
 	color: var(--text-muted);
@@ -69,7 +69,7 @@
 }
 .movie-recs .movie-rec-why {
 	width: 100%;
-	margin-top: 4px;
+	margin-top: var(--size-4-1);
 	font-size: var(--font-ui-smaller);
 	line-height: 1.3;
 	height: calc(4 * 1.3em);
@@ -81,9 +81,9 @@
 }
 .movie-recs .movie-rec-source {
 	min-height: 1.3em;
-	margin-top: 2px;
+	margin-top: var(--size-2-1);
 	font-size: var(--font-ui-smaller);
-	color: #00c030;   /* Letterboxd green */
+	color: #00c030;   /* hel-ignore colour: Letterboxd's brand green */
 }
 .movie-recs .movie-rec-source-link {
 	color: inherit;
@@ -96,30 +96,21 @@
 	width: 100%;
 	margin-top: auto;
 	display: flex;
-	flex-direction: column;
-	gap: 4px;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: var(--size-2-1);
 }
-.movie-recs .movie-rec-btn {
-	display: block;
-	width: 100%;
-	box-sizing: border-box;
-	padding: 3px 6px;
-	height: auto;
-	font-size: var(--font-ui-smaller);
-	line-height: 1.4;
-	text-align: center;
-	text-decoration: none;
-	border-radius: 6px;
-	cursor: pointer;
-}
-.movie-recs .movie-rec-btn:disabled { opacity: 0.6; cursor: default; }
-.movie-recs-how { margin-top: 6px; font-size: var(--font-ui-small); color: var(--text-muted); }
+/* One row in a 132px card: narrow icon buttons, and the text button takes what they leave. */
+.movie-recs .movie-rec-buttons .clickable-icon { padding-inline: var(--size-2-2); }
+.movie-recs .movie-rec-buttons .movie-rec-btn { flex: 1 1 auto; padding-inline: var(--size-2-2); font-size: var(--font-ui-smaller); white-space: nowrap; }
+.movie-recs-how { margin-top: var(--size-2-3); font-size: var(--font-ui-small); color: var(--text-muted); }
 .movie-recs-how summary { cursor: pointer; }
-.movie-recs-how .movie-recs-angle { margin: 6px 0; color: var(--text-normal); font-style: italic; }
+.movie-recs-how .movie-recs-angle { margin: var(--size-2-3) 0; color: var(--text-normal); font-style: italic; }
 .movie-recs-how .movie-recs-prompt {
 	white-space: pre-wrap;
-	margin: 6px 0 0;
-	padding: 8px 10px;
+	margin: var(--size-2-3) 0 0;
+	padding: var(--size-4-2) 10px;
 	font-family: var(--font-interface);
 	font-size: var(--font-ui-smaller);
 	line-height: 1.45;
@@ -127,11 +118,6 @@
 	border: 1px solid var(--background-modifier-border);
 	border-radius: 8px;
 }
-.movie-recs .movie-rec-buttons { flex-direction: row; }
-.movie-recs .movie-rec-buttons .movie-rec-btn { width: auto; flex: 1 1 auto; }
-.movie-recs .movie-rec-buttons .movie-rec-btn-x,
-.movie-recs .movie-rec-buttons .movie-rec-btn-dl { flex: 0 0 auto; padding: 3px 8px; }
-.movie-recs .movie-rec-btn-dl svg { display: block; margin: auto; }
 .movie-recs .movie-rec-btn-x:hover { color: var(--text-error); }
 .movie-recs .movie-rec-scores {
 	width: 100%;
@@ -145,11 +131,11 @@
 .movie-recs .movie-rec-score {
 	display: flex;
 	justify-content: space-between;
-	gap: 6px;
+	gap: var(--size-2-3);
 	color: var(--text-normal);
 }
 .movie-recs .movie-rec-score-label { color: var(--text-muted); }
-.movie-recs .movie-rec-score-lb span:last-child { color: #00c030; }
+.movie-recs .movie-rec-score-lb span:last-child { color: #00c030; } /* hel-ignore colour: Letterboxd's brand green */
 .movie-recs .movie-rec-score a { color: var(--text-normal); text-decoration: none; }
 .movie-recs .movie-rec-score a:hover { text-decoration: underline; }
 .movie-recs .movie-rec-avail {
@@ -164,11 +150,10 @@
 .movie-recs .movie-rec:hover { background: var(--background-modifier-hover); }
 
 .movie-recs-nav { display: flex; align-items: center; gap: 0.5em; margin-bottom: 0.5em; }
-.movie-recs-nav .movie-rec-btn { min-width: 2em; }
 .movie-recs-nav-label { flex: 0 0 14em; width: 14em; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: var(--font-ui-smaller); color: var(--text-muted); }
 
 .film-scores { width: 100%; display: flex; flex-direction: column; gap: 1px; margin: 1px 0 3px; font-size: var(--font-ui-smaller); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.film-scores .film-scores-line { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-height: 1.5em; }
-.film-scores .film-score { display: inline-flex; align-items: center; gap: 4px; color: var(--text-normal); text-decoration: none; }
+.film-scores .film-scores-line { display: flex; justify-content: space-between; align-items: center; gap: var(--size-4-1); min-height: 1.5em; }
+.film-scores .film-score { display: inline-flex; align-items: center; gap: var(--size-4-1); color: var(--text-normal); text-decoration: none; }
 .film-scores a.film-score:hover { text-decoration: underline; }
 .film-scores .film-score-icon { flex: none; display: block; }

@@ -7,12 +7,12 @@
 const DATA = input?.data ?? "99_Internal/Data/movie-recs.json";
 const KEYS = input?.keys ?? ["picks"];
 const BLOCKED = "99_Internal/Data/movie-recs-blocked.json";   // read by movie_recs.py; "x" appends here
+const { ui } = require("helenite");   // Helenite's design-system parts
 // One note per film; its `on_watchlist` and `pending` flags drive the green tag. "+ Obsidian" sets `pending`,
 // an intake queue meant for an automatic downloader.
 const fl = new Function("module", await app.vault.adapter.read("99_Internal/Views/films-lib.js"))(undefined);
 
-// The download icon opens Downloadrr's release picker (Radarr search → Select → Download).
-const DOWNLOAD_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>';
+// The download button opens Downloadrr's release picker (Radarr search → Select → Download).
 let picker = null;
 try {
 	const src = await app.vault.adapter.read("99_Internal/Views/downloadrr/picker.js");
@@ -38,15 +38,13 @@ async function render() {
 	}
 	{
 		const nav = root.createDiv({ cls: "movie-recs-nav" });
-		const older = nav.createEl("button", { cls: "movie-rec-btn", text: "‹", attr: { title: "Previous", "aria-label": "Previous" } });
-		older.disabled = back >= snaps.length - 1;
-		if (older.disabled) older.setAttr("title", "No earlier lists yet");
-		older.addEventListener("click", () => { back++; render(); });
+		const oldest = back >= snaps.length - 1;
+		const older = ui.button(nav, { variant: "icon", icon: "chevron-left", label: "Previous", disabled: oldest, onClick: () => { back++; render(); } });
+		older.el.setAttr("title", oldest ? "No earlier lists yet" : "Previous");
 		const label = input?.data ? (data?.week ?? "") : (data?.generated ?? "");
 		nav.createSpan({ cls: "movie-recs-nav-label", text: back === 0 ? `${label} (latest)` : label });
-		const newer = nav.createEl("button", { cls: "movie-rec-btn", text: "›", attr: { title: "Next", "aria-label": "Next" } });
-		newer.disabled = back === 0;
-		newer.addEventListener("click", () => { back--; render(); });
+		const newer = ui.button(nav, { variant: "icon", icon: "chevron-right", label: "Next", disabled: back === 0, onClick: () => { back--; render(); } });
+		newer.el.setAttr("title", "Next");
 	}
 
 	let blocked = [];
@@ -97,16 +95,8 @@ async function render() {
 			renderTag();
 
 			const btns = card.createDiv({ cls: "movie-rec-buttons" });
-			const obs = btns.createEl("button", { cls: "movie-rec-btn", text: "+ Obsidian", attr: { title: "Mark as pending on its film note" } });
-			const done = path => {
-				obs.setText("✓ In Obsidian");
-				obs.disabled = true;
-				obs.setAttr("title", path);
-			};
 			const note = find(p);
-			if (note?.pending) done(note.file.path);
-			else obs.addEventListener("click", async () => {
-				obs.disabled = true;
+			const obs = ui.button(btns, { text: "+ Obsidian", disabled: !!note?.pending, onClick: async () => {
 				try {
 					let path = note?.file.path;
 					if (path) {
@@ -121,28 +111,33 @@ async function render() {
 					}
 					done(path);
 					renderTag({ path, listed: !!note?.on_watchlist, pending: true });
-				} catch (e) { obs.setText("Failed"); obs.disabled = false; console.error(e); }
-			});
-
-			const dl = btns.createEl("button", { cls: "movie-rec-btn movie-rec-btn-dl", attr: {
-				title: picker.error ?? (p.tmdb_id ? "Find releases" : "No TMDB id"),
-				"aria-label": `Find releases for ${p.title}`,
+				} catch (e) { obs.setText("Failed"); console.error(e); }
 			} });
-			dl.innerHTML = DOWNLOAD_ICON;
-			dl.disabled = !picker.open || !p.tmdb_id;
-			dl.addEventListener("click", () => picker.open({ title: p.title, year: p.year, tmdbId: Number(p.tmdb_id) }));
+			obs.el.addClass("movie-rec-btn");
+			obs.el.setAttr("title", "Mark as pending on its film note");
+			const done = path => {
+				obs.setText("✓ In Obsidian");
+				obs.setDisabled(true);
+				obs.el.setAttr("title", path);
+			};
+			if (note?.pending) done(note.file.path);
 
-			const nope = btns.createEl("button", { cls: "movie-rec-btn movie-rec-btn-x", text: "✕", attr: { title: "Never recommend this again", "aria-label": `Never recommend ${p.title}` } });
-			nope.addEventListener("click", async () => {
-				nope.disabled = true;
+			const dl = ui.button(btns, { variant: "icon", icon: "download", label: `Find releases for ${p.title}`,
+				disabled: !picker.open || !p.tmdb_id,
+				onClick: () => picker.open({ title: p.title, year: p.year, tmdbId: Number(p.tmdb_id) }) });
+			dl.el.setAttr("title", picker.error ?? (p.tmdb_id ? "Find releases" : "No TMDB id"));
+
+			const nope = ui.button(btns, { variant: "icon", icon: "x", label: `Never recommend ${p.title}`, onClick: async () => {
 				try {
 					const cur = JSON.parse(await app.vault.adapter.read(BLOCKED).catch(() => "{}")).blocked ?? [];
 					if (!cur.some(b => b.tmdb_id === p.tmdb_id))
 						cur.push({ tmdb_id: p.tmdb_id, title: p.title, year: p.year, date: today });
 					await app.vault.adapter.write(BLOCKED, JSON.stringify({ blocked: cur }, null, 1));
 					card.remove();
-				} catch (e) { nope.disabled = false; nope.setText("!"); console.error(e); }
-			});
+				} catch (e) { nope.setText("!"); console.error(e); }
+			} });
+			nope.el.addClass("movie-rec-btn-x");
+			nope.el.setAttr("title", "Never recommend this again");
 		}
 		// The prompt that chose these films, built fresh each run from the date, season and diary.
 		if (data.prompt) {

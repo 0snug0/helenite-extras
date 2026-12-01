@@ -8,6 +8,8 @@ import { ui } from 'helenite';
 ui.button(el, { text: 'Save', variant: 'primary', onClick: save });
 ```
 
+A DataviewJS view (`dv.view`) in a Helenite vault gets them the same way, with `const { ui } = require("helenite");`. Obsidian has no such module.
+
 Every part is `name(parent, options)` and returns a handle (modals take `app` first and return a promise). The full reference, with every option and handle method, is [docs/design-system/README.md](../design-system/README.md). Every class and `--hel-*` variable is in [STYLING.md](../design-system/STYLING.md).
 
 ## See them live
