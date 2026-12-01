@@ -26,6 +26,7 @@ export const DEFAULTS = {
 	eventIdField: "Event-id",
 	titleField: "Alias",
 	accountField: "Account",
+	accountStatusField: "Account-Status",
 	partOfField: "Part-Of",
 	partKeptField: "Part-Kept",
 	partsDays: 21,

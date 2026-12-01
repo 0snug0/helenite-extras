@@ -1,19 +1,18 @@
 // Follow-ups: drafts to send (email and chat), meetings that look duplicated (from the bridge's find-duplicates, kept in
 // api.store until refreshed) and meetings recorded in two parts. Nothing is sent from here: the drafts open as notes.
-import { badge, card, copyText, emptyState, errorState, loadingState, notice, statusText, table, toolbar } from "../ui-kit.js";
+import { card, emptyState, errorState, loadingState, notice, table, toolbar } from "../ui-kit.js";
 import { Kit, actionButton, useApp } from "../ui.jsx";
 import { useEffect } from "preact/hooks";
 import { addDays, dayLabel, dayOf, ymd } from "../lib/dates.js";
-import { brandIcon } from "../lib/brand.js";
-import { draftMessage, draftsOf } from "../lib/lists.js";
+import { followSplit } from "../lib/itemviews.js";
+import { draftsOf } from "../lib/lists.js";
 import { meetingTitle, splitParts } from "../lib/meetings.js";
 
 const validPair = (p) => p && typeof p.a === "string" && typeof p.b === "string" && p.a && p.b;
 
 export default function FollowUps() {
-	const { api, s, data, duplicates, setDuplicates, requests, refresh } = useApp();
+	const { api, s, route, go, data, duplicates, setDuplicates, requests, refresh } = useApp();
 	const { emails, chats, meetings } = data;
-	const today = ymd(new Date());
 	const byPath = new Map(meetings.notes.map((n) => [n.path, n]));
 	const titleOf = (path) => { const n = byPath.get(path); return n ? meetingTitle(n, s) : path.split("/").pop().replace(/\.md$/, ""); };
 	const open = (path) => api.workspace.openNote(path);
@@ -29,29 +28,9 @@ export default function FollowUps() {
 		if (emails.error || chats.error) { errorState(c.body, `Could not read the drafts: ${(emails.error ?? chats.error)?.message ?? ""}`, refresh, { variant: "inline" }); return; }
 		const rows = draftsOf(emails.notes.filter((n) => n.path.startsWith(`${s.draftsEmailFolder}/`)), chats.notes, s);
 		if (!rows.length) { emptyState(c.body, "No follow-ups waiting to be sent.", { variant: "inline" }); return; }
-		table(c.body, {
-			rows,
-			columns: [
-				{ key: "kind", title: "", fit: true, cell: (r, td) => { if (!brandIcon(td, r.kind, s.chatLabel)) badge(td, r.kind === "email" ? "Email" : s.chatLabel, r.kind === "email" ? "accent" : "default"); } },
-				{ key: "title", title: "Follow-up", cell: (r, td) => { link(td, r.title, r.path); } },
-				{ key: "to", title: "To", truncate: true, cell: (r) => r.to },
-				{ key: "due", title: "Due", fit: true, cell: (r, td) => { if (r.due) badge(td, dayLabel(r.due), r.due < today ? "danger" : "default"); } },
-				{ key: "status", title: "Status", fit: true, cell: (r, td) => { statusText(td, r.status, r.status === "drafted" ? "accent" : "default"); } },
-			],
-			actions: (r, cell) => {
-				if (r.kind === "chat") actionButton(cell, { variant: "icon", icon: "copy", label: "Copy response", onClick: async () => {
-					const text = draftMessage(await api.vault.read(r.path).catch(() => ""));
-					if (text) await copyText(text);
-					else notice("This draft has no message block to copy yet.");
-				} });
-				actionButton(cell, { variant: "icon", icon: "x", label: "Dismiss", onClick: async () => {
-					try {
-						await api.notes.update(r.path, { [s.statusField]: "dismissed" });
-						notice(`Dismissed: ${r.title}`, { kind: "success" });
-						refresh();
-					} catch (e) { notice(`Could not dismiss the follow-up: ${e?.message ?? e}`, { kind: "error" }); }
-				} });
-			},
+		return followSplit(c.body, {
+			api, s, rows, byPath: new Map([...emails.notes, ...chats.notes].map((n) => [n.path, n])),
+			itemId: route.item, kind: route.kind, go, refresh,
 		});
 	};
 
@@ -119,7 +98,7 @@ export default function FollowUps() {
 	return (
 		<div class="home-page">
 			<Kit draw={drawDuplicates} deps={[duplicates, meetings.notes, requests.busy]} />
-			<Kit draw={drawDrafts} deps={[emails.notes, chats.notes, emails.loading, chats.loading, emails.error, chats.error, requests.busy]} />
+			<Kit draw={drawDrafts} deps={[emails.notes, chats.notes, emails.loading, chats.loading, emails.error, chats.error, requests.busy, route.item, route.kind]} />
 			<Kit draw={drawParts} deps={[parts.map((p) => p.path).join("\n"), meetings.loading, requests.busy]} />
 		</div>
 	);
