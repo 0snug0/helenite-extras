@@ -41,6 +41,7 @@ function CustomerList() {
 	const range = route.range === "month" ? "month" : "week";
 	const selected = route.account ? String(route.account) : "";
 	const [sort, setSort] = useState({ key: "last", dir: "desc" });
+	const [saved, setSaved] = useStored(api, "customerColumnWidths", {});
 	const columns = useMemo(() => parseColumns(s.customerColumns), [s.customerColumns]);
 	const rows = useMemo(() => {
 		const now = new Date();
@@ -134,7 +135,7 @@ function CustomerList() {
 	return (
 		<div class="home-page">
 			<div class={`home-cust${current ? " has-detail" : ""}`}>
-				<Kit class="home-main" draw={drawTable} deps={[sorted, sort, columns, range, selected, !!current, meetings.loading, meetings.error]} />
+				<Kit class="home-main" draw={drawTable} deps={[sorted, sort, saved, columns, range, selected, !!current, meetings.loading, meetings.error]} />
 				{current && <Kit class="home-cust-detail" draw={drawDetail} deps={[current, columns, range]} />}
 			</div>
 		</div>

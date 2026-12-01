@@ -8,6 +8,7 @@
 import { badge, button, card, copyText, notice, renderIcon, statusDot } from "../ui-kit.js";
 import { brandIcon } from "./brand.js";
 import { dayLabel } from "./dates.js";
+import { bullets, hue, initials, linkify, paragraphs, person, thread } from "./emailthread.js";
 import { draftMessage } from "./lists.js";
 
 export const TONE = { high: "danger", medium: "warning", low: "default" };
@@ -211,6 +212,54 @@ export function followSplit(host, o) {
 	return cleanup;
 }
 
+
+/** Text with links drawn as anchors (opened through the host when it can). */
+function drawRich(parent, str, api) {
+	for (const p of linkify(str)) {
+		if (!p.href) { parent.appendChild(parent.ownerDocument.createTextNode(p.text)); continue; }
+		const a = el(parent, "a", ["home-link"], p.text);
+		a.href = p.href;
+		a.onclick = (ev) => { if (api.workspace.openUrl) { ev.preventDefault(); api.workspace.openUrl(p.href); } };
+	}
+}
+
+/** Paragraphs of a mail body: text (single breaks kept), bullet lists and quoted blocks. */
+function drawParas(parent, paras, api) {
+	for (const p of paras) {
+		if (p.list) { const ul = el(parent, "ul", ["hx-mail-list"]); for (const it of p.list) drawRich(el(ul, "li", []), it, api); }
+		else drawRich(el(parent, "p", p.quote ? ["hx-mail-quote"] : []), p.text, api);
+	}
+}
+
+/** A Gmail-style thread: one block per message (avatar, sender, recipients, date, body); only the newest is open. */
+function drawThread(parent, msgs, api) {
+	const last = msgs.length - 1;
+	msgs.forEach((m, i) => {
+		const box = el(parent, "div", i === last ? ["hx-msg", "is-open"] : ["hx-msg"]);
+		const head = el(box, "div", ["hx-msg-head"]);
+		head.tabIndex = 0;
+		head.setAttribute("role", "button");
+		const av = el(head, "span", ["hx-avatar"], initials(m.from.name));
+		av.style.setProperty("--hue", String(hue(m.from.email || m.from.name)));
+		const who = el(head, "div", ["hx-msg-who"]);
+		const top = el(who, "div", ["hx-msg-top"]);
+		el(top, "span", ["hx-msg-name"], m.from.name);
+		if (m.from.email) el(top, "span", ["hx-msg-email"], `<${m.from.email}>`);
+		el(top, "span", ["hx-msg-date"], m.date);
+		const names = (xs) => xs.map((x) => x.name).join(", ");
+		const line = el(who, "div", ["hx-msg-to"]);
+		const snippet = m.paras.find((p) => p.text && !p.quote)?.text.replace(/\s+/g, " ") ?? "";
+		line.dataset.to = ["to " + (names(m.to) || "me"), m.cc.length ? `cc ${names(m.cc)}` : ""].filter(Boolean).join(" · ");
+		line.dataset.snippet = snippet.length > 110 ? `${snippet.slice(0, 110)}…` : snippet;
+		const sync = () => { line.textContent = box.classList.contains("is-open") ? line.dataset.to : line.dataset.snippet; };
+		sync();
+		const toggle = () => { box.classList.toggle("is-open"); sync(); };
+		head.onclick = toggle;
+		head.onkeydown = (ev) => { if ((ev.key === "Enter" || ev.key === " ") && ev.target === head) { ev.preventDefault(); toggle(); } };
+		drawParas(el(box, "div", ["hx-mail", "hx-msg-body"]), m.paras, api);
+	});
+}
+
 /** Emails to triage: `{ api, s, rows, byPath, itemId, status, go, act }`; `act(row, action)` sets a status. */
 export function inboxSplit(host, o) {
 	const { api, s, rows, byPath, itemId: want, status, go, act } = o;
@@ -251,16 +300,39 @@ export function inboxSplit(host, o) {
 	field(facts, "From", r.from);
 	field(facts, "Received", when(r.received));
 	if (r.reason) el(card(main, { title: "Why it needs you", icon: "info", compact: true }).body, "div", [], r.reason);
-	const pv = el(card(main, { title: "Email", icon: "mail", compact: true }).body, "div", ["hx-preview"], "Reading the email…");
+	const sumHost = el(main, "div", []);
+	const pv = el(main, "div", ["hx-thread"]);
+	el(pv, "div", ["hx-muted"], "Reading the email…");
 	const dcard = card(main, { title: "Drafted response", icon: "pencil", compact: true });
 	dcard.el.hidden = true;
-	const dv = el(dcard.body, "div", ["hx-preview"]);
+	const dv = el(dcard.body, "div", ["hx-mail"]);
 	api.vault.read(r.path).then((raw) => {
 		if (!alive) return;
-		const t = withoutReply(raw).replace(/\n{3,}/g, "\n\n");
-		pv.textContent = t ? (t.length > 4000 ? `${t.slice(0, 4000)}…` : t) : "No preview text in this note.";
+		pv.textContent = "";
+		const sum = bullets(raw, "SUMMARY"), todo = bullets(raw, "ACTIONS");
+		if (sum.length || todo.length) {
+			const c = card(sumHost, { title: "Summary", icon: "list", compact: true });
+			for (const [label, items] of [["", sum], ["What to do", todo]]) {
+				if (!items.length) continue;
+				if (label) el(c.body, "div", ["hx-mail-label"], label);
+				const ul = el(c.body, "ul", ["hx-mail-list"]);
+				for (const it of items) drawRich(el(ul, "li", []), it, api);
+			}
+		}
+		const msgs = thread(raw);
+		if (msgs.length) drawThread(pv, msgs, api);
+		else {
+			const t = withoutReply(raw).replace(/\n{3,}/g, "\n\n");
+			if (t) drawParas(el(pv, "div", ["hx-mail"]), paragraphs(t), api); else el(pv, "div", ["hx-muted"], "No preview text in this note.");
+		}
 		const d = draftMessage(raw);
-		if (d) { dv.textContent = d; dcard.el.hidden = false; }
+		if (d) {
+			const to = list(fm(note, "Reply-To")).map((x) => person(x).name).join(", ");
+			if (to) el(dcard.body, "div", ["hx-mail-label"], `Reply to ${to}`);
+			dcard.body.appendChild(dv);
+			drawParas(dv, paragraphs(d), api);
+			dcard.el.hidden = false;
+		}
 	}, () => { if (alive) pv.textContent = "Could not read the email."; });
 	const reply = () => {
 		const url = text(fm(note, "Gmail-Url"));
