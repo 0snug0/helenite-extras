@@ -46,6 +46,7 @@ settings:
   eventIdField: { default: "Event-id", label: "Meeting field with the calendar event id" }
   titleField: { default: "Alias", label: "Meeting title field (else the file name)" }
   accountField: { default: "Account", label: "Meeting field with the customer account" }
+  accountStatusField: { default: "Account-Status", label: "Account note field with its status (Customers page)" }
   partOfField: { default: "Part-Of", label: "Field linking a second recording to the first" }
   partKeptField: { default: "Part-Kept", label: "Field set when the parts are kept separate" }
   partsDays: { default: 21, label: "Days back to look for meetings recorded in two parts" }

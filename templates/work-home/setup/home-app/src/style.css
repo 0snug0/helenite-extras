@@ -11,6 +11,27 @@
 	padding: var(--home-pad);
 }
 .home-page { display: grid; gap: var(--home-gap); min-width: 0; }
+/* Customers: the table, and the selected account's detail beside it. */
+.home-cust { display: grid; gap: var(--home-gap); grid-template-columns: minmax(0, 1fr); align-items: start; }
+.home-cust.has-detail { grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem); }
+.home-cust-detail { min-width: 0; position: sticky; top: 0; }
+.home-cust .hel-table-row[data-selected="true"] { background: var(--background-modifier-hover); box-shadow: inset 2px 0 0 var(--interactive-accent); }
+.home-cust-meetings { display: grid; gap: var(--size-2-2); margin-bottom: var(--size-4-3); justify-items: start; }
+.home-cust-actions { display: flex; flex-wrap: wrap; gap: var(--size-4-2); margin-top: var(--size-4-3); }
+.home-cust-badges { display: flex; flex-wrap: wrap; gap: var(--size-2-2); margin-bottom: var(--size-4-3); }
+.home-cust-stack { display: grid; gap: var(--home-gap); align-content: start; }
+/* Every row is two lines tall, cut off with an ellipsis, so no row wraps and the table keeps one rhythm. */
+.home-cust-table td { vertical-align: middle; }
+.home-cust-cell { min-width: 0; overflow: hidden; }
+.home-cust-l1, .home-cust-l2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.4em; line-height: 1.4; }
+.home-cust-l2 { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.home-cust-l2 .hel-badge { margin-right: var(--size-2-2); }
+.home-cust-trunc { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.home-cust .hel-kv-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 720px) {
+	.home-cust.has-detail { grid-template-columns: minmax(0, 1fr); }
+	.home-cust-detail { position: static; }
+}
 .home-row { display: grid; gap: var(--home-gap); grid-template-columns: minmax(0, 1fr) var(--home-side); align-items: start; }
 .home-main, .home-side { min-width: 0; }
 .home-link { color: var(--text-accent); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }

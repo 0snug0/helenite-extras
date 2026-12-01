@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULTS } from "../src/lib/settings.js";
-import { accountNames, accountNote, accountsMet, prepNoteFor, linkTarget, matchMeeting, meetingsBetween, normalizeTitle, parseColumns, similarity, splitParts } from "../src/lib/meetings.js";
+import { accountNames, accountNote, accountStatus, accountsMet, nextMeetings, prepNoteFor, linkTarget, matchMeeting, meetingsBetween, normalizeTitle, parseColumns, similarity, splitParts } from "../src/lib/meetings.js";
 
 const s = { ...DEFAULTS };
 const note = (path, fm) => ({ path, basename: path.split("/").pop().replace(/\.md$/, ""), mtime: 0, fm: { Type: "Meeting", ...fm } });
@@ -17,6 +17,16 @@ const notes = [
 	note("Meetings/2026/10/20261001-Old part 2.md", { Date: "2026-10-01", "Part-Of": "[[20261001-Old part]]" }),
 	{ path: "Meetings/x.md", basename: "x", fm: { Type: "Email", Date: "2026-11-30", Account: "Nope" } },
 ];
+
+test("the next meeting of each account, and an account note's status", () => {
+	const next = nextMeetings(notes, s, "2026-11-21", "2026-12-31");
+	assert.equal(next.get("Acme")?.date, "2026-11-30", "the earliest on or after the start");
+	assert.equal(next.get("Globex")?.date, "2026-11-24");
+	assert.equal(next.has("Initech"), false, "before the start");
+	assert.equal(nextMeetings(notes, s, "2027-01-01", "2027-02-01").size, 0);
+	assert.equal(accountStatus({ fm: { "Account-Status": ["active"] } }, s), "active");
+	assert.equal(accountStatus(null, s), "");
+});
 
 test("titles normalise the separators sync tools disagree on", () => {
 	assert.equal(normalizeTitle("20261130-Acme _ Demo"), "acme demo");

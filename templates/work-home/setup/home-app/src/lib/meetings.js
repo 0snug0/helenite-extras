@@ -86,6 +86,26 @@ export function accountsMet(notes, s, { start, end, columns = [] }) {
 	return rows.sort((a, b) => b.meetings[0].date.localeCompare(a.meetings[0].date) || a.account.localeCompare(b.account));
 }
 
+/**
+ * The next customer meeting of each account on or after `from` ("YYYY-MM-DD"), up to `to`: a Map of account name to
+ * `{ path, date, title }`, the earliest one.
+ */
+export function nextMeetings(notes, s, from, to) {
+	const next = new Map();
+	for (const n of notes) {
+		if (!isMeeting(n, s)) continue;
+		const account = text(n.fm?.[s.accountField]);
+		const date = dayOf(n.fm?.[s.meetingDateField]);
+		if (!account || !date || date < from || date > to) continue;
+		const cur = next.get(account);
+		if (!cur || date < cur.date) next.set(account, { path: n.path, date, title: meetingTitle(n, s) });
+	}
+	return next;
+}
+
+/** An account note's status ("active", "inactive"): the status field's value, "" when the note has none. */
+export const accountStatus = (note, s) => (note ? text(note.fm?.[s.accountStatusField]) : "");
+
 /** "SF-Opp-Owner:AE, SF-Account-Type:Type" to `[{ field, label }]` (a field without a label is its own label). */
 export function parseColumns(spec) {
 	return String(spec ?? "").split(",").map((p) => p.trim()).filter(Boolean).map((p) => {

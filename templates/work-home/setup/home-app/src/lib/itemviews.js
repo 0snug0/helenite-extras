@@ -50,6 +50,10 @@ const readable = (raw) => draftMessage(raw) || String(raw ?? "")
 	.replace(/<!--[\s\S]*?-->/g, "")
 	.replace(/^# .*\n/, "")
 	.trim();
+/** An email note's text without its drafted reply (the block, its heading and the dataview fence), for the Email card. */
+const withoutReply = (raw) => readable(String(raw ?? "")
+	.replace(/## Recommended Response[\s\S]*?<!--\s*END [A-Z ]*?(?:MESSAGE|REPLY)\s*-->\s*(```dataviewjs[\s\S]*?```)?/, "")
+	.replace(/<!--\s*BEGIN [A-Z ]*?(?:MESSAGE|REPLY)\s*-->[\s\S]*?<!--\s*END [A-Z ]*?(?:MESSAGE|REPLY)\s*-->/, ""));
 const daysUntil = (due) => {
 	if (!due) return null;
 	const d = new Date(`${due}T00:00:00`);
@@ -248,10 +252,15 @@ export function inboxSplit(host, o) {
 	field(facts, "Received", when(r.received));
 	if (r.reason) el(card(main, { title: "Why it needs you", icon: "info", compact: true }).body, "div", [], r.reason);
 	const pv = el(card(main, { title: "Email", icon: "mail", compact: true }).body, "div", ["hx-preview"], "Reading the email…");
+	const dcard = card(main, { title: "Drafted response", icon: "pencil", compact: true });
+	dcard.el.hidden = true;
+	const dv = el(dcard.body, "div", ["hx-preview"]);
 	api.vault.read(r.path).then((raw) => {
 		if (!alive) return;
-		const t = readable(raw).replace(/\n{3,}/g, "\n\n");
+		const t = withoutReply(raw).replace(/\n{3,}/g, "\n\n");
 		pv.textContent = t ? (t.length > 4000 ? `${t.slice(0, 4000)}…` : t) : "No preview text in this note.";
+		const d = draftMessage(raw);
+		if (d) { dv.textContent = d; dcard.el.hidden = false; }
 	}, () => { if (alive) pv.textContent = "Could not read the email."; });
 	const reply = () => {
 		const url = text(fm(note, "Gmail-Url"));
