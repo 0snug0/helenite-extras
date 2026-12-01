@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
+import { designSystemCss } from "./ds-css";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
-const css = readFileSync(resolve(__dirname, "../../base-theme/css/06-design-system.css"), "utf8");
+const css = designSystemCss();
 
 describe("responsive styles", () => {
   it("makes hel-responsive a named size container that fills its parent", () => {

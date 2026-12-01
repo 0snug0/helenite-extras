@@ -14,6 +14,7 @@ Start with [getting-started.md](./getting-started.md): a working plugin in five 
 | [vault-apps.md](./vault-apps.md) | `app.md`, views, the capability `api`, `@helenite/ui-kit`, and the sandbox. |
 | [testing.md](./testing.md) | Unit tests, the plugin test harness, typechecking against `@helenite/types`, screenshots. |
 | [publishing.md](./publishing.md) | Sharing a plugin, theme or app today. |
+| [code-rules.md](./code-rules.md) | The rules every Helenite source file follows: modules, 500 lines at most, one definition, one checker. |
 
 ## The dev kit
 

@@ -192,6 +192,20 @@ for (const [rel, text] of Object.entries(extra)) {
   writeFileSync(join(dest, rel), text);
 }
 
+// A project with a package.json gets the code rules (rules/code-rules.json, the one definition, copied from this checkout) and
+// the checker, so `npm run check:size` holds the new project to the same limit as Helenite's own code.
+if (existsSync(join(dest, 'package.json'))) {
+  const extrasRoot = join(here, '../..');
+  for (const rel of ['rules/code-rules.json', 'scripts/check-file-size.mjs']) {
+    mkdirSync(dirname(join(dest, rel)), { recursive: true });
+    cpSync(join(extrasRoot, rel), join(dest, rel));
+  }
+  const pkgFile = join(dest, 'package.json');
+  const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
+  pkg.scripts = { ...pkg.scripts, 'check:size': 'node scripts/check-file-size.mjs src' };
+  writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+}
+
 const rel = relative(process.cwd(), dest);
 const shown = rel && !rel.startsWith('..') ? rel : dest;
 // Written straight where Helenite loads it from (a vault's Apps folder, a themes folder): there is nothing to copy.

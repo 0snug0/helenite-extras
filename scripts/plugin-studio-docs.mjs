@@ -23,6 +23,7 @@ export const GUIDES = [
 	{ id: "themes", file: "docs/dev/themes.md", kind: "theme" },
 	{ id: "testing", file: "docs/dev/testing.md", kind: "plugin" },
 	{ id: "publishing", file: "docs/dev/publishing.md", kind: "plugin" },
+	{ id: "code-rules", file: "docs/dev/code-rules.md", kind: "plugin" },
 	{ id: "local-llm", file: "docs/dev/local-llm.md", kind: "plugin" },
 ];
 
