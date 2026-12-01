@@ -23,7 +23,7 @@ export default async function mount(host, ctx) {
 
 	const visits = ((await ctx.store.get("visits")) ?? 0) + 1;
 	await ctx.store.set("visits", visits);
-	statusText(root, `This page has been opened ${visits} time${visits === 1 ? "" : "s"}.`, "muted");
+	statusText(root, `This page has been opened ${visits} time${visits === 1 ? "" : "s"}.`);
 	button(root, { text: "About this app", onClick: () => ctx.go("about", { from: "home" }) });
 
 	return () => root.remove();

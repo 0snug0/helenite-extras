@@ -1,8 +1,11 @@
 // The Preact adapter: mounts a component tree and turns core.js into hooks. Everything a component imports from
 // Helenite comes from here, so changing framework means changing this file and vite.adapter.mjs, not the app.
 import { createContext, render } from "preact";
-import { useCallback, useContext, useEffect, useMemo, useState } from "preact/hooks";
+import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
 import { createNotes, createRoute, select } from "./core.js";
+import { FORMATS, watchFormat } from "./format.ts";
+
+export { FORMATS, watchFormat };
 
 const Ctx = createContext(null);
 
@@ -56,4 +59,22 @@ export function useNote(path) {
 	useEffect(() => { let on = true; notes.read(path).then((t) => on && setBody(t), () => on && setBody(null)); return () => { on = false; }; }, [notes, path, note?.mtime]);
 	const update = useCallback((patch) => notes.update(path, patch), [notes, path]);
 	return { note, body, loading, error, update };
+}
+
+/**
+ * `const [ref, format] = useFormat()`: put `ref` on the element whose width picks the layout, and draw for `format`
+ * ("narrow", "medium" from 480px, "wide" from 760px, or your own: `useFormat({ list: 0, board: 640 })`). It renders
+ * again when the panel is resized across one of those widths.
+ */
+export function useFormat(formats = FORMATS) {
+	const [el, ref] = useState(null);
+	const [format, setFormat] = useState(() => Object.keys(formats).reduce((a, b) => (formats[b] > formats[a] ? b : a)));
+	// Before paint, so a narrow pane does not show the wide layout first.
+	useLayoutEffect(() => {
+		if (!el) return;
+		const watch = watchFormat(el, setFormat, { formats });
+		setFormat(watch.format);
+		return watch.stop;
+	}, [el, JSON.stringify(formats)]); // eslint-disable-line
+	return [ref, format];
 }

@@ -571,6 +571,27 @@ if (ui.paneContext(this.contentEl).compact) drawList();
 
 Which pane a view is in, so it can draw the design that fits. A `Pane` is `{ region, side, compact, width }`: `region` is `main`, `sidebar`, `bottom` or `embed`; `side` is `left` or `right` in a side panel (null in a vault app, which is not told); `compact` is true in a side panel and anywhere narrower than `compactBelow` (400px; `0` for side panels only). `watchPane` calls back, with the new pane and the previous one, only when `region`, `side` or `compact` changes; a hidden view keeps its last design. Its handle has `pane`, `refresh()` and `stop()`. Both read the element's surroundings only, so they work in `@helenite/ui-kit` too. Patterns for the two designs are in [panes.md](../dev/panes.md).
 
+### ui.responsive, ui.watchFormat, ui.columnGrid
+
+```ts
+const view = ui.responsive(this.contentEl, {
+  render: (el, format) => {
+    if (format === 'narrow') for (const t of tasks) ui.listRow(el, { title: t.title, meta: t.due });
+    else ui.table(el, { columns, rows: tasks });
+  },
+});
+this.register(() => view.stop());
+// when the data changes: view.redraw();
+```
+
+A layout that changes as its panel is resized. `render(el, format)` draws into an emptied `el` at the start and again each time the block's own width crosses into another format; what it returns is called before the next drawing and on `stop()`. The formats are `narrow` (below 480px), `medium` and `wide` (from 760px); `formats: { list: 0, board: 640 }` names your own, each with the narrowest width in px it is used from. The handle has `el`, `format`, `width`, `refresh()`, `redraw()` and `stop()`. A format widens only 16px past its line, so a scrollbar cannot flip it to and fro, and a hidden view keeps its last one. A redraw replaces what is in `el`: keep what was typed, opened or selected in your own state. Without `render` the block only says its format, in `data-format` and to `onChange`. The block takes its parent's width and never sizes itself from its content, so put it in something that has a width (a view, a card, a dialog), not in a shrink-to-fit one.
+
+`watchFormat(el, (format, previous) => ..., { formats })` is the same watch on an element you already have; it returns `{ format, width, refresh(), stop() }`. It calls back on changes only: draw the first format yourself (`draw(watch.format)`).
+
+`columnGrid(el, { min })` draws blocks side by side, as many to a row as fit (none narrower than `min`, 240px), and returns the element. CSS only, so nothing is redrawn: use it for cards.
+
+Which one: [Responsive layouts](../dev/panes.md#responsive-layouts). For a design that depends on the pane rather than the width (a side panel), use `ui.watchPane`.
+
 ### ui.densityAction
 
 ```ts

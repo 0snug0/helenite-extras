@@ -4,7 +4,7 @@
 import { CLASSES, PARTS, PREFIXES, TOKENS, VARIABLES } from "./data.js";
 import { ownNames, subject } from "./css.js";
 
-export const RULES = ["colour", "spacing", "radius", "font", "control", "restyle", "unknown", "root-var", "part-colour", "obsidian-class", "ignore"];
+export const RULES = ["colour", "spacing", "radius", "font", "control", "restyle", "window-width", "unknown", "root-var", "part-colour", "obsidian-class", "ignore"];
 
 /** Overriding variables is a theme's job: only these are checked in one. */
 export const THEME_RULES = ["unknown", "root-var", "part-colour", "obsidian-class"];
@@ -311,6 +311,17 @@ export function restyle(rule) {
 		);
 	}
 	return null;
+}
+
+/** A `@media` query on the window's width: a panel is resized without the window changing. Null for other at-rules. */
+export function windowQuery(at) {
+	if (!/^@media\b/i.test(at) || !/(?<![\w-])(?:(?:min|max)-)?(?:device-)?width(?![\w-])/i.test(at)) return null;
+	return finding(
+		"window-width",
+		"A @media query on the window's width does not follow the panel the view is in",
+		"Use a container query (@container) on an element with container-type: inline-size, or ui.responsive or ui.columnGrid",
+		sectionPage("responsive"),
+	);
 }
 
 /** What a theme may get wrong: it may set any variable, but not these. Findings carry the line they are on. */

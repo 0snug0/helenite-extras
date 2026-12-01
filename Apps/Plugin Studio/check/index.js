@@ -74,6 +74,7 @@ function checkCss(text, kind, add, comments) {
 			for (const name of variablesIn(`${d.prop}:${d.value}`)) add(d.line, rules.unknownVariable(name));
 			if (kind !== "theme" && !rule.fontFace) for (const f of rules.declaration(d.prop, d.value)) add(d.line, f);
 		}
+		if (kind !== "theme" && rule.at) add(rule.line, rules.windowQuery(rule.at));
 		if (kind === "theme") for (const f of rules.themeRule(rule)) add(f.line, f);
 		else if (!rule.keyframes) add(rule.line, rules.restyle(rule));
 	}

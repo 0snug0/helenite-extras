@@ -31,6 +31,8 @@ In a helenite-extras checkout (or `extras/` in the app), `node packages/create-h
 
 Plugin UI (settings tabs, modals, buttons, tables): use the `helenite` module's parts and follow `docs/design-system/README.md`; Settings, Design system shows each one live. Plugins: see the helenite-plugins skill and `docs/dev/plugins.md`.
 
+**Responsive (required).** Every app must still work when its panel is resized: lay out from the app's own width, never the window's (`@media`, `100vw`). From `./ui-kit.js`: `responsive(root, { render: (el, format) => … })` redraws as the width crosses `narrow` (under 480px), `medium` and `wide` (760px); `columnGrid(el, { min })` re-wraps cards; `@container` rules restyle. Keep what the user typed or opened in your own state, since a redraw replaces the drawing. Check it from wide to about 300px. Guide: "Responsive layouts" in `docs/dev/panes.md`.
+
 A design per pane: list the panes the app is made for in `placement`, and draw for the one it is in. `paneContext(root)` / `watchPane(root, render)` from `./ui-kit.js` give `{ region, compact, width }` (`compact` in a side panel or under 400px); `api.view.placement` follows a moved tab (`api.view.onPlacement(cb)`); CSS can use `html[data-placement="sidebar"]`. Compact keeps one primary action, one-line rows grouped with counts, and a way to everything else. Guide: `docs/dev/panes.md`.
 
 For an app with several sections or state, or lists driven by notes, use the `helenite-app-frameworks` skill (`--template app-vite`, Vite + Preact) instead of hand-writing DOM code.
