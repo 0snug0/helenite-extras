@@ -4,7 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
+import { formatSource, heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = ['plugin', 'theme', 'app', 'app-pages', 'app-vite'];
@@ -130,6 +130,7 @@ if (args.template === 'plugin') {
 }
 if (args.template === 'app' || args.template === 'app-pages') extra['ui-kit.js'] = await uiKitBundle();
 if (args.template === 'app-pages') Object.assign(extra, pagesShell());
+if (args.template === 'app-vite') extra['src/helenite/format.ts'] = formatSource();
 
 mkdirSync(dest, { recursive: true });
 if (args.template === 'app-vite') {
@@ -189,6 +190,20 @@ if (existsSync(join(dest, 'gitignore'))) renameSync(join(dest, 'gitignore'), joi
 for (const [rel, text] of Object.entries(extra)) {
   mkdirSync(dirname(join(dest, rel)), { recursive: true });
   writeFileSync(join(dest, rel), text);
+}
+
+// A project with a package.json gets the code rules (rules/code-rules.json, the one definition, copied from this checkout) and
+// the checker, so `npm run check:size` holds the new project to the same limit as Helenite's own code.
+if (existsSync(join(dest, 'package.json'))) {
+  const extrasRoot = join(here, '../..');
+  for (const rel of ['rules/code-rules.json', 'scripts/check-file-size.mjs']) {
+    mkdirSync(dirname(join(dest, rel)), { recursive: true });
+    cpSync(join(extrasRoot, rel), join(dest, rel));
+  }
+  const pkgFile = join(dest, 'package.json');
+  const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
+  pkg.scripts = { ...pkg.scripts, 'check:size': 'node scripts/check-file-size.mjs src' };
+  writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
 }
 
 const rel = relative(process.cwd(), dest);

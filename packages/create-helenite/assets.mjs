@@ -54,6 +54,12 @@ export async function uiKitBundle() {
   return `// @helenite/ui-kit ${version}, bundled by create-helenite. Do not edit; to update it, scaffold a new app and copy its ui-kit.js.\n${out.outputFiles[0].text}`;
 }
 
+/** `watchFormat` of `@helenite/ui` for an app-vite project: one TypeScript file with no imports, so it stays the one source. */
+export function formatSource() {
+  if (!inRepo) return vendored('format.ts');
+  return `// Copied by create-helenite from @helenite/ui. Do not edit.\n${readFileSync(join(repoRoot, 'packages/ui/src/format.ts'), 'utf8')}`;
+}
+
 /** The multi-page shell of `--template app-pages`: router.js and shell.js, copied from templates/movie-tv/Apps/Media so the Media app stays the one source. */
 export function pagesShell() {
   if (!inRepo) return { 'router.js': vendored('pages-router.js'), 'shell.js': vendored('pages-shell.js') };

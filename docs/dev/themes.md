@@ -19,7 +19,7 @@ Pick a theme under **Themes** in Settings, **Appearance**, and turn snippets on 
 
 In the app, later wins:
 
-1. Helenite's base theme (Obsidian's variables and classes, and the design-system parts' CSS in `06-design-system.css`)
+1. Helenite's base theme (Obsidian's variables and classes, and the design-system parts' CSS in `06*-design-system-*.css`)
 2. Plugins' `styles.css`
 3. The theme (`<style id="css-theme">`)
 4. Enabled snippets (`<style id="css-snippets">`)

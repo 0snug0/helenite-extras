@@ -9,6 +9,44 @@ A view can be opened in, or dragged to, any pane: the main area, a popout window
 | `bottom` | The bottom dock | Wide, short | The full design, scrolling |
 | `embed` | A vault app inside a note | The note's width, the app's own height | Something small and self-contained |
 
+## Responsive layouts
+
+**Every view must still work when its panel is resized.** The user drags a divider and the view's width changes while the window's does not, so lay out from the view's own width, never the window's (`@media`, `100vw`, `window.innerWidth`). Check it by dragging the panel from wide to about 300px and back.
+
+Use the lightest of these that gives the layout you need:
+
+| To | Use |
+| --- | --- |
+| Re-wrap cards or tiles | `ui.columnGrid`, `ui.mediaGrid`, `ui.statTiles`: CSS only |
+| Restyle (stack a row, hide a detail, tighten spacing) | A container query: `@container hel-responsive (max-width: 30rem) { ... }` inside `ui.responsive`, or your own element with `container-type: inline-size` |
+| Draw different parts (a list when narrow, a table or a board when wide) | `ui.responsive` |
+| Choose by the pane, not only the width (side panel, bottom dock) | `ui.watchPane`, below |
+
+```ts
+import { ItemView } from 'obsidian';
+import { ui, type ResponsiveHandle } from 'helenite';
+
+class FilmsView extends ItemView {
+  private layout: ResponsiveHandle | null = null;
+
+  async onOpen() {
+    this.layout = ui.responsive(this.contentEl, {
+      render: (el, format) => {
+        if (format === 'narrow') for (const f of this.films) ui.listRow(el, { title: f.title, meta: f.year });
+        else ui.table(el, { columns: this.columns, rows: this.films });
+      },
+    });
+    this.register(() => this.layout?.stop());
+  }
+
+  onResize() { this.layout?.refresh(); }
+}
+```
+
+The default formats are `narrow` (below 480px), `medium` and `wide` (from 760px), and `formats` names your own. `render` runs only when the format changes (and on `redraw()`, for new data), not on every pixel. A redraw replaces what it drew, so keep what the user typed, selected or opened in your own state and draw from it. Options: [the part reference](../design-system/README.md#uiresponsive-uiwatchformat-uicolumngrid).
+
+A vault app uses the same parts from `ui-kit.js`: `responsive(root, { render })`. An `app-vite` app has `useFormat()` (Preact) or `watchFormat` from `./helenite/`.
+
 ## Ask which pane the view is in
 
 `ui.paneContext(el)` answers once; `ui.watchPane(el, onChange)` also says when it changes. Both return a `Pane`: `{ region, side, compact, width }`. `compact` is true in a side panel, and anywhere the element is narrower than 400px (`compactBelow` changes that; `0` leaves only the side panels compact).

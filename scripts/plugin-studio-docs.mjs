@@ -23,6 +23,7 @@ export const GUIDES = [
 	{ id: "themes", file: "docs/dev/themes.md", kind: "theme" },
 	{ id: "testing", file: "docs/dev/testing.md", kind: "plugin" },
 	{ id: "publishing", file: "docs/dev/publishing.md", kind: "plugin" },
+	{ id: "code-rules", file: "docs/dev/code-rules.md", kind: "plugin" },
 	{ id: "local-llm", file: "docs/dev/local-llm.md", kind: "plugin" },
 ];
 
@@ -32,7 +33,7 @@ export const DS_SECTIONS = {
 	tables: "Tables", states: "States", badges: "Badges and status dots", notices: "Notices", controls: "Form controls",
 	tabs: "Tabs and toolbar", status: "Status, counts and chips", avatars: "Avatars", swatches: "Swatches",
 	"picker-grids": "Icon and colour grids", callouts: "Callouts", cards: "Cards", disclosure: "Disclosure cards",
-	page: "Page spacing", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
+	page: "Page spacing", responsive: "Responsive layouts", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
 	month: "Month grid", "frame-dialog": "Frame dialog", popovers: "Popovers", "check-lists": "Check lists",
 	"choice-lists": "Choice lists", "list-rows": "List rows and groups", "pane-header": "Pane header", composer: "Composer",
 	"key-value": "Key-value lists", "code-block": "Code blocks", meters: "Meters", "bar-chart": "Bar chart",
@@ -50,8 +51,8 @@ export const PARTS = {
 	countBadge: "status", chip: "status", avatar: "avatars", swatch: "swatches", pickerGrid: "picker-grids", callout: "callouts",
 	card: "cards", disclosure: "disclosure", artwork: "media", mediaGrid: "media", mediaCard: "media", figures: "figures",
 	rating: "figures", statTiles: "figures", sectionHeading: "headings", monthGrid: "month", frameDialog: "frame-dialog",
-	popover: "popovers", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",
-	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-header", watchPane: "pane-header", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
+	popover: "popovers", markdownField: "plugin-only", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",
+	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-header", watchPane: "pane-header", responsive: "responsive", watchFormat: "responsive", columnGrid: "responsive", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
 	meter: "meters", barChart: "bar-chart", thread: "threads", threadText: "threads", board: "boards", cardGrid: "card-grid",
 	posterRow: "poster-row", picker: "picker", calendarStrip: "calendar-strip", settings: "plugin-only",
 };
@@ -203,7 +204,7 @@ export function examplesOf(guides) {
 }
 
 /** Parts that draw into the page take the same options in a vault app: `ui.x(` becomes `x(` imported from the app's ui-kit.js. */
-const PAGE_PARTS = new Set(Object.keys(PARTS).filter((n) => !["dialog", "settings", "confirm", "prompt", "choose", "form", "modal", "menu", "notice", "action", "STANDARD_ACTIONS", "copyText", "moreButton", "menuButton"].includes(n)));
+const PAGE_PARTS = new Set(Object.keys(PARTS).filter((n) => !["dialog", "markdownField", "settings", "confirm", "prompt", "choose", "form", "modal", "menu", "notice", "action", "STANDARD_ACTIONS", "copyText", "moreButton", "menuButton"].includes(n)));
 export function forApp(code) {
 	if (/\bapp\b|\bthis\./.test(code)) return null; // needs the plugin's app, or lives in a plugin class
 	const names = [...new Set([...code.matchAll(/\bui\.([A-Za-z_]+)/g)].map((m) => m[1]))];

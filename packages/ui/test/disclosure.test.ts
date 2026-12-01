@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { designSystemCss } from "./ds-css";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { badge, button, disclosure } from "../src";
@@ -117,7 +118,7 @@ describe("disclosure", () => {
 });
 
 describe("disclosure styling", () => {
-  const css = readFileSync(resolve(__dirname, "../../base-theme/css/06-design-system.css"), "utf8");
+  const css = designSystemCss();
   const styling = readFileSync(resolve(__dirname, "../../../docs/design-system/STYLING.md"), "utf8");
 
   it("a hidden slot of a card stays hidden, although the body is a flex column", () => {

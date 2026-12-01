@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import { designSystemCss } from "./ds-css";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { composer, type ComposerField } from "../src";
 
-const css = readFileSync(resolve(__dirname, "../../base-theme/css/06-design-system.css"), "utf8");
+const css = designSystemCss();
 const styling = readFileSync(resolve(__dirname, "../../../docs/design-system/STYLING.md"), "utf8");
 const host = () => document.body.appendChild(document.createElement("div"));
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -146,7 +147,8 @@ describe("composer around a custom input", () => {
   });
 
   const H = ".hel-composer > .hel-composer-host";
-  const rule = (selector: string) => css.split("\n").find((l) => l.startsWith(`${selector} {`)) ?? "";
+  // A host rule's list also names ui.markdownField's box, after the host.
+  const rule = (selector: string) => css.split("\n").find((l) => l.startsWith(`${selector} {`) || l.startsWith(`${selector}, .markdown-source-view`)) ?? "";
 
   it("gives the host the textarea's box, rings and a height from rows up to a scrolling maximum", () => {
     const parts = [
@@ -175,6 +177,12 @@ describe("composer around a custom input", () => {
   it("a textarea or input inside a wrapper gives up its own box too", () => {
     const own = css.split("\n").find((l) => l.startsWith(`${H} > :is(textarea, input), `)) ?? "";
     for (const part of ["border: 0", "background: transparent", "box-shadow: none", "padding: 0", "width: 100%"]) expect(own).toContain(part);
+  });
+
+  it("ui.markdownField is drawn as the same box on its own", () => {
+    const F = ".markdown-source-view.hel-markdown-field";
+    for (const selector of [H, `${H}:hover:not(:focus-within)`, `${H}:focus-within`]) expect(rule(selector)).toContain(selector.replace(H, F));
+    expect(styling).toContain("| `hel-markdown-field` |");
   });
 
   it("STYLING.md has a row for the host", () => {

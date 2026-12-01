@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import { designSystemCss } from "./ds-css";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const theme = (f: string): string => readFileSync(resolve(__dirname, "../../base-theme/css", f), "utf8");
-const css = theme("06-design-system.css");
+const css = designSystemCss();
 const styling = readFileSync(resolve(__dirname, "../../../docs/design-system/STYLING.md"), "utf8");
 const rules = css.split("\n").filter((l) => /^\.hel-popover\b/.test(l));
 const rule = (selector: string): string => rules.find((l) => l.startsWith(`${selector} {`)) ?? "";

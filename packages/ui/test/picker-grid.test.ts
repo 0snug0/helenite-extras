@@ -1,9 +1,10 @@
 import { readFileSync } from "node:fs";
+import { designSystemCss } from "./ds-css";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { pickerGrid } from "../src";
 
-const css = readFileSync(resolve(__dirname, "../../base-theme/css/06-design-system.css"), "utf8");
+const css = designSystemCss();
 const styling = readFileSync(resolve(__dirname, "../../../docs/design-system/STYLING.md"), "utf8");
 const rules = css.split("\n").filter((l) => /^(button)?\.hel-picker/.test(l));
 

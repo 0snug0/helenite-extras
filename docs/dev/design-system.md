@@ -26,6 +26,8 @@ Open Settings, **Design system** in Home. It draws every part, live in the curre
 | A labelled input | `ui.field` with `ui.textInput`, `ui.toggle`, `ui.dropdown` or `ui.slider` in its `control`; `fill: true` for a full-width one |
 | A list of records | `ui.table`, with `ui.action` buttons in its `actions` column |
 | Rows in a sidebar pane | `ui.listRow` in a `ui.listGroup`, with `ui.paneHeader` above |
+| A layout that changes as its panel is resized (a list when narrow, a table when wide) | `ui.responsive` (or `ui.watchFormat` on your own element); [Responsive layouts](./panes.md#responsive-layouts) |
+| Cards side by side that re-wrap as the pane narrows | `ui.columnGrid` |
 | A different design in a side panel or a narrow pane | `ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md) |
 | Nothing to show, loading, failed | `ui.emptyState`, `ui.loadingState`, `ui.errorState` |
 | A status | `ui.badge`, `ui.statusDot`, `ui.statusText`, `ui.countBadge` |
@@ -84,6 +86,7 @@ It reads the code as text, so it misses what is built at run time (an element ma
 | `radius` | A px radius that equals a `--radius-*` token | That token |
 | `font` | A literal font family, a px size or numeric weight that has a token, in `font` too | `--font-interface`, `--font-text`, `--font-monospace`, `--font-ui-*`, `--font-medium`… |
 | `control` | A button, input, select, textarea, table or dialog built by hand, `new Notice()`, `window.confirm`, `prompt` or `alert` | The part |
+| `window-width` | A `@media` query on the window's width, which does not change when a panel is resized | A container query (`@container`) in `ui.responsive` or an element with `container-type: inline-size`, or `ui.columnGrid` |
 | `restyle` | A rule that changes the look (colour, background, border, radius, shadow, font, padding, height) of a `.hel-*` class or of a bare control element | A part's option or a `--hel-*` variable; a look no part has goes into the design system. Layout is yours |
 | `unknown` | A `hel-` class or `--hel-` variable the design system does not have | The closest name; your own names do not start with `hel-` |
 

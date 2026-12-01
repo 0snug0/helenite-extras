@@ -1,0 +1,299 @@
+/* Helenite design-system parts (@helenite/ui). Obsidian variables first; --hel-* only where Obsidian has none. */
+/* Defined on body, not :root: --interactive-accent lives on .theme-light/.theme-dark (body); a :root var() reference would resolve invalid and be inherited as such. */
+body {
+  --hel-menu-radius: var(--hel-dialog-radius, 12px); /* the menu's corners; its items use --hel-menu-item-radius */
+  --hel-menu-item-radius: var(--hel-control-radius, 6px);
+  --hel-suggest-min-width: 200px; /* the input suggester popover (.suggestion-container) */
+  --hel-suggest-max-width: 500px;
+  --hel-suggest-max-height: 300px;
+  --hel-count-badge-attention-fg: var(--text-on-accent); /* on --color-red: about 6:1 (default dark) and 5:1 (default light) */
+  --hel-callout-solid-fg: var(--text-on-accent);
+  /* Knobs for the covered parts. The rings (--hel-ring, --hel-ring-hover, --hel-ring-focus) are the Finesse tokens in 02-colors. */
+  --hel-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --hel-error-ring: 0 0 0 1px var(--text-error), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --hel-error-focus: 0 0 0 1px var(--text-error), 0 0 0 4px color-mix(in srgb, var(--text-error) 20%, transparent);
+  --hel-kv-divider: var(--background-modifier-border);
+  --hel-thread-rail: var(--background-modifier-border);
+  --hel-thread-indent: var(--size-4-3);
+  --hel-modal-side-width: 300px;
+  --hel-modal-side-divider: var(--background-modifier-border);
+  --hel-modal-bleed: 4px; /* the room inside a modal's scrolling content for the rings of what touches its edges */
+  --hel-segment-track: var(--background-modifier-hover);
+  --hel-segment-active-bg: var(--background-primary);
+  --hel-segment-active-fg: var(--text-normal);
+  --hel-button-active-bg: var(--interactive-accent);
+  --hel-button-active-fg: var(--text-on-accent);
+  --hel-snackbar-bg: var(--background-modifier-message);
+  --hel-snackbar-fg: #fff;
+}
+
+/* Finesse Segmented Control: joined segments, flat on a muted track; the chosen one is raised with a ring. A label sits before
+   the track (the label is outside it, so the track is drawn by the segments themselves). */
+.hel-segmented { display: inline-flex; align-items: center; }
+.hel-segmented-label { color: var(--text-muted); margin-right: var(--size-4-2); font-size: var(--font-ui-small); }
+.hel-segmented > button.hel-segment { height: var(--input-height); padding: 0 var(--size-4-3); border: 0; border-radius: 0; background-color: var(--hel-segment-track); box-shadow: none; color: var(--text-muted); font-weight: var(--font-medium, 500); transition: background-color 0.12s ease-in-out, color 0.12s ease-in-out, box-shadow 0.12s ease-in-out; }
+.hel-segmented > button.hel-segment:first-of-type { border-start-start-radius: var(--hel-control-radius, 6px); border-end-start-radius: var(--hel-control-radius, 6px); }
+.hel-segmented > button.hel-segment:last-of-type { border-start-end-radius: var(--hel-control-radius, 6px); border-end-end-radius: var(--hel-control-radius, 6px); }
+.hel-segmented > button.hel-segment:hover { background-color: var(--hel-segment-track); box-shadow: none; color: var(--text-normal); }
+.hel-segmented > button.hel-segment[aria-pressed="true"] { position: relative; z-index: 1; border-radius: var(--hel-control-radius, 6px); background-color: var(--hel-segment-active-bg); color: var(--hel-segment-active-fg); box-shadow: var(--hel-ring); }
+.hel-segmented > button.hel-segment:focus-visible { position: relative; z-index: 2; outline: none; box-shadow: var(--hel-ring-focus); }
+.hel-segmented > button.hel-segment:disabled { opacity: 0.5; cursor: default; }
+
+.hel-button.is-link { background: none; box-shadow: none; border: none; padding: 0; color: var(--text-accent); cursor: pointer; text-decoration: underline; }
+.hel-button.is-link:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.hel-button[hidden] { display: none; }
+.hel-button.is-active { background-color: var(--hel-button-active-bg); color: var(--hel-button-active-fg); box-shadow: none; }
+/* Finesse Buttons: states every variant shares. The base look and hover come from base.css (or a theme); these add the
+   pressed step, a two-ring focus that clears the button's own ring, and a quiet disabled. */
+button.hel-button { transition: background-color 0.12s ease-in-out, box-shadow 0.12s ease-in-out; }
+button.hel-button:not(.clickable-icon):not(.is-link):active { transform: translateY(0.5px); filter: brightness(0.97); }
+button.hel-button:focus-visible, .hel-button.clickable-icon:focus-visible { outline: none; box-shadow: var(--hel-ring-focus); }
+button.hel-button:disabled, button.hel-button[aria-disabled="true"] { opacity: 0.5; cursor: default; transform: none; filter: none; }
+button.hel-button.is-menu > .hel-button-text::after { content: ""; display: inline-block; width: 0.9em; height: 0.9em; margin-inline-start: var(--size-2-2); vertical-align: -0.1em; background-color: currentColor; opacity: 0.6; -webkit-mask: no-repeat center / contain url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>'); mask: no-repeat center / contain url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>'); }
+.hel-button.clickable-icon:active { background-color: var(--background-modifier-active-hover, var(--background-modifier-hover)); }
+.hel-button.clickable-icon:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.hel-button.is-busy { cursor: progress; opacity: 0.7; }
+.hel-button-icon:empty { display: none; }
+.hel-button-icon { display: inline-flex; align-items: center; }
+.hel-button-icon + .hel-button-text { margin-left: var(--size-2-2); }
+/* Variant looks for app frames, which load this file but not base.css. Same specificity and values as base.css's
+   button.mod-cta / button.mod-warning / .clickable-icon / .svg-icon rules (:where() adds nothing), so the host renders
+   unchanged and a theme's rules on those classes still win in both places. */
+button:where(.hel-button).mod-cta { background-color: var(--interactive-accent); color: var(--text-on-accent); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+button:where(.hel-button).mod-cta:hover { background-color: var(--interactive-accent-hover); }
+button:where(.hel-button).mod-warning { background-color: var(--background-modifier-error); color: var(--text-on-accent); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
+button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srgb, var(--background-modifier-error) 88%, black); }
+:where(.hel-button).clickable-icon { display: flex; align-items: center; justify-content: center; background: transparent; border: 0; box-shadow: none; padding: var(--size-2-2) var(--size-2-3); border-radius: var(--clickable-icon-radius); color: var(--icon-color); opacity: var(--icon-opacity); cursor: var(--cursor); }
+:where(.hel-button).clickable-icon:hover { background-color: var(--background-modifier-hover); opacity: var(--icon-opacity-hover); color: var(--icon-color-hover); }
+:where(.hel-button-icon) > .svg-icon { width: var(--icon-size); height: var(--icon-size); stroke-width: var(--icon-stroke); flex-shrink: 0; }
+/* A draggable button (a chip to drop somewhere), as a draggable board card. After the icon button's rules, which tie. */
+.hel-button[draggable="true"] { cursor: grab; }
+.hel-button.is-dragging { opacity: 0.5; }
+
+/* table (Finesse-style, from the shared tokens): a soft-ringed card of rows; a small muted header on a faint wash, hairline
+   row dividers, a hover wash, 6px corners. --hel-table-* are the knobs; each defaults to the form-field ring and surfaces. */
+.hel-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--font-ui-small); border-radius: var(--hel-table-radius, var(--hel-control-radius, 6px)); box-shadow: 0 0 0 1px var(--hel-table-ring, var(--background-modifier-border)); }
+.hel-table th, .hel-table td { text-align: left; padding: var(--size-4-2) var(--size-4-3); border-bottom: 1px solid var(--hel-table-divider, var(--background-modifier-border)); overflow-wrap: break-word; }
+/* A header is one line. break-word (not anywhere) breaks only a word too long for its cell alone, and leaves a column's
+   min-content at its longest word, so no column shrinks below a word: "Version" never draws as "Ver/sio/n". */
+.hel-table th { font-weight: var(--font-semibold); font-size: var(--font-ui-smaller); color: var(--text-muted); white-space: nowrap; background-color: var(--hel-table-head, var(--background-secondary)); }
+.hel-table thead th:first-child { border-top-left-radius: inherit; }
+.hel-table thead th:last-child { border-top-right-radius: inherit; }
+.hel-table tbody tr:last-child td { border-bottom: 0; }
+.hel-table tbody tr:last-child td:first-child { border-bottom-left-radius: inherit; }
+.hel-table tbody tr:last-child td:last-child { border-bottom-right-radius: inherit; }
+/* A column of short values (TableColumn.fit): as wide as its content, on one line; the other columns share the rest. */
+.hel-table th.is-fit, .hel-table td.is-fit { width: 1%; white-space: nowrap; }
+.hel-table-row { transition: background-color 0.12s ease-in-out; }
+.hel-table-row:hover { background-color: var(--hel-table-hover, var(--background-modifier-hover)); }
+.hel-table-group td { font-weight: var(--font-semibold); font-size: var(--font-ui-smaller); color: var(--text-muted); background-color: var(--hel-table-head, var(--background-secondary)); padding-top: var(--size-4-3); }
+.hel-table-group button { margin-left: var(--size-4-2); }
+.hel-table th.hel-table-actions, .hel-table td.hel-table-actions { white-space: nowrap; text-align: right; width: 1%; }
+.hel-table-buttons { display: inline-flex; gap: var(--size-2-2); align-items: center; }
+.hel-table-buttons > .clickable-icon { width: var(--size-4-8, 32px); height: var(--size-4-8, 32px); padding: 0; }
+.hel-table td.is-link { cursor: pointer; color: var(--text-accent); }
+.hel-table td.is-link:hover { text-decoration: underline; }
+.hel-table td.is-default { color: var(--text-faint); }
+.hel-table td.is-different { color: var(--text-accent); font-weight: var(--font-medium, 500); }
+
+/* states */
+.hel-empty, .hel-loading { color: var(--text-muted); padding: var(--size-4-4); text-align: center; }
+/* Loading (Finesse-style, from the shared tokens): a spinner and the text; a bar under them when the progress is known.
+   --hel-progress-* default to the accent and the form-field ring, so the Finesse tokens only have to set those. */
+.hel-loading { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--size-4-2); font-size: var(--font-ui-small); }
+/* Hidden for a moment first, so a load that is over at once never flashes a spinner. */
+.hel-loading { animation: hel-appear 1ms linear var(--hel-loading-delay, 200ms) backwards; }
+@keyframes hel-appear { from { visibility: hidden; } }
+.hel-spinner { width: 14px; height: 14px; flex-shrink: 0; box-sizing: border-box; border: 2px solid var(--hel-progress-track, var(--background-modifier-border)); border-top-color: var(--hel-progress-fill, var(--interactive-accent)); border-radius: 50%; animation: hel-spin 0.8s linear infinite; }
+@keyframes hel-spin { to { transform: rotate(360deg); } }
+.hel-progress { display: none; flex-basis: 100%; height: var(--hel-progress-height, 6px); overflow: hidden; border-radius: 999px; background-color: var(--hel-progress-track, var(--background-modifier-border)); }
+.hel-loading.is-determinate .hel-progress { display: block; }
+.hel-loading.is-determinate .hel-spinner { display: none; }
+.hel-progress-fill { height: 100%; width: 0; border-radius: inherit; background-color: var(--hel-progress-fill, var(--interactive-accent)); transition: width 0.2s ease-out; }
+.hel-loading.is-inline, .hel-loading.is-pane { justify-content: flex-start; }
+@media (prefers-reduced-motion: reduce) { .hel-spinner { animation-duration: 2.4s; } .hel-progress-fill { transition: none; } }
+/* Dropdown (Finesse-style): a soft ring instead of a border, a clear focus ring, 6px corners. Under :where() so a theme's .dropdown wins. */
+:where(.hel-select) { -webkit-appearance: none; appearance: none; height: var(--input-height); padding: var(--dropdown-padding, 0 1.9em 0 0.8em); font-family: inherit; font-size: var(--font-ui-small); color: var(--text-normal); background-color: var(--dropdown-background, var(--background-modifier-form-field)); border: 0; border-radius: var(--hel-control-radius, 6px); box-shadow: 0 0 0 1px var(--background-modifier-border), var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.05)); background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="gray" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>'); background-repeat: no-repeat; background-position: right 0.6em center; background-size: 0.9em; cursor: var(--cursor); transition: box-shadow 0.12s ease-in-out; }
+:where(.hel-select:hover:not(:disabled)) { box-shadow: 0 0 0 1px var(--background-modifier-border-hover), var(--shadow-xs, 0 1px 2px rgba(0, 0, 0, 0.05)); }
+.hel-select:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--background-modifier-border-focus), 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
+.hel-select:disabled { opacity: 0.5; cursor: default; }
+/* Slider (Finesse-style): a rounded track filled with the accent up to the thumb (--hel-fill, set by ui.slider), a white thumb with a ring. */
+:where(.hel-slider) { -webkit-appearance: none; appearance: none; width: 140px; height: var(--hel-slider-track, 6px); border-radius: 999px; outline: none; cursor: var(--cursor); background: linear-gradient(to right, var(--interactive-accent) var(--hel-fill, 0%), var(--background-modifier-border) var(--hel-fill, 0%)); }
+:where(.hel-slider)::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--hel-slider-thumb, #fff); border: 0; box-shadow: 0 0 0 1px var(--background-modifier-border-hover), var(--shadow-s); transition: box-shadow 0.12s ease-in-out; }
+:where(.hel-slider)::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--hel-slider-thumb, #fff); border: 0; box-shadow: 0 0 0 1px var(--background-modifier-border-hover), var(--shadow-s); }
+.hel-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--interactive-accent), 0 0 0 4px color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
+.hel-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--interactive-accent), 0 0 0 4px color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
+.hel-slider:disabled { opacity: 0.5; cursor: default; }
+.hel-error { color: var(--text-error); padding: var(--size-4-4); display: flex; gap: var(--size-4-2); align-items: center; justify-content: center; }
+/* inline: the look of a bare setting-item-description (the empty also carries that class); pane: left-aligned in a sidebar pane (the empty also carries pane-empty) */
+.hel-empty.is-inline, .hel-error.is-inline { padding: var(--size-2-2) 0 0; text-align: start; justify-content: flex-start; font-size: var(--font-ui-smaller); }
+.hel-empty.is-pane, .hel-error.is-pane { padding: var(--size-4-2) 0; text-align: start; justify-content: flex-start; font-size: var(--font-ui-small); }
+/* Empty and error states (Finesse-style, tokens only so light and dark follow the theme). Centered: a quiet panel, dashed for empty, a tinted error ring for errors.
+   Inline and pane stay unboxed (a settings line, a sidebar line) so the setting-item-description and pane-empty look is untouched. */
+.hel-empty:not(.is-inline):not(.is-pane) { padding: var(--size-4-6) var(--size-4-4); border: 1px dashed var(--background-modifier-border-hover); border-radius: var(--hel-card-radius); background-color: var(--background-secondary); font-size: var(--font-ui-small); }
+.hel-error:not(.is-inline):not(.is-pane) { flex-wrap: wrap; padding: var(--size-4-4); border-radius: var(--hel-card-radius); background-color: color-mix(in srgb, var(--text-error) 8%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--text-error) 30%, transparent); font-size: var(--font-ui-small); }
+.hel-error-text { min-width: 0; overflow-wrap: anywhere; }
+.hel-error.is-inline .hel-button, .hel-error.is-pane .hel-button { margin-inline-start: var(--size-2-2); }
+.hel-empty.is-inline:not(:last-child), .hel-error.is-inline:not(:last-child) { margin-block-end: var(--size-4-3); } /* nothing pads them below, so they would touch the next block */
+/* Finesse Badges: a soft tint of the tone with a hairline ring of it and 4px corners; the text is the tone's text colour. */
+.hel-badge { --hel-badge-tone: var(--text-muted); display: inline-flex; align-items: center; gap: var(--size-2-1); padding: 0 var(--size-4-1); border-radius: var(--hel-badge-radius, 4px); font-size: var(--font-ui-smaller); font-weight: var(--font-medium, 500); line-height: 1.6; background-color: color-mix(in srgb, var(--hel-badge-tone) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hel-badge-tone) 22%, transparent); color: var(--text-muted); }
+.hel-badge.is-accent { --hel-badge-tone: var(--interactive-accent); color: var(--text-accent); }
+.hel-badge.is-danger { --hel-badge-tone: var(--color-red); color: var(--text-error); }
+.hel-badge.is-success { --hel-badge-tone: var(--color-green); color: var(--text-success); }
+.hel-badge.is-warning { --hel-badge-tone: var(--color-orange); color: var(--text-normal); } /* orange text on its tint is under 4.5:1 in light themes: normal text, as Obsidian's callouts do */
+.hel-status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background-color: var(--text-faint); }
+.hel-status-dot.is-accent { background-color: var(--interactive-accent); }
+.hel-status-dot.is-danger { background-color: var(--text-error); }
+.hel-status-dot.is-success { background-color: var(--text-success); }
+.hel-status-dot.is-warning { background-color: var(--text-warning); }
+/* Finesse Avatars: initials in a circle, on a soft muted tint inside a hairline ring; 20px, 28px or 40px across. */
+.hel-avatar { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 28px; height: 28px; overflow: hidden; border-radius: 50%; background-color: color-mix(in srgb, var(--text-muted) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-muted) 18%, transparent); color: var(--text-normal); font-size: var(--font-ui-smaller); font-weight: var(--font-medium, 500); line-height: 1; white-space: nowrap; vertical-align: middle; }
+.hel-avatar[hidden] { display: none; }
+.hel-avatar.is-small { width: 20px; height: 20px; font-size: calc(var(--font-ui-smaller) * 0.8); }
+.hel-avatar.is-large { width: 40px; height: 40px; font-size: var(--font-ui-medium); }
+/* Swatch (ui.swatch): one CSS value on show in a 28px square; the value is set inline on the fill. A size is a bar on a 64px track, a font "Aa" in a 40px box. */
+.hel-swatch { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 28px; height: 28px; vertical-align: middle; }
+.hel-swatch[hidden] { display: none; }
+.hel-swatch-fill { display: block; box-sizing: border-box; width: 100%; height: 100%; }
+.hel-swatch.is-color { overflow: hidden; border-radius: var(--radius-s); box-shadow: 0 0 0 1px var(--background-modifier-border); }
+.hel-swatch.is-radius > .hel-swatch-fill { border: 1px solid var(--interactive-accent); background-color: color-mix(in srgb, var(--interactive-accent) 14%, transparent); }
+.hel-swatch.is-shadow > .hel-swatch-fill { width: 20px; height: 20px; border-radius: var(--radius-s); background-color: color-mix(in srgb, var(--text-muted) 8%, var(--background-primary)); }
+.hel-swatch.is-size { justify-content: flex-start; overflow: hidden; width: 64px; height: 6px; border-radius: 999px; background-color: var(--hel-progress-track, var(--background-modifier-border)); }
+.hel-swatch.is-size > .hel-swatch-fill { flex: none; width: 0; max-width: 100%; background-color: var(--interactive-accent); }
+.hel-swatch:is(.is-font-family, .is-font-size, .is-font-weight) { width: 40px; overflow: hidden; color: var(--text-normal); font-size: var(--font-ui-medium); line-height: 1; white-space: nowrap; }
+.hel-swatch:is(.is-font-family, .is-font-size, .is-font-weight) > .hel-swatch-fill { width: auto; height: auto; }
+/* Picker grid (ui.pickerGrid): one icon or colour of many, 32px cells that wrap. A checked icon cell fills with the accent; a colour cell is a round dot at full strength, ringed when checked. The buttons outrank base.css's button:not(.clickable-icon) and its :hover. */
+.hel-picker-grid { display: flex; flex-wrap: wrap; gap: var(--size-4-1); }
+.hel-picker-grid[hidden] { display: none; }
+.hel-picker-grid > button.hel-picker-cell { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: var(--size-4-8); height: var(--size-4-8); padding: 0; border: 0; border-radius: var(--hel-control-radius, 6px); background: transparent; box-shadow: none; color: var(--text-muted); cursor: pointer; }
+.hel-picker-grid > button.hel-picker-cell:hover { background: var(--background-modifier-hover); box-shadow: none; color: var(--text-normal); }
+.hel-picker-grid > button.hel-picker-cell[aria-checked="true"] { background: var(--hel-button-active-bg); color: var(--hel-button-active-fg); }
+.hel-picker-grid > button.hel-picker-cell.is-color { border-radius: 50%; }
+.hel-picker-grid > button.hel-picker-cell.is-color[aria-checked="true"] { background: transparent; }
+.hel-picker-grid > button.hel-picker-cell:focus-visible { outline: none; box-shadow: var(--hel-ring-focus); }
+.hel-picker-icon { display: inline-flex; align-items: center; }
+.hel-picker-icon > .svg-icon { width: var(--icon-size); height: var(--icon-size); stroke-width: var(--icon-stroke); }
+.hel-picker-dot { display: block; box-sizing: border-box; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--background-modifier-border); }
+.hel-picker-cell[aria-checked="true"] > .hel-picker-dot { outline: 2px solid var(--text-normal); outline-offset: 2px; }
+/* Forced colours drop backgrounds and shadows: the dots keep theirs (they are the content), the checked icon and the focus get system outlines. */
+@media (forced-colors: active) {
+  .hel-picker-dot { forced-color-adjust: none; }
+  .hel-picker-grid > button.hel-picker-cell[aria-checked="true"]:not(.is-color) { outline: 2px solid Highlight; outline-offset: -2px; }
+  .hel-picker-grid > button.hel-picker-cell:focus-visible { outline: 2px solid CanvasText; outline-offset: 1px; }
+}
+/* Meter (ui.meter): inline (one line, the default), stacked (label and reading above a full-width bar) or a bare bar. The font and the label's colour come from the parent; the sub line and a stacked reading are smaller and muted. */
+.hel-meter { display: inline-flex; align-items: center; gap: var(--size-2-3); }
+.hel-meter-label, .hel-meter-text { white-space: nowrap; }
+.hel-meter-text { font-variant-numeric: tabular-nums; }
+.hel-meter-sub { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.hel-meter:not(.is-stacked):has(> .hel-meter-sub) { flex-wrap: wrap; }
+.hel-meter:not(.is-stacked) > .hel-meter-sub { flex-basis: 100%; }
+.hel-meter-bar { display: block; flex-shrink: 0; width: var(--hel-meter-width, 56px); height: var(--hel-meter-height, 4px); overflow: hidden; border-radius: 999px; background-color: var(--hel-progress-track, var(--background-modifier-border)); }
+.hel-meter-fill { display: block; height: 100%; background-color: var(--text-muted); }
+.hel-meter.is-accent .hel-meter-fill { background-color: var(--interactive-accent); }
+.hel-meter.is-success .hel-meter-fill { background-color: var(--color-green, var(--text-success)); }
+.hel-meter.is-warning .hel-meter-fill { background-color: var(--color-orange, var(--text-warning)); }
+.hel-meter.is-danger .hel-meter-fill { background-color: var(--color-red, var(--text-error)); }
+.hel-meter.is-stacked { display: flex; flex-direction: column; align-items: stretch; gap: var(--size-4-1); }
+.hel-meter.is-stacked + .hel-meter.is-stacked { margin-top: var(--size-2-3); }
+.hel-meter-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--size-4-2); }
+.hel-meter.is-stacked :is(.hel-meter-label, .hel-meter-text) { min-width: 0; white-space: normal; }
+.hel-meter.is-stacked .hel-meter-text { text-align: right; color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.hel-meter.is-bar { display: block; }
+.hel-meter:is(.is-stacked, .is-bar) .hel-meter-bar { width: 100%; height: var(--hel-meter-height, 6px); }
+/* bar chart (ui.barChart): a column per bucket standing on a baseline, the first and last bucket named under it. A non-zero bar is never thinner than 2px. */
+.hel-bar-chart { display: flex; flex-direction: column; gap: var(--size-4-1); }
+.hel-bar-chart-plot { display: flex; align-items: flex-end; gap: 2px; height: var(--hel-bar-chart-height, 110px); border-bottom: 1px solid var(--background-modifier-border); }
+.hel-bar-chart-col { display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-width: 1px; height: 100%; }
+.hel-bar-chart-bar { min-height: 2px; border-radius: 2px 2px 0 0; background-color: var(--hel-bar-chart-color, var(--interactive-accent)); }
+.hel-bar-chart-axis { display: flex; justify-content: space-between; gap: var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-smaller); }
+/* Finesse status text: medium weight so a status reads as a status, in the tone's text colour. */
+.hel-status-text { font-size: var(--font-ui-small); font-weight: var(--font-medium, 500); color: var(--text-muted); }
+.hel-status-text.is-accent { color: var(--text-accent); }
+.hel-status-text.is-danger { color: var(--text-error); }
+.hel-status-text.is-success { color: var(--text-success); }
+.hel-status-text.is-warning { color: var(--text-warning); }
+/* In the status bar it is the size of the items beside it, with figures that keep their width as a count ticks. */
+.status-bar-item .hel-status-text { font-size: var(--status-bar-font-size); font-variant-numeric: tabular-nums; }
+.hel-count-badge { display: inline-block; min-width: 1.5em; box-sizing: border-box; padding: 0 var(--size-2-3); border-radius: 999px; font-size: var(--font-ui-smaller); font-weight: var(--font-medium, 500); font-variant-numeric: tabular-nums; line-height: 1.5; text-align: center; background-color: var(--interactive-accent); color: var(--text-on-accent); }
+.hel-count-badge[hidden] { display: none; }
+.hel-count-badge.is-danger { background-color: var(--color-red); color: var(--hel-count-badge-attention-fg); }
+.hel-count-badge.is-warning { background-color: rgba(var(--color-orange-rgb), 0.2); color: var(--text-normal); } /* no on-accent text reaches 4.5:1 on --color-orange in both themes: normal text on a tint, as hel-badge */
+.hel-count-badge-icon { display: inline-flex; vertical-align: -0.125em; margin-inline-end: var(--size-2-1); }
+.hel-count-badge-icon svg { width: 1em; height: 1em; }
+/* In an Obsidian tab header or beside a ribbon icon: a centred pill with a little room, never stretched to the row. */
+.workspace-tab-header-inner > .hel-count-badge { flex: none; align-self: center; height: auto; line-height: 1.5; margin-inline-start: var(--size-2-2); }
+/* An overlay badge (ui.countBadge { overlay: true }), on a ribbon icon: out of the flow on the parent's top-right corner, so the icon never moves. */
+.hel-has-overlay-badge { position: relative; }
+.hel-count-badge.is-overlay { position: absolute; top: 0; right: 0; min-width: 14px; height: 14px; box-sizing: border-box; padding: 0 var(--size-2-1); display: flex; align-items: center; justify-content: center; font-size: 10px; line-height: 1; font-weight: var(--font-semibold); margin: 0; pointer-events: none; }
+.hel-count-badge.is-overlay[hidden] { display: none; }
+.hel-count-badge-spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hel-status-dot.is-pulse, .hel-count-badge.is-pulse { animation: hel-pulse 1.4s ease-in-out infinite; }
+@keyframes hel-pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .hel-status-dot.is-pulse, .hel-count-badge.is-pulse { animation: none; } }
+/* Finesse Chips: the badge's tint and hairline ring of the tone, taller, with 6px corners (--hel-chip-radius); the text is the tone's text colour. */
+.hel-chip { --hel-chip-tone: var(--text-muted); display: inline-flex; align-items: center; gap: var(--size-2-1); padding: 0 var(--size-4-2); border: 0; border-radius: var(--hel-chip-radius, var(--hel-control-radius, 6px)); font-size: var(--font-ui-smaller); font-weight: var(--font-medium, 500); line-height: 1.7; background-color: color-mix(in srgb, var(--hel-chip-tone) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hel-chip-tone) 22%, transparent); color: var(--text-normal); }
+.hel-chip-icon { display: inline-flex; flex: none; margin-inline-end: var(--size-2-1); vertical-align: -0.125em; }
+.hel-chip-icon svg { width: 1em; height: 1em; } /* the size of the chip's text */
+.hel-chip.is-accent { --hel-chip-tone: var(--interactive-accent); color: var(--text-accent); }
+.hel-chip.is-danger { --hel-chip-tone: var(--color-red); color: var(--text-error); }
+.hel-chip.is-success { --hel-chip-tone: var(--color-green); color: var(--text-success); }
+.hel-chip.is-warning { --hel-chip-tone: var(--color-orange); color: var(--text-normal); } /* as hel-badge: orange text on its tint is under 4.5:1 */
+.hel-chip > .hel-chip-remove { display: inline-flex; align-items: center; height: auto; margin-right: calc(-1 * var(--size-2-2)); padding: 0 var(--size-2-1); border: 0; background: transparent; box-shadow: none; color: inherit; border-radius: calc(var(--hel-chip-radius, var(--hel-control-radius, 6px)) - 2px); opacity: 0.7; cursor: var(--cursor); transition: opacity 0.12s ease-in-out, background-color 0.12s ease-in-out; }
+.hel-chip > .hel-chip-remove:hover { opacity: 1; background-color: var(--background-modifier-hover); }
+.hel-chip > .hel-chip-remove:focus-visible { opacity: 1; outline: none; box-shadow: var(--hel-ring-focus); }
+.hel-chip > .hel-chip-remove .svg-icon { width: var(--icon-xs); height: var(--icon-xs); }
+.hel-table-row.is-clickable { cursor: pointer; }
+.hel-table-row.is-clickable:active { background-color: var(--hel-table-active, var(--background-modifier-active-hover, var(--background-modifier-hover))); }
+
+/* form controls, tabs and toolbar (lifted from ui-kit). The controls also carry Obsidian's classes (dropdown,
+   checkbox-container, search-input-container, slider), so base.css and a theme style them in the host. The :where()
+   rules below copy base.css's looks with no specificity, for app frames, which load this file but not base.css; in the
+   host they always lose to base.css and to a theme. */
+.hel-field { display: flex; flex-direction: column; gap: var(--size-4-1); margin-bottom: var(--size-4-3); }
+.hel-field.is-inline { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: var(--size-4-3); row-gap: var(--size-4-1); }
+.hel-field[hidden] { display: none; } /* a form hides a field that does not apply; the display above would override [hidden] */
+.hel-field.is-inline > .hel-field-hint, .hel-field.is-inline > .hel-field-error { grid-column: 2; }
+.hel-field-label { font-size: var(--font-ui-small); font-weight: var(--font-medium, 500); color: var(--text-normal); }
+.hel-field-control { display: flex; flex-wrap: wrap; gap: var(--size-4-2); align-items: center; min-width: 0; }
+.hel-field-control > :is(.hel-input, .hel-select) { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.hel-field.is-fill > .hel-field-control > :is(input.hel-input, .hel-select, .search-input-container) { flex: 1 1 12em; min-width: 0; box-sizing: border-box; }
+.hel-field.is-fill > .hel-field-control > :is(textarea.hel-input, .hel-choice-list, .hel-check-list, .hel-picker-grid) { flex: 1 1 100%; min-width: 0; box-sizing: border-box; }
+.hel-field-hint { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.hel-field-error { font-size: var(--font-ui-smaller); color: var(--text-error); }
+/* base.css gives a textarea an input's one-line height; a multiline box grows with its rows */
+.hel-input.is-multiline { height: auto; box-sizing: border-box; }
+/* A box of source code (`code: true`) looks like a code block that can be typed in. */
+textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-4); border-radius: var(--hel-card-radius); corner-shape: var(--hel-corner-shape); background-color: var(--code-background); color: var(--code-normal); font-family: var(--font-monospace); font-size: var(--font-ui-smaller); line-height: var(--line-height-normal); white-space: pre; overflow-wrap: normal; overflow: auto; tab-size: 2; }
+/* Finesse Inputs: a ring and a faint drop instead of a border; focus adds the accent halo; an invalid field rings red. */
+:is(input.hel-input, textarea.hel-input, input.hel-search) { border-color: transparent; box-shadow: var(--hel-ring); transition: box-shadow 0.12s ease-in-out; }
+:is(input.hel-input, textarea.hel-input, input.hel-search):hover:not(:disabled):not(:focus) { box-shadow: var(--hel-ring-hover); }
+:is(input.hel-input, textarea.hel-input, input.hel-search):focus { outline: none; border-color: transparent; box-shadow: var(--hel-ring-focus); }
+:is(input.hel-input, textarea.hel-input, input.hel-search)[aria-invalid="true"] { box-shadow: var(--hel-error-ring); }
+:is(input.hel-input, textarea.hel-input, input.hel-search)[aria-invalid="true"]:focus { box-shadow: var(--hel-error-focus); }
+:is(input.hel-input, textarea.hel-input, input.hel-search):disabled { opacity: 0.5; cursor: not-allowed; background-color: var(--background-secondary); }
+:is(.hel-input, .hel-search)::placeholder { color: var(--text-faint); }
+:where(textarea.hel-input) { width: 100%; padding: var(--size-4-1) var(--size-4-2); font-family: inherit; font-size: var(--font-ui-small); color: var(--text-normal); background-color: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow); border-radius: var(--input-radius); resize: vertical; }
+:where(input.hel-input) { height: var(--input-height); padding: 0 var(--size-4-2); font-family: inherit; font-size: var(--font-ui-small); color: var(--text-normal); background-color: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow); border-radius: var(--input-radius); }
+:where(.search-input-container) { position: relative; }
+/* base.css gives the search pane's container a margin; a search box in a toolbar or field sits flush */
+.search-input-container:has(> .hel-search) { margin: 0; }
+:where(.search-input-container > input.hel-search) { width: 100%; box-sizing: border-box; }
+.hel-select.is-compact { height: calc(var(--input-height) - var(--size-4-2)); font-size: var(--font-ui-smaller); }
+.hel-toggle { display: inline-flex; align-items: center; gap: var(--size-4-2); font-size: var(--font-ui-small); color: var(--text-normal); cursor: var(--cursor); }
+.hel-toggle.is-disabled { opacity: 0.5; cursor: default; }
+.hel-toggle .checkbox-container:has(input:focus-visible) { outline: none; box-shadow: var(--hel-ring-focus); }
+/* Finesse Toggles: the track darkens a step on hover, on or off. */
+.hel-toggle:not(.is-disabled) .checkbox-container:not(.is-enabled):hover { background-color: var(--background-modifier-border-hover); }
+.hel-toggle:not(.is-disabled) .checkbox-container.is-enabled:hover { background-color: var(--interactive-accent-hover); }
+:where(.hel-toggle .checkbox-container) { position: relative; display: inline-block; flex-shrink: 0; width: var(--toggle-width); height: calc(var(--toggle-thumb-height) + var(--toggle-border-width) * 2); border-radius: var(--toggle-radius); background-color: var(--toggle-track-color); cursor: var(--cursor); transition: background 0.15s ease-in-out; }
+:where(.hel-toggle .checkbox-container.is-enabled) { background-color: var(--interactive-accent); }
+:where(.hel-toggle .checkbox-container input[type=checkbox]) { position: absolute; opacity: 0; inset: 0; margin: 0; }
+:where(.hel-toggle .checkbox-container)::after { content: ""; position: absolute; top: var(--toggle-border-width); left: var(--toggle-border-width); width: var(--toggle-thumb-width); height: var(--toggle-thumb-height); border-radius: var(--toggle-thumb-radius); background-color: var(--toggle-thumb-color); box-shadow: var(--shadow-s); transition: transform 0.15s ease-in-out; }
+:where(.hel-toggle .checkbox-container.is-enabled)::after { transform: translateX(calc(var(--toggle-width) - var(--toggle-thumb-width) - var(--toggle-border-width) * 2)); }
+/* Finesse Toolbar: a row of controls on one baseline; --hel-toolbar-gap apart. A child with hel-toolbar-end (and the ones after it) sits at the far end. */
+.hel-toolbar { display: flex; flex-wrap: wrap; gap: var(--hel-toolbar-gap, var(--size-4-2)); align-items: center; margin-bottom: var(--size-4-3); }
+.hel-toolbar > .hel-toolbar-end { margin-inline-start: auto; }
+.hel-toolbar > .search-input-container { flex: 0 1 16em; min-width: 8em; }
+.hel-toolbar > :is(.hel-segmented, .hel-toggle, .hel-select) { flex: none; }
+.hel-toolbar > .hel-select { max-width: 100%; } /* a long option must not push a narrow pane sideways */

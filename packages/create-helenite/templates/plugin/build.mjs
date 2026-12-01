@@ -15,6 +15,8 @@ await build({
   target: 'chrome140',
   external: ['obsidian', 'helenite', 'electron', 'moment', '@codemirror/*', '@lezer/*'],
   sourcemap: 'inline',
+  // Marks main.js as output wherever it is copied, so the 500-line code rule applies to src/ and not to it.
+  banner: { js: '// Bundled by esbuild from src/. Do not edit.' },
   logLevel: 'warning',
 });
 await copyFile('manifest.json', 'dist/manifest.json');

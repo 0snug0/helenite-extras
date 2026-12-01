@@ -1,6 +1,6 @@
 # Styling contract
 
-Helenite's design-system parts are styled by `packages/base-theme/css/06-design-system.css`. The extra parts that vault apps get from `@helenite/ui-kit` are styled by `packages/ui-kit/src/ui-kit.css`. This page lists every class and variable in both files, so a theme or plugin can restyle a part without reading the stylesheet.
+Helenite's design-system parts are styled by the `06*-design-system-*.css` files in `packages/base-theme/css/`. The extra parts that vault apps get from `@helenite/ui-kit` are styled by `packages/ui-kit/src/ui-kit.css`. This page lists every class and variable in both files, so a theme or plugin can restyle a part without reading the stylesheet.
 
 ## Rules
 
@@ -172,6 +172,8 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-stat` / `hel-stat-value` / `hel-stat-label` | One tile (a button, `is-clickable`, when it has `onClick`), its number (`--hel-stat-size`, 24px) and what it counts. |
 | `hel-heading` | `ui.sectionHeading`: a title line. `is-level-1` (a page title), `is-level-2`, `is-level-3`. |
 | `hel-heading-title` / `hel-heading-extra` / `hel-heading-actions` | The heading, the faint note after it, and the buttons at the end of the line (not shown while empty). |
+| `hel-responsive` | `ui.responsive`: a block that is a size container named `hel-responsive`, with its format in `data-format`. Restyle what is in it with `@container hel-responsive (max-width: 30rem)` or `[data-format="narrow"]`. |
+| `hel-column-grid` | `ui.columnGrid`: as many equal columns as fit, none narrower than `--hel-column-min` (240px), one when the pane is narrower. |
 | `hel-month` | `ui.monthGrid`: seven columns of days, each with room for `--hel-month-rows` (3) events. `--hel-month-slot` and `--hel-month-line` size an event. |
 | `hel-month-weekday` / `hel-month-day` / `hel-month-num` | The column names, a day (`is-today`, `is-outside` the month) and its number. |
 | `hel-month-events` / `hel-month-event` | A day's events and one of them (a link when it has `onClick`). |
@@ -192,7 +194,7 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 
 ### Form controls, tabs and toolbar
 
-Each control also carries Obsidian's class for the same control, so a theme's look for it applies: `dropdown`, `checkbox-container` (with `is-enabled` when on), `search-input-container`, `slider`. App frames have no Obsidian stylesheet, so `06-design-system.css` copies those looks under `:where()`, with no specificity: in the host, base.css and the theme always win.
+Each control also carries Obsidian's class for the same control, so a theme's look for it applies: `dropdown`, `checkbox-container` (with `is-enabled` when on), `search-input-container`, `slider`. App frames have no Obsidian stylesheet, so the `06*-design-system-*.css` files copy those looks under `:where()`, with no specificity: in the host, base.css and the theme always win.
 
 | Class | What it is |
 | --- | --- |
@@ -366,6 +368,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-composer` | `ui.composer`: a text box and a send button. `is-busy` while a submit runs. |
 | `hel-composer-input` | The `<textarea>`: the Finesse input ring, hover ring and accent focus ring (`--hel-ring-focus`). |
 | `hel-composer-host` | The element `createInput` added, drawn as the box in place of the `<textarea>`: the same fill, text and input, hover and focus rings, at least `--hel-composer-rows` (from `rows`) lines tall, scrolling past `--hel-composer-max-height` (320px). A textarea or input inside gives up its own box. A CodeMirror editor inside gives up its own padding, height and line width; its cursor, selection and placeholder follow the theme, and image embeds are thumbnails `--hel-composer-thumb-size` (52px) tall with the `--hel-composer-thumb-cursor` cursor. |
+| `hel-markdown-field` | `ui.markdownField`: the Live Preview editor for markdown that is not a file, drawn as the same box as `hel-composer-host`, on its own or inside a composer. Height from `--hel-composer-rows` up to `--hel-composer-max-height` (320px). |
 | `hel-composer-send` | The send button (a `hel-button`). |
 | `hel-composer-hint` | The line under the box. |
 | `hel-composer-attach` | The attach button (`onAttach`), a `clickable-icon` before the box; the composer then has `has-attach`. Muted, normal text on hover. |
@@ -452,7 +455,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 
 ### Vault app parts (`@helenite/ui-kit`)
 
-Defined in `packages/ui-kit/src/ui-kit.css`. Only vault apps use these. The parts ui-kit re-exports from `@helenite/ui` (form controls, tabs, toolbar, card, lists and the rest) are styled by `06-design-system.css` (above).
+Defined in `packages/ui-kit/src/ui-kit.css`. Only vault apps use these. The parts ui-kit re-exports from `@helenite/ui` (form controls, tabs, toolbar, card, lists and the rest) are styled by those files (above).
 
 | Class | What it is |
 | --- | --- |
