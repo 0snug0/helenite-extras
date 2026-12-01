@@ -1,9 +1,10 @@
 // Inbox: the email notes a mail triage writes, by status (the route's `status`, changed in place: a filter is not a
 // new screen), highest priority first. The list is on the left and the chosen email on the right (lib/itemviews.js);
 // "Review one by one" steps through them with keys, and Triage now asks the bridge to run the triage again.
-import { useMemo } from "preact/hooks";
+import { useEffect, useMemo, useRef } from "preact/hooks";
 import { card, emptyState, errorState, loadingState, notice, segmented, toolbar } from "../ui-kit.js";
 import { Kit, actionButton, useApp } from "../ui.jsx";
+import { archiveDue } from "../lib/emaillinks.js";
 import { inboxOf, inboxStatuses } from "../lib/lists.js";
 import { cap, inboxSplit, triage } from "../lib/itemviews.js";
 
@@ -23,6 +24,26 @@ export default function Inbox() {
 			emails.refresh();
 		} catch (e) { notice(`Could not update the email: ${e?.message ?? e}`, { kind: "error" }); }
 	};
+
+	// "Running a few minutes late" mail needs nothing from you: an hour after it arrived it is archived.
+	const swept = useRef(new Set());
+	useEffect(() => {
+		if (emails.loading || emails.error) return undefined;
+		const sweep = async () => {
+			const byPath = new Map(emails.notes.map((n) => [n.path, n]));
+			const due = inboxOf(emails.notes, s, "open").filter((r) => !swept.current.has(r.path) && archiveDue(r, byPath.get(r.path)?.fm));
+			for (const r of due) swept.current.add(r.path);
+			if (!due.length) return;
+			try {
+				for (const r of due) await api.notes.update(r.path, { [s.statusField]: "archived" });
+				notice(due.length === 1 ? `Archived a late notice: ${due[0].subject}` : `Archived ${due.length} late notices`, { kind: "success" });
+				emails.refresh();
+			} catch (e) { notice(`Could not archive late notices: ${e?.message ?? e}`, { kind: "error" }); }
+		};
+		sweep();
+		const t = setInterval(sweep, 60_000);
+		return () => clearInterval(t);
+	}, [emails.notes, emails.loading, emails.error, s]);
 
 	const draw = (el) => {
 		const byPath = new Map(emails.notes.map((n) => [n.path, n]));

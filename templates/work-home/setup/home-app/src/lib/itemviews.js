@@ -9,6 +9,7 @@ import { badge, button, card, copyText, notice, renderIcon, statusDot } from "..
 import { brandIcon } from "./brand.js";
 import { dayLabel } from "./dates.js";
 import { bullets, hue, initials, linkify, paragraphs, person, thread } from "./emailthread.js";
+import { linksOf } from "./emaillinks.js";
 import { draftMessage } from "./lists.js";
 
 export const TONE = { high: "danger", medium: "warning", low: "default" };
@@ -340,6 +341,13 @@ export function inboxSplit(host, o) {
 				const ul = el(c.body, "ul", ["hx-mail-list"]);
 				for (const it of items) drawRich(el(ul, "li", []), it, api);
 			}
+		}
+		const links = linksOf(note?.fm, raw);
+		if (links.length) {
+			const c = fcard(sumHost, { title: "Where to go", icon: "external-link", compact: true });
+			const row = el(c.body, "div", ["hx-actions-left"]);
+			const iconOf = { gmail: "mail", attachment: "paperclip", calendar: "calendar" };
+			for (const l of links) button(row, { text: l.label, icon: iconOf[l.kind] ?? "external-link", onClick: () => (api.workspace.openUrl ? api.workspace.openUrl(l.href) : copyText(l.href)) });
 		}
 		const msgs = thread(raw);
 		if (msgs.length) drawThread(pv, msgs, api);
