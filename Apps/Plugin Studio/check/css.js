@@ -92,6 +92,8 @@ export function parseCss(text) {
 		const keyframes = Boolean(parent?.keyframes) || /^@[\w-]*keyframes\b/i.test(prelude);
 		const own = at || keyframes ? [] : splitTop(prelude, /,/);
 		const rule = {
+			// The at-rule as written (`@media (max-width: 600px)`), or empty for a rule with selectors.
+			at: at ? prelude : "",
 			own,
 			selectors: at ? parent?.selectors ?? [] : keyframes ? [] : nest(own, parent?.selectors ?? []),
 			line: prelude ? start : line,

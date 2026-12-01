@@ -21,6 +21,7 @@ Copy `dist/manifest.json` and `dist/main.js` into `<vault>/.obsidian/plugins/sam
 | File | Parts |
 | --- | --- |
 | `src/main.ts` | `form`, `prompt`, `notice`, `statusText` in the status bar, `countBadge` on a ribbon icon |
+| `src/pages/cards.ts` (layouts) | `responsive`, `columnGrid`, `watchFormat` ([responsive layouts](../../../docs/dev/panes.md#responsive-layouts)) |
 | `src/view.ts` | `tabs`, `paneHeader`, `densityAction`, `watchPane`, `paneContext` |
 | `src/pages/items.ts` | `toolbar`, `searchInput`, `dropdown`, `segmented`, `listGroup`, `listRow`, `emptyState` |
 | `src/pages/board.ts` | `board`, `moreButton`; in a side panel the same items as `listGroup`s ([panes](../../../docs/dev/panes.md)) |

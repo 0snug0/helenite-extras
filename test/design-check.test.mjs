@@ -448,3 +448,10 @@ test('ignore comments in a doc block and stacked on one another', () => {
   const stacked = run('view.css', '/* hel-ignore colour: brand */\n/* hel-ignore spacing: brand */\n.a { color: #000; padding: 8px; }');
   assert.deepEqual([stacked.findings, stacked.ignored.length], [[], 2]);
 });
+
+test('window-width: a @media query on the width is found in a plugin or app, not a container query or a theme', () => {
+  assert.deepEqual(css('@media (max-width: 600px) {\n  .a { display: none; }\n}\n@media screen and (min-width: 40rem) { .b { display: grid; } }\n@media (width < 500px) { .c { display: none; } }'), ['window-width@1', 'window-width@4', 'window-width@5']);
+  assert.deepEqual(css('@container (max-width: 600px) { .a { display: none; } }\n@media (prefers-reduced-motion: reduce) { .a { transition: none; } }\n@media print { .a { display: none; } }\n.b { max-width: 40rem; }'), []);
+  assert.deepEqual(css('@media (max-width: 600px) { .a { display: none; } }', 'theme'), []);
+  assert.match(only('view.css', '@media (max-width: 600px) { .a { display: none; } }').use.text, /@container/);
+});

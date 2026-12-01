@@ -401,9 +401,16 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 /* page: hel-page goes on what holds a view's content (contentEl, or a wrapper under its tabs). It pads it and keeps the
    boxed blocks in it, and in its settings sections, from touching what is above and below them. */
 .hel-page { box-sizing: border-box; padding: var(--size-4-3); }
-:is(.hel-page, .hel-page > .hel-section) > :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid) + * { margin-block-start: var(--size-4-3); }
-:is(.hel-page, .hel-page > .hel-section) > * + :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid) { margin-block-start: var(--size-4-3); }
+:is(.hel-page, .hel-page > .hel-section, .hel-page > .hel-responsive) > :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid, .hel-column-grid) + * { margin-block-start: var(--size-4-3); }
+:is(.hel-page, .hel-page > .hel-section, .hel-page > .hel-responsive) > * + :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid, .hel-column-grid) { margin-block-start: var(--size-4-3); }
 .hel-page > .setting-item-heading:first-child { padding-top: 0; } /* the page's padding is the space above it */
+
+/* responsive (ui.responsive): a block that is its own size container, so what is in it answers its width, not the
+   window's. It says its format in data-format. */
+.hel-responsive { container: hel-responsive / inline-size; width: 100%; min-width: 0; }
+/* column grid (ui.columnGrid): as many to a row as fit, one when the pane is narrower than a column. */
+.hel-column-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--hel-column-min, 240px)), 1fr)); gap: var(--size-4-3); align-items: start; }
+.hel-column-grid > * { min-width: 0; }
 
 /* board (ui.board): a row of lanes that scrolls sideways; each lane's cards scroll on their own and keep their full height.
    hel-board-page goes on the container: it fills the pane, and the board takes what the rows above it leave. */
@@ -414,6 +421,9 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-board-page > .hel-card > .hel-card-body { overflow-x: auto; } /* a table in a card above the board keeps its actions reachable in a narrow pane */
 .hel-board { display: flex; align-items: stretch; gap: var(--hel-board-gap, var(--size-4-3)); flex: 1 1 auto; height: 100%; min-height: 0; overflow-x: auto; }
 .hel-board-page > .hel-board { flex: 1 1 0; }
+/* A board that ui.responsive draws is one level down: the block takes the board's place in the column. */
+.hel-board-page > .hel-responsive:has(> .hel-board) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+.hel-board-page > .hel-responsive > .hel-board { flex: 1 1 0; }
 .hel-board-lane { display: flex; flex-direction: column; flex: 0 0 var(--hel-board-lane-width, 280px); min-height: 0; }
 .hel-board-lane-head { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--size-4-2); min-height: var(--input-height); margin-bottom: var(--size-4-2); }
 .hel-board-lane-head:empty { display: none; }

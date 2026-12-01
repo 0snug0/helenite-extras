@@ -1,6 +1,8 @@
-// The vanilla adapter: defineApp(fn) where fn(root, { api, notes, page }) returns a cleanup, watchNotes for data, and
-// watchRoute / go for the screen shown.
+// The vanilla adapter: defineApp(fn) where fn(root, { api, notes, page }) returns a cleanup, watchNotes for data,
+// watchRoute / go for the screen shown, and watchFormat for the layout that fits the app's width.
 import { createNotes, createRoute, select } from "./core.js";
+
+export { FORMATS, watchFormat } from "./format.ts";
 
 let current = null;
 

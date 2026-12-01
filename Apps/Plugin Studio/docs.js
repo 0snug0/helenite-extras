@@ -587,6 +587,14 @@ export const GUIDES = [
 									"`ui.listRow` in a `ui.listGroup`, with `ui.paneHeader` above"
 								],
 								[
+									"A layout that changes as its panel is resized (a list when narrow, a table when wide)",
+									"`ui.responsive` (or `ui.watchFormat` on your own element); [Responsive layouts](./panes.md#responsive-layouts)"
+								],
+								[
+									"Cards side by side that re-wrap as the pane narrows",
+									"`ui.columnGrid`"
+								],
+								[
 									"A different design in a side panel or a narrow pane",
 									"`ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md)"
 								],
@@ -745,6 +753,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "pane-header",
 						"title": "Pane header"
+					},
+					{
+						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
 					},
 					{
 						"kind": "section",
@@ -962,6 +975,11 @@ export const GUIDES = [
 									"The part"
 								],
 								[
+									"`window-width`",
+									"A `@media` query on the window's width, which does not change when a panel is resized",
+									"A container query (`@container`) in `ui.responsive` or an element with `container-type: inline-size`, or `ui.columnGrid`"
+								],
+								[
 									"`restyle`",
 									"A rule that changes the look (colour, background, border, radius, shadow, font, padding, height) of a `.hel-*` class or of a bare control element",
 									"A part's option or a `--hel-*` variable; a look no part has goes into the design system. Layout is yours"
@@ -976,6 +994,11 @@ export const GUIDES = [
 					}
 				],
 				"links": [
+					{
+						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
+					},
 					{
 						"kind": "section",
 						"id": "modals",
@@ -2315,6 +2338,51 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-responsive-ui-watchformat-ui-columngrid",
+				"title": "ui.responsive, ui.watchFormat, ui.columnGrid",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const view = ui.responsive(this.contentEl, {\n  render: (el, format) => {\n    if (format === 'narrow') for (const t of tasks) ui.listRow(el, { title: t.title, meta: t.due });\n    else ui.table(el, { columns, rows: tasks });\n  },\n});\nthis.register(() => view.stop());\n// when the data changes: view.redraw();",
+						"lang": "ts"
+					},
+					{
+						"text": "A layout that changes as its panel is resized. `render(el, format)` draws into an emptied `el` at the start and again each time the block's own width crosses into another format; what it returns is called before the next drawing and on `stop()`. The formats are `narrow` (below 480px), `medium` and `wide` (from 760px); `formats: { list: 0, board: 640 }` names your own, each with the narrowest width in px it is used from. The handle has `el`, `format`, `width`, `refresh()`, `redraw()` and `stop()`. A format widens only 16px past its line, so a scrollbar cannot flip it to and fro, and a hidden view keeps its last one. A redraw replaces what is in `el`: keep what was typed, opened or selected in your own state. Without `render` the block only says its format, in `data-format` and to `onChange`. The block takes its parent's width and never sizes itself from its content, so put it in something that has a width (a view, a card, a dialog), not in a shrink-to-fit one."
+					},
+					{
+						"text": "`watchFormat(el, (format, previous) => ..., { formats })` is the same watch on an element you already have; it returns `{ format, width, refresh(), stop() }`. It calls back on changes only: draw the first format yourself (`draw(watch.format)`)."
+					},
+					{
+						"text": "`columnGrid(el, { min })` draws blocks side by side, as many to a row as fit (none narrower than `min`, 240px), and returns the element. CSS only, so nothing is redrawn: use it for cards."
+					},
+					{
+						"text": "Which one: [Responsive layouts](../dev/panes.md#responsive-layouts). For a design that depends on the pane rather than the width (a side panel), use `ui.watchPane`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
+					},
+					{
+						"kind": "section",
+						"id": "list-rows",
+						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "tables",
+						"title": "Tables"
+					},
+					{
+						"kind": "section",
+						"id": "pane-header",
+						"title": "Pane header"
+					}
+				]
+			},
+			{
 				"id": "ui-densityaction",
 				"title": "ui.densityAction",
 				"level": 3,
@@ -3430,6 +3498,87 @@ export const GUIDES = [
 					}
 				],
 				"links": []
+			},
+			{
+				"id": "responsive-layouts",
+				"title": "Responsive layouts",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "**Every view must still work when its panel is resized.** The user drags a divider and the view's width changes while the window's does not, so lay out from the view's own width, never the window's (`@media`, `100vw`, `window.innerWidth`). Check it by dragging the panel from wide to about 300px and back."
+					},
+					{
+						"text": "Use the lightest of these that gives the layout you need:"
+					},
+					{
+						"table": {
+							"head": [
+								"To",
+								"Use"
+							],
+							"rows": [
+								[
+									"Re-wrap cards or tiles",
+									"`ui.columnGrid`, `ui.mediaGrid`, `ui.statTiles`: CSS only"
+								],
+								[
+									"Restyle (stack a row, hide a detail, tighten spacing)",
+									"A container query: `@container hel-responsive (max-width: 30rem) { ... }` inside `ui.responsive`, or your own element with `container-type: inline-size`"
+								],
+								[
+									"Draw different parts (a list when narrow, a table or a board when wide)",
+									"`ui.responsive`"
+								],
+								[
+									"Choose by the pane, not only the width (side panel, bottom dock)",
+									"`ui.watchPane`, below"
+								]
+							]
+						}
+					},
+					{
+						"code": "import { ItemView } from 'obsidian';\nimport { ui, type ResponsiveHandle } from 'helenite';\n\nclass FilmsView extends ItemView {\n  private layout: ResponsiveHandle | null = null;\n\n  async onOpen() {\n    this.layout = ui.responsive(this.contentEl, {\n      render: (el, format) => {\n        if (format === 'narrow') for (const f of this.films) ui.listRow(el, { title: f.title, meta: f.year });\n        else ui.table(el, { columns: this.columns, rows: this.films });\n      },\n    });\n    this.register(() => this.layout?.stop());\n  }\n\n  onResize() { this.layout?.refresh(); }\n}",
+						"lang": "ts"
+					},
+					{
+						"text": "The default formats are `narrow` (below 480px), `medium` and `wide` (from 760px), and `formats` names your own. `render` runs only when the format changes (and on `redraw()`, for new data), not on every pixel. A redraw replaces what it drew, so keep what the user typed, selected or opened in your own state and draw from it. Options: [the part reference](../design-system/README.md#uiresponsive-uiwatchformat-uicolumngrid)."
+					},
+					{
+						"text": "A vault app uses the same parts from `ui-kit.js`: `responsive(root, { render })`. An `app-vite` app has `useFormat()` (Preact) or `watchFormat` from `./helenite/`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
+					},
+					{
+						"kind": "section",
+						"id": "media",
+						"title": "Posters and media cards"
+					},
+					{
+						"kind": "section",
+						"id": "figures",
+						"title": "Figures, ratings and stat tiles"
+					},
+					{
+						"kind": "section",
+						"id": "pane-header",
+						"title": "Pane header"
+					},
+					{
+						"kind": "section",
+						"id": "list-rows",
+						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "tables",
+						"title": "Tables"
+					}
+				]
 			},
 			{
 				"id": "ask-which-pane-the-view-is-in",
@@ -5677,6 +5826,33 @@ export const EXAMPLES = [
 		]
 	},
 	{
+		"id": "parts-ui-responsive-ui-watchformat-ui-columngrid-ui-responsive-ui-watchformat-ui-columngrid",
+		"title": "ui.responsive, ui.watchFormat, ui.columnGrid",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const view = ui.responsive(this.contentEl, {\n  render: (el, format) => {\n    if (format === 'narrow') for (const t of tasks) ui.listRow(el, { title: t.title, meta: t.due });\n    else ui.table(el, { columns, rows: tasks });\n  },\n});\nthis.register(() => view.stop());\n// when the data changes: view.redraw();",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-responsive-ui-watchformat-ui-columngrid",
+		"links": [
+			{
+				"kind": "section",
+				"id": "responsive",
+				"title": "Responsive layouts"
+			},
+			{
+				"kind": "section",
+				"id": "list-rows",
+				"title": "List rows and groups"
+			},
+			{
+				"kind": "section",
+				"id": "tables",
+				"title": "Tables"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-densityaction-ui-densityaction",
 		"title": "ui.densityAction",
 		"kind": "plugin",
@@ -5816,6 +5992,33 @@ export const EXAMPLES = [
 		]
 	},
 	{
+		"id": "panes-responsive-layouts-responsive-layouts",
+		"title": "Responsive layouts",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "import { ItemView } from 'obsidian';\nimport { ui, type ResponsiveHandle } from 'helenite';\n\nclass FilmsView extends ItemView {\n  private layout: ResponsiveHandle | null = null;\n\n  async onOpen() {\n    this.layout = ui.responsive(this.contentEl, {\n      render: (el, format) => {\n        if (format === 'narrow') for (const f of this.films) ui.listRow(el, { title: f.title, meta: f.year });\n        else ui.table(el, { columns: this.columns, rows: this.films });\n      },\n    });\n    this.register(() => this.layout?.stop());\n  }\n\n  onResize() { this.layout?.refresh(); }\n}",
+		"guide": "panes",
+		"guideTitle": "Designing for panes",
+		"section": "responsive-layouts",
+		"links": [
+			{
+				"kind": "section",
+				"id": "responsive",
+				"title": "Responsive layouts"
+			},
+			{
+				"kind": "section",
+				"id": "list-rows",
+				"title": "List rows and groups"
+			},
+			{
+				"kind": "section",
+				"id": "tables",
+				"title": "Tables"
+			}
+		]
+	},
+	{
 		"id": "panes-ask-which-pane-the-view-is-in-ask-which-pane-the-view-is-in",
 		"title": "Ask which pane the view is in",
 		"kind": "plugin",
@@ -5924,6 +6127,7 @@ export const DS_SECTIONS = {
 	"cards": "Cards",
 	"disclosure": "Disclosure cards",
 	"page": "Page spacing",
+	"responsive": "Responsive layouts",
 	"media": "Posters and media cards",
 	"figures": "Figures, ratings and stat tiles",
 	"headings": "Section headings",

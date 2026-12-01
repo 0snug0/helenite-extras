@@ -123,7 +123,7 @@ export class SampleView extends ItemView {
     else if (this.page === 'items') drawItems(page, this.plugin, this.filter);
     else if (this.page === 'inputs') this.leavePage = drawInputs(page, this.app);
     else if (this.page === 'status') drawStatus(page);
-    else if (this.page === 'cards') drawCards(page);
+    else if (this.page === 'cards') this.leavePage = drawCards(page);
     else drawDialogs(page, this.plugin);
   }
 }

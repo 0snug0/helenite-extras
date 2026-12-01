@@ -2275,6 +2275,125 @@ function watchPane(el2, onChange, o = {}) {
   };
 }
 
+// packages/ui/src/format.ts
+var FORMATS = { narrow: 0, medium: 480, wide: 760 };
+var SLACK2 = 16;
+function watchFormat(el2, onChange, o = {}) {
+  const lines = Object.entries(o.formats ?? FORMATS).sort((a, b) => a[1] - b[1]);
+  if (!lines.length) throw new Error("watchFormat: name at least one format");
+  const reached = (width2) => lines.reduce((found, [, from], i) => width2 >= from ? i : found, 0);
+  let width = el2.clientWidth;
+  let measured = width > 0;
+  let at = measured ? reached(width) : lines.length - 1;
+  let stopped = false;
+  let queued = false;
+  const refresh = () => {
+    if (stopped) return;
+    width = el2.clientWidth;
+    if (!width) return;
+    let next = reached(width);
+    if (measured && next > at) next = Math.max(at, reached(width - SLACK2));
+    measured = true;
+    if (next === at) return;
+    const previous = lines[at][0];
+    at = next;
+    onChange(lines[at][0], previous);
+  };
+  const win = el2.ownerDocument.defaultView;
+  const sizes = win?.ResizeObserver ? new win.ResizeObserver(() => {
+    if (queued) return;
+    queued = true;
+    win.requestAnimationFrame(() => {
+      queued = false;
+      refresh();
+    });
+  }) : null;
+  sizes?.observe(el2);
+  return {
+    get format() {
+      return lines[at][0];
+    },
+    get width() {
+      return width;
+    },
+    refresh,
+    stop() {
+      stopped = true;
+      sizes?.disconnect();
+    }
+  };
+}
+
+// packages/ui/src/responsive.ts
+function responsive(parent, o = {}) {
+  const el2 = make(parent, "div", ["hel-responsive"]);
+  let cleanup = null;
+  let stopped = false;
+  const clean = () => {
+    const run = cleanup;
+    cleanup = null;
+    run?.();
+  };
+  let drawing = false;
+  let again = false;
+  const draw2 = () => {
+    if (!o.render || stopped) return;
+    if (drawing) {
+      again = true;
+      return;
+    }
+    drawing = true;
+    try {
+      for (let pass = 0; pass < 2 && !stopped; pass++) {
+        again = false;
+        clean();
+        el2.replaceChildren();
+        cleanup = o.render(el2, watch.format) || null;
+        if (!again) break;
+      }
+    } finally {
+      drawing = false;
+      if (stopped) clean();
+    }
+  };
+  const watch = watchFormat(el2, (format, previous) => {
+    el2.dataset.format = format;
+    o.onChange?.(format, previous);
+    draw2();
+  }, o);
+  const stop = () => {
+    stopped = true;
+    watch.stop();
+    clean();
+  };
+  el2.dataset.format = watch.format;
+  try {
+    draw2();
+  } catch (e) {
+    stop();
+    throw e;
+  }
+  return {
+    el: el2,
+    get format() {
+      return watch.format;
+    },
+    get width() {
+      return watch.width;
+    },
+    refresh: () => watch.refresh(),
+    redraw: draw2,
+    stop
+  };
+}
+
+// packages/ui/src/column-grid.ts
+function columnGrid(parent, o = {}) {
+  const el2 = make(parent, "div", ["hel-column-grid"]);
+  if (o.min !== void 0) el2.style.setProperty("--hel-column-min", `${o.min}px`);
+  return el2;
+}
+
 // packages/ui-kit/src/bridge.ts
 var current = null;
 var listeners = [];
@@ -2818,6 +2937,7 @@ function frameDialog(o) {
 }
 export {
   ACTION_CONFIRMS,
+  FORMATS,
   KIT_ICONS,
   STANDARD_ACTIONS,
   action,
@@ -2839,6 +2959,7 @@ export {
   choose,
   clear,
   codeBlock,
+  columnGrid,
   composer,
   confirm,
   copyText,
@@ -2887,6 +3008,7 @@ export {
   promptSecret,
   rating,
   renderIcon,
+  responsive,
   searchInput,
   sectionHeading,
   segmented,
@@ -2905,5 +3027,6 @@ export {
   threadText,
   toggle,
   toolbar,
+  watchFormat,
   watchPane
 };
