@@ -1,6 +1,6 @@
 ---
 name: helenite-docs
-description: How to write a document the user will read in Helenite, such as a design spec, design doc, proposal, plan or explainer, including the wireframe and concept blocks that show a screen or an interaction instead of describing it. Use before writing or revising any doc meant for the user to read and approve.
+description: How to write a document the user will read in Helenite, such as a design spec, design doc, proposal, plan or explainer, including the wireframe, concept and mockup blocks that show a screen, an interaction or the look of a screen instead of describing it. Use before writing or revising any doc meant for the user to read and approve.
 ---
 
 # Docs the user reads
@@ -23,13 +23,16 @@ Add a visual only where seeing it is faster than reading it. At most one per sec
 
 | The reader needs to picture | Use |
 |---|---|
-| A screen, a layout, or a few screens in sequence | `wireframe` |
+| Where things go: a layout, or a few screens in sequence | `wireframe` |
+| How a Helenite screen will **look**: spacing, controls, density, styling, a popover or menu | `mockup` |
 | A flow, a sequence, states, or how parts connect | Mermaid (see helenite-content) |
 | A behaviour you have to try to judge (filtering, drag, a transition, a calculation) | `concept` |
 | Options against criteria | a table |
 | One thing they must not miss | a callout |
 
-Call `mcp__helenite__vault_capabilities` first. If `wireframe` and `concept` are not listed under `blocks` for `core-docs`, the plugin is off: use Mermaid, tables and prose instead.
+A wireframe only answers "what goes where". When the user approves how a Helenite screen looks, and the build must match it, draw each option as a `mockup`: a grey box approved as a layout gets built to look like anything.
+
+Call `mcp__helenite__vault_capabilities` first. If `wireframe`, `concept` and `mockup` are not listed under `blocks` for `core-docs`, the plugin is off (or older: then use `wireframe` for screens): use Mermaid, tables and prose instead.
 
 ## wireframe
 
@@ -90,6 +93,38 @@ height: 220
 - Keep it under about 60 lines and about one idea. Fake the data. It is an illustration, not the feature; say so if it differs from what will be built.
 - Use it sparingly. If a `wireframe` with two screens shows the same thing, use the wireframe.
 
+## mockup
+
+HTML of a Helenite screen as it will be built, drawn with the app's own stylesheets: the theme and its tokens, the design-system parts (`hel-*`) and every loaded plugin's CSS. Write it with the classes the build will use and it looks like the build, in light and dark. It runs in the same locked-down frame as `concept`, with the same rules for scripts and no network, vault or navigation.
+
+````
+```mockup
+title: Options behind a pill (click it)
+width: 560
+height: 300
+<style>#pop { position: absolute; top: 44px; left: 0; }</style>
+<div style="position: relative">
+  <div class="hel-toolbar">
+    <select class="hel-select dropdown is-compact"><option>Opus 5.5</option></select>
+    <button id="more" class="hel-button">Medium · Auto</button>
+    <button class="hel-button mod-cta">Start</button>
+  </div>
+  <div id="pop" class="hel-popover" hidden>
+    <div class="hel-popover-body">
+      <label class="hel-toggle is-pill is-checked"><input type="checkbox" checked><span class="hel-toggle-label">Worktree</span></label>
+    </div>
+  </div>
+</div>
+<script>more.addEventListener('click', () => { pop.hidden = !pop.hidden; });</script>
+```
+````
+
+- Optional `title:`, `height:` (80 to 1200) and `width:` (240 to 1600: the pane width the screen is drawn at, centred, its edge dashed; a narrow pane is a good second mockup) lines, then the markup. Without `height` the box fits its content; give one when a popover or menu opens past the content.
+- Use the real markup. For a part of the `helenite` module, write the DOM it draws (`ui.button` is `<button class="hel-button">`, primary adds `mod-cta`; `ui.dropdown` a `<select class="hel-select dropdown">`; `ui.toggle` with `pill` a `label.hel-toggle.is-pill` holding the input, a `span.hel-toggle-check` and a `span.hel-toggle-label`; `ui.segmented` a `div.hel-segmented` of `button.hel-segment[aria-pressed]`; `ui.card` `.hel-card` with `.hel-card-head`/`.hel-card-title`/`.hel-card-body`; `ui.composer` with layout card `.hel-composer.is-card` with `textarea.hel-composer-input` and a `.hel-composer-footer`; `ui.popover` `.hel-popover` with `.hel-popover-body`). The design-system reference (`extras/docs/design-system/README.md`) and the part's source in `extras/packages/ui/src` say what each draws. When changing a screen that exists, copy its DOM from the plugin's view and keep its own classes, so its plugin CSS applies.
+- No hand-picked colours, sizes or fonts: anything you add is layout (`display`, `gap`, `position`) or a `var(--…)` token. A new look the design system lacks goes in a small `<style>` with tokens, and the doc says it is new.
+- What JS does for a part, do in a `<script>`: an `is-checked` class on a pill when its box changes, a popover shown and hidden. Show and hide parts with the `hidden` attribute (it always wins in a mockup). A `.hel-popover` is `position: fixed` and placed by code in the app; in a mockup place it with your own style. A `@container` rule keyed on a view's container does not apply unless the markup includes that container.
+- One mockup per option, each the whole of what the reader judges. Under it, one sentence on what to look at or try. The build is checked against it: if the plan changes the look, change the mockup.
+
 ## After writing
 
-Open the doc, run `note_render_check`, and take a `view_screenshot` if it has a wireframe or concept, to confirm they drew. Then ask for approval with `mcp__helenite__ask` and `review` (see helenite-notes), never in prose. A section's `concept` field in a review takes markdown, so a short `wireframe` block works there too.
+Open the doc, run `note_render_check`, and take a `view_screenshot` if it has a wireframe, concept or mockup, to confirm they drew. Then ask for approval with `mcp__helenite__ask` and `review` (see helenite-notes), never in prose. A section's `concept` field in a review takes markdown, so a short `wireframe` block works there too.
