@@ -224,14 +224,19 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
 
 /**
  * A card's footer floats over the text's bottom right corner. Its width, kept in `--hel-composer-footer-width`, is how
- * far the text stays clear of it; buttons a caller adds later (dictation, read aloud) widen it.
+ * far the text stays clear of it; buttons a caller adds later (dictation, read aloud) widen it. A resize observer reports
+ * only when the page paints, so a button added, shown or hidden is measured at once as well: a window that is not drawn
+ * yet (or a headless test run) still keeps the text clear.
  */
 function measureFooter(el: HTMLElement, footer: HTMLElement): void {
-  if (typeof ResizeObserver === "undefined") return;
-  new ResizeObserver(() => {
+  const measure = () => {
     const w = footer.offsetWidth;
     if (w) el.style.setProperty("--hel-composer-footer-width", `${w}px`);
-  }).observe(footer);
+  };
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(measure).observe(footer, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+  }
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(measure).observe(footer);
 }
 
 /**
