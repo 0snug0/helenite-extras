@@ -1,4 +1,5 @@
 import { joinField } from "./field";
+import { renderIcon } from "./icons";
 
 export interface ToggleOptions {
   value: boolean;
@@ -6,6 +7,8 @@ export interface ToggleOptions {
   disabled?: boolean;
   /** Names the switch without showing the label (a row that shows the name elsewhere). */
   hideLabel?: boolean;
+  /** Draws it as a small checkbox pill ("✓ Worktree") for a row of compact options, in place of the switch. */
+  pill?: boolean;
   onChange?: (v: boolean) => void;
 }
 
@@ -23,13 +26,22 @@ export function toggle(parent: HTMLElement, o: ToggleOptions): ToggleHandle {
   const doc = parent.ownerDocument;
   const el = doc.createElement("label");
   el.classList.add("hel-toggle");
-  const box = doc.createElement("div");
-  box.classList.add("checkbox-container");
   const input = doc.createElement("input");
   input.type = "checkbox";
-  input.setAttribute("role", "switch");
-  box.appendChild(input);
-  el.appendChild(box);
+  // The pill is drawn by its own box and check; the input inside it still takes the focus, the keys and the clicks.
+  const box = doc.createElement(o.pill ? "span" : "div");
+  if (o.pill) {
+    el.classList.add("is-pill");
+    box.classList.add("hel-toggle-check");
+    box.setAttribute("aria-hidden", "true");
+    renderIcon(box, "check");
+    el.append(input, box);
+  } else {
+    input.setAttribute("role", "switch");
+    box.classList.add("checkbox-container");
+    box.appendChild(input);
+    el.appendChild(box);
+  }
   if (o.hideLabel) input.setAttribute("aria-label", o.label);
   else {
     const text = doc.createElement("span");
@@ -41,6 +53,7 @@ export function toggle(parent: HTMLElement, o: ToggleOptions): ToggleHandle {
   const setValue = (v: boolean): void => {
     input.checked = v;
     box.classList.toggle("is-enabled", v);
+    el.classList.toggle("is-checked", v);
   };
   const setDisabled = (d: boolean): void => {
     input.disabled = d;
@@ -51,6 +64,7 @@ export function toggle(parent: HTMLElement, o: ToggleOptions): ToggleHandle {
   setDisabled(o.disabled ?? false);
   input.addEventListener("change", () => {
     box.classList.toggle("is-enabled", input.checked);
+    el.classList.toggle("is-checked", input.checked);
     o.onChange?.(input.checked);
   });
   input.addEventListener("keydown", (e) => {

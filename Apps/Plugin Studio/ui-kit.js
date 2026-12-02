@@ -604,13 +604,21 @@ function toggle(parent, o) {
   const doc = parent.ownerDocument;
   const el2 = doc.createElement("label");
   el2.classList.add("hel-toggle");
-  const box = doc.createElement("div");
-  box.classList.add("checkbox-container");
   const input2 = doc.createElement("input");
   input2.type = "checkbox";
-  input2.setAttribute("role", "switch");
-  box.appendChild(input2);
-  el2.appendChild(box);
+  const box = doc.createElement(o.pill ? "span" : "div");
+  if (o.pill) {
+    el2.classList.add("is-pill");
+    box.classList.add("hel-toggle-check");
+    box.setAttribute("aria-hidden", "true");
+    renderIcon(box, "check");
+    el2.append(input2, box);
+  } else {
+    input2.setAttribute("role", "switch");
+    box.classList.add("checkbox-container");
+    box.appendChild(input2);
+    el2.appendChild(box);
+  }
   if (o.hideLabel) input2.setAttribute("aria-label", o.label);
   else {
     const text = doc.createElement("span");
@@ -621,6 +629,7 @@ function toggle(parent, o) {
   const setValue = (v) => {
     input2.checked = v;
     box.classList.toggle("is-enabled", v);
+    el2.classList.toggle("is-checked", v);
   };
   const setDisabled = (d) => {
     input2.disabled = d;
@@ -631,6 +640,7 @@ function toggle(parent, o) {
   setDisabled(o.disabled ?? false);
   input2.addEventListener("change", () => {
     box.classList.toggle("is-enabled", input2.checked);
+    el2.classList.toggle("is-checked", input2.checked);
     o.onChange?.(input2.checked);
   });
   input2.addEventListener("keydown", (e) => {
@@ -1370,6 +1380,8 @@ function listGroup(parent, o) {
 var composerCounter = 0;
 function composer(parent, o) {
   const el2 = make(parent, "div", ["hel-composer"]);
+  const card2 = o.layout === "card";
+  if (card2) el2.classList.add("is-card");
   let input2;
   if (o.createInput) {
     input2 = o.createInput(el2);
@@ -1386,6 +1398,7 @@ function composer(parent, o) {
   const field2 = parent.classList.contains("hel-field-control");
   if (!field2) input2.setAttribute("aria-label", o.placeholder ?? "Message");
   joinField(parent, input2);
+  const footer = card2 ? make(el2, "div", ["hel-composer-footer"]) : null;
   let busy = false;
   const attached = [];
   const addAttachment = (a) => {
@@ -1413,9 +1426,9 @@ function composer(parent, o) {
   };
   if (o.onAttach) {
     el2.classList.add("has-attach");
-    const attach = button(el2, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
+    const attach = button(footer ?? el2, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
     attach.el.classList.add("hel-composer-attach");
-    el2.insertBefore(attach.el, chips.nextSibling);
+    if (!footer) el2.insertBefore(attach.el, chips.nextSibling);
     attach.el.addEventListener("click", () => {
       if (busy) return;
       void Promise.resolve().then(o.onAttach).then((list) => {
@@ -1424,7 +1437,7 @@ function composer(parent, o) {
     });
   }
   const label = o.submitLabel ?? "Send";
-  const send = button(el2, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
+  const send = button(footer ?? el2, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
   send.el.classList.add("hel-composer-send");
   if (o.hint !== void 0) {
     const hint = make(el2, "div", ["hel-composer-hint"], o.hint);
@@ -1482,7 +1495,7 @@ function composer(parent, o) {
     submit();
   });
   send.el.addEventListener("click", submit);
-  return { el: el2, input: input2, setBusy, focus: () => input2.focus(), clear: clear2, addAttachment, attachments: () => [...attached] };
+  return { el: el2, input: input2, setBusy, focus: () => input2.focus(), clear: clear2, addAttachment, attachments: () => [...attached], footer };
 }
 function hostInput(el2, input2, rows) {
   let box = input2;

@@ -66,6 +66,11 @@ export interface ComposerOptions {
    * failure is asked for again on the next keystroke, a non-empty list is kept.
    */
   slashCommands?: () => SlashCommand[] | Promise<SlashCommand[]>;
+  /**
+   * `inline` (default): the send button sits beside the box. `card`: one rounded box holds the text and, under it, a
+   * footer row with the attach button at the start and the send button at the end (`footer`, for more buttons).
+   */
+  layout?: "inline" | "card";
 }
 
 export interface ComposerHandle {
@@ -78,11 +83,15 @@ export interface ComposerHandle {
   /** Adds an attachment chip; returns a function that removes it. */
   addAttachment(a: ComposerAttachment): () => void;
   attachments(): ComposerAttachment[];
+  /** With `layout: "card"`, the row under the text inside the box; the send button is its last child. */
+  footer: HTMLElement | null;
 }
 
 /** A multiline text box with a send button. Empty (or blank) text is not sent, unless `allowEmpty` or it has an attachment. */
 export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandle {
   const el = make(parent, "div", ["hel-composer"]);
+  const card = o.layout === "card";
+  if (card) el.classList.add("is-card");
   let input: ComposerField;
   if (o.createInput) {
     input = o.createInput(el);
@@ -99,6 +108,7 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   const field = parent.classList.contains("hel-field-control");
   if (!field) input.setAttribute("aria-label", o.placeholder ?? "Message");
   joinField(parent, input);
+  const footer = card ? make(el, "div", ["hel-composer-footer"]) : null;
   let busy = false;
   const attached: ComposerAttachment[] = [];
   const addAttachment = (a: ComposerAttachment): (() => void) => {
@@ -126,10 +136,10 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   };
   if (o.onAttach) {
     el.classList.add("has-attach");
-    const attach = button(el, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
+    const attach = button(footer ?? el, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
     attach.el.classList.add("hel-composer-attach");
     // Before the box: the grid places its cells in DOM order, and the box takes the wide middle column.
-    el.insertBefore(attach.el, chips.nextSibling);
+    if (!footer) el.insertBefore(attach.el, chips.nextSibling);
     attach.el.addEventListener("click", () => {
       if (busy) return;
       void Promise.resolve()
@@ -141,7 +151,7 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
     });
   }
   const label = o.submitLabel ?? "Send";
-  const send = button(el, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
+  const send = button(footer ?? el, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
   send.el.classList.add("hel-composer-send");
   if (o.hint !== undefined) {
     const hint = make(el, "div", ["hel-composer-hint"], o.hint);
@@ -204,7 +214,7 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
     submit();
   });
   send.el.addEventListener("click", submit);
-  return { el, input, setBusy, focus: () => input.focus(), clear, addAttachment, attachments: () => [...attached] };
+  return { el, input, setBusy, focus: () => input.focus(), clear, addAttachment, attachments: () => [...attached], footer };
 }
 
 /**

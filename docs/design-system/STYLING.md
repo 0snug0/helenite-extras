@@ -208,6 +208,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-select` | `ui.dropdown`'s `<select>`, with `dropdown`. A soft ring instead of a border, a focus ring, 6px corners (`--hel-control-radius`). `is-compact` is shorter. |
 | `hel-toggle` | The `<label>` of `ui.toggle`: the `checkbox-container` switch and the label text. `is-disabled` when disabled (50%). Finesse Toggles: the accent track when on, `--toggle-track-color` when off, each a step darker on hover; `--hel-ring-focus` around the switch on keyboard focus. |
 | `hel-toggle-label` | The toggle's label text. |
+| `hel-toggle.is-pill` | `ui.toggle({ pill: true })`: a checkbox pill for a row of compact options, `--hel-pill-height` (26px) tall: a small rounded `hel-toggle-check` box and the label, muted until hovered or checked (`is-checked`, accent box with a check). The checkbox inside covers the pill and takes the focus ring. |
 | `hel-slider` | `ui.slider`'s `<input type="range">`, with `slider`. The track is filled with the accent up to the thumb: `ui.slider` sets `--hel-fill` (a percentage) on it as it moves. |
 | `hel-tabs` | The tab strip from `ui.tabs`. Finesse Tabs: a flat strip on a hairline; muted text, normal text on hover (with a faint indicator); the chosen tab is normal text with a 2px `--hel-tab-indicator` underline (default `--text-normal`); `--hel-ring-focus` on keyboard focus. |
 | `hel-tab` | One tab. `is-active` marks the chosen one. |
@@ -368,6 +369,8 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-composer` | `ui.composer`: a text box and a send button. `is-busy` while a submit runs. |
 | `hel-composer-input` | The `<textarea>`: the Finesse input ring, hover ring and accent focus ring (`--hel-ring-focus`). |
 | `hel-composer-host` | The element `createInput` added, drawn as the box in place of the `<textarea>`: the same fill, text and input, hover and focus rings, at least `--hel-composer-rows` (from `rows`) lines tall, scrolling past `--hel-composer-max-height` (320px). A textarea or input inside gives up its own box. A CodeMirror editor inside gives up its own padding, height and line width; its cursor, selection and placeholder follow the theme, and image embeds are thumbnails `--hel-composer-thumb-size` (52px) tall with the `--hel-composer-thumb-cursor` cursor. |
+| `hel-composer.is-card` | `layout: "card"`: one rounded box (`--hel-composer-card-radius`, `--radius-l`) holds the text and its buttons, with the input fill, hover and focus rings; the text inside gives up its own box. |
+| `hel-composer-footer` | The card's row under the text: the attach button at the start, the send button (an accent square, `--hel-composer-button-size` 28px) at the end, and anything a caller adds before it. |
 | `hel-markdown-field` | `ui.markdownField`: the Live Preview editor for markdown that is not a file, drawn as the same box as `hel-composer-host`, on its own or inside a composer. Height from `--hel-composer-rows` up to `--hel-composer-max-height` (320px). |
 | `hel-composer-send` | The send button (a `hel-button`). |
 | `hel-composer-hint` | The line under the box. |
