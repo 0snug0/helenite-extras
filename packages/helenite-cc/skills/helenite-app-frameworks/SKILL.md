@@ -24,7 +24,7 @@ node <create-helenite>/bin.mjs ~/.helenite-app-src/<id> --template app-vite --na
 cd ~/.helenite-app-src/<id> && npm install && npm run build     # npm run watch keeps rebuilding
 ```
 
-The vault's `Apps/My App/` then holds only `app.md`, `view.js` and `view.css`. Then `app_reload` and `app_open`, and tell the user to approve the permission prompt. Without `--app-dir` the project is built in place (only for a project already outside the vault).
+`<vault>` is the vault root from the `[Helenite]` context line or `helenite_context` (`vault.root`), never your working directory: a ticket session runs in a git worktree, and an app built into the worktree's `Apps/` is not the one Helenite loads. The vault's `Apps/My App/` then holds only `app.md`, `view.js` and `view.css`. Then `app_reload` and `app_open`, and tell the user to approve the permission prompt. Without `--app-dir` the project is built in place (only for a project already outside the vault).
 
 Frameworks available are the folders under `templates/app-vite/adapters/` (`preact` default, `vanilla`). The CLI lists them when `--framework` is wrong. Choose Preact unless the user names another; it has the React API you know.
 
@@ -89,7 +89,7 @@ Adding a CSS framework or design system is the same idea: a layer folder (`templ
 
 ## Before telling the user it is done
 
-Build, `app_open`, look at it with real notes, click each control, and check an empty vault state and an error state. Visit each screen and confirm the tab's Back and Forward buttons walk them. Report what you saw.
+Build, `app_open`, look at it with real notes (`view_screenshot` target `helenite-app`), click each control, and check an empty vault state and an error state. The first open shows the permission prompt over the app until the user allows it; say so rather than approving it yourself. Visit each screen and confirm the tab's Back and Forward buttons walk them. Read `plugin_logs` with the app id (an empty list is "no errors"). Report what you saw, the log result and the `check:size` result.
 
 ## Code rules
 

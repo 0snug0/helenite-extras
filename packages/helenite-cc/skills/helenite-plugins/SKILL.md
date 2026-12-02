@@ -12,10 +12,10 @@ Helenite implements the Obsidian plugin API (clean room). A plugin is a folder w
 **Prefer the launcher.** "Give me quick access to X" is usually an entry in the Apps view: `apps_add_entry`, not a new plugin. Write a plugin only for genuinely new UI.
 
 **Workflow.**
-1. `plugin_scaffold {id, scope, template}` with template `sidebar-view`, `ribbon-action`, `command` or `settings-tab`.
+1. `plugin_scaffold {id, scope, template}` with template `sidebar-view`, `ribbon-action`, `command` or `settings-tab`. It writes into the live vault (or Home), not your working directory; when you write plugin files yourself, use the vault root from the `[Helenite]` context line or `helenite_context`, never a worktree's copy.
 2. Edit `main.js` (read it first; the scaffold is a working starting point).
 3. `plugin_reload {id}`; check `plugin_logs {id}` for errors. `plugin_reload` also loads a folder `plugin_scaffold` (or you) just wrote: it scans the plugin folders again for an id it does not know. That turns it on for this run only; tell the user to switch it on in Settings (its plugin list) to keep it after a restart. Once loaded, a change to the plugin's files reloads it.
-4. `view_screenshot` to see the result; fix and reload until it looks right.
+4. Open the view (`workspace_open {kind: 'view', viewType}`) and `view_screenshot` with the view type as target; fix and reload until it looks right. Walk its screens with Back and Forward, and report what `plugin_logs` showed (an empty list is "no errors").
 
 **A plugin as a project** (TypeScript, a build, tests): `node <create-helenite>/bin.mjs <dir> --template plugin` (skill helenite-app-frameworks says where `<create-helenite>` is; keep the project outside the vault) writes one (manifest with a `"helenite": "^0.1.0"` range, `src/main.ts` with a command, ribbon form and settings tab, a test, `types/helenite.d.ts`), then `npm install && npm run build` and copy `dist/` into the plugins folder. Guide: `docs/dev/getting-started.md` and `docs/dev/plugins.md`.
 
