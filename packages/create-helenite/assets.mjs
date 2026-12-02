@@ -10,6 +10,19 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, '../..');
 const inRepo = existsSync(join(repoRoot, 'packages/types/build.mjs')) && existsSync(join(repoRoot, 'packages/ui-kit/src/index.ts'));
 export const vendorDir = join(here, 'vendor');
+export const extrasRoot = repoRoot;
+
+/** The code rules (the one definition) and their checker, copied into every new project with a package.json. */
+export const CODE_RULES = ['rules/code-rules.json', 'scripts/check-file-size.mjs'];
+
+/** Where a code-rules file is read from: this checkout, or the copy vendor.mjs saved (a packed or packaged copy has no checkout). */
+export function codeRulesFile(rel) {
+  const own = join(repoRoot, rel);
+  if (existsSync(own)) return own;
+  const saved = join(vendorDir, rel);
+  if (!existsSync(saved)) throw new Error(`${rel} is missing. Run create-helenite from a helenite-extras checkout (or extras/ in the app), or pack it with pnpm pack (which writes vendor/).`);
+  return saved;
+}
 
 function vendored(name) {
   const file = join(vendorDir, name);

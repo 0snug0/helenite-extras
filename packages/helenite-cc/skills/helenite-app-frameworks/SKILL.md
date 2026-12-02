@@ -1,6 +1,6 @@
 ---
 name: helenite-app-frameworks
-description: Create or build a Helenite app (a dashboard, tracker, or any app made from the vault's notes; Vite, Preact, React) - the way to scaffold apps in the packaged Helenite. Author a Helenite vault app with a framework (Preact today, others as adapters) built by Vite into plain view.js and view.css, with useNotes over the user's markdown notes. Use when an app has several sections, state, or lists driven by notes, instead of hand-writing DOM code.
+description: Create or build a Helenite vault app (a dashboard, tracker, or any app made from the vault's notes; Vite, Preact, React) - load this FIRST for any new app. Says where the create-helenite scaffolder is in the packaged Helenite and how to author the app with a framework (Preact today, others as adapters) built by Vite into plain view.js and view.css, with useNotes over the user's markdown notes. For the manifest, the api and multi-page apps, see helenite-apps.
 ---
 
 # Apps with a framework and Vite
@@ -10,7 +10,7 @@ A framework is only an authoring layer. Vite compiles `src/` into `view.js` and 
 ## When to use it
 
 - **Use it** for an app with more than one section, state (selected year, open panel, filters), or lists built from notes: dashboards, trackers, reading lists. The user asks for "an app from my notes".
-- **Keep `--template app`** for a tiny single-card app. Keep hand-written pages that already work (Media's other pages); migrate them one page at a time, only when asked.
+- **Keep `--template app`** for a tiny single-card app. Keep hand-written pages that already work (the Media app's pages); migrate them one page at a time, only when asked.
 - Pages of a multi-page app can be built this way too: the built module's default export works as `(host, ctx)`.
 
 ## Start
@@ -93,4 +93,4 @@ Build, `app_open`, look at it with real notes, click each control, and check an 
 
 ## Code rules
 
-Write modules, not one big file: no hand-written source file over 500 lines (generated output, tests, fixtures and vendor code are exempt). One definition lives in `rules/code-rules.json` of helenite-extras, explained in `docs/dev/code-rules.md`. Edit `src/`, never the built `view.js`; check with `npm run check:size` (scaffolded projects have it).
+Write modules, not one big file: no hand-written source file over 500 lines; split before it grows past that. Generated and built files, tests, fixtures, type declarations and vendored code are exempt. The one definition is `rules/code-rules.json` in helenite-extras (`extras/` in the app's repository), explained in `docs/dev/code-rules.md`. Edit `src/` (and the project's `app.md`), never the built `view.js` / `view.css` in the vault. Before saying a change is done, run `npm run check:size` in a project made by `create-helenite` (it copies the rules and the checker in), or `node <create-helenite>/vendor/scripts/check-file-size.mjs <src folder>` for anything else (`scripts/check-file-size.mjs` in a helenite-extras checkout; `<create-helenite>` is as in Start above).

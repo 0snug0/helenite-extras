@@ -1,6 +1,7 @@
 // The code rules (rules/code-rules.json) hold for this repository, and the checker tells source from generated output.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -30,5 +31,23 @@ test('the checker flags a long source file and skips generated, test and vendore
     assert.deepEqual(checkFileSize([dir], { base: dir }).map((o) => o.file), ['long.js']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('create-helenite copied away from this checkout (as the app packages it) still gives a new project the code rules', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'code-rules-packed-'));
+  try {
+    const src = join(root, 'packages/create-helenite');
+    execFileSync(process.execPath, [join(src, 'vendor.mjs')], { stdio: 'pipe' });
+    // The app stages these into helenite-cc/tools/create-helenite, with no rules/ or scripts/ above it.
+    const tool = join(tmp, 'helenite-cc/tools/create-helenite');
+    for (const f of ['bin.mjs', 'assets.mjs', 'package.json', 'templates', 'vendor']) cpSync(join(src, f), join(tool, f), { recursive: true });
+    const dest = join(tmp, 'probe');
+    execFileSync(process.execPath, [join(tool, 'bin.mjs'), dest, '--template', 'app-vite', '--name', 'Probe'], { stdio: 'pipe' });
+    assert.deepEqual(JSON.parse(readFileSync(join(dest, 'rules/code-rules.json'), 'utf8')), JSON.parse(readFileSync(join(root, 'rules/code-rules.json'), 'utf8')));
+    assert.ok(existsSync(join(dest, 'scripts/check-file-size.mjs')));
+    assert.equal(JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8')).scripts['check:size'], 'node scripts/check-file-size.mjs src');
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
   }
 });
