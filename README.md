@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/helenite-logo-dark.svg">
+  <img src="docs/brand/helenite-logo.svg" alt="Helenite" height="48">
+</picture>
+
 # helenite-extras
 
 The Helenite design system (`packages/ui`, `ui-kit`, `types`, `base-theme`), SDK (`create-helenite`, `connectors`), agent skills (`helenite-cc`), docs, and the catalog of plugins, themes and apps that Helenite installs from.
