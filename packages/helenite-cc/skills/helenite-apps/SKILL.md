@@ -1,6 +1,6 @@
 ---
 name: helenite-apps
-description: Helenite micro-app package format, capability API, connectors and jobs. Use when creating, changing or debugging an app under the vault's Apps folder, including multi-page apps with a router and deep links.
+description: Reference for Helenite vault apps (micro-apps) - the package format, manifest, sandbox and capability api, connectors, jobs, multi-page apps, routing and deep links. Use when changing or debugging an app under the vault's Apps folder, or when you need the manifest or api details. To create a new app, start with helenite-app-frameworks.
 ---
 
 # Micro-apps
@@ -17,7 +17,7 @@ tests/*.test.js
 
 Manifest keys: `helenite-app: 1`, `id` (`/^[a-z][a-z0-9-]{1,40}$/`), `name`, `version`, `description`, `trust: sandboxed`, `views` (`id`, `title`, `icon`, `entry`, `style`, `placement: [tab, embed, sidebar, dock]`), `settings`, `secrets` (names only, UPPER_SNAKE, with `hosts`), `net` (exact origins), `vault.read` / `vault.write` (globs), `connectors`, `jobs` (`id`, `entry`, `every`), `code`, `theme` (`inherit`, the default, loads the user's theme and snippets in the frame; `isolate` does not).
 
-Apps run sandboxed in an iframe: no Node, no direct network, no host DOM. They use the capability `api`: `api.vault.{read,write,list}`, `api.notes.{query,update}`, `api.store.{get,set}`, `api.net.fetch` (host-scoped; secrets are bound to hosts and never readable), `api.workspace.{openNote,openApp}`, `api.notify`, `api.agent.ask(text)`, `api.connectors.<id>.*`. Embed in a note with a fenced block `helenite-app <id>`.
+Apps run sandboxed in an iframe: no Node, no direct network, no host DOM. They use the capability `api`: `api.vault.{read,write,list}`, `api.notes.{query,update}`, `api.store.{get,set,delete,all}`, `api.net.fetch` (host-scoped; secrets are bound to hosts and never readable), `api.secrets.{status,prompt}`, `api.workspace.{openNote,openApp,openUrl}`, `api.view` (routing, below), `api.notify`, `api.agent.ask(text)` (needs `agent: true` in the manifest), `api.connectors.<id>.*`. Embed in a note with a fenced block `helenite-app <id>`.
 
 **Running built code** (`code: true`, only for a live editor or playground): the frame then allows `blob:` modules, so `import(URL.createObjectURL(new Blob([src], { type: "text/javascript" })))` works; revoke the URL after. `eval`, `new Function` and inline or `data:` scripts stay blocked, the code gets the same `api` as the app, a blob module cannot import the app's files by relative path, and the user is asked to approve it. Run only what the user chose to run, never a deep link's params. A code editor box is `textInput(parent, { multiline: true, code: true })`. More in "Running code the app builds" in `docs/dev/vault-apps.md`.
 
@@ -27,7 +27,7 @@ App UI: `@helenite/ui-kit` gives the design-system parts (`button`, `table`, `ca
 
 After building UI, check it against the design system: `node scripts/design-check.mjs <app folder>` in helenite-extras (`extras/scripts/…` in the app's repository) names each hard-coded value, hand-built control and restyled part, and what to use instead; fix them, or keep one with `hel-ignore <rule>: reason` ("Check a project" in `docs/dev/design-system.md`).
 
-In a helenite-extras checkout (or `extras/` in the app), `node packages/create-helenite/bin.mjs <dir> --template app` writes a starter app (`app.md`, `view.js` with ui-kit, `ui-kit.js`), and `docs/dev/vault-apps.md` is the full guide (manifest keys, the `api`, the sandbox).
+`node <create-helenite>/bin.mjs <dir> --template app` writes a starter app (`app.md`, `view.js` with ui-kit, `ui-kit.js`), and `docs/dev/vault-apps.md` is the full guide (manifest keys, the `api`, the sandbox).
 
 Plugin UI (settings tabs, modals, buttons, tables): use the `helenite` module's parts and follow `docs/design-system/README.md`; Settings, Design system shows each one live. Plugins: see the helenite-plugins skill and `docs/dev/plugins.md`.
 
@@ -45,7 +45,7 @@ Every app must work with the Back and Forward buttons at the top of its tab (als
 
 Build ONE app with pages, not several apps, when the screens share services, secrets or data (Home, Movies, TV and Settings are one `media` app). The user approves one permission set, a Settings page can set the keys every page uses, and a page can deep-link to another. Keep separate apps only when they are unrelated or need different permissions.
 
-Start with `node packages/create-helenite/bin.mjs <dir> --template app-pages`. It writes `view.js` (the page list: `NAV` and `PAGES`), `view.css` (spacing tokens), `pages/home` and `pages/about`, `ui-kit.js`, and `router.js` plus `shell.js`, copied from `templates/movie-tv/Apps/Media`. Do not edit those two copies; the worked example is `Apps/Media` (small page: `pages/settings`; mount, setup state and read-only deep link: `pages/movies`). Docs: "Pages and deep links" in `docs/dev/vault-apps.md`.
+Start with `node <create-helenite>/bin.mjs <dir> --template app-pages` (skill helenite-app-frameworks says where `<create-helenite>` is). It writes `view.js` (the page list: `NAV` and `PAGES`), `view.css` (spacing tokens), `pages/home` and `pages/about`, `ui-kit.js`, and `router.js` plus `shell.js`, copied from `templates/movie-tv/Apps/Media`. Do not edit those two copies; the worked example is `templates/movie-tv/Apps/Media` in helenite-extras (small page: `pages/settings`; mount, setup state and read-only deep link: `pages/movies`). Docs: "Pages and deep links" in `docs/dev/vault-apps.md`.
 
 **Page contract.** `pages/<id>/index.js` is `export default async function mount(el, ctx)` returning an optional cleanup (a `PageMount`). `ctx` has `api`, `go(page, params)`, `back()`, `params` (current, read when needed), `onParams(cb)` and `onHide(cb)` (each returns unsubscribe; `onHide` runs when the shell hides the page), `setStatus(service, "ok" | "down" | "unset")` for the status strip, and `store`, which is `api.store` with every key prefixed `<page>:` (pages cannot collide). Pages are imported on first visit, mounted once, then hidden and kept alive: timers, listeners and `onParams` subscriptions must be released in the cleanup, and a second visit calls `onParams` instead of remounting, so re-read `ctx.params` there. Hidden is not unmounted: a modal or overlay a page puts outside its own pane (on `document.body`) must close in `onHide`, or it stays over the next page. A page that throws (import or mount) gets an error pane with Retry; the nav keeps working, so remove anything the failed mount left behind before rethrowing. An unknown page id falls back to `home`.
 
@@ -63,4 +63,4 @@ Start with `node packages/create-helenite/bin.mjs <dir> --template app-pages`. I
 
 ## Code rules
 
-Write modules, not one big file: no hand-written source file over 500 lines (generated output, tests, fixtures and vendor code are exempt). One definition lives in `rules/code-rules.json` of helenite-extras, explained in `docs/dev/code-rules.md`. Edit `src/`, never the built `view.js`; check with `npm run check:size` (scaffolded projects have it).
+Write modules, not one big file: no hand-written source file over 500 lines; split before it grows past that. Generated and built files, tests, fixtures, type declarations and vendored code are exempt. The one definition is `rules/code-rules.json` in helenite-extras (`extras/` in the app's repository), explained in `docs/dev/code-rules.md`. Edit the source, never the build output: an `app-vite` app's `view.js` and `view.css` are built from `src/`, and a bundled `ui-kit.js` is a copy (a hand-written app's own `view.js` is its source). Before saying a change is done, run `npm run check:size` in a project made by `create-helenite` (it copies the rules and the checker in), or `node <create-helenite>/vendor/scripts/check-file-size.mjs <src folder>` for anything else (`scripts/check-file-size.mjs` in a helenite-extras checkout; skill helenite-app-frameworks says where `<create-helenite>` is).

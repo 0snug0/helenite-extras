@@ -1,23 +1,23 @@
 ---
 name: helenite-plugins
-description: How to write, scope, load and debug a Helenite (Obsidian-API compatible) plugin. Use when the user wants a new sidebar view, ribbon item, command, settings tab or other UI in Helenite.
+description: Reference for Helenite (Obsidian-API compatible) plugins - scope, the plugin_scaffold/plugin_reload tools, the helenite ui parts, Back/Forward and responsive rules, and the API. Use when writing, changing or debugging plugin code. To turn a new plugin idea into a built plugin, start with helenite-plugin-creator, which loads this skill.
 ---
 
 # Writing a Helenite plugin
 
 Helenite implements the Obsidian plugin API (clean room). A plugin is a folder with `manifest.json` (`id`, `name`, `version`, `minAppVersion`) and `main.js` (CommonJS, `require('obsidian')`).
 
-**Scope.** Vault plugins live in `<vault>/<configDir>/plugins/<id>/` (`.helenite` for vaults, `.obsidian` for Home) and apply to that vault only. Global plugins apply everywhere. Rule: anything tied to this vault's own notes or apps is a vault plugin; generic capabilities are global; when unclear, ask the user with a choice question.
+**Scope.** Vault plugins live in `<vault>/<configDir>/plugins/<id>/` (`.helenite` for vaults, `.obsidian` for Home) and apply to that vault only. Global plugins live in Home's plugins folder and apply everywhere (`plugin_scaffold` scope `vault` or `global`). Rule: anything tied to this vault's own notes or apps is a vault plugin; generic capabilities are global; when unclear, ask the user with a choice question.
 
 **Prefer the launcher.** "Give me quick access to X" is usually an entry in the Apps view: `apps_add_entry`, not a new plugin. Write a plugin only for genuinely new UI.
 
 **Workflow.**
 1. `plugin_scaffold {id, scope, template}` with template `sidebar-view`, `ribbon-action`, `command` or `settings-tab`.
 2. Edit `main.js` (read it first; the scaffold is a working starting point).
-3. `plugin_reload {id}`; check `plugin_logs {id}` for errors.
+3. `plugin_reload {id}`; check `plugin_logs {id}` for errors. `plugin_reload` also loads a folder `plugin_scaffold` (or you) just wrote: it scans the plugin folders again for an id it does not know. That turns it on for this run only; tell the user to switch it on in Settings (its plugin list) to keep it after a restart. Once loaded, a change to the plugin's files reloads it.
 4. `view_screenshot` to see the result; fix and reload until it looks right.
 
-**A plugin as a project** (TypeScript, a build, tests), in a helenite-extras checkout (or `extras/` in the app): `node packages/create-helenite/bin.mjs <dir> --template plugin` writes one (manifest with a `"helenite": "^0.1.0"` range, `src/main.ts` with a command, ribbon form and settings tab, a test, `types/helenite.d.ts`), then `npm install && npm run build` and copy `dist/` into the plugins folder. Guide: `docs/dev/getting-started.md` and `docs/dev/plugins.md`.
+**A plugin as a project** (TypeScript, a build, tests): `node <create-helenite>/bin.mjs <dir> --template plugin` (skill helenite-app-frameworks says where `<create-helenite>` is; keep the project outside the vault) writes one (manifest with a `"helenite": "^0.1.0"` range, `src/main.ts` with a command, ribbon form and settings tab, a test, `types/helenite.d.ts`), then `npm install && npm run build` and copy `dist/` into the plugins folder. Guide: `docs/dev/getting-started.md` and `docs/dev/plugins.md`.
 
 **UI.** Use the `helenite` module's parts (`import { ui } from 'helenite'`: `ui.button`, `ui.table`, `ui.form`, `ui.settings.section`/`subpageRow`, `ui.notice`, ...) rather than hand-built DOM; `docs/dev/design-system.md` says which part fits, `docs/design-system/README.md` has every option. A plugin that must also run in Obsidian wraps `require('helenite')` in a `try`. Before reporting, run the design-system check on the plugin's folder (`node scripts/design-check.mjs <folder>` in helenite-extras, `extras/scripts/…` in the app's repository) and fix what it names, or keep one with `hel-ignore <rule>: reason` ("Check a project" in `docs/dev/design-system.md`).
 
@@ -31,4 +31,4 @@ Helenite implements the Obsidian plugin API (clean room). A plugin is a folder w
 
 ## Code rules
 
-Write modules, not one big file: no hand-written source file over 500 lines (generated output, tests, fixtures and vendor code are exempt). One definition lives in `rules/code-rules.json` of helenite-extras, explained in `docs/dev/code-rules.md`. Edit `src/`, never the built `view.js`; check with `npm run check:size` (scaffolded projects have it).
+Write modules, not one big file: no hand-written source file over 500 lines; split before it grows past that. Generated and built files, tests, fixtures, type declarations and vendored code are exempt. The one definition is `rules/code-rules.json` in helenite-extras (`extras/` in the app's repository), explained in `docs/dev/code-rules.md`. Edit the source, never a built file: a TypeScript project's `src/`, not its bundled `main.js` (a single-file plugin's `main.js` is its source). Before saying a change is done, run `npm run check:size` in a project made by `create-helenite` (it copies the rules and the checker in), or `node <create-helenite>/vendor/scripts/check-file-size.mjs <src folder>` for anything else (`scripts/check-file-size.mjs` in a helenite-extras checkout; skill helenite-app-frameworks says where `<create-helenite>` is).
