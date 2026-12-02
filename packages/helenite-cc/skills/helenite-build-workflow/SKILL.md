@@ -7,12 +7,12 @@ description: Use whenever building or changing a Helenite app, plugin or theme. 
 
 The full workflow and checklist is in `docs/dev/app-build-workflow.md` in helenite-extras. Read it before you build. The steps and checklist below are the default. Build that way unless the user asks for something else, and then do what they ask.
 
-1. Load the skill for what you are building: `helenite-apps`, `helenite-app-frameworks` or `helenite-plugins`.
+1. Load the skill for what you are building: `helenite-app-frameworks` for a new app (`helenite-apps` for the manifest and api), `helenite-plugin-creator` for a new plugin (`helenite-plugins` for the API).
 2. Build on a ticket branch, not the vault's or repo's main checkout.
 3. Apply the UI checklist as you build, not after.
 4. Before saying it is done, take a `view_screenshot` of each screen you touched and say which checklist rows you checked.
 5. Merge to `main` and reload the app or plugin. Confirm it is live. A change that is not on `main` is not done.
-6. Keep every hand-written source file under 500 lines (`npm run check:size`).
+6. Keep to the code rules: no hand-written source file over 500 lines, checked with `npm run check:size` or the checker `helenite-apps` and `helenite-plugins` name.
 
 Checklist, every screen:
 
