@@ -67,8 +67,9 @@ export interface ComposerOptions {
    */
   slashCommands?: () => SlashCommand[] | Promise<SlashCommand[]>;
   /**
-   * `inline` (default): the send button sits beside the box. `card`: one rounded box holds the text and, under it, a
-   * footer row with the attach button at the start and the send button at the end (`footer`, for more buttons).
+   * `inline` (default): the send button sits beside the box. `card`: one rounded box holds the text, which runs to its
+   * bottom edge; the send button (`footer`, for more buttons) floats in the bottom right corner and the attach button
+   * in the bottom left, and the text keeps clear of them.
    */
   layout?: "inline" | "card";
 }
@@ -83,7 +84,7 @@ export interface ComposerHandle {
   /** Adds an attachment chip; returns a function that removes it. */
   addAttachment(a: ComposerAttachment): () => void;
   attachments(): ComposerAttachment[];
-  /** With `layout: "card"`, the row under the text inside the box; the send button is its last child. */
+  /** With `layout: "card"`, the buttons in the box's bottom right corner; the send button is its last child. */
   footer: HTMLElement | null;
 }
 
@@ -99,6 +100,8 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   } else {
     const ta = make(el, "textarea", ["hel-composer-input"]) as HTMLTextAreaElement;
     ta.rows = o.rows ?? 3;
+    // A card's textarea sizes to its text (CSS), down to this many lines.
+    ta.style.setProperty("--hel-composer-rows", String(o.rows ?? 3));
     if (o.placeholder !== undefined) ta.placeholder = o.placeholder;
     input = ta;
   }
@@ -136,10 +139,11 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   };
   if (o.onAttach) {
     el.classList.add("has-attach");
-    const attach = button(footer ?? el, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
+    const attach = button(el, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
     attach.el.classList.add("hel-composer-attach");
-    // Before the box: the grid places its cells in DOM order, and the box takes the wide middle column.
-    if (!footer) el.insertBefore(attach.el, chips.nextSibling);
+    // Inline, before the box: the grid places its cells in DOM order, and the box takes the wide middle column. In a
+    // card it floats in the bottom left corner, beside the text.
+    el.insertBefore(attach.el, footer ?? chips.nextSibling);
     attach.el.addEventListener("click", () => {
       if (busy) return;
       void Promise.resolve()
@@ -153,6 +157,7 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   const label = o.submitLabel ?? "Send";
   const send = button(footer ?? el, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
   send.el.classList.add("hel-composer-send");
+  if (footer) measureFooter(el, footer);
   if (o.hint !== undefined) {
     const hint = make(el, "div", ["hel-composer-hint"], o.hint);
     hint.id = `hel-composer-${++composerCounter}-hint`;
@@ -215,6 +220,18 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   });
   send.el.addEventListener("click", submit);
   return { el, input, setBusy, focus: () => input.focus(), clear, addAttachment, attachments: () => [...attached], footer };
+}
+
+/**
+ * A card's footer floats over the text's bottom right corner. Its width, kept in `--hel-composer-footer-width`, is how
+ * far the text stays clear of it; buttons a caller adds later (dictation, read aloud) widen it.
+ */
+function measureFooter(el: HTMLElement, footer: HTMLElement): void {
+  if (typeof ResizeObserver === "undefined") return;
+  new ResizeObserver(() => {
+    const w = footer.offsetWidth;
+    if (w) el.style.setProperty("--hel-composer-footer-width", `${w}px`);
+  }).observe(footer);
 }
 
 /**

@@ -191,14 +191,37 @@ describe("composer around a custom input", () => {
 });
 
 describe("composer card layout", () => {
-  it("puts the attach and send buttons in a footer inside the box, after the text", () => {
+  it("puts the send button in a footer inside the box and the attach button before it, both after the text", () => {
     const c = composer(host(), { onSubmit: () => {}, onAttach: () => {}, layout: "card", submitIcon: "arrow-up" });
     expect(c.el.classList.contains("is-card")).toBe(true);
     const footer = c.footer!;
     expect(footer.classList.contains("hel-composer-footer")).toBe(true);
-    expect(footer.firstElementChild!.matches(".hel-composer-attach")).toBe(true);
     expect(footer.lastElementChild!.matches(".hel-composer-send")).toBe(true);
-    expect(c.input.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const attach = c.el.querySelector(".hel-composer-attach")!;
+    expect(attach.parentElement).toBe(c.el);
+    expect(attach.nextElementSibling).toBe(footer);
+    expect(c.input.compareDocumentPosition(attach) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  // The text runs to the card's bottom edge: the buttons float in its corners and only the text's end keeps clear of them.
+  it("floats the buttons over the text's bottom corners, with no row of their own", () => {
+    expect(css).toMatch(/\.hel-composer\.is-card > \.hel-composer-footer \{ position: absolute; right: [^;]+; bottom: [^;]+; \}/);
+    expect(css).toMatch(/\.hel-composer\.is-card > \.hel-composer-attach \{ position: absolute; left: [^;]+; bottom: [^;]+; \}/);
+    expect(css).toContain(".hel-composer.is-card > .hel-composer-host .cm-content > .cm-line:last-child { padding-inline-end: calc(var(--hel-composer-footer-width");
+    expect(css).toMatch(/\.hel-composer\.is-card > textarea\.hel-composer-input \{ field-sizing: content;[^}]*max-height: var\(--hel-composer-max-height/);
+  });
+
+  it("keeps the footer's width in --hel-composer-footer-width as buttons are added", () => {
+    const callbacks: (() => void)[] = [];
+    vi.stubGlobal("ResizeObserver", class { constructor(cb: () => void) { callbacks.push(cb); } observe() {} disconnect() {} });
+    try {
+      const c = composer(host(), { onSubmit: () => {}, layout: "card", submitIcon: "arrow-up" });
+      Object.defineProperty(c.footer!, "offsetWidth", { configurable: true, get: () => 92 });
+      callbacks.forEach((cb) => cb());
+      expect(c.el.style.getPropertyValue("--hel-composer-footer-width")).toBe("92px");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("has no footer inline, and the card's look is in the stylesheet and STYLING.md", () => {
