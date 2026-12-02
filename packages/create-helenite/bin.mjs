@@ -4,7 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatSource, heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
+import { CODE_RULES, codeRulesFile, formatSource, heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = ['plugin', 'theme', 'app', 'app-pages', 'app-vite'];
@@ -192,13 +192,12 @@ for (const [rel, text] of Object.entries(extra)) {
   writeFileSync(join(dest, rel), text);
 }
 
-// A project with a package.json gets the code rules (rules/code-rules.json, the one definition, copied from this checkout) and
+// A project with a package.json gets the code rules (rules/code-rules.json, the one definition, from this checkout or vendor/) and
 // the checker, so `npm run check:size` holds the new project to the same limit as Helenite's own code.
 if (existsSync(join(dest, 'package.json'))) {
-  const extrasRoot = join(here, '../..');
-  for (const rel of ['rules/code-rules.json', 'scripts/check-file-size.mjs']) {
+  for (const rel of CODE_RULES) {
     mkdirSync(dirname(join(dest, rel)), { recursive: true });
-    cpSync(join(extrasRoot, rel), join(dest, rel));
+    cpSync(codeRulesFile(rel), join(dest, rel));
   }
   const pkgFile = join(dest, 'package.json');
   const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
