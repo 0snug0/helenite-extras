@@ -4162,10 +4162,10 @@ export const GUIDES = [
 					{
 						"list": [
 							"**Start.** Load the skill for what you are building (`helenite-apps`, `helenite-app-frameworks` or `helenite-plugins`). Read the ticket and any earlier notes first.",
-							"**Build on a ticket branch.** Keep source in the app's own folder or plugin repo, and commit built files with it.",
+							"**Put each part where it belongs.** A vault app is built into `<vault>/Apps/<Name>/` and a vault plugin lives in `<vault>/<configDir>/plugins/<id>/`, where `<vault>` is the real vault root (the `[Helenite]` context line or `helenite_context`), never a git worktree's copy of it. A `create-helenite` project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
 							"**Apply the checklist as you build.** It is cheaper to build it in than to fix it after.",
-							"**Check the result.** Take a screenshot of each screen you touched. Say which checklist rows you verified.",
-							"**Merge to `main`** and reload the app or plugin. The change is done when it is live.",
+							"**Check the result.** Take a screenshot of each screen you touched (`view_screenshot`), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed.",
+							"**Make it live.** Reload the app or plugin; for code in a git repository, merge to `main` first. The change is done when it is live.",
 							"**Close the ticket** with a note that lists the checklist rows verified."
 						]
 					}

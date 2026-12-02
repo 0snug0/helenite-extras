@@ -1,7 +1,2 @@
-/* Plugin Studio: layout for the shell only (from create-helenite's app-pages template). The look comes from the
-   design-system parts (ui-kit.js) and the design system's hel-page class: add a part before adding a rule here. */
-.app-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; }
-.app-status { display: flex; flex-wrap: wrap; gap: var(--size-4-2); margin-bottom: var(--size-4-2); }
-.app-status[hidden] { display: none; }
-.app-body { flex: 1; min-height: 0; overflow: auto; }
-.app-page[hidden] { display: none; }
+.ps-app{flex-direction:column;min-height:100%;display:flex;container:app/inline-size}.ps-page[hidden]{display:none}.ps-kit{display:contents}
+/*$vite$:1*/

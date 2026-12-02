@@ -1,6 +1,6 @@
 // Draws the generated docs (docs.js) with ui-kit parts only: a code block with a Copy action, a table, a section
 // heading, Design System links as buttons. Paragraphs and lists are plain text elements; the app has no CSS for them.
-import * as kit from "./ui-kit.js";
+import * as kit from "@helenite/ui-kit";
 import { resolveDocLink } from "./links.js";
 
 export const DESIGN_SYSTEM = "design-system";

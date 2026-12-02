@@ -1,4 +1,4 @@
-// Plugin Studio's Create page (Apps/Plugin Studio/create.js): the checks on the form, and the commands it shows run for
+// Plugin Studio's Create page (packages/plugin-studio/src/create): the checks on the form, and the commands it shows run for
 // real in a throwaway vault whose packages/ is this repository's.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -10,8 +10,10 @@ import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const app = join(root, 'Apps/Plugin Studio');
-const { brief, command, openSteps, project, rebuildCommand, scaffoldCommand } = await import(pathToFileURL(join(app, 'create.js')).href);
+const create = join(root, 'packages/plugin-studio/src/create');
+const { project, reachable, stepsOf } = await import(pathToFileURL(join(create, 'model.js')).href);
+const { command, openSteps, rebuildCommand, scaffoldCommand } = await import(pathToFileURL(join(create, 'commands.js')).href);
+const { brief } = await import(pathToFileURL(join(create, 'brief.js')).href);
 
 /** esbuild (the ui-kit bundle) and TypeScript (the plugin's types) come with `pnpm install`. */
 const installed = (() => {
@@ -57,12 +59,49 @@ test('each kind goes where Helenite loads it from', () => {
 });
 
 test('in the app repository the scaffolder is under extras/, and nothing is installed first', () => {
-  const p = project({ kind: 'app', name: 'X1', repo: 'extras/' });
+  const p = project({ kind: 'app', name: 'X1', template: 'app', repo: 'extras/' });
   assert.match(command(p), /^node extras\/packages\/create-helenite\/bin\.mjs /);
   assert.match(brief(p), /extras\/docs\/design-system\/README\.md/);
-  assert.match(command(project({ kind: 'app', name: 'X1' })), /^pnpm install &&\nnode packages\//);
+  assert.match(command(project({ kind: 'app', name: 'X1', template: 'app' })), /^pnpm install &&\nnode packages\//);
+  assert.match(command(project({ kind: 'app', name: 'X1', repo: 'extras/' })), /\nnode extras\/packages\/create-helenite\/bin\.mjs "\$HOME\/\.helenite-app-src\/x1" --template app-vite /);
   assert.match(command(project({ kind: 'theme', name: 'X1' })), /^node packages\//);
   assert.equal(project({ name: 'X1', repo: '; rm -rf /' }).repo, '', 'only the listed places');
+});
+
+test('the form has a step per screen, and a step past a wrong field shows that field', () => {
+  assert.deepEqual(stepsOf('plugin'), ['kind', 'about', 'details', 'make']);
+  assert.deepEqual(stepsOf('theme'), ['kind', 'about', 'make']);
+  assert.equal(reachable(project({}), 'make'), 'about');
+  assert.equal(reachable(project({ name: 'Fine' }), 'make'), 'make');
+  assert.equal(reachable(project({ kind: 'app', name: 'Fine', placements: [] }), 'make'), 'details');
+  assert.equal(reachable(project({ kind: 'theme', name: 'Fine' }), 'details'), 'kind', 'a theme has no details step');
+});
+
+test('a plugin brief is the plugin-creator brief: known rows answered, the rest marked unclear', () => {
+  const shared = brief(project({ name: 'Queries', surfaces: ['view', 'code-block'], settings: 'Date format\nEmpty text' }));
+  for (const part of ['| Audience | Shareable |', '| Scope | This vault |', '| Surfaces | Code block, Sidebar view |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
+  const mine = brief(project({ name: 'Queries', audience: 'just-me', scope: 'home', surfaces: ['view'] }));
+  for (const part of ['| Audience | Just me |', '| Surfaces | Sidebar view |', '| Settings | propose them yourself','plugin_scaffold {id: "queries", name: "Queries", scope: "global", template: "sidebar-view"}', 'plugin_reload']) assert.ok(mine.includes(part), part);
+  assert.ok(brief(project({ name: 'Queries' })).includes('| Surfaces | unclear: decide from the description |'));
+  assert.ok(!mine.includes('bin.mjs'), 'a single-file plugin is not scaffolded with create-helenite');
+});
+
+test('app-vite: the project goes outside the vault and the build writes the app; an app that is there stops it', (t) => {
+  const dir = vault(t);
+  const home = join(dir, 'home');
+  mkdirSync(home);
+  const p = project({ kind: 'app', name: "Eric's Books", id: 'books', description: 'Lists "books".' });
+  assert.equal(p.template, 'app-vite', 'a new app is built with Vite by default');
+  const r = spawnSync('sh', ['-e', '-c', scaffoldCommand(p).replace(/pnpm install &&\n/, '')], { cwd: dir, encoding: 'utf8', env: { ...process.env, HOME: home } });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(existsSync(join(home, '.helenite-app-src/books/src/main.jsx')), 'the source is outside the vault');
+  assert.match(readFileSync(join(dir, "Apps/Eric's Books/app.md"), 'utf8'), /^id: books$/m);
+  assert.ok(!existsSync(join(dir, "Apps/Eric's Books/node_modules")));
+  const again = spawnSync('sh', ['-e', '-c', command(p).replace(/pnpm install &&\n/, '')], { cwd: dir, encoding: 'utf8', env: { ...process.env, HOME: home } });
+  assert.notEqual(again.status, 0);
+  assert.match(again.stderr, /Apps\/Eric's Books is already there/);
+  assert.match(rebuildCommand(p), /^\(cd "\$HOME\/\.helenite-app-src\/books" && npm run build\)$/);
+  assert.ok(openSteps(p).some((s) => s.includes('~/.helenite-app-src/books')));
 });
 
 test('typed control characters never reach the command or the brief', () => {
@@ -75,7 +114,9 @@ test('the brief carries the description, the scaffold command, the folders not t
   const p = project({ name: 'Reading list', description: 'List my books.' });
   const text = brief(p);
   for (const part of ['List my books.', scaffoldCommand(p), '"Projects/reading-list" or ".helenite/plugins/reading-list"', 'Never overwrite', 'helenite-plugin-creator', 'docs/design-system/README.md', rebuildCommand(p)]) assert.ok(text.includes(part), part);
-  assert.match(brief(project({ kind: 'app', name: 'Reading list' })), /ui-kit\.js[\s\S]*app_open reading-list/);
+  assert.match(brief(project({ kind: 'app', name: 'Reading list', template: 'app' })), /ui-kit\.js[\s\S]*app_open reading-list/);
+  const vite = brief(project({ kind: 'app', name: 'Reading list', placements: ['tab'], notes: 'Books/**' }));
+  for (const part of ['helenite-app-frameworks', '--app-dir \'Apps/Reading list\'', 'useRoute', 'It shows in: a tab', 'Books/**', 'npm run build', 'app_open reading-list', 'design-check.mjs "$HOME/.helenite-app-src/reading-list"']) assert.ok(vite.includes(part), part);
   for (const kind of ['plugin', 'app', 'theme']) assert.ok(openSteps(project({ kind, name: 'N1' })).length >= 2);
 });
 

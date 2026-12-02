@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks plugins, vault apps and themes against the design system, with the same module as Plugin Studio's Check page
-// (Apps/Plugin Studio/check). See docs/dev/design-system.md, "Check a project".
+// (packages/plugin-studio/src/check). See docs/dev/design-system.md, "Check a project".
 //
 //   node scripts/design-check.mjs <folder>... [--json] [--kind plugin|app|theme|code]
 //
@@ -8,7 +8,7 @@
 import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { check, kindOf, sources } from "../Apps/Plugin Studio/check/index.js";
+import { check, kindOf, sources } from "../packages/plugin-studio/src/check/index.js";
 
 const KINDS = ["plugin", "app", "theme", "code"];
 const USAGE = `Usage: node scripts/design-check.mjs <folder>... [--json] [--kind ${KINDS.join("|")}]`;
