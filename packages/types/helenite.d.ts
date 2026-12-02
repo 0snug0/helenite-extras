@@ -582,6 +582,8 @@ declare module 'helenite/internal/ui/src/toggle' {
       disabled?: boolean;
       /** Names the switch without showing the label (a row that shows the name elsewhere). */
       hideLabel?: boolean;
+      /** Draws it as a small checkbox pill ("✓ Worktree") for a row of compact options, in place of the switch. */
+      pill?: boolean;
       onChange?: (v: boolean) => void;
   }
   export interface ToggleHandle {
@@ -1115,6 +1117,11 @@ declare module 'helenite/internal/ui/src/composer' {
        * failure is asked for again on the next keystroke, a non-empty list is kept.
        */
       slashCommands?: () => SlashCommand[] | Promise<SlashCommand[]>;
+      /**
+       * `inline` (default): the send button sits beside the box. `card`: one rounded box holds the text and, under it, a
+       * footer row with the attach button at the start and the send button at the end (`footer`, for more buttons).
+       */
+      layout?: "inline" | "card";
   }
   export interface ComposerHandle {
       el: HTMLElement;
@@ -1126,6 +1133,8 @@ declare module 'helenite/internal/ui/src/composer' {
       /** Adds an attachment chip; returns a function that removes it. */
       addAttachment(a: ComposerAttachment): () => void;
       attachments(): ComposerAttachment[];
+      /** With `layout: "card"`, the row under the text inside the box; the send button is its last child. */
+      footer: HTMLElement | null;
   }
   /** A multiline text box with a send button. Empty (or blank) text is not sent, unless `allowEmpty` or it has an attachment. */
   export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandle;

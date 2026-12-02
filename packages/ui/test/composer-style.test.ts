@@ -189,3 +189,22 @@ describe("composer around a custom input", () => {
     expect(styling).toContain("| `hel-composer-host` |");
   });
 });
+
+describe("composer card layout", () => {
+  it("puts the attach and send buttons in a footer inside the box, after the text", () => {
+    const c = composer(host(), { onSubmit: () => {}, onAttach: () => {}, layout: "card", submitIcon: "arrow-up" });
+    expect(c.el.classList.contains("is-card")).toBe(true);
+    const footer = c.footer!;
+    expect(footer.classList.contains("hel-composer-footer")).toBe(true);
+    expect(footer.firstElementChild!.matches(".hel-composer-attach")).toBe(true);
+    expect(footer.lastElementChild!.matches(".hel-composer-send")).toBe(true);
+    expect(c.input.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("has no footer inline, and the card's look is in the stylesheet and STYLING.md", () => {
+    expect(composer(host(), { onSubmit: () => {} }).footer).toBeNull();
+    expect(css).toContain(".hel-composer.is-card {");
+    expect(css).toContain(".hel-composer-footer {");
+    expect(styling).toContain("| `hel-composer-footer` |");
+  });
+});
