@@ -1500,11 +1500,14 @@ function composer(parent, o) {
   return { el: el2, input: input2, setBusy, focus: () => input2.focus(), clear: clear2, addAttachment, attachments: () => [...attached], footer };
 }
 function measureFooter(el2, footer) {
-  if (typeof ResizeObserver === "undefined") return;
-  new ResizeObserver(() => {
+  const measure = () => {
     const w = footer.offsetWidth;
     if (w) el2.style.setProperty("--hel-composer-footer-width", `${w}px`);
-  }).observe(footer);
+  };
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(measure).observe(footer, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+  }
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(measure).observe(footer);
 }
 function hostInput(el2, input2, rows) {
   let box = input2;
