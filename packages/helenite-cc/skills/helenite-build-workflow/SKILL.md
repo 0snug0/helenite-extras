@@ -8,10 +8,10 @@ description: Use whenever building or changing a Helenite app, plugin or theme. 
 The full workflow and checklist is in `docs/dev/app-build-workflow.md` in helenite-extras. Read it before you build. The steps and checklist below are the default. Build that way unless the user asks for something else, and then do what they ask.
 
 1. Load the skill for what you are building: `helenite-app-frameworks` for a new app (`helenite-apps` for the manifest and api), `helenite-plugin-creator` for a new plugin (`helenite-plugins` for the API).
-2. Build on a ticket branch, not the vault's or repo's main checkout.
+2. Put each part where it belongs. A vault app or vault plugin is written into the vault itself: the app's built files into `<vault>/Apps/<Name>/` (create-helenite `--app-dir`), a plugin into `<vault>/<configDir>/plugins/<id>/` (`plugin_scaffold` does this). `<vault>` is the root in the `[Helenite]` context line or `helenite_context`, never your working directory: a ticket session runs in a git worktree, and files written to the worktree's copy of the vault are not what Helenite loads. Project sources (`create-helenite` projects) stay outside the vault, in `~/.helenite-app-src/<id>`. Code in a git repository (Helenite itself, a published plugin) is built on a ticket branch, not the main checkout.
 3. Apply the UI checklist as you build, not after.
-4. Before saying it is done, take a `view_screenshot` of each screen you touched and say which checklist rows you checked.
-5. Merge to `main` and reload the app or plugin. Confirm it is live. A change that is not on `main` is not done.
+4. Before saying it is done, take a `view_screenshot` of each screen you touched (target `helenite-app` for an app, the view type for a plugin view), walk the screens with the tab's Back and Forward buttons, read `plugin_logs` with the app or plugin id, and report what the logs showed (an empty list is "no errors") and which checklist rows you checked.
+5. Reload the app or plugin (`app_reload` / `plugin_reload`) and confirm it is live. For code in a git repository, merge to `main` first: a change that is not on `main` is not done.
 6. Keep to the code rules: no hand-written source file over 500 lines, checked with `npm run check:size` or the checker `helenite-apps` and `helenite-plugins` name.
 
 Checklist, every screen:
