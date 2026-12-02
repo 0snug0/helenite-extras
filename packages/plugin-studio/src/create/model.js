@@ -1,17 +1,48 @@
-// What the Create page makes: the checks on the form, the create-helenite command, the brief an agent gets and how to
-// open the result. No DOM, so the tests run it in Node. packages/create-helenite is the only scaffolder: this file says
-// how to call it and where to put what it writes.
+// What the Create form holds and checks: the kinds, the choices each kind asks for, the form's steps and the project it
+// describes. No DOM, so the tests run it in Node. packages/create-helenite is the only scaffolder: commands.js says how to
+// call it, brief.js what an agent gets. The plugin choices are the rows of the helenite-plugin-creator skill's brief.
 
 export const KINDS = [
-	{ value: "plugin", text: "Plugin" },
-	{ value: "app", text: "Vault app" },
-	{ value: "theme", text: "Theme" },
+	{ value: "plugin", text: "Plugin", detail: "Runs inside Helenite: views, commands, code blocks, settings. Uses the ui parts of the helenite module." },
+	{ value: "app", text: "Vault app", detail: "A sandboxed app in this vault's Apps folder, made from your notes. Built with Vite, drawn with design-system parts or theme variables." },
+	{ value: "theme", text: "Theme", detail: "A stylesheet over Helenite's variables and public hel- classes, for light and dark." },
 ];
 
-/** The vault app templates that draw with the design-system parts (create-helenite's `app` and `app-pages`). */
+/** create-helenite's app templates. Vite and Preact is the default for a new app (the helenite-app-frameworks skill). */
 export const APP_TEMPLATES = [
-	{ value: "app", text: "One screen" },
-	{ value: "app-pages", text: "Several pages, with a nav bar" },
+	{ value: "app-vite", text: "Vite and Preact", detail: "Components, state and a route for Back and Forward. The source lives outside the vault; the build writes the app." },
+	{ value: "app", text: "One screen", detail: "A single page of design-system parts (ui-kit.js), no build step." },
+	{ value: "app-pages", text: "Several pages", detail: "A nav bar and one page per tab, drawn with design-system parts, no build step." },
+];
+
+/** Who a plugin is for: how much care the build gets (helenite-plugin-creator, "Audience"). */
+export const AUDIENCES = [
+	{ value: "shareable", text: "Shareable", detail: "A TypeScript project: edge cases, honest permissions, settings for every option, a README and a test." },
+	{ value: "just-me", text: "Just me", detail: "A single main.js in the plugins folder: the happy path, Helenite only." },
+];
+
+/** Where a plugin is installed (helenite-plugin-creator, "Scope"). */
+export const SCOPES = [
+	{ value: "vault", text: "This vault", detail: "Tied to this vault's notes, folders or apps." },
+	{ value: "home", text: "Home (every vault)", detail: "A generic capability, with settings that can differ per vault." },
+];
+
+/** What a plugin adds to Helenite (helenite-plugin-creator, "Surfaces"). The first one picked chooses plugin_scaffold's template. */
+export const SURFACES = [
+	{ value: "code-block", text: "Code block", detail: "Renders a fenced block in notes.", template: "settings-tab" },
+	{ value: "view", text: "Sidebar view", detail: "A pane of its own, in a tab or a side panel.", template: "sidebar-view" },
+	{ value: "command", text: "Command", detail: "Runs from the command palette.", template: "command" },
+	{ value: "ribbon", text: "Ribbon icon", detail: "A button in the vault rail.", template: "ribbon-action" },
+	{ value: "status-bar", text: "Status bar item", detail: "A short live readout.", template: "command" },
+	{ value: "settings", text: "Settings tab", detail: "Its own page in Settings.", template: "settings-tab" },
+	{ value: "modal", text: "Dialog", detail: "A modal it opens.", template: "command" },
+];
+
+/** Where a vault app may show (the view's `placement`). */
+export const PLACEMENTS = [
+	{ value: "tab", text: "A tab" },
+	{ value: "sidebar", text: "A side panel" },
+	{ value: "embed", text: "Embedded in a note" },
 ];
 
 /** Where helenite-extras is, from the vault's folder: it is the vault, or the app repository holds it under extras/. */
@@ -19,6 +50,12 @@ export const REPOS = [
 	{ value: "", text: "This vault" },
 	{ value: "extras/", text: "The extras/ folder of this vault" },
 ];
+
+/** The form's steps, in order. Each is a screen of its own, so Back and Forward walk them. */
+export function stepsOf(kind) {
+	return kind === "theme" ? ["kind", "about", "make"] : ["kind", "about", "details", "make"];
+}
+export const STEP_TITLES = { kind: "What to make", about: "Name and purpose", details: "Details", make: "Make it" };
 
 // create-helenite's own rules (bin.mjs), repeated so the form can say what is wrong before anything runs.
 const ID = /^[a-z][a-z0-9-]{1,40}$/;
@@ -30,17 +67,24 @@ export const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").r
 
 // Control characters never reach a terminal: what is typed here is pasted into one.
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029]/g;
-const clean = (s) => String(s ?? "").replace(/\r\n?/g, "\n").replace(CONTROL, " ").trim();
-const oneLine = (s) => clean(s).replace(/\s+/g, " ");
+export const clean = (s) => String(s ?? "").replace(/\r\n?/g, "\n").replace(CONTROL, " ").trim();
+export const oneLine = (s) => clean(s).replace(/\s+/g, " ");
 
 /** A word for sh and zsh, quoted. */
 export const quote = (s) => `'${String(s).replaceAll("'", "'\\''")}'`;
 
 const among = (list, value) => (list.some((o) => o.value === value) ? value : list[0].value);
+const someOf = (list, values) => (Array.isArray(values) ? list.map((o) => o.value).filter((v) => values.includes(v)) : []);
+
+/** A new form: a plugin, every choice at its default. */
+export function emptyForm() {
+	return { kind: "plugin", name: "", id: "", description: "", template: "app-vite", repo: "", audience: "shareable", scope: "vault", surfaces: [], settings: "", placements: ["tab", "sidebar", "embed"], notes: "" };
+}
 
 /**
  * The form's values, checked. `errors` names the fields that are wrong; `ok` means the command can be shown.
- * `folder` is what create-helenite writes, `installed` (plugins only) is where Helenite loads the build from.
+ * `folder` is what create-helenite writes (an app's folder in the vault, even when its source lives elsewhere), `source`
+ * is an app-vite project's folder outside the vault, `installed` (plugins only) is where Helenite loads the build from.
  */
 export function project(form = {}) {
 	const kind = among(KINDS, form.kind);
@@ -54,111 +98,35 @@ export function project(form = {}) {
 		else if (kind === "plugin" && id.startsWith("core-")) errors.id = "Helenite keeps ids that start with core- for its own plugins.";
 		else if (kind === "app" && TAKEN_APPS.includes(id)) errors.id = `An app with the id ${id} ships with helenite-extras. Pick another.`;
 	}
+	const template = kind === "app" ? among(APP_TEMPLATES, form.template) : kind;
+	const placements = someOf(PLACEMENTS, form.placements ?? emptyForm().placements);
+	if (kind === "app" && !placements.length) errors.placements = "Pick at least one place for the app to show.";
 	const folder = kind === "app" ? `Apps/${name}` : kind === "theme" ? `.helenite/themes/${name}` : `Projects/${id}`;
 	return {
-		kind, name, id, errors, folder,
+		kind, name, id, errors, folder, template,
+		source: template === "app-vite" ? `$HOME/.helenite-app-src/${id}` : null,
 		installed: kind === "plugin" ? `.helenite/plugins/${id}` : null,
 		description: clean(form.description),
-		template: kind === "app" ? among(APP_TEMPLATES, form.template) : kind,
 		repo: among(REPOS, form.repo),
+		audience: among(AUDIENCES, form.audience),
+		scope: among(SCOPES, form.scope),
+		surfaces: someOf(SURFACES, form.surfaces),
+		settings: clean(form.settings),
+		placements,
+		notes: oneLine(form.notes),
 		ok: Object.keys(errors).length === 0,
 	};
 }
 
-/** Installs the packages create-helenite needs, in a helenite-extras vault (the app repository has them already). */
-const needsInstall = (p) => p.repo === "" && p.kind !== "theme";
-
-/** Runs create-helenite from the vault's folder. It refuses a folder that holds anything. */
-export function scaffoldCommand(p) {
-	const flags = [`--template ${p.template}`, `--name ${quote(p.name)}`];
-	if (p.id) flags.push(`--id ${p.id}`);
-	if (p.description) flags.push(`--description ${quote(oneLine(p.description))}`);
-	const run = `node ${p.repo}packages/create-helenite/bin.mjs ${quote(p.folder)} ${flags.join(" ")}`;
-	return needsInstall(p) ? `pnpm install &&\n${run}` : run;
+/** The step a project may be shown at: a later step with errors falls back to the step that has the field. */
+export function reachable(p, step) {
+	const steps = stepsOf(p.kind);
+	const at = steps.includes(step) ? step : steps[0];
+	if (steps.indexOf(at) <= steps.indexOf("about")) return at;
+	if (p.errors.name || p.errors.id) return "about";
+	if (at === "make" && p.errors.placements) return "details";
+	return at;
 }
 
-const build = (p) => `(cd ${quote(p.folder)} && npm install && npm run build)`;
-// The last mkdir has no -p: it fails, and nothing is copied, when a plugin with this id is there already.
-const install = (p) => `mkdir -p .helenite/plugins &&\nmkdir ${quote(p.installed)} &&\ncp ${quote(p.folder)}/dist/* ${quote(`${p.installed}/`)}`;
-
-// Said before anything is downloaded or written, not by the install step's mkdir at the very end.
-const notInstalled = (p) => `{ [ ! -e ${quote(p.installed)} ] || { echo ${quote(`${p.installed} is already there`)} >&2; false; }; }`;
-
-/** Everything an author without an agent runs, from the vault's folder, to get something Helenite can load. */
-export function command(p) {
-	return p.kind === "plugin" ? [notInstalled(p), scaffoldCommand(p), build(p), install(p)].join(" &&\n") : scaffoldCommand(p);
-}
-
-/** A plugin's later builds: copy into the folder the first command made. */
-export function rebuildCommand(p) {
-	return `(cd ${quote(p.folder)} && npm run build) &&\ncp ${quote(p.folder)}/dist/* ${quote(`${p.installed}/`)}`;
-}
-
-/** How to open or load what was made. */
-export function openSteps(p) {
-	if (p.kind === "plugin") {
-		return [
-			"Restart Helenite: it finds a new plugin folder when it starts.",
-			`Open Settings, Community plugins, and switch ${p.name} on for this vault. Helenite asks first, because the new plugin declares no permissions.`,
-			`Run “${p.name}: Say hello” from the command palette.`,
-		];
-	}
-	if (p.kind === "app") {
-		return [
-			`Helenite lists ${p.folder} by itself (run “Apps: Rescan apps” if it does not).`,
-			"Open it with the button below or with “Apps: Open app…”, and approve its permissions.",
-		];
-	}
-	return [
-		`Open Settings, Appearance, and pick ${p.name} under Themes.`,
-		"After you edit theme.css, pick another theme and then this one again, or restart.",
-	];
-}
-
-const NOUN = { plugin: "plugin", app: "vault app", theme: "theme" };
-const SKILLS = {
-	plugin: "Load the helenite-plugin-creator and helenite-plugins skills.",
-	app: "Load the helenite-apps skill.",
-	theme: "Read the theme guide first.",
-};
-const GUIDE = { plugin: "docs/dev/plugins.md", app: "docs/dev/vault-apps.md", theme: "docs/dev/themes.md" };
-
-/** The message an agent session gets. */
-export function brief(p) {
-	const folders = [p.folder, p.installed].filter(Boolean);
-	const parts = {
-		plugin: "Draw with the `ui` parts of the `helenite` module before any markup of your own.",
-		app: "Draw with the parts of ./ui-kit.js before any markup of your own, and keep Back and Forward working.",
-		theme: "Style it by overriding variables and the public hel- classes: colours belong in the theme's variables.",
-	}[p.kind];
-	const finish = {
-		plugin: `Build it and install the build:\n\n\`\`\`sh\n${build(p)} &&\n${install(p)}\n\`\`\`\n\nAfter later changes:\n\n\`\`\`sh\n${rebuildCommand(p)}\n\`\`\`\n\nThen check plugin_logs. If Helenite does not list the plugin yet, tell me to restart it.`,
-		app: `Reload the apps (app_reload), open it (app_open ${p.id}), look at it (view_screenshot) and read its logs (plugin_logs).`,
-		theme: "Tell me to pick it under Settings, Appearance. Check it in light and in dark.",
-	}[p.kind];
-	const checked = `node ${p.repo}scripts/design-check.mjs ${quote(p.folder)}`;
-	return `Create a Helenite ${NOUN[p.kind]} in this vault, then make it do what is described.
-
-Name: ${p.name}${p.id ? `\nId: ${p.id}` : ""}
-Folder: ${p.folder}
-
-What it should do:
-${p.description || "Nothing beyond what the template does."}
-
-${SKILLS[p.kind]} Guide: ${p.repo}${GUIDE[p.kind]}.
-
-1. If ${folders.map((f) => `"${f}"`).join(" or ")} already exists, stop and tell me. Never overwrite, move or delete an existing folder.
-2. From the vault's folder, scaffold it with create-helenite (do not write the project's files from nothing):
-
-\`\`\`sh
-${scaffoldCommand(p)}
-\`\`\`
-
-3. Change it to do what is described. ${parts} Do not hard-code a colour, spacing, radius or font where a token exists, do not hand-build a control a part covers, and do not restyle a part with CSS${p.kind === "theme" ? " outside the public classes" : ""}. The parts and tokens are in ${p.repo}docs/design-system/README.md and STYLING.md.
-4. ${finish}
-5. Run the design-system check and fix its findings:
-
-\`\`\`sh
-${checked}
-\`\`\``;
-}
+/** The choice's text, for a summary. */
+export const textOf = (list, value) => list.find((o) => o.value === value)?.text ?? value;

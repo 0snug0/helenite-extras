@@ -1,4 +1,4 @@
-// The design-system checker (Apps/Plugin Studio/check) and its command line script (scripts/design-check.mjs). The
+// The design-system checker (packages/plugin-studio/src/check) and its command line script (scripts/design-check.mjs). The
 // Check page runs the same module; helenite's plugins/core-build/test/plugin-studio.test.ts compares the two.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -10,7 +10,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DS_SECTIONS } from '../scripts/plugin-studio-docs.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const mod = (p) => import(pathToFileURL(join(root, 'Apps/Plugin Studio/check', p)).href);
+const mod = (p) => import(pathToFileURL(join(root, 'packages/plugin-studio/src/check', p)).href);
 const { check, kindOf, wanted, sources, RULES } = await mod('index.js');
 const data = await mod('data.js');
 
@@ -335,7 +335,7 @@ test('script: bad usage exits 2', (t) => {
 
 /** What must stay clean. */
 const CLEAN = [
-  'Apps/Plugin Studio', 'Apps/Design System', 'templates/movie-tv', 'templates/work-home/setup/home-app',
+  'packages/plugin-studio', 'Apps/Plugin Studio', 'Apps/Design System', 'templates/movie-tv', 'templates/work-home/setup/home-app',
   ...['catalog/plugins', 'packages/create-helenite/templates'].flatMap((dir) => readdirSync(join(root, dir)).filter((n) => !n.startsWith('.')).map((n) => `${dir}/${n}`)),
 ];
 

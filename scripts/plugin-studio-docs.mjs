@@ -1,16 +1,17 @@
 #!/usr/bin/env node
-// Builds `Apps/Plugin Studio/docs.js` (and its `ui-kit.js` bundle) from the developer guide (docs/dev) and the design-system reference
-// (docs/design-system/README.md), so the app never holds hand-copied text, and `check/data.js`, the names and tokens the
-// design-system checks know, from the base theme, ui-kit.css and STYLING.md. `--check` exits 1 when a committed file is
-// stale (test/plugin-studio.test.mjs runs it). Run `node scripts/plugin-studio-docs.mjs` after editing those files or ui-kit.
+// Builds Plugin Studio's `src/docs/docs.js` (in packages/plugin-studio, which Vite builds into Apps/Plugin Studio) from
+// the developer guide (docs/dev) and the design-system reference (docs/design-system/README.md), so the app never holds
+// hand-copied text, and `src/check/data.js`, the names and tokens the design-system checks know, from the base theme,
+// ui-kit.css and STYLING.md. `--check` exits 1 when a generated file is stale (test/plugin-studio.test.mjs runs it).
+// Run `node scripts/plugin-studio-docs.mjs` after editing those files, then `pnpm --filter @helenite/plugin-studio build`.
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { uiKitBundle } from "../packages/create-helenite/assets.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-export const APP = join(root, "Apps/Plugin Studio");
-export const OUT = join(APP, "docs.js");
+/** The app's source project; its build is Apps/Plugin Studio. */
+export const APP = join(root, "packages/plugin-studio");
+export const OUT = join(APP, "src/docs/docs.js");
 
 /** The guides, in reading order. `kind` is what the guide is mostly about: plugin, app or theme. */
 export const GUIDES = [
@@ -285,9 +286,9 @@ export function renderData() {
 	].join("\n");
 }
 
-/** The generated files, by name inside the app folder. */
+/** The generated files, by path inside the app's source project. */
 export async function outputs() {
-	return { "docs.js": render(), "ui-kit.js": await uiKitBundle(), "check/data.js": renderData() };
+	return { "src/docs/docs.js": render(), "src/check/data.js": renderData() };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -306,7 +307,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			old = readFileSync(file, "utf8");
 		} catch {}
 		if (old !== text) {
-			console.error(`Apps/Plugin Studio/${name} is stale: run node scripts/plugin-studio-docs.mjs`);
+			console.error(`packages/plugin-studio/${name} is stale: run node scripts/plugin-studio-docs.mjs`);
 			stale = true;
 		}
 	}
