@@ -224,6 +224,21 @@ describe("composer card layout", () => {
     }
   });
 
+  // A resize observer reports only when the page paints: a window that is not drawn (hidden, or a headless test run)
+  // never hears from it, so a button added to the footer is measured at once.
+  it("measures the footer when a button is added, without waiting for a resize observer", async () => {
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    try {
+      const c = composer(host(), { onSubmit: () => {}, layout: "card", submitIcon: "arrow-up" });
+      Object.defineProperty(c.footer!, "offsetWidth", { configurable: true, get: () => 92 });
+      c.footer!.prepend(document.createElement("button"));
+      await tick();
+      expect(c.el.style.getPropertyValue("--hel-composer-footer-width")).toBe("92px");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("has no footer inline, and the card's look is in the stylesheet and STYLING.md", () => {
     expect(composer(host(), { onSubmit: () => {} }).footer).toBeNull();
     expect(css).toContain(".hel-composer.is-card {");
