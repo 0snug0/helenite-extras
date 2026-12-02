@@ -317,13 +317,22 @@ button.hel-button.is-armed, button.hel-button.is-armed:hover:not(:disabled) { ba
 .hel-frame-dialog-box > .modal-content > :first-child > .hel-heading:first-child { margin-top: 0; }
 /* A toolbar in a disclosure's always-shown row sits in the card's padding, at the small size */
 .hel-disclosure-peek > .hel-toolbar { margin: 0; padding: var(--size-4-2) var(--size-4-4) var(--size-4-2); font-size: var(--font-ui-smaller); }
-/* Composer, card layout: one rounded box holds the text and a footer row with the attach and send buttons. */
-.hel-composer.is-card { display: flex; flex-direction: column; align-items: stretch; gap: var(--size-2-3); padding: var(--size-4-2) var(--size-4-2) var(--size-2-3) var(--size-4-3); background-color: var(--background-modifier-form-field); box-shadow: var(--input-shadow); border-radius: var(--hel-composer-card-radius, var(--radius-l)); cursor: text; transition: box-shadow 0.12s ease-in-out; }
+/* Composer, card layout: one rounded box whose text runs to its bottom edge. The send button (and the footer's other
+   buttons) float in the bottom right corner, the attach button in the bottom left; the text keeps clear of them. */
+.hel-composer.is-card { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: var(--size-2-3); padding: var(--size-4-2) var(--size-4-2) var(--size-2-3) var(--size-4-3); background-color: var(--background-modifier-form-field); box-shadow: var(--input-shadow); border-radius: var(--hel-composer-card-radius, var(--radius-l)); cursor: text; transition: box-shadow 0.12s ease-in-out; }
 .hel-composer.is-card:hover:not(:focus-within) { box-shadow: var(--input-shadow-hover); }
 .hel-composer.is-card:focus-within { box-shadow: var(--hel-ring-focus); }
-.hel-composer.is-card > .hel-composer-host, .hel-composer.is-card > .hel-composer-host:is(:hover, :focus-within), .hel-composer.is-card > textarea.hel-composer-input, .hel-composer.is-card > textarea.hel-composer-input:is(:hover, :focus) { padding: var(--size-2-2) var(--size-2-2) 0 0; border: 0; background: transparent; box-shadow: none; border-radius: 0; resize: none; }
+/* The bottom padding centres the last line on the corner's buttons. */
+.hel-composer.is-card > .hel-composer-host, .hel-composer.is-card > .hel-composer-host:is(:hover, :focus-within), .hel-composer.is-card > textarea.hel-composer-input, .hel-composer.is-card > textarea.hel-composer-input:is(:hover, :focus) { padding: var(--size-2-2) var(--size-2-2) var(--size-2-2) 0; border: 0; background: transparent; box-shadow: none; border-radius: 0; resize: none; }
+/* The editor's last line stops short of the buttons; the lines above it use the full width. */
+.hel-composer.is-card > .hel-composer-host .cm-content > .cm-line:last-child { padding-inline-end: calc(var(--hel-composer-footer-width, var(--hel-composer-button-size, 28px)) + var(--size-2-1)); }
+/* A textarea cannot shorten one line, so its text wraps before the buttons' column; it grows with its text, then scrolls. */
+.hel-composer.is-card > textarea.hel-composer-input, .hel-composer.is-card > textarea.hel-composer-input:is(:hover, :focus) { padding-inline-end: calc(var(--hel-composer-footer-width, var(--hel-composer-button-size, 28px)) + var(--size-2-1)); }
+.hel-composer.is-card > textarea.hel-composer-input { field-sizing: content; line-height: 1.5; min-height: calc(var(--hel-composer-rows, 3) * 1.5em + 2 * var(--size-2-2)); max-height: var(--hel-composer-max-height, 320px); overflow-y: auto; }
+.hel-composer.is-card.has-attach > :is(.hel-composer-host, textarea.hel-composer-input) { padding-inline-start: var(--hel-composer-button-size, 28px); }
 .hel-composer-footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--size-2-1); min-height: var(--hel-composer-button-size, 28px); cursor: default; }
-.hel-composer-footer > .hel-composer-attach { margin-inline-end: auto; }
+.hel-composer.is-card > .hel-composer-footer { position: absolute; right: var(--size-4-2); bottom: var(--size-2-3); }
+.hel-composer.is-card > .hel-composer-attach { position: absolute; left: var(--size-4-2); bottom: var(--size-2-3); }
 .hel-composer.is-card .hel-composer-send.clickable-icon { width: var(--hel-composer-button-size, 28px); height: var(--hel-composer-button-size, 28px); padding: 0; border-radius: var(--radius-m); background-color: var(--interactive-accent); color: var(--text-on-accent); }
 .hel-composer.is-card .hel-composer-send.clickable-icon:hover:not(:disabled) { background-color: var(--interactive-accent-hover); color: var(--text-on-accent); }
 .hel-composer.is-card .hel-composer-send.clickable-icon:disabled { opacity: 0.5; }

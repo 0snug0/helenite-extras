@@ -1389,6 +1389,7 @@ function composer(parent, o) {
   } else {
     const ta = make(el2, "textarea", ["hel-composer-input"]);
     ta.rows = o.rows ?? 3;
+    ta.style.setProperty("--hel-composer-rows", String(o.rows ?? 3));
     if (o.placeholder !== void 0) ta.placeholder = o.placeholder;
     input2 = ta;
   }
@@ -1426,9 +1427,9 @@ function composer(parent, o) {
   };
   if (o.onAttach) {
     el2.classList.add("has-attach");
-    const attach = button(footer ?? el2, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
+    const attach = button(el2, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
     attach.el.classList.add("hel-composer-attach");
-    if (!footer) el2.insertBefore(attach.el, chips.nextSibling);
+    el2.insertBefore(attach.el, footer ?? chips.nextSibling);
     attach.el.addEventListener("click", () => {
       if (busy) return;
       void Promise.resolve().then(o.onAttach).then((list) => {
@@ -1439,6 +1440,7 @@ function composer(parent, o) {
   const label = o.submitLabel ?? "Send";
   const send = button(footer ?? el2, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
   send.el.classList.add("hel-composer-send");
+  if (footer) measureFooter(el2, footer);
   if (o.hint !== void 0) {
     const hint = make(el2, "div", ["hel-composer-hint"], o.hint);
     hint.id = `hel-composer-${++composerCounter}-hint`;
@@ -1496,6 +1498,13 @@ function composer(parent, o) {
   });
   send.el.addEventListener("click", submit);
   return { el: el2, input: input2, setBusy, focus: () => input2.focus(), clear: clear2, addAttachment, attachments: () => [...attached], footer };
+}
+function measureFooter(el2, footer) {
+  if (typeof ResizeObserver === "undefined") return;
+  new ResizeObserver(() => {
+    const w = footer.offsetWidth;
+    if (w) el2.style.setProperty("--hel-composer-footer-width", `${w}px`);
+  }).observe(footer);
 }
 function hostInput(el2, input2, rows) {
   let box = input2;

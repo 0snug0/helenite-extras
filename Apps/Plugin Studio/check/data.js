@@ -283,6 +283,7 @@ export const VARIABLES = [
 	"--hel-column-min",
 	"--hel-composer-button-size",
 	"--hel-composer-card-radius",
+	"--hel-composer-footer-width",
 	"--hel-composer-max-height",
 	"--hel-composer-rows",
 	"--hel-composer-thumb-cursor",

@@ -1118,8 +1118,9 @@ declare module 'helenite/internal/ui/src/composer' {
        */
       slashCommands?: () => SlashCommand[] | Promise<SlashCommand[]>;
       /**
-       * `inline` (default): the send button sits beside the box. `card`: one rounded box holds the text and, under it, a
-       * footer row with the attach button at the start and the send button at the end (`footer`, for more buttons).
+       * `inline` (default): the send button sits beside the box. `card`: one rounded box holds the text, which runs to its
+       * bottom edge; the send button (`footer`, for more buttons) floats in the bottom right corner and the attach button
+       * in the bottom left, and the text keeps clear of them.
        */
       layout?: "inline" | "card";
   }
@@ -1133,7 +1134,7 @@ declare module 'helenite/internal/ui/src/composer' {
       /** Adds an attachment chip; returns a function that removes it. */
       addAttachment(a: ComposerAttachment): () => void;
       attachments(): ComposerAttachment[];
-      /** With `layout: "card"`, the row under the text inside the box; the send button is its last child. */
+      /** With `layout: "card"`, the buttons in the box's bottom right corner; the send button is its last child. */
       footer: HTMLElement | null;
   }
   /** A multiline text box with a send button. Empty (or blank) text is not sent, unless `allowEmpty` or it has an attachment. */
