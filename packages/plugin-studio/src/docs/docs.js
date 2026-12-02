@@ -764,6 +764,16 @@ export const GUIDES = [
 					},
 					{
 						"kind": "section",
+						"id": "watch-format",
+						"title": "Width formats"
+					},
+					{
+						"kind": "section",
+						"id": "pane-context",
+						"title": "Pane context"
+					},
+					{
+						"kind": "section",
 						"id": "states",
 						"title": "States"
 					},
@@ -801,6 +811,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "media",
 						"title": "Posters and media cards"
+					},
+					{
+						"kind": "section",
+						"id": "artwork",
+						"title": "Artwork"
 					},
 					{
 						"kind": "section",
@@ -1348,6 +1363,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "states",
 						"title": "States"
+					},
+					{
+						"kind": "section",
+						"id": "loading-line",
+						"title": "Loading line"
 					}
 				]
 			},
@@ -1607,6 +1627,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "buttons",
 						"title": "Buttons"
+					},
+					{
+						"kind": "section",
+						"id": "artwork",
+						"title": "Artwork"
 					}
 				]
 			},
@@ -2335,8 +2360,8 @@ export const GUIDES = [
 				"links": [
 					{
 						"kind": "section",
-						"id": "pane-header",
-						"title": "Pane header"
+						"id": "pane-context",
+						"title": "Pane context"
 					}
 				]
 			},
@@ -2380,8 +2405,8 @@ export const GUIDES = [
 					},
 					{
 						"kind": "section",
-						"id": "pane-header",
-						"title": "Pane header"
+						"id": "pane-context",
+						"title": "Pane context"
 					}
 				]
 			},
@@ -2679,6 +2704,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "list-rows",
 						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "secret-prompt",
+						"title": "Secret prompt"
 					}
 				]
 			},
@@ -3089,8 +3119,8 @@ export const GUIDES = [
 					},
 					{
 						"kind": "section",
-						"id": "actions",
-						"title": "Standard actions"
+						"id": "copy-text",
+						"title": "Copy to clipboard"
 					}
 				]
 			},
@@ -3106,8 +3136,8 @@ export const GUIDES = [
 				"links": [
 					{
 						"kind": "section",
-						"id": "pane-header",
-						"title": "Pane header"
+						"id": "pane-context",
+						"title": "Pane context"
 					}
 				]
 			},
@@ -3185,6 +3215,11 @@ export const GUIDES = [
 					}
 				],
 				"links": [
+					{
+						"kind": "section",
+						"id": "secret-prompt",
+						"title": "Secret prompt"
+					},
 					{
 						"kind": "section",
 						"id": "buttons",
@@ -3568,8 +3603,8 @@ export const GUIDES = [
 					},
 					{
 						"kind": "section",
-						"id": "pane-header",
-						"title": "Pane header"
+						"id": "pane-context",
+						"title": "Pane context"
 					},
 					{
 						"kind": "section",
@@ -3580,6 +3615,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "tables",
 						"title": "Tables"
+					},
+					{
+						"kind": "section",
+						"id": "watch-format",
+						"title": "Width formats"
 					}
 				]
 			},
@@ -3602,8 +3642,8 @@ export const GUIDES = [
 				"links": [
 					{
 						"kind": "section",
-						"id": "pane-header",
-						"title": "Pane header"
+						"id": "pane-context",
+						"title": "Pane context"
 					}
 				]
 			},
@@ -3729,8 +3769,8 @@ export const GUIDES = [
 				"links": [
 					{
 						"kind": "section",
-						"id": "pane-header",
-						"title": "Pane header"
+						"id": "pane-context",
+						"title": "Pane context"
 					}
 				]
 			},
@@ -6055,8 +6095,8 @@ export const EXAMPLES = [
 		"links": [
 			{
 				"kind": "section",
-				"id": "pane-header",
-				"title": "Pane header"
+				"id": "pane-context",
+				"title": "Pane context"
 			}
 		]
 	},
@@ -6265,8 +6305,8 @@ export const EXAMPLES = [
 		"links": [
 			{
 				"kind": "section",
-				"id": "pane-header",
-				"title": "Pane header"
+				"id": "pane-context",
+				"title": "Pane context"
 			}
 		]
 	},
@@ -6282,8 +6322,8 @@ export const EXAMPLES = [
 		"links": [
 			{
 				"kind": "section",
-				"id": "pane-header",
-				"title": "Pane header"
+				"id": "pane-context",
+				"title": "Pane context"
 			}
 		]
 	},
@@ -6384,5 +6424,15 @@ export const DS_SECTIONS = {
 	"poster-row": "Poster row",
 	"picker": "Picker",
 	"calendar-strip": "Calendar strip",
-	"plugin-only": "Plugin-only parts"
+	"plugin-only": "Plugin-only parts",
+	"copy-text": "Copy to clipboard",
+	"secret-prompt": "Secret prompt",
+	"loading-line": "Loading line",
+	"pane-context": "Pane context",
+	"watch-format": "Width formats",
+	"artwork": "Artwork",
+	"state-variants": "Empty and error variants",
+	"table-sort": "Sorting and tree tables",
+	"chart-select": "Clickable bar chart",
+	"armed-sticky": "Two-click buttons and sticky toolbars"
 };

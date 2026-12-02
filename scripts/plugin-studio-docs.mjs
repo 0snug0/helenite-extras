@@ -40,21 +40,24 @@ export const DS_SECTIONS = {
 	"choice-lists": "Choice lists", "list-rows": "List rows and groups", "pane-header": "Pane header", composer: "Composer",
 	"key-value": "Key-value lists", "code-block": "Code blocks", meters: "Meters", "bar-chart": "Bar chart",
 	threads: "Comment threads", boards: "Boards", "card-grid": "Card grid", "poster-row": "Poster row", picker: "Picker",
-	"calendar-strip": "Calendar strip", "plugin-only": "Plugin-only parts",
+	"calendar-strip": "Calendar strip", "plugin-only": "Plugin-only parts", "copy-text": "Copy to clipboard",
+	"secret-prompt": "Secret prompt", "loading-line": "Loading line", "pane-context": "Pane context",
+	"watch-format": "Width formats", artwork: "Artwork", "state-variants": "Empty and error variants",
+	"table-sort": "Sorting and tree tables", "chart-select": "Clickable bar chart", "armed-sticky": "Two-click buttons and sticky toolbars",
 };
 
 /** A part's name (as `ui.<name>` in a plugin or `<name>` from ui-kit in an app) to the Design System section that shows it. */
 export const PARTS = {
-	button: "buttons", action: "actions", STANDARD_ACTIONS: "actions", copyText: "actions", segmented: "segmented",
-	menu: "menus", moreButton: "menus", menuButton: "menus", confirm: "modals", prompt: "modals", choose: "modals", form: "modals",
-	dialog: "plugin-only", modal: "modals", table: "tables", emptyState: "states", loadingState: "states", errorState: "states",
+	button: "buttons", action: "actions", STANDARD_ACTIONS: "actions", copyText: "copy-text", segmented: "segmented",
+	menu: "menus", moreButton: "menus", menuButton: "menus", confirm: "modals", prompt: "modals", choose: "modals", form: "modals", promptSecret: "secret-prompt",
+	dialog: "plugin-only", modal: "modals", table: "tables", emptyState: "states", loadingState: "states", loadingLine: "loading-line", errorState: "states",
 	badge: "badges", statusDot: "badges", notice: "notices", field: "controls", textInput: "controls", searchInput: "controls",
 	slider: "controls", toggle: "controls", dropdown: "controls", tabs: "tabs", toolbar: "tabs", statusText: "status",
 	countBadge: "status", chip: "status", avatar: "avatars", swatch: "swatches", pickerGrid: "picker-grids", callout: "callouts",
-	card: "cards", disclosure: "disclosure", artwork: "media", mediaGrid: "media", mediaCard: "media", figures: "figures",
+	card: "cards", disclosure: "disclosure", artwork: "artwork", mediaGrid: "media", mediaCard: "media", figures: "figures",
 	rating: "figures", statTiles: "figures", sectionHeading: "headings", monthGrid: "month", frameDialog: "frame-dialog",
 	popover: "popovers", markdownField: "plugin-only", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",
-	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-header", watchPane: "pane-header", responsive: "responsive", watchFormat: "responsive", columnGrid: "responsive", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
+	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-context", watchPane: "pane-context", responsive: "responsive", watchFormat: "watch-format", columnGrid: "responsive", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
 	meter: "meters", barChart: "bar-chart", thread: "threads", threadText: "threads", board: "boards", cardGrid: "card-grid",
 	posterRow: "poster-row", picker: "picker", calendarStrip: "calendar-strip", settings: "plugin-only",
 };

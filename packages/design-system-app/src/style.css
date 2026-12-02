@@ -1,0 +1,32 @@
+/* The app's own CSS is layout only: every control is a ui-kit part, styled by the design system and the theme. Spacing
+   uses the --size-* tokens; nothing here sets a colour, so light, dark and any theme apply by themselves.
+   .app is a size container, so the layout answers the width of the tab, sidebar or embed the app sits in. */
+.app { container-type: inline-size; container-name: app; color: var(--text-normal); }
+
+/* In a tab or a sidebar the app fills the frame: the tabs stay at the top and each page scrolls on its own, so
+   switching pages keeps each one's scroll. An embed grows with its content instead. */
+.ds-app { display: flex; flex-direction: column; height: 100vh; min-height: 0; }
+.ds-app.is-embed { height: auto; }
+.ds-tabs { flex: none; padding: 0 var(--size-4-3); }
+.ds-page { flex: 1; min-height: 0; overflow: auto; }
+.ds-app.is-embed .ds-page { overflow: visible; }
+.ds-page[hidden] { display: none; }
+
+/* Components: the list beside the demo when wide, each scrolling on its own; stacked when narrow. */
+.ds-components { display: flex; flex-direction: column; gap: var(--size-4-3); padding: var(--size-4-3); min-height: 100%; box-sizing: border-box; }
+.ds-components.is-wide { flex-direction: row; align-items: stretch; height: 100%; min-height: 0; padding: 0; gap: 0; }
+.ds-nav { flex: 0 0 15rem; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--background-modifier-border); }
+.ds-nav-search { flex: none; padding: var(--size-4-3) var(--size-4-3) var(--size-4-2); }
+.ds-nav-list { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--size-4-2) var(--size-4-3); }
+.ds-components.is-wide .ds-demo { flex: 1; min-width: 0; overflow: auto; padding: var(--size-4-3) var(--size-4-4); }
+.ds-demo { min-width: 0; }
+.ds-stage { margin-bottom: var(--size-4-3); }
+
+/* Tokens: the filter bar stays at the top of the page while the table scrolls under it. */
+.ds-tokens { padding: 0 var(--size-4-3) var(--size-4-3); }
+
+@container app (max-width: 30rem) {
+	.ds-tabs { padding: 0 var(--size-4-2); }
+	.ds-components { padding: var(--size-4-2); }
+	.ds-tokens { padding: 0 var(--size-4-2) var(--size-4-2); }
+}

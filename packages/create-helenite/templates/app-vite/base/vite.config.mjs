@@ -12,7 +12,7 @@ import style from "./vite.style.mjs"; // the CSS framework (--style); empty with
 
 const here = dirname(fileURLToPath(import.meta.url));
 const config = existsSync(join(here, "helenite.json")) ? JSON.parse(readFileSync(join(here, "helenite.json"), "utf8")) : {};
-const outDir = config.appDir ? resolve(config.appDir) : here;
+const outDir = config.appDir ? resolve(here, config.appDir) : here;
 
 export default defineConfig({
 	...adapter,
