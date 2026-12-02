@@ -1,0 +1,20 @@
+{
+  "name": "@helenite/design-system-app",
+  "private": true,
+  "type": "module",
+  "description": "Source of Apps/Design System: Vite and Preact build it into view.js and view.css there.",
+  "scripts": {
+    "build": "vite build",
+    "watch": "vite build --watch",
+    "test": "vitest run",
+    "check:size": "node ../../scripts/check-file-size.mjs src"
+  },
+  "dependencies": {
+    "@helenite/ui-kit": "workspace:*",
+    "preact": "^10.29.0"
+  },
+  "devDependencies": {
+    "happy-dom": "^20.0.0",
+    "vite": "^8.0.0"
+  }
+}

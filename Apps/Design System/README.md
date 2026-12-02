@@ -4,34 +4,44 @@ A Helenite vault app that shows the design system: every `@helenite/ui-kit` part
 
 ## Files
 
+This folder holds only the build. The source is [`packages/design-system-app`](../../packages/design-system-app), a Vite and Preact project (made with `create-helenite --template app-vite`).
+
 | File | What it is |
 | --- | --- |
-| `app.md` | The manifest (frontmatter) and the app's own docs (body). `theme: inherit` loads the user's theme in the frame; `isolate` keeps the design system's own look. |
-| `view.js` | The view: the Components and Tokens tabs. It reports each screen (a page, and the component shown) to the tab, so Back and Forward walk them. |
-| `pages/components/index.js` | One part at a time: preview and its editable code. Run imports the edited code as a `blob:` module (`code: true` in `app.md`) and shows its errors in the preview. |
-| `pages/tokens/index.js` | Every CSS variable in the frame, grouped in a table with a preview. |
-| `sections.js` | The demos: Helenite's Settings gallery adapted for a frame, plus ui-kit's own parts. Generated; do not edit it. |
-| `vendor/ui-kit.js` | `@helenite/ui-kit`, bundled. Generated; do not edit it. |
-| `ui-kit.css` | `@helenite/ui-kit`'s stylesheet (card grid, posters, picker, calendar strip), copied unchanged. Generated; do not edit it. |
+| `app.md` | The manifest (frontmatter) and the app's own docs (body), copied from the source by the build. `theme: inherit` loads the user's theme in the frame; `code: true` lets the app run the code you edit. |
+| `view.js`, `view.css` | Built by Vite from the source, with `@helenite/ui-kit` and its stylesheet bundled in. Do not edit them. |
 
-There is no build step and no CSS of the app's own: Helenite loads `view.js` as an ES module, and the frame already styles every `@helenite/ui` part. The committed files are all the app needs.
+In the source:
 
-## Regenerating
+| File | What it is |
+| --- | --- |
+| `src/App.jsx` | The tab strip and the two pages. Where the app is (`page`, `section`) is the route, so the tab's Back and Forward buttons walk the pages and the components. |
+| `src/pages/Components.jsx` | The list of parts (a filter and rows when wide; a dropdown with Previous and Next when narrow) beside one part's demo. |
+| `src/demo.js` | One demo: the preview above its editable code. Run imports the edited code as a `blob:` module and shows its errors in the preview, with the editor's line. |
+| `src/pages/Tokens.jsx`, `src/tokens.js` | Every CSS variable in the frame, grouped in a table with a swatch of each. |
+| `src/Kit.jsx` | Draws ui-kit parts (plain DOM functions) into a Preact element. Every control is a kit part; `src/style.css` is layout only. |
+| `src/sections.generated.js` | The demos: Helenite's Settings gallery adapted for a frame, plus ui-kit's own parts. Generated; do not edit it. |
+| `test/app.test.jsx` | Mounts the app in happy-dom: every demo draws without an error, and the route follows the pages and components. |
+
+## Building
 
 From the helenite-extras folder:
 
 ```
-node scripts/design-system-app.mjs          # writes sections.js, vendor/ui-kit.js and ui-kit.css
-node scripts/design-system-app.mjs --check  # exits 1 when one is stale
+pnpm install
+node scripts/design-system-app.mjs                         # regenerates src/sections.generated.js
+pnpm --filter @helenite/design-system-app build            # writes view.js, view.css and app.md here
+pnpm --filter @helenite/design-system-app test
+node scripts/check-file-size.mjs packages/design-system-app/src
 ```
 
-`vendor/ui-kit.js` and `ui-kit.css` come from `packages/ui-kit`, so any helenite-extras checkout can rebuild them (after `pnpm install`). `sections.js` comes from the Settings gallery in the Helenite app (`plugins/core-settings/src/gallery`): it is rebuilt only when this repository is mounted at `extras/` in the app, or when `HELENITE_APP_DIR` names a checkout of it. Elsewhere the committed file is kept.
+`sections.generated.js` comes from the Settings gallery in the Helenite app (`plugins/core-settings/src/gallery`): it is rebuilt only when this repository is mounted at `extras/` in the app, or when `HELENITE_APP_DIR` names a checkout of it. Elsewhere the committed file is kept, and a test fails while it is stale.
 
-A new or changed gallery demo follows by itself. What a frame needs differently is in `scripts/design-system-app/frame.mjs` (small edits, and which demos are plugin-only), and the app's own demos are in `scripts/design-system-app/demos/`. The generator stops, naming the demo, when an edit no longer fits.
+A new or changed gallery demo follows by itself. What a frame needs differently is in `scripts/design-system-app/frame.mjs` (small edits, and which demos are plugin-only), and the app's own demos are in `scripts/design-system-app/demos/` (a demo may `return` a cleanup, run before the preview is drawn again). The generator stops, naming the demo, when an edit no longer fits. A new demo also needs its id and title in `DS_SECTIONS` in `scripts/plugin-studio-docs.mjs`, so Plugin Studio links to it (a test checks the two match).
 
 ## Not shown
 
-`ui.dialog` and `ui.settings.*` exist only in the `helenite` module that plugins use: a frame cannot draw its own content in a host modal (it sends a spec: `confirm`, `prompt`, `choose`, `form`, `modal`), and settings rows belong to Helenite's Settings window. The "Plugin-only parts" demo says so; see them in Home's Settings, Design system. The standard actions, `moreButton`, `menuButton` and the pane header are ui-kit parts and are shown.
+`ui.dialog` and `ui.settings.*` exist only in the `helenite` module that plugins use: a frame cannot draw its own content in a host modal (it sends a spec: `confirm`, `prompt`, `choose`, `form`, `modal`), and settings rows belong to Helenite's Settings window. The "Plugin-only parts" demo says so; see them in Home's Settings, Design system.
 
 ## Install it
 

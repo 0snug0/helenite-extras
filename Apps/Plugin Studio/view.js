@@ -278,7 +278,7 @@ n = v.slice, r = { __e: function(e, t, n, r) {
 }, ee.prototype.render = T, a = [], s = typeof Promise == "function" ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, c = function(e, t) {
 	return e.__v.__b - t.__v.__b;
 }, k.__r = 0, l = Math.random().toString(8), u = "__d" + l, d = "__a" + l, f = /(PointerCapture)$|Capture$/i, p = 0, m = se(!1), h = se(!0), g = 0;
-// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
+// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
 var j, M, ve, ye, be = 0, xe = [], N = r, Se = N.__b, Ce = N.__r, we = N.diffed, Te = N.__c, Ee = N.unmount, De = N.__;
 function Oe(e, t) {
 	N.__h && N.__h(M, e, be || t), be = 0;
@@ -509,7 +509,7 @@ function Ge(e, t = null) {
 		}
 	};
 }
-// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
+// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
 var Ke = 0;
 Array.isArray;
 function L(e, t, n, i, a, o) {
@@ -1925,6 +1925,16 @@ var sn = [
 					},
 					{
 						kind: "section",
+						id: "watch-format",
+						title: "Width formats"
+					},
+					{
+						kind: "section",
+						id: "pane-context",
+						title: "Pane context"
+					},
+					{
+						kind: "section",
 						id: "states",
 						title: "States"
 					},
@@ -1962,6 +1972,11 @@ var sn = [
 						kind: "section",
 						id: "media",
 						title: "Posters and media cards"
+					},
+					{
+						kind: "section",
+						id: "artwork",
+						title: "Artwork"
 					},
 					{
 						kind: "section",
@@ -2412,6 +2427,10 @@ var sn = [
 					kind: "section",
 					id: "states",
 					title: "States"
+				}, {
+					kind: "section",
+					id: "loading-line",
+					title: "Loading line"
 				}]
 			},
 			{
@@ -2613,6 +2632,11 @@ var sn = [
 						kind: "section",
 						id: "buttons",
 						title: "Buttons"
+					},
+					{
+						kind: "section",
+						id: "artwork",
+						title: "Artwork"
 					}
 				]
 			},
@@ -3188,8 +3212,8 @@ var sn = [
 				}, { text: "Which pane a view is in, so it can draw the design that fits. A `Pane` is `{ region, side, compact, width }`: `region` is `main`, `sidebar`, `bottom` or `embed`; `side` is `left` or `right` in a side panel (null in a vault app, which is not told); `compact` is true in a side panel and anywhere narrower than `compactBelow` (400px; `0` for side panels only). `watchPane` calls back, with the new pane and the previous one, only when `region`, `side` or `compact` changes; a hidden view keeps its last design. Its handle has `pane`, `refresh()` and `stop()`. Both read the element's surroundings only, so they work in `@helenite/ui-kit` too. Patterns for the two designs are in [panes.md](../dev/panes.md)." }],
 				links: [{
 					kind: "section",
-					id: "pane-header",
-					title: "Pane header"
+					id: "pane-context",
+					title: "Pane context"
 				}]
 			},
 			{
@@ -3224,8 +3248,8 @@ var sn = [
 					},
 					{
 						kind: "section",
-						id: "pane-header",
-						title: "Pane header"
+						id: "pane-context",
+						title: "Pane context"
 					}
 				]
 			},
@@ -3478,6 +3502,11 @@ var sn = [
 						kind: "section",
 						id: "list-rows",
 						title: "List rows and groups"
+					},
+					{
+						kind: "section",
+						id: "secret-prompt",
+						title: "Secret prompt"
 					}
 				]
 			},
@@ -3706,8 +3735,8 @@ var sn = [
 					},
 					{
 						kind: "section",
-						id: "actions",
-						title: "Standard actions"
+						id: "copy-text",
+						title: "Copy to clipboard"
 					}
 				]
 			},
@@ -3718,8 +3747,8 @@ var sn = [
 				blocks: [{ text: "An app can be opened in, or moved to, a tab, a side panel, the bottom dock or a note. `paneContext` and `watchPane` from the UI kit say which, `api.view.placement` and `<html data-placement>` carry it, and [panes.md](./panes.md) has the patterns." }],
 				links: [{
 					kind: "section",
-					id: "pane-header",
-					title: "Pane header"
+					id: "pane-context",
+					title: "Pane context"
 				}]
 			},
 			{
@@ -3769,6 +3798,11 @@ var sn = [
 					"One modal per frame at a time: a second `modal` while one is open rejects with `modal-open`, and more than 5 in 10 seconds rejects with `modal-rate`. A new menu replaces an open one, and opens over the app's own frame (`at` is kept inside it). A preset `select`, `choice` or `multi` value that is not one of the options is dropped. When the view closes, an open modal or menu closes and resolves as dismissed."
 				] }],
 				links: [
+					{
+						kind: "section",
+						id: "secret-prompt",
+						title: "Secret prompt"
+					},
 					{
 						kind: "section",
 						id: "buttons",
@@ -4098,8 +4132,8 @@ var sn = [
 					},
 					{
 						kind: "section",
-						id: "pane-header",
-						title: "Pane header"
+						id: "pane-context",
+						title: "Pane context"
 					},
 					{
 						kind: "section",
@@ -4110,6 +4144,11 @@ var sn = [
 						kind: "section",
 						id: "tables",
 						title: "Tables"
+					},
+					{
+						kind: "section",
+						id: "watch-format",
+						title: "Width formats"
 					}
 				]
 			},
@@ -4127,8 +4166,8 @@ var sn = [
 				],
 				links: [{
 					kind: "section",
-					id: "pane-header",
-					title: "Pane header"
+					id: "pane-context",
+					title: "Pane context"
 				}]
 			},
 			{
@@ -4207,8 +4246,8 @@ var sn = [
 				],
 				links: [{
 					kind: "section",
-					id: "pane-header",
-					title: "Pane header"
+					id: "pane-context",
+					title: "Pane context"
 				}]
 			},
 			{
@@ -6073,8 +6112,8 @@ var sn = [
 		section: "ui-panecontext-ui-watchpane",
 		links: [{
 			kind: "section",
-			id: "pane-header",
-			title: "Pane header"
+			id: "pane-context",
+			title: "Pane context"
 		}]
 	},
 	{
@@ -6267,8 +6306,8 @@ var sn = [
 		section: "ask-which-pane-the-view-is-in",
 		links: [{
 			kind: "section",
-			id: "pane-header",
-			title: "Pane header"
+			id: "pane-context",
+			title: "Pane context"
 		}]
 	},
 	{
@@ -6282,8 +6321,8 @@ var sn = [
 		section: "vault-apps",
 		links: [{
 			kind: "section",
-			id: "pane-header",
-			title: "Pane header"
+			id: "pane-context",
+			title: "Pane context"
 		}]
 	},
 	{
@@ -6375,7 +6414,17 @@ var sn = [
 	"poster-row": "Poster row",
 	picker: "Picker",
 	"calendar-strip": "Calendar strip",
-	"plugin-only": "Plugin-only parts"
+	"plugin-only": "Plugin-only parts",
+	"copy-text": "Copy to clipboard",
+	"secret-prompt": "Secret prompt",
+	"loading-line": "Loading line",
+	"pane-context": "Pane context",
+	"watch-format": "Width formats",
+	artwork: "Artwork",
+	"state-variants": "Empty and error variants",
+	"table-sort": "Sorting and tree tables",
+	"chart-select": "Clickable bar chart",
+	"armed-sticky": "Two-click buttons and sticky toolbars"
 }, un = (e) => e.toLowerCase().replace(/[^\w\- ]/g, "").replace(/ /g, "-");
 function dn(e, t) {
 	let [n, r = ""] = t.split("#"), i = sn.find((t) => t.id === e), a = i;
@@ -7637,7 +7686,7 @@ var qr = /* @__PURE__ */ "hel-art.hel-art-image.hel-avatar.hel-badge.hel-bar-cha
 	button: "buttons",
 	action: "actions",
 	STANDARD_ACTIONS: "actions",
-	copyText: "actions",
+	copyText: "copy-text",
 	segmented: "segmented",
 	menu: "menus",
 	moreButton: "menus",
@@ -7646,11 +7695,13 @@ var qr = /* @__PURE__ */ "hel-art.hel-art-image.hel-avatar.hel-badge.hel-bar-cha
 	prompt: "modals",
 	choose: "modals",
 	form: "modals",
+	promptSecret: "secret-prompt",
 	dialog: "plugin-only",
 	modal: "modals",
 	table: "tables",
 	emptyState: "states",
 	loadingState: "states",
+	loadingLine: "loading-line",
 	errorState: "states",
 	badge: "badges",
 	statusDot: "badges",
@@ -7672,7 +7723,7 @@ var qr = /* @__PURE__ */ "hel-art.hel-art-image.hel-avatar.hel-badge.hel-bar-cha
 	callout: "callouts",
 	card: "cards",
 	disclosure: "disclosure",
-	artwork: "media",
+	artwork: "artwork",
 	mediaGrid: "media",
 	mediaCard: "media",
 	figures: "figures",
@@ -7689,10 +7740,10 @@ var qr = /* @__PURE__ */ "hel-art.hel-art-image.hel-avatar.hel-badge.hel-bar-cha
 	listGroup: "list-rows",
 	paneHeader: "pane-header",
 	densityAction: "pane-header",
-	paneContext: "pane-header",
-	watchPane: "pane-header",
+	paneContext: "pane-context",
+	watchPane: "pane-context",
 	responsive: "responsive",
-	watchFormat: "responsive",
+	watchFormat: "watch-format",
 	columnGrid: "responsive",
 	composer: "composer",
 	keyValue: "key-value",
@@ -8070,7 +8121,7 @@ function ua(e) {
 	let t = e.filter(sa), n = t.some((e) => e.startsWith("src/")) && t.some((e) => aa.test(e));
 	return t.filter((e) => la(e) && !(n && oa.includes(e)));
 }
-var da = (e) => /^﻿?(#!.*\n)?\/\/ (Generated by|@helenite\/ui-kit)/.test(e), fa = /--hel-[a-z0-9-]*/g;
+var da = (e) => /^﻿?(#!.*\n)?(\/\/|\/\*) (Generated by|@helenite\/ui-kit)/.test(e), fa = /--hel-[a-z0-9-]*/g;
 function pa(e) {
 	return [...e.matchAll(fa)].filter((t) => !t[0].endsWith("-") && !["*", "\0"].includes(e[t.index + t[0].length])).map((e) => e[0]);
 }

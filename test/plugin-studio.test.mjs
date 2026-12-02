@@ -58,10 +58,9 @@ test('every part maps to a Design System section, and every link names one', () 
   }
 });
 
-test('the Design System app, where this repository has it, has every section linked to', { skip: !existsSync(join(root, 'Apps/Design System/sections.js')) }, async () => {
-  const { SECTIONS } = await import(pathToFileURL(join(root, 'Apps/Design System/sections.js')).href);
-  const ids = new Set(SECTIONS.map((s) => s.id));
-  for (const id of Object.keys(DS_SECTIONS)) assert.ok(ids.has(id), id);
+test('DS_SECTIONS lists the Design System app\'s sections, with their titles', async () => {
+  const { SECTIONS } = await import(pathToFileURL(join(root, 'packages/design-system-app/src/sections.generated.js')).href);
+  assert.deepEqual(DS_SECTIONS, Object.fromEntries(SECTIONS.map((s) => [s.id, s.title])));
 });
 
 test('every docs part the vault-app kit draws has a Design System section', () => {
