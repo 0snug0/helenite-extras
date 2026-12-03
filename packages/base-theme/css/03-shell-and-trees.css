@@ -142,15 +142,14 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
 .side-dock-ribbon-action { --icon-size: var(--icon-l); --icon-stroke: var(--icon-l-stroke-width); }
 .sidebar-toggle-button { display: flex; align-items: center; height: var(--header-height); }
 
-/* Title-row toggles (Obsidian layout): left toggle rides the left sidebar's edge, or sits beside
-   the traffic lights when the sidebar is closed; bottom-panel and right-sidebar toggles live top-right. */
+/* Title-row toggles: the left toggle stays beside the traffic lights whether the sidebar is open,
+   closed or peeking, so it never moves under the pointer (and sits above the peek overlay);
+   bottom-panel and right-sidebar toggles live top-right. */
 .workspace > .workspace-corner-toggle { position: absolute; top: 0; z-index: 3; display: flex; align-items: center; gap: var(--size-2-1); height: var(--header-height); -webkit-app-region: no-drag; }
-.workspace > .workspace-corner-toggle.mod-left { left: calc(var(--ribbon-width) + var(--ws-left-w, 0px) - 36px); }
-.workspace.is-left-sidedock-collapsed > .workspace-corner-toggle.mod-left { left: var(--frame-left-space); }
+.workspace > .workspace-corner-toggle.mod-left { left: var(--frame-left-space); z-index: 31; }
 .workspace > .workspace-corner-toggle.mod-right { right: var(--size-4-2); }
 .workspace-corner-toggle .clickable-icon.is-active { color: var(--icon-color-active, var(--text-normal)); }
-.mod-left-split .workspace-tabs.mod-top-left-space > .workspace-tab-header-container { padding-left: max(var(--size-4-2), calc(var(--frame-left-space) - var(--ribbon-width))); padding-right: 40px; }
-.mod-root .workspace-tabs.mod-top-left-space > .workspace-tab-header-container { padding-left: calc(var(--frame-left-space) + 36px - var(--ribbon-width)); }
+.workspace-tabs.mod-top-left-space > .workspace-tab-header-container { padding-left: calc(var(--frame-left-space) + 36px - var(--ribbon-width)); }
 .workspace-tabs.mod-top-right-space > .workspace-tab-header-container { padding-right: 72px; }
 
 /* Splits */
