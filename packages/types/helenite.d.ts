@@ -2275,6 +2275,9 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/notice' {
       kind?: 'info' | 'success' | 'error';
       /** How long it shows (5000 ms); 0 keeps it until clicked or hidden. */
       timeoutMs?: number;
+      /** A Lucide icon before the text; `spin` turns it while work runs (the `is-spinning` class). */
+      icon?: string;
+      spin?: boolean;
       /** A button after the text; a click runs `onClick` and hides the notice. */
       action?: {
           text: string;
