@@ -1,6 +1,6 @@
 // Draws a check's result with ui-kit parts: a summary, a card per file with a table of findings (each with a button to
 // the Design System page to use instead), the ignored findings, and the same check as a terminal command.
-import { button, callout, card, disclosure, emptyState, statusText, table } from "@helenite/ui-kit";
+import { button, callout, card, countBadge, disclosure, emptyState, table } from "@helenite/ui-kit";
 import { DS_SECTIONS } from "../../docs/docs.js";
 import { quote } from "../../create/model.js";
 import { h, openDesignSystem, snippet } from "../../docs/render.js";
@@ -21,14 +21,16 @@ export function drawReport(page, { project, result, unread }, { api, repo }) {
 		`${count(checked.length, "file")} checked`,
 		`${ignored.length} ignored`,
 	].join(" · ");
-	statusText(page, summary, findings.length ? "warning" : "success");
+	callout(page, { text: summary, tone: findings.length ? "warning" : "success" });
 	if (unread.length) callout(page, { text: `Could not read ${[...unread].sort().join(", ")}.`, tone: "warning" });
 	if (failed.length) callout(page, { text: `Could not check ${failed.map((f) => f.file).join(", ")}.`, tone: "warning" });
 	if (!findings.length) {
 		emptyState(page, checked.length ? `Nothing in ${project.folder} drifts from the design system.` : `${project.folder} has no sources to check.`);
 	}
 	for (const file of files) {
-		const c = card(page, { title: file });
+		const rows = findings.filter((f) => f.file === file);
+		const c = card(page, { title: file, icon: "file-code" });
+		countBadge(c.head, rows.length, { label: rows.length === 1 ? "finding" : "findings", max: 99 });
 		table(c.body, {
 			minWidth: "480px",
 			columns: [
@@ -36,7 +38,7 @@ export function drawReport(page, { project, result, unread }, { api, repo }) {
 				{ key: "finding", title: "Finding", cell: (f) => f.message },
 				{ key: "use", title: "Use instead", cell: (f) => f.use.text },
 			],
-			rows: findings.filter((f) => f.file === file),
+			rows,
 			actions: (f, cell) => designButton(cell, f.use.ds, api),
 		});
 	}
@@ -58,7 +60,7 @@ export function drawReport(page, { project, result, unread }, { api, repo }) {
 /** The same check from a terminal, and the way to check what no app can read. */
 export function drawTerminal(page, project, repo) {
 	const script = `node ${repo}scripts/design-check.mjs`;
-	const c = card(page, { title: "From a terminal" });
+	const c = card(page, { title: "From a terminal", icon: "terminal", prose: true });
 	if (project) {
 		h(c.body, "p", "The same check, run from the vault's folder. To keep a finding, write hel-ignore <rule>: reason in a comment on its line or the line above.");
 		snippet(c.body, `${script} ${quote(project.folder)}`, { label: "Command" });

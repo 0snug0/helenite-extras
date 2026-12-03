@@ -26,6 +26,21 @@ describe("Finesse card styling", () => {
     expect(rules.join("\n")).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
   });
 
+  it("a prose card spaces its blocks evenly, drops their own margins and draws inline code as chips", () => {
+    const prose = css.split("\n").filter((l) => l.startsWith(".hel-card.is-prose"));
+    const body = prose.find((l) => l.startsWith(".hel-card.is-prose > .hel-card-body {"))!;
+    expect(body).toContain("gap: var(--size-4-3)");
+    expect(body).toContain("line-height: var(--line-height-normal)");
+    expect(css).toContain(".hel-card.is-prose > .hel-card-body > * { margin-block: 0; }");
+    expect(prose.find((l) => l.includes(":not(pre) > code"))).toContain("background: var(--code-background)");
+    expect(prose.join("\n")).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgba?\(/);
+  });
+
+  it("a footer is one row: a toolbar fills it without its margin, and hel-toolbar-end sits at the far end", () => {
+    expect(css).toContain(".hel-card-footer > .hel-toolbar { flex: 1 1 auto; margin-bottom: 0; }");
+    expect(css).toContain(".hel-card-footer > .hel-toolbar-end { margin-inline-start: auto; }");
+  });
+
   it("STYLING.md has a row for the card parts", () => {
     for (const name of ["`hel-card`", "`hel-card-head`", "`hel-card-body`", "`hel-card-footer`", "`hel-cards`"]) expect(styling).toContain(`| ${name} |`);
   });

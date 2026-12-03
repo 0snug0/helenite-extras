@@ -17,6 +17,11 @@ export interface CardOptions {
   attention?: boolean;
   /** Stays at the top of its scrolling pane while the content under it scrolls, raised by a shadow. */
   sticky?: boolean;
+  /**
+   * Reading text, such as a section of a guide: the body at the text size with roomier lines, paragraphs and lists
+   * spaced evenly, and inline `code` as chips.
+   */
+  prose?: boolean;
 }
 
 export interface CardHandle {
@@ -44,6 +49,7 @@ export function card(parent: HTMLElement, o: CardOptions = {}): CardHandle {
   if (o.compact) el.classList.add("is-compact");
   if (o.attention) el.classList.add("is-attention");
   if (o.sticky) el.classList.add("is-sticky");
+  if (o.prose) el.classList.add("is-prose");
   const head = make(el, "div", ["hel-card-head"]);
   if (o.icon) renderIcon(make(head, "span", ["hel-card-icon"]), o.icon);
   const titleEl = o.title !== undefined ? make(head, "div", ["hel-card-title"], o.title) : null;

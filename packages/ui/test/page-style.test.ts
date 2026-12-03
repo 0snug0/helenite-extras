@@ -15,6 +15,15 @@ describe("page spacing and the gaps between blocks", () => {
     for (const l of gaps) expect(l).toContain("margin-block-start: var(--size-4-3)");
   });
 
+  it("is-readable is a centred column, and hel-contents adds no box but is spaced through", () => {
+    const r = rule(".hel-page.is-readable {");
+    expect(r).toContain("max-width: calc(var(--hel-page-readable-width) + 2 * var(--size-4-3))");
+    expect(r).toContain("margin-inline: auto");
+    expect(rule(".hel-contents {")).toContain("display: contents");
+    for (const l of css.split("\n").filter((x) => x.startsWith(":is(.hel-page,"))) expect(l).toContain(".hel-page > .hel-contents");
+    expect(styling).toContain("| `hel-contents` |");
+  });
+
   it("an inline state with something after it keeps a space below", () => {
     expect(rule(".hel-empty.is-inline:not(:last-child), .hel-error.is-inline:not(:last-child)")).toContain("margin-block-end: var(--size-4-3)");
   });

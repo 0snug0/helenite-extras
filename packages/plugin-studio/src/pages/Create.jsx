@@ -4,7 +4,7 @@
 // screen, so Back and Forward walk them; a link may pick the kind and step, never fill the form (its text reaches an
 // agent), and a step whose earlier fields are wrong shows the step that has them.
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { button, card, statusText, toolbar } from "@helenite/ui-kit";
+import { button, card, meter, sectionHeading, toolbar } from "@helenite/ui-kit";
 import { KINDS, REPOS, STEP_TITLES, emptyForm, project, reachable, slug, stepsOf } from "../create/model.js";
 import { Kit, useStored } from "../kit.jsx";
 import { drawAbout, drawDetails, drawKind } from "./create/fields.js";
@@ -45,17 +45,29 @@ export default function Create({ api, params, go, store }) {
 	const startOver = () => { make.current.sent = null; setForm((f) => ({ ...emptyForm(), repo: f.repo })); setTried(false); go({}); };
 	// The parts are drawn once per step, so their buttons call through `live` to this render's form.
 	const live = useRef(null);
-	live.current = { next, back: () => to(steps[at - 1]) };
+	live.current = { next, back: () => to(steps[at - 1]), startOver };
+
+	// The step's title and where it is in the form, as words and as a bar; the last step's buttons sit at its end.
+	const header = (el) => {
+		const head = sectionHeading(el, { title: STEP_TITLES[step], extra: `Step ${at + 1} of ${steps.length}` });
+		if (step === "make") {
+			button(head.actions, { text: "Back", icon: "chevron-left", onClick: () => live.current.back() });
+			button(head.actions, { text: "Start over", icon: "rotate-ccw", onClick: () => live.current.startOver() });
+		}
+		meter(el, { label: "Progress", layout: "bar", value: ((at + 1) / steps.length) * 100, text: `Step ${at + 1} of ${steps.length}`, tone: "accent" });
+	};
 
 	// Fields are drawn once per step and kind; their errors follow the form without a redraw, so typing keeps focus.
 	const fields = useRef({});
 	const make = useRef({ sending: false, briefOpen: false, sent: null });
 	const drawStep = (el) => {
-		const c = card(el, { title: STEP_TITLES[step] });
+		header(el);
+		const c = card(el);
 		fields.current = DRAW[step](c.body, form, { set: pick, saveRepo });
 		const bar = toolbar(c.footer, { label: "Steps" });
 		if (at > 0) button(bar, { text: "Back", icon: "chevron-left", onClick: () => live.current.back() });
-		button(bar, { text: step === steps[steps.length - 2] ? "Review" : "Next", icon: "chevron-right", variant: "primary", onClick: () => live.current.next() });
+		const on = button(bar, { text: step === steps[steps.length - 2] ? "Review" : "Next", variant: "primary", onClick: () => live.current.next() });
+		on.el.classList.add("hel-toolbar-end");
 	};
 	useLayoutEffect(() => {
 		const f = fields.current;
@@ -65,24 +77,14 @@ export default function Create({ api, params, go, store }) {
 		if (f.id?.input) f.id.input.placeholder = slug(form.name) || "reading-list";
 	});
 
-	const drawLast = (el) => {
-		const bar = toolbar(el, { label: "Make it" });
-		button(bar, { text: "Back", icon: "chevron-left", onClick: () => live.current.back() });
-		button(bar, { text: "Start over", icon: "rotate-ccw", onClick: startOver });
-		drawMake(el, p, { api, state: make.current });
-	};
+	const drawLast = (el) => { header(el); drawMake(el, p, { api, state: make.current }); };
 	const key = useMemo(() => JSON.stringify(p), [form]); // eslint-disable-line react-hooks/exhaustive-deps
 
-	const header = (el) => statusText(toolbar(el, { label: "Create" }), `Step ${at + 1} of ${steps.length}: ${STEP_TITLES[step]}`, "muted");
-
 	return (
-		<>
-			<Kit draw={header} deps={[step, steps.length]} />
-			<div class="hel-page">
-				{step === "make"
-					? <Kit draw={drawLast} deps={[key]} />
-					: <Kit draw={drawStep} deps={[step, p.kind]} />}
-			</div>
-		</>
+		<div class="hel-page is-readable">
+			{step === "make"
+				? <Kit draw={drawLast} deps={[key]} />
+				: <Kit draw={drawStep} deps={[step, p.kind]} />}
+		</div>
 	);
 }

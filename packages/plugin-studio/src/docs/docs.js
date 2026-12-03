@@ -1876,7 +1876,7 @@ export const GUIDES = [
 						"text": "A bordered block with a head (icon and title; hidden when there is neither) and a `body` you draw into. Add actions or a status to `head`. Tones: `default`, `accent`, `warning`, `muted` (a finished or inactive item). `compact` has less padding."
 					},
 					{
-						"text": "`attention: true` is for a card that waits on the user, such as an agent's question: a thick border and a tint in its tone (`accent`, or `warning` for a permission), the icon in the tone's colour, the interface font at a readable size (set on the card, so a terminal or editor font around it never leaks in; code inside stays monospace), roomier choice-list rows with a tinted pick and key hints in muted text that brighten when a row is hovered, focused or picked, and a focus ring while focus is inside. `sticky: true` keeps it at the top of its scrolling pane, raised by a shadow. The handle's `titleEl` is the title element (null without a title); `pulse()` pulses the outline a few times to draw the eye (nothing moves under reduced motion), and `setBusy(true)` dims the card and ignores the pointer while something it started runs."
+						"text": "`attention: true` is for a card that waits on the user, such as an agent's question: a thick border and a tint in its tone (`accent`, or `warning` for a permission), the icon in the tone's colour, the interface font at a readable size (set on the card, so a terminal or editor font around it never leaks in; code inside stays monospace), roomier choice-list rows with a tinted pick and key hints in muted text that brighten when a row is hovered, focused or picked, and a focus ring while focus is inside. `sticky: true` keeps it at the top of its scrolling pane, raised by a shadow. `prose: true` is for reading text, such as a section of a guide: the body at the text size on roomier lines, its paragraphs, lists, headings and code blocks spaced evenly, and inline `code` drawn as chips. The handle's `titleEl` is the title element (null without a title); `pulse()` pulses the outline a few times to draw the eye (nothing moves under reduced motion), and `setBusy(true)` dims the card and ignores the pointer while something it started runs."
 					}
 				],
 				"links": [
@@ -2170,11 +2170,11 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"code": "const code = ui.codeBlock(el, \"ui.button(el, { text: 'Save' });\", { label: 'Example' });\ncode.textContent = next;",
+						"code": "const code = ui.codeBlock(el, \"ui.button(el, { text: 'Save' });\", { label: 'Example' });\ncode.textContent = next;\nui.codeBlock(el, 'npm run build', { label: 'Command', title: 'Shell', onCopy: (text) => navigator.clipboard.writeText(text) });",
 						"lang": "ts"
 					},
 					{
-						"text": "Source code as written: a `<pre>` in the monospace font that never wraps (a long line scrolls sideways) and can be selected; the keyboard can focus it to scroll. The text is never read as HTML. `label` is its accessible name (\"Code\" by default). Set `textContent` to change what it shows. To cap a long file, give it a `max-height`, and it scrolls both ways."
+						"text": "Source code as written: a `<pre>` in the monospace font that never wraps (a long line scrolls sideways) and can be selected; the keyboard can focus it to scroll. The text is never read as HTML. `label` is its accessible name (\"Code\" by default). Set `textContent` to change what it shows. To cap a long file, give it a `max-height`, and it scrolls both ways. `title` (a language, \"Command\") and `onCopy` put the code in a frame under a head that shows the title and, with `onCopy`, a Copy icon button at its end; the function gets the code shown and does the copying (in a vault app, ui-kit's `copyText`). It still returns the `<pre>`."
 					}
 				],
 				"links": [
@@ -2187,6 +2187,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "buttons",
 						"title": "Buttons"
+					},
+					{
+						"kind": "section",
+						"id": "copy-text",
+						"title": "Copy to clipboard"
 					}
 				]
 			},
@@ -5917,7 +5922,7 @@ export const EXAMPLES = [
 		"title": "ui.codeBlock",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "const code = ui.codeBlock(el, \"ui.button(el, { text: 'Save' });\", { label: 'Example' });\ncode.textContent = next;",
+		"code": "const code = ui.codeBlock(el, \"ui.button(el, { text: 'Save' });\", { label: 'Example' });\ncode.textContent = next;\nui.codeBlock(el, 'npm run build', { label: 'Command', title: 'Shell', onCopy: (text) => navigator.clipboard.writeText(text) });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-codeblock",
@@ -5939,7 +5944,7 @@ export const EXAMPLES = [
 		"title": "ui.codeBlock",
 		"kind": "app",
 		"lang": "js",
-		"code": "import { codeBlock, button } from \"./ui-kit.js\";\n\nconst code = codeBlock(el, \"button(el, { text: 'Save' });\", { label: 'Example' });\ncode.textContent = next;",
+		"code": "import { codeBlock, button } from \"./ui-kit.js\";\n\nconst code = codeBlock(el, \"button(el, { text: 'Save' });\", { label: 'Example' });\ncode.textContent = next;\ncodeBlock(el, 'npm run build', { label: 'Command', title: 'Shell', onCopy: (text) => navigator.clipboard.writeText(text) });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-codeblock",

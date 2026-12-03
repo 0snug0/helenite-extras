@@ -31,11 +31,18 @@
 .hel-card { position: relative; border: 1px solid transparent; border-radius: var(--hel-card-radius); corner-shape: var(--hel-corner-shape); background: var(--background-secondary); box-shadow: var(--hel-ring-card); overflow: hidden; }
 .hel-card-head { display: flex; align-items: center; gap: var(--size-4-2); padding: var(--size-4-3) var(--size-4-4) 0; }
 .hel-card-head:empty { display: none; }
+.hel-card-head:empty + .hel-card-body { padding-top: var(--size-4-3); } /* no head: the body keeps the same room above as below */
 .hel-card-icon { display: inline-flex; color: var(--icon-color); }
 .hel-card-title { font-size: var(--font-ui-small); font-weight: var(--font-semibold); }
 .hel-card-body { padding: var(--size-4-2) var(--size-4-4) var(--size-4-3); display: flex; flex-direction: column; gap: var(--size-4-1); font-size: var(--font-ui-small); }
 .hel-card-footer { display: flex; align-items: center; gap: var(--size-4-2); padding: var(--size-4-2) var(--size-4-4); border-top: 1px solid var(--background-modifier-border); background: var(--background-primary-alt); font-size: var(--font-ui-small); }
 .hel-card-footer:empty { display: none; }
+/* A footer is one row: a toolbar in it fills it (its own margin dropped), and a hel-toolbar-end child sits at the far end. */
+.hel-card-footer { flex-wrap: wrap; }
+.hel-card-footer > .hel-toolbar { flex: 1 1 auto; margin-bottom: 0; }
+.hel-card-footer > .hel-toolbar-end { margin-inline-start: auto; }
+/* The body's padding is the space under its last block, so the block's own bottom margin goes. */
+.hel-card-body > :is(.hel-toolbar, .hel-field, .hel-kv, .hel-code-frame, pre.hel-code-block):last-child { margin-bottom: 0; }
 .hel-card > [hidden] { display: none; }
 .hel-card.is-compact > .hel-card-head { padding: var(--size-4-2) var(--size-4-3) 0; }
 .hel-card.is-compact > .hel-card-body { padding: var(--size-4-1) var(--size-4-3) var(--size-4-2); }
@@ -44,6 +51,17 @@
 .hel-card.is-accent { box-shadow: 0 0 0 1px var(--interactive-accent), var(--hel-ring-card); }
 .hel-card.is-warning { box-shadow: 0 0 0 1px var(--text-warning), var(--hel-ring-card); }
 .hel-card.is-muted { background: var(--background-primary); color: var(--text-muted); box-shadow: var(--hel-ring); }
+/* prose: reading text (a guide's section). The body at the text size on roomier lines, its blocks spaced evenly with their
+   own margins dropped, lists indented, and inline code as chips. */
+.hel-card.is-prose > .hel-card-head { padding: var(--size-4-4) var(--size-4-5) 0; }
+.hel-card.is-prose .hel-card-title { font-size: var(--font-ui-medium); }
+.hel-card.is-prose > .hel-card-body { gap: var(--size-4-3); padding: var(--size-4-3) var(--size-4-5) var(--size-4-5); font-size: var(--font-ui-medium); line-height: var(--line-height-normal); }
+.hel-card.is-prose > .hel-card-body > * { margin-block: 0; }
+.hel-card.is-prose > .hel-card-body :is(ul, ol) { display: flex; flex-direction: column; gap: var(--size-4-1); padding-inline-start: var(--size-4-6); }
+.hel-card.is-prose > .hel-card-body > .hel-heading { margin-block: var(--size-4-2) 0; }
+.hel-card.is-prose > .hel-card-body > .hel-heading > .hel-heading-title { font-size: var(--font-ui-medium); }
+.hel-card.is-prose > .hel-card-body :not(pre) > code { padding: 0.1em 0.35em; border-radius: var(--hel-badge-radius); background: var(--code-background); box-shadow: var(--hel-ring); color: var(--code-normal); font-family: var(--font-monospace); font-size: 0.875em; overflow-wrap: anywhere; }
+.hel-card.is-prose > .hel-card-footer { padding: var(--size-4-2) var(--size-4-5); }
 /* attention: a card that waits on the user (an agent's question). It sets the interface font itself, so a terminal or
    editor font around it never leaks in; monospace is kept for code inside it. */
 .hel-card.is-attention { overflow: visible; border-width: 2px; border-color: var(--interactive-accent); background: color-mix(in srgb, var(--interactive-accent) 7%, var(--background-primary)); color: var(--text-normal); outline: none; font-family: var(--font-interface); }
@@ -102,8 +120,12 @@
 /* page: hel-page goes on what holds a view's content (contentEl, or a wrapper under its tabs). It pads it and keeps the
    boxed blocks in it, and in its settings sections, from touching what is above and below them. */
 .hel-page { box-sizing: border-box; padding: var(--size-4-3); }
-:is(.hel-page, .hel-page > .hel-section, .hel-page > .hel-responsive) > :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid, .hel-column-grid) + * { margin-block-start: var(--size-4-3); }
-:is(.hel-page, .hel-page > .hel-section, .hel-page > .hel-responsive) > * + :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid, .hel-column-grid) { margin-block-start: var(--size-4-3); }
+/* A page of reading (a guide): a column no wider than --hel-page-readable-width, centred in a wide pane. */
+.hel-page.is-readable { max-width: calc(var(--hel-page-readable-width) + 2 * var(--size-4-3)); margin-inline: auto; }
+/* A wrapper with no box of its own (a framework component that parts are drawn into): what is in it is spaced as the page's own. */
+.hel-contents { display: contents; }
+:is(.hel-page, .hel-page > .hel-section, .hel-page > .hel-responsive, .hel-page > .hel-contents) > :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid, .hel-column-grid) + * { margin-block-start: var(--size-4-3); }
+:is(.hel-page, .hel-page > .hel-section, .hel-page > .hel-responsive, .hel-page > .hel-contents) > * + :is(.hel-card, .hel-empty:not(.is-inline):not(.is-pane), .hel-error:not(.is-inline):not(.is-pane), .hel-stats, .hel-media-grid, .hel-column-grid) { margin-block-start: var(--size-4-3); }
 .hel-page > .setting-item-heading:first-child { padding-top: 0; } /* the page's padding is the space above it */
 
 /* responsive (ui.responsive): a block that is its own size container, so what is in it answers its width, not the

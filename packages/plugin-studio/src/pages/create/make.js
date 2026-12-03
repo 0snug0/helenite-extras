@@ -37,9 +37,9 @@ function drawSent(body, p) {
  * to the agent. While the form still gives that brief the step stays closed out.
  */
 export function drawMake(page, p, { api, state }) {
-	keyValue(card(page, { title: "What will be made" }).body, summary(p));
+	keyValue(card(page, { title: "What will be made", icon: "package" }).body, summary(p));
 
-	const agent = card(page, { title: "With your agent" });
+	const agent = card(page, { title: "With your agent", icon: "bot", prose: true });
 	const text = brief(p);
 	if (state.sent === text) {
 		drawSent(agent.body, p);
@@ -56,7 +56,7 @@ export function drawMake(page, p, { api, state }) {
 				// false: this Helenite has no agent to hand it to.
 				if ((await api.agent.ask(text)) === false) throw new Error("no agent is available");
 				state.sent = text;
-				rest.remove();
+				for (const el of rest) el.remove();
 				drawSent(agent.body, p);
 				notice("Sent to your agent session", { kind: "success" });
 			} catch (err) {
@@ -72,10 +72,11 @@ export function drawMake(page, p, { api, state }) {
 	const failed = callout(agent.body, { tone: "danger", text: "", live: true });
 	failed.hide();
 
-	// Everything after the button is another way to make it, so it goes once the agent has the brief.
-	const rest = h(page, "div");
-	rest.style.display = "contents"; // keeps the page's spacing between the cards
-	drawRest(rest, p, api, state);
+	// Everything after the button is another way to make it, so it goes once the agent has the brief. It is drawn into
+	// the page itself, so the page spaces its cards.
+	const before = page.children.length;
+	drawRest(page, p, api, state);
+	const rest = [...page.children].slice(before);
 }
 
 /** The brief, the same work as a terminal command, and how to open or load the result. */
@@ -83,13 +84,13 @@ function drawRest(page, p, api, state) {
 	const shown = disclosure(page, { title: "The brief it gets", compact: true, open: state.briefOpen, onToggle: (open) => { state.briefOpen = open; shown.setOpen(open); } });
 	snippet(shown.body, brief(p), { label: "Brief" });
 
-	const terminal = card(page, { title: "In a terminal" });
+	const terminal = card(page, { title: "In a terminal", icon: "terminal", prose: true });
 	const writes = [p.folder, p.installed, p.source?.replace("$HOME", "~")].filter(Boolean).join(" and ");
 	const needs = p.kind === "theme" ? "" : ", npm and pnpm";
 	h(terminal.body, "p", `Run this in the vault's folder (it needs Node 22 or later${needs}). It writes ${writes}, and stops if one is already in use.${p.kind === "plugin" && p.audience === "just-me" ? " It makes the TypeScript project; the single-file form needs your agent (plugin_scaffold)." : ""}`);
 	snippet(terminal.body, command(p), { label: "Command" });
 
-	const next = card(page, { title: p.kind === "app" ? "Open it" : "Load it" });
+	const next = card(page, { title: p.kind === "app" ? "Open it" : "Load it", icon: p.kind === "app" ? "app-window" : "plug", prose: true });
 	const list = h(next.body, "ol");
 	for (const step of openSteps(p)) h(list, "li", step);
 	if (p.kind === "app") {

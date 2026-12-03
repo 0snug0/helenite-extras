@@ -56,6 +56,14 @@
    never wrapped, so a long line scrolls sideways. pre.hel-code-block ties with .markdown-rendered pre and comes later. */
 pre.hel-code-block { box-sizing: border-box; min-width: 0; max-width: 100%; margin: 0 0 var(--size-4-3); padding: var(--size-4-3) var(--size-4-4); overflow: auto; border-radius: var(--hel-card-radius); corner-shape: var(--hel-corner-shape); background: var(--code-background); box-shadow: var(--hel-ring); color: var(--code-normal); font-family: var(--font-monospace); font-size: var(--font-ui-smaller); line-height: var(--line-height-normal); text-align: start; white-space: pre; overflow-wrap: normal; tab-size: 2; -webkit-user-select: text; user-select: text; cursor: text; }
 pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-focus); }
+/* code frame: a code block under a head that holds its title (a language, "Command") and a Copy icon button at the end. The
+   frame carries the fill and the ring; the pre inside sits flush and shows focus as an inset outline. */
+.hel-code-frame { box-sizing: border-box; min-width: 0; max-width: 100%; margin: 0 0 var(--size-4-3); overflow: hidden; border-radius: var(--hel-card-radius); corner-shape: var(--hel-corner-shape); background: var(--code-background); box-shadow: var(--hel-ring); }
+.hel-code-head { display: flex; align-items: center; gap: var(--size-4-2); min-height: var(--size-4-8); padding: var(--size-2-1) var(--size-2-3) var(--size-2-1) var(--size-4-4); border-bottom: 1px solid var(--background-modifier-border); background: var(--background-modifier-hover); }
+.hel-code-title { flex: 1 1 auto; min-width: 0; overflow: hidden; color: var(--text-muted); font-family: var(--font-interface); font-size: var(--font-ui-smaller); font-weight: var(--font-medium); text-overflow: ellipsis; white-space: nowrap; }
+.hel-code-head > .hel-code-copy { flex: none; }
+.hel-code-frame > pre.hel-code-block { margin: 0; border-radius: 0; background: none; box-shadow: none; }
+.hel-code-frame > pre.hel-code-block:focus-visible { box-shadow: none; outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
 
 /* thread (Finesse has none, so it is drawn from the tokens): spaced entries and event lines; replies indent along a rail until a list is flat. */
 .hel-thread, .hel-thread-entry, .hel-thread-replies { display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; }

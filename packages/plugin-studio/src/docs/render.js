@@ -1,4 +1,4 @@
-// Draws the generated docs (docs.js) with ui-kit parts only: a code block with a Copy action, a table, a section
+// Draws the generated docs (docs.js) with ui-kit parts only: a framed code block with a Copy button, a table, a section
 // heading, Design System links as buttons. Paragraphs and lists are plain text elements; the app has no CSS for them.
 import * as kit from "@helenite/ui-kit";
 import { resolveDocLink } from "./links.js";
@@ -34,12 +34,13 @@ export function inline(el, text, { api, guide, go }) {
 	if (at < text.length) el.append(text.slice(at));
 }
 
-/** Source code, with a Copy action above it. */
-export function snippet(el, code, { label = "Code" } = {}) {
-	const bar = kit.toolbar(el, { label: `${label} actions` });
-	kit.action(bar, "copy", { label: `Copy ${label.toLowerCase()}`, onClick: () => kit.copyText(code) });
-	kit.codeBlock(el, code, { label });
-	return bar;
+/** What a fence's language is called in a code block's head. */
+const LANGS = { sh: "Shell", bash: "Shell", zsh: "Shell", ts: "TypeScript", tsx: "TypeScript", js: "JavaScript", jsx: "JavaScript", mjs: "JavaScript", css: "CSS", json: "JSON", yaml: "YAML", yml: "YAML", md: "Markdown", markdown: "Markdown", html: "HTML" };
+export const langName = (lang) => LANGS[lang] ?? (lang ? lang.toUpperCase() : "");
+
+/** Source code in a framed block: `title` (or else the label) in its head, and a Copy button there. Returns the `<pre>`. */
+export function snippet(el, code, { label = "Code", title } = {}) {
+	return kit.codeBlock(el, code, { label, title: title ?? label, onCopy: (text) => kit.copyText(text) });
 }
 
 /** One button per Design System page a section or example uses; each opens that page in the Design System app. */
@@ -70,7 +71,7 @@ export function blocks(el, list, ctx) {
 		else if (b.list) {
 			const ul = h(el, "ul");
 			for (const item of b.list) inline(h(ul, "li"), item, ctx);
-		} else if (b.code != null) snippet(el, b.code);
+		} else if (b.code != null) snippet(el, b.code, { title: langName(b.lang) || "Code" });
 		else if (b.table) {
 			const { head, rows } = b.table;
 			kit.table(el, {
