@@ -16,7 +16,7 @@ describe("ui-kit icon renderer", () => {
   });
 
   it("covers every standard action icon, more-horizontal and chevron-right", () => {
-    for (const name of [...STANDARD, "more-horizontal", "chevron-right"]) {
+    for (const name of [...STANDARD, "more-horizontal", "chevron-right", "chevron-down", "panel-left-close", "panel-left-open"]) {
       expect(KIT_ICONS[name], name).toBeDefined();
       const el = document.createElement("span");
       renderIcon(el, name);

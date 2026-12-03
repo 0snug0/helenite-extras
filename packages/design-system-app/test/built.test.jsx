@@ -45,11 +45,11 @@ test("draws every component Back hands it, reporting each once, then the tokens 
 	h.navigate({ page: "tokens", section: "buttons" });
 	await settle();
 	expect(root.querySelector(".hel-tabs [aria-selected=true]")?.textContent).toBe("Tokens");
-	// A list row is a screen change: it adds a step.
+	// An entry in the contents is a screen change: it adds a step.
 	h.navigate({ page: "components", section: "buttons" });
 	await settle();
 	h.reports.length = 0;
-	root.querySelector('.ds-nav .hel-list-row[data-section="tables"]').click();
+	root.querySelector('.ds-toc .hel-toc-item[data-id="tables"]').click();
 	await settle();
 	expect(h.reports).toEqual([[{ page: "components", section: "tables" }, false]]);
 	expect(errors).not.toHaveBeenCalled();

@@ -12,13 +12,19 @@
 .ds-app.is-embed .ds-page { overflow: visible; }
 .ds-page[hidden] { display: none; }
 
-/* Components: the list beside the demo when wide, each scrolling on its own; stacked when narrow. */
-.ds-components { display: flex; flex-direction: column; gap: var(--size-4-3); padding: var(--size-4-3); min-height: 100%; box-sizing: border-box; }
-.ds-components.is-wide { flex-direction: row; align-items: stretch; height: 100%; min-height: 0; padding: 0; gap: 0; }
-.ds-nav { flex: 0 0 15rem; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--background-modifier-border); }
-.ds-nav-search { flex: none; padding: var(--size-4-3) var(--size-4-3) var(--size-4-2); }
-.ds-nav-list { flex: 1; min-height: 0; overflow: auto; padding: 0 var(--size-4-2) var(--size-4-3); }
-.ds-components.is-wide .ds-demo { flex: 1; min-width: 0; overflow: auto; padding: var(--size-4-3) var(--size-4-4); }
+/* Components: the contents beside a page of every part, each scrolling on its own. The contents is a panel when wide,
+   and a rail of ticks when narrow or hidden; the ticks' list floats over the page, so the rail never clips it. */
+.ds-components { display: flex; flex-direction: row; align-items: stretch; height: 100%; min-height: 0; }
+.ds-components.is-embed { display: block; height: auto; padding: var(--size-4-3); }
+.ds-toc { flex: none; display: flex; flex-direction: column; min-height: 0; box-sizing: border-box; }
+.ds-toc.is-panel { width: 15rem; gap: var(--size-4-2); padding: var(--size-4-3) var(--size-4-2) var(--size-4-3) var(--size-4-3); border-right: 1px solid var(--background-modifier-border); }
+.ds-toc.is-panel.is-collapsed { width: auto; }
+.ds-toc.is-ticks { padding-top: var(--size-4-2); }
+.ds-toc-search { flex: none; }
+.ds-toc-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.ds-toc-body > .hel-toc { flex: 1 1 auto; }
+.ds-scroll { flex: 1; min-width: 0; overflow: auto; padding: var(--size-4-3) var(--size-4-4) var(--size-4-6); }
+.ds-section + .ds-section { margin-top: var(--size-4-4); }
 .ds-demo { min-width: 0; }
 .ds-stage { margin-bottom: var(--size-4-3); }
 
@@ -27,6 +33,6 @@
 
 @container app (max-width: 30rem) {
 	.ds-tabs { padding: 0 var(--size-4-2); }
-	.ds-components { padding: var(--size-4-2); }
+	.ds-scroll { padding: var(--size-4-2) var(--size-4-2) var(--size-4-4) 0; }
 	.ds-tokens { padding: 0 var(--size-4-2) var(--size-4-2); }
 }

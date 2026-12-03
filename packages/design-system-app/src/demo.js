@@ -17,13 +17,13 @@ export function describe(e, url) {
 }
 
 /**
- * What a demo threw later, from a click handler or a promise nobody awaited, shows in its preview too. It is known by
- * the edited module's URL in the stack, so a thrown string (no stack) only reaches the console. Returns the stop.
+ * What a demo threw later, from a click handler or a promise nobody awaited, shows in its preview too. `views()` gives the
+ * previews on screen; the one it came from is known by the edited module's URL in the stack, so a thrown string (no
+ * stack) only reaches the console. Returns the stop.
  */
-export function catchLate(current) {
+export function catchLate(views) {
 	const late = (e, from) => {
-		const view = current();
-		if (view?.url && from.includes(view.url)) view.fail(e);
+		for (const view of views()) if (view?.url && from.includes(view.url)) view.fail(e);
 	};
 	const onError = (e) => late(e.error ?? e.message, `${e.filename ?? ""} ${e.error?.stack ?? ""}`);
 	const onRejection = (e) => late(e.reason, String(e.reason?.stack ?? ""));
@@ -45,10 +45,12 @@ export function catchLate(current) {
 
 /**
  * Draws section `s` into `host`. `edit` ({ draft, ran }) is what is in the editor and what was last run; it outlives the
- * demo, so an edit is kept while the app is open. `views.current` is the preview on screen, for `catchLate`.
+ * demo, so an edit is kept while the app is open. `views` is the set of previews on screen, for `catchLate`. The code
+ * starts folded unless `open` (or the demo has been edited), so a page of demos reads as a page of components.
  */
-export function drawDemo(host, s, edit, views) {
+export function drawDemo(host, s, edit, views, { open = false } = {}) {
 	let latest = 0;
+	let shown = null;
 	let cleanup = null;
 	const stop = () => {
 		const run = cleanup;
@@ -62,7 +64,7 @@ export function drawDemo(host, s, edit, views) {
 	const card = kit.card(host, { title: s.title });
 	const stage = card.body.createDiv({ cls: "ds-stage" });
 
-	const panel = kit.disclosure(card.body, { title: "Code", open: true, compact: true });
+	const panel = kit.disclosure(card.body, { title: "Code", open: open || edit.draft !== s.code || edit.ran !== null, compact: true });
 	const box = kit.textInput(panel.body, {
 		multiline: true,
 		code: true,
@@ -119,7 +121,8 @@ export function drawDemo(host, s, edit, views) {
 				c.body.prepend(shownError.el);
 			},
 		};
-		views.current = view;
+		if (shown) views.delete(shown);
+		views.add((shown = view));
 		return view;
 	}
 	const keep = (out) => {
@@ -167,7 +170,7 @@ export function drawDemo(host, s, edit, views) {
 	return () => {
 		latest++;
 		stop();
-		if (views.current?.el.isConnected === false || host.contains(views.current?.el)) views.current = null;
+		if (shown) views.delete(shown);
 		card.el?.remove?.();
 	};
 }

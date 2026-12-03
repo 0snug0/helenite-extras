@@ -10,7 +10,7 @@ export {
   STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, FORMATS,
   button, segmented, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid,
   field, textInput, searchInput, slider, toggle, dropdown, selectMenu, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup,
-  popover, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, meter, barChart, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
+  popover, toc, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, meter, barChart, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
 } from "@helenite/ui";
 export type {
   ButtonOptions, ButtonHandle, ButtonVariant, SegmentedOptions, TableOptions, TableColumn, TableGroup, TableHandle, Tone, StateVariant,
@@ -23,4 +23,5 @@ export type {
   ActionId, PaneHeaderAction, ListDensity, Pane, PaneRegion, PaneOptions, PaneWatch,
   Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions,
   AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle,
+  TocItem, TocVariant, TocOptions, TocHandle,
 } from "@helenite/ui";

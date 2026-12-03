@@ -654,6 +654,10 @@ export const GUIDES = [
 									"`ui.popover`"
 								],
 								[
+									"A table of contents beside a long page, or ticks beside a narrow one",
+									"`ui.toc`"
+								],
+								[
 									"Comments and replies, with event lines between them",
 									"`ui.thread`, a `ui.card` per comment; `ui.threadText` for its text"
 								],
@@ -846,6 +850,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "popovers",
 						"title": "Popovers"
+					},
+					{
+						"kind": "section",
+						"id": "toc",
+						"title": "Table of contents"
 					},
 					{
 						"kind": "section",
@@ -1219,7 +1228,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, composer, key-value list, code block, thread, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
 					}
 				],
 				"links": [
@@ -1765,7 +1774,7 @@ export const GUIDES = [
 								[
 									"`dropdown(parent, { options: [{ value, text }], value?, label?, compact?, onChange? })`",
 									"`{ el, setValue, setDisabled }`",
-									"Obsidian's `dropdown`. `compact` is shorter, for toolbars and rows."
+									"Obsidian's `dropdown`. `compact` is shorter, for toolbars and rows. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a vault app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list."
 								],
 								[
 									"`slider(parent, { min, max, step?, value, label, onChange })`",
@@ -1922,6 +1931,45 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "plugin-only",
 						"title": "Plugin-only parts"
+					}
+				]
+			},
+			{
+				"id": "ui-toc",
+				"title": "ui.toc",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const toc = ui.toc(el, {\n  items: [{ id: 'brief', text: 'Brief' }, { id: 'who', text: 'Who they are', level: 2 }, { id: 'notes', text: 'My notes' }],\n  active: 'brief',\n  onSelect: (id) => scrollTo(id),\n  onHide: () => toc.setVariant('ticks'),\n});\npage.addEventListener('scroll', () => toc.setActive(sectionInView()));",
+						"lang": "ts"
+					},
+					{
+						"text": "A table of contents for a long page. `variant: 'panel'` (the default) is a \"Contents\" list to put beside the page: its head folds and unfolds it, and `onHide` adds a Hide button for a page that can do without it. `variant: 'ticks'` is for a narrow page: a thin column with a tick per entry, shorter the deeper the entry sits, that shows the whole list over the page while the pointer is on it or focus is in it; `onShow` adds a Show button to that list, to bring the panel back. The part does not measure the page: switch with `setVariant` from your own layout (`ui.watchFormat` or `ui.responsive`)."
+					},
+					{
+						"text": "Each entry is `{ id, text, level }` (`level` 1 is the default; 2 sits under it, and so on). `active` marks the entry the reader is at, with a bar on the rail in the panel and a longer, darker tick; `setActive(id)` moves it and scrolls a long list to keep it in view. `onSelect(id)` runs when an entry is chosen; scrolling the page is yours. Other options: `title` (\"Contents\"; also its accessible name), `collapsed` (starts folded), `empty` (the line shown with no entries) and `onCollapse` (with it, the head asks and waits for your `setCollapsed`, as `ui.disclosure`'s `onToggle` does). The handle has `el`, `setItems`, `setActive`, `setVariant` and `setCollapsed`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "toc",
+						"title": "Table of contents"
+					},
+					{
+						"kind": "section",
+						"id": "watch-format",
+						"title": "Width formats"
+					},
+					{
+						"kind": "section",
+						"id": "responsive",
+						"title": "Responsive layouts"
+					},
+					{
+						"kind": "section",
+						"id": "disclosure",
+						"title": "Disclosure cards"
 					}
 				]
 			},
@@ -2658,7 +2706,7 @@ export const GUIDES = [
 						"text": "Differences from the plugin versions: `prompt` has no `validate`, because a callback cannot cross the bridge. `choose` shows a list with a \"Select\" action, and no option icons. `menu` takes a point inside the frame. A `listRow`'s `menu` opens through the bridge as well, so it needs `setBridge` too."
 					},
 					{
-						"text": "An app's modal is never mistaken for one of Helenite's own prompts: the host puts the app's icon before the title and a \"From <app name> · <app id>\" line above the body, and the app has no way to style or place the modal (only `width: 'wide'`). A form field with `secret` is refused, since secrets are typed only into the host's own secret prompt (`promptSecret`). The host checks each spec (a title up to 120 characters, up to 20 body blocks, 20 fields and 3 actions besides Cancel, and up to 50 menu items) and rejects a bad one with `invalid-spec` (`secret-field` for a secret). An app has one modal open at a time (a second rejects with `modal-open`, and more than 5 in 10 seconds with `modal-rate`), its menus open over its own frame, and an open modal or menu closes, resolving as a cancel, when the view closes. `notice` honours `kind` and `timeoutMs`."
+						"text": "An app's modal is never mistaken for one of Helenite's own prompts: the host puts the app's icon before the title and a \"From <app name> · <app id>\" line above the body, and the app has no way to style or place the modal (only `width: 'wide'`). A form field with `secret` is refused, since secrets are typed only into the host's own secret prompt (`promptSecret`). The host checks each spec (a title up to 120 characters, up to 20 body blocks, 20 fields and 3 actions besides Cancel, and up to 200 menu items) and rejects a bad one with `invalid-spec` (`secret-field` for a secret). An app has one modal open at a time (a second rejects with `modal-open`, and more than 5 in 10 seconds with `modal-rate`), its menus open over its own frame, and an open modal or menu closes, resolving as a cancel, when the view closes. `notice` honours `kind` and `timeoutMs`."
 					},
 					{
 						"text": "An app that draws its own modal instead, by lifting its frame over the whole window with `api.ui.overlay(true)`, is labelled too: the host draws a \"From <app name> · <app id>\" strip across the top of the window, above the frame and out of the app's reach, until the frame is put back. Prefer the overlays above, which look like the rest of Helenite."
@@ -3203,13 +3251,13 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
+							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `toc`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
 							"**Posters, scores, calendars and big dialogs** are `mediaGrid` and `mediaCard`, `figures`, `rating`, `statTiles`, `sectionHeading`, `monthGrid` and the kit's `frameDialog`, all styled by the design system, so an app needs no CSS for them. The movie-tv template's Media app is the worked example.",
 							"**The kit's own parts** (`cardGrid`, `posterRow`, `picker`, `calendarStrip`) need `packages/ui-kit/src/ui-kit.css`: copy it into the app and `@import` it from `view.css`.",
 							"**Icons**: any Lucide name works (`icon: \"terminal\"`, or `renderIcon(el, \"file-text\")`). A frame has no Obsidian icon set, so the kit carries the standard action icons and a few more, which draw at once, and asks the host for any other name (`api.ui.icons`), which draws a moment later: call `setBridge(api)`. A name the host does not know only sets `data-icon`. An app made before this gets it by taking a new `ui-kit.js`. `setIconRenderer` replaces the renderer.",
 							"**Overlays** go through the host: call `setBridge(api)` first, or they throw. `confirm`, `prompt`, `choose`, `form`, `menu` (and a `listRow`'s `menu`) and `notice` send a declarative spec to the host, which draws the modal or menu over the whole window with the same dialog and menu plugins use, and sends back the answer. `notice` honours `kind` and `timeoutMs`. `prompt` has no `validate`, because a callback cannot cross the bridge.",
 							"Every app modal is labelled by the host with the app's icon, name and id (\"From Downloadrr · downloadrr\"). The app cannot style or place it: the spec carries only text, fields and action labels, and only `width: \"wide\"` changes its size.",
-							"The host checks every spec: a title up to 120 characters, up to 20 body blocks, 20 fields and 3 actions besides Cancel, and up to 50 menu items, ids made of letters, digits and `_ . : -`. A bad spec rejects with `invalid-spec`. A field with `secret` rejects with `secret-field`: ask for a secret only with `promptSecret(name)` (`api.secrets.prompt`), whose dialog only the host draws.",
+							"The host checks every spec: a title up to 120 characters, up to 20 body blocks, 20 fields and 3 actions besides Cancel, and up to 200 menu items, ids made of letters, digits and `_ . : -`. A bad spec rejects with `invalid-spec`. A field with `secret` rejects with `secret-field`: ask for a secret only with `promptSecret(name)` (`api.secrets.prompt`), whose dialog only the host draws.",
 							"One modal per frame at a time: a second `modal` while one is open rejects with `modal-open`, and more than 5 in 10 seconds rejects with `modal-rate`. A new menu replaces an open one, and opens over the app's own frame (`at` is kept inside it). A preset `select`, `choice` or `multi` value that is not one of the options is dropped. When the view closes, an open modal or menu closes and resolves as dismissed."
 						]
 					}
@@ -3304,6 +3352,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "list-rows",
 						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "toc",
+						"title": "Table of contents"
 					},
 					{
 						"kind": "section",
@@ -5603,6 +5656,41 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-toc-ui-toc",
+		"title": "ui.toc",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const toc = ui.toc(el, {\n  items: [{ id: 'brief', text: 'Brief' }, { id: 'who', text: 'Who they are', level: 2 }, { id: 'notes', text: 'My notes' }],\n  active: 'brief',\n  onSelect: (id) => scrollTo(id),\n  onHide: () => toc.setVariant('ticks'),\n});\npage.addEventListener('scroll', () => toc.setActive(sectionInView()));",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-toc",
+		"links": [
+			{
+				"kind": "section",
+				"id": "toc",
+				"title": "Table of contents"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-toc-ui-toc-app",
+		"title": "ui.toc",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { toc } from \"./ui-kit.js\";\n\nconst toc = toc(el, {\n  items: [{ id: 'brief', text: 'Brief' }, { id: 'who', text: 'Who they are', level: 2 }, { id: 'notes', text: 'My notes' }],\n  active: 'brief',\n  onSelect: (id) => scrollTo(id),\n  onHide: () => toc.setVariant('ticks'),\n});\npage.addEventListener('scroll', () => toc.setActive(sectionInView()));",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-toc",
+		"links": [
+			{
+				"kind": "section",
+				"id": "toc",
+				"title": "Table of contents"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-disclosure-ui-disclosure",
 		"title": "ui.disclosure",
 		"kind": "plugin",
@@ -6409,6 +6497,7 @@ export const DS_SECTIONS = {
 	"month": "Month grid",
 	"frame-dialog": "Frame dialog",
 	"popovers": "Popovers",
+	"toc": "Table of contents",
 	"check-lists": "Check lists",
 	"choice-lists": "Choice lists",
 	"list-rows": "List rows and groups",

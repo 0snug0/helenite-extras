@@ -71,6 +71,9 @@ Forwarding does not widen the app's access. An `inherit` app can read the theme'
 | `--hel-suggest-max-height` | `300px` | How tall it grows before its list scrolls (never taller than the window) |
 | `--hel-popover-width` | `320px` | The width of a `hel-popover` (`ui.popover`'s `width` sets it) |
 | `--hel-popover-quote-max-height` | `80px` | How tall a popover's quote grows before it scrolls |
+| `--hel-toc-width` | `15rem` | The width of the list a `hel-toc.is-ticks` shows over the page |
+| `--hel-toc-indent` | `var(--size-4-3)` | How far each level of a `hel-toc` entry sits in from the one above |
+| `--hel-toc-tick-width` | `14px` | A level-1 tick; each level below is 3px shorter, and the active one 4px longer |
 | `--hel-count-badge-attention-fg` | `var(--text-on-accent)` | The number on a danger `hel-count-badge` (on `--color-red`: about 6:1 in the default dark theme, 5:1 in light) |
 | `--hel-callout-solid-fg` | `var(--text-on-accent)` | The text on a solid `hel-callout` |
 | `--hel-card-min` | Set inline by `cardGrid` (150px unless `minWidth` is given) | The minimum card width in a `hel-cards` grid |
@@ -246,6 +249,20 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-popover-body` | The popover's content; scrolls when the popover is capped. |
 | `hel-popover-quote` | The `<blockquote>` of the `quote` option: muted text as written behind a hairline rail, scrolling past `--hel-popover-quote-max-height`. |
 | `hel-popover-footer` | The footer slot (`PopoverHandle.footer`): a strip under the body with a hairline above and a wash. Hidden while empty. |
+
+### Table of contents
+
+| Class | What it is |
+| --- | --- |
+| `hel-toc` | `ui.toc`: a `<nav>` named by its title. `is-panel` is a list beside the page; `is-ticks` a column of ticks (`--hel-toc-tick-width` plus padding wide) that shows the list over the page while hovered or focused. `is-collapsed` is a folded panel. |
+| `hel-toc-panel` | The head and the list. In `is-ticks` it floats from the column's top on `--hel-ring-overlay` with `--hel-menu-radius` corners, `--hel-toc-width` wide, at `--layer-popover`, and scrolls past 70% of the window. |
+| `hel-toc-head` | The head: in a panel the fold button (`hel-toc-toggle`, with `aria-expanded` and a `hel-toc-chevron` turned while folded) and an optional Hide button; in the ticks' list the title and an optional Show button. |
+| `hel-toc-title` | The title, small capitals in muted text. |
+| `hel-toc-list` | The `<ol>` of entries on a hairline rail (`--background-modifier-border`); it scrolls on its own. Hidden while folded. |
+| `hel-toc-item` | One entry, a button, indented `--hel-toc-indent` per level below the first (`--hel-toc-depth`, set inline). The active one (`is-active`, `aria-current="location"`) takes `--nav-item-background-active` and a 2px `--text-normal` bar over the rail. |
+| `hel-toc-text` | An entry's text, cut with an ellipsis on one line (the entry itself does not clip, so the bar can sit on the rail). |
+| `hel-toc-empty` | The line shown when there are no entries. |
+| `hel-toc-ticks` / `hel-toc-tick` | The column of ticks (`aria-hidden`; the list is what is read and focused) and one 2px tick in `--text-faint`, shorter per level; the active one is longer and in `--text-normal`. |
 
 ### Input suggesters
 

@@ -1,25 +1,25 @@
-// Components page: one part at a time, live above the code that draws it. Wide, a filterable list of the parts sits
-// beside the demo, each scrolling on its own; narrower, a dropdown with Previous and Next takes its place. Which part
-// is shown is the route's `section`, so Back and Forward walk them.
-import * as kit from "@helenite/ui-kit";
+// Components page: every part on one page that scrolls, each live above the code that draws it, beside a table of
+// contents (Contents.jsx) that follows the part in view. The part the reader is at is the route's `section`: picking
+// one in the contents adds a step, so Back and Forward walk them, and scrolling past one only replaces the step.
+// An embed shows the one part its fence names.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { drawDemo, catchLate } from "../demo.js";
-import { useFormat } from "../helenite/index.jsx";
+import { catchLate, drawDemo } from "../demo.js";
+import { useApi, useFormat } from "../helenite/index.jsx";
 import { Kit, useLatest } from "../Kit.jsx";
 import { SECTIONS } from "../sections.generated.js";
+import { inView, scrollToSection, sectionAt } from "../spy.js";
+import { Contents } from "./Contents.jsx";
+
+export { matching } from "./Contents.jsx";
 
 const FORMATS = { narrow: 0, wide: 720 };
 export const indexOf = (id) => SECTIONS.findIndex((s) => s.id === id);
-/** The sections whose title or id holds `query` (any case). */
-export const matching = (query) => {
-	const q = query.trim().toLowerCase();
-	return q ? SECTIONS.filter((s) => s.title.toLowerCase().includes(q) || s.id.includes(q)) : SECTIONS;
-};
 
 export function Components({ section, pick }) {
+	const api = useApi();
+	const embed = api.view?.placement === "embed";
 	const [ref, format] = useFormat(FORMATS);
-	const index = Math.max(0, indexOf(section));
-	const s = SECTIONS[index];
+	const s = SECTIONS[Math.max(0, indexOf(section))];
 	// An unknown or missing section names the first in the route, without adding a step to the history.
 	useEffect(() => {
 		if (section !== s.id) pick(s.id, true);
@@ -27,100 +27,108 @@ export function Components({ section, pick }) {
 
 	// Section id -> { draft, ran }: what is in the editor and what was last run, kept while the app is open.
 	const edits = useRef(new Map()).current;
-	const edit = edits.get(s.id) ?? { draft: s.code, ran: null };
-	edits.set(s.id, edit);
-	// The preview on screen; what its code throws later is shown in it.
-	const views = useRef({ current: null }).current;
-	useEffect(() => catchLate(() => views.current), [views]);
+	const editOf = (x) => {
+		if (!edits.has(x.id)) edits.set(x.id, { draft: x.code, ran: null });
+		return edits.get(x.id);
+	};
+	// The previews on screen; what their code throws later is shown in the one it came from.
+	const views = useRef(new Set()).current;
+	useEffect(() => catchLate(() => views), [views]);
 
+	const scroller = useRef(null);
+	const [active, setActive] = useState(s.id);
+	// Counts the jumps to a part, so the contents brings its entry into view again even when it was already active.
+	const [jumps, setJumps] = useState(0);
+	// The section scrolling last reported, and one just scrolled to, which stays active while it shows (a short one at
+	// the bottom never reaches the top) until the reader scrolls themselves.
+	const spied = useRef(null);
+	const pinned = useRef(null);
+	const latest = useLatest({ pick, section: s.id });
+
+	// A page hidden behind another tab has no layout: going to a part then waits until it shows again.
+	const shown = () => Boolean(scroller.current?.clientHeight);
+	const waiting = useRef(false);
+	const find = (id) => scroller.current?.querySelector(`:scope > [data-section="${id}"]`);
+	const reveal = (id) => {
+		setActive(id);
+		if (!shown()) return void (waiting.current = true);
+		waiting.current = false;
+		const el = find(id);
+		if (el) scrollToSection(scroller.current, el);
+		spied.current = pinned.current = id;
+		setJumps((n) => n + 1);
+	};
+	// The route moved without the reader scrolling there (the contents, Back and Forward, a deep link): go to it.
+	useLayoutEffect(() => {
+		if (!embed && s.id !== spied.current) reveal(s.id);
+	}, [s.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+	useEffect(() => {
+		const el = scroller.current;
+		if (!el) return;
+		let queued = false;
+		const look = () => {
+			queued = false;
+			if (!shown()) return;
+			const sections = [...el.querySelectorAll(":scope > .ds-section")];
+			let id = sectionAt(el, sections);
+			if (pinned.current) {
+				const kept = find(pinned.current);
+				if (kept && inView(el, kept)) id = pinned.current;
+				else pinned.current = null;
+			}
+			if (!id || id === spied.current) return;
+			spied.current = id;
+			setActive(id);
+			latest.current.pick(id, true);
+		};
+		const onScroll = () => {
+			if (queued) return;
+			queued = true;
+			requestAnimationFrame(look);
+		};
+		const unpin = () => {
+			pinned.current = null;
+		};
+		const reader = ["wheel", "touchmove", "keydown", "pointerdown"];
+		const sizes = window.ResizeObserver
+			? new ResizeObserver(() => {
+					if (waiting.current && shown()) reveal(latest.current.section);
+				})
+			: null;
+		sizes?.observe(el);
+		el.addEventListener("scroll", onScroll, { passive: true });
+		for (const type of reader) el.addEventListener(type, unpin, { passive: true });
+		return () => {
+			sizes?.disconnect();
+			el.removeEventListener("scroll", onScroll);
+			for (const type of reader) el.removeEventListener(type, unpin);
+		};
+	}, [embed]); // eslint-disable-line react-hooks/exhaustive-deps
+
+	if (embed) {
+		return (
+			<div ref={ref} class="ds-components is-embed">
+				<Kit class="ds-demo" deps={[s.id]} draw={(el) => drawDemo(el, s, editOf(s), views, { open: true })} />
+			</div>
+		);
+	}
 	return (
 		<div ref={ref} class={`ds-components is-${format}`}>
-			{format === "wide" ? <Nav current={s.id} pick={pick} /> : <Stepper index={index} pick={pick} />}
-			<div class="ds-demo">
-				<Kit deps={[s.id]} draw={(el) => drawDemo(el, s, edit, views)} />
+			<Contents
+				wide={format === "wide"}
+				active={active}
+				jumps={jumps}
+				store={api.store}
+				select={(id) => (id === latest.current.section ? reveal(id) : latest.current.pick(id))}
+			/>
+			<div class="ds-scroll" ref={scroller}>
+				{SECTIONS.map((x) => (
+					<section key={x.id} class="ds-section" data-section={x.id} aria-label={x.title}>
+						<Kit class="ds-demo" deps={[x.id]} draw={(el) => drawDemo(el, x, editOf(x), views)} />
+					</section>
+				))}
 			</div>
 		</div>
-	);
-}
-
-/** The list of parts, with a filter. Rows are drawn per filter; choosing one only moves the highlight, so the list keeps its scroll. */
-function Nav({ current, pick }) {
-	const [query, setQuery] = useState("");
-	const latest = useLatest(pick);
-	const list = useRef(null);
-	const shown = matching(query);
-
-	useLayoutEffect(() => {
-		const rows = list.current?.querySelectorAll(".hel-list-row") ?? [];
-		for (const row of rows) {
-			const on = row.dataset.section === current;
-			row.classList.toggle("is-active", on);
-			if (on) row.setAttribute("aria-current", "true");
-			else row.removeAttribute("aria-current");
-			if (on) row.scrollIntoView?.({ block: "nearest" });
-		}
-	}, [current, query]);
-
-	return (
-		<nav class="ds-nav" aria-label="Components">
-			<Kit
-				class="ds-nav-search"
-				deps={[]}
-				draw={(el) => {
-					kit.searchInput(el, { placeholder: "Filter components", value: query, onSearch: setQuery });
-				}}
-			/>
-			<div class="ds-nav-list" ref={list}>
-				<Kit
-					deps={[query]}
-					draw={(el) => {
-						if (!shown.length) return void kit.emptyState(el, "No component matches.", { variant: "inline" });
-						for (const item of shown) {
-							const row = kit.listRow(el, { title: item.title, onClick: () => latest.current(item.id) });
-							row.dataset.section = item.id;
-						}
-					}}
-				/>
-			</div>
-		</nav>
-	);
-}
-
-/** A dropdown of the parts with Previous and Next, for a narrow pane. */
-function Stepper({ index, pick }) {
-	const latest = useLatest({ index, pick });
-	const parts = useRef(null);
-	useLayoutEffect(() => {
-		const p = parts.current;
-		if (!p) return;
-		p.choose.setValue(SECTIONS[index].id);
-		p.prev.setDisabled(index === 0);
-		p.next.setDisabled(index === SECTIONS.length - 1);
-	}, [index]);
-	const step = (by) => latest.current.pick(SECTIONS[latest.current.index + by].id);
-
-	return (
-		<Kit
-			class="ds-stepper"
-			deps={[]}
-			draw={(el) => {
-				const bar = kit.toolbar(el, { label: "Components" });
-				parts.current = {
-					choose: kit.dropdown(bar, {
-						label: "Component",
-						options: SECTIONS.map((s) => ({ value: s.id, text: s.title })),
-						value: SECTIONS[index].id,
-						onChange: (id) => latest.current.pick(id),
-					}),
-					prev: kit.button(bar, { variant: "icon", icon: "chevron-left", label: "Previous component", onClick: () => step(-1) }),
-					next: kit.button(bar, { variant: "icon", icon: "chevron-right", label: "Next component", onClick: () => step(1) }),
-				};
-				parts.current.prev.setDisabled(index === 0);
-				parts.current.next.setDisabled(index === SECTIONS.length - 1);
-				return () => {
-					parts.current = null;
-				};
-			}}
-		/>
 	);
 }

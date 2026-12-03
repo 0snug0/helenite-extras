@@ -35,6 +35,9 @@ export const KIT_ICONS: Record<string, Shape[]> = {
   // densityAction's two states
   "align-justify": [l(3, 6, 21, 6), l(3, 12, 21, 12), l(3, 18, 21, 18)],
   "rows-2": [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }], p("M3 12h18")],
+  // toc's Hide and Show buttons
+  "panel-left-close": [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }], p("M9 3v18"), p("m16 15-3-3 3-3")],
+  "panel-left-open": [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }], p("M9 3v18"), p("m14 9 3 3-3 3")],
 };
 
 const SVG = "http://www.w3.org/2000/svg";
