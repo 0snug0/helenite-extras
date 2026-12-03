@@ -2994,7 +2994,7 @@ export const GUIDES = [
 								],
 								[
 									"`agent`",
-									"`true` to send messages to the user's agent with `api.agent.ask`."
+									"`true` to send messages to the user's agent with `api.agent.ask`, and to draft text with `api.agent.complete`."
 								],
 								[
 									"`code`",
@@ -3141,7 +3141,11 @@ export const GUIDES = [
 								],
 								[
 									"`api.agent.ask(text)`",
-									"`agent: true`"
+									"`agent: true`; pastes the text into the user's agent session and resolves `true` when it was handed over"
+								],
+								[
+									"`api.agent.complete(prompt, { model?, effort? })`",
+									"`agent: true`; resolves the model's reply text. A one-shot call in the main process through the Claude Code signed in on this computer (no API key): no tools, no MCP servers, no saved session. `model` is `sonnet` (the default), `opus`, `haiku` or `fable`; `effort` is `low`, `medium`, `high`, `xhigh` or `max` (left out, the CLI's default). Any other value is refused with `bad-request`; at most two run at once per app (`busy`); without Claude Code installed it fails with `unavailable`."
 								],
 								[
 									"`api.settings`, `api.app`, `api.view`",
@@ -4287,7 +4291,7 @@ export const GUIDES = [
 							"rows": [
 								[
 									"Scroll",
-									"Background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top."
+									"Background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top of the view and never scroll away with the content (example: a Runs / Logs tab bar stays put while a long run list scrolls)."
 								],
 								[
 									"Page chrome",
@@ -4311,7 +4315,19 @@ export const GUIDES = [
 								],
 								[
 									"Status",
-									"Severity as colored dots, not words. Sources as logos (for example Gmail and Slack)."
+									"Severity as colored dots, not words. Sources as logos (for example Gmail and Slack). Status uses Lucide icons, never emoji (example: `circle-check` for done, `circle-x` for failed)."
+								],
+								[
+									"Scroll panes",
+									"The table and each side bar scroll independently (example: scrolling the run table does not move the filter side bar). Table headers and filters stay sticky at the top of the table area (example: column headers and the status filter stay visible while rows scroll)."
+								],
+								[
+									"Metadata",
+									"The main metadata list holds only what identifies the item. Secondary metadata goes behind a modal or tooltip (example: file, questions and status inline; total cost, tokens and per-step cost in a tooltip or \"Details\" modal)."
+								],
+								[
+									"Nested runs",
+									"Nested runs are collapsible trees. Errors also show at the top level (example: a collapsed parent row shows `circle-x` and \"1 failed\")."
 								],
 								[
 									"Tables",
@@ -4505,7 +4521,7 @@ export const GUIDES = [
 								],
 								[
 									"A new project from `create-helenite`",
-									"`rules/code-rules.json` and `scripts/check-file-size.mjs` are copied in, with `npm run check:size`"
+									"`rules/code-rules.json` and `scripts/check-file-size.mjs` are copied in, with `npm run check:size`. `rules/build-rules.md` comes too, loaded by the project's `CLAUDE.md`, so an agent building it follows the same build rules"
 								],
 								[
 									"Claude Code sessions in Helenite",

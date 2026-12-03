@@ -4,7 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CODE_RULES, codeRulesFile, formatSource, heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
+import { claudeMd, CODE_RULES, codeRulesFile, formatSource, heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = ['plugin', 'theme', 'app', 'app-pages', 'app-vite'];
@@ -203,6 +203,8 @@ if (existsSync(join(dest, 'package.json'))) {
   const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
   pkg.scripts = { ...pkg.scripts, 'check:size': 'node scripts/check-file-size.mjs src' };
   writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
+  // The agent building it reads the same build rules as Helenite's own code (rules/build-rules.md, copied above).
+  if (!existsSync(join(dest, 'CLAUDE.md'))) writeFileSync(join(dest, 'CLAUDE.md'), claudeMd(name));
 }
 
 const rel = relative(process.cwd(), dest);

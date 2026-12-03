@@ -47,7 +47,17 @@ test('create-helenite copied away from this checkout (as the app packages it) st
     assert.deepEqual(JSON.parse(readFileSync(join(dest, 'rules/code-rules.json'), 'utf8')), JSON.parse(readFileSync(join(root, 'rules/code-rules.json'), 'utf8')));
     assert.ok(existsSync(join(dest, 'scripts/check-file-size.mjs')));
     assert.equal(JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8')).scripts['check:size'], 'node scripts/check-file-size.mjs src');
+    // The build rules come along, and the project's CLAUDE.md loads them: one copy, the same as this repository's.
+    assert.equal(readFileSync(join(dest, 'rules/build-rules.md'), 'utf8'), readFileSync(join(root, 'rules/build-rules.md'), 'utf8'));
+    assert.equal(readFileSync(join(dest, 'CLAUDE.md'), 'utf8'), '# Probe\n\n@rules/build-rules.md\n');
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
+});
+
+test('this repository\'s CLAUDE.md loads the build rules rather than repeating them', () => {
+  const own = readFileSync(join(root, 'CLAUDE.md'), 'utf8');
+  assert.match(own, /^@rules\/build-rules\.md$/m);
+  // A rule from build-rules.md is not written out again here.
+  assert.ok(!own.includes('Every icon-only button'));
 });
