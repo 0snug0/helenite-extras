@@ -1723,6 +1723,11 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/modals' {
       action: string;
       danger?: boolean;
       cancel?: string;
+      /**
+       * The action is the default: it has focus on open and Enter anywhere in the modal chooses it, even with `danger`.
+       * For an action that can be undone (Move to trash); without it a `danger` confirm starts on Cancel.
+       */
+      focusAction?: boolean;
       /** Runs on the action, with the modal busy; resolves `true` once it returns. If it throws, its message is shown and the modal stays open. */
       onConfirm?: () => unknown;
   }
