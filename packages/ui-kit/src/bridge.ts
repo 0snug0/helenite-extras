@@ -18,8 +18,14 @@ export interface ModalSpec { title: string; body?: Block[]; fields?: Field[]; ac
 /** `action` is the clicked action id, or `null` when dismissed (Escape, backdrop). */
 export interface ModalResult { action: string | null; values: FieldValues }
 
-export interface MenuItem { id?: string; label?: string; icon?: string; danger?: boolean; disabled?: boolean; separator?: boolean }
-export interface MenuSpec { items: MenuItem[]; /** Client coordinates inside the frame; the host translates them. */ at?: { x: number; y: number } }
+export interface MenuItem { id?: string; label?: string; icon?: string; danger?: boolean; disabled?: boolean; checked?: boolean; separator?: boolean }
+export interface MenuSpec {
+  items: MenuItem[];
+  /** Client coordinates inside the frame; the host translates them. */
+  at?: { x: number; y: number };
+  /** The menu's least width in pixels (a dropdown's own width). */
+  width?: number;
+}
 
 export type NoticeKind = "info" | "success" | "error";
 
@@ -134,20 +140,21 @@ export async function form(o: FormOptions): Promise<Values | null> {
 }
 
 /** Shows a context menu at a point inside the frame and runs the chosen item's `onClick`. */
-export async function menu(items: MenuItemSpec[], at: { x: number; y: number }): Promise<void> {
+export async function menu(items: MenuItemSpec[], at: { x: number; y: number }, o: { width?: number } = {}): Promise<void> {
   const id = await getBridge().ui.menu({
     items: items.map((it, i): MenuItem => it === "separator"
       ? { separator: true }
-      : { id: String(i), label: it.title, icon: it.icon, danger: it.danger, disabled: it.disabled }),
+      : { id: String(i), label: it.title, icon: it.icon, danger: it.danger, disabled: it.disabled, checked: it.checked }),
     at,
+    ...(o.width ? { width: o.width } : {}),
   });
   const chosen = id == null ? undefined : items[Number(id)];
   if (chosen && chosen !== "separator") await chosen.onClick();
 }
 
-// A part's context menu (ui.listRow's `menu`) opens as a host menu through the bridge.
-setMenuRenderer((items, at) => {
-  menu(items, "clientX" in at ? { x: at.clientX, y: at.clientY } : at).catch((err) => console.error(err));
+// A part's menu (ui.listRow's `menu`, a dropdown's list) opens as a host menu through the bridge.
+setMenuRenderer((items, at, o) => {
+  menu(items, "clientX" in at ? { x: at.clientX, y: at.clientY } : at, { width: o?.width }).catch((err) => console.error(err));
 });
 
 /** Opens the host's secret dialog. The value goes host → main → keychain and never enters the frame. */

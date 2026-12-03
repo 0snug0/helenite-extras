@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dropdown, field, searchInput, slider, textInput, toggle, toolbar } from "../src";
+import { dropdown, field, searchInput, setMenuRenderer, slider, textInput, toggle, toolbar } from "../src";
+import type { MenuItemSpec, MenuOpenOptions } from "../src";
 
 const host = () => document.body.appendChild(document.createElement("div"));
 const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
@@ -279,6 +280,35 @@ describe("dropdown", () => {
     d.setDisabled(true);
     expect(d.el.disabled).toBe(true);
     expect(dropdown(host(), { options: [], compact: true }).el.classList.contains("is-compact")).toBe(true);
+  });
+
+  it("opens its list in the installed menu, a check on the value, in its own document and at least its width", () => {
+    const seen: { items: MenuItemSpec[]; o?: MenuOpenOptions }[] = [];
+    setMenuRenderer((items, _at, o) => void seen.push({ items, o }));
+    try {
+      const onChange = vi.fn();
+      const d = dropdown(host(), { options: [{ value: "1", text: "One" }, { value: "2", text: "Two" }], value: "2", onChange });
+      const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 });
+      d.el.dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true);
+      const items = seen[0].items as Exclude<MenuItemSpec, "separator">[];
+      expect(items.map((i) => [i.title, i.checked])).toEqual([["One", false], ["Two", true]]);
+      expect(seen[0].o?.doc).toBe(document);
+      expect(typeof seen[0].o?.width).toBe("number");
+      items[0].onClick();
+      expect(d.el.value).toBe("1");
+      expect(onChange).toHaveBeenCalledWith("1");
+      // A right click, or a key the open menu already handled, opens nothing.
+      d.el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 2 }));
+      const handled = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+      handled.preventDefault();
+      d.el.dispatchEvent(handled);
+      expect(seen).toHaveLength(1);
+      key(d.el, "ArrowDown");
+      expect(seen).toHaveLength(2);
+    } finally {
+      setMenuRenderer(null);
+    }
   });
 });
 
