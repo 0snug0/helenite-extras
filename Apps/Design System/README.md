@@ -16,7 +16,8 @@ In the source:
 | File | What it is |
 | --- | --- |
 | `src/App.jsx` | The tab strip and the two pages. Where the app is (`page`, `section`) is the route, so the tab's Back and Forward buttons walk the pages and the components. |
-| `src/pages/Components.jsx` | The list of parts (a filter and rows when wide; a dropdown with Previous and Next when narrow) beside one part's demo. |
+| `src/pages/Components.jsx` | Every part's demo on one page that scrolls, beside the contents. The part in view is the route's `section` (`src/spy.js` works out which). |
+| `src/pages/Contents.jsx` | The contents, ui-kit's `toc`: a panel with a filter when wide, that folds and hides (kept in the app's store); a column of ticks when narrow or hidden. |
 | `src/demo.js` | One demo: the preview above its editable code. Run imports the edited code as a `blob:` module and shows its errors in the preview, with the editor's line. |
 | `src/pages/Tokens.jsx`, `src/tokens.js` | Every CSS variable in the frame, grouped in a table with a swatch of each. |
 | `src/Kit.jsx` | Draws ui-kit parts (plain DOM functions) into a Preact element. Every control is a kit part; `src/style.css` is layout only. |

@@ -446,6 +446,22 @@ ui.button(el, { text: 'Popover at the pointer', onClick: (e) => { // a point or 
   ui.popover({ x: e.clientX, y: e.clientY }, { label: 'Where you clicked', width: 220 }).body.append('Opened where you clicked.');
 } });
 } },
+{ id: "toc", title: "Table of contents", row: false, code: "const items = [\n  { id: 'brief', text: 'Brief' },\n  { id: 'who', text: 'Who they are', level: 2 },\n  { id: 'meeting', text: \"Who I'm meeting\", level: 2 },\n  { id: 'talking', text: 'Talking points', level: 2 },\n  { id: 'notes', text: 'My notes' },\n  { id: 'follow', text: 'Follow ups' },\n];\nconst row = el.createDiv({ attr: { style: 'display: flex; gap: var(--size-4-6); align-items: flex-start' } });\nconst pick = (id) => { panel.setActive(id); ticks.setActive(id); };\n// Beside a wide page: the head folds the list; Hide asks the page to draw the ticks in its place.\nconst panel = ui.toc(row.createDiv({ attr: { style: 'width: 14rem' } }), { items, active: 'meeting', onSelect: pick, onHide: () => ui.notice('Draw the ticks in its place') });\n// Beside a narrow page: one tick per entry. Hover them, or Tab into them, for the list.\nconst ticks = ui.toc(row, { items, variant: 'ticks', active: 'meeting', onSelect: pick, onShow: () => ui.notice('Draw the panel again') });", run: (ui, el) => {
+const items = [
+  { id: 'brief', text: 'Brief' },
+  { id: 'who', text: 'Who they are', level: 2 },
+  { id: 'meeting', text: "Who I'm meeting", level: 2 },
+  { id: 'talking', text: 'Talking points', level: 2 },
+  { id: 'notes', text: 'My notes' },
+  { id: 'follow', text: 'Follow ups' },
+];
+const row = el.createDiv({ attr: { style: 'display: flex; gap: var(--size-4-6); align-items: flex-start' } });
+const pick = (id) => { panel.setActive(id); ticks.setActive(id); };
+// Beside a wide page: the head folds the list; Hide asks the page to draw the ticks in its place.
+const panel = ui.toc(row.createDiv({ attr: { style: 'width: 14rem' } }), { items, active: 'meeting', onSelect: pick, onHide: () => ui.notice('Draw the ticks in its place') });
+// Beside a narrow page: one tick per entry. Hover them, or Tab into them, for the list.
+const ticks = ui.toc(row, { items, variant: 'ticks', active: 'meeting', onSelect: pick, onShow: () => ui.notice('Draw the panel again') });
+} },
 { id: "check-lists", title: "Check lists", row: false, code: "const caps = ui.field(el, { label: 'Capabilities' });\nui.checkList(caps.control, {\n  options: [\n    { value: 'mail', text: 'Mail', detail: 'Read and send mail' },\n    { value: 'calendar', text: 'Calendar' },\n    { value: 'files', text: 'Files', detail: 'Not offered by this account', disabled: true },\n  ],\n  value: ['mail'],\n  onChange: (v) => {},\n});\nui.button(el, { text: 'Form with a multi field', onClick: () => ui.form({\n  title: 'Connect Git', action: 'Connect',\n  fields: [\n    { id: 'caps', kind: 'multi', label: 'Capabilities', value: ['read'], options: [{ value: 'read', label: 'Read' }, { value: 'write', label: 'Write', detail: 'Commit and push' }] },\n    { id: 'sync', kind: 'checkbox', label: 'Sync now', detail: 'Pulls once, then every hour', value: true },\n  ],\n}) });", run: (ui, el) => {
 const caps = ui.field(el, { label: 'Capabilities' });
 ui.checkList(caps.control, {
