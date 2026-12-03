@@ -132,6 +132,19 @@
         "view.css",
         "view.js"
       ]
+    },
+    {
+      "id": "github",
+      "name": "GitHub",
+      "kind": "plugin",
+      "description": "A GitHub view: a sidebar with the repository's pull requests and commits, and their details in the main pane, with Back and Forward. Uses the GitHub CLI (gh) you are already signed in to.",
+      "author": "0snug0",
+      "path": "catalog/plugins/github/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
     }
   ]
 }
