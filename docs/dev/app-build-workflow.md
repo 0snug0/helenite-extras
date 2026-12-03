@@ -27,13 +27,16 @@ Every screen, every time:
 
 | Area | Rule |
 |---|---|
-| Scroll | Background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top. |
+| Scroll | Background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top of the view and never scroll away with the content (example: a Runs / Logs tab bar stays put while a long run list scrolls). |
 | Page chrome | No page title that repeats the tab name. No helper wording like "Email to triage". |
 | Actions | Icon-only buttons with a Lucide icon and a tooltip that shows after about 0.5 s. No emoji. |
 | Header | The title never hides action buttons. At most 2 visible actions, then a `...` menu. The primary link (for example Open in Gmail) sits at the far right and never moves. The `...` menu closes on click-away and looks like a button. |
 | Lists | List pane wide enough to read. Clicking a row selects it. Overdue rows are red, with no tag. Inline actions are icons, such as dismiss. Nothing is clipped. |
 | Alignment | Text columns are left-aligned in every row. |
-| Status | Severity as colored dots, not words. Sources as logos (for example Gmail and Slack). |
+| Status | Severity as colored dots, not words. Sources as logos (for example Gmail and Slack). Status uses Lucide icons, never emoji (example: `circle-check` for done, `circle-x` for failed). |
+| Scroll panes | The table and each side bar scroll independently (example: scrolling the run table does not move the filter side bar). Table headers and filters stay sticky at the top of the table area (example: column headers and the status filter stay visible while rows scroll). |
+| Metadata | The main metadata list holds only what identifies the item. Secondary metadata goes behind a modal or tooltip (example: file, questions and status inline; total cost, tokens and per-step cost in a tooltip or "Details" modal). |
+| Nested runs | Nested runs are collapsible trees. Errors also show at the top level (example: a collapsed parent row shows `circle-x` and "1 failed"). |
 | Tables | Consistent row height. Long names truncated. Columns user-resizable and saved between reloads. |
 | Content | Rendered, not raw markdown. Long bodies scroll independently of the list. Collapsible sections collapse from their header, the same way for every section. |
 | Sections | No empty sections. Panels that offer an action appear only when there is something to act on. |
