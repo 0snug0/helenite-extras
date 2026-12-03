@@ -163,7 +163,8 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .menu-item.is-danger .menu-item-icon { color: var(--text-error); }
 
 /* Finesse Menu: a floating panel on the overlay ring, 6px-cornered items, a hairline separator, a muted icon column and a trailing check. */
-.menu { background-color: var(--background-primary); border: 0; border-radius: var(--hel-menu-radius); box-shadow: var(--hel-ring-overlay, var(--shadow-l)); padding: var(--size-2-2); }
+.menu { background-color: var(--background-primary); border: 0; border-radius: var(--hel-menu-radius); box-shadow: var(--hel-ring-overlay, var(--shadow-l)); padding: var(--size-2-2); max-height: calc(100vh - var(--size-4-4)); overflow-y: auto; overscroll-behavior: contain; }
+.menu:focus { outline: none; }
 .menu .menu-item { gap: var(--size-4-2); padding: var(--size-2-3) var(--size-4-2); border-radius: var(--hel-menu-item-radius); }
 .menu .menu-item.selected, .menu .menu-item:hover { background-color: var(--background-modifier-hover); }
 .menu .menu-item.is-disabled { opacity: 0.5; pointer-events: none; }

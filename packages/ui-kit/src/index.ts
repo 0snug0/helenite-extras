@@ -9,7 +9,7 @@ export * from "./components/frame-dialog";
 export {
   STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, FORMATS,
   button, segmented, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid,
-  field, textInput, searchInput, slider, toggle, dropdown, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup,
+  field, textInput, searchInput, slider, toggle, dropdown, selectMenu, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup,
   popover, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, meter, barChart, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
 } from "@helenite/ui";
 export type {
