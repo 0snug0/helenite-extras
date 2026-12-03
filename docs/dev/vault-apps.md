@@ -72,7 +72,7 @@ What it does, for people reading the note.
 | `secrets` | Names in UPPER_SNAKE, each bound to `hosts` from `net`: the only places the value is ever sent. |
 | `settings` | Values the app reads from `api.settings`, each with a `default` and a `label`. |
 | `connectors`, `data` | Connector ids and data contract ids the app uses through `api.connectors.<id>` and `api.data`. |
-| `agent` | `true` to send messages to the user's agent with `api.agent.ask`. |
+| `agent` | `true` to send messages to the user's agent with `api.agent.ask`, and to draft text with `api.agent.complete`. |
 | `code` | `true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds)). |
 | `jobs`, `agentJobs` | Background jobs (`id`, `entry`, `every: 30m`, `timeout`) and headless agent runs. |
 | `trust` | Only `sandboxed` is supported. |
@@ -124,7 +124,8 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.ui.icons(names)` | nothing: up to 100 Lucide names in; `{ name: [[tag, attrs], …] }` out, the shapes of a 24x24 stroked icon, with unknown names left out (the UI kit draws them for you) |
 | `api.ui.copy(text)` | nothing: the host writes up to 200,000 characters to the clipboard (a frame has none), on a click (at most 10 in 10 seconds). The kit's `copyText(text)` does it and says "Copied"; pair it with the `copy` standard action |
 | `api.ui.overlay(on)` | nothing: lifts the frame over the whole window, below a host strip (see below) |
-| `api.agent.ask(text)` | `agent: true` |
+| `api.agent.ask(text)` | `agent: true`; pastes the text into the user's agent session and resolves `true` when it was handed over |
+| `api.agent.complete(prompt, { model?, effort? })` | `agent: true`; resolves the model's reply text. A one-shot call in the main process through the Claude Code signed in on this computer (no API key): no tools, no MCP servers, no saved session. `model` is `sonnet` (the default), `opus`, `haiku` or `fable`; `effort` is `low`, `medium`, `high`, `xhigh` or `max` (left out, the CLI's default). Any other value is refused with `bad-request`; at most two run at once per app (`busy`); without Claude Code installed it fails with `unavailable`. |
 | `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#vault-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
 
 Every call is a message to the host, checked against the manifest in the main process. A refused call rejects with an error. The frame-side api is `packages/apps-runtime/src/sandbox/api.js`, and the checks are in `packages/apps-runtime/src/main/broker.ts`.
