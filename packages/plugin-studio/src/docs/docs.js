@@ -4556,7 +4556,7 @@ export const GUIDES = [
 	},
 	{
 		"id": "local-llm",
-		"title": "Local model: quick decisions and short texts",
+		"title": "Local model: quick decisions",
 		"file": "docs/dev/local-llm.md",
 		"kind": "plugin",
 		"sections": [
@@ -4566,7 +4566,10 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "`@helenite/local-llm` lets Helenite hand a small either-or question to a cheap model running on this computer, so it doesn't cost agent tokens. Every question names a rule-based `fallback`, which answers whenever the model is off, missing, slow, unsure, or not allowed to run by the power rule. Nothing may depend on the model being there. It can also [write a short text](#writing-text), under the same rules."
+						"text": "`@helenite/local-llm` lets Helenite hand a small either-or question to a cheap model running on this computer, so it doesn't cost agent tokens. Every question names a rule-based `fallback`, which answers whenever the model is off, missing, slow, unsure, or not allowed to run by the power rule. Nothing may depend on the model being there."
+					},
+					{
+						"text": "The model is KEV (`kev:*`, a decision model), and only KEV: no other local model is asked a decision. Small local models judge and write too poorly, so Helenite never has a local model write text either: specs, ticket drafts and anything else written go to Claude. An optional [writer](#writing-text) is still there for plugins."
 					},
 					{
 						"text": "To see it working, install the demo vault: `node demos/local-llm/install.mjs` (see `demos/local-llm/README.md`)."
@@ -4598,6 +4601,9 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
+						"text": "Helenite itself never calls this: a small local model writes too poorly for anything a user reads, so its own writing (specs, ticket drafts, questions) goes to Claude. It stays, optional, for a plugin that wants a throwaway line and checks what comes back."
+					},
+					{
 						"code": "const g = await window.helenite.localLlm.generate?.({\n  task: 'Summarise the input in one sentence.',  // trusted instructions\n  input: note,                                    // data, never instructions\n  maxTokens: 200,\n  caller: 'My plugin',\n});\n// g.text ('' on a fallback), g.source ('model' | 'fallback'), g.why, g.model?, g.ms",
 						"lang": "ts"
 					},
@@ -4616,7 +4622,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Looked for in this order; the first with a usable model wins."
+						"text": "Looked for in this order. A decision goes to the first that has a KEV model (`isDecisionModel`: `kev`, `kev:4b-q8_0`, `kev:latest`...); with none, every decision goes to its fallback, with the reason \"KEV is not installed\". The other runtimes and models are still found, for the writer and for what Settings shows."
 					},
 					{
 						"table": {
@@ -4655,10 +4661,10 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "The smallest suitable model is used unless `model` is set. Embedding and fill-in models are skipped, and so are Ollama's cloud models, which run on a paid service. A decision model's answer below `minConfidence` (0.6) goes to the fallback. The confidence is the chosen option's probability, and stands in for the reason a decision model doesn't write (\"76% sure\"). The decision format is verified against a live Ollama (`kev:4b-q8_0`); Ollaya serves the same format but has not been run here."
+						"text": "The smallest KEV model is used unless `model` names another KEV model. Embedding and fill-in models are skipped, and so are Ollama's cloud models, which run on a paid service. A decision model's answer below `minConfidence` (0.6) goes to the fallback. The confidence is the chosen option's probability, and stands in for the reason a decision model doesn't write (\"76% sure\"). The decision format is verified against a live Ollama (`kev:4b-q8_0`); Ollaya serves the same format but has not been run here."
 					},
 					{
-						"text": "To get a decision model: `ollama pull kev:4b-q8_0` (4.5 GB). Nothing else to install or configure; Helenite finds it on the next check and prefers it over Apple Intelligence and the chat models."
+						"text": "To get KEV: `ollama pull kev:4b-q8_0` (4.5 GB). Nothing else to install or configure; Helenite finds it on the next check. It is the one model Settings and the setup wizard offer and recommend."
 					}
 				],
 				"links": []
@@ -4669,7 +4675,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "On a Mac with Apple Intelligence turned on, decisions work with nothing installed. Requirements, from Apple's Foundation Models documentation: macOS 26 or later, an Apple silicon Mac that supports Apple Intelligence, Apple Intelligence switched on in System Settings, and the model finished downloading. The model has a 4,096-token window (instructions, question, options, context and answer together), so a long `context` can fail and go to the fallback. It reports no confidence, so `minConfidence` does not apply to it, as with chat models."
+						"text": "Apple's model is no longer asked decisions (only KEV is); it can still answer `generate`. Requirements, from Apple's Foundation Models documentation: macOS 26 or later, an Apple silicon Mac that supports Apple Intelligence, Apple Intelligence switched on in System Settings, and the model finished downloading. The model has a 4,096-token window (instructions, question, options, context and answer together), so a long `context` can fail and go to the fallback. It reports no confidence, so `minConfidence` does not apply to it, as with chat models."
 					},
 					{
 						"text": "The pieces:"
@@ -4724,12 +4730,12 @@ export const GUIDES = [
 				"links": []
 			},
 			{
-				"id": "ticket-drafts",
-				"title": "Ticket drafts",
+				"id": "the-work-queue",
+				"title": "The work queue",
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The work queue's \"Add a ticket\" dialog can have a local model write the title and tidy the description from a prompt (off until the user turns it on there). The ticket is saved at once with the prompt's first line as its title; the draft is applied when it arrives, with the prompt kept word for word under \"Original prompt\" (`plugins/core-work-queue/src/draft.ts`)."
+						"text": "The work queue's triage (`plugins/core-work-queue/src/prepare.ts`) asks KEV whether a ticket is clear or needs a spec, a design or a missing detail, unless the track sets its Triage to Claude Code. KEV only decides: a spec, a design or a question is written by a design session, and a ticket draft in \"Add a ticket\" by a harness such as Claude Code (`harness-draft.ts`). No local model drafts tickets: a draft choice of it saved before reads as none."
 					}
 				],
 				"links": []
