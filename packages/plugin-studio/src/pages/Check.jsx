@@ -46,13 +46,10 @@ export default function Check({ api, params, go, open, store }) {
 				onChange: choose,
 			});
 		}
-		button(t, { text: "Check again", icon: "refresh-cw", onClick: () => setTick((n) => n + 1) });
+		button(t, { text: "Check again", icon: "refresh-cw", onClick: () => setTick((n) => n + 1) }).el.classList.add("hel-toolbar-end");
 	};
 
-	const body = (el) => {
-		const page = el.ownerDocument.createElement("div");
-		page.className = "hel-page";
-		el.appendChild(page);
+	const body = (page) => {
 		if (state.status === "loading") loadingState(page, "Checking…");
 		else if (state.status === "error") errorState(page, `The project could not be checked: ${state.error}`, () => setTick((n) => n + 1), { retryLabel: "Retry" });
 		else if (state.status === "none") {
@@ -63,9 +60,9 @@ export default function Check({ api, params, go, open, store }) {
 	};
 
 	return (
-		<>
+		<div class="hel-page is-readable">
 			<Kit draw={bar} deps={[state.list, selected]} />
 			<Kit draw={body} deps={[state]} />
-		</>
+		</div>
 	);
 }

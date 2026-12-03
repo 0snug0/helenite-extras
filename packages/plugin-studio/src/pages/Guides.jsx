@@ -1,6 +1,6 @@
-// Guides: one page of docs/dev (or the design-system reference) at a time, a card per section, each with the Design
-// System pages it uses. Route: guide=<id> section=<id>. Picking a guide is a screen (Back returns to the last one);
-// jumping to a section replaces the current one.
+// Guides: one page of docs/dev (or the design-system reference) at a time, in a reading column: a prose card per
+// section, each with the Design System pages it uses. Route: guide=<id> section=<id>. Picking a guide is a screen (Back
+// returns to the last one); jumping to a section replaces the current one.
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { card, dropdown, sectionHeading, toolbar } from "@helenite/ui-kit";
 import { GUIDES } from "../docs/docs.js";
@@ -18,15 +18,12 @@ export default function Guides({ api, active, params, go, open, store }) {
 	const cards = useRef(new Map());
 
 	// The cards are drawn first: reveal() below needs them.
-	const page = (el) => {
-		const pageEl = el.ownerDocument.createElement("div");
-		pageEl.className = "hel-page";
-		el.appendChild(pageEl);
+	const page = (pageEl) => {
 		cards.current.clear();
 		sectionHeading(pageEl, { title: guide.title, level: 1 });
 		const ctx = { api, guide: guide.id, go: (_page, to) => go(to) };
 		for (const s of guide.sections) {
-			const c = card(pageEl, { title: plain(s.title) });
+			const c = card(pageEl, { title: plain(s.title), prose: true });
 			c.el.dataset.section = s.id;
 			blocks(c.body, s.blocks, ctx);
 			designLinks(c.footer, s.links, { api });
@@ -56,9 +53,9 @@ export default function Guides({ api, active, params, go, open, store }) {
 	}, [active, guide.id, params.section]);
 
 	return (
-		<>
+		<div class="hel-page is-readable">
 			<Kit draw={bar} deps={[guide.id, params.section]} />
 			<Kit draw={page} deps={[guide.id]} />
-		</>
+		</div>
 	);
 }

@@ -13,8 +13,9 @@ function choice(el, label, list, value, onChange) {
 	return f;
 }
 
+/** The step's heading already asks what to make, so the list is drawn without a field label of its own. */
 export function drawKind(el, form, { set }) {
-	choice(el, "What to make", KINDS, form.kind, (v) => set({ kind: v }));
+	choiceList(el, { label: "What to make", options: options(KINDS), value: form.kind, indicator: "radio", onChange: (v) => set({ kind: v }) });
 	return {};
 }
 

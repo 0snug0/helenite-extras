@@ -4,8 +4,8 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "preact/hooks";
 
 /**
- * Draws parts into an element that adds no box of its own (`display: contents`), so a card drawn here is spaced by the
- * page around it. `draw(el)` runs after render and again when `deps` change; it may return a cleanup.
+ * Draws parts into an element that adds no box of its own (the design system's `hel-contents`), so a card drawn here is
+ * spaced by the `hel-page` around it. `draw(el)` runs after render and again when `deps` change; it may return a cleanup.
  */
 export function Kit({ draw, deps }) {
 	const ref = useRef(null);
@@ -15,7 +15,7 @@ export function Kit({ draw, deps }) {
 		const cleanup = draw(el);
 		return () => { if (typeof cleanup === "function") cleanup(); el.replaceChildren(); };
 	}, deps); // eslint-disable-line react-hooks/exhaustive-deps
-	return <div ref={ref} class="ps-kit" />;
+	return <div ref={ref} class="hel-contents" />;
 }
 
 /**

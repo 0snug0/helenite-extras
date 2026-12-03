@@ -4,7 +4,7 @@
 import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import { button, card, emptyState, searchInput, segmented, statusText, toolbar } from "@helenite/ui-kit";
 import { EXAMPLES } from "../docs/docs.js";
-import { designLinks, snippet } from "../docs/render.js";
+import { designLinks, langName, snippet } from "../docs/render.js";
 import { Kit } from "../kit.jsx";
 
 const KINDS = [
@@ -29,12 +29,10 @@ export default function Examples({ api, params, go, open }) {
 		segmented(t, { label: "Show:", value: kind, options: KINDS, onChange: (v) => go({ kind: v }) });
 		searchInput(t, { placeholder: "Filter examples", value: query, onSearch: setQuery });
 		count.current = statusText(t, counted, "muted");
+		count.current.classList.add("hel-toolbar-end");
 	};
 
-	const list = (el) => {
-		const page = el.ownerDocument.createElement("div");
-		page.className = "hel-page";
-		el.appendChild(page);
+	const list = (page) => {
 		if (!shown.length) {
 			emptyState(page, q ? `No example matches "${query.trim()}".` : "No examples of this kind yet.");
 			return;
@@ -42,16 +40,17 @@ export default function Examples({ api, params, go, open }) {
 		for (const e of shown) {
 			const c = card(page, { title: e.title });
 			statusText(c.head, e.derived ? `From ${e.guideTitle}, as a vault app` : `From ${e.guideTitle}`, "muted");
-			const actions = snippet(c.body, e.code, { label: "Example" });
-			button(actions, { text: "Read in guide", variant: "link", onClick: () => open("guides", { guide: e.guide, section: e.section }) });
+			snippet(c.body, e.code, { label: "Example", title: langName(e.lang) });
 			designLinks(c.footer, e.links, { api });
+			const read = button(c.footer, { text: "Read in guide", icon: "book-open", variant: "link", onClick: () => open("guides", { guide: e.guide, section: e.section }) });
+			read.el.classList.add("hel-toolbar-end");
 		}
 	};
 
 	return (
-		<>
+		<div class="hel-page is-readable">
 			<Kit draw={bar} deps={[kind]} />
 			<Kit draw={list} deps={[kind, q]} />
-		</>
+		</div>
 	);
 }

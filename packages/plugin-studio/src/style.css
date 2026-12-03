@@ -4,5 +4,3 @@
 /* The app root is a size container, so layouts answer the width of the tab, sidebar or embed, not the window. */
 .ps-app { container-type: inline-size; container-name: app; display: flex; flex-direction: column; min-height: 100%; }
 .ps-page[hidden] { display: none; }
-/* A <Kit> holds parts without a box of its own: the page around it spaces them. */
-.ps-kit { display: contents; }
