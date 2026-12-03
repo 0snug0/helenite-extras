@@ -16,7 +16,7 @@ The rules are data, in [`rules/code-rules.json`](../../rules/code-rules.json) in
 | --- | --- |
 | This repository | `pnpm check:size` (`scripts/check-file-size.mjs`) and the test `test/code-rules.test.mjs` |
 | The Helenite app (the `helenite` repository) | its `pnpm check:size` imports this checker and scans the app's folders and `extras/` |
-| A new project from `create-helenite` | `rules/code-rules.json` and `scripts/check-file-size.mjs` are copied in, with `npm run check:size` |
+| A new project from `create-helenite` | `rules/code-rules.json` and `scripts/check-file-size.mjs` are copied in, with `npm run check:size`. `rules/build-rules.md` comes too, loaded by the project's `CLAUDE.md`, so an agent building it follows the same build rules |
 | Claude Code sessions in Helenite | the `helenite-cc` addendum and the app and plugin skills state the rule and point here |
 
 To change a rule, change `rules/code-rules.json` once. `MAX_LINES=300 node scripts/check-file-size.mjs` tries a different limit for one run.

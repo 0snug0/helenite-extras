@@ -11,7 +11,7 @@ const shell = pagesShell();
 writeFileSync(join(vendorDir, 'format.ts'), formatSource());
 writeFileSync(join(vendorDir, 'pages-router.js'), shell['router.js']);
 writeFileSync(join(vendorDir, 'pages-shell.js'), shell['shell.js']);
-// The code rules and their checker, copied into every new project with a package.json (bin.mjs).
+// The code rules, their checker and the build rules, copied into every new project with a package.json (bin.mjs).
 for (const rel of CODE_RULES) {
   mkdirSync(join(vendorDir, rel, '..'), { recursive: true });
   copyFileSync(join(extrasRoot, rel), join(vendorDir, rel));

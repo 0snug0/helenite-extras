@@ -12,8 +12,13 @@ const inRepo = existsSync(join(repoRoot, 'packages/types/build.mjs')) && existsS
 export const vendorDir = join(here, 'vendor');
 export const extrasRoot = repoRoot;
 
-/** The code rules (the one definition) and their checker, copied into every new project with a package.json. */
-export const CODE_RULES = ['rules/code-rules.json', 'scripts/check-file-size.mjs'];
+/**
+ * The code rules (the one definition) and their checker, and the build rules an agent follows (rules/build-rules.md,
+ * which the project's CLAUDE.md loads), copied into every new project with a package.json.
+ */
+export const CODE_RULES = ['rules/code-rules.json', 'scripts/check-file-size.mjs', 'rules/build-rules.md'];
+/** The CLAUDE.md a new project gets: it loads the build rules, so an agent building it follows the same rules as Helenite's own code. */
+export const claudeMd = (name) => `# ${name}\n\n@rules/build-rules.md\n`;
 
 /** Where a code-rules file is read from: this checkout, or the copy vendor.mjs saved (a packed or packaged copy has no checkout). */
 export function codeRulesFile(rel) {

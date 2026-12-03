@@ -278,7 +278,7 @@ n = v.slice, r = { __e: function(e, t, n, r) {
 }, te.prototype.render = ee, a = [], s = typeof Promise == "function" ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, c = function(e, t) {
 	return e.__v.__b - t.__v.__b;
 }, k.__r = 0, l = Math.random().toString(8), u = "__d" + l, d = "__a" + l, f = /(PointerCapture)$|Capture$/i, p = 0, m = se(!1), h = se(!0), g = 0;
-// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
+// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
 var j, M, ve, ye, be = 0, xe = [], N = r, Se = N.__b, Ce = N.__r, we = N.diffed, Te = N.__c, Ee = N.unmount, De = N.__;
 function Oe(e, t) {
 	N.__h && N.__h(M, e, be || t), be = 0;
@@ -509,7 +509,7 @@ function Ge(e, t = null) {
 		}
 	};
 }
-// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
+// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
 var Ke = 0;
 Array.isArray;
 function L(e, t, n, i, a, o) {
@@ -3700,7 +3700,7 @@ var dn = [
 							["`secrets`", "Names in UPPER_SNAKE, each bound to `hosts` from `net`: the only places the value is ever sent."],
 							["`settings`", "Values the app reads from `api.settings`, each with a `default` and a `label`."],
 							["`connectors`, `data`", "Connector ids and data contract ids the app uses through `api.connectors.<id>` and `api.data`."],
-							["`agent`", "`true` to send messages to the user's agent with `api.agent.ask`."],
+							["`agent`", "`true` to send messages to the user's agent with `api.agent.ask`, and to draft text with `api.agent.complete`."],
 							["`code`", "`true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds))."],
 							["`jobs`, `agentJobs`", "Background jobs (`id`, `entry`, `every: 30m`, `timeout`) and headless agent runs."],
 							["`trust`", "Only `sandboxed` is supported."]
@@ -3764,7 +3764,8 @@ var dn = [
 						["`api.ui.icons(names)`", "nothing: up to 100 Lucide names in; `{ name: [[tag, attrs], …] }` out, the shapes of a 24x24 stroked icon, with unknown names left out (the UI kit draws them for you)"],
 						["`api.ui.copy(text)`", "nothing: the host writes up to 200,000 characters to the clipboard (a frame has none), on a click (at most 10 in 10 seconds). The kit's `copyText(text)` does it and says \"Copied\"; pair it with the `copy` standard action"],
 						["`api.ui.overlay(on)`", "nothing: lifts the frame over the whole window, below a host strip (see below)"],
-						["`api.agent.ask(text)`", "`agent: true`"],
+						["`api.agent.ask(text)`", "`agent: true`; pastes the text into the user's agent session and resolves `true` when it was handed over"],
+						["`api.agent.complete(prompt, { model?, effort? })`", "`agent: true`; resolves the model's reply text. A one-shot call in the main process through the Claude Code signed in on this computer (no API key): no tools, no MCP servers, no saved session. `model` is `sonnet` (the default), `opus`, `haiku` or `fable`; `effort` is `low`, `medium`, `high`, `xhigh` or `max` (left out, the CLI's default). Any other value is refused with `bad-request`; at most two run at once per app (`busy`); without Claude Code installed it fails with `unavailable`."],
 						["`api.settings`, `api.app`, `api.view`", "nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#vault-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`."]
 					]
 				} }, { text: "Every call is a message to the host, checked against the manifest in the main process. A refused call rejects with an error. The frame-side api is `packages/apps-runtime/src/sandbox/api.js`, and the checks are in `packages/apps-runtime/src/main/broker.ts`." }],
@@ -4599,13 +4600,16 @@ var dn = [
 				blocks: [{ text: "Every screen, every time:" }, { table: {
 					head: ["Area", "Rule"],
 					rows: [
-						["Scroll", "Background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top."],
+						["Scroll", "Background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top of the view and never scroll away with the content (example: a Runs / Logs tab bar stays put while a long run list scrolls)."],
 						["Page chrome", "No page title that repeats the tab name. No helper wording like \"Email to triage\"."],
 						["Actions", "Icon-only buttons with a Lucide icon and a tooltip that shows after about 0.5 s. No emoji."],
 						["Header", "The title never hides action buttons. At most 2 visible actions, then a `...` menu. The primary link (for example Open in Gmail) sits at the far right and never moves. The `...` menu closes on click-away and looks like a button."],
 						["Lists", "List pane wide enough to read. Clicking a row selects it. Overdue rows are red, with no tag. Inline actions are icons, such as dismiss. Nothing is clipped."],
 						["Alignment", "Text columns are left-aligned in every row."],
-						["Status", "Severity as colored dots, not words. Sources as logos (for example Gmail and Slack)."],
+						["Status", "Severity as colored dots, not words. Sources as logos (for example Gmail and Slack). Status uses Lucide icons, never emoji (example: `circle-check` for done, `circle-x` for failed)."],
+						["Scroll panes", "The table and each side bar scroll independently (example: scrolling the run table does not move the filter side bar). Table headers and filters stay sticky at the top of the table area (example: column headers and the status filter stay visible while rows scroll)."],
+						["Metadata", "The main metadata list holds only what identifies the item. Secondary metadata goes behind a modal or tooltip (example: file, questions and status inline; total cost, tokens and per-step cost in a tooltip or \"Details\" modal)."],
+						["Nested runs", "Nested runs are collapsible trees. Errors also show at the top level (example: a collapsed parent row shows `circle-x` and \"1 failed\")."],
 						["Tables", "Consistent row height. Long names truncated. Columns user-resizable and saved between reloads."],
 						["Content", "Rendered, not raw markdown. Long bodies scroll independently of the list. Collapsible sections collapse from their header, the same way for every section."],
 						["Sections", "No empty sections. Panels that offer an action appear only when there is something to act on."],
@@ -4715,7 +4719,7 @@ var dn = [
 						rows: [
 							["This repository", "`pnpm check:size` (`scripts/check-file-size.mjs`) and the test `test/code-rules.test.mjs`"],
 							["The Helenite app (the `helenite` repository)", "its `pnpm check:size` imports this checker and scans the app's folders and `extras/`"],
-							["A new project from `create-helenite`", "`rules/code-rules.json` and `scripts/check-file-size.mjs` are copied in, with `npm run check:size`"],
+							["A new project from `create-helenite`", "`rules/code-rules.json` and `scripts/check-file-size.mjs` are copied in, with `npm run check:size`. `rules/build-rules.md` comes too, loaded by the project's `CLAUDE.md`, so an agent building it follows the same build rules"],
 							["Claude Code sessions in Helenite", "the `helenite-cc` addendum and the app and plugin skills state the rule and point here"]
 						]
 					} },
