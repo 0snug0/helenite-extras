@@ -42,14 +42,14 @@ export default function Create({ api, params, go, store }) {
 
 	// Picking a kind keeps the route's kind in step, without a history entry of its own.
 	const pick = (patch) => { set(patch); if (patch.kind) go({ kind: patch.kind, step: "kind" }, { replace: true }); };
-	const startOver = () => { setForm((f) => ({ ...emptyForm(), repo: f.repo })); setTried(false); go({}); };
+	const startOver = () => { make.current.sent = null; setForm((f) => ({ ...emptyForm(), repo: f.repo })); setTried(false); go({}); };
 	// The parts are drawn once per step, so their buttons call through `live` to this render's form.
 	const live = useRef(null);
 	live.current = { next, back: () => to(steps[at - 1]) };
 
 	// Fields are drawn once per step and kind; their errors follow the form without a redraw, so typing keeps focus.
 	const fields = useRef({});
-	const make = useRef({ sending: false, briefOpen: false });
+	const make = useRef({ sending: false, briefOpen: false, sent: null });
 	const drawStep = (el) => {
 		const c = card(el, { title: STEP_TITLES[step] });
 		fields.current = DRAW[step](c.body, form, { set: pick, saveRepo });

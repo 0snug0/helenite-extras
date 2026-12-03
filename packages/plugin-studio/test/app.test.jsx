@@ -110,6 +110,33 @@ describe("Plugin Studio", () => {
 		expect(tab.asked[0]).toContain("--template app-vite");
 	});
 
+	it("closes out the last step once the brief is sent", async () => {
+		await open({ params: { page: "create", kind: "app" } });
+		await type("Name", "Reading list");
+		await clickButton("Next");
+		await clickButton("Review");
+		expect(shown().textContent).toContain("In a terminal");
+		await clickButton("Send to agent");
+		const text = shown().textContent;
+		expect(text).toContain("nothing more to do here");
+		for (const gone of ["In a terminal", "Open it", "The brief it gets", "Send to agent"]) expect(text).not.toContain(gone);
+		expect(text).toContain("What will be made");
+	});
+
+	it("keeps the terminal command when the agent cannot be reached", async () => {
+		const { api } = await open({ params: { page: "create", kind: "app" } });
+		api.agent.ask = async () => false;
+		await type("Name", "Reading list");
+		await clickButton("Next");
+		await clickButton("Review");
+		await clickButton("Send to agent");
+		const text = shown().textContent;
+		expect(text).toContain("could not be reached");
+		expect(text).toContain("In a terminal");
+		expect(text).toContain("create-helenite");
+		expect(text).not.toContain("nothing more to do here");
+	});
+
 	it("will not go past a step whose fields are wrong, and a deep link to the last step lands on them", async () => {
 		const { tab } = await open({ params: { page: "create", kind: "plugin", step: "make" } });
 		expect(tab.current.step).toBe("about");

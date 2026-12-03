@@ -1,6 +1,7 @@
 // The Create form's last step: what will be made, a button that hands the brief to the user's agent session, the brief
-// itself, the same work as a terminal command, and how to open or load the result. Nothing here writes to the vault.
-import { button, card, disclosure, keyValue, notice, toolbar } from "@helenite/ui-kit";
+// itself, the same work as a terminal command, and how to open or load the result. Once the brief is sent the step
+// closes out: only what will be made and a line saying the agent has it stay. Nothing here writes to the vault.
+import { button, callout, card, disclosure, keyValue, notice, toolbar } from "@helenite/ui-kit";
 import { APP_TEMPLATES, AUDIENCES, KINDS, PLACEMENTS, SCOPES, SURFACES, textOf } from "../../create/model.js";
 import { command, openSteps, rebuildCommand } from "../../create/commands.js";
 import { brief } from "../../create/brief.js";
@@ -25,11 +26,25 @@ function summary(p) {
 	return rows;
 }
 
-/** `state` outlives a redraw: whether a brief is on its way and whether the brief is open. */
+/** The closing line once the agent has the brief: nothing below it is left to do. */
+function drawSent(body, p) {
+	body.replaceChildren();
+	callout(body, { tone: "success", text: `Sent to your agent session. It is making ${p.name} in ${p.folder}; follow along there. There is nothing more to do here.` });
+}
+
+/**
+ * `state` outlives a redraw: whether a brief is on its way, whether the brief is open, and `sent`, the brief last handed
+ * to the agent. While the form still gives that brief the step stays closed out.
+ */
 export function drawMake(page, p, { api, state }) {
 	keyValue(card(page, { title: "What will be made" }).body, summary(p));
 
 	const agent = card(page, { title: "With your agent" });
+	const text = brief(p);
+	if (state.sent === text) {
+		drawSent(agent.body, p);
+		return;
+	}
 	h(agent.body, "p", `Your newest agent session gets a brief and makes the ${NOUN[p.kind]} (one starts if none is running). It scaffolds with create-helenite, then builds what the description asks for${p.kind === "plugin" ? ", asking you only what the form left open" : ""}.`);
 	const send = button(toolbar(agent.body, { label: "With your agent" }), {
 		text: "Send to agent", icon: "bot", variant: "primary",
@@ -39,10 +54,14 @@ export function drawMake(page, p, { api, state }) {
 			send.setBusy(true);
 			try {
 				// false: this Helenite has no agent to hand it to.
-				if ((await api.agent.ask(brief(p))) === false) throw new Error("no agent is available");
+				if ((await api.agent.ask(text)) === false) throw new Error("no agent is available");
+				state.sent = text;
+				rest.remove();
+				drawSent(agent.body, p);
 				notice("Sent to your agent session", { kind: "success" });
 			} catch (err) {
-				notice(`The agent could not be reached: ${err?.message ?? err}. Run the command yourself instead.`, { kind: "error" });
+				failed.setText(`The agent could not be reached: ${err?.message ?? err}. Run the command under “In a terminal” yourself instead.`);
+				failed.show();
 			} finally {
 				state.sending = false;
 				send.setBusy(false);
@@ -50,7 +69,17 @@ export function drawMake(page, p, { api, state }) {
 		},
 	});
 	send.setBusy(state.sending);
+	const failed = callout(agent.body, { tone: "danger", text: "", live: true });
+	failed.hide();
 
+	// Everything after the button is another way to make it, so it goes once the agent has the brief.
+	const rest = h(page, "div");
+	rest.style.display = "contents"; // keeps the page's spacing between the cards
+	drawRest(rest, p, api, state);
+}
+
+/** The brief, the same work as a terminal command, and how to open or load the result. */
+function drawRest(page, p, api, state) {
 	const shown = disclosure(page, { title: "The brief it gets", compact: true, open: state.briefOpen, onToggle: (open) => { state.briefOpen = open; shown.setOpen(open); } });
 	snippet(shown.body, brief(p), { label: "Brief" });
 
