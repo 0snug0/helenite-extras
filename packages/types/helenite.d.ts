@@ -7,11 +7,11 @@ declare module 'helenite' {
   export const version: typeof heleniteModule.version;
   /** Helenite's design-system parts. */
   export const ui: typeof heleniteModule.ui;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/helenite-module';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
-  import { avatar, badge, barChart, board, button, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, thread, threadText, toggle, toolbar, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid } from 'helenite/internal/ui/src/index';
+  import { avatar, badge, barChart, board, button, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, thread, threadText, toc, toggle, toolbar, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -24,7 +24,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { card as settingsCard, openSubpage, section, subpageRow, summaryRow } from 'helenite/internal/obsidian-api/src/ui/design/settings';
   import { scopeBar } from 'helenite/internal/obsidian-api/src/ui/scope-bar';
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, } from 'helenite/internal/ui/src/index';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, } from 'helenite/internal/ui/src/index';
   export type { ConfirmOptions, PromptOptions, ChooseOptions, FormOptions } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   export type { DialogOptions, DialogAction, DialogContext, DialogSidePanel } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   export type { MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -65,6 +65,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       card: typeof card;
       disclosure: typeof disclosure;
       popover: typeof popover;
+      toc: typeof toc;
       checkList: typeof checkList;
       choiceList: typeof choiceList;
       listRow: typeof listRow;
@@ -150,6 +151,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           card: typeof card;
           disclosure: typeof disclosure;
           popover: typeof popover;
+          toc: typeof toc;
           checkList: typeof checkList;
           choiceList: typeof choiceList;
           listRow: typeof listRow;
@@ -236,6 +238,8 @@ declare module 'helenite/internal/ui/src/index' {
   export { callout } from "helenite/internal/ui/src/callout";
   export type { CalloutOptions, CalloutHandle, CalloutTone } from "helenite/internal/ui/src/callout";
   export { popover } from "helenite/internal/ui/src/popover";
+  export { toc } from "helenite/internal/ui/src/toc";
+  export type { TocItem, TocVariant, TocOptions, TocHandle } from "helenite/internal/ui/src/toc";
   export type { PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle } from "helenite/internal/ui/src/popover";
   export { card } from "helenite/internal/ui/src/card";
   export type { CardOptions, CardHandle, CardTone } from "helenite/internal/ui/src/card";
@@ -801,6 +805,51 @@ declare module 'helenite/internal/ui/src/popover' {
    * outside it, giving focus back. `null` centers it. One is open at a time.
    */
   export function popover(at: PopoverAnchor | null, o?: PopoverOptions): PopoverHandle;
+}
+
+declare module 'helenite/internal/ui/src/toc' {
+  /** One entry: `level` 1 is a top heading, 2 sits under it, and so on (default 1). */
+  export interface TocItem {
+      id: string;
+      text: string;
+      level?: number;
+  }
+  /**
+   * `panel`: a "Contents" list beside the page, with a head that folds it. `ticks`: a thin column of ticks for a narrow
+   * page; hovering it, or moving focus into it, shows the full list over the page.
+   */
+  export type TocVariant = "panel" | "ticks";
+  export interface TocOptions {
+      items: TocItem[];
+      /** The entry the reader is at: marked, and kept in view in a list that scrolls. */
+      active?: string | null;
+      variant?: TocVariant;
+      /** The head's text and the list's accessible name. Default "Contents". */
+      title?: string;
+      /** A panel starts folded under its head. Default false. */
+      collapsed?: boolean;
+      /** What the list says when `items` is empty. Default "No entries". */
+      empty?: string;
+      onSelect?: (id: string) => void;
+      /**
+       * Called when the head is clicked with the state asked for. With it, nothing changes until you call `setCollapsed`;
+       * without it, the head folds and unfolds the panel itself.
+       */
+      onCollapse?: (collapsed: boolean) => void;
+      /** Puts a "Hide contents" button in a panel's head, for a page that can do without it (draw `ticks` in its place). */
+      onHide?: () => void;
+      /** Puts a "Show contents" button in the head of the ticks' list, to bring the panel back. */
+      onShow?: () => void;
+  }
+  export interface TocHandle {
+      el: HTMLElement;
+      setItems(items: TocItem[]): void;
+      setActive(id: string | null): void;
+      setVariant(variant: TocVariant): void;
+      setCollapsed(collapsed: boolean): void;
+  }
+  /** A table of contents: a foldable panel beside the page, or a column of ticks that shows the list on hover. */
+  export function toc(parent: HTMLElement, o: TocOptions): TocHandle;
 }
 
 declare module 'helenite/internal/ui/src/card' {

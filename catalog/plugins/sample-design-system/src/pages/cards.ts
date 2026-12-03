@@ -25,6 +25,13 @@ export function drawCards(el: HTMLElement): () => void {
     { key: 'Secrets', value: [], empty: 'None' },
   ]);
 
+  // A table of contents: a panel that folds from its head beside a wide page, ticks beside a narrow one.
+  const contents = ui.toc(ui.settings.section(el, 'Table of contents'), {
+    items: [{ id: 'card', text: 'Card' }, { id: 'disclosure', text: 'Disclosure', level: 2 }, { id: 'code', text: 'Code block' }],
+    active: 'card',
+    onSelect: (id) => contents.setActive(id),
+  });
+
   ui.codeBlock(ui.settings.section(el, 'Code block'), "const card = ui.card(el, { title: 'Reading list', icon: 'file-text' });\nui.statusText(card.body, 'Synced a minute ago', 'success');", { label: 'Card code' });
 
   const heading = ui.sectionHeading(el, { title: 'Collection', extra: '3 items', level: 3 });

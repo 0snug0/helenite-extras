@@ -58,7 +58,7 @@ Supported ranges: an exact `x.y.z`, `>=x.y.z`, and `^x.y.z`. For `0.y.z`, `^0.1.
 
 ## Parts
 
-The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, composer, key-value list, code block, thread, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
+The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
 
 ### ui.button
 
@@ -355,6 +355,22 @@ A floating panel at an anchor, for a short question or detail about one thing on
 Options: `title`, `icon`, `label` (its accessible name when there is no title), `quote` (what it is about, such as the selected text: a `<blockquote>` first in the body, as written), `side`, `width` (px, 320), `returnFocus`, `document` (to draw a point in another window) and `onClose`. The handle has `el`, `head`, `body`, `footer` (hidden while empty), `titleEl`, `update` and `close`.
 
 Focus moves into it (to its first control, unless you focus one yourself). Escape, a click outside it and `close()` close it, and focus goes back to `returnFocus`, or to what had it before, unless the user has moved it elsewhere. Clicks on its anchor, a menu or a suggestion list do not count as outside, so an anchor button decides itself what a second click does. One popover is open at a time. `onClose` gets why: `'escape'`, `'outside'` or `'close'`.
+
+### ui.toc
+
+```ts
+const toc = ui.toc(el, {
+  items: [{ id: 'brief', text: 'Brief' }, { id: 'who', text: 'Who they are', level: 2 }, { id: 'notes', text: 'My notes' }],
+  active: 'brief',
+  onSelect: (id) => scrollTo(id),
+  onHide: () => toc.setVariant('ticks'),
+});
+page.addEventListener('scroll', () => toc.setActive(sectionInView()));
+```
+
+A table of contents for a long page. `variant: 'panel'` (the default) is a "Contents" list to put beside the page: its head folds and unfolds it, and `onHide` adds a Hide button for a page that can do without it. `variant: 'ticks'` is for a narrow page: a thin column with a tick per entry, shorter the deeper the entry sits, that shows the whole list over the page while the pointer is on it or focus is in it; `onShow` adds a Show button to that list, to bring the panel back. The part does not measure the page: switch with `setVariant` from your own layout (`ui.watchFormat` or `ui.responsive`).
+
+Each entry is `{ id, text, level }` (`level` 1 is the default; 2 sits under it, and so on). `active` marks the entry the reader is at, with a bar on the rail in the panel and a longer, darker tick; `setActive(id)` moves it and scrolls a long list to keep it in view. `onSelect(id)` runs when an entry is chosen; scrolling the page is yours. Other options: `title` ("Contents"; also its accessible name), `collapsed` (starts folded), `empty` (the line shown with no entries) and `onCollapse` (with it, the head asks and waits for your `setCollapsed`, as `ui.disclosure`'s `onToggle` does). The handle has `el`, `setItems`, `setActive`, `setVariant` and `setCollapsed`.
 
 ### ui.disclosure
 

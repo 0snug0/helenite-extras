@@ -1,0 +1,51 @@
+/* toc (ui.toc): a table of contents. `is-panel` is a "Contents" list beside the page: a head that folds it, entries on
+   a hairline rail, the one the reader is at marked by a bar on the rail. `is-ticks` is a thin column of ticks for a
+   narrow page, one per entry, shorter the deeper it sits; hovering the column, or moving focus into it, shows the list
+   over the page. The hidden list is see-through, not `visibility: hidden`, so Tab still reaches its entries. Its buttons are written `.hel-toc button.x:not(.clickable-icon)` to outrank a theme's plain button look.
+   Tokens only, so light, dark and any theme apply by themselves. */
+body {
+  --hel-toc-width: 15rem; /* the list floating over the page from the ticks */
+  --hel-toc-indent: var(--size-4-3); /* how far each level sits in from the one above */
+  --hel-toc-tick-width: 14px; /* a level-1 tick; each level below is shorter */
+}
+.hel-toc { position: relative; box-sizing: border-box; min-width: 0; font-family: var(--font-interface); font-size: var(--font-ui-small); line-height: var(--line-height-tight); color: var(--text-muted); }
+.hel-toc-panel { display: flex; flex-direction: column; min-height: 0; max-height: inherit; }
+.hel-toc.is-panel { display: flex; flex-direction: column; min-height: 0; }
+.hel-toc.is-panel > .hel-toc-panel { flex: 1 1 auto; }
+.hel-toc-head { display: flex; flex: none; align-items: center; gap: var(--size-2-2); min-height: var(--input-height, 30px); }
+.hel-toc button.hel-toc-toggle:not(.clickable-icon) { all: unset; box-sizing: border-box; display: inline-flex; flex: 1 1 auto; align-items: center; gap: var(--size-2-2); min-width: 0; padding: var(--size-2-2) var(--size-2-3); border-radius: var(--hel-control-radius, 6px); cursor: var(--cursor); }
+.hel-toc button.hel-toc-toggle:not(.clickable-icon):hover { color: var(--text-normal); }
+.hel-toc button.hel-toc-toggle:not(.clickable-icon):focus-visible { box-shadow: var(--hel-ring-focus); }
+.hel-toc-chevron { display: inline-flex; flex: none; color: var(--text-faint); transition: transform 0.12s ease-in-out; }
+.hel-toc-chevron svg { width: var(--icon-xs, 14px); height: var(--icon-xs, 14px); }
+.hel-toc.is-collapsed .hel-toc-chevron { transform: rotate(-90deg); }
+.hel-toc-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-ui-smaller); font-weight: var(--font-semibold); letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+.hel-toc-head > .hel-toc-title { flex: 1 1 auto; padding: var(--size-2-2) var(--size-2-3); }
+.hel-toc-head > .hel-button { flex: none; color: var(--text-faint); }
+.hel-toc-head > .hel-button:hover { color: var(--text-normal); }
+.hel-toc-list { flex: 0 1 auto; min-height: 0; margin: var(--size-2-2) 0 0 var(--size-2-3); padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; border-inline-start: 1px solid var(--background-modifier-border); }
+.hel-toc-list[hidden] { display: none; }
+.hel-toc-list > li { margin: 0; padding: 0; }
+.hel-toc button.hel-toc-item:not(.clickable-icon) { all: unset; position: relative; box-sizing: border-box; display: block; width: 100%; padding: var(--size-2-2) var(--size-4-2) var(--size-2-2) calc(var(--size-4-3) + var(--hel-toc-depth, 0) * var(--hel-toc-indent)); color: var(--text-muted); cursor: var(--cursor); transition: background-color 0.12s ease-in-out, color 0.12s ease-in-out; }
+.hel-toc-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* the button does not clip, so the active bar can sit on the rail */
+.hel-toc button.hel-toc-item:not(.clickable-icon):hover { background-color: var(--nav-item-background-hover); color: var(--text-normal); }
+.hel-toc button.hel-toc-item:not(.clickable-icon):focus-visible { box-shadow: var(--hel-ring-focus); }
+.hel-toc button.hel-toc-item.is-active:not(.clickable-icon) { background-color: var(--nav-item-background-active); color: var(--text-normal); }
+.hel-toc-item.is-active::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -1.5px; width: 2px; background-color: var(--text-normal); }
+.hel-toc-empty { padding: var(--size-2-2) var(--size-4-3); color: var(--text-faint); }
+
+/* Ticks: the column a narrow page keeps, and the list it shows over the page while hovered or focused. */
+.hel-toc-ticks { display: none; }
+.hel-toc.is-ticks { width: calc(var(--hel-toc-tick-width) + var(--size-4-4)); }
+.hel-toc.is-ticks > .hel-toc-ticks { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: var(--size-4-2) var(--size-4-2); }
+.hel-toc-tick { display: block; flex: none; height: 2px; width: calc(var(--hel-toc-tick-width) - var(--hel-toc-depth, 0) * 3px); min-width: 6px; margin-inline-start: calc(var(--hel-toc-depth, 0) * 2px); border-radius: 1px; background-color: var(--text-faint); opacity: 0.6; transition: background-color 0.12s ease-in-out, width 0.12s ease-in-out; }
+.hel-toc-tick.is-active { width: calc(var(--hel-toc-tick-width) + 4px); background-color: var(--text-normal); opacity: 1; }
+.hel-toc.is-ticks > .hel-toc-panel { position: absolute; z-index: var(--layer-popover, 30); inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box; width: var(--hel-toc-width); max-width: calc(100vw - var(--size-4-4)); max-height: min(70vh, calc(100vh - var(--size-4-4))); padding: var(--size-2-2) var(--size-2-2) var(--size-4-2); border-radius: var(--hel-menu-radius, 12px); background-color: var(--background-primary); box-shadow: var(--hel-ring-overlay, var(--shadow-l)); opacity: 0; pointer-events: none; transform: translateX(-4px); transition: opacity 0.12s ease-in-out 0.1s, transform 0.12s ease-in-out 0.1s; }
+.hel-toc.is-ticks:hover > .hel-toc-panel, .hel-toc.is-ticks:focus-within > .hel-toc-panel { opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .hel-toc-chevron, .hel-toc-item, .hel-toc-tick, .hel-toc.is-ticks > .hel-toc-panel { transition: none; }
+}
+@media (forced-colors: active) {
+  .hel-toc-tick, .hel-toc-item.is-active::before { background-color: CanvasText; }
+  .hel-toc-tick.is-active, .hel-toc-item.is-active::before { background-color: Highlight; }
+}
