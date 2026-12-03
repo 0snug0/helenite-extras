@@ -76,6 +76,7 @@ Forwarding does not widen the app's access. An `inherit` app can read the theme'
 | `--hel-toc-tick-width` | `14px` | A level-1 tick; each level below is 3px shorter, and the active one 4px longer |
 | `--hel-count-badge-attention-fg` | `var(--text-on-accent)` | The number on a danger `hel-count-badge` (on `--color-red`: about 6:1 in the default dark theme, 5:1 in light) |
 | `--hel-callout-solid-fg` | `var(--text-on-accent)` | The text on a solid `hel-callout` |
+| `--hel-page-readable-width` | `calc(var(--file-line-width) * 1.25)` | The widest a `hel-page.is-readable` column gets (its padding comes on top) |
 | `--hel-card-min` | Set inline by `cardGrid` (150px unless `minWidth` is given) | The minimum card width in a `hel-cards` grid |
 
 ### Finesse tokens
@@ -226,12 +227,12 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-callout` | `ui.callout`, a banner or inline message. Also Obsidian's `callout` with `data-callout` (`info`, `note` for accent, `warning`, `danger`, `success`), so a theme's callout colours apply. Tones: `is-info`, `is-accent`, `is-warning`, `is-danger`, `is-success`. `is-solid` fills it with the tone's colour (`--hel-callout-solid-fg` text, a contrasting action button). Finesse Alerts: an 8% tint of the tone inside a hairline ring of it, 6px corners. |
 | `hel-callout-text` | The callout's text. |
 | `hel-callout-action` | The callout's button (a `hel-button`). |
-| `hel-card` | `ui.card` (and each card of ui-kit's `cardGrid`): a `--hel-ring-card` ring (no border), `--hel-card-radius` corners, head, body and footer slots. In a `hel-cards` grid the ring rises on hover and shows the focus ring while the card's button has focus. Tones (a coloured ring): `is-accent`, `is-warning`, `is-muted`; `is-compact` has less padding. `is-attention` (a card waiting on the user: thick toned border, tint, focus ring, its own interface font with monospace only for code, and roomier choice-list rows with a tinted pick and key hints in muted text that brighten on hover, focus or pick), `is-sticky` (pinned to the top of its pane, with a shadow), `is-busy` (dimmed while its action runs) and `is-pulse` (briefly, from `pulse()`). |
+| `hel-card` | `ui.card` (and each card of ui-kit's `cardGrid`): a `--hel-ring-card` ring (no border), `--hel-card-radius` corners, head, body and footer slots. In a `hel-cards` grid the ring rises on hover and shows the focus ring while the card's button has focus. Tones (a coloured ring): `is-accent`, `is-warning`, `is-muted`; `is-compact` has less padding. `is-attention` (a card waiting on the user: thick toned border, tint, focus ring, its own interface font with monospace only for code, and roomier choice-list rows with a tinted pick and key hints in muted text that brighten on hover, focus or pick), `is-sticky` (pinned to the top of its pane, with a shadow), `is-prose` (reading text: the body at `--font-ui-medium` on `--line-height-normal`, its blocks a `--size-4-3` apart with their own margins dropped, lists indented, level-3 headings at the body size, and inline `code` as ringed chips on `--code-background`), `is-busy` (dimmed while its action runs) and `is-pulse` (briefly, from `pulse()`). |
 | `hel-card-head` | The card's head: icon and title. Hidden while empty. |
 | `hel-card-icon` | The head's icon. Also an icon before a settings row's name (`ui.settings.card`'s head). |
 | `hel-card-title` | The card's title. |
-| `hel-card-body` | The card's content. |
-| `hel-card-footer` | The card's footer slot (`CardHandle.footer`): a strip under the body with a hairline above and a wash, for actions or a status. Hidden while empty. |
+| `hel-card-body` | The card's content. Its last toolbar, field, key-value list or code block drops its bottom margin (the body's padding is the space under it); with no head, the body keeps the same room above as below. |
+| `hel-card-footer` | The card's footer slot (`CardHandle.footer`): a strip under the body with a hairline above and a wash, for actions or a status. Hidden while empty. One wrapping row: a `hel-toolbar` in it fills it without its bottom margin, and a `hel-toolbar-end` child sits at the far end. |
 | `hel-disclosure` | `ui.disclosure`: a `hel-card` whose head (a button with `aria-expanded`) opens and closes the body and footer; `is-open` while open. The head has a pointer cursor and an accent outline inside the card on keyboard focus. The body's gap is `--size-4-2`. |
 | `hel-disclosure-lead` | The head's slot before the title, for a badge or a chip. Hidden while empty. |
 | `hel-disclosure-heading` | The title and summary (a chip put between them keeps its size). A long title wraps; the summary moves to its own line when less than 8em is left beside the title. |
@@ -292,7 +293,8 @@ Obsidian's classes, made by `SuggestModal` and `FuzzySuggestModal` (the command 
 
 | Class | What it is |
 | --- | --- |
-| `hel-page` | Add to what holds a view's content (`contentEl`, or a wrapper under its tabs): it pads it (`--size-4-3`). A `hel-card` (a disclosure card too), a centered empty or error state, a `hel-stats` row and a `hel-media-grid` that sit in it, or in a `hel-section` directly in it, get the same space above and below them, so stacked ones do not touch. A settings heading that starts the page loses its top padding. For a board use `hel-board-page` instead. |
+| `hel-page` | Add to what holds a view's content (`contentEl`, or a wrapper under its tabs): it pads it (`--size-4-3`). A `hel-card` (a disclosure card too), a centered empty or error state, a `hel-stats` row and a `hel-media-grid` that sit in it, or in a `hel-section` directly in it, get the same space above and below them, so stacked ones do not touch. A settings heading that starts the page loses its top padding. For a board use `hel-board-page` instead. `is-readable` makes it a centred column no wider than `--hel-page-readable-width` (a guide, a form). |
+| `hel-contents` | A wrapper with no box of its own (`display: contents`), such as the element a framework component draws parts into. Directly in a `hel-page`, what is in it is spaced as the page's own blocks. |
 
 ### Boards
 
@@ -377,6 +379,10 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 
 | Class | What it is |
 | --- | --- |
+| `hel-code-frame` | The frame `ui.codeBlock` draws with a `title` or `onCopy`: the `--code-background` fill and the `--hel-ring` ring around a head and the `<pre>`, which sits flush in it (no ring of its own; keyboard focus is an inset accent outline). |
+| `hel-code-head` | The frame's head: a strip on the `--background-modifier-hover` wash over a hairline. |
+| `hel-code-title` | The head's caption, muted small interface text, cut short with an ellipsis. |
+| `hel-code-copy` | The head's Copy icon button, at its end. |
 | `hel-code-block` | `ui.codeBlock`, a `<pre>` of source code (Finesse has none, so it is drawn from the tokens): the monospace font at `--font-ui-smaller` on the `--code-background` fill inside a hairline ring (`--hel-ring`, the accent focus ring `--hel-ring-focus` on keyboard focus), never wrapped (a long line scrolls sideways) and selectable. The rule is `pre.hel-code-block`, so a reading view's `pre` style does not wrap it. |
 
 ### Composer and key-value lists

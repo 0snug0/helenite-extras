@@ -868,6 +868,11 @@ declare module 'helenite/internal/ui/src/card' {
       attention?: boolean;
       /** Stays at the top of its scrolling pane while the content under it scrolls, raised by a shadow. */
       sticky?: boolean;
+      /**
+       * Reading text, such as a section of a guide: the body at the text size with roomier lines, paragraphs and lists
+       * spaced evenly, and inline `code` as chips.
+       */
+      prose?: boolean;
   }
   export interface CardHandle {
       el: HTMLElement;
@@ -1423,8 +1428,18 @@ declare module 'helenite/internal/ui/src/code-block' {
   export interface CodeBlockOptions {
       /** The box's accessible name. Default "Code". */
       label?: string;
+      /** A caption in a head above the code, such as its language (`ts`) or what it is ("Command"). */
+      title?: string;
+      /**
+       * Puts a Copy icon button in the head, at its end. It is called with the code shown; copying is the caller's job
+       * (a plugin has `navigator.clipboard`, a vault app ui-kit's `copyText`).
+       */
+      onCopy?: (code: string) => unknown;
   }
-  /** Source code as written: monospace, selectable, never wrapped (a long line scrolls sideways). Change it with `textContent`. */
+  /**
+   * Source code as written: monospace, selectable, never wrapped (a long line scrolls sideways). Change it with
+   * `textContent`. With a `title` or `onCopy` the `<pre>` sits in a frame (`hel-code-frame`) under a head that holds them.
+   */
   export function codeBlock(parent: HTMLElement, code: string, o?: CodeBlockOptions): HTMLPreElement;
 }
 

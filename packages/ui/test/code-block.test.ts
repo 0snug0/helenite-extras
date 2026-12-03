@@ -45,4 +45,36 @@ describe("code block", () => {
   it("STYLING.md has a row for the class", () => {
     expect(styling).toContain("| `hel-code-block` |");
   });
+
+  it("with a title and onCopy, frames the code under a head whose Copy button copies what is shown", () => {
+    const copied: string[] = [];
+    const el = codeBlock(host(), "npm test", { label: "Command", title: "Shell", onCopy: (t) => copied.push(t) });
+    const frame = el.parentElement!;
+    expect(frame.className).toBe("hel-code-frame");
+    const head = frame.querySelector(".hel-code-head")!;
+    expect(frame.firstElementChild).toBe(head);
+    expect(head.querySelector(".hel-code-title")!.textContent).toBe("Shell");
+    const copy = head.querySelector<HTMLButtonElement>("button.hel-code-copy")!;
+    expect(copy.getAttribute("aria-label")).toBe("Copy command");
+    el.textContent = "npm run build";
+    copy.click();
+    expect(copied).toEqual(["npm run build"]);
+  });
+
+  it("without a title or onCopy, draws no frame and no button", () => {
+    const parent = host();
+    codeBlock(parent, "x");
+    expect(parent.querySelector(".hel-code-frame, button")).toBeNull();
+    const titled = codeBlock(host(), "x", { title: "TypeScript" });
+    expect(titled.parentElement!.querySelector("button")).toBeNull();
+  });
+
+  it("the frame carries the fill and ring, the pre inside sits flush, and both use tokens only", () => {
+    const frame = css.split("\n").filter((l) => l.startsWith(".hel-code-") || l.startsWith(".hel-code-frame >")).join("\n");
+    expect(frame).toContain(".hel-code-frame { ");
+    expect(frame).toContain("box-shadow: var(--hel-ring)");
+    expect(frame).toContain(".hel-code-frame > pre.hel-code-block { margin: 0; border-radius: 0; background: none; box-shadow: none; }");
+    expect(frame).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(/);
+    for (const name of ["`hel-code-frame`", "`hel-code-head`", "`hel-code-title`", "`hel-code-copy`"]) expect(styling).toContain(`| ${name} |`);
+  });
 });

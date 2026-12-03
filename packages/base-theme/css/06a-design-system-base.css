@@ -25,6 +25,7 @@ body {
   --hel-button-active-fg: var(--text-on-accent);
   --hel-snackbar-bg: var(--background-modifier-message);
   --hel-snackbar-fg: #fff;
+  --hel-page-readable-width: calc(var(--file-line-width) * 1.25); /* hel-page.is-readable: a guide's column */
 }
 
 /* Finesse Segmented Control: joined segments, flat on a muted track; the chosen one is raised with a ring. A label sits before
