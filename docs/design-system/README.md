@@ -77,6 +77,12 @@ ui.segmented(el, { label: 'View:', value: 'list', options: [{ value: 'list', tex
 
 One choice from a few. Use it for a view or a scope, not for a long list.
 
+An option may take an `icon` (a Lucide name). That segment then shows only the icon, and its `text` becomes the segment's accessible name and tooltip. A group with no visible `label` takes `ariaLabel` for its accessible name:
+
+```ts
+ui.segmented(el, { ariaLabel: 'Board or list', value: 'board', options: [{ value: 'board', text: 'Board', icon: 'kanban' }, { value: 'list', text: 'List', icon: 'list' }], onChange: (v) => show(v) });
+```
+
 ### ui.table
 
 ```ts
