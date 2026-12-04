@@ -170,6 +170,15 @@ describe("popover: closing and focus", () => {
     expect(document.activeElement).toBe(empty.el);
   });
 
+  it("with focus: false leaves focus where it was", async () => {
+    const b = button();
+    b.focus();
+    const p = make(b, { focus: false });
+    p.body.appendChild(document.createElement("input"));
+    await tick();
+    expect(document.activeElement).toBe(b);
+  });
+
   it("keeps the focus its caller gave it", async () => {
     const p = make({ x: 0, y: 0 });
     p.body.appendChild(document.createElement("input"));
