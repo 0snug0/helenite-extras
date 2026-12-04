@@ -1061,6 +1061,12 @@ declare module 'helenite/internal/ui/src/list-row' {
   export interface ListRowOptions {
       title: string;
       icon?: string;
+      /** Colour tone for the leading `icon` (`accent`, `success`, `warning`, `danger`). */
+      iconTone?: Tone;
+      /** Turns the leading `icon` slowly (for a running state, such as `loader-circle`). */
+      spin?: boolean;
+      /** Accessible label for the leading `icon` when it carries state (sets `role="img"` and `aria-label`). */
+      iconLabel?: string;
       /** A short faint line after the title (a time, a folder). */
       meta?: string;
       /** A second, faint line under the title (details). Gives the row two lines. */

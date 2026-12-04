@@ -25,6 +25,12 @@ const ROW_CHIPS = 3;
 export interface ListRowOptions {
   title: string;
   icon?: string;
+  /** Colour tone for the leading `icon` (`accent`, `success`, `warning`, `danger`). */
+  iconTone?: Tone;
+  /** Turns the leading `icon` slowly (for a running state, such as `loader-circle`). */
+  spin?: boolean;
+  /** Accessible label for the leading `icon` when it carries state (sets `role="img"` and `aria-label`). */
+  iconLabel?: string;
   /** A short faint line after the title (a time, a folder). */
   meta?: string;
   /** A second, faint line under the title (details). Gives the row two lines. */
@@ -68,7 +74,16 @@ export function listRow(parent: HTMLElement, o: ListRowOptions): HTMLElement {
   if (obsidian) row.classList.add("nav-file-title");
   if (o.active) row.classList.add("is-active");
   row.title = o.title;
-  if (o.icon) renderIcon(make(row, "span", ["hel-list-row-icon"]), o.icon);
+  if (o.icon) {
+    const icon = make(row, "span", ["hel-list-row-icon"]);
+    if (o.iconTone && o.iconTone !== "default") icon.classList.add(`is-${o.iconTone}`);
+    if (o.spin) icon.classList.add("is-spinning");
+    if (o.iconLabel) {
+      icon.setAttribute("role", "img");
+      icon.setAttribute("aria-label", o.iconLabel);
+    }
+    renderIcon(icon, o.icon);
+  }
   if (o.dot) statusDot(row, o.dot.tone, o.dot.label, { pulse: o.dot.pulse });
   const title = make(row, "div", ["hel-list-row-title"], o.title);
   if (tree) title.classList.add("tree-item-inner");
