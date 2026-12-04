@@ -127,6 +127,8 @@ this.register(inbox.publish({
 - `layout`: `flat` (the default), one list; `groups`, under Chats, Tickets, Agents and Apps.
 - The handle: `setFilter(filter)`, `count()`, `onCount(cb)`, `destroy()`.
 - A published item (`InboxItem`) is drawn as a list row: `title`, `sub`, `tag` (default: the kind's label), a dot in `tone` with `toneLabel`. A click runs `answer.open()`; `answer.actions` are its icon buttons. Call your `onChange` callback whenever `items()` would return something else.
+- Reading and opening: `inbox.items(filter)` lists what a filter selects, oldest first (mutes not applied); `inbox.open(publisher, id)` opens one item (a question in the answer dialog, a published item through its own `answer.open`); `inbox.openView(filter)` opens the Inbox view cut down to the filter; `inbox.onChange(cb)` is called on every change. Each returns nothing useful while the Agent inbox is off.
+- Apps publish through the app host, as publisher `app:<id>`, with the kinds their app manifest declares (`inbox: { kinds }`); see [vault-apps.md](./vault-apps.md).
 - The user can mute a publisher in the Agent inbox settings. Its items then leave the Inbox pane and the rail peek; a mount with a filter still shows them.
 
 ## Back and Forward

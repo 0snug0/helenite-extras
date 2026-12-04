@@ -73,11 +73,12 @@ What it does, for people reading the note.
 | `settings` | Values the app reads from `api.settings`, each with a `default` and a `label`. |
 | `connectors`, `data` | Connector ids and data contract ids the app uses through `api.connectors.<id>` and `api.data`. |
 | `agent` | `true` to send messages to the user's agent with `api.agent.ask`, and to draft text with `api.agent.complete`. |
+| `inbox` | `{ kinds: [...] }`: the kinds of item the app may put in the user's inbox with `api.inbox`, each an id or `{ id, label, icon }` (a Lucide icon). The labels name the kinds in the Inbox's settings. |
 | `code` | `true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds)). |
 | `jobs`, `agentJobs` | Background jobs (`id`, `entry`, `every: 30m`, `timeout`) and headless agent runs. |
 | `trust` | Only `sandboxed` is supported. |
 
-The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `code`, jobs), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
+The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `inbox` kinds, `code`, jobs), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
 
 ## Where an app appears
 
@@ -126,6 +127,9 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.ui.overlay(on)` | nothing: lifts the frame over the whole window, below a host strip (see below) |
 | `api.agent.ask(text)` | `agent: true`; pastes the text into the user's agent session and resolves `true` when it was handed over |
 | `api.agent.complete(prompt, { model?, effort? })` | `agent: true`; resolves the model's reply text. A one-shot call in the main process through the Claude Code signed in on this computer (no API key): no tools, no MCP servers, no saved session. `model` is `sonnet` (the default), `opus`, `haiku` or `fable`; `effort` is `low`, `medium`, `high`, `xhigh` or `max` (left out, the CLI's default). Any other value is refused with `bad-request`; at most two run at once per app (`busy`); without Claude Code installed it fails with `unavailable`. |
+| `api.inbox.set(items)` | `inbox: { kinds }`; replaces the app's own items in the user's inbox (publisher `app:<id>`): `[{ id, kind, title, sub?, tone?, toneLabel?, tag?, created?, params? }]`, at most 200. An item whose `kind` is not declared is refused (`undeclared-kind`); an app cannot set another publisher's items. They are kept until it sets them again or the app is gone. Open in the inbox comes back to the app through `api.view.onNavigate` with the item's `params`. |
+| `api.inbox.list()`, `api.inbox.open(id)`, `api.inbox.onChange(cb)` | `inbox: { kinds }`; `list()` gives only the app's own items and the questions of sessions it started; `open(id)` opens one (a question in the answer dialog); `onChange(cb)` returns an unsubscribe. |
+| `api.workspace.openInbox()` | `inbox: { kinds }`; opens the Inbox view cut down to this app's items (no other filter). |
 | `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#vault-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
 
 Every call is a message to the host, checked against the manifest in the main process. A refused call rejects with an error. The frame-side api is `packages/apps-runtime/src/sandbox/api.js`, and the checks are in `packages/apps-runtime/src/main/broker.ts`.
