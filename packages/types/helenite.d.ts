@@ -1862,7 +1862,8 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
       setError(msg: string | null): void;
       /**
        * The button whose id is `id` (`'cancel'` for Cancel), to change its text, disable it, or hide it (`el.hidden`), for
-       * a dialog whose steps change its buttons. A button disabled here stays disabled after the dialog is busy.
+       * a dialog whose steps change its buttons. A button disabled here stays disabled after the dialog is busy. `null` for
+       * an action in the `...` menu (`menu: true`): it has no button.
        */
       button(id: string): ButtonHandle | null;
       /**
@@ -1882,6 +1883,19 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
       variant?: ButtonVariant;
       /** Set as the button's `data-action`, for tests and snippets (the Cancel button's is `cancel`). */
       id?: string;
+      /** A Lucide icon before the text; for a `menu` action, the menu item's icon. */
+      icon?: string;
+      /**
+       * Only the icon (`icon` is needed), drawn at the start of the action row (`hel-modal-actions-start`); `text` becomes
+       * its tooltip and accessible name. For an action people come for that has no room for its words (Start now).
+       */
+      iconOnly?: boolean;
+      /**
+       * In the `...` menu (`data-action="more"`, "More actions", at the start of the row) instead of the row, for actions
+       * used less often. `variant: 'danger'` makes it a warning item, after a separator. The item runs as a button does
+       * (the `...` button busy, the error line, `ctx.close`), but cannot answer a `userAnswer` dialog. No `...` without one.
+       */
+      menu?: boolean;
       /**
        * Runs on click. The dialog stays open until it calls `ctx.close(v)`. A returned promise keeps the dialog busy (this
        * button busy, the others disabled) until it settles; a throw or rejection shows its message and re-enables them.
@@ -1905,7 +1919,7 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
       };
       /** Draws the body. May return a cleanup, run when the dialog closes (however it closes). */
       render: (body: HTMLElement, ctx: DialogContext<T>) => void | (() => void);
-      /** The buttons after Cancel, in order. */
+      /** The buttons after Cancel, in order (icon-only ones at the start of the row), and the `...` menu's items (`menu`). */
       actions?: DialogAction<T>[];
       /** The cancel button's text ("Cancel"); `false` for none. Escape and the backdrop cancel either way. */
       cancel?: string | false;

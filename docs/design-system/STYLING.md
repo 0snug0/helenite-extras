@@ -437,6 +437,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-modal-check` | A checkbox row. Its `detail` follows as a `hel-check-detail`. |
 | `hel-modal-error` | The inline validation message, and the message of a failed `onConfirm`, `onSubmit` or dialog action. A Finesse error alert (error text on a faint error wash with a faint error ring, control radius) above the actions; hidden while empty. |
 | `hel-modal-actions` | The button row at the bottom (Cancel, then the action), right-aligned and pinned to the bottom of a tall modal. The main action is a primary (`mod-cta`) button, or the danger fill (`mod-warning`) for a destructive one. Also Obsidian's `modal-button-container`; `hel-modal-actions`' own spacing wins over base.css's, and a theme's `modal-button-container` rules apply. While an action runs, its button is `is-busy` (with a progress cursor over the row) and the others are disabled. |
+| `hel-modal-actions-start` | The start group of `hel-modal-actions`: the `...` menu button and icon-only actions, pushed left (`margin-inline-end: auto`) so Cancel and the main action stay on the right. Only drawn when a dialog has a `menu` or `iconOnly` action. |
 | `hel-modal-choices` | The scrolling list of choices: a `hel-choice-list`. Padded by `--hel-modal-bleed` (with the same negative margin), so a focused choice's ring is not clipped. |
 | `hel-modal-choice` | One choice: a `hel-choice` (see Choice lists). |
 
