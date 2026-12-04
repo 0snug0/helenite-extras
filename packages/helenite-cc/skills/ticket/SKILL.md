@@ -1,6 +1,6 @@
 ---
 name: ticket
-description: Create a ticket (opens New ticket). Options - update <id> to change a ticket, ask <id> (or status <id>) to ask about one. Use when the user types /ticket or asks to create, change or ask about a work queue ticket.
+description: Create a ticket (drafts and files it; with no text, opens New ticket). Options - update <id> to change a ticket, ask <id> (or status <id>) to ask about one. Use when the user types /ticket or asks to create, change or ask about a work queue ticket.
 argument-hint: "[update|ask] [id] [text]"
 ---
 
@@ -18,11 +18,11 @@ The queue tools are the Helenite MCP tools `mcp__helenite__queue_*`. Never write
 
 ## Create a ticket
 
-Call `mcp__helenite__queue_new_ticket` with `prompt` set to the whole of the arguments (leave it out when there are none). It opens the New ticket dialog in Helenite with that text in its prompt box; the user finishes it there, and the dialog drafts and files the ticket.
+Call `mcp__helenite__queue_new_ticket` with `prompt` set to the whole of the arguments (leave it out when there are none). Helenite drafts and files the ticket from that text straight away, as the New ticket dialog's Add does, without opening the dialog. With no arguments it opens the New ticket dialog for the user to fill in.
 
 - It returns `{ "id": "…" }`: say "Added <id>." and stop.
 - It returns `"cancelled"`: say the dialog was closed and nothing was added.
-- The tool is missing (a session an agent started does not get it): say New ticket opens only from the user's own sessions, or from the work queue's New ticket button. Do not file the ticket another way.
+- The tool is missing (a session an agent started does not get it): say tickets are created this way only from the user's own sessions, or from the work queue's New ticket button. Do not file the ticket another way.
 
 ## Update a ticket
 
