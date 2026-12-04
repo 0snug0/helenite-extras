@@ -86,6 +86,8 @@ const parts = [
   '  export const version: typeof heleniteModule.version;',
   '  /** Helenite\'s design-system parts. */',
   '  export const ui: typeof heleniteModule.ui;',
+  '  /** What waits on the user: mount it cut down to your own items, or publish your own kinds of item to it. */',
+  '  export const inbox: typeof heleniteModule.inbox;',
   `  export type { ${typeNames.join(', ')} } from '${idOf(ENTRY)}';`,
   '}',
   ...[...blocks].map(([key, body]) => `\ndeclare module '${idOf(key)}' {\n${indent(body)}\n}`),
