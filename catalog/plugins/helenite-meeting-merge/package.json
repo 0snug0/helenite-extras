@@ -1,0 +1,15 @@
+{
+  "name": "@helenite/helenite-meeting-merge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs helenite-meeting-merge",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs helenite-meeting-merge && vitest run"
+  },
+  "devDependencies": {
+    "obsidian": "1.14.4",
+    "jsdom": "^26.0.0"
+  }
+}

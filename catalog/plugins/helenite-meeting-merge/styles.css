@@ -1,0 +1,39 @@
+/* Meeting Merge. Layout only; colours and type come from the theme. */
+
+/* Reading view: source sections stay collapsed until a source heading is clicked. */
+.markdown-preview-view:not(.meeting-merge-sources-open) .meeting-merge-source-body {
+  display: none;
+}
+
+.meeting-merge-source-heading {
+  cursor: pointer;
+}
+
+.meeting-merge-source-heading :is(h1, h2, h3, h4, h5, h6)::after {
+  content: " (show)";
+  color: var(--text-faint);
+  font-size: var(--font-ui-small);
+  font-weight: var(--font-normal);
+}
+
+.markdown-preview-view.meeting-merge-sources-open .meeting-merge-source-heading :is(h1, h2, h3, h4, h5, h6)::after {
+  content: " (hide)";
+}
+
+/* The review view. */
+.meeting-merge-note {
+  display: flex;
+  align-items: center;
+  gap: var(--size-4-2);
+}
+
+.meeting-merge-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--size-4-3);
+  margin-top: var(--size-4-3);
+}
+
+.meeting-merge-pair.is-compact {
+  grid-template-columns: minmax(0, 1fr);
+}
