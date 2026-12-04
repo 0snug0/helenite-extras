@@ -224,6 +224,7 @@ export const CLASSES = [
 	"hel-search",
 	"hel-section",
 	"hel-segment",
+	"hel-segment-icon",
 	"hel-segmented",
 	"hel-segmented-label",
 	"hel-select",

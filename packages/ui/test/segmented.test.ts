@@ -49,3 +49,37 @@ describe("segmented", () => {
     expect(segmented(host(), { options: opts, value: "a", onChange: () => {} }).el.hasAttribute("aria-labelledby")).toBe(false);
   });
 });
+
+describe("segmented with icons", () => {
+  const iconOpts = [
+    { value: "board", text: "Board", icon: "kanban" },
+    { value: "list", text: "List", icon: "list" },
+  ];
+
+  it("an option with an icon draws only the icon, and its text is the segment's aria-label", () => {
+    const s = segmented(host(), { ariaLabel: "Board or list", options: iconOpts, value: "board", onChange: () => {} });
+    const segs = Array.from(s.el.querySelectorAll<HTMLButtonElement>("button.hel-segment"));
+    expect(segs.map((b) => b.getAttribute("aria-label"))).toEqual(["Board", "List"]);
+    for (const b of segs) {
+      expect(b.classList.contains("is-icon")).toBe(true);
+      expect(b.querySelector(".hel-segment-icon")).not.toBeNull();
+      expect(b.textContent).toBe("");
+    }
+  });
+
+  it("ariaLabel names a group with no visible label; a visible label wins", () => {
+    const s = segmented(host(), { ariaLabel: "Board or list", options: iconOpts, value: "board", onChange: () => {} });
+    expect(s.el.getAttribute("aria-label")).toBe("Board or list");
+    expect(s.el.querySelector(".hel-segmented-label")).toBeNull();
+    const t = segmented(host(), { label: "Layout", ariaLabel: "x", options: iconOpts, value: "board", onChange: () => {} });
+    expect(t.el.hasAttribute("aria-label")).toBe(false);
+    expect(t.el.hasAttribute("aria-labelledby")).toBe(true);
+  });
+
+  it("text options keep their visible text and no aria-label", () => {
+    const s = segmented(host(), { options: opts, value: "a", onChange: () => {} });
+    const b = s.el.querySelector("button")!;
+    expect(b.textContent).toBe("A");
+    expect(b.hasAttribute("aria-label")).toBe(false);
+  });
+});

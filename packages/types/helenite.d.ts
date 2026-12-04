@@ -326,12 +326,17 @@ declare module 'helenite/internal/ui/src/button' {
 }
 
 declare module 'helenite/internal/ui/src/segmented' {
+  export interface SegmentedOption<T extends string> {
+      value: T;
+      text: string;
+      /** A Lucide icon name. With one, the segment shows only the icon, and `text` becomes its accessible name and tooltip. */
+      icon?: string;
+  }
   export interface SegmentedOptions<T extends string> {
       label?: string;
-      options: {
-          value: T;
-          text: string;
-      }[];
+      /** Names a group that has no visible `label`. */
+      ariaLabel?: string;
+      options: SegmentedOption<T>[];
       value: T;
       onChange: (v: T) => void;
   }

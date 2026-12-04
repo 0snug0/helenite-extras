@@ -109,6 +109,7 @@ The base theme's look comes from Finesse UI (Community, CC BY 4.0). Most of it i
 | `hel-segmented` | The group of a `ui.segmented` control. |
 | `hel-segmented-label` | The group's label, such as "Editing:". |
 | `hel-segment` | One option in the group. `aria-pressed="true"` marks the chosen one. |
+| `hel-segment-icon` | The icon of a segment whose option has an `icon`; that segment also has `is-icon` and shows no text. |
 
 Button states and variants: `is-link`, `is-active`, `is-busy`, `is-dragging`. A `ui.menuButton` is `is-menu` (with `aria-haspopup="menu"`), and shows a small chevron after its text.
 
