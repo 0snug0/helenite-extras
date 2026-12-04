@@ -161,6 +161,7 @@ export const CLASSES = [
 	"hel-meter-text",
 	"hel-modal",
 	"hel-modal-actions",
+	"hel-modal-back",
 	"hel-modal-body",
 	"hel-modal-check",
 	"hel-modal-choice",

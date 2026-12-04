@@ -428,6 +428,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-modal-main` | The content column, a vertical stack. |
 | `hel-modal-side` | The side column (a ticket's properties), `--hel-modal-side-width` wide behind a `--hel-modal-side-divider` hairline. Stacked, it spans the dialog with the hairline above it. |
 | `hel-modal-title-icon` | A `ui.dialog`'s `icon`, before the title text in Obsidian's `modal-title`. |
+| `hel-modal-back` | A `ui.dialog`'s `back` button: an icon-only `ui.button` (`arrow-left`) before the title text, after `hel-modal-title-icon`. It goes back to the dialog that opened this one. |
 | `hel-modal-message` | The message paragraph of a confirm modal, a form's `message`, and a vault app modal's `{ text }` block. Muted text. |
 | `hel-modal-label` | A field label: normal text, medium weight, above its input. |
 | `hel-modal-input` | A text input. |
