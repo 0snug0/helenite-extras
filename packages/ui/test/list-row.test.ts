@@ -31,6 +31,21 @@ describe("listRow", () => {
     expect(row.className).not.toMatch(/nav-file|tree-item/);
   });
 
+  it("tones and spins the leading icon when asked, with an optional accessible label", () => {
+    const running = listRow(host(), { title: "Drafting", icon: "loader-circle", iconTone: "accent", spin: true, iconLabel: "Running" });
+    const icon = running.querySelector<HTMLElement>(".hel-list-row-icon")!;
+    expect(icon.classList.contains("is-accent")).toBe(true);
+    expect(icon.classList.contains("is-spinning")).toBe(true);
+    expect(icon.getAttribute("role")).toBe("img");
+    expect(icon.getAttribute("aria-label")).toBe("Running");
+    const plain = listRow(host(), { title: "Default", icon: "file-text", iconTone: "default" }).querySelector<HTMLElement>(".hel-list-row-icon")!;
+    expect(plain.className).toBe("hel-list-row-icon");
+    expect(plain.hasAttribute("role")).toBe(false);
+    const failed = listRow(host(), { title: "Broken", icon: "circle-x", iconTone: "danger" }).querySelector<HTMLElement>(".hel-list-row-icon")!;
+    expect(failed.classList.contains("is-danger")).toBe(true);
+    expect(failed.classList.contains("is-spinning")).toBe(false);
+  });
+
   it("sub adds a second line, last in the row, and marks the row", () => {
     const row = listRow(host(), { title: "Chat", sub: "3h · feat-x", dot: { tone: "default", label: "Idle" } });
     expect(row.classList.contains("has-sub")).toBe(true);

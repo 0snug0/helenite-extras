@@ -25,3 +25,13 @@ describe("a list row being drag-reordered", () => {
     expect(row).toContain("`is-drop-target`");
   });
 });
+
+describe("a list row's toned and spinning icon", () => {
+  it("colours each tone with the theme's tokens and spins with hel-spin", () => {
+    expect(rule(".hel-list-row-icon.is-accent")).toContain("color: var(--text-accent)");
+    expect(rule(".hel-list-row-icon.is-success")).toContain("color: var(--text-success)");
+    expect(rule(".hel-list-row-icon.is-warning")).toContain("color: var(--text-warning)");
+    expect(rule(".hel-list-row-icon.is-danger")).toContain("color: var(--text-error)");
+    expect(rule(".hel-list-row-icon.is-spinning svg")).toContain("animation: hel-spin");
+  });
+});

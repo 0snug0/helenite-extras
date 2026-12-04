@@ -359,7 +359,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | Class | What it is |
 | --- | --- |
 | `hel-list-row` | `ui.listRow`, a row in a sidebar pane list. `is-active` marks the current one. Finesse list rows: a smooth-rectangle row (`--hel-list-row-radius`), the icon muted until hover (then normal text) and accent on the chosen row, the focus ring of the other controls. For drag reordering the plugin handles the drag events and adds `is-being-dragged` (half opacity) to the dragged row and `is-drop-target` (a dashed accent outline) to the row under it. |
-| `hel-list-row-icon` | The row's icon. In a two-line row that also has a status dot, it stands before the dot. |
+| `hel-list-row-icon` | The row's icon. In a two-line row that also has a status dot, it stands before the dot. Carries `is-accent`, `is-success`, `is-warning` or `is-danger` with `iconTone`, and `is-spinning` with `spin: true`. |
 | `hel-list-row-title` | The row's title. |
 | `hel-list-row-tag` | The row's tag ("not installed"). |
 | `hel-list-row-status` | The row's status badge (`status`: a `hel-badge` with a tone class and a tooltip), after the tag. A long one ends in an ellipsis: at most 40% of the row. |

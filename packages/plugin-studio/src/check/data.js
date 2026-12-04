@@ -162,6 +162,7 @@ export const CLASSES = [
 	"hel-meter-text",
 	"hel-modal",
 	"hel-modal-actions",
+	"hel-modal-actions-start",
 	"hel-modal-back",
 	"hel-modal-body",
 	"hel-modal-check",

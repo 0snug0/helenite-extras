@@ -364,6 +364,54 @@ export const GUIDES = [
 				"links": []
 			},
 			{
+				"id": "helenite-inbox-kinds-of-item-a-plugin-publishes-to-the-inbox",
+				"title": "`helenite.inbox`: kinds of item a plugin publishes to the inbox",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "A plugin that adds its own items to the Agent inbox lists their kinds here. The inbox refuses, and logs, a kind that is not listed."
+					},
+					{
+						"code": "\"helenite\": { \"inbox\": { \"kinds\": [\"agent-proposal\", \"agent-run\"] } }",
+						"lang": "json"
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "the-inbox",
+				"title": "The inbox",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "The Agent inbox lists what waits on the user: agent questions, and the items plugins publish. `inbox` in the `helenite` module lets a plugin show it cut down to its own items, and add its own. When the Agent inbox plugin is off, `inbox.available` is false and a mount draws nothing; a mount made before it loads draws once it does."
+					},
+					{
+						"code": "import { inbox } from 'helenite';\n\n// Show the questions asked by the sessions of the Work queue's tickets, and its own tickets.\nconst list = inbox.mount(el, { filter: { sources: ['ticket'] }, empty: 'Nothing in the queue needs you.' });\nlist.onCount((n) => badge.set(n));\nthis.register(() => list.destroy());\n\n// Publish your own items. Kinds must be listed under \"helenite\": { \"inbox\": { \"kinds\": [...] } } in your manifest.\nthis.register(inbox.publish({\n  id: this.manifest.id,\n  kinds: [{ id: 'agent-run', label: 'Waiting runs', icon: 'play' }],\n  items: () => waiting.map((r) => ({\n    id: r.id, publisher: this.manifest.id, kind: 'agent-run', origin: { source: 'agent', agentId: r.agent },\n    title: r.name, sub: r.why, tone: 'warning', toneLabel: 'Waiting for you',\n    answer: { open: () => openRun(r), actions: [{ icon: 'play', label: 'Run', onClick: () => run(r) }] },\n  })),\n  onChange: (cb) => events.on('changed', cb),\n}));",
+						"lang": "ts"
+					},
+					{
+						"list": [
+							"`filter` (`InboxFilter`): `sources` (`chat`, `ticket`, `agent`, `app`), `ticketIds`, `agentIds`, `appIds`, `sessionIds`, `publishers`, `kinds`, `vault` (`this`, the default, or `all`). Fields combine with AND, values inside one field with OR; `{}` is the whole inbox. It is a plain object, so a view can keep it in its state for Back and Forward.",
+							"`answer`: `dialog` (the default) opens a question in the answer dialog over the app, and its \"next\" stays inside the filter; \"Go to chat\" is in the row's menu. `inline` draws the answer card in the row.",
+							"`layout`: `flat` (the default), one list; `groups`, under Chats, Tickets, Agents and Apps.",
+							"The handle: `setFilter(filter)`, `count()`, `onCount(cb)`, `destroy()`.",
+							"A published item (`InboxItem`) is drawn as a list row: `title`, `sub`, `tag` (default: the kind's label), a dot in `tone` with `toneLabel`. A click runs `answer.open()`; `answer.actions` are its icon buttons. Call your `onChange` callback whenever `items()` would return something else.",
+							"Reading and opening: `inbox.items(filter)` lists what a filter selects, oldest first (mutes not applied); `inbox.open(publisher, id)` opens one item (a question in the answer dialog, a published item through its own `answer.open`); `inbox.openView(filter)` opens the Inbox view cut down to the filter; `inbox.onChange(cb)` is called on every change. Each returns nothing useful while the Agent inbox is off.",
+							"Apps publish through the app host, as publisher `app:<id>`, with the kinds their app manifest declares (`inbox: { kinds }`); see [vault-apps.md](./vault-apps.md).",
+							"The user can mute a publisher in the Agent inbox settings. Its items then leave the Inbox pane and the rail peek; a mount with a filter still shows them."
+						]
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
+					}
+				]
+			},
+			{
 				"id": "back-and-forward",
 				"title": "Back and Forward",
 				"level": 2,
@@ -1169,6 +1217,9 @@ export const GUIDES = [
 					},
 					{
 						"text": "`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `Pane`, `PaneRegion`, `PaneOptions`, `PaneWatch`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`."
+					},
+					{
+						"text": "`inbox` is the embeddable Agent inbox, with its types `InboxItem`, `InboxFilter`, `InboxProvider`, `InboxKind`, `InboxMountOptions`, `InboxHandle`, `InboxOrigin`, `InboxSource`, `InboxAnswer`, `InboxRowAction` and `InboxAsk`. See [The inbox](../dev/plugins.md#the-inbox)."
 					},
 					{
 						"text": "`helenite` is provided by Helenite at run time. Mark it external in your bundler (like `obsidian`). Obsidian itself has no such module, so `require('helenite')` throws there."
@@ -2080,7 +2131,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "Rows for a sidebar pane list. A row has a title and optionally an `icon`, a status `dot`, a `tag`, a toned `status` badge with words (`{ text, tone, title }`; `title` is the tooltip), a line of tag `chips` under the row (strings or `{ text, tone, title }`; they share one line, and five or more show three and a \"+N\" naming the rest in its tooltip), a count `badge` (`{ count, ...countBadge options }`, before the meta), faint `meta` text (at most half the row; a longer one ends in an ellipsis, so put what matters first), a faint second line `sub` (the row's two-line form; see `ui.densityAction`) and icon `actions` (shown on hover, focus, or when the row is `active`; an action's `id` becomes its `data-action`). With `onClick` the row can be focused and Enter runs it. `menu` is built fresh on each right-click and opens like `ui.menu`. `obsidianClass: 'tree-item'` also gives the row Obsidian's file-tree classes (`tree-item-self nav-file-title`), so a theme's file-tree look applies; `'nav-file-title'` gives only the `nav-file-*` ones, in a `nav-file` wrapper as Obsidian draws a file row. `listRow` returns the row."
+						"text": "Rows for a sidebar pane list. A row has a title and optionally an `icon` (with `iconTone` — `'accent'`, `'success'`, `'warning'` or `'danger'` — `spin: true` for a running state, and `iconLabel` to give it `role=\"img\"` and an accessible name), a status `dot`, a `tag`, a toned `status` badge with words (`{ text, tone, title }`; `title` is the tooltip), a line of tag `chips` under the row (strings or `{ text, tone, title }`; they share one line, and five or more show three and a \"+N\" naming the rest in its tooltip), a count `badge` (`{ count, ...countBadge options }`, before the meta), faint `meta` text (at most half the row; a longer one ends in an ellipsis, so put what matters first), a faint second line `sub` (the row's two-line form; see `ui.densityAction`) and icon `actions` (shown on hover, focus, or when the row is `active`; an action's `id` becomes its `data-action`). With `onClick` the row can be focused and Enter runs it. `menu` is built fresh on each right-click and opens like `ui.menu`. `obsidianClass: 'tree-item'` also gives the row Obsidian's file-tree classes (`tree-item-self nav-file-title`), so a theme's file-tree look applies; `'nav-file-title'` gives only the `nav-file-*` ones, in a `nav-file` wrapper as Obsidian draws a file row. `listRow` returns the row."
 					},
 					{
 						"text": "`listGroup` is a collapsible group: a header with a chevron, the title and an optional `count`, and a `body` to put the rows in. Clicking the header (or Enter) toggles it and calls `onToggle` with the new state. Use `emptyState` with `variant: 'pane'` when a pane has no rows."
@@ -2301,6 +2352,13 @@ export const GUIDES = [
 						"text": "A modal with a body you draw. `icon` puts an icon before the title. `render` gets the body and a context; `actions` are the buttons after Cancel (`cancel` sets Cancel's text, `false` leaves it out). An action's `id` becomes its button's `data-action` (Cancel's is `cancel`), for tests. `focus` names the button that has focus when it opens (`'cancel'` or an action's `id`), for a prompt where Enter alone must not run the main action. An action closes the dialog by calling `ctx.close(value)`; the dialog resolves to that value, or `null` on a cancel (Cancel, Escape, the backdrop). An action that returns a promise keeps the dialog busy until it settles; one that throws shows its message above the buttons and leaves the dialog open. While busy, every way of closing it (Cancel, Escape, the backdrop, the close button) does nothing, so an action that never settles keeps the dialog open; only `ctx.close` still closes it. `ctx.setBusy` and `ctx.setError` do the same by hand (`ctx.setBusy(true)` blocks closing the same way until `ctx.setBusy(false)`). `ctx.button(id)` returns a button's handle (`'cancel'` for Cancel), for a dialog with steps whose buttons change: `setText`, `setDisabled` (it stays disabled after the dialog is busy), or `el.hidden` to hide it. `width: 'wide'` gives a wider modal. `doc` opens the dialog in another document (a popout's, or the Settings window's); pass the owner document of the element the user clicked."
 					},
 					{
+						"text": "An action can also carry `icon` (a Lucide icon before its text), `iconOnly` (only the icon; `text` becomes its tooltip and accessible name) and `menu` (it goes into a `...` menu instead of the row). The row has two groups: at the start, `hel-modal-actions-start` (pushed left) holds the `...` button (\"More actions\", `data-action=\"more\"`) and the icon-only actions; at the end come Cancel and the text actions, so the main action stays at the far right. A menu action's `icon` is its item's icon, and `variant: 'danger'` makes it a warning item, after a separator. It runs as a button does: the `...` button shows busy and the others are disabled, a throw shows in the error line, and `ctx.close` closes the dialog. It has no button, so `ctx.button(id)` returns `null` for it, and it cannot answer a `userAnswer` prompt. With no `menu` action there is no `...` button, and with no `menu` or icon-only action there is no start group."
+					},
+					{
+						"code": "actions: [\n  { id: 'start-now', text: 'Start now', icon: 'play', iconOnly: true, onClick: start },\n  { id: 'open-tab', text: 'Open in tab', icon: 'app-window', menu: true, onClick: openTab },\n  { id: 'drop', text: 'Drop', icon: 'circle-x', variant: 'danger', menu: true, onClick: drop },\n  { id: 'save', text: 'Save', variant: 'primary', onClick: save },\n]  // [... ▶]                      [Cancel] [Save]",
+						"lang": "ts"
+					},
+					{
 						"text": "For a dialog opened from another dialog (a task opened from its initiative), `back: { label, onClick }` draws an icon-only Back button (`arrow-left`, class `hel-modal-back`) before the title, after `icon`. `label` is its tooltip and accessible name (`Back to HELENITE-449 Initiative workflow`). `onClick` gets the context: it closes the dialog with a value the caller can tell apart from a cancel (`ctx.close('back')`), and the caller then opens the dialog it came from. Leave `back` out when there is nothing to go back to: no arrow is drawn then. Escape, the backdrop and Cancel still cancel; they never go back."
 					},
 					{
@@ -2326,6 +2384,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "key-value",
 						"title": "Key-value lists"
+					},
+					{
+						"kind": "section",
+						"id": "menus",
+						"title": "Menus"
 					}
 				]
 			},
@@ -3007,6 +3070,10 @@ export const GUIDES = [
 									"`true` to send messages to the user's agent with `api.agent.ask`, and to draft text with `api.agent.complete`."
 								],
 								[
+									"`inbox`",
+									"`{ kinds: [...] }`: the kinds of item the app may put in the user's inbox with `api.inbox`, each an id or `{ id, label, icon }` (a Lucide icon). The labels name the kinds in the Inbox's settings."
+								],
+								[
 									"`code`",
 									"`true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds))."
 								],
@@ -3022,7 +3089,7 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `code`, jobs), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again."
+						"text": "The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `inbox` kinds, `code`, jobs), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again."
 					}
 				],
 				"links": [
@@ -3156,6 +3223,18 @@ export const GUIDES = [
 								[
 									"`api.agent.complete(prompt, { model?, effort? })`",
 									"`agent: true`; resolves the model's reply text. A one-shot call in the main process through the Claude Code signed in on this computer (no API key): no tools, no MCP servers, no saved session. `model` is `sonnet` (the default), `opus`, `haiku` or `fable`; `effort` is `low`, `medium`, `high`, `xhigh` or `max` (left out, the CLI's default). Any other value is refused with `bad-request`; at most two run at once per app (`busy`); without Claude Code installed it fails with `unavailable`."
+								],
+								[
+									"`api.inbox.set(items)`",
+									"`inbox: { kinds }`; replaces the app's own items in the user's inbox (publisher `app:<id>`): `[{ id, kind, title, sub?, tone?, toneLabel?, tag?, created?, params? }]`, at most 200. An item whose `kind` is not declared is refused (`undeclared-kind`); an app cannot set another publisher's items. They are kept until it sets them again or the app is gone. Open in the inbox comes back to the app through `api.view.onNavigate` with the item's `params`."
+								],
+								[
+									"`api.inbox.list()`, `api.inbox.open(id)`, `api.inbox.onChange(cb)`",
+									"`inbox: { kinds }`; `list()` gives only the app's own items and the questions of sessions it started; `open(id)` opens one (a question in the answer dialog); `onChange(cb)` returns an unsubscribe."
+								],
+								[
+									"`api.workspace.openInbox()`",
+									"`inbox: { kinds }`; opens the Inbox view cut down to this app's items (no other filter)."
 								],
 								[
 									"`api.settings`, `api.app`, `api.view`",
