@@ -217,6 +217,10 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       inbox: Readonly<{
           readonly available: boolean;
           mount: (el: HTMLElement, o?: import("helenite/internal/obsidian-api/src/inbox").InboxMountOptions) => import("helenite/internal/obsidian-api/src/inbox").InboxHandle;
+          items(filter?: import("helenite/internal/obsidian-api/src/inbox").InboxFilter): import("helenite/internal/obsidian-api/src/inbox").InboxItem[];
+          open(publisher: string, id: string): Promise<boolean>;
+          openView(filter?: import("helenite/internal/obsidian-api/src/inbox").InboxFilter): Promise<boolean>;
+          onChange(cb: () => void): () => void;
           publish(p: import("helenite/internal/obsidian-api/src/inbox").InboxProvider): () => void;
           host: Readonly<{
               attach(b: import("helenite/internal/obsidian-api/src/inbox").InboxBackend): () => void;
@@ -2544,6 +2548,14 @@ declare module 'helenite/internal/obsidian-api/src/inbox' {
   /** What the Agent inbox plugin hands the facade when it loads. */
   export interface InboxBackend {
       mount(el: HTMLElement, o: InboxMountOptions): InboxHandle;
+      /** Every item `filter` selects, questions and published items, oldest first (mutes not applied). */
+      items?(filter: InboxFilter): InboxItem[];
+      /** Opens an item: a question in the answer dialog (or where it was asked), a published item through its own open. */
+      open?(publisher: string, id: string): boolean | Promise<boolean>;
+      /** The Inbox view, cut down to `filter`. */
+      openView?(filter: InboxFilter): void | Promise<void>;
+      /** Called once per change of what the inbox holds. */
+      subscribe?(cb: () => void): () => void;
   }
   function mount(el: HTMLElement, o?: InboxMountOptions): InboxHandle;
   /** Plugins reach the inbox through this, not through another plugin's instance. */
@@ -2552,6 +2564,14 @@ declare module 'helenite/internal/obsidian-api/src/inbox' {
       readonly available: boolean;
       /** Shows the inbox in `el`, cut down to `filter`. Draws nothing while the Agent inbox is off. */
       mount: typeof mount;
+      /** What waits on the user that `filter` selects, oldest first. Empty while the Agent inbox is off. */
+      items(filter?: InboxFilter): InboxItem[];
+      /** Opens one item: a question in the answer dialog, a published item through its own open. False when it is not there. */
+      open(publisher: string, id: string): Promise<boolean>;
+      /** Opens the Inbox view cut down to `filter`. False while the Agent inbox is off. */
+      openView(filter?: InboxFilter): Promise<boolean>;
+      /** Called whenever what the inbox holds changes (and when the Agent inbox is turned on or off). */
+      onChange(cb: () => void): () => void;
       /** Adds a provider's items to the inbox. Returns what takes them away again. */
       publish(p: InboxProvider): () => void;
       /** For the Agent inbox plugin, which draws the inbox. Other plugins use `mount` and `publish`. */
