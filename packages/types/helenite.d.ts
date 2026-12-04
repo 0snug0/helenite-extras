@@ -1869,6 +1869,16 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
       title: string;
       /** An icon before the title (a connect form's account type). */
       icon?: string;
+      /**
+       * For a dialog opened from another dialog (a task from its initiative): an icon-only Back button (`arrow-left`) before
+       * the title, after `icon`. `label` is its tooltip and accessible name ("Back to HELENITE-449 Initiative workflow").
+       * `onClick` closes the dialog with a value the caller tells apart from a cancel, then the caller reopens the one it came
+       * from. Leave it out when there is nothing to go back to. Escape, the backdrop and Cancel still cancel, never go back.
+       */
+      back?: {
+          label: string;
+          onClick: (ctx: DialogContext<T>) => unknown;
+      };
       /** Draws the body. May return a cleanup, run when the dialog closes (however it closes). */
       render: (body: HTMLElement, ctx: DialogContext<T>) => void | (() => void);
       /** The buttons after Cancel, in order. */

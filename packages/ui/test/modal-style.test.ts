@@ -64,7 +64,7 @@ describe("Finesse modal styling", () => {
   });
 
   it("STYLING.md has a row for each modal part", () => {
-    for (const name of ["hel-modal", "hel-modal-body", "hel-modal-title-icon", "hel-modal-message", "hel-modal-label", "hel-modal-input", "hel-modal-field", "hel-modal-check", "hel-modal-error", "hel-modal-actions", "hel-modal-choices", "hel-modal-choice"]) {
+    for (const name of ["hel-modal", "hel-modal-body", "hel-modal-title-icon", "hel-modal-back", "hel-modal-message", "hel-modal-label", "hel-modal-input", "hel-modal-field", "hel-modal-check", "hel-modal-error", "hel-modal-actions", "hel-modal-choices", "hel-modal-choice"]) {
       expect(styling).toContain(`| \`${name}\` |`);
     }
     expect(styling).toMatch(/\| `hel-modal` \|[^\n]*Finesse/);
