@@ -94,6 +94,16 @@ describe("figures, rating, stat tiles and headings", () => {
     expect(q(h.el, ".hel-heading-extra").textContent).toBe("avg 3");
     expect(h.actions.childElementCount).toBe(0);
     expect(sectionHeading(host(), { title: "Home" }).titleEl.tagName).toBe("H2");
+    expect(h.el.querySelector(".hel-heading-icon")).toBeNull();
+  });
+
+  it("puts an icon before the title, hidden from screen readers", () => {
+    const h = sectionHeading(host(), { title: "Chats", extra: "2", level: 3, icon: "message-square" });
+    const icon = q(h.el, ".hel-heading-icon");
+    expect(h.el.classList.contains("has-icon")).toBe(true);
+    expect(h.el.firstElementChild).toBe(icon);
+    expect(icon.getAttribute("aria-hidden")).toBe("true");
+    expect(icon.nextElementSibling).toBe(h.titleEl);
   });
 });
 

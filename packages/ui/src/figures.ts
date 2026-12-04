@@ -109,6 +109,8 @@ export interface SectionHeadingOptions {
   extra?: string;
   /** The heading's level: 1 for a page title, 2 (default) for a section, 3 for a part of one. */
   level?: 1 | 2 | 3;
+  /** A Lucide icon before the title (where a group of rows comes from), muted. */
+  icon?: string;
 }
 
 export interface SectionHeadingHandle {
@@ -123,6 +125,12 @@ export interface SectionHeadingHandle {
 export function sectionHeading(parent: HTMLElement, o: SectionHeadingOptions): SectionHeadingHandle {
   const level = o.level ?? 2;
   const el = make(parent, "div", ["hel-heading", `is-level-${level}`]);
+  if (o.icon) {
+    el.classList.add("has-icon");
+    const icon = make(el, "span", ["hel-heading-icon"]);
+    icon.setAttribute("aria-hidden", "true");
+    renderIcon(icon, o.icon);
+  }
   const titleEl = make(el, `h${level}`, ["hel-heading-title"], o.title);
   if (o.extra !== undefined) make(el, "span", ["hel-heading-extra"], o.extra);
   const actions = make(el, "div", ["hel-heading-actions"]);

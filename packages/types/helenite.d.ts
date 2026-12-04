@@ -1543,6 +1543,8 @@ declare module 'helenite/internal/ui/src/figures' {
       extra?: string;
       /** The heading's level: 1 for a page title, 2 (default) for a section, 3 for a part of one. */
       level?: 1 | 2 | 3;
+      /** A Lucide icon before the title (where a group of rows comes from), muted. */
+      icon?: string;
   }
   export interface SectionHeadingHandle {
       el: HTMLElement;

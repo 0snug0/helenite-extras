@@ -1668,7 +1668,7 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"text": "`sectionHeading(el, { title, extra, level })` draws a page (1), section (2) or part (3) title and returns `{ el, titleEl, actions }`; draw buttons into `actions`."
+						"text": "`sectionHeading(el, { title, extra, level, icon })` draws a page (1), section (2) or part (3) title and returns `{ el, titleEl, actions }`; draw buttons into `actions`. `icon` (a Lucide name) puts a muted icon before the title, for a group of rows named by where they come from (the Agent inbox's Chats, Tickets, Agents and Apps)."
 					}
 				],
 				"links": []

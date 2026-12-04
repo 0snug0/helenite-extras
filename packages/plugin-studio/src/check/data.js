@@ -121,6 +121,7 @@ export const CLASSES = [
 	"hel-heading",
 	"hel-heading-actions",
 	"hel-heading-extra",
+	"hel-heading-icon",
 	"hel-heading-title",
 	"hel-input",
 	"hel-kv",

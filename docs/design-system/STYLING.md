@@ -177,6 +177,7 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-stat` / `hel-stat-value` / `hel-stat-label` | One tile (a button, `is-clickable`, when it has `onClick`), its number (`--hel-stat-size`, 24px) and what it counts. |
 | `hel-heading` | `ui.sectionHeading`: a title line. `is-level-1` (a page title), `is-level-2`, `is-level-3`. |
 | `hel-heading-title` / `hel-heading-extra` / `hel-heading-actions` | The heading, the faint note after it, and the buttons at the end of the line (not shown while empty). |
+| `hel-heading-icon` | A `ui.sectionHeading`'s `icon`: a muted Lucide icon before the title. The heading then carries `has-icon` and centres its line. |
 | `hel-responsive` | `ui.responsive`: a block that is a size container named `hel-responsive`, with its format in `data-format`. Restyle what is in it with `@container hel-responsive (max-width: 30rem)` or `[data-format="narrow"]`. |
 | `hel-column-grid` | `ui.columnGrid`: as many equal columns as fit, none narrower than `--hel-column-min` (240px), one when the pane is narrower. |
 | `hel-month` | `ui.monthGrid`: seven columns of days, each with room for `--hel-month-rows` (3) events. `--hel-month-slot` and `--hel-month-line` size an event. |
