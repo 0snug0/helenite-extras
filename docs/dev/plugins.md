@@ -89,6 +89,46 @@ Access is all or nothing per account and vault: a vault that Home lets use an ac
 - `capabilities` in `accountTypes` are labels only (an `id`, a `label`, a `risk` shown in Settings). They grant and refuse nothing, and methods may map to them for display.
 - `http` and `paths` on a capability are ignored if present (old manifests keep loading). Requests are bounded by host, not by method or path.
 
+### `helenite.inbox`: kinds of item a plugin publishes to the inbox
+
+A plugin that adds its own items to the Agent inbox lists their kinds here. The inbox refuses, and logs, a kind that is not listed.
+
+```json
+"helenite": { "inbox": { "kinds": ["agent-proposal", "agent-run"] } }
+```
+
+## The inbox
+
+The Agent inbox lists what waits on the user: agent questions, and the items plugins publish. `inbox` in the `helenite` module lets a plugin show it cut down to its own items, and add its own. When the Agent inbox plugin is off, `inbox.available` is false and a mount draws nothing; a mount made before it loads draws once it does.
+
+```ts
+import { inbox } from 'helenite';
+
+// Show the questions asked by the sessions of the Work queue's tickets, and its own tickets.
+const list = inbox.mount(el, { filter: { sources: ['ticket'] }, empty: 'Nothing in the queue needs you.' });
+list.onCount((n) => badge.set(n));
+this.register(() => list.destroy());
+
+// Publish your own items. Kinds must be listed under "helenite": { "inbox": { "kinds": [...] } } in your manifest.
+this.register(inbox.publish({
+  id: this.manifest.id,
+  kinds: [{ id: 'agent-run', label: 'Waiting runs', icon: 'play' }],
+  items: () => waiting.map((r) => ({
+    id: r.id, publisher: this.manifest.id, kind: 'agent-run', origin: { source: 'agent', agentId: r.agent },
+    title: r.name, sub: r.why, tone: 'warning', toneLabel: 'Waiting for you',
+    answer: { open: () => openRun(r), actions: [{ icon: 'play', label: 'Run', onClick: () => run(r) }] },
+  })),
+  onChange: (cb) => events.on('changed', cb),
+}));
+```
+
+- `filter` (`InboxFilter`): `sources` (`chat`, `ticket`, `agent`, `app`), `ticketIds`, `agentIds`, `appIds`, `sessionIds`, `publishers`, `kinds`, `vault` (`this`, the default, or `all`). Fields combine with AND, values inside one field with OR; `{}` is the whole inbox. It is a plain object, so a view can keep it in its state for Back and Forward.
+- `answer`: `dialog` (the default) opens a question in the answer dialog over the app, and its "next" stays inside the filter; "Go to chat" is in the row's menu. `inline` draws the answer card in the row.
+- `layout`: `flat` (the default), one list; `groups`, under Chats, Tickets, Agents and Apps.
+- The handle: `setFilter(filter)`, `count()`, `onCount(cb)`, `destroy()`.
+- A published item (`InboxItem`) is drawn as a list row: `title`, `sub`, `tag` (default: the kind's label), a dot in `tone` with `toneLabel`. A click runs `answer.open()`; `answer.actions` are its icon buttons. Call your `onChange` callback whenever `items()` would return something else.
+- The user can mute a publisher in the Agent inbox settings. Its items then leave the Inbox pane and the rail peek; a mount with a filter still shows them.
+
 ## Back and Forward
 
 **Required.** Every view a plugin registers must work with the Back and Forward buttons at the top of its tab. Helenite records a tab's history from view states: whatever the user would call "another screen" (a tab inside the view, an opened item, a wizard step) belongs in `getState` / `setState`, and the view moves there by asking its leaf. Drawing the new screen straight from a click handler leaves Back doing nothing.

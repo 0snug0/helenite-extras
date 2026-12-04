@@ -7,7 +7,9 @@ declare module 'helenite' {
   export const version: typeof heleniteModule.version;
   /** Helenite's design-system parts. */
   export const ui: typeof heleniteModule.ui;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/helenite-module';
+  /** What waits on the user: mount it cut down to your own items, or publish your own kinds of item to it. */
+  export const inbox: typeof heleniteModule.inbox;
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
@@ -24,6 +26,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { card as settingsCard, openSubpage, section, subpageRow, summaryRow } from 'helenite/internal/obsidian-api/src/ui/design/settings';
   import { scopeBar } from 'helenite/internal/obsidian-api/src/ui/scope-bar';
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
+  import { inbox } from 'helenite/internal/obsidian-api/src/inbox';
   export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, } from 'helenite/internal/ui/src/index';
   export type { ConfirmOptions, PromptOptions, ChooseOptions, FormOptions } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   export type { DialogOptions, DialogAction, DialogContext, DialogSidePanel } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
@@ -34,6 +37,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   export type { PaneHeaderAction } from 'helenite/internal/obsidian-api/src/ui/design/pane-header';
   export type { SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus } from 'helenite/internal/obsidian-api/src/ui/design/settings';
   export type { VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
+  export type { InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, } from 'helenite/internal/obsidian-api/src/inbox';
   export const HELENITE_VERSION = "0.1.0";
   /** The running Helenite version, compared against a manifest's `"helenite"` range. */
   export const version: string;
@@ -120,7 +124,11 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           vaultScope: typeof vaultScope;
       };
   }>;
-  /** What `require('helenite')` returns to a plugin. Frozen, with `ui`, `ui.settings` and `ui.STANDARD_ACTIONS`. */
+  export { inbox };
+  /**
+   * What `require('helenite')` returns to a plugin. Frozen, with `ui`, `ui.settings` and `ui.STANDARD_ACTIONS`; `inbox` is
+   * frozen too and keeps its state to itself (the Agent inbox plugin attaches to it).
+   */
   export const heleniteModule: Readonly<{
       version: string;
       ui: Readonly<{
@@ -205,6 +213,16 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
               card: typeof settingsCard;
               vaultScope: typeof vaultScope;
           };
+      }>;
+      inbox: Readonly<{
+          readonly available: boolean;
+          mount: (el: HTMLElement, o?: import("helenite/internal/obsidian-api/src/inbox").InboxMountOptions) => import("helenite/internal/obsidian-api/src/inbox").InboxHandle;
+          publish(p: import("helenite/internal/obsidian-api/src/inbox").InboxProvider): () => void;
+          host: Readonly<{
+              attach(b: import("helenite/internal/obsidian-api/src/inbox").InboxBackend): () => void;
+              providers: () => import("helenite/internal/obsidian-api/src/inbox").InboxProvider[];
+              onProviders(cb: () => void): () => void;
+          }>;
       }>;
   }>;
 }
@@ -2407,4 +2425,142 @@ declare module 'helenite/internal/obsidian-api/src/ui/scope-bar' {
       editingDefaults: boolean;
       onChange: (editingDefaults: boolean) => void;
   }): HTMLElement;
+}
+
+declare module 'helenite/internal/obsidian-api/src/inbox' {
+  import type { Tone } from 'helenite/internal/ui/src/index';
+  /** Who started the session an item came from: a chat, the Work queue for a ticket, an agent, or an app. */
+  export type InboxSource = 'chat' | 'ticket' | 'agent' | 'app';
+  export interface InboxOrigin {
+      source: InboxSource;
+      ticketId?: string;
+      agentId?: string;
+      appId?: string;
+      /** What started an agent: a trigger (`schedule`, `vault.file`, ...), or `agent` (then `callerId` says which). */
+      trigger?: string;
+      callerId?: string;
+  }
+  /** A waiting agent question, as the agent bridge reports it. */
+  export interface InboxAsk {
+      sessionId: string;
+      notePath: string;
+      blockId: string;
+      kind: string;
+      title: string;
+      count: number;
+      vaultId?: string;
+      created?: string;
+      askPath?: string;
+      docPath?: string;
+      docHidden?: boolean;
+      origin?: InboxOrigin;
+  }
+  /** An icon button on a row: a Lucide icon, its tooltip, what it does. */
+  export interface InboxRowAction {
+      icon: string;
+      label: string;
+      onClick(): void;
+  }
+  /** How an item is answered: an agent question (drawn as its answer card), or the publisher's own open and row actions. */
+  export type InboxAnswer = {
+      ask: InboxAsk;
+  } | {
+      open(): void;
+      actions?: InboxRowAction[];
+  };
+  /** One thing that waits on the user, whoever it comes from. */
+  export interface InboxItem {
+      /** Unique within its publisher. */
+      id: string;
+      /** `core-agent-inbox` for agent questions, a plugin id, or `app:<id>`. */
+      publisher: string;
+      /** `question`, `permission`, or a kind the publisher declared (`ticket`, `agent-proposal`, ...). */
+      kind: string;
+      /** Where it came from; the inbox groups and filters by it. Left out: it shows under Chats. */
+      origin?: InboxOrigin;
+      sessionId?: string;
+      vaultId?: string;
+      /** ISO time; the inbox lists oldest first, items without one after those with one. */
+      created?: string;
+      title: string;
+      /** A second line under the title. */
+      sub?: string;
+      /** The row's dot. */
+      tone?: Tone;
+      /** What the dot means, read out and shown as its tooltip ("Out of retries"). */
+      toneLabel?: string;
+      /** The small label after the title; the kind's label when left out. */
+      tag?: string;
+      answer: InboxAnswer;
+  }
+  /**
+   * Which items to show. Fields are combined with AND, the values inside one field with OR; a field left out or empty
+   * matches everything, so `{}` is the whole inbox. A plain object, so a view can keep it in its state.
+   */
+  export interface InboxFilter {
+      /** `origin.source`; an item without an origin is a chat's. */
+      sources?: InboxSource[];
+      ticketIds?: string[];
+      agentIds?: string[];
+      appIds?: string[];
+      sessionIds?: string[];
+      publishers?: string[];
+      kinds?: string[];
+      /** `this` (the default): items of this vault and items that name none. `all`: every vault's. */
+      vault?: 'this' | 'all';
+  }
+  export interface InboxKind {
+      id: string;
+      label: string; /** Lucide. */
+      icon?: string;
+  }
+  /** What a plugin publishes: the items it owns, read again whenever it says they changed. */
+  export interface InboxProvider {
+      /** The publishing plugin's id. Its kinds must be listed in its manifest, under `"helenite": { "inbox": { "kinds": [...] } }`. */
+      id: string;
+      /** Shown in the inbox's settings; the plugin's name when left out. */
+      name?: string;
+      kinds: InboxKind[];
+      items(): InboxItem[];
+      onChange(cb: () => void): () => void;
+  }
+  export interface InboxMountOptions {
+      filter?: InboxFilter;
+      /** `dialog` (the default): a question opens in the answer dialog over the app. `inline`: its answer card is in the row. */
+      answer?: 'dialog' | 'inline';
+      /** `groups`: under Chats, Tickets, Agents and Apps headings. `flat` (the default): one list, for a single source. */
+      layout?: 'groups' | 'flat';
+      /** The line shown when nothing matches; nothing at all when left out. */
+      empty?: string;
+  }
+  export interface InboxHandle {
+      setFilter(filter: InboxFilter): void;
+      /** How many rows it shows. */
+      count(): number;
+      onCount(cb: (n: number) => void): () => void;
+      /** Empties the element and lets go of everything. */
+      destroy(): void;
+  }
+  /** What the Agent inbox plugin hands the facade when it loads. */
+  export interface InboxBackend {
+      mount(el: HTMLElement, o: InboxMountOptions): InboxHandle;
+  }
+  function mount(el: HTMLElement, o?: InboxMountOptions): InboxHandle;
+  /** Plugins reach the inbox through this, not through another plugin's instance. */
+  export const inbox: Readonly<{
+      /** True while the Agent inbox plugin is on. */
+      readonly available: boolean;
+      /** Shows the inbox in `el`, cut down to `filter`. Draws nothing while the Agent inbox is off. */
+      mount: typeof mount;
+      /** Adds a provider's items to the inbox. Returns what takes them away again. */
+      publish(p: InboxProvider): () => void;
+      /** For the Agent inbox plugin, which draws the inbox. Other plugins use `mount` and `publish`. */
+      host: Readonly<{
+          /** Becomes the inbox; every mount draws. Returns what detaches it (every mount empties). A second one takes over. */
+          attach(b: InboxBackend): () => void;
+          /** The providers published now, in the order they were published. */
+          providers: () => InboxProvider[];
+          onProviders(cb: () => void): () => void;
+      }>;
+  }>;
 }
