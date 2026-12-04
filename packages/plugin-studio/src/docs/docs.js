@@ -1286,6 +1286,13 @@ export const GUIDES = [
 					},
 					{
 						"text": "One choice from a few. Use it for a view or a scope, not for a long list."
+					},
+					{
+						"text": "An option may take an `icon` (a Lucide name). That segment then shows only the icon, and its `text` becomes the segment's accessible name and tooltip. A group with no visible `label` takes `ariaLabel` for its accessible name:"
+					},
+					{
+						"code": "ui.segmented(el, { ariaLabel: 'Board or list', value: 'board', options: [{ value: 'board', text: 'Board', icon: 'kanban' }, { value: 'list', text: 'List', icon: 'list' }], onChange: (v) => show(v) });",
+						"lang": "ts"
 					}
 				],
 				"links": [
@@ -1908,7 +1915,7 @@ export const GUIDES = [
 						"text": "Options: `title`, `icon`, `label` (its accessible name when there is no title), `quote` (what it is about, such as the selected text: a `<blockquote>` first in the body, as written), `side`, `width` (px, 320), `returnFocus`, `document` (to draw a point in another window) and `onClose`. The handle has `el`, `head`, `body`, `footer` (hidden while empty), `titleEl`, `update` and `close`."
 					},
 					{
-						"text": "Focus moves into it (to its first control, unless you focus one yourself). Escape, a click outside it and `close()` close it, and focus goes back to `returnFocus`, or to what had it before, unless the user has moved it elsewhere. Clicks on its anchor, a menu or a suggestion list do not count as outside, so an anchor button decides itself what a second click does. One popover is open at a time. `onClose` gets why: `'escape'`, `'outside'` or `'close'`."
+						"text": "Focus moves into it (to its first control, unless you focus one yourself); `focus: false` leaves focus where it is, for a peek that opens on hover. Escape, a click outside it and `close()` close it, and focus goes back to `returnFocus`, or to what had it before, unless the user has moved it elsewhere. Clicks on its anchor, a menu or a suggestion list do not count as outside, so an anchor button decides itself what a second click does. One popover is open at a time. `onClose` gets why: `'escape'`, `'outside'` or `'close'`."
 					}
 				],
 				"links": [
@@ -4920,6 +4927,41 @@ export const EXAMPLES = [
 		"kind": "app",
 		"lang": "js",
 		"code": "import { segmented } from \"./ui-kit.js\";\n\nsegmented(el, { label: 'View:', value: 'list', options: [{ value: 'list', text: 'List' }, { value: 'grid', text: 'Grid' }], onChange: (v) => show(v) });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-segmented",
+		"links": [
+			{
+				"kind": "section",
+				"id": "segmented",
+				"title": "Segmented control"
+			}
+		],
+		"derived": true
+	},
+	{
+		"id": "parts-ui-segmented-ui-segmented-2",
+		"title": "ui.segmented",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.segmented(el, { ariaLabel: 'Board or list', value: 'board', options: [{ value: 'board', text: 'Board', icon: 'kanban' }, { value: 'list', text: 'List', icon: 'list' }], onChange: (v) => show(v) });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-segmented",
+		"links": [
+			{
+				"kind": "section",
+				"id": "segmented",
+				"title": "Segmented control"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-segmented-ui-segmented-2-app",
+		"title": "ui.segmented",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { segmented } from \"./ui-kit.js\";\n\nsegmented(el, { ariaLabel: 'Board or list', value: 'board', options: [{ value: 'board', text: 'Board', icon: 'kanban' }, { value: 'list', text: 'List', icon: 'list' }], onChange: (v) => show(v) });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-segmented",
