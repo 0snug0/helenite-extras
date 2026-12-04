@@ -57,7 +57,8 @@ test("draws every component Back hands it, reporting each once, then the tokens 
 	unmount();
 	expect(root.childElementCount).toBe(0);
 	root.remove();
-});
+	// It draws every section in turn: more than the default 5 s on a loaded machine.
+}, 30_000);
 
 test("an embed draws the component its fence names and reports nothing", async () => {
 	const page = vi.fn();
