@@ -97,3 +97,26 @@ ${SKILLS[p.kind]} Guide: ${p.repo}${GUIDE[p.kind]}.${rows}${app}
 
 ${numbered.join("\n")}`;
 }
+
+/** The ticket's title for what `p` makes. */
+export const initiativeTitle = (p) => `Make the ${NOUN[p.kind]} ${p.name}`;
+
+/**
+ * The message an agent session gets from Make it (HELENITE-421): file the brief as one initiative in the work queue and
+ * build nothing itself. The queue's design session then plans it, splits it into tasks and lands them in one pull
+ * request.
+ */
+export function initiativeRequest(p) {
+	return `File this in the Helenite work queue as one initiative, and do nothing else: do not build it yourself.
+
+Call queue_add once, with:
+- kind: "initiative"
+- title: ${initiativeTitle(p)}
+- body: the brief between <brief> and </brief> below, word for word, without those two tags
+
+The queue's design session plans it, splits it into tasks and asks me to approve the design. Reply with the new initiative's id.
+
+<brief>
+${brief(p)}
+</brief>`;
+}

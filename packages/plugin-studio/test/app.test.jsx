@@ -105,21 +105,24 @@ describe("Plugin Studio", () => {
 		expect(shown().querySelector("input").value).toBe("Reading list");
 		await tab.forward();
 		await tab.forward();
-		await clickButton("Send to agent");
+		await clickButton("Add to the work queue");
+		expect(tab.asked[0]).toContain("queue_add once");
+		expect(tab.asked[0]).toContain("kind: \"initiative\"");
+		expect(tab.asked[0]).toContain("title: Make the vault app Reading list");
 		expect(tab.asked[0]).toContain("Create a Helenite vault app");
 		expect(tab.asked[0]).toContain("--template app-vite");
 	});
 
-	it("closes out the last step once the brief is sent", async () => {
+	it("closes out the last step once it is filed in the work queue", async () => {
 		await open({ params: { page: "create", kind: "app" } });
 		await type("Name", "Reading list");
 		await clickButton("Next");
 		await clickButton("Review");
 		expect(shown().textContent).toContain("In a terminal");
-		await clickButton("Send to agent");
+		await clickButton("Add to the work queue");
 		const text = shown().textContent;
 		expect(text).toContain("nothing more to do here");
-		for (const gone of ["In a terminal", "Open it", "The brief it gets", "Send to agent"]) expect(text).not.toContain(gone);
+		for (const gone of ["In a terminal", "Open it", "The brief it gets", "Add to the work queue"]) expect(text).not.toContain(gone);
 		expect(text).toContain("What will be made");
 	});
 
@@ -129,7 +132,7 @@ describe("Plugin Studio", () => {
 		await type("Name", "Reading list");
 		await clickButton("Next");
 		await clickButton("Review");
-		await clickButton("Send to agent");
+		await clickButton("Add to the work queue");
 		const text = shown().textContent;
 		expect(text).toContain("could not be reached");
 		expect(text).toContain("In a terminal");

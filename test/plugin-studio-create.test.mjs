@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const create = join(root, 'packages/plugin-studio/src/create');
 const { project, reachable, stepsOf } = await import(pathToFileURL(join(create, 'model.js')).href);
 const { command, openSteps, rebuildCommand, scaffoldCommand } = await import(pathToFileURL(join(create, 'commands.js')).href);
-const { brief } = await import(pathToFileURL(join(create, 'brief.js')).href);
+const { brief, initiativeRequest, initiativeTitle } = await import(pathToFileURL(join(create, 'brief.js')).href);
 
 /** esbuild (the ui-kit bundle) and TypeScript (the plugin's types) come with `pnpm install`. */
 const installed = (() => {
@@ -108,6 +108,19 @@ test('typed control characters never reach the command or the brief', () => {
   const p = project({ name: 'Clean', description: 'one\x1b[201~\r\ntwo\x00three' });
   for (const text of [command(p), brief(p)]) assert.doesNotMatch(text, /[\x00-\x08\x0b-\x1f\x7f]/);
   assert.match(scaffoldCommand(p), /--description 'one \[201~ two three'/);
+});
+
+test('Make it asks the agent to file the whole brief as one initiative with queue_add (HELENITE-421)', () => {
+  for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'vault app'], ['theme', 'theme']]) {
+    const p = project({ kind, name: 'Reading list', id: 'reading-list', description: 'List my books.' });
+    const text = initiativeRequest(p);
+    assert.match(text, /queue_add once/);
+    assert.match(text, /kind: "initiative"/);
+    assert.match(text, /do not build it yourself/);
+    assert.equal(initiativeTitle(p), `Make the ${noun} Reading list`);
+    assert.ok(text.includes(`title: Make the ${noun} Reading list`), kind);
+    assert.ok(text.includes(`<brief>\n${brief(p)}\n</brief>`), kind);
+  }
 });
 
 test('the brief carries the description, the scaffold command, the folders not to overwrite and the design-system rule', () => {
