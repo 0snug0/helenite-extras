@@ -98,7 +98,9 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 /* The actions live inside the scrolling .modal-content, so pin them to its bottom: a tall dialog never hides its buttons.
    The row reaches over the content's padding, so nothing shows through around it while the body scrolls under. */
 .hel-modal-actions { display: flex; justify-content: flex-end; align-items: center; gap: var(--size-4-2); margin: var(--size-4-6) calc(-1 * var(--hel-modal-bleed)) calc(-1 * var(--hel-modal-bleed)); position: sticky; bottom: calc(-1 * var(--hel-modal-bleed)); z-index: 1; padding: var(--size-4-2) var(--hel-modal-bleed) var(--hel-modal-bleed); background: var(--modal-background); }
-.hel-modal-actions > .hel-button[hidden] { display: none; }
+.hel-modal-actions > .hel-button[hidden], .hel-modal-actions-start > .hel-button[hidden] { display: none; }
+/* the start group: the `...` menu button and icon-only actions on the left, Cancel and the main action stay on the right */
+.hel-modal-actions-start { display: flex; align-items: center; gap: var(--size-4-2); margin-inline-end: auto; }
 .hel-modal-actions:has(.hel-button.is-busy) { cursor: progress; }
 .hel-modal-choices { max-height: 50vh; overflow-y: auto; margin: calc(-1 * var(--hel-modal-bleed)); padding: var(--hel-modal-bleed); } /* room for the focus ring of a choice, as .modal-content makes */
 .hel-modal-field > .hel-check-detail { margin-top: var(--size-2-1); padding-left: calc(var(--checkbox-size) + var(--size-4-2)); }
