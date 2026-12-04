@@ -165,6 +165,7 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .notice:has(> .hel-notice.is-clickable):hover { background-color: color-mix(in srgb, var(--hel-snackbar-bg) 88%, white); }
 .hel-notice.is-clickable { cursor: pointer; }
 .hel-notice-action { margin-left: auto; }
+.hel-notice-action + .hel-notice-action { margin-left: 0; }
 .hel-notice button.hel-notice-action { height: auto; padding: var(--size-2-1) var(--size-2-3); background: transparent; box-shadow: none; color: inherit; font-weight: var(--font-semibold); }
 .hel-notice button.hel-notice-action:hover { background-color: color-mix(in srgb, var(--hel-snackbar-fg) 14%, transparent); box-shadow: none; }
 .menu-item.is-danger { color: var(--text-error); }

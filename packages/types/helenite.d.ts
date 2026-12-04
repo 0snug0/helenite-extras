@@ -2283,6 +2283,11 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/notice' {
           text: string;
           onClick: () => unknown;
       };
+      /** More than one button after the text (after `action`), each as `action`: such as Answer and Later. */
+      actions?: {
+          text: string;
+          onClick: () => unknown;
+      }[];
       /** Runs when the notice itself is clicked (which also hides it). */
       onClick?: () => void;
   }
