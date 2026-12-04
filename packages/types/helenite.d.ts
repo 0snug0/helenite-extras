@@ -778,6 +778,8 @@ declare module 'helenite/internal/ui/src/popover' {
       side?: "bottom" | "top";
       /** The width in px. Default `--hel-popover-width` (320px). */
       width?: number;
+      /** Whether focus moves into it once it opens. Default true; false for a peek that opens on hover and leaves focus where it is. */
+      focus?: boolean;
       /** Where focus goes when it closes. Default: what had focus when it opened. */
       returnFocus?: HTMLElement | null;
       /** The document to draw in. By default an element anchor's own. */

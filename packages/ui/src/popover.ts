@@ -23,6 +23,8 @@ export interface PopoverOptions {
   side?: "bottom" | "top";
   /** The width in px. Default `--hel-popover-width` (320px). */
   width?: number;
+  /** Whether focus moves into it once it opens. Default true; false for a peek that opens on hover and leaves focus where it is. */
+  focus?: boolean;
   /** Where focus goes when it closes. Default: what had focus when it opened. */
   returnFocus?: HTMLElement | null;
   /** The document to draw in. By default an element anchor's own. */
@@ -152,11 +154,11 @@ export function popover(at: PopoverAnchor | null, o: PopoverOptions = {}): Popov
   openIn.set(doc, close);
 
   update();
-  // Once the caller has drawn into it: place it for its real size, and focus it unless the caller already did.
+  // Once the caller has drawn into it: place it for its real size, and focus it unless the caller already did (or asked not to).
   queueMicrotask(() => {
     if (!open) return;
     update();
-    if (!el.contains(doc.activeElement)) (el.querySelector<HTMLElement>(FOCUSABLE) ?? el).focus({ preventScroll: true });
+    if (o.focus !== false && !el.contains(doc.activeElement)) (el.querySelector<HTMLElement>(FOCUSABLE) ?? el).focus({ preventScroll: true });
   });
 
   return { el, head, body, footer, titleEl, update, close: () => close() };
