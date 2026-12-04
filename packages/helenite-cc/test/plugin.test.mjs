@@ -18,7 +18,7 @@ test('manifest, variants and skills are well formed', () => {
   assert.ok(existsSync(join(root, 'prompts/addendum.md')));
   // Default load must not double-register hooks or the MCP server.
   assert.ok(!existsSync(join(root, 'hooks/hooks.json')) && !existsSync(join(root, '.mcp.json')));
-  assert.ok(readdirSync(join(root, 'skills')).length === 10);
+  assert.ok(readdirSync(join(root, 'skills')).length === 11);
 });
 
 test('content skill and addendum cover the ask and render-check tools', () => {
@@ -86,4 +86,19 @@ test('agents skill designs from agents_capabilities and proposes with agents_pro
   assert.match(md, /Proposals/);
   assert.match(md, /cannot have triggers/i);
   assert.match(md, /autonomy/);
+});
+
+test('ticket skill: valid frontmatter, three modes, and ask mode only reads', () => {
+  const md = readFileSync(join(root, 'skills/ticket/SKILL.md'), 'utf8');
+  assert.match(md, /^---\nname: ticket\ndescription: .+\nargument-hint: "\[update\|ask\] \[id\] \[text\]"\n---/);
+  assert.match(md, /mcp__helenite__queue_new_ticket/);
+  const section = (h) => md.split(`## ${h}`)[1].split('\n## ')[0];
+  const update = section('Update a ticket');
+  assert.match(update, /mcp__helenite__queue_get/);
+  assert.match(update, /mcp__helenite__queue_update/);
+  // Ask may call only queue_get and queue_list; the writes are named only to forbid them.
+  const ask = section('Ask about a ticket');
+  const called = [...ask.matchAll(/mcp__helenite__(queue_\w+)/g)].map((m) => m[1]);
+  assert.deepEqual([...new Set(called)].sort(), ['queue_get', 'queue_list']);
+  assert.match(ask, /no `queue_update`, `queue_add`, `queue_close` or any other write/);
 });
