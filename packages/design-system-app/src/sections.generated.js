@@ -303,6 +303,23 @@ const layout = ui.watchFormat(box, draw); // or your own: { formats: { list: 0, 
 draw(layout.format);
 return () => layout.stop();
 } },
+{ id: "master-detail", title: "List and item", row: false, code: "const tickets = [{ id: 'HELENITE-424', title: 'Remote apps', sub: 'P2' }, { id: 'HELENITE-455', title: 'Dark icons', sub: 'P3' }];\n// drag the box's corner: under 600px the list fills it, and opening a ticket replaces the list, with Back\nconst box = el.createDiv({ attr: { style: 'resize: horizontal; overflow: hidden; width: 100%; max-width: 100%; height: 220px; border: 1px solid var(--background-modifier-border)' } });\nconst md = ui.masterDetail(box, { onBack: () => show(null) });\nmd.masterHeader.createSpan({ text: 'Tickets', cls: 'hel-muted' });\nconst show = (id) => {\n  md.master.empty(); md.detail.empty();\n  md.detailHeader.querySelector('b')?.remove();\n  for (const t of tickets) ui.listRow(md.master, { title: t.id + ' ' + t.title, sub: t.sub, active: t.id === id, onClick: () => show(t.id) });\n  const t = tickets.find((x) => x.id === id);\n  if (t) { md.detailHeader.createEl('b', { text: t.id }); md.detail.createEl('p', { text: t.title }); }\n  else ui.emptyState(md.detail, 'Pick a ticket.');\n  md.setOpen(!!t);\n};\nshow(tickets[0].id);", run: (ui, el) => {
+const tickets = [{ id: 'HELENITE-424', title: 'Remote apps', sub: 'P2' }, { id: 'HELENITE-455', title: 'Dark icons', sub: 'P3' }];
+// drag the box's corner: under 600px the list fills it, and opening a ticket replaces the list, with Back
+const box = el.createDiv({ attr: { style: 'resize: horizontal; overflow: hidden; width: 100%; max-width: 100%; height: 220px; border: 1px solid var(--background-modifier-border)' } });
+const md = ui.masterDetail(box, { onBack: () => show(null) });
+md.masterHeader.createSpan({ text: 'Tickets', cls: 'hel-muted' });
+const show = (id) => {
+  md.master.empty(); md.detail.empty();
+  md.detailHeader.querySelector('b')?.remove();
+  for (const t of tickets) ui.listRow(md.master, { title: t.id + ' ' + t.title, sub: t.sub, active: t.id === id, onClick: () => show(t.id) });
+  const t = tickets.find((x) => x.id === id);
+  if (t) { md.detailHeader.createEl('b', { text: t.id }); md.detail.createEl('p', { text: t.title }); }
+  else ui.emptyState(md.detail, 'Pick a ticket.');
+  md.setOpen(!!t);
+};
+show(tickets[0].id);
+} },
 { id: "media", title: "Posters and media cards", row: false, code: "const grid = ui.mediaGrid(el, { minWidth: 120 });\ngrid.style.flexBasis = '100%';\nconst card = ui.mediaCard(grid, { art: { title: 'The Salt Orchard', onClick: () => {} }, title: 'The Salt Orchard', detail: 'A made-up film.' });\nui.button(card.footer, { text: 'Search' });\n// selected: something is open for it; focused: a link led here\nui.mediaCard(grid, { art: { title: 'Kite Weather' }, title: 'Kite Weather', selected: true });\nui.mediaCard(grid, { art: { title: 'Margins' }, title: 'Margins', focused: true });\nui.mediaCard(grid, { art: { title: 'Polar Low' }, title: 'Polar Low', plain: true });\nconst results = ui.mediaGrid(el, { minWidth: 280 });\nresults.style.flexBasis = '100%';\nconst row = ui.mediaCard(results, { art: { title: 'Glass Orchestra' }, layout: 'row', title: 'Glass Orchestra (2016)', detail: 'A search result: small artwork, text beside it, a button at the end.' });\nui.button(row.footer, { text: 'Add' });", run: (ui, el) => {
 const grid = ui.mediaGrid(el, { minWidth: 120 });
 grid.style.flexBasis = '100%';

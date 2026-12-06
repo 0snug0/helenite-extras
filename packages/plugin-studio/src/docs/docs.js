@@ -646,6 +646,10 @@ export const GUIDES = [
 									"`ui.columnGrid`"
 								],
 								[
+									"A list and the item it opens, one pane with Back when narrow",
+									"`ui.masterDetail`"
+								],
+								[
 									"A different design in a side panel or a narrow pane",
 									"`ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md)"
 								],
@@ -818,6 +822,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "watch-format",
 						"title": "Width formats"
+					},
+					{
+						"kind": "section",
+						"id": "master-detail",
+						"title": "List and item"
 					},
 					{
 						"kind": "section",
@@ -2533,6 +2542,32 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "pane-context",
 						"title": "Pane context"
+					}
+				]
+			},
+			{
+				"id": "ui-masterdetail",
+				"title": "ui.masterDetail",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const md = ui.masterDetail(this.contentEl, { onBack: () => this.leaf.setViewState({ type: VIEW, state: { item: null } }) });\nmd.masterHeader.append('Tickets');\nfor (const t of tickets) ui.listRow(md.master, { title: t.title, active: t.id === open, onClick: () => go(t.id) });\nmd.detailHeader.append(title);            // after the Back button\ndrawTicket(md.detail, ticket);\nmd.setOpen(!!open);\nthis.register(() => md.stop());",
+						"lang": "ts"
+					},
+					{
+						"text": "A list and the item it opens. From `splitFrom` (600px) of the block's own width they sit side by side, the list `masterWidth` (280px) wide; narrower, the list fills the block and opening an item replaces it, with a Back button (`chevron-left`, label \"Back\") at the start of `detailHeader`. Back calls `onBack`: move back in the tab's or the browser's history (each opened item is a screen), or call `setOpen(false)`. `masterHeader` and `detailHeader` stay put above `master` and `detail`, which scroll on their own; a header with nothing shown in it is not drawn. The list's scroll is kept while an item covers it. The handle has `el`, `masterHeader`, `master`, `detailHeader`, `detail`, `back`, `single`, `open`, `setOpen(open)`, `refresh()` and `stop()`; `onLayout(single)` says when the layout changes. Give it a parent with a height (a view's content, a page that fills the window)."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "master-detail",
+						"title": "List and item"
+					},
+					{
+						"kind": "section",
+						"id": "list-rows",
+						"title": "List rows and groups"
 					}
 				]
 			},
@@ -6367,6 +6402,28 @@ export const EXAMPLES = [
 		]
 	},
 	{
+		"id": "parts-ui-masterdetail-ui-masterdetail",
+		"title": "ui.masterDetail",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const md = ui.masterDetail(this.contentEl, { onBack: () => this.leaf.setViewState({ type: VIEW, state: { item: null } }) });\nmd.masterHeader.append('Tickets');\nfor (const t of tickets) ui.listRow(md.master, { title: t.title, active: t.id === open, onClick: () => go(t.id) });\nmd.detailHeader.append(title);            // after the Back button\ndrawTicket(md.detail, ticket);\nmd.setOpen(!!open);\nthis.register(() => md.stop());",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-masterdetail",
+		"links": [
+			{
+				"kind": "section",
+				"id": "master-detail",
+				"title": "List and item"
+			},
+			{
+				"kind": "section",
+				"id": "list-rows",
+				"title": "List rows and groups"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-densityaction-ui-densityaction",
 		"title": "ui.densityAction",
 		"kind": "plugin",
@@ -6642,6 +6699,7 @@ export const DS_SECTIONS = {
 	"disclosure": "Disclosure cards",
 	"page": "Page spacing",
 	"responsive": "Responsive layouts",
+	"master-detail": "List and item",
 	"media": "Posters and media cards",
 	"figures": "Figures, ratings and stat tiles",
 	"headings": "Section headings",

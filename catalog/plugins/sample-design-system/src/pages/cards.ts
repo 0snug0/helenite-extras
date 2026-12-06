@@ -65,11 +65,15 @@ export function drawCards(el: HTMLElement): () => void {
   // Cards side by side that re-wrap by themselves.
   const wrapping = ui.columnGrid(ui.settings.section(el, 'Column grid'), { min: 200 });
   for (const s of shelves) ui.card(wrapping, { title: s.name, compact: true });
+  // A list and the shelf it opens: side by side, or one at a time with Back when the pane is narrow.
+  const md = ui.masterDetail(ui.settings.section(el, 'List and item'), { onBack: () => md.setOpen(false) });
+  for (const s of shelves) ui.listRow(md.master, { title: s.name, onClick: () => { md.detail.setText(s.name); md.setOpen(true); } });
   // The same watch on an element of your own, to change something without redrawing it.
   const status = ui.statusText(el, `Format: ${layout.format}`);
   const watch = ui.watchFormat(layout.el, (format) => status.setText(`Format: ${format}`));
   return () => {
     layout.stop();
+    md.stop();
     watch.stop();
   };
 }

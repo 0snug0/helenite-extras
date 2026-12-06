@@ -630,6 +630,20 @@ A layout that changes as its panel is resized. `render(el, format)` draws into a
 
 Which one: [Responsive layouts](../dev/panes.md#responsive-layouts). For a design that depends on the pane rather than the width (a side panel), use `ui.watchPane`.
 
+### ui.masterDetail
+
+```ts
+const md = ui.masterDetail(this.contentEl, { onBack: () => this.leaf.setViewState({ type: VIEW, state: { item: null } }) });
+md.masterHeader.append('Tickets');
+for (const t of tickets) ui.listRow(md.master, { title: t.title, active: t.id === open, onClick: () => go(t.id) });
+md.detailHeader.append(title);            // after the Back button
+drawTicket(md.detail, ticket);
+md.setOpen(!!open);
+this.register(() => md.stop());
+```
+
+A list and the item it opens. From `splitFrom` (600px) of the block's own width they sit side by side, the list `masterWidth` (280px) wide; narrower, the list fills the block and opening an item replaces it, with a Back button (`chevron-left`, label "Back") at the start of `detailHeader`. Back calls `onBack`: move back in the tab's or the browser's history (each opened item is a screen), or call `setOpen(false)`. `masterHeader` and `detailHeader` stay put above `master` and `detail`, which scroll on their own; a header with nothing shown in it is not drawn. The list's scroll is kept while an item covers it. The handle has `el`, `masterHeader`, `master`, `detailHeader`, `detail`, `back`, `single`, `open`, `setOpen(open)`, `refresh()` and `stop()`; `onLayout(single)` says when the layout changes. Give it a parent with a height (a view's content, a page that fills the window).
+
 ### ui.densityAction
 
 ```ts

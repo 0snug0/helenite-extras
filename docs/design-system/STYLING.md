@@ -180,6 +180,10 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-heading-icon` | A `ui.sectionHeading`'s `icon`: a muted Lucide icon before the title. The heading then carries `has-icon` and centres its line. |
 | `hel-responsive` | `ui.responsive`: a block that is a size container named `hel-responsive`, with its format in `data-format`. Restyle what is in it with `@container hel-responsive (max-width: 30rem)` or `[data-format="narrow"]`. |
 | `hel-column-grid` | `ui.columnGrid`: as many equal columns as fit, none narrower than `--hel-column-min` (240px), one when the pane is narrower. |
+| `hel-master-detail` | `ui.masterDetail`: a list pane and an item pane. `data-layout` is `split` (side by side) or `single` (one at a time; `is-open` shows the item). `--hel-master-width` (280px) sizes the list pane when split. |
+| `hel-master-detail-master` / `hel-master-detail-detail` | The list pane and the item pane (`hel-master-detail-pane` both). |
+| `hel-master-detail-header` / `hel-master-detail-body` | A pane's header that stays put (not drawn while empty) and the body under it that scrolls. |
+| `hel-master-detail-back` | The Back button in the item's header, shown only in the `single` layout. |
 | `hel-month` | `ui.monthGrid`: seven columns of days, each with room for `--hel-month-rows` (3) events. `--hel-month-slot` and `--hel-month-line` size an event. |
 | `hel-month-weekday` / `hel-month-day` / `hel-month-num` | The column names, a day (`is-today`, `is-outside` the month) and its number. |
 | `hel-month-events` / `hel-month-event` | A day's events and one of them (a link when it has `onClick`). |

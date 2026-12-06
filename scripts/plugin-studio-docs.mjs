@@ -35,7 +35,7 @@ export const DS_SECTIONS = {
 	tables: "Tables", states: "States", badges: "Badges and status dots", notices: "Notices", controls: "Form controls",
 	tabs: "Tabs and toolbar", status: "Status, counts and chips", avatars: "Avatars", swatches: "Swatches",
 	"picker-grids": "Icon and colour grids", callouts: "Callouts", cards: "Cards", disclosure: "Disclosure cards",
-	page: "Page spacing", responsive: "Responsive layouts", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
+	page: "Page spacing", responsive: "Responsive layouts", "master-detail": "List and item", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
 	month: "Month grid", "frame-dialog": "Frame dialog", popovers: "Popovers", toc: "Table of contents", "check-lists": "Check lists",
 	"choice-lists": "Choice lists", "list-rows": "List rows and groups", "pane-header": "Pane header", composer: "Composer",
 	"key-value": "Key-value lists", "code-block": "Code blocks", meters: "Meters", "bar-chart": "Bar chart",
@@ -57,7 +57,7 @@ export const PARTS = {
 	card: "cards", disclosure: "disclosure", artwork: "artwork", mediaGrid: "media", mediaCard: "media", figures: "figures",
 	rating: "figures", statTiles: "figures", sectionHeading: "headings", monthGrid: "month", frameDialog: "frame-dialog",
 	popover: "popovers", toc: "toc", markdownField: "plugin-only", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",
-	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-context", watchPane: "pane-context", responsive: "responsive", watchFormat: "watch-format", columnGrid: "responsive", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
+	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-context", watchPane: "pane-context", responsive: "responsive", watchFormat: "watch-format", columnGrid: "responsive", masterDetail: "master-detail", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
 	meter: "meters", barChart: "bar-chart", thread: "threads", threadText: "threads", board: "boards", cardGrid: "card-grid",
 	posterRow: "poster-row", picker: "picker", calendarStrip: "calendar-strip", settings: "plugin-only",
 };

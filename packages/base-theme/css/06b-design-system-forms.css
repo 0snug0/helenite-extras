@@ -135,6 +135,20 @@
 .hel-column-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--hel-column-min, 240px)), 1fr)); gap: var(--size-4-3); align-items: start; }
 .hel-column-grid > * { min-width: 0; }
 
+/* master/detail (ui.masterDetail): a list and the item it opens, side by side; narrower than its split width, one pane at
+   a time, with Back in the item's header. Each pane's body scrolls on its own under a header that stays put. */
+.hel-master-detail { display: flex; width: 100%; height: 100%; min-width: 0; min-height: 0; }
+.hel-master-detail-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.hel-master-detail-master { flex: none; width: var(--hel-master-width, 280px); max-width: 50%; border-inline-end: 1px solid var(--background-modifier-border); }
+.hel-master-detail-detail { flex: 1 1 0; }
+.hel-master-detail-header { flex: none; display: flex; align-items: center; gap: var(--size-4-2); min-height: var(--input-height); padding: var(--size-4-1) var(--size-4-2); border-bottom: 1px solid var(--background-modifier-border); }
+.hel-master-detail-header:not(:has(> :not([hidden]))) { display: none; }
+.hel-master-detail-body { flex: 1 1 0; min-height: 0; overflow: auto; }
+.hel-master-detail-body > :is(.hel-empty, .hel-error, .hel-loading) { margin: var(--size-4-3); }
+.hel-master-detail[data-layout="single"] > .hel-master-detail-master { width: 100%; max-width: none; border-inline-end: 0; }
+.hel-master-detail[data-layout="single"].is-open > .hel-master-detail-master,
+.hel-master-detail[data-layout="single"]:not(.is-open) > .hel-master-detail-detail { display: none; }
+
 /* board (ui.board): a row of lanes that scrolls sideways; each lane's cards scroll on their own and keep their full height.
    hel-board-page goes on the container: it fills the pane, and the board takes what the rows above it leave. */
 .hel-board-page { display: flex; flex-direction: column; height: 100%; overflow: hidden; box-sizing: border-box; padding: var(--size-4-3); }
