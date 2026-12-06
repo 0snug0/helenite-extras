@@ -79,3 +79,5 @@ export { responsive } from "./responsive";
 export type { ResponsiveOptions, ResponsiveHandle } from "./responsive";
 export { columnGrid } from "./column-grid";
 export type { ColumnGridOptions } from "./column-grid";
+export { masterDetail } from "./master-detail";
+export type { MasterDetailOptions, MasterDetailHandle } from "./master-detail";
