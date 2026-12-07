@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dropdown, field, searchInput, setMenuRenderer, slider, textInput, toggle, toolbar } from "../src";
+import { dropdown, field, searchInput, setMenuRenderer, slider, sliderFill, sliderValue, textInput, toggle, toolbar } from "../src";
 import type { MenuItemSpec, MenuOpenOptions } from "../src";
 
 const host = () => document.body.appendChild(document.createElement("div"));
@@ -335,6 +335,35 @@ describe("slider and toolbar", () => {
     s.dispatchEvent(new Event("input"));
     expect(s.style.getPropertyValue("--hel-fill")).toBe("0%");
     expect(slider(host(), { min: 5, max: 5, value: 5, label: "x", onChange: () => {} }).style.getPropertyValue("--hel-fill")).toBe("0%");
+  });
+
+  it("slider with showValue shows its value before the track, sized to its longest value, as it moves", () => {
+    const parent = host();
+    const s = slider(parent, { min: 8, max: 120, value: 16, label: "Size", onChange: () => {}, showValue: (v) => `${v}px` });
+    const v = s.previousElementSibling as HTMLElement;
+    expect(v.className).toBe("slider-value");
+    expect(v.textContent).toBe("16px");
+    expect(v.style.getPropertyValue("--hel-slider-value-chars")).toBe("5");
+    s.value = "99";
+    s.dispatchEvent(new Event("input"));
+    expect(v.textContent).toBe("99px");
+    expect(slider(host(), { min: 0, max: 1, value: 0, label: "x", onChange: () => {} }).previousElementSibling).toBeNull();
+  });
+
+  it("sliderValue follows a slider it did not make, and sliderFill fills it", () => {
+    const s = host().ownerDocument.createElement("input");
+    s.type = "range";
+    host().append(s);
+    s.min = "0";
+    s.max = "10";
+    s.value = "5";
+    const r = sliderValue(s);
+    sliderFill(s);
+    expect(r.el.textContent).toBe("5");
+    expect(s.style.getPropertyValue("--hel-fill")).toBe("50%");
+    s.value = "10";
+    r.update();
+    expect(r.el.textContent).toBe("10");
   });
 
   it("toolbar is a labelled role=toolbar row", () => {

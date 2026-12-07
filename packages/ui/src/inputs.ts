@@ -135,14 +135,41 @@ export interface SliderOptions {
   value: number;
   label: string;
   onChange: (v: number) => void;
+  /** Shows the current value just before the track, kept up to date as it moves. A function formats it. */
+  showValue?: boolean | ((v: number) => string);
 }
 
 /** Sets `--hel-fill` (0% to 100%) so the track can show the part before the thumb filled. */
-function setFill(el: HTMLInputElement): void {
+export function sliderFill(el: HTMLInputElement): void {
   const min = Number(el.min);
   const span = Number(el.max) - min;
   const pct = span > 0 ? ((Number(el.value) - min) / span) * 100 : 0;
   el.style.setProperty("--hel-fill", `${Math.min(100, Math.max(0, pct))}%`);
+}
+
+export interface SliderValue {
+  el: HTMLElement;
+  /** Re-reads the slider: its value, and the readout's width from its limits. */
+  update(): void;
+}
+
+/**
+ * The current value of a range slider, placed just before it. Its width fits the longest value the limits allow,
+ * so the track does not move as the number grows. Call `update` after the value or limits change.
+ */
+export function sliderValue(slider: HTMLInputElement, format: (v: number) => string = String): SliderValue {
+  const el = slider.ownerDocument.createElement("span");
+  el.className = "slider-value";
+  el.setAttribute("aria-hidden", "true");
+  slider.before(el);
+  const update = (): void => {
+    const values = [Number(slider.min), Number(slider.max), Number(slider.value)];
+    const longest = values.reduce((n, v) => Math.max(n, format(v).length), 1);
+    el.style.setProperty("--hel-slider-value-chars", String(longest));
+    el.textContent = format(Number(slider.value));
+  };
+  update();
+  return { el, update };
 }
 
 /** Obsidian's range slider, its track filled up to the thumb. `onChange` runs as it moves. */
@@ -152,9 +179,11 @@ export function slider(parent: HTMLElement, o: SliderOptions): HTMLInputElement 
   el.max = String(o.max);
   el.step = String(o.step ?? 1);
   el.value = String(o.value);
-  setFill(el);
+  sliderFill(el);
+  const readout = o.showValue ? sliderValue(el, typeof o.showValue === "function" ? o.showValue : String) : null;
   el.addEventListener("input", () => {
-    setFill(el);
+    sliderFill(el);
+    readout?.update();
     o.onChange(Number(el.value));
   });
   return el;

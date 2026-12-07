@@ -256,8 +256,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions } from "helenite/internal/ui/src/badges";
   export { field } from "helenite/internal/ui/src/field";
   export type { FieldOptions, FieldHandle } from "helenite/internal/ui/src/field";
-  export { textInput, searchInput, slider } from "helenite/internal/ui/src/inputs";
-  export type { TextInputOptions, SearchInputOptions, SliderOptions } from "helenite/internal/ui/src/inputs";
+  export { textInput, searchInput, slider, sliderFill, sliderValue } from "helenite/internal/ui/src/inputs";
+  export type { TextInputOptions, SearchInputOptions, SliderOptions, SliderValue } from "helenite/internal/ui/src/inputs";
   export { toggle } from "helenite/internal/ui/src/toggle";
   export type { ToggleOptions, ToggleHandle } from "helenite/internal/ui/src/toggle";
   export { dropdown, selectMenu } from "helenite/internal/ui/src/dropdown";
@@ -619,7 +619,21 @@ declare module 'helenite/internal/ui/src/inputs' {
       value: number;
       label: string;
       onChange: (v: number) => void;
+      /** Shows the current value just before the track, kept up to date as it moves. A function formats it. */
+      showValue?: boolean | ((v: number) => string);
   }
+  /** Sets `--hel-fill` (0% to 100%) so the track can show the part before the thumb filled. */
+  export function sliderFill(el: HTMLInputElement): void;
+  export interface SliderValue {
+      el: HTMLElement;
+      /** Re-reads the slider: its value, and the readout's width from its limits. */
+      update(): void;
+  }
+  /**
+   * The current value of a range slider, placed just before it. Its width fits the longest value the limits allow,
+   * so the track does not move as the number grows. Call `update` after the value or limits change.
+   */
+  export function sliderValue(slider: HTMLInputElement, format?: (v: number) => string): SliderValue;
   /** Obsidian's range slider, its track filled up to the thumb. `onChange` runs as it moves. */
   export function slider(parent: HTMLElement, o: SliderOptions): HTMLInputElement;
 }
@@ -2427,6 +2441,7 @@ declare module 'helenite/internal/obsidian-api/src/ui/components/color' {
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/components/controls' {
+  import { type SliderValue } from 'helenite/internal/ui/src/index';
   import { ValueComponent } from 'helenite/internal/obsidian-api/src/ui/components/base';
   export class ToggleComponent extends ValueComponent<boolean> {
       toggleEl: HTMLElement;
@@ -2452,13 +2467,21 @@ declare module 'helenite/internal/obsidian-api/src/ui/components/controls' {
       setValue(value: string): this;
       onChange(callback: (value: string) => any): this;
   }
+  /**
+   * Obsidian's slider, with its current value shown just before the track (`valueEl`) and the track filled up to the
+   * thumb. Both follow the thumb as it moves. `onChange` runs on release unless `setInstant(true)`.
+   */
   export class SliderComponent extends ValueComponent<number> {
       sliderEl: HTMLInputElement;
+      valueEl: HTMLElement;
       instant: boolean;
       changeCallback: ((value: number) => any) | null;
       displayFormat: ((value: number) => string) | null;
       dynamicTooltip: boolean;
+      readout: SliderValue;
       constructor(containerEl: HTMLElement);
+      /** The readout, the track fill and the tooltip, from the slider's value and limits. */
+      private refresh;
       private updateTooltip;
       setDisabled(disabled: boolean): this;
       setInstant(instant: boolean): this;
