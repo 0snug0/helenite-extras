@@ -19,7 +19,7 @@ Checklist, every screen:
 - **Scroll:** background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top of the view and never scroll away with the content (example: a Runs / Logs tab bar that stays put while a long run list scrolls).
 - **Chrome:** no page title that repeats the tab name, and no helper wording.
 - **Actions:** icon-only buttons with a Lucide icon and a tooltip that shows after about 0.5 s. No emoji.
-- **Tooltips:** fully readable at any pane width. They wrap to the viewport (`max-width: min(28em, calc(100vw - 8px))`) and stay 4 px inside every edge, going above when there is no room below. Never cut at the app's border.
+- **Tooltips:** fully readable at any pane width. They wrap to the viewport (`max-width: min(28em, calc(100vw - 8px))`) and stay 4 px inside every edge, going above when there is no room below. Never cut at the app's border. Use `title` or `aria-label` (every app frame shows them as `ui.tooltip`), `showTooltip` from `@helenite/ui-kit` for a label at a place, `setTooltip` in a plugin; never draw your own.
 - **Header:** the title never hides action buttons. Show at most 2 actions, then a `...` menu. The primary link sits at the far right and never moves. The `...` menu closes on click-away and looks like a button.
 - **Lists:** the list pane is wide enough to read. Clicking a row selects it. Overdue rows are red, with no tag. Inline actions are icons. Nothing is clipped.
 - **Alignment:** text columns are left-aligned in every row.

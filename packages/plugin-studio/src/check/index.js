@@ -9,6 +9,7 @@ import { declarations, parseCss } from "./css.js";
 import { HOLE, jsxTags, lex, lineAt, walk } from "./js.js";
 import * as rules from "./rules.js";
 import { backButtons, backCall } from "./back.js";
+import { tooltipRoles, tooltipRule } from "./tooltip.js";
 
 export const { RULES } = rules;
 
@@ -79,6 +80,7 @@ function checkCss(text, kind, add, comments) {
 		if (kind !== "theme" && rule.at) add(rule.line, rules.windowQuery(rule.at));
 		if (kind === "theme") for (const f of rules.themeRule(rule)) add(f.line, f);
 		else if (!rule.keyframes) add(rule.line, rules.restyle(rule));
+		if (kind !== "theme" && !rule.keyframes) add(rule.line, tooltipRule(rule));
 	}
 }
 
@@ -158,6 +160,8 @@ function checkCode(path, text, kind, add, comments) {
 
 	// An app has no Back of its own: the tab's Back and Forward walk the screens it reports (back.js).
 	if (kind === "app") backButtons(tokens, add);
+	// Hover text comes from the design system's tooltip, not one drawn by hand (tooltip.js).
+	tooltipRoles(tokens, add);
 
 	walk(tokens, {
 		call(frame, k) {

@@ -222,9 +222,6 @@
 .home-brand { display: inline-flex; vertical-align: middle; }
 .home-brand svg { width: 18px; height: 18px; }
 
-/* Tooltips (lib/tooltip.js): a quiet label drawn on the page, so a card never clips it. */
-.home-tip { position: fixed; z-index: 1000; box-sizing: border-box; max-width: min(28em, calc(100vw - 8px)); padding: var(--size-4-1) var(--size-4-2); border-radius: var(--radius-s); background: var(--background-secondary); color: var(--text-normal); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-s); font-size: var(--font-ui-smaller); line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; pointer-events: none; }
-
 /* Account picker (components/AccountPicker.js): a panel under the chip you clicked; the vault's accounts, then Salesforce's. */
 .home-picker { position: fixed; z-index: 1000; display: flex; flex-direction: column; gap: var(--size-4-1); padding: var(--size-4-2); border-radius: var(--radius-m); background: var(--background-primary); border: 1px solid var(--background-modifier-border); box-shadow: var(--shadow-l); }
 .home-picker-title { font-size: var(--font-ui-smaller); color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

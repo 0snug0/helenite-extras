@@ -322,6 +322,7 @@ export const CLASSES = [
 	"hel-toggle-label",
 	"hel-toolbar",
 	"hel-toolbar-end",
+	"hel-tooltip",
 	"hel-vault-scope",
 	"hel-vault-scope-list",
 	"hel-vault-scope-note"
@@ -353,6 +354,10 @@ export const VARIABLES = [
 	"--hel-corner-shape",
 	"--hel-count-badge-attention-fg",
 	"--hel-dialog-radius",
+	"--hel-dropdown-framed-background",
+	"--hel-dropdown-framed-background-hover",
+	"--hel-dropdown-framed-shadow",
+	"--hel-dropdown-framed-shadow-hover",
 	"--hel-error-focus",
 	"--hel-error-ring",
 	"--hel-fill",
@@ -399,6 +404,7 @@ export const VARIABLES = [
 	"--hel-shadow-xs",
 	"--hel-slider-thumb",
 	"--hel-slider-track",
+	"--hel-slider-value-chars",
 	"--hel-snackbar-bg",
 	"--hel-snackbar-fg",
 	"--hel-stat-min",
@@ -427,6 +433,7 @@ export const VARIABLES = [
 	"--hel-vault-scope-rail"
 ];
 export const PREFIXES = [
+	"--hel-dropdown-framed-",
 	"--hel-progress-",
 	"--hel-table-"
 ];
@@ -474,6 +481,10 @@ export const TOKENS = {
 export const PARTS = {
 	"omnibox": "omnibox",
 	"hero": "hero",
+	"tooltip": "tooltips",
+	"installTooltips": "tooltips",
+	"showTooltip": "tooltips",
+	"hideTooltip": "tooltips",
 	"button": "buttons",
 	"action": "actions",
 	"STANDARD_ACTIONS": "actions",

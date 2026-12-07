@@ -93,6 +93,7 @@ It reads the code as text, so it misses what is built at run time (an element ma
 | `window-width` | A `@media` query on the window's width, which does not change when a panel is resized | A container query (`@container`) in `ui.responsive` or an element with `container-type: inline-size`, or `ui.columnGrid` |
 | `restyle` | A rule that changes the look (colour, background, border, radius, shadow, font, padding, height) of a `.hel-*` class or of a bare control element | A part's option or a `--hel-*` variable; a look no part has goes into the design system. Layout is yours |
 | `unknown` | A `hel-` class or `--hel-` variable the design system does not have | The closest name; your own names do not start with `hel-` |
+| `tooltip` | A tooltip drawn by hand: an element given `role="tooltip"`, or a class named like a tip (`.my-tip`, `.card-tooltip`) placed with `position: fixed` or `absolute` | A `title` or an icon button's `aria-label`, which an app frame and the host show as Helenite's tooltip; `showTooltip` from `@helenite/ui-kit` for a label at a place; `setTooltip` in a plugin |
 
 ### Rules for themes
 

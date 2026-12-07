@@ -475,6 +475,30 @@ test('back: an app that draws its own Back fails, and the finding points to api.
   assert.deepEqual(found('view.jsx', 'const B = () => <div><button onClick={() => go({})}>Back to list</button></div>;'), ['back@1', 'control@1']);
 });
 
+test('tooltip: a tooltip drawn by hand fails, in an app or a plugin, and the finding points to the design system\'s', () => {
+  const f = only('view.js', 'tip.setAttribute("role", "tooltip");');
+  assert.equal(f.rule, 'tooltip');
+  assert.match(f.use.text, /showTooltip/);
+  assert.match(f.use.text, /setTooltip/);
+  assert.deepEqual(js('const el = createEl("div", { attr: { role: "tooltip" } });\nconst o = { "role": "tooltip" };'), ['tooltip@1', 'tooltip@2']);
+  assert.deepEqual(found('view.jsx', 'const T = ({ text }) => <div className="x" role="tooltip">{text}</div>;'), ['tooltip@1']);
+  assert.deepEqual(css('.home-tip { position: fixed; z-index: 1000; }\n.card .my_tooltip { position: absolute; }\n.row-tips { position: fixed; }'), ['tooltip@1', 'tooltip@2', 'tooltip@3']);
+  assert.deepEqual(found('styles.css', '.my-tip { position: fixed; }', 'plugin'), ['tooltip@1']);
+});
+
+test('tooltip: the design system\'s own classes, unplaced or other names, a theme and one kept with a reason pass', () => {
+  assert.deepEqual(css([
+    '.tooltip { position: fixed; }',
+    '.hel-tooltip { position: fixed; }',
+    '.home-tip { color: var(--text-muted); }',
+    '.tipsy, .tooltip-text { position: absolute; }',
+    '/* hel-ignore tooltip: a drag ghost that follows the pointer, not hover text */',
+    '.drag-tip { position: fixed; }',
+  ].join('\n')).filter((f) => f.startsWith('tooltip')), []);
+  assert.deepEqual(js('el.setAttribute("role", "dialog");\nconst tooltip = "tooltip";\nsetTooltip(el, "Save");\nel.title = "tooltip";'), []);
+  assert.deepEqual(css('.my-tip { position: fixed; }', 'theme'), []);
+});
+
 test('back: other buttons, text that only starts with Back, pagers, one kept with a reason, and plugins pass', () => {
   assert.deepEqual(js([
     'button(bar, { text: "Next", icon: "chevron-right" });',

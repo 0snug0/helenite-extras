@@ -114,24 +114,14 @@ async function openSelection(title, paths, newTab) {
 	}
 }
 
-// Instant tooltip shared by every chart (native `title` tooltips lag ~1s).
-const tip = root.createDiv({ cls: "ms-tip" });
-function showTip(target, text) {
-	tip.setText(text);
-	tip.addClass("is-visible");
-	const r = target.getBoundingClientRect(), o = root.getBoundingClientRect();
-	const x = Math.min(Math.max(r.left + r.width / 2 - o.left, tip.offsetWidth / 2), o.width - tip.offsetWidth / 2);
-	tip.style.left = `${x}px`;
-	tip.style.top = `${r.top - o.top - tip.offsetHeight - 6}px`;
-}
-const hideTip = () => tip.removeClass("is-visible");
-
 function clickable(el, tipText, title, paths) {
-	el.addEventListener("mouseenter", () => showTip(el, tipText));
-	el.addEventListener("mouseleave", hideTip);
+	// Helenite's own tooltip, at once and above the bar: it wraps to the pane and stays inside the window.
+	el.title = tipText;
+	el.dataset.tooltipDelay = "0";
+	el.dataset.tooltipPosition = "top";
 	if (paths?.length) {
 		el.addClass("is-clickable");
-		el.addEventListener("click", e => { hideTip(); openSelection(title, paths, e.metaKey || e.ctrlKey); });
+		el.addEventListener("click", e => { openSelection(title, paths, e.metaKey || e.ctrlKey); });
 	}
 }
 
@@ -166,8 +156,6 @@ function groupBy(rows, keyOf) {
 
 async function render() {
 	root.empty();
-	root.appendChild(tip);
-	hideTip();
 	const year = state.year;
 	const rows = all.filter(x => x.d.year === year).sort((a, b) => a.d.toMillis() - b.d.toMillis());
 	const isCurrent = year === now.year;

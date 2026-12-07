@@ -259,6 +259,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | Class | What it is |
 | --- | --- |
 | `hel-popover` | `ui.popover`: a floating `role="dialog"` panel at an anchor, `--hel-popover-width` wide, on `--hel-ring-overlay` (no border) with `--hel-card-radius` corners over the primary background. The part places it (`position: fixed`, inline `left` and `top`, and a `max-height` in a short window); `data-side` is `bottom` or `top`. `--layer-popover`, or inside the modal it was opened from. |
+| `hel-tooltip` | `ui.tooltip`'s one tip per document in a vault app frame or web page, beside the theme's `.tooltip` (its look: `--tooltip-max-width`, wrapped to the viewport less 8 px, `--layer-tooltip`). The part places it (`position: fixed`, inline `left` and `top`, 4 px inside every edge); `mod-bottom` or `mod-top` says which side of its target it is on. It takes no pointer events. |
 | `hel-popover-head` | The popover's head: icon and title. Hidden while empty. |
 | `hel-popover-icon` | The head's icon. |
 | `hel-popover-title` | The title. A long unbroken one (a file path) wraps. |
