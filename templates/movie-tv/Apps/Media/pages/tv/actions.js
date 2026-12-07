@@ -144,8 +144,8 @@ export function install(c) {
 
 	function toggleShow(show) {
 		if (busy()) return;
-		if (state.panel?.key === show.key) { state.panel = null; draw(); return; }
-		openShow(show);
+		if (state.panel?.key === show.key) { c.closePanel(); return; }
+		c.openShowRoute(show);
 	}
 
 	// Adds the show to Sonarr if needed (unmonitored, nothing searched), then loads its episodes for the season list.

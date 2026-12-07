@@ -5,6 +5,12 @@ import { count } from '../data';
 const TONES: Tone[] = ['default', 'accent', 'success', 'warning', 'danger'];
 
 export function drawStatus(el: HTMLElement): void {
+  ui.hero(ui.settings.section(el, 'Hero'), {
+    title: 'Plan your garden',
+    lead: 'Beds, seeds and a calendar, from your notes.',
+    actions: [{ text: 'Get started', variant: 'primary', onClick: () => void ui.notice('Get started') }, { text: 'See pricing', onClick: () => void ui.notice('See pricing') }],
+  });
+
   const callouts = ui.settings.section(el, 'Callouts');
   ui.callout(callouts, { tone: 'info', text: 'Items are saved in this vault.' });
   ui.callout(callouts, { tone: 'accent', text: '2 items are waiting for you.', action: { text: 'Review', onClick: () => void ui.notice('Nothing to review.') } });

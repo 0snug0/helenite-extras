@@ -41,7 +41,7 @@ Every screen, every time:
 | Content | Rendered, not raw markdown. Long bodies scroll independently of the list. Collapsible sections collapse from their header, the same way for every section. |
 | Sections | No empty sections. Panels that offer an action appear only when there is something to act on. |
 | Links | Slack links open the Slack desktop app. Email signature URLs are ignored. |
-| Navigation | Back and Forward work. Each screen reports to the tab history. |
+| Navigation | Back and Forward work. Each screen reports to the tab history. Never draw a Back button: report each screen with `api.view.page` and let the tab's Back and Forward walk it (`design-check` fails an app with "Back", "Back to …" or a lone left-arrow button). |
 | Size | Every hand-written source file under 500 lines (`npm run check:size`, see `docs/dev/code-rules.md`). |
 
 ## Opting out

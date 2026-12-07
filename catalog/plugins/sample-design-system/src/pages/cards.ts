@@ -54,6 +54,21 @@ export function drawCards(el: HTMLElement): () => void {
   const answer = asked.replies().entry();
   ui.threadText(ui.card(answer.el, { compact: true, title: 'You', icon: 'user', tone: 'accent' }).body, 'Not yet.\nAfter the review.');
 
+  const chat = ui.chat(ui.settings.section(el, 'Chat'));
+  chat.system('Nov 26, 9:00 AM · Item added');
+  const question = chat.message({ author: 'Ada', icon: 'user', meta: '9:02 AM' });
+  ui.threadText(question.body, 'Should this go in the archive?');
+  ui.threadText(chat.message({ side: 'end', meta: '9:05 AM' }).body, 'Not yet.');
+
+  // An address bar: a location at rest, a box with grouped results once clicked.
+  const shelfNames = ['Reading list', 'Ideas'];
+  const bar = ui.omnibox(ui.settings.section(el, 'Address bar'), {
+    icon: 'file-text',
+    onQuery: (q) => bar.setResults([{ title: 'Shelves', rows: shelfNames.filter((n) => n.toLowerCase().includes(q.toLowerCase())).map((title) => ({ title, icon: 'file-text' })) }]),
+    onChoose: (row) => void ui.notice(`Opened ${row.title}`),
+  });
+  bar.locationEl.setText('Reading list');
+
   // Rows in a narrow pane, a table where there is room: drawn again as the panel is resized across a width.
   const shelves = [{ name: 'Reading list', notes: '12' }, { name: 'Ideas', notes: '4' }];
   const layout = ui.responsive(ui.settings.section(el, 'Responsive layout'), {

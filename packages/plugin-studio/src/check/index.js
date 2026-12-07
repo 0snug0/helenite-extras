@@ -8,6 +8,7 @@
 import { declarations, parseCss } from "./css.js";
 import { HOLE, jsxTags, lex, lineAt, walk } from "./js.js";
 import * as rules from "./rules.js";
+import { backButtons, backCall } from "./back.js";
 
 export const { RULES } = rules;
 
@@ -155,11 +156,15 @@ function checkCode(path, text, kind, add, comments) {
 		}
 	}
 
+	// An app has no Back of its own: the tab's Back and Forward walk the screens it reports (back.js).
+	if (kind === "app") backButtons(tokens, add);
+
 	walk(tokens, {
 		call(frame, k) {
 			const name = tail(frame.callee);
 			if (name === "Notice" && frame.isNew) add(tokens[k].line, rules.dialogCall("Notice", kind));
 			else if (/^(window|globalThis)\.(confirm|prompt|alert)$/.test(frame.callee)) add(tokens[k].line, rules.dialogCall(name, kind));
+			else if (kind === "app") add(tokens[k].line, backCall(frame.callee));
 		},
 		value(token, w, k) {
 			const s = token.v;

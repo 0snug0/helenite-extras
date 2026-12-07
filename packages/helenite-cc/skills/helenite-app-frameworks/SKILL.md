@@ -67,6 +67,8 @@ const [{ tab, item }, go] = useRoute({ tab: "recent", item: "" });
 
 Vanilla: `watchRoute({ tab: "recent" }, draw)` and `go({ tab: "all" })`. Both also take deep links, and work when the app is a page of a multi-page shell. Route values are short ids (letters, digits, `_ . : / -`, at most 10 keys): name a note by an id or an index, not by a path with spaces. Filters, sorting and expanded rows are not screens; `go(next, { replace: true })` updates the current step without adding one. A project made before `useRoute` existed: take `src/helenite/` from a freshly scaffolded app.
 
+Never draw a Back button; report each screen with `api.view.page` (here, `go` from `useRoute`) and let the tab's Back and Forward walk it. A detail screen or a wizard step is a route, so the tab's Back returns; keep "Next" in a wizard and make its step bar clickable. `design-check` fails an app with a "Back" / "Back to …" button, a lone `chevron-left` / `arrow-left` icon button, or `history.back()`.
+
 ## Reading notes
 
 `useNotes({ from, where, filter, sort, limit })` returns `{ notes, loading, error, refresh }`. Each note is `{ path, basename, mtime, fm }` (`fm` is the frontmatter).

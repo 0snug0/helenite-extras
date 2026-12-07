@@ -35,7 +35,9 @@ test('the committed build is what Vite makes from src/ (run pnpm --filter @helen
   const r = spawnSync(process.execPath, [vite, 'build'], { cwd: APP, env: { ...process.env, PLUGIN_STUDIO_OUT: out }, encoding: 'utf8' });
   assert.equal(r.status, 0, r.stdout + r.stderr);
   for (const name of ['view.js', 'view.css', 'app.md']) {
-    assert.ok(readFileSync(join(out, name), 'utf8') === readFileSync(join(built, name), 'utf8'), `Apps/Plugin Studio/${name} is stale: run pnpm --filter @helenite/plugin-studio build`);
+    // Bundle comments name modules by path, and node_modules sits one level higher in Helenite's workspace: compare without it.
+    const read = (p) => readFileSync(p, 'utf8').replace(/^\/\/ (?:\.\.\/)+node_modules\//gm, '// node_modules/');
+    assert.ok(read(join(out, name)) === read(join(built, name)), `Apps/Plugin Studio/${name} is stale: run pnpm --filter @helenite/plugin-studio build`);
   }
 });
 

@@ -377,9 +377,9 @@ export function inboxSplit(host, o) {
 	return cleanup;
 }
 
-/** One email at a time: `{ api, rows, byPath, idx, go, status, act, exit }`. */
+/** One email at a time: `{ api, rows, byPath, idx, go, status, act }`. The email is in the route, so the tab's Back returns to the list. */
 export function triage(host, o) {
-	const { api, rows, byPath, idx: want, go, status: st, act, exit } = o;
+	const { api, rows, byPath, idx: want, go, status: st, act } = o;
 	let alive = true;
 	const idx = Math.min(Math.max(0, want), Math.max(0, rows.length - 1));
 	const to = (i) => go({ page: "inbox", view: "triage", status: st, i: String(Math.max(0, Math.min(rows.length - 1, i))) });
@@ -388,13 +388,11 @@ export function triage(host, o) {
 	if (!rows.length) {
 		el(top, "span", ["hx-triage-count"], "Nothing left to triage");
 		el(card(root, { title: "Inbox clear", icon: "check" }).body, "div", [], st === "open" ? "Nothing is waiting on you." : `No email is ${st}.`);
-		button(top, { text: "Back to list", icon: "arrow-left", onClick: exit });
 		return () => { alive = false; };
 	}
 	const r = rows[idx];
 	const note = byPath.get(r.path);
 	el(top, "span", ["hx-triage-count"], `Triage ${idx + 1} of ${rows.length}`);
-	button(top, { text: "Back to list", icon: "arrow-left", onClick: exit });
 	const c = card(root, { title: r.subject, icon: "mail" });
 	const meta = el(c.body, "div", ["hx-badges"]);
 	if (r.priority) statusDot(meta, TONE[r.priority] ?? "default", `${cap(r.priority)} priority`);

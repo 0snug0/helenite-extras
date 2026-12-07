@@ -28,3 +28,6 @@
 .ms-activity > .ms-panel-week { flex: 3 1 420px; }
 .ms-activity > .ms-panel-dow { flex: 1 1 180px; max-width: 280px; }
 .movie-cal-nav > .hel-heading { margin: 0; min-width: 14em; justify-content: center; }
+
+/* TV: the open show is drawn in place of the list (pages/tv/detail.js); the list stays in the page, hidden. */
+.dl-has-detail > :not(.dl-detail) { display: none; }

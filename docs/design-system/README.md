@@ -60,7 +60,7 @@ Supported ranges: an exact `x.y.z`, `>=x.y.z`, and `^x.y.z`. For `0.y.z`, `^0.1.
 
 ## Parts
 
-The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
+The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
 
 ### ui.button
 
@@ -522,6 +522,25 @@ talk.divider('Session 7cd13873 took over');
 ```
 
 A conversation drawn as chat, for talk between the user and agents. `message()` adds a bubble: `side: 'end'` is the reader's own (right, accent tint, no name), the default `start` side has an avatar (`icon`, a Lucide name) and `author` and `meta` above the bubble. `grouped` continues the message above by the same author with no avatar or name. Draw the text into `body`, a status under it into `foot`, chips into `head`, and icon buttons (with tooltips) into `actions`, which show on hover or focus. `quote(text, onClick)` puts a one-line quote of what the message answers above the bubble. `system(text)` is a centred muted line; `tone: 'warning'` adds a warning icon and colour. `divider(text)` is a rule with text in the middle. `fold({ summary, more })` is a centred row whose button opens `body`, a chat of its own. Like `ui.thread` it does not update itself: empty it and redraw.
+
+### ui.omnibox
+
+```ts
+const bar = ui.omnibox(headerEl, {
+  icon: 'file-text',
+  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },
+  onQuery: (q, scope) => bar.setResults([
+    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },
+    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\' }] },
+    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },
+  ]),
+  onChoose: (row, evt) => open(row, evt),
+});
+bar.locationEl.setText('Roadmap');
+bar.open({ scope: { id: 'notes', label: 'Notes' } });
+```
+
+A browser address bar. At rest it shows `icon` and whatever you draw into `locationEl`, on one line; a click (or `open()`) turns it into a text box with the search icon, the text selected, and a `ui.chip` for the scope. Each change of text or scope calls `onQuery`: answer with `setResults(groups)`, which draws each group with a title (a group with no title draws only its rows, for closing rows such as "Search … for") and hides the list when there are no rows. Arrow keys move through every group as one list, Enter (or a click) closes the box and calls `onChoose` with the row and the event (check its modifier keys for a new tab), Escape closes it and shows the location again, and Backspace in an empty box removes the chip. A `prefixScopes` key typed first gives that scope. The list spans the bar, or `listAnchor()` when given. Put a bookmark star beside it as a `ui.button` with class `hel-omnibox-star`, `is-active` when bookmarked.
 
 ### ui.confirm, ui.prompt, ui.choose, ui.form
 

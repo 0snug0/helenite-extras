@@ -351,3 +351,24 @@
 .hel-composer > .hel-composer-host .image-embed img, .markdown-source-view.hel-markdown-field .image-embed img { display: block; max-width: 100%; max-height: var(--hel-composer-thumb-size, 52px); margin: var(--size-4-1) 0; border: 1px solid var(--background-modifier-border); border-radius: var(--hel-control-radius, 6px); cursor: var(--hel-composer-thumb-cursor, auto); }
 /* ui.markdownField: the same box on its own (its rules sit with the host's above); in a field it takes the row */
 .hel-field-control > .markdown-source-view.hel-markdown-field { flex: 1 1 100%; width: 100%; }
+
+/* ui.omnibox: a browser address bar. At rest an icon and the location (one line, cut with an ellipsis); open, a text box
+   with a scope chip and a grouped result list under it, the width of `listAnchor`. The star beside it shows a bookmark. */
+.hel-omnibox { flex: 1 1 auto; min-width: 0; position: relative; display: flex; align-items: center; gap: var(--size-4-2); height: calc(var(--header-height) - var(--size-4-2)); padding: 0 var(--size-4-2); border-radius: var(--radius-m); cursor: text; -webkit-app-region: no-drag; }
+.hel-omnibox:hover { background-color: var(--background-modifier-hover); }
+.hel-omnibox.is-open { background-color: var(--background-modifier-form-field); box-shadow: 0 0 0 2px var(--background-modifier-border-focus); }
+.hel-omnibox-icon { display: flex; flex: none; color: var(--icon-color); }
+.hel-omnibox-icon svg { width: var(--icon-s); height: var(--icon-s); }
+.hel-omnibox-scope { display: contents; }
+.hel-omnibox .hel-chip { flex: 0 0 auto; }
+.hel-omnibox-location { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
+.hel-omnibox-location[hidden], .hel-omnibox-input[hidden], .hel-omnibox-list[hidden] { display: none; }
+input.hel-omnibox-input, input.hel-omnibox-input:hover, input.hel-omnibox-input:focus { flex: 1 1 auto; min-width: 0; height: auto; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: var(--font-ui-small); }
+.hel-omnibox > .hel-omnibox-list.hel-popover { position: absolute; top: calc(100% + var(--size-2-3)); left: 0; right: 0; width: auto; max-width: none; max-height: min(70vh, calc(100vh - var(--header-height) * 3)); z-index: var(--layer-popover); cursor: default; }
+.hel-omnibox-list > .hel-popover-body { gap: 0; padding: var(--size-2-3); }
+.hel-omnibox-group { padding: var(--size-4-1) var(--size-4-2) var(--size-2-1); font-size: var(--font-ui-smaller); color: var(--text-muted); font-weight: var(--font-semibold); }
+.hel-omnibox-list .hel-list-row { padding: var(--size-2-3) var(--size-4-2); border-radius: var(--radius-s); cursor: pointer; }
+.hel-omnibox-list .hel-list-row.is-active { background-color: var(--background-modifier-hover); }
+.hel-omnibox-list .hel-list-row-meta { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hel-omnibox-star.is-active { color: var(--text-accent); }
+.hel-omnibox-star.is-active svg { fill: currentColor; }

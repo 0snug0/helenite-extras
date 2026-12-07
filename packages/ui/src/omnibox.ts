@@ -1,0 +1,269 @@
+import { renderIcon } from "./icons";
+import { chip } from "./badges";
+import { make } from "./states";
+
+/** One result row. `hotkey` is drawn as a `kbd.suggestion-hotkey` at the right, in place of `meta`. */
+export interface OmniboxRow {
+  title: string;
+  icon?: string;
+  /** A short faint text at the right: a folder, an address, "Switch to tab". */
+  meta?: string;
+  hotkey?: string;
+}
+
+/** A titled run of rows. A group with no title draws its rows only (the closing "Search … for" rows). */
+export interface OmniboxGroup<R extends OmniboxRow = OmniboxRow> {
+  title?: string;
+  rows: R[];
+}
+
+/** A chip at the start of the box that narrows what is searched (Notes, Commands…). */
+export interface OmniboxScope {
+  id: string;
+  label: string;
+}
+
+export interface OmniboxOptions<R extends OmniboxRow = OmniboxRow> {
+  /** The icon at rest (the tab's: a file, a globe, an app's). It becomes `search` while the box is open. */
+  icon: string;
+  /** Shown only in an empty box. Default "Search or enter address". */
+  placeholder?: string;
+  /** The box's accessible name. Default the placeholder. */
+  label?: string;
+  /** Typed first in an unscoped box, gives that scope ("`>`" → Commands). */
+  prefixScopes?: Record<string, OmniboxScope>;
+  /** Asked for results whenever the text or scope changes, and when the box opens: answer with `setResults`. */
+  onQuery: (query: string, scope: OmniboxScope | null) => void;
+  /** A row was picked (Enter or click). The box closes first. */
+  onChoose: (row: R, evt: KeyboardEvent | MouseEvent) => void;
+  /** The box opened or closed (Escape, a click elsewhere, a pick). */
+  onOpenChange?: (open: boolean) => void;
+  /** The element whose width the list spans. Default the box itself. */
+  listAnchor?: () => HTMLElement | null;
+}
+
+export interface OmniboxOpenOptions {
+  scope?: OmniboxScope | null;
+  /** The text to start with, selected. Default empty. */
+  text?: string;
+}
+
+export interface OmniboxHandle<R extends OmniboxRow = OmniboxRow> {
+  el: HTMLElement;
+  iconEl: HTMLElement;
+  /** What the box shows at rest (the location): fill it. Hidden while open. */
+  locationEl: HTMLElement;
+  input: HTMLInputElement;
+  listEl: HTMLElement;
+  setIcon(name: string): void;
+  open(o?: OmniboxOpenOptions): void;
+  close(): void;
+  isOpen(): boolean;
+  scope(): OmniboxScope | null;
+  setScope(scope: OmniboxScope | null): void;
+  /** Draws the result list; with no rows, the list is not shown. The first row is active. */
+  setResults(groups: OmniboxGroup<R>[]): void;
+}
+
+let omniboxCounter = 0;
+
+/**
+ * A browser address bar: at rest it shows an icon and a location; a click turns it into a text box with grouped results
+ * under it. Arrow keys move through every group as one list, Enter picks, Escape puts the location back, and Backspace
+ * in an empty box removes the scope chip.
+ */
+export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, o: OmniboxOptions<R>): OmniboxHandle<R> {
+  const id = `hel-omnibox-${++omniboxCounter}`;
+  const placeholder = o.placeholder ?? "Search or enter address";
+  const el = make(parent, "div", ["hel-omnibox"]);
+  const iconEl = make(el, "span", ["hel-omnibox-icon"]);
+  iconEl.setAttribute("aria-hidden", "true");
+  const chipSlot = make(el, "span", ["hel-omnibox-scope"]);
+  const locationEl = make(el, "div", ["hel-omnibox-location"]);
+  const input = make(el, "input", ["hel-input", "hel-omnibox-input"]) as HTMLInputElement;
+  input.type = "text";
+  input.spellcheck = false;
+  input.autocomplete = "off";
+  input.placeholder = placeholder;
+  input.setAttribute("aria-label", o.label ?? placeholder);
+  input.setAttribute("role", "combobox");
+  input.setAttribute("aria-autocomplete", "list");
+  input.setAttribute("aria-expanded", "false");
+  input.setAttribute("aria-controls", `${id}-list`);
+  input.hidden = true;
+  const listEl = make(el, "div", ["hel-popover", "hel-omnibox-list"]);
+  listEl.id = `${id}-list`;
+  listEl.setAttribute("role", "listbox");
+  listEl.hidden = true;
+  const body = make(listEl, "div", ["hel-popover-body"]);
+
+  let restIcon = o.icon;
+  let opened = false;
+  let current: OmniboxScope | null = null;
+  let rows: { row: R; el: HTMLElement }[] = [];
+  let active = -1;
+
+  const drawIcon = (name: string) => {
+    iconEl.replaceChildren();
+    renderIcon(iconEl, name);
+  };
+  drawIcon(restIcon);
+
+  const ask = () => o.onQuery(input.value, current);
+
+  const setActive = (i: number) => {
+    rows[active]?.el.classList.remove("is-active");
+    rows[active]?.el.setAttribute("aria-selected", "false");
+    active = rows.length ? Math.max(0, Math.min(i, rows.length - 1)) : -1;
+    const now = rows[active];
+    if (!now) return input.removeAttribute("aria-activedescendant");
+    now.el.classList.add("is-active");
+    now.el.setAttribute("aria-selected", "true");
+    input.setAttribute("aria-activedescendant", now.el.id);
+    now.el.scrollIntoView?.({ block: "nearest" });
+  };
+
+  const place = () => {
+    const anchor = o.listAnchor?.();
+    if (!anchor || anchor === el) {
+      listEl.style.left = "";
+      listEl.style.right = "";
+      return;
+    }
+    const a = anchor.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    listEl.style.left = `${a.left - b.left}px`;
+    listEl.style.right = `${b.right - a.right}px`;
+  };
+
+  const setScope = (scope: OmniboxScope | null) => {
+    current = scope;
+    chipSlot.replaceChildren();
+    if (scope) chip(chipSlot, scope.label, { tone: "accent", onRemove: () => { setScope(null); input.focus(); ask(); } });
+  };
+
+  const choose = (i: number, evt: KeyboardEvent | MouseEvent) => {
+    const hit = rows[i];
+    if (!hit) return;
+    close();
+    o.onChoose(hit.row, evt);
+  };
+
+  const close = () => {
+    if (!opened) return;
+    opened = false;
+    el.classList.remove("is-open");
+    input.hidden = true;
+    input.value = "";
+    locationEl.hidden = false;
+    setScope(null);
+    handle.setResults([]);
+    drawIcon(restIcon);
+    if (el.ownerDocument.activeElement === input) input.blur();
+    o.onOpenChange?.(false);
+  };
+
+  const open = (oo: OmniboxOpenOptions = {}) => {
+    const was = opened;
+    opened = true;
+    el.classList.add("is-open");
+    locationEl.hidden = true;
+    input.hidden = false;
+    drawIcon("search");
+    setScope(oo.scope ?? null);
+    input.value = oo.text ?? "";
+    input.focus();
+    input.select();
+    if (!was) o.onOpenChange?.(true);
+    ask();
+  };
+
+  el.addEventListener("mousedown", (e) => {
+    if (opened || (e as MouseEvent).button !== 0) return;
+    e.preventDefault();
+    open();
+  });
+  // A press in the list lands before the box loses focus.
+  listEl.addEventListener("mousedown", (e) => e.preventDefault());
+  input.addEventListener("blur", () => close());
+  input.addEventListener("input", () => {
+    const v = input.value;
+    const prefix = !current && o.prefixScopes ? Object.keys(o.prefixScopes).find((p) => v.startsWith(p)) : undefined;
+    if (prefix) {
+      setScope(o.prefixScopes![prefix]);
+      input.value = v.slice(prefix.length).trimStart();
+    }
+    ask();
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (rows.length) setActive((active + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      e.stopPropagation();
+      choose(Math.max(active, 0), e);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    } else if (e.key === "Backspace" && current && !input.value) {
+      e.preventDefault();
+      setScope(null);
+      ask();
+    }
+  });
+
+  const handle: OmniboxHandle<R> = {
+    el, iconEl, locationEl, input, listEl,
+    setIcon: (name) => {
+      restIcon = name;
+      if (!opened) drawIcon(name);
+    },
+    open,
+    close,
+    isOpen: () => opened,
+    scope: () => current,
+    setScope: (scope) => {
+      setScope(scope);
+      if (opened) ask();
+    },
+    setResults: (groups) => {
+      body.replaceChildren();
+      rows = [];
+      active = -1;
+      for (const g of groups) {
+        if (!g.rows.length) continue;
+        if (g.title) make(body, "div", ["hel-omnibox-group"], g.title).setAttribute("role", "presentation");
+        for (const row of g.rows) {
+          const i = rows.length;
+          const r = make(body, "div", ["hel-list-row"]);
+          r.id = `${id}-row-${i}`;
+          r.setAttribute("role", "option");
+          r.setAttribute("aria-selected", "false");
+          r.title = row.title;
+          if (row.icon) {
+            const ic = make(r, "span", ["hel-list-row-icon"]);
+            ic.setAttribute("aria-hidden", "true");
+            renderIcon(ic, row.icon);
+          }
+          make(r, "div", ["hel-list-row-title"], row.title);
+          if (row.hotkey) make(make(r, "div", ["hel-list-row-meta"]), "kbd", ["suggestion-hotkey"], row.hotkey);
+          else if (row.meta) make(r, "div", ["hel-list-row-meta"], row.meta);
+          r.addEventListener("mousemove", () => { if (active !== i) setActive(i); });
+          r.addEventListener("click", (e) => choose(i, e));
+          rows.push({ row, el: r });
+        }
+      }
+      const show = opened && rows.length > 0;
+      listEl.hidden = !show;
+      input.setAttribute("aria-expanded", String(show));
+      if (show) {
+        place();
+        setActive(0);
+      } else input.removeAttribute("aria-activedescendant");
+    },
+  };
+  return handle;
+}

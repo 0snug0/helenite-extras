@@ -221,6 +221,14 @@ export const CLASSES = [
 	"hel-notice",
 	"hel-notice-action",
 	"hel-notice-text",
+	"hel-omnibox",
+	"hel-omnibox-group",
+	"hel-omnibox-icon",
+	"hel-omnibox-input",
+	"hel-omnibox-list",
+	"hel-omnibox-location",
+	"hel-omnibox-scope",
+	"hel-omnibox-star",
 	"hel-option",
 	"hel-option-detail",
 	"hel-option-none",
@@ -464,6 +472,8 @@ export const TOKENS = {
 	}
 };
 export const PARTS = {
+	"omnibox": "omnibox",
+	"hero": "hero",
 	"button": "buttons",
 	"action": "actions",
 	"STANDARD_ACTIONS": "actions",

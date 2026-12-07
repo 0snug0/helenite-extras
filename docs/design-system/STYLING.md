@@ -233,6 +233,10 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-callout` | `ui.callout`, a banner or inline message. Also Obsidian's `callout` with `data-callout` (`info`, `note` for accent, `warning`, `danger`, `success`), so a theme's callout colours apply. Tones: `is-info`, `is-accent`, `is-warning`, `is-danger`, `is-success`. `is-solid` fills it with the tone's colour (`--hel-callout-solid-fg` text, a contrasting action button). Finesse Alerts: an 8% tint of the tone inside a hairline ring of it, 6px corners. |
 | `hel-callout-text` | The callout's text. |
 | `hel-callout-action` | The callout's button (a `hel-button`). |
+| `hel-hero` | `ui.hero`, the opening section of a page: a title, a one-line lead and an action row, centred. Its own size container: under 480px the title steps down to `--h2-size` and the actions stack full width. |
+| `hel-hero-title` | The hero's title, at `--h1-size`. |
+| `hel-hero-lead` | The hero's one-line lead, muted, at most 40em wide. |
+| `hel-hero-actions` | The hero's buttons (each a `hel-button`); hidden when empty. |
 | `hel-card` | `ui.card` (and each card of ui-kit's `cardGrid`): a `--hel-ring-card` ring (no border), `--hel-card-radius` corners, head, body and footer slots. In a `hel-cards` grid the ring rises on hover and shows the focus ring while the card's button has focus. Tones (a coloured ring): `is-accent`, `is-warning`, `is-muted`; `is-compact` has less padding. `is-attention` (a card waiting on the user: thick toned border, tint, focus ring, its own interface font with monospace only for code, and roomier choice-list rows with a tinted pick and key hints in muted text that brighten on hover, focus or pick), `is-sticky` (pinned to the top of its pane, with a shadow), `is-prose` (reading text: the body at `--font-ui-medium` on `--line-height-normal`, its blocks a `--size-4-3` apart with their own margins dropped, lists indented, level-3 headings at the body size, and inline `code` as ringed chips on `--code-background`), `is-busy` (dimmed while its action runs) and `is-pulse` (briefly, from `pulse()`). |
 | `hel-card-head` | The card's head: icon and title. Hidden while empty. |
 | `hel-card-icon` | The head's icon. Also an icon before a settings row's name (`ui.settings.card`'s head). |
@@ -422,6 +426,44 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-thread-replies` | The list under an entry, indented along a `--hel-thread-rail` rail by `--hel-thread-indent`. `is-flat` past `maxIndent` (3): no indent and no rail, so a long back-and-forth is not squeezed. |
 | `hel-thread-event` | A muted line for something that happened. It is also a `hel-thread-text`. |
 | `hel-thread-text` | `ui.threadText`: text as written, line breaks kept and long words wrapped. |
+
+### Chat
+
+| Class | What it is |
+| --- | --- |
+| `hel-chat` | `ui.chat`: a conversation drawn as chat (Finesse has none, so it is drawn from the tokens). |
+| `hel-chat-message` | One message: an avatar and a column. `is-end` is the reader's own (right side, accent tint, no avatar or name); `is-grouped` continues the message above by the same author (no avatar, closer); `is-warning` rings the bubble in orange; `is-flash` rings it in the accent for a moment after its quote is clicked. |
+| `hel-chat-avatar` | The `hel-avatar` beside a start-side message. |
+| `hel-chat-column` | The message's head, quote, bubble and foot, one above another. |
+| `hel-chat-head` | The `hel-chat-author` name, the `hel-chat-meta` time and any chips, above the bubble. |
+| `hel-chat-author` | The author's name. |
+| `hel-chat-meta` | A faint line beside the name: the time. |
+| `hel-chat-quote` | A one-line quote of what the message answers, above the bubble; a click goes to it. |
+| `hel-chat-bubble` | The message's text. |
+| `hel-chat-foot` | A status under the bubble. |
+| `hel-chat-actions` | Icon buttons that show on hover or focus. |
+| `hel-chat-system` | A centred muted line; `is-warning` adds the `hel-chat-system-icon` and the warning colour. `hel-chat-system-text` holds the words. |
+| `hel-chat-system-icon` | The warning icon of an `is-warning` system line. |
+| `hel-chat-system-text` | The words of a system line, wrapped anywhere. |
+| `hel-chat-divider` | A rule with text in the middle. |
+| `hel-chat-fold` | A centred row that folds lines away; `is-open` when its body shows. |
+| `hel-chat-fold-row` | The fold's summary line, with its `hel-chat-fold-toggle` button. |
+| `hel-chat-fold-toggle` | The button that opens the fold, with a `hel-chat-fold-chevron` that turns when it is open. |
+| `hel-chat-fold-chevron` | The fold's chevron. |
+| `hel-chat-fold-body` | What the fold holds: a chat of its own. |
+
+### Address bar
+
+| Class | What it is |
+| --- | --- |
+| `hel-omnibox` | `ui.omnibox`: a browser address bar, one line. At rest the icon and the location (cut with an ellipsis); `is-open` while it is a text box, with a focus ring. |
+| `hel-omnibox-icon` | The icon at its start: the tab's at rest, `search` while open. |
+| `hel-omnibox-scope` | Where the scope chip (a `hel-chip`, `is-accent`) sits before the text. |
+| `hel-omnibox-location` | What it shows at rest, hidden while open. |
+| `hel-omnibox-input` | The text box (also a `hel-input`), without a box of its own. |
+| `hel-omnibox-list` | The result list under it (also a `hel-popover`), the width of the bar or of its `listAnchor`; its rows are `hel-list-row`s, `is-active` on the one Enter picks. |
+| `hel-omnibox-group` | A group's small muted title in the list. |
+| `hel-omnibox-star` | A bookmark star beside the bar (a `clickable-icon`); `is-active` fills it in the accent colour when the location is bookmarked. |
 
 ### Modals
 

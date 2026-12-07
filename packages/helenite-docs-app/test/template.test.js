@@ -115,6 +115,9 @@ describe("Apps/Helenite Docs", () => {
 		mkdirSync(out, { recursive: true });
 		execFileSync(process.execPath, [vite, "build"], { cwd: here, env: { ...process.env, NODE_ENV: "production", HELENITE_DOCS_OUT: out }, stdio: "pipe" });
 		const app = join(here, "../../Apps/Helenite Docs");
-		for (const f of ["view.js", "view.css", "app.md"]) expect(readFileSync(join(out, f), "utf8"), `${f} is stale: run pnpm --filter @helenite/helenite-docs-app build`).toBe(readFileSync(join(app, f), "utf8"));
+		// Bundle comments name each module by its path from here, and node_modules sits one level higher in Helenite's
+		// workspace than in a standalone checkout: compare without that prefix.
+		const read = (p) => readFileSync(p, "utf8").replace(/^\/\/ (?:\.\.\/)+node_modules\//gm, "// node_modules/");
+		for (const f of ["view.js", "view.css", "app.md"]) expect(read(join(out, f)), `${f} is stale: run pnpm --filter @helenite/helenite-docs-app build`).toBe(read(join(app, f)));
 	});
 });

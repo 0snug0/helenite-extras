@@ -1293,7 +1293,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
 					}
 				],
 				"links": [
@@ -2346,6 +2346,37 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-omnibox",
+				"title": "ui.omnibox",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const bar = ui.omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
+						"lang": "ts"
+					},
+					{
+						"text": "A browser address bar. At rest it shows `icon` and whatever you draw into `locationEl`, on one line; a click (or `open()`) turns it into a text box with the search icon, the text selected, and a `ui.chip` for the scope. Each change of text or scope calls `onQuery`: answer with `setResults(groups)`, which draws each group with a title (a group with no title draws only its rows, for closing rows such as \"Search … for\") and hides the list when there are no rows. Arrow keys move through every group as one list, Enter (or a click) closes the box and calls `onChoose` with the row and the event (check its modifier keys for a new tab), Escape closes it and shows the location again, and Backspace in an empty box removes the chip. A `prefixScopes` key typed first gives that scope. The list spans the bar, or `listAnchor()` when given. Put a bookmark star beside it as a `ui.button` with class `hel-omnibox-star`, `is-active` when bookmarked."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "omnibox",
+						"title": "Address bar"
+					},
+					{
+						"kind": "section",
+						"id": "status",
+						"title": "Status, counts and chips"
+					},
+					{
+						"kind": "section",
+						"id": "buttons",
+						"title": "Buttons"
+					}
+				]
+			},
+			{
 				"id": "ui-confirm-ui-prompt-ui-choose-ui-form",
 				"title": "ui.confirm, ui.prompt, ui.choose, ui.form",
 				"level": 3,
@@ -3362,6 +3393,9 @@ export const GUIDES = [
 						"text": "**Back and Forward are required.** Every app must work with the Back and Forward buttons at the top of its tab. An app's screens are invisible to the host until the app reports them: call `api.view.page(params, { replace: true })` for the screen shown on load, `api.view.page(params)` on every change of screen, and draw what `api.view.onNavigate` hands back. The `app-pages` shell does this for its pages (move within a page with `ctx.go(ctx.id, params)`), and the `app-vite` template does it through `useRoute` (Preact) or `watchRoute` and `go` (vanilla)."
 					},
 					{
+						"text": "**Never draw a Back button.** Report each screen with `api.view.page` and let the tab's Back and Forward walk it. An opened item, a detail screen or a wizard step is a route of its own, so the tab's Back returns to the list or the step before; there is no `ctx.back()`. `design-check` fails an app that draws a button whose text is \"Back\" or starts \"Back to\", an icon-only `chevron-left` or `arrow-left` button (a pager's \"Previous …\" tooltip is fine), or calls `history.back()` or `router.back()`."
+					},
+					{
 						"text": "One app can have many pages. The host gives a view string params, and the app decides what they mean (the usual one is `page`)."
 					},
 					{
@@ -3392,7 +3426,13 @@ export const GUIDES = [
 						"text": "The multi-page shell (a nav bar, one pane per page kept alive, an error pane with Retry, a router) is `--template app-pages`: `node packages/create-helenite/bin.mjs my-app --template app-pages`. It copies `router.js` and `shell.js` from `templates/movie-tv/Apps/Media`, the worked example with four pages. The agent skill `helenite-apps` has the rules for building one."
 					}
 				],
-				"links": []
+				"links": [
+					{
+						"kind": "section",
+						"id": "buttons",
+						"title": "Buttons"
+					}
+				]
 			},
 			{
 				"id": "authoring-with-a-framework-spike",
@@ -4502,7 +4542,7 @@ export const GUIDES = [
 								],
 								[
 									"Navigation",
-									"Back and Forward work. Each screen reports to the tab history."
+									"Back and Forward work. Each screen reports to the tab history. Never draw a Back button: report each screen with `api.view.page` and let the tab's Back and Forward walk it (`design-check` fails an app with \"Back\", \"Back to …\" or a lone left-arrow button)."
 								],
 								[
 									"Size",
@@ -4908,6 +4948,138 @@ export const GUIDES = [
 				"blocks": [
 					{
 						"text": "A design-review card (`ask` with `review`) asks about each section: does it need the reader's eye, or is it safe to leave on the agent's pick? Sections get a \"Worth a look\" or \"Likely fine\" chip, the first one worth a look opens, and a button folds the likely-fine ones away (`plugins/core-ask-widgets/src/review-hints.ts`). The card shows at once and the hints fill in; they never change an answer, and with no model the card is the plain one."
+					}
+				],
+				"links": []
+			}
+		]
+	},
+	{
+		"id": "app-platforms",
+		"title": "The platform for vault apps",
+		"file": "docs/dev/app-platforms.md",
+		"kind": "app",
+		"sections": [
+			{
+				"id": "intro",
+				"title": "Overview",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "Vault apps are built with **Vite**, with Preact as the framework. This page records why, so the question is settled in one place (HELENITE-532)."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "what-any-platform-has-to-produce",
+				"title": "What any platform has to produce",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "A vault app is three files: `view.js` (one ES module, everything bundled in), `view.css` and `app.md`. A sandboxed frame loads them with `connect-src 'none'` and runs scripts only from the app's own origin. Every screen goes through the route (`api.view.page`), so the tab's Back and Forward buttons work. A website-style app also wants a second output: plain HTML that search engines can read and any static host can serve."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "the-comparison",
+				"title": "The comparison",
+				"level": 2,
+				"blocks": [
+					{
+						"table": {
+							"head": [
+								"Platform",
+								"Frame output (`view.js`, `view.css`, `app.md`)",
+								"Static web export",
+								"Size of a starter",
+								"Agent ergonomics",
+								"`--app-dir`, ui-kit, theme variables"
+							],
+							"rows": [
+								[
+									"**Vite 8** + Preact (chosen)",
+									"Native: library mode, one module, no chunks",
+									"`npm run build:web` (app-site, app-docs): each route drawn at build time",
+									"~20 KB gz with ui-kit",
+									"One config, adapters as folders, React's API",
+									"Already work"
+								],
+								[
+									"Astro",
+									"Fights it: it makes HTML pages with island chunks. One module means bypassing Astro and calling Vite",
+									"Native: its main strength",
+									"Small per page",
+									"New `.astro` syntax, two ways to do each thing",
+									"ui-kit only inside islands. `--app-dir` needs a custom integration"
+								],
+								[
+									"Next.js / Remix (static export)",
+									"Fights it: multi-file chunks, its own router and runtime",
+									"Native",
+									"80 to 100 KB gz of React runtime",
+									"Familiar, but most of the API (server, data loading) does not apply",
+									"Its router fights `useRoute` and the tab's Back and Forward buttons"
+								],
+								[
+									"SvelteKit, SolidStart",
+									"Same as Next: an app shell and chunks",
+									"Native (adapter-static)",
+									"Small",
+									"Agents write Svelte and Solid less reliably than React-style code",
+									"The ui-kit glue (`Part`) written again per framework"
+								],
+								[
+									"Vite + React, Svelte or Solid (new adapters)",
+									"Native: one more adapter folder",
+									"Same as Preact",
+									"React adds ~40 KB. Svelte and Solid are small",
+									"Fine",
+									"Each adapter needs its own `src/helenite/` bindings and `Part`"
+								]
+							]
+						}
+					},
+					{
+						"text": "Vite is already the build tool underneath Astro and SvelteKit. What those frameworks add, page routing and HTML output, conflicts with the single-module frame. Helenite needed two things on top of Vite instead: a starter shaped like a website, and a step that turns the same build into static HTML."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "decisions",
+				"title": "Decisions",
+				"level": 2,
+				"blocks": [
+					{
+						"list": [
+							"**Vite stays the platform.** Astro, Next/Remix and SvelteKit all fight the single-module frame and the tab's Back and Forward buttons.",
+							"**No new framework adapter.** Preact already offers React's API at a fraction of React's size. Svelte and Solid would each need the `Part` glue and their own `src/helenite/` bindings. Adding an adapter stays cheap: it is a folder under `templates/app-vite/adapters/`.",
+							"**Web export only for content apps.** `npm run build:web` exists for `app-site` and `app-docs`, whose pages need no vault data. An `app-vite` app reads notes, so drawing it at build time would show an empty app."
+						]
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "the-web-export",
+				"title": "The web export",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "`npm run build:web` runs `vite build`, then `scripts/build-web.mjs`. That script mounts the built `view.js` in jsdom with the web shim's `api` (`src/web/web.js`) for each page, and writes `web/` in the project, never in the vault:"
+					},
+					{
+						"list": [
+							"`index.html` for each page (`/`, `/pricing/`, ...), holding the page already drawn, so it reads without script and can be indexed. Buttons that go to a page (`data-href`) are written as plain links.",
+							"`view.js` and `view.css` (the files the vault gets), and `web.js`, which mounts the app live over the drawn page. The route follows the address bar through `history`, `openUrl` opens a link, `store` is `localStorage`, and there are no notes.",
+							"`helenite.css`: the design system, the base theme's variables, the menu and a page base. Light or dark follows the visitor's system (`prefers-color-scheme`), in this file only, so the app's own CSS still uses theme variables alone.",
+							"Lucide icons beyond ui-kit's own set come from the `lucide` package at build time and are embedded in each page."
+						]
+					},
+					{
+						"text": "Pages are drawn by mounting the real app, not with `preact-render-to-string`, because ui-kit parts draw in layout effects that server rendering skips."
 					}
 				],
 				"links": []
@@ -6306,6 +6478,41 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-omnibox-ui-omnibox",
+		"title": "ui.omnibox",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const bar = ui.omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-omnibox",
+		"links": [
+			{
+				"kind": "section",
+				"id": "omnibox",
+				"title": "Address bar"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-omnibox-ui-omnibox-app",
+		"title": "ui.omnibox",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { omnibox } from \"./ui-kit.js\";\n\nconst bar = omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-omnibox",
+		"links": [
+			{
+				"kind": "section",
+				"id": "omnibox",
+				"title": "Address bar"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-confirm-ui-prompt-ui-choose-ui-form-ui-confirm-ui-prompt-ui-choose-ui-form",
 		"title": "ui.confirm, ui.prompt, ui.choose, ui.form",
 		"kind": "plugin",
@@ -6814,5 +7021,7 @@ export const DS_SECTIONS = {
 	"state-variants": "Empty and error variants",
 	"table-sort": "Sorting and tree tables",
 	"chart-select": "Clickable bar chart",
-	"armed-sticky": "Two-click buttons and sticky toolbars"
+	"armed-sticky": "Two-click buttons and sticky toolbars",
+	"omnibox": "Address bar",
+	"hero": "Hero"
 };

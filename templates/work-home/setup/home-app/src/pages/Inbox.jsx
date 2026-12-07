@@ -48,7 +48,7 @@ export default function Inbox() {
 	const draw = (el) => {
 		const byPath = new Map(emails.notes.map((n) => [n.path, n]));
 		if (stepping && !emails.loading && !emails.error) {
-			return triage(el, { api, rows, byPath, idx: at, go, status, act: setStatus, exit: () => go({ page: "inbox", status }) });
+			return triage(el, { api, rows, byPath, idx: at, go, status, act: setStatus });
 		}
 		const c = card(el, { title: "Email to triage", icon: "mail" });
 		const bar = toolbar(c.head, { label: "Inbox" });
