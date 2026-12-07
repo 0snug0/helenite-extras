@@ -354,9 +354,10 @@
 
 /* ui.omnibox: a browser address bar. At rest an icon and the location (one line, cut with an ellipsis); open, a text box
    with a scope chip and a grouped result list under it, the width of `listAnchor`. The star beside it shows a bookmark. */
-.hel-omnibox { flex: 1 1 auto; min-width: 0; position: relative; display: flex; align-items: center; gap: var(--size-4-2); height: calc(var(--header-height) - var(--size-4-2)); padding: 0 var(--size-4-2); border-radius: var(--radius-m); cursor: text; -webkit-app-region: no-drag; }
-.hel-omnibox:hover { background-color: var(--background-modifier-hover); }
-.hel-omnibox.is-open { background-color: var(--background-modifier-form-field); box-shadow: 0 0 0 2px var(--background-modifier-border-focus); }
+.hel-omnibox { flex: 1 1 auto; min-width: 0; position: relative; display: flex; align-items: center; gap: var(--size-4-2); height: calc(var(--header-height) - var(--size-4-2)); padding: 0 var(--size-4-2); border-radius: var(--radius-m); background-color: var(--background-secondary); cursor: text; -webkit-app-region: no-drag; }
+/* Filled at rest so it reads as clickable; hover lays the hover tint over that fill. */
+.hel-omnibox:hover { background-image: linear-gradient(var(--background-modifier-hover), var(--background-modifier-hover)); }
+.hel-omnibox.is-open { background-color: var(--background-modifier-form-field); background-image: none; box-shadow: 0 0 0 2px var(--background-modifier-border-focus); }
 .hel-omnibox-icon { display: flex; flex: none; color: var(--icon-color); }
 .hel-omnibox-icon svg { width: var(--icon-s); height: var(--icon-s); }
 .hel-omnibox-scope { display: contents; }
