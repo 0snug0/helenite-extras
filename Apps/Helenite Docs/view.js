@@ -272,21 +272,21 @@ e = g.slice, t = { __e: function(e, t, n, r) {
 	return e.__v.__b - t.__v.__b;
 }, k.__r = 0, s = Math.random().toString(8), c = "__d" + s, l = "__a" + s, u = /(PointerCapture)$|Capture$/i, d = 0, f = te(!1), p = te(!0), m = 0;
 // ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
-var I, L, R, de, z = 0, fe = [], B = t, pe = B.__b, me = B.__r, he = B.diffed, ge = B.__c, _e = B.unmount, ve = B.__;
-function V(e, t) {
-	B.__h && B.__h(L, e, z || t), z = 0;
+var I, L, de, fe, R = 0, pe = [], z = t, me = z.__b, he = z.__r, ge = z.diffed, _e = z.__c, ve = z.unmount, ye = z.__;
+function B(e, t) {
+	z.__h && z.__h(L, e, R || t), R = 0;
 	var n = L.__H || (L.__H = {
 		__: [],
 		__h: []
 	});
 	return e >= n.__.length && n.__.push({}), n.__[e];
 }
-function H(e) {
-	return z = 1, ye(Oe, e);
+function V(e) {
+	return R = 1, be(Ae, e);
 }
-function ye(e, t, n) {
-	var r = V(I++, 2);
-	if (r.t = e, !r.__c && (r.__ = [n ? n(t) : Oe(void 0, t), function(e) {
+function be(e, t, n) {
+	var r = B(I++, 2);
+	if (r.t = e, !r.__c && (r.__ = [n ? n(t) : Ae(void 0, t), function(e) {
 		var t = r.__N ? r.__N[0] : r.__[0], n = r.t(t, e);
 		t !== n && (r.__N = [n, r.__[1]], r.__c.setState({}));
 	}], r.__c = L, !L.__f)) {
@@ -317,110 +317,110 @@ function ye(e, t, n) {
 	}
 	return r.__N || r.__;
 }
-function be(e, t) {
-	var n = V(I++, 3);
-	!B.__s && De(n.__H, t) && (n.__ = e, n.u = t, L.__H.__h.push(n));
+function xe(e, t) {
+	var n = B(I++, 3);
+	!z.__s && ke(n.__H, t) && (n.__ = e, n.u = t, L.__H.__h.push(n));
 }
-function U(e, t) {
-	var n = V(I++, 4);
-	!B.__s && De(n.__H, t) && (n.__ = e, n.u = t, L.__h.push(n));
+function H(e, t) {
+	var n = B(I++, 4);
+	!z.__s && ke(n.__H, t) && (n.__ = e, n.u = t, L.__h.push(n));
 }
-function xe(e) {
-	return z = 5, Se(function() {
+function Se(e) {
+	return R = 5, Ce(function() {
 		return { current: e };
 	}, []);
 }
-function Se(e, t) {
-	var n = V(I++, 7);
-	return De(n.__H, t) && (n.__ = e(), n.__H = t, n.__h = e), n.__;
+function Ce(e, t) {
+	var n = B(I++, 7);
+	return ke(n.__H, t) && (n.__ = e(), n.__H = t, n.__h = e), n.__;
 }
-function Ce(e) {
-	var t = L.context[e.__c], n = V(I++, 9);
+function we(e) {
+	var t = L.context[e.__c], n = B(I++, 9);
 	return n.c = e, t ? (n.__ ?? (n.__ = !0, t.sub(L)), t.props.value) : e.__;
 }
-function we() {
-	for (var e; e = fe.shift();) {
+function Te() {
+	for (var e; e = pe.shift();) {
 		var t = e.__H;
 		if (e.__P && t) try {
-			t.__h.some(W), t.__h.some(G), t.__h = [];
+			t.__h.some(U), t.__h.some(Oe), t.__h = [];
 		} catch (n) {
-			t.__h = [], B.__e(n, e.__v);
+			t.__h = [], z.__e(n, e.__v);
 		}
 	}
 }
-B.__b = function(e) {
-	L = null, pe && pe(e);
-}, B.__ = function(e, t) {
-	e && t.__k && t.__k.__m && (e.__m = t.__k.__m), ve && ve(e, t);
-}, B.__r = function(e) {
-	me && me(e), I = 0;
+z.__b = function(e) {
+	L = null, me && me(e);
+}, z.__ = function(e, t) {
+	e && t.__k && t.__k.__m && (e.__m = t.__k.__m), ye && ye(e, t);
+}, z.__r = function(e) {
+	he && he(e), I = 0;
 	var t = (L = e.__c).__H;
-	t && (R === L ? (t.__h = [], L.__h = [], t.__.some(function(e) {
+	t && (de === L ? (t.__h = [], L.__h = [], t.__.some(function(e) {
 		e.__N && (e.__ = e.__N), e.u = e.__N = void 0;
-	})) : (t.__h.some(W), t.__h.some(G), t.__h = [], I = 0)), R = L;
-}, B.diffed = function(e) {
-	he && he(e);
+	})) : (t.__h.some(U), t.__h.some(Oe), t.__h = [], I = 0)), de = L;
+}, z.diffed = function(e) {
+	ge && ge(e);
 	var t = e.__c;
-	t && t.__H && (t.__H.__h.length && (fe.push(t) !== 1 && de === B.requestAnimationFrame || ((de = B.requestAnimationFrame) || Ee)(we)), t.__H.__.some(function(e) {
+	t && t.__H && (t.__H.__h.length && (pe.push(t) !== 1 && fe === z.requestAnimationFrame || ((fe = z.requestAnimationFrame) || De)(Te)), t.__H.__.some(function(e) {
 		e.u &&= (e.__H = e.u, void 0);
-	})), R = L = null;
-}, B.__c = function(e, t) {
+	})), de = L = null;
+}, z.__c = function(e, t) {
 	t.some(function(e) {
 		try {
-			e.__h.some(W), e.__h = e.__h.filter(function(e) {
-				return !e.__ || G(e);
+			e.__h.some(U), e.__h = e.__h.filter(function(e) {
+				return !e.__ || Oe(e);
 			});
 		} catch (n) {
 			t.some(function(e) {
 				e.__h &&= [];
-			}), t = [], B.__e(n, e.__v);
+			}), t = [], z.__e(n, e.__v);
 		}
-	}), ge && ge(e, t);
-}, B.unmount = function(e) {
-	_e && _e(e);
+	}), _e && _e(e, t);
+}, z.unmount = function(e) {
+	ve && ve(e);
 	var t, n = e.__c;
 	n && n.__H && (n.__H.__.some(function(e) {
 		try {
-			W(e);
+			U(e);
 		} catch (e) {
 			t = e;
 		}
-	}), n.__H = void 0, t && B.__e(t, n.__v));
+	}), n.__H = void 0, t && z.__e(t, n.__v));
 };
-var Te = typeof requestAnimationFrame == "function";
-function Ee(e) {
+var Ee = typeof requestAnimationFrame == "function";
+function De(e) {
 	var t, n = function() {
-		clearTimeout(r), Te && cancelAnimationFrame(t), setTimeout(e);
+		clearTimeout(r), Ee && cancelAnimationFrame(t), setTimeout(e);
 	}, r = setTimeout(n, 35);
-	Te && (t = requestAnimationFrame(n));
+	Ee && (t = requestAnimationFrame(n));
 }
-function W(e) {
+function U(e) {
 	var t = L, n = e.__c;
 	typeof n == "function" && (e.__c = void 0, n()), L = t;
 }
-function G(e) {
+function Oe(e) {
 	var t = L;
 	e.__c = e.__(), L = t;
 }
-function De(e, t) {
+function ke(e, t) {
 	return !e || e.length !== t.length || t.some(function(t, n) {
 		return t !== e[n];
 	});
 }
-function Oe(e, t) {
+function Ae(e, t) {
 	return typeof t == "function" ? t(e) : t;
 }
 // src/helenite/core.js
-var ke = ({ from: e, where: t }) => JSON.stringify([e ?? null, Object.entries(t ?? {}).sort(([e], [t]) => e < t ? -1 : 1)]), Ae = (e) => ({
+var je = ({ from: e, where: t }) => JSON.stringify([e ?? null, Object.entries(t ?? {}).sort(([e], [t]) => e < t ? -1 : 1)]), Me = (e) => ({
 	path: e.path,
 	basename: e.basename,
 	mtime: e.mtime,
 	fm: e.frontmatter ?? {}
 });
-function je(e) {
+function Ne(e) {
 	let t = /* @__PURE__ */ new Map();
 	function n(n) {
-		let r = ke(n), i = t.get(r);
+		let r = je(n), i = t.get(r);
 		if (i) return i;
 		let a = /* @__PURE__ */ new Set(), o = {
 			status: "loading",
@@ -440,7 +440,7 @@ function je(e) {
 				})));
 				s({
 					status: "ready",
-					notes: r.flat().map(Ae),
+					notes: r.flat().map(Me),
 					error: null
 				});
 			} catch (e) {
@@ -465,7 +465,7 @@ function je(e) {
 		refreshAll: () => Promise.all([...t.values()].map((e) => e.refresh()))
 	};
 }
-function Me(e) {
+function Pe(e) {
 	let t = {};
 	for (let [n, r] of Object.entries(e ?? {})) {
 		if (r == null || r === "") continue;
@@ -474,9 +474,9 @@ function Me(e) {
 	}
 	return t;
 }
-function Ne(e, t = null) {
+function Fe(e, t = null) {
 	let n = /* @__PURE__ */ new Set(), r = (e) => {
-		let n = Me(e);
+		let n = Pe(e);
 		return t && delete n.page, n;
 	}, i = r(t ? t.params : e.view?.params), a = (e) => {
 		i = e, n.forEach((e) => e(i));
@@ -498,18 +498,18 @@ function Ne(e, t = null) {
 	};
 }
 // src/helenite/format.ts
-var Pe = {
+var Ie = {
 	narrow: 0,
 	medium: 480,
 	wide: 760
-}, Fe = 16;
-function Ie(e, t, n = {}) {
-	let r = Object.entries(n.formats ?? Pe).sort((e, t) => e[1] - t[1]);
+}, Le = 16;
+function Re(e, t, n = {}) {
+	let r = Object.entries(n.formats ?? Ie).sort((e, t) => e[1] - t[1]);
 	if (!r.length) throw Error("watchFormat: name at least one format");
 	let i = (e) => r.reduce((t, [, n], r) => e >= n ? r : t, 0), a = e.clientWidth, o = a > 0, s = o ? i(a) : r.length - 1, c = !1, l = !1, u = () => {
 		if (c || (a = e.clientWidth, !a)) return;
 		let n = i(a);
-		if (o && n > s && (n = Math.max(s, i(a - Fe))), o = !0, n === s) return;
+		if (o && n > s && (n = Math.max(s, i(a - Le))), o = !0, n === s) return;
 		let l = r[s][0];
 		s = n, t(r[s][0], l);
 	}, d = e.ownerDocument.defaultView, f = d?.ResizeObserver ? new d.ResizeObserver(() => {
@@ -531,9 +531,9 @@ function Ie(e, t, n = {}) {
 	};
 }
 // ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
-var Le = 0;
+var ze = 0;
 Array.isArray;
-function K(e, n, r, i, a, o) {
+function W(e, n, r, i, a, o) {
 	n ||= {};
 	var s, c, l = n;
 	if ("ref" in l) for (c in l = {}, n) c == "ref" ? s = n[c] : l[c] = n[c];
@@ -548,7 +548,7 @@ function K(e, n, r, i, a, o) {
 		__e: null,
 		__c: null,
 		constructor: void 0,
-		__v: --Le,
+		__v: --ze,
 		__i: -1,
 		__u: 0,
 		__source: a,
@@ -558,56 +558,56 @@ function K(e, n, r, i, a, o) {
 	return t.vnode && t.vnode(u), u;
 }
 // src/helenite/index.jsx
-var Re = ue(null);
-function ze(e) {
+var Be = ue(null);
+function Ve(e) {
 	return function(t, n) {
 		let r = n && n.api ? n : null, i = r ? r.api : n, a, o = {
 			api: i,
-			notes: je(i),
+			notes: Ne(i),
 			page: r,
-			route: () => a ??= Ne(i, r)
+			route: () => a ??= Fe(i, r)
 		};
-		return le(/* @__PURE__ */ K(Re.Provider, {
+		return le(/* @__PURE__ */ W(Be.Provider, {
 			value: o,
-			children: /* @__PURE__ */ K(e, {})
+			children: /* @__PURE__ */ W(e, {})
 		}), t), () => {
 			a?.dispose(), le(null, t);
 		};
 	};
 }
-var Be = () => Ce(Re).api;
-function Ve(e) {
-	let t = Ce(Re).route(), [n, r] = H(t.get());
-	return be(() => (r(t.get()), t.subscribe(r)), [t]), [{
+var He = () => we(Be).api;
+function Ue(e) {
+	let t = we(Be).route(), [n, r] = V(t.get());
+	return xe(() => (r(t.get()), t.subscribe(r)), [t]), [{
 		...e,
 		...n
 	}, t.go];
 }
-function He(e = Pe) {
-	let [t, n] = H(null), [r, i] = H(() => Object.keys(e).reduce((t, n) => e[n] > e[t] ? n : t));
-	return U(() => {
+function We(e = Ie) {
+	let [t, n] = V(null), [r, i] = V(() => Object.keys(e).reduce((t, n) => e[n] > e[t] ? n : t));
+	return H(() => {
 		if (!t) return;
-		let n = Ie(t, i, { formats: e });
+		let n = Re(t, i, { formats: e });
 		return i(n.format), n.stop;
 	}, [t, JSON.stringify(e)]), [n, r];
 }
-var Ue = (e, t) => {
+var Ge = (e, t) => {
 	e.dataset.icon = t;
 };
-function We(e) {
-	Ue = e;
+function Ke(e) {
+	Ge = e;
 }
-function q(e, t) {
-	Ue(e, t);
+function G(e, t) {
+	Ge(e, t);
 }
 // ../ui/src/button.ts
-function Ge(e, t) {
+function K(e, t) {
 	let n = t.variant ?? "default";
 	if (n === "icon" && !t.label) throw Error("ui.button: an icon button needs a label");
 	let r = e.ownerDocument.createElement("button");
 	if (r.type = "button", r.classList.add("hel-button"), n !== "default" && r.classList.add(`is-${n}`), n === "primary" && r.classList.add("mod-cta"), n === "danger" && r.classList.add("mod-warning"), n === "icon" && r.classList.add("clickable-icon"), t.label && r.setAttribute("aria-label", t.label), t.icon) {
 		let e = r.ownerDocument.createElement("span");
-		e.classList.add("hel-button-icon"), q(e, t.icon), r.appendChild(e);
+		e.classList.add("hel-button-icon"), G(e, t.icon), r.appendChild(e);
 	}
 	let i = null, a = (e) => {
 		i || (i = r.ownerDocument.createElement("span"), i.classList.add("hel-button-text"), r.appendChild(i)), i.textContent = e;
@@ -637,30 +637,30 @@ function Ge(e, t) {
 	};
 }
 // ../ui/src/states.ts
-function J(e, t, n, r) {
+function q(e, t, n, r) {
 	let i = e.ownerDocument.createElement(t);
 	return i.classList.add(...n), r !== void 0 && (i.textContent = r), e.appendChild(i), i;
 }
-function Ke(e, t, n = "default") {
-	return J(e, "span", ["hel-badge", `is-${n}`], t);
+function qe(e, t, n = "default") {
+	return q(e, "span", ["hel-badge", `is-${n}`], t);
 }
 // ../ui/src/badges.ts
-function qe(e, t, n = {}) {
-	let r = J(e, "span", ["hel-chip", `is-${n.tone ?? "default"}`]);
+function Je(e, t, n = {}) {
+	let r = q(e, "span", ["hel-chip", `is-${n.tone ?? "default"}`]);
 	if (n.icon) {
-		let e = J(r, "span", ["hel-chip-icon"]);
-		e.setAttribute("aria-hidden", "true"), q(e, n.icon);
+		let e = q(r, "span", ["hel-chip-icon"]);
+		e.setAttribute("aria-hidden", "true"), G(e, n.icon);
 	}
 	if (r.append(t), n.title && (r.title = n.title), n.onRemove) {
-		let e = n.onRemove, i = J(r, "button", ["hel-chip-remove", "clickable-icon"]);
-		i.type = "button", i.setAttribute("aria-label", `Remove ${t}`), q(i, "x"), i.addEventListener("click", (t) => {
+		let e = n.onRemove, i = q(r, "button", ["hel-chip-remove", "clickable-icon"]);
+		i.type = "button", i.setAttribute("aria-label", `Remove ${t}`), G(i, "x"), i.addEventListener("click", (t) => {
 			t.stopPropagation(), r.remove(), e();
 		});
 	}
 	return r;
 }
 // ../ui/src/tabs.ts
-function Je(e, t) {
+function Ye(e, t) {
 	let n = e.ownerDocument, r = n.createElement("div");
 	r.classList.add("hel-tabs"), r.setAttribute("role", "tablist");
 	let i = t.value, a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map(), s = () => {
@@ -693,18 +693,18 @@ function Je(e, t) {
 	};
 }
 // ../ui/src/toolbar.ts
-function Ye(e, t = {}) {
+function Xe(e, t = {}) {
 	let n = e.ownerDocument.createElement("div");
 	return n.classList.add("hel-toolbar"), t.sticky && n.classList.add("is-sticky"), n.setAttribute("role", "toolbar"), t.label && n.setAttribute("aria-label", t.label), e.appendChild(n), n;
 }
 // ../ui/src/card.ts
-var Xe = 2400;
-function Ze(e, t = {}) {
-	let n = J(e, "div", ["hel-card"]);
+var Ze = 2400;
+function Qe(e, t = {}) {
+	let n = q(e, "div", ["hel-card"]);
 	t.compact && n.classList.add("is-compact"), t.attention && n.classList.add("is-attention"), t.sticky && n.classList.add("is-sticky"), t.prose && n.classList.add("is-prose");
-	let r = J(n, "div", ["hel-card-head"]);
-	t.icon && q(J(r, "span", ["hel-card-icon"]), t.icon);
-	let i = t.title === void 0 ? null : J(r, "div", ["hel-card-title"], t.title), a = J(n, "div", ["hel-card-body"]), o = J(n, "div", ["hel-card-footer"]), s = "default", c = (e) => {
+	let r = q(n, "div", ["hel-card-head"]);
+	t.icon && G(q(r, "span", ["hel-card-icon"]), t.icon);
+	let i = t.title === void 0 ? null : q(r, "div", ["hel-card-title"], t.title), a = q(n, "div", ["hel-card-body"]), o = q(n, "div", ["hel-card-footer"]), s = "default", c = (e) => {
 		n.classList.remove(`is-${s}`), s = e, e !== "default" && n.classList.add(`is-${e}`);
 	};
 	c(t.tone ?? "default");
@@ -720,26 +720,26 @@ function Ze(e, t = {}) {
 		setTone: c,
 		setBusy: l,
 		pulse: () => {
-			clearTimeout(u), n.classList.add("is-pulse"), u = setTimeout(() => n.classList.remove("is-pulse"), Xe);
+			clearTimeout(u), n.classList.add("is-pulse"), u = setTimeout(() => n.classList.remove("is-pulse"), Ze);
 		}
 	};
 }
 // ../ui/src/key-value.ts
-function Qe(e, t) {
-	let n = J(e, "dl", ["hel-kv"]);
+function $e(e, t) {
+	let n = q(e, "dl", ["hel-kv"]);
 	for (let e of t) {
-		let t = J(n, "div", ["hel-kv-row"]);
-		J(t, "dt", ["hel-kv-key"], e.key);
-		let r = J(t, "dd", ["hel-kv-value"]), i = e.value;
+		let t = q(n, "div", ["hel-kv-row"]);
+		q(t, "dt", ["hel-kv-key"], e.key);
+		let r = q(t, "dd", ["hel-kv-value"]), i = e.value;
 		if (typeof i == "string" ? i === "" : Array.isArray(i) && i.length === 0) r.classList.add("is-empty"), r.textContent = e.empty ?? "None";
 		else if (typeof i == "string") r.textContent = i;
 		else if (Array.isArray(i)) {
-			let t = J(r, "ul", []);
+			let t = q(r, "ul", []);
 			for (let n of i) {
-				let r = J(t, "li", [], n);
+				let r = q(t, "li", [], n);
 				if (e.isNew?.(n)) {
 					let t = e.newTone ?? "accent";
-					r.classList.add("is-new"), t === "warning" && r.classList.add("is-warning"), r.append(" "), Ke(r, "new", t);
+					r.classList.add("is-new"), t === "warning" && r.classList.add("is-warning"), r.append(" "), qe(r, "new", t);
 				}
 			}
 		} else r.appendChild(i);
@@ -747,66 +747,66 @@ function Qe(e, t) {
 	return n;
 }
 // ../ui/src/column-grid.ts
-function $e(e, t = {}) {
-	let n = J(e, "div", ["hel-column-grid"]);
+function et(e, t = {}) {
+	let n = q(e, "div", ["hel-column-grid"]);
 	return t.min !== void 0 && n.style.setProperty("--hel-column-min", `${t.min}px`), n;
 }
 // ../ui-kit/src/bridge.ts
-var et = null, tt = [];
-function nt(e) {
-	tt.push(e);
+var tt = null, nt = [];
+function rt(e) {
+	nt.push(e);
 }
-function rt() {
-	return et;
+function it() {
+	return tt;
 }
 // ../ui-kit/src/icons.ts
-var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
+var J = (e) => ["path", { d: e }], Y = (e, t, n) => ["circle", {
 	cx: String(e),
 	cy: String(t),
 	r: String(n)
-}], Z = (e, t, n, r) => ["line", {
+}], X = (e, t, n, r) => ["line", {
 	x1: String(e),
 	y1: String(t),
 	x2: String(n),
 	y2: String(r)
-}], it = {
-	"chevron-left": [Y("m15 18-6-6 6-6")],
-	"chevron-right": [Y("m9 18 6-6-6-6")],
-	"chevron-down": [Y("m6 9 6 6 6-6")],
-	x: [Y("M18 6 6 18"), Y("m6 6 12 12")],
-	"rotate-ccw": [Y("M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"), Y("M3 3v5h5")],
-	"undo-2": [Y("M9 14 4 9l5-5"), Y("M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11")],
-	home: [Y("M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"), Y("M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")],
-	settings: [Y("M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"), X(12, 12, 3)],
-	power: [Y("M12 2v10"), Y("M18.4 6.6a9 9 0 1 1-12.77.04")],
+}], at = {
+	"chevron-left": [J("m15 18-6-6 6-6")],
+	"chevron-right": [J("m9 18 6-6-6-6")],
+	"chevron-down": [J("m6 9 6 6 6-6")],
+	x: [J("M18 6 6 18"), J("m6 6 12 12")],
+	"rotate-ccw": [J("M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"), J("M3 3v5h5")],
+	"undo-2": [J("M9 14 4 9l5-5"), J("M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11")],
+	home: [J("M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"), J("M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z")],
+	settings: [J("M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"), Y(12, 12, 3)],
+	power: [J("M12 2v10"), J("M18.4 6.6a9 9 0 1 1-12.77.04")],
 	"trash-2": [
-		Y("M3 6h18"),
-		Y("M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"),
-		Y("M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"),
-		Z(10, 11, 10, 17),
-		Z(14, 11, 14, 17)
+		J("M3 6h18"),
+		J("M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"),
+		J("M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"),
+		X(10, 11, 10, 17),
+		X(14, 11, 14, 17)
 	],
 	"external-link": [
-		Y("M15 3h6v6"),
-		Y("M10 14 21 3"),
-		Y("M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6")
+		J("M15 3h6v6"),
+		J("M10 14 21 3"),
+		J("M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6")
 	],
-	"circle-minus": [X(12, 12, 10), Y("M8 12h8")],
-	"arrow-up": [Y("m5 12 7-7 7 7"), Y("M12 19V5")],
-	"arrow-down": [Y("M12 5v14"), Y("m19 12-7 7-7-7")],
+	"circle-minus": [Y(12, 12, 10), J("M8 12h8")],
+	"arrow-up": [J("m5 12 7-7 7 7"), J("M12 19V5")],
+	"arrow-down": [J("M12 5v14"), J("m19 12-7 7-7-7")],
 	"refresh-cw": [
-		Y("M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"),
-		Y("M21 3v5h-5"),
-		Y("M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"),
-		Y("M8 16H3v5")
+		J("M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"),
+		J("M21 3v5h-5"),
+		J("M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"),
+		J("M8 16H3v5")
 	],
 	"more-horizontal": [
-		X(12, 12, 1),
-		X(19, 12, 1),
-		X(5, 12, 1)
+		Y(12, 12, 1),
+		Y(19, 12, 1),
+		Y(5, 12, 1)
 	],
-	check: [Y("M20 6 9 17l-5-5")],
-	plus: [Y("M5 12h14"), Y("M12 5v14")],
+	check: [J("M20 6 9 17l-5-5")],
+	plus: [J("M5 12h14"), J("M12 5v14")],
 	copy: [["rect", {
 		width: "14",
 		height: "14",
@@ -814,12 +814,12 @@ var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
 		y: "8",
 		rx: "2",
 		ry: "2"
-	}], Y("M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2")],
-	search: [X(11, 11, 8), Y("m21 21-4.3-4.3")],
+	}], J("M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2")],
+	search: [Y(11, 11, 8), J("m21 21-4.3-4.3")],
 	"align-justify": [
-		Z(3, 6, 21, 6),
-		Z(3, 12, 21, 12),
-		Z(3, 18, 21, 18)
+		X(3, 6, 21, 6),
+		X(3, 12, 21, 12),
+		X(3, 18, 21, 18)
 	],
 	"rows-2": [["rect", {
 		width: "18",
@@ -827,7 +827,7 @@ var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
 		x: "3",
 		y: "3",
 		rx: "2"
-	}], Y("M3 12h18")],
+	}], J("M3 12h18")],
 	"panel-left-close": [
 		["rect", {
 			width: "18",
@@ -836,8 +836,8 @@ var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
 			y: "3",
 			rx: "2"
 		}],
-		Y("M9 3v18"),
-		Y("m16 15-3-3 3-3")
+		J("M9 3v18"),
+		J("m16 15-3-3 3-3")
 	],
 	"panel-left-open": [
 		["rect", {
@@ -847,12 +847,12 @@ var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
 			y: "3",
 			rx: "2"
 		}],
-		Y("M9 3v18"),
-		Y("m14 9 3 3-3 3")
+		J("M9 3v18"),
+		J("m14 9 3 3-3 3")
 	]
-}, at = "http://www.w3.org/2000/svg", ot = /^[a-z0-9][a-z0-9-]{0,63}$/, st = 100, ct = (e) => e.replace(/^lucide-/, ""), lt = (e, t, n) => {
-	let r = e.ownerDocument, i = r.createElementNS(at, "svg"), a = {
-		xmlns: at,
+}, ot = "http://www.w3.org/2000/svg", st = /^[a-z0-9][a-z0-9-]{0,63}$/, ct = 100, lt = (e) => e.replace(/^lucide-/, ""), ut = (e, t, n) => {
+	let r = e.ownerDocument, i = r.createElementNS(ot, "svg"), a = {
+		xmlns: ot,
 		width: "24",
 		height: "24",
 		viewBox: "0 0 24 24",
@@ -866,46 +866,46 @@ var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
 	};
 	for (let [e, t] of Object.entries(a)) i.setAttribute(e, t);
 	for (let [e, t] of n) {
-		let n = r.createElementNS(at, e);
+		let n = r.createElementNS(ot, e);
 		for (let [e, r] of Object.entries(t)) n.setAttribute(e, r);
 		i.appendChild(n);
 	}
 	return i;
-}, ut = (e, t, n) => {
-	e.querySelector(":scope > svg.svg-icon")?.remove(), e.prepend(lt(e, t, n));
-}, dt = /* @__PURE__ */ new Map(), Q = /* @__PURE__ */ new Map(), ft = !1;
-function pt() {
-	!ft && Q.size && (ft = !0, queueMicrotask(mt));
-}
+}, dt = (e, t, n) => {
+	e.querySelector(":scope > svg.svg-icon")?.remove(), e.prepend(ut(e, t, n));
+}, ft = /* @__PURE__ */ new Map(), Z = /* @__PURE__ */ new Map(), pt = !1;
 function mt() {
-	ft = !1;
-	let e = rt()?.ui;
+	!pt && Z.size && (pt = !0, queueMicrotask(ht));
+}
+function ht() {
+	pt = !1;
+	let e = it()?.ui;
 	if (!e) return;
-	let t = Q;
-	if (Q = /* @__PURE__ */ new Map(), !e.icons) return;
+	let t = Z;
+	if (Z = /* @__PURE__ */ new Map(), !e.icons) return;
 	let n = [...t.keys()];
-	for (let r = 0; r < n.length; r += st) {
-		let i = n.slice(r, r + st);
+	for (let r = 0; r < n.length; r += ct) {
+		let i = n.slice(r, r + ct);
 		e.icons(i).then((e) => {
 			for (let n of i) {
 				let r = Object.hasOwn(e, n) ? e[n] : null;
-				if (dt.set(n, r), r) for (let e of t.get(n)) ct(e.dataset.icon ?? "") === n && ut(e, n, r);
+				if (ft.set(n, r), r) for (let e of t.get(n)) lt(e.dataset.icon ?? "") === n && dt(e, n, r);
 			}
 		}).catch((e) => console.error(e));
 	}
 }
-nt(() => {
-	dt.clear(), pt();
-}), We((e, t) => {
+rt(() => {
+	ft.clear(), mt();
+}), Ke((e, t) => {
 	e.dataset.icon = t;
-	let n = ct(t), r = Object.hasOwn(it, n) ? it[n] : dt.get(n);
-	if (r) return e.replaceChildren(lt(e, n, r));
-	if (e.querySelector(":scope > svg.svg-icon")?.remove(), r === null || !ot.test(n)) return;
-	let i = Q.get(n);
-	i || Q.set(n, i = /* @__PURE__ */ new Set()), i.add(e), pt();
+	let n = lt(t), r = Object.hasOwn(at, n) ? at[n] : ft.get(n);
+	if (r) return e.replaceChildren(ut(e, n, r));
+	if (e.querySelector(":scope > svg.svg-icon")?.remove(), r === null || !st.test(n)) return;
+	let i = Z.get(n);
+	i || Z.set(n, i = /* @__PURE__ */ new Set()), i.add(e), mt();
 });
 // src/content/index.js
-var ht = [
+var Q = [
 	{
 		id: "write",
 		title: "Write",
@@ -1186,67 +1186,129 @@ var ht = [
 			},
 			{
 				id: "publish",
-				title: "Publishing",
-				summary: "Open an app as a web page. Hosted publishing is planned.",
-				planned: !0,
-				body: ["This page is an example: the same app runs in Helenite and as a static page. Publishing apps from Helenite to a web address is planned and not available yet."],
-				points: ["Same code in the app and on the web", "Hosted publishing: planned"],
-				where: []
+				title: "Publishing and addresses",
+				summary: "Open a vault or an app at a web address, for the people you invite.",
+				body: ["Publishing puts a vault or an app at a web address such as name.helenite.app. Your computer connects out to helenite.app, so there is no tunnel to set up, and visitors sign in with an invite link or Google before they see anything.", "Readable while your computer is off (Cloud) is planned and not available yet."],
+				points: [
+					"A free name.helenite.app address",
+					"Invite links or Google sign-in",
+					"Cloud: planned"
+				],
+				where: ["core-publish", "services/relay"]
+			},
+			{
+				id: "vibe",
+				title: "The build loop",
+				summary: "Scaffold an app, change it by chat with Claude Code, and see it at its address.",
+				body: ["Start an app with create-helenite in your vault. Ask Claude Code, in a terminal pane beside it, to change it. The app reloads in its tab as it is rebuilt, and once published it is at the same address every time.", "This guide is built the same way: one app that runs in Helenite and as a web page."],
+				points: [
+					"create-helenite scaffolds the app",
+					"Claude Code works in the same folder",
+					"A sandboxed app tab and a web address"
+				],
+				where: [
+					"packages/create-helenite",
+					"core-terminal",
+					"core-app-host",
+					"core-publish"
+				]
 			}
 		]
 	}
-], gt = (e) => ht.find((t) => t.id === e) ?? null, _t = (e, t) => e?.features.find((e) => e.id === t) ?? null;
+], gt = (e) => Q.find((t) => t.id === e) ?? null, _t = (e, t) => e?.features.find((e) => e.id === t) ?? null, vt = {
+	problem: "You build an app with Claude Code, and then you have to ask where it runs and whether it is still up. Helenite gives each app one address, and the app stays in the folder Claude Code works in.",
+	obsidian: "Like Obsidian: a vault of markdown notes you open on your computer, with Obsidian plugins and themes running in it.",
+	vscode: "Like VS Code: a workspace for working on code with an AI agent, with terminals, git and agent panes beside your notes.",
+	loop: "Scaffold an app with create-helenite, change it by chat with Claude Code, and see it in an app tab and at its address.",
+	links: [{
+		page: "build",
+		feature: "vibe",
+		text: "The build loop"
+	}, {
+		page: "build",
+		feature: "publish",
+		text: "Addresses"
+	}]
+};
 // src/kit.jsx
 function $({ draw: e, deps: t }) {
-	let n = xe(null);
-	return U(() => {
+	let n = Se(null);
+	return H(() => {
 		let t = n.current;
 		t.replaceChildren();
 		let r = e(t);
 		return () => {
 			typeof r == "function" && r(), t.replaceChildren();
 		};
-	}, t), /* @__PURE__ */ K("div", {
+	}, t), /* @__PURE__ */ W("div", {
 		ref: n,
 		class: "hel-contents"
 	});
 }
 // src/pages/Group.jsx
-function vt({ group: e, go: t }) {
-	return /* @__PURE__ */ K("div", {
+function yt(e, t, n) {
+	let r = Qe(e, {
+		title: "Why Helenite",
+		prose: !0
+	});
+	r.el.dataset.intro = "";
+	for (let e of [
+		t.problem,
+		t.obsidian,
+		t.vscode,
+		t.loop
+	]) {
+		let t = r.body.ownerDocument.createElement("p");
+		t.textContent = e, r.body.append(t);
+	}
+	for (let e of t.links) K(r.footer, {
+		text: e.text,
+		icon: "arrow-right",
+		onClick: () => n(e)
+	});
+}
+function bt({ group: e, intro: t, go: n, open: r }) {
+	return /* @__PURE__ */ W("div", {
 		class: "hel-page hdocs-group",
-		children: [/* @__PURE__ */ K("p", {
-			class: "hdocs-muted hdocs-intro",
-			children: e.intro
-		}), /* @__PURE__ */ K($, {
-			draw: (n) => {
-				let r = $e(n, { min: 240 });
-				for (let n of e.features) {
-					let e = Ze(r, { title: n.title });
-					e.el.dataset.feature = n.id, n.planned && qe(e.head, "Planned");
-					let i = e.body.ownerDocument.createElement("div");
-					i.className = "hdocs-muted", i.textContent = n.summary, e.body.append(i), Ge(e.footer, {
-						text: "Read more",
-						icon: "arrow-right",
-						onClick: () => t({ feature: n.id })
-					});
-				}
-			},
-			deps: [e]
-		})]
+		children: [
+			t && /* @__PURE__ */ W($, {
+				draw: (e) => yt(e, t, r),
+				deps: [t]
+			}),
+			/* @__PURE__ */ W("p", {
+				class: "hdocs-muted hdocs-intro",
+				children: e.intro
+			}),
+			/* @__PURE__ */ W($, {
+				draw: (t) => {
+					let r = et(t, { min: 240 });
+					for (let t of e.features) {
+						let e = Qe(r, { title: t.title });
+						e.el.dataset.feature = t.id, t.planned && Je(e.head, "Planned");
+						let i = e.body.ownerDocument.createElement("div");
+						i.className = "hdocs-muted", i.textContent = t.summary, e.body.append(i), K(e.footer, {
+							text: "Read more",
+							icon: "arrow-right",
+							onClick: () => n({ feature: t.id })
+						});
+					}
+				},
+				deps: [e]
+			})
+		]
 	});
 }
 // src/pages/Feature.jsx
-function yt({ api: e, group: t, feature: n, go: r }) {
-	return /* @__PURE__ */ K("div", {
+function xt({ api: e, group: t, feature: n, go: r }) {
+	return /* @__PURE__ */ W("div", {
 		class: "hel-page is-readable hdocs-feature",
-		children: /* @__PURE__ */ K($, {
+		children: /* @__PURE__ */ W($, {
 			draw: (i) => {
-				let a = Ze(i, {
+				let a = Qe(i, {
 					title: n.title,
 					prose: !0
 				});
-				n.planned && qe(a.head, "Planned");
+				n.planned && Je(a.head, "Planned");
 				let o = a.body.ownerDocument;
 				for (let e of n.body) {
 					let t = o.createElement("p");
@@ -1257,14 +1319,14 @@ function yt({ api: e, group: t, feature: n, go: r }) {
 					let t = o.createElement("li");
 					t.textContent = e, s.append(t);
 				}
-				a.body.append(s), n.where.length && Qe(a.body, [{
+				a.body.append(s), n.where.length && $e(a.body, [{
 					key: "Where it lives",
 					value: n.where
-				}]), Ge(a.footer, {
+				}]), K(a.footer, {
 					text: `All of ${t.title}`,
 					icon: "arrow-left",
 					onClick: () => r({})
-				}), n.open && Ge(a.footer, {
+				}), n.open && K(a.footer, {
 					text: n.open.text,
 					icon: "external-link",
 					variant: "primary",
@@ -1276,27 +1338,27 @@ function yt({ api: e, group: t, feature: n, go: r }) {
 	});
 }
 // src/App.jsx
-var bt = {
+var St = {
 	write: "Write",
 	agents: "Agents",
 	ship: "Ship",
 	build: "Build"
 };
-function xt() {
-	let e = Be(), [t, n] = Ve({}), [r, i] = He(), a = gt(t.page) ?? ht[0], o = _t(a, t.feature), s = i === "narrow", c = xe(null);
-	return U(() => c.current?.setValue(a.id), [a.id]), /* @__PURE__ */ K("div", {
+function Ct() {
+	let e = He(), [t, n] = Ue({}), [r, i] = We(), a = gt(t.page) ?? Q[0], o = _t(a, t.feature), s = i === "narrow", c = Se(null);
+	return H(() => c.current?.setValue(a.id), [a.id]), /* @__PURE__ */ W("div", {
 		class: "app hdocs-app",
 		ref: r,
-		children: [/* @__PURE__ */ K($, {
+		children: [/* @__PURE__ */ W($, {
 			draw: (e) => {
-				let t = Ye(e, {
+				let t = Xe(e, {
 					sticky: !0,
 					label: "Sections"
 				});
-				return c.current = Je(t, {
-					tabs: ht.map((e) => ({
+				return c.current = Ye(t, {
+					tabs: Q.map((e) => ({
 						id: e.id,
-						text: s ? bt[e.id] : e.title
+						text: s ? St[e.id] : e.title
 					})),
 					value: a.id,
 					onSelect: (e) => n({ page: e })
@@ -1308,7 +1370,7 @@ function xt() {
 				};
 			},
 			deps: [s]
-		}), o ? /* @__PURE__ */ K(yt, {
+		}), o ? /* @__PURE__ */ W(xt, {
 			api: e,
 			group: a,
 			feature: o,
@@ -1316,15 +1378,20 @@ function xt() {
 				page: a.id,
 				...e
 			})
-		}) : /* @__PURE__ */ K(vt, {
+		}) : /* @__PURE__ */ W(bt, {
 			group: a,
+			intro: a === Q[0] ? vt : null,
 			go: (e) => n({
 				page: a.id,
 				...e
+			}),
+			open: ({ page: e, feature: t }) => n({
+				page: e,
+				feature: t
 			})
 		})]
 	});
 }
 // src/main.jsx
-var St = ze(xt);
-export { St as default };
+var wt = Ve(Ct);
+export { wt as default };

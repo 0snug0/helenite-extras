@@ -43,12 +43,25 @@ export default {
 		},
 		{
 			id: "publish",
-			title: "Publishing",
-			summary: "Open an app as a web page. Hosted publishing is planned.",
-			planned: true,
-			body: ["This page is an example: the same app runs in Helenite and as a static page. Publishing apps from Helenite to a web address is planned and not available yet."],
-			points: ["Same code in the app and on the web", "Hosted publishing: planned"],
-			where: [],
+			title: "Publishing and addresses",
+			summary: "Open a vault or an app at a web address, for the people you invite.",
+			body: [
+				"Publishing puts a vault or an app at a web address such as name.helenite.app. Your computer connects out to helenite.app, so there is no tunnel to set up, and visitors sign in with an invite link or Google before they see anything.",
+				"Readable while your computer is off (Cloud) is planned and not available yet.",
+			],
+			points: ["A free name.helenite.app address", "Invite links or Google sign-in", "Cloud: planned"],
+			where: ["core-publish", "services/relay"],
+		},
+		{
+			id: "vibe",
+			title: "The build loop",
+			summary: "Scaffold an app, change it by chat with Claude Code, and see it at its address.",
+			body: [
+				"Start an app with create-helenite in your vault. Ask Claude Code, in a terminal pane beside it, to change it. The app reloads in its tab as it is rebuilt, and once published it is at the same address every time.",
+				"This guide is built the same way: one app that runs in Helenite and as a web page.",
+			],
+			points: ["create-helenite scaffolds the app", "Claude Code works in the same folder", "A sandboxed app tab and a web address"],
+			where: ["packages/create-helenite", "core-terminal", "core-app-host", "core-publish"],
 		},
 	],
 };

@@ -101,9 +101,22 @@ describe("Helenite Docs", () => {
 		expect(tab.opened).toEqual(["plugin-studio"]);
 	});
 
-	it("marks what is not shipped as planned", async () => {
-		await open({ params: { page: "build" } });
-		expect(root.querySelector('[data-feature="publish"]').textContent).toContain("Planned");
+	it("opens with the intro, whose buttons open the features that answer it", async () => {
+		const { tab } = await open();
+		const intro = root.querySelector("[data-intro]");
+		expect(intro.textContent).toMatch(/Obsidian/);
+		expect(intro.textContent).toMatch(/VS Code/);
+		expect(intro.textContent).toMatch(/create-helenite/);
+		[...intro.querySelectorAll("button")].find((b) => b.textContent.trim() === "The build loop").click();
+		await flush();
+		expect(tab.current).toEqual({ page: "build", feature: "vibe" });
+		await clickTab("agents");
+		expect(root.querySelector("[data-intro]")).toBeNull();
+	});
+
+	it("calls only Cloud planned", async () => {
+		await open({ params: { page: "build", feature: "publish" } });
+		expect(root.textContent).toContain("Cloud: planned");
 	});
 
 	it("draws in a sidebar and an embed", async () => {

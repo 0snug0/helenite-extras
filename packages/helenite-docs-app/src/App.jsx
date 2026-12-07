@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef } from "preact/hooks";
 import { tabs, toolbar } from "@helenite/ui-kit";
 import { useApi, useFormat, useRoute } from "./helenite/index.jsx";
 import { GROUPS, featureOf, groupOf } from "./content/index.js";
+import INTRO from "./content/intro.js";
 import Group from "./pages/Group.jsx";
 import Feature from "./pages/Feature.jsx";
 import { Kit } from "./kit.jsx";
@@ -42,7 +43,7 @@ export default function App() {
 			<Kit draw={nav} deps={[narrow]} />
 			{feature
 				? <Feature api={api} group={group} feature={feature} go={(next) => go({ page: group.id, ...next })} />
-				: <Group group={group} go={(next) => go({ page: group.id, ...next })} />}
+				: <Group group={group} intro={group === GROUPS[0] ? INTRO : null} go={(next) => go({ page: group.id, ...next })} open={({ page, feature: f }) => go({ page, feature: f })} />}
 		</div>
 	);
 }

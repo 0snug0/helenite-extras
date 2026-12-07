@@ -21,7 +21,9 @@ A guide to Helenite's features for people who have not used it yet and people wh
 - **Write**: the markdown workspace, vaults and Home, files, properties and boards, import.
 - **Agents**: the AI Harness, session notes, interactive questions, the IDE and MCP bridge, reusable agents, subagents and the inbox.
 - **Plan and ship**: the Work Queue, interactive design docs, the web browser, the Git manager, accounts, usage and local models.
-- **Build apps**: micro-apps, connectors, the design system, `create-helenite`, and publishing (planned).
+- **Build apps**: micro-apps, connectors, the design system, `create-helenite`, publishing at a `name.helenite.app` address, and the build loop (scaffold, change by chat with Claude Code, open at its address).
+
+The first page opens with why: the problem Helenite answers, how it is like Obsidian and like VS Code, and the build loop.
 
 Each group is a page of cards and each card opens its own page. Every one is a screen of its own: the tab's Back and Forward buttons walk them, and a note can link to any of them.
 
