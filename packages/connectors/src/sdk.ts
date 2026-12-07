@@ -24,7 +24,18 @@ export type SettingValue = string | number | boolean;
 export interface ConnectorCalendarEvent {
   id: string; calendarId: string; summary: string; start: string; end: string; allDay: boolean; location?: string; htmlLink?: string; account: string;
 }
+export interface ConnectorMailSummary { id: string; threadId: string; from: string; subject: string; date: string; snippet: string; account: string }
+export interface ConnectorMailFile { id: string; name: string; mimeType: string; size: number }
+export interface ConnectorMailMessage {
+  id: string; threadId: string; from: string; subject: string; date: string; snippet: string;
+  to: string[]; cc: string[]; text: string; attachments: string[]; files?: ConnectorMailFile[];
+  messageIdHeader?: string; references?: string; replyTo?: string; internalDate?: number; labels?: string[];
+}
 export interface ConnectorAccounts {
+  // Mail reads, optional: a host without them serves no gmail data. Ids are the provider's own, not the agent tools' opaque ids.
+  mailMessages?(o: { query: string; accounts?: string[]; limit?: number }): Promise<{ messages: ConnectorMailSummary[]; errors: { account: string; message: string }[] }>;
+  mailThread?(o: { account: string; threadId: string }): Promise<{ id: string; account: string; messages: ConnectorMailMessage[] }>;
+  mailAttachment?(o: { account: string; messageId: string; attachmentId: string }): Promise<{ data: string; size: number; account: string }>;
   calendarEvents(o: { from: string; to: string; accounts?: string[] }): Promise<{ events: ConnectorCalendarEvent[]; errors: { account: string; message: string }[] }>;
   list(): { id: string; label: string; provider: string; services: string[] }[];
 }

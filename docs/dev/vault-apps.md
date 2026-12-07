@@ -112,6 +112,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | --- | --- |
 | `api.vault.read(path)`, `api.vault.list(glob)` | a matching `vault.read` glob |
 | `api.vault.write(path, text)` | a matching `vault.write` glob |
+| `api.vault.writeBinary(path, base64)` | a matching `vault.write` glob; bytes as base64, at most 25 MB (an attachment, an image) |
 | `api.notes.query({ from, where })` | `vault.read`; returns `[{ path, basename, frontmatter, mtime }]` |
 | `api.notes.update(path, patch)` | `vault.write`; patches frontmatter (`null` deletes a key) |
 | `api.store.get(key)`, `set`, `delete`, `all` | nothing: the app's own JSON store |
@@ -119,7 +120,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.secrets.status()`, `api.secrets.prompt(name)` | a declared secret. There is no way to read a secret's value. |
 | `api.workspace.openNote(path)` | `vault.read` |
 | `api.workspace.openUrl(url)`, `api.workspace.openApp(id, { params })` | nothing (`http` and `https` links only); `params` open the app's view on a page (see Pages and deep links) |
-| `api.connectors.<id>.<method>(...)` | the id in `connectors` |
+| `api.connectors.<id>.<method>(...)` | the id in `connectors`. Account-backed ones read the accounts granted to the vault (Settings → Accounts): `google-calendar`, `calendar`, and `gmail` (read-only: `searchMessages({ query, max })`, `readThread(threadId)`, `readAttachment(messageId, attachmentId)`, with Gmail's own ids) |
 | `api.data.list(contract)`, `api.data.act(contract, action, record)` | the contract in `data` |
 | `api.ui.modal(spec)`, `api.ui.menu(spec)`, `api.ui.notice(text, { kind?, timeoutMs? })` | nothing: drawn by the host (see the UI kit below, which builds these specs) |
 | `api.ui.icons(names)` | nothing: up to 100 Lucide names in; `{ name: [[tag, attrs], …] }` out, the shapes of a 24x24 stroked icon, with unknown names left out (the UI kit draws them for you) |
