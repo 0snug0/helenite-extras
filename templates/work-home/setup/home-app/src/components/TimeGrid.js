@@ -7,6 +7,7 @@
 import { renderIcon } from "../ui-kit.js";
 import { allDayOn, boxOf, columnLayout, hourRange, indexAt, layoutDay, nowTop, topOf } from "../lib/timegrid.js";
 import { parseYmd, ymd } from "../lib/dates.js";
+import { hideTip as hideTipFor, showTipFor } from "../lib/tooltip.js";
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const KEEP_MS = 10 * 60 * 1000; // a scroll made in the last 10 minutes survives a redraw
@@ -130,19 +131,17 @@ export function timeGrid(parent, o) {
 			cols.set(d, col);
 		}
 
-		// Hover text: one tip for the grid, under the card, at once (a native title waits about a second).
-		const tip = div(root, "home-tip");
-		tip.hidden = true;
+		// Hover text: the app's one tip, under the card (or the scroll area's bottom), at once (a native title waits
+		// about a second). Placed in viewport coordinates by lib/tooltip.js, so it stays inside the app.
+		const tipOwner = {};
 		const showTip = (card, text) => {
 			if (!text || card.classList.contains("is-open")) return;
-			tip.replaceChildren(...text.split("\n").map((line) => { const l = doc.createElement("div"); l.textContent = line; return l; }));
 			const r = card.getBoundingClientRect();
-			const base = root.getBoundingClientRect();
-			tip.style.left = `${r.left - base.left + r.width / 2}px`;
-			tip.style.top = `${Math.min(r.bottom, scroll.getBoundingClientRect().bottom) - base.top + 6}px`;
-			tip.hidden = false;
+			const bottom = Math.min(r.bottom, scroll.getBoundingClientRect().bottom);
+			showTipFor(doc, { left: r.left, width: r.width, top: r.top, bottom }, text, tipOwner);
 		};
-		const hideTip = () => { tip.hidden = true; };
+		const hideTip = () => hideTipFor(doc, tipOwner);
+		cleanups.push(hideTip);
 		listen(scroll, "scroll", hideTip, { passive: true });
 
 		const collapse = () => root.querySelectorAll(".home-ev.is-open").forEach((c) => c.classList.remove("is-open"));
