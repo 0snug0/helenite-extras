@@ -91,6 +91,10 @@ The base theme's look comes from Finesse UI (Community, CC BY 4.0). Most of it i
 | `--hel-ring-overlay` | A faint ring and a deeper drop shadow | Menus, modals, popovers (via `--shadow-l`) |
 | `--hel-ring-focus` | A 1px accent ring and a 4px accent halo | A focused control |
 | `--hel-control-radius` | `var(--input-radius)` (6px) | Buttons, inputs, selects, tables |
+| `--hel-dropdown-framed-background` | `var(--interactive-normal)` | The fill of a framed dropdown (`is-framed`, or in a `hel-field.is-fill`) |
+| `--hel-dropdown-framed-background-hover` | `var(--interactive-hover)` | That fill under the pointer |
+| `--hel-dropdown-framed-shadow` | A 1px border ring and a faint drop | The ring of a framed dropdown |
+| `--hel-dropdown-framed-shadow-hover` | The same ring, stronger | That ring under the pointer |
 | `--hel-card-radius` | `var(--radius-l)` (10px) | Cards |
 | `--hel-dialog-radius` | `var(--modal-radius)` (12px) | Dialogs and modals |
 | `--hel-badge-radius` | `var(--radius-s)` (4px) | Badges |
@@ -111,7 +115,7 @@ The base theme's look comes from Finesse UI (Community, CC BY 4.0). Most of it i
 | `hel-segment` | One option in the group. `aria-pressed="true"` marks the chosen one. |
 | `hel-segment-icon` | The icon of a segment whose option has an `icon`; that segment also has `is-icon` and shows no text. |
 
-Button states and variants: `is-link`, `is-active`, `is-busy`, `is-dragging`. A `ui.menuButton` is `is-menu` (with `aria-haspopup="menu"`), and shows a small chevron after its text.
+Button states and variants: `is-link`, `is-active`, `is-busy`, `is-dragging`. A `ui.menuButton` is `is-menu` (with `aria-haspopup="menu"`), and shows a small chevron after its text. It is frameless like a dropdown: no fill or ring at rest (`--dropdown-background`, `--dropdown-shadow`), the `--dropdown-background-hover` wash under the pointer and `--hel-ring-focus` on keyboard focus. A primary or danger menu button keeps its fill, and `is-framed` keeps the secondary button's box.
 
 Finesse Buttons and Icon Buttons: the primary (`mod-cta`) is the accent fill with a faint drop; the secondary is the `--interactive-normal` fill inside `--input-shadow`'s ring; the danger (`mod-warning`) darkens a step on hover. Every `hel-button` nudges down half a pixel when pressed, draws `--hel-ring-focus` on keyboard focus and is at 50% opacity when disabled. An icon button (`clickable-icon`) gets the active-hover wash when pressed and 40% opacity when disabled.
 
@@ -215,7 +219,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-field-error` | The error line from `setError`, in `--text-error`. Hidden while there is no error. |
 | `hel-input` | `ui.textInput` (and the search box). `is-secret` for a password input; `is-multiline` for a `<textarea>` (`multiline: true`), plus `is-code` for source (`code: true`): monospace, unwrapped, on `--code-background`. Finesse Inputs: `--hel-ring` instead of a border (`--hel-ring-hover` on hover), `--hel-ring-focus` when focused, `--hel-error-ring` when `aria-invalid`, 50% on a secondary background when disabled, faint placeholder. |
 | `hel-search` | The `<input>` of `ui.searchInput`, inside Obsidian's `search-input-container` with its `search-input-clear-button`. Ringed and focused as `hel-input`. |
-| `hel-select` | `ui.dropdown`'s `<select>`, with `dropdown`. A soft ring instead of a border, a focus ring, 6px corners (`--hel-control-radius`). `is-compact` is shorter. |
+| `hel-select` | `ui.dropdown`'s `<select>`, with `dropdown`. Frameless: no fill or ring at rest, as wide as the chosen option (`field-sizing: content`, at most its slot), the chevron close after the text, the `--background-modifier-hover` wash under the pointer, `--hel-ring-focus` on keyboard focus, 50% opacity when disabled, 6px corners (`--hel-control-radius`). Obsidian's `--dropdown-background`, `--dropdown-background-hover` and `--dropdown-padding`, and `--dropdown-shadow` / `--dropdown-shadow-hover`, set the look, so a theme can bring back a box. `is-framed` (and any dropdown in a `hel-field.is-fill`) draws the filled, ringed box from the `--hel-dropdown-framed-*` variables. `is-compact` is shorter. |
 | `hel-toggle` | The `<label>` of `ui.toggle`: the `checkbox-container` switch and the label text. `is-disabled` when disabled (50%). Finesse Toggles: the accent track when on, `--toggle-track-color` when off, each a step darker on hover; `--hel-ring-focus` around the switch on keyboard focus. |
 | `hel-toggle-label` | The toggle's label text. |
 | `hel-toggle.is-pill` | `ui.toggle({ pill: true })`: a checkbox pill for a row of compact options, `--hel-pill-height` (26px) tall: a small rounded `hel-toggle-check` box and the label, muted until hovered or checked (`is-checked`, accent box with a check). The checkbox inside covers the pill and takes the focus ring. |
