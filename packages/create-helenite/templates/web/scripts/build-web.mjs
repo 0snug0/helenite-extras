@@ -4,7 +4,7 @@
 // app live over the drawn page) and helenite.css (the design system and the base theme, light or dark by the
 // visitor's system). Upload web/ to any static host.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { JSDOM } from "jsdom";
 
@@ -21,7 +21,9 @@ async function pagesOf() {
 		const site = siteOf(JSON.parse(readFileSync(join(content, "site.json"), "utf8")));
 		const { frontmatter } = await import(pathToFileURL(join(project, "vite.mdx.mjs")).href);
 		const pages = site.pages.filter((p) => existsSync(join(content, `${p.page}.mdx`))).map((p) => ({ ...p, description: frontmatter(readFileSync(join(content, `${p.page}.mdx`), "utf8"))[0].description ?? "" }));
-		return { id, name: site.name, file: "content/site.json", pages };
+		const favicon = site.favicon && existsSync(join(content, site.favicon)) ? join(content, site.favicon) : "";
+		if (site.favicon && !favicon) console.warn(`build:web: favicon ${site.favicon} not found in content/`);
+		return { id, name: site.name, file: "content/site.json", pages, favicon };
 	}
 	if (existsSync(join(content, "docs.json"))) {
 		const { frontmatter, navigationOf, pagesOf: listed } = await import(pathToFileURL(join(project, "vite.docs.mjs")).href);
@@ -104,6 +106,9 @@ async function main() {
 		stop?.();
 		dom.window.close();
 	}
+	// site.json `favicon`: copied beside the pages as favicon.<ext> and linked from each.
+	const icon = site.favicon ? `favicon${extname(site.favicon).toLowerCase()}` : "";
+	if (icon) copyFileSync(site.favicon, join(out, icon));
 	for (const { page, path, rel, html } of drawn) {
 		const title = site.name && site.name !== page.title ? `${page.title} · ${site.name}` : page.title;
 		const data = JSON.stringify({ id: site.id, pages: site.pages.map((p) => ({ page: p.page })), icons }).replace(/</g, "\\u003c");
@@ -113,7 +118,7 @@ async function main() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(title)}</title>
-${page.description ? `<meta name="description" content="${escape(page.description)}">\n` : ""}<link rel="stylesheet" href="${rel}helenite.css">
+${page.description ? `<meta name="description" content="${escape(page.description)}">\n` : ""}${icon ? `<link rel="icon" href="${rel}${icon}">\n` : ""}<link rel="stylesheet" href="${rel}helenite.css">
 <link rel="stylesheet" href="${rel}view.css">
 <script type="application/json" id="helenite-web">${data}</script>
 <script type="module" src="${rel}web.js"></script>

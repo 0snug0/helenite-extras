@@ -1,0 +1,6 @@
+/* Helenite Site: the app's own CSS, bundled into view.css after the site layout (src/site/site.css). Theme variables
+   only, so light and dark follow Helenite (and, on the web, the visitor's system setting). */
+
+/* Features: a heading per group (its id is the anchor, /features/#agents), each followed by the group's cards. */
+.hsite-page > h2 { margin: var(--size-4-2) 0 calc(-1 * var(--size-4-3)); font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); scroll-margin-top: var(--size-4-12); }
+.hsite-page > h2:first-child { margin-top: 0; }

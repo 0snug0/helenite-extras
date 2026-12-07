@@ -184,7 +184,8 @@ if (VITE.has(args.template)) {
     }
     // The static web export (npm run build:web): its script and the browser shim, one source in templates/web.
     cpSync(join(here, 'templates/web'), dest, { recursive: true });
-    writeFileSync(join(dest, 'gitignore'), `${readFileSync(join(dest, 'gitignore'), 'utf8').trimEnd()}\nweb/\n`);
+    // Anchored: the export folder only, never src/web (the web shim, part of the source).
+    writeFileSync(join(dest, 'gitignore'), `${readFileSync(join(dest, 'gitignore'), 'utf8').trimEnd()}\n/web/\n`);
   }
   writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   if (imports.length) {
