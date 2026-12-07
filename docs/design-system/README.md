@@ -722,6 +722,8 @@ ui.action(cell, 'delete', { app, subject: 'Notes', onClick: remove }); // asks t
 
 `variant: 'icon'` draws any action as an icon button, with its label as the accessible name (a Reset beside a hotkey).
 
+`text` sets the visible words when they differ from the label, which stays the accessible name and tooltip. A setting that overrides its Default shows `useDefault` as its icon and the default value, placed before the control so the control never moves: `ui.action(el, 'useDefault', { label: 'Use default (16)', text: '16', onClick })`, then `el.prepend(...)`. The theme cuts a long value and shows only the icon on a narrow row.
+
 ### ui.settings
 
 ```ts

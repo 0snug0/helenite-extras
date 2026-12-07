@@ -2587,6 +2587,11 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/actions' {
   export interface ActionOptions {
       onClick: () => unknown;
       label?: string;
+      /**
+       * The visible words, when they differ from `label` (then the accessible name and tooltip): `useDefault` beside a
+       * setting shows its icon and the default value ("40"), its label saying what it does ("Use default (40)").
+       */
+      text?: string;
       /** `'icon'` draws the action as an icon button, its label the accessible name (a reset beside a hotkey). */
       variant?: 'icon';
       /** `delete` and `remove`: the app, for the confirm modal. */

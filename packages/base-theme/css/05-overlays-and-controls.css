@@ -57,6 +57,16 @@
 .setting-item-name { color: var(--text-normal); font-size: var(--font-ui-medium); line-height: var(--line-height-tight); }
 .setting-item-description { color: var(--text-muted); font-size: var(--font-ui-smaller); line-height: var(--line-height-tight); padding-top: var(--size-2-2); }
 .setting-item-control { display: flex; align-items: center; justify-content: flex-end; gap: var(--size-4-2); flex: 0 0 auto; }
+/* A setting's revert action (its icon and the default value) sits before the control, which then never moves. A long
+   value is cut and a narrow row shows only the icon; the tooltip says it whole. */
+.setting-item:has(> .setting-item-control > .hel-button.is-link) { container-type: inline-size; }
+.setting-item-control > .hel-button.is-link { display: inline-flex; align-items: center; max-width: 12em; }
+.setting-item-control > .hel-button.is-link > .hel-button-icon { flex-shrink: 0; }
+.setting-item-control > .hel-button.is-link > .hel-button-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (max-width: 560px) {
+  .setting-item-control > .hel-button.is-link > .hel-button-text { display: none; }
+  .setting-item-control:has(> .hel-button.is-link) > select { max-width: 50cqi; }
+}
 
 /* Prompt / suggestions (command palette, quick switcher) */
 .prompt {
