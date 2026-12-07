@@ -463,6 +463,27 @@ ui.button(el, { text: 'Popover at the pointer', onClick: (e) => { // a point or 
   ui.popover({ x: e.clientX, y: e.clientY }, { label: 'Where you clicked', width: 220 }).body.append('Opened where you clicked.');
 } });
 } },
+{ id: "omnibox", title: "Address bar", row: false, code: "// ui.omnibox: a location at rest; a click (or open()) gives a text box with grouped results. '>' first scopes to Commands.\nconst notes = ['Roadmap', 'Roadmap 2027', 'Road trip packing list', 'Projects/Archive/2025/A very long note name that is cut with an ellipsis in the list'];\nconst commands = [['Split right', '⌘ \\\\'], ['Open settings', '⌘ ,']];\nconst bar = ui.omnibox(el, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => {\n    const has = (t) => t.toLowerCase().includes(q.toLowerCase());\n    bar.setResults([\n      { title: 'Notes', rows: scope ? [] : notes.filter(has).map((title) => ({ title, icon: 'file-text', meta: 'Projects' })) },\n      { title: 'Commands', rows: commands.filter(([n]) => has(n)).map(([title, hotkey]) => ({ title, icon: 'terminal', hotkey })) },\n      { rows: q && !scope ? [{ title: `Search notes for “${q}”`, icon: 'search' }] : [] },\n    ]);\n  },\n  onChoose: (row) => ui.notice(`Opened ${row.title}`),\n});\nbar.locationEl.append('Projects / Roadmap');\nconst star = ui.button(el, { icon: 'star', label: 'Bookmark', variant: 'icon', onClick: () => star.el.classList.toggle('is-active') });\nstar.el.classList.add('hel-omnibox-star');", run: (ui, el) => {
+// ui.omnibox: a location at rest; a click (or open()) gives a text box with grouped results. '>' first scopes to Commands.
+const notes = ['Roadmap', 'Roadmap 2027', 'Road trip packing list', 'Projects/Archive/2025/A very long note name that is cut with an ellipsis in the list'];
+const commands = [['Split right', '⌘ \\'], ['Open settings', '⌘ ,']];
+const bar = ui.omnibox(el, {
+  icon: 'file-text',
+  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },
+  onQuery: (q, scope) => {
+    const has = (t) => t.toLowerCase().includes(q.toLowerCase());
+    bar.setResults([
+      { title: 'Notes', rows: scope ? [] : notes.filter(has).map((title) => ({ title, icon: 'file-text', meta: 'Projects' })) },
+      { title: 'Commands', rows: commands.filter(([n]) => has(n)).map(([title, hotkey]) => ({ title, icon: 'terminal', hotkey })) },
+      { rows: q && !scope ? [{ title: `Search notes for “${q}”`, icon: 'search' }] : [] },
+    ]);
+  },
+  onChoose: (row) => ui.notice(`Opened ${row.title}`),
+});
+bar.locationEl.append('Projects / Roadmap');
+const star = ui.button(el, { icon: 'star', label: 'Bookmark', variant: 'icon', onClick: () => star.el.classList.toggle('is-active') });
+star.el.classList.add('hel-omnibox-star');
+} },
 { id: "toc", title: "Table of contents", row: false, code: "const items = [\n  { id: 'brief', text: 'Brief' },\n  { id: 'who', text: 'Who they are', level: 2 },\n  { id: 'meeting', text: \"Who I'm meeting\", level: 2 },\n  { id: 'talking', text: 'Talking points', level: 2 },\n  { id: 'notes', text: 'My notes' },\n  { id: 'follow', text: 'Follow ups' },\n];\nconst row = el.createDiv({ attr: { style: 'display: flex; gap: var(--size-4-6); align-items: flex-start' } });\nconst pick = (id) => { panel.setActive(id); ticks.setActive(id); };\n// Beside a wide page: the head folds the list; Hide asks the page to draw the ticks in its place.\nconst panel = ui.toc(row.createDiv({ attr: { style: 'width: 14rem' } }), { items, active: 'meeting', onSelect: pick, onHide: () => ui.notice('Draw the ticks in its place') });\n// Beside a narrow page: one tick per entry. Hover them, or Tab into them, for the list.\nconst ticks = ui.toc(row, { items, variant: 'ticks', active: 'meeting', onSelect: pick, onShow: () => ui.notice('Draw the panel again') });", run: (ui, el) => {
 const items = [
   { id: 'brief', text: 'Brief' },
