@@ -21,6 +21,7 @@ A website made by create-helenite (`--template app-site`). The pages are in `con
 - Sections: `<Hero title lead action href secondary secondaryHref>`, `<Features>` of `<Feature icon title>`, `<Faq>` of `<Question title>`, `<Cta title action href>`, and `Note`, `Info`, `Tip`, `Warning`, `Check`, `Danger`. Plain Markdown between them is drawn as prose. Any other component shows "<Name> is not shown in Helenite" and the build warns.
 - Links: `/pricing` opens a page, `https://...` opens in the browser, `helenite://app/<id>` opens an app.
 - Images are built into `view.js`: the build warns over 300 KB and fails over 2 MB.
+- A logo: `"logo": "mark.svg"` in `site.json` (an image in `content/`, at most 100 KB) is drawn before the name in the bar; `"logoDark"` is shown instead in a dark theme, and on the web when the visitor's system is dark. `"favicon"` is the tab icon of the web export.
 - Each page is a screen of its own, so the tab's Back and Forward buttons walk them, and a note can embed one (`page=pricing`).
 - `npm run build:web` also writes the site as static HTML into `web/` (one `index.html` per page, readable without script), ready for any static host. Nothing of it goes into the vault.
 

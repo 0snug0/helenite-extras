@@ -2,7 +2,17 @@
    system setting through helenite.css). The parts (hero, cards, tabs, disclosure) are styled by the design system. */
 .hsite { container: hsite / inline-size; color: var(--text-normal); }
 .hsite-bar { gap: var(--size-4-3); margin-bottom: 0; flex-wrap: nowrap; }
-.hsite-name { margin-inline-end: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); color: var(--text-normal); }
+.hsite-name { display: flex; align-items: center; gap: var(--size-4-2); margin-inline-end: auto; min-width: 0; font-weight: var(--font-semibold); color: var(--text-normal); }
+.hsite-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* The logo (site.json `logo`), as tall as an icon. With `logoDark`, the dark one shows in Helenite's dark theme, and on
+   the web (no theme class on the body) when the visitor's system is dark. */
+.hsite-logo { flex: none; display: block; height: var(--icon-l); width: auto; }
+.hsite-logo.is-dark, .theme-dark .hsite-logo.is-light { display: none; }
+.theme-dark .hsite-logo.is-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+	body:not(.theme-light, .theme-dark) .hsite-logo.is-light { display: none; }
+	body:not(.theme-light, .theme-dark) .hsite-logo.is-dark { display: block; }
+}
 .hsite-bar > .hel-tabs { flex: 0 1 auto; }
 .hsite-bar > .hel-button { flex: none; }
 .hsite-body { display: grid; gap: var(--size-4-6); max-width: var(--hel-page-readable-width, 760px); margin-inline: auto; padding: var(--size-4-4) var(--size-4-4) var(--size-4-6); }

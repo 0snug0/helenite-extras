@@ -1,0 +1,13 @@
+{
+  "name": "helenite",
+  "logo": "helenite-mark.svg",
+  "logoDark": "helenite-mark-dark.svg",
+  "favicon": "favicon.svg",
+  "pages": [
+    { "page": "index", "title": "Home" },
+    { "page": "features", "title": "Features" },
+    { "page": "download", "title": "Download" }
+  ],
+  "action": { "text": "Get Helenite", "href": "/download" },
+  "footer": "This page is itself a Helenite app."
+}

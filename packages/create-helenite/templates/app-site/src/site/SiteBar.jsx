@@ -14,9 +14,23 @@ export function SiteBar({ site, pages, active, narrow, open, follow, hrefOf }) {
 		<Part draw={(el) => {
 			const bar = toolbar(el, { sticky: true, label: "Site" });
 			bar.classList.add("hsite-bar");
-			const name = bar.ownerDocument.createElement("span");
+			const doc = bar.ownerDocument;
+			const name = doc.createElement("span");
 			name.className = "hsite-name";
-			name.textContent = site.name;
+			// The logo (site.json `logo`) before the name; with `logoDark`, the theme shows one of the two (site.css).
+			for (const [src, tone] of [[site.logo, site.logoDark ? "light" : ""], [site.logo && site.logoDark, "dark"]]) {
+				if (!src) continue;
+				const img = doc.createElement("img");
+				img.className = tone ? `hsite-logo is-${tone}` : "hsite-logo";
+				img.src = src;
+				img.alt = "";
+				img.setAttribute("aria-hidden", "true");
+				name.appendChild(img);
+			}
+			const text = doc.createElement("span");
+			text.className = "hsite-name-text";
+			text.textContent = site.name;
+			name.appendChild(text);
 			bar.appendChild(name);
 			if (narrow) {
 				const menu = button(bar, {
