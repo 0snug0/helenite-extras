@@ -1,0 +1,12 @@
+/* Hero (ui.hero): the opening section of a page: a title, a one-line lead and an action row, centred. It is its own size
+   container, so in a narrow pane (under 480px) the title steps down a size and the actions stack full width. */
+.hel-hero { container: hel-hero / inline-size; display: grid; gap: var(--size-4-3); justify-items: center; text-align: center; padding-block: var(--size-4-8) var(--size-4-6); }
+.hel-hero-title { margin: 0; max-width: 100%; font-size: var(--h1-size); font-weight: var(--font-bold); line-height: var(--line-height-tight); color: var(--text-normal); overflow-wrap: anywhere; text-wrap: balance; }
+.hel-hero-lead { margin: 0; max-width: 40em; font-size: var(--font-ui-medium); line-height: var(--line-height-normal, 1.5); color: var(--text-muted); text-wrap: pretty; }
+.hel-hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--size-4-2); }
+.hel-hero-actions:empty { display: none; }
+@container hel-hero (max-width: 480px) {
+	.hel-hero-title { font-size: var(--h2-size); }
+	.hel-hero-actions { display: grid; justify-content: stretch; width: 100%; }
+	.hel-hero-actions > .hel-button { width: 100%; justify-content: center; }
+}

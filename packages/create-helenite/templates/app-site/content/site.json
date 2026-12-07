@@ -1,0 +1,9 @@
+{
+  "name": {{nameJson}},
+  "pages": [
+    { "page": "index", "title": "Home" },
+    { "page": "pricing", "title": "Pricing" }
+  ],
+  "action": { "text": "Get started", "href": "/pricing" },
+  "footer": "Made with Helenite."
+}

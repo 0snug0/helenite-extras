@@ -24,6 +24,8 @@ export { toolbar } from "./toolbar";
 export { drawFields } from "./fields";
 export type { Field, FieldValues, DrawnFields } from "./fields";
 export { callout } from "./callout";
+export { hero } from "./hero";
+export type { HeroOptions, HeroHandle } from "./hero";
 export type { CalloutOptions, CalloutHandle, CalloutTone } from "./callout";
 export { popover } from "./popover";
 export { toc } from "./toc";
