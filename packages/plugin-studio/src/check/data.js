@@ -238,6 +238,7 @@ export const CLASSES = [
 	"hel-segmented",
 	"hel-segmented-label",
 	"hel-select",
+	"hel-setting-tip",
 	"hel-settings-card",
 	"hel-slider",
 	"hel-spin",
