@@ -104,6 +104,8 @@ body {
   --layer-tooltip: 70;
   --layer-dragged-item: 80;
 
+  --tooltip-max-width: 280px;
+
   --icon-xs: 14px;
   --icon-s: 16px;
   --icon-m: 18px;
