@@ -300,8 +300,16 @@
   --modal-background: var(--background-primary);
   --modal-border-color: var(--background-modifier-border-focus);
   --prompt-border-color: var(--background-modifier-border-focus);
-  --dropdown-background: var(--interactive-normal);
-  --dropdown-background-hover: var(--interactive-hover);
+  /* Dropdowns and menu buttons are frameless (HELENITE-536): no fill or ring at rest, a wash on hover. A framed one
+     (is-framed, or a fill field's) sets these back to the filled box. */
+  --dropdown-background: transparent;
+  --dropdown-background-hover: var(--background-modifier-hover);
+  --dropdown-shadow: none;
+  --dropdown-shadow-hover: none;
+  --hel-dropdown-framed-background: var(--interactive-normal);
+  --hel-dropdown-framed-background-hover: var(--interactive-hover);
+  --hel-dropdown-framed-shadow: 0 0 0 1px var(--background-modifier-border), 0 1px 2px rgba(0, 0, 0, 0.05);
+  --hel-dropdown-framed-shadow-hover: 0 0 0 1px var(--background-modifier-border-hover), 0 1px 2px rgba(0, 0, 0, 0.05);
   --toggle-thumb-color: white;
   --toggle-track-color: var(--background-modifier-border);
   --slider-track-background: var(--background-modifier-border);

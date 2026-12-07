@@ -131,17 +131,25 @@ input[type=text]:where(:not(.prompt-input)), input[type=search], input[type=numb
   border-radius: var(--input-radius); outline: none;
 }
 input[type=text]:where(:not(.prompt-input)):focus, input[type=search]:focus, input[type=password]:focus, input[type=email]:focus, input[type=url]:focus { border-color: var(--background-modifier-border-focus); box-shadow: 0 0 0 2px hsla(var(--interactive-accent-hsl), 0.25); }
+/* Dropdowns are frameless (HELENITE-536): no fill or ring at rest, as wide as the chosen option, a wash on hover and
+   the focus ring on keyboard focus. The look comes from --dropdown-* (02-colors.css); is-framed, or a fill field's
+   dropdown, sets them back to the filled, ringed box. */
 .dropdown {
   -webkit-appearance: none; appearance: none;
-  height: var(--input-height); padding: var(--dropdown-padding);
+  height: var(--input-height); padding: var(--dropdown-padding); field-sizing: content; max-width: 100%; text-overflow: ellipsis;
   font-family: inherit; font-size: var(--font-ui-small); color: var(--text-normal);
-  background-color: var(--dropdown-background); border: 0; border-radius: var(--hel-control-radius, 6px); box-shadow: 0 0 0 1px var(--background-modifier-border), 0 1px 2px rgba(0, 0, 0, 0.05);
+  background-color: var(--dropdown-background); border: 0; border-radius: var(--hel-control-radius, 6px); box-shadow: var(--dropdown-shadow, none);
   background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="gray" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>');
-  background-repeat: no-repeat; background-position: right 0.6em center; background-size: 0.9em;
+  background-repeat: no-repeat; background-position: right 0.5em center; background-size: 0.9em;
+  transition: background-color 0.12s ease-in-out, box-shadow 0.12s ease-in-out;
 }
-.dropdown:hover { background-color: var(--dropdown-background-hover); box-shadow: 0 0 0 1px var(--background-modifier-border-hover), 0 1px 2px rgba(0, 0, 0, 0.05); }
-.dropdown:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--background-modifier-border-focus), 0 0 0 3px hsla(var(--interactive-accent-hsl), 0.3); }
-.dropdown:disabled { opacity: 0.5; }
+.dropdown:hover { background-color: var(--dropdown-background-hover); box-shadow: var(--dropdown-shadow-hover, none); }
+.dropdown:focus-visible { outline: none; box-shadow: var(--hel-ring-focus); }
+.dropdown:disabled { opacity: 0.5; background-color: var(--dropdown-background); box-shadow: var(--dropdown-shadow, none); }
+:where(.dropdown.is-framed, .hel-field.is-fill > .hel-field-control > .dropdown) {
+  --dropdown-background: var(--hel-dropdown-framed-background); --dropdown-background-hover: var(--hel-dropdown-framed-background-hover);
+  --dropdown-shadow: var(--hel-dropdown-framed-shadow); --dropdown-shadow-hover: var(--hel-dropdown-framed-shadow-hover);
+}
 .checkbox-container {
   position: relative; display: inline-block; flex-shrink: 0;
   width: var(--toggle-width); height: calc(var(--toggle-thumb-height) + var(--toggle-border-width) * 2);
