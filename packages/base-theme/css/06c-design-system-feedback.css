@@ -138,6 +138,10 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .hel-summary-row.is-clickable:has(:focus-visible) .extra-setting-button:focus-visible { box-shadow: none; }
 .hel-summary-row .extra-setting-button { color: var(--text-faint); transition: transform 0.12s ease-in-out, color 0.12s ease-in-out; }
 .hel-summary-row.is-clickable:hover .extra-setting-button { color: var(--text-muted); transform: translateX(2px); background: transparent; }
+/* The info icon after a settings row's name (ui.settings.tip): the detail shows on hover and focus */
+.hel-setting-tip { display: inline-flex; vertical-align: middle; margin-inline-start: var(--size-2-1); color: var(--text-faint); cursor: help; border-radius: 50%; }
+.hel-setting-tip svg { width: 12px; height: 12px; }
+.hel-setting-tip:focus-visible { outline: 1px solid var(--interactive-accent); outline-offset: 1px; }
 .hel-scope-bar { display: flex; gap: var(--size-4-2); align-items: center; padding: var(--size-4-2) var(--size-4-3); margin-bottom: var(--size-4-3); border-radius: var(--hel-card-radius, 10px); background-color: var(--hel-scope-bar-bg, var(--background-secondary)); box-shadow: var(--hel-ring); transition: background-color 0.12s ease-in-out, box-shadow 0.12s ease-in-out; }
 .hel-scope-bar.is-defaults { background-color: var(--hel-scope-bar-defaults-bg, hsla(var(--interactive-accent-hsl), 0.08)); box-shadow: 0 0 0 1px hsla(var(--interactive-accent-hsl), 0.35); }
 .hel-scope-bar-hint { margin-inline-start: auto; color: var(--text-muted); font-size: var(--font-ui-smaller); }

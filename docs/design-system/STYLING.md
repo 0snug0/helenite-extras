@@ -450,6 +450,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | Class | What it is |
 | --- | --- |
 | `hel-section` | The container `ui.settings.section` returns, under a heading row. |
+| `hel-setting-tip` | The info icon after a settings row's name, from `ui.settings.tip` (and `section`, `summaryRow` and `subpageRow` with a `tip`). Its text is the standard tooltip, shown on hover and on focus; the row's description stays one short line. |
 | `hel-summary-row` | A `setting-item` with a one-line summary. `is-clickable` when the whole row opens something: Finesse washes it on hover (`--hel-summary-row-radius`; the wash spreads past the row so the text stays put), outlines it in the accent while its chevron has keyboard focus, and fades the chevron (`extra-setting-button`) to faint, nudging it right on hover. `is-subpage` when it opens a sub-page (`ui.settings.subpageRow`). |
 | `hel-subpage` | The drill-in page opened by `ui.settings.openSubpage`. While one is open, the tab's content container has `has-subpage` and its other children are hidden. |
 | `hel-subpage-header` | The page header: Back button and title. Finesse: sticky at the top of the page on `--hel-subpage-header-bg`, over a hairline (`--hel-subpage-header-border`). |
