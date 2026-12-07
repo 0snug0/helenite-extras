@@ -5,6 +5,7 @@
 //                                 it calls cb(params) instead. Listen here to react to a new deep link.
 // A deep link (a note's `helenite-app <id> page=about from=note`, openApp(id, { params })) arrives the same way, so a page must
 // treat its params as read-only: show or focus something, never change data because a link says so.
+// There is no Back button here: every page is reported to the tab, and the tab's own Back and Forward walk them.
 import { button, sectionHeading, statusText, toolbar } from "../../ui-kit.js";
 
 export default async function mount(host, ctx) {
@@ -16,7 +17,6 @@ export default async function mount(host, ctx) {
 	draw(ctx.params);
 	const off = ctx.onParams(draw);
 	const actions = toolbar(root, { label: "About" });
-	button(actions, { text: "Back", onClick: () => ctx.back() });
 	button(actions, { text: "Home", variant: "primary", onClick: () => ctx.go("home") });
 	return () => { off(); root.remove(); };
 }

@@ -30,4 +30,4 @@ Checklist, every screen:
 - **Content:** rendered, not raw markdown. Long bodies scroll independently of the list. Collapsible sections collapse from their header, the same way for every section.
 - **Sections:** no empty sections. Panels that offer an action show only when there is something to act on.
 - **Links:** Slack links open the Slack desktop app. Ignore signature URLs in email.
-- **Navigation:** Back and Forward work, so each screen reports to the tab history.
+- **Navigation:** Back and Forward work, so each screen reports to the tab history. Never draw a Back button; report each screen with `api.view.page` and let the tab's Back and Forward walk it.

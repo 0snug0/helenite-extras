@@ -456,3 +456,37 @@ test('window-width: a @media query on the width is found in a plugin or app, not
   assert.deepEqual(css('@media (max-width: 600px) { .a { display: none; } }', 'theme'), []);
   assert.match(only('view.css', '@media (max-width: 600px) { .a { display: none; } }').use.text, /@container/);
 });
+
+test('back: an app that draws its own Back fails, and the finding points to api.view.page and the tab', () => {
+  const f = only('view.js', 'button(bar, { text: "Back", onClick: () => go(-1) });');
+  assert.equal(f.rule, 'back');
+  assert.match(f.message, /"Back"/);
+  assert.match(f.use.text, /api\.view\.page/);
+  assert.match(f.use.text, /tab's Back and Forward/);
+  assert.deepEqual(js([
+    'button(top, { text: "Back to list", icon: "arrow-left", onClick: exit });',
+    'button(nav, { icon: "chevron-left", label: "Back", variant: "icon", onClick: () => router.back() });',
+    'button(nav, { icon: "arrow-left", label: "Return", variant: "icon" });',
+    'el.createEl("button", { text: "Go back" });',
+    'el.innerHTML = `<button class="x">Back</button>`;',
+    'ok.addEventListener("click", () => history.back());',
+    'ctx.back();',
+  ].join('\n')), ['back@1', 'back@2', 'back@2', 'back@3', 'back@4', 'control@4', 'back@5', 'control@5', 'back@6', 'back@7']);
+  assert.deepEqual(found('view.jsx', 'const B = () => <div><button onClick={() => go({})}>Back to list</button></div>;'), ['back@1', 'control@1']);
+});
+
+test('back: other buttons, text that only starts with Back, pagers, one kept with a reason, and plugins pass', () => {
+  assert.deepEqual(js([
+    'button(bar, { text: "Next", icon: "chevron-right" });',
+    'button(bar, { text: "Backup", icon: "save" });',
+    'button(bar, { text: "Today", label: "Back to this month" });',
+    'button(bar, { text: "Previous", icon: "chevron-left" });',
+    'const back = 2; label("Back");',
+    'api.view.page({ id: "x" });',
+    'button(nav, { icon: "chevron-left", label: "Previous month", variant: "icon" });',
+    'button(nav, { icon: "arrow-left", label: "Earlier", variant: "icon" });',
+    '// hel-ignore back: moves the selection left in a grid, not to another screen',
+    'button(nav, { icon: "arrow-left", label: "Move left", variant: "icon" });',
+  ].join('\n')), []);
+  assert.deepEqual(found('main.ts', 'ui.button(el, { text: "Back", onClick: close });', 'plugin'), []);
+});

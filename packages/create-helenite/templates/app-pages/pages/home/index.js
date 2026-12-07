@@ -1,5 +1,5 @@
 // Home page. `export default` is a PageMount: (el, ctx) => cleanup. ctx comes from ../../shell.js:
-//   ctx.api        the capability api       ctx.go(page, params)  switch page      ctx.back()  go to the previous page
+//   ctx.api        the capability api       ctx.go(page, params)  switch page (the tab's Back returns)
 //   ctx.params     this page's params (read it when you need it)   ctx.onParams(cb)  called when they change; returns unsubscribe
 //   ctx.store      api.store, every key prefixed "home:"            ctx.setStatus(service, "ok" | "down" | "unset")
 // The page stays mounted (hidden) when the user leaves it, so everything started here is undone in the returned cleanup.

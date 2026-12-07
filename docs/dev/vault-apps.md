@@ -142,6 +142,8 @@ An app can be opened in, or moved to, a tab, a side panel, the bottom dock or a 
 
 **Back and Forward are required.** Every app must work with the Back and Forward buttons at the top of its tab. An app's screens are invisible to the host until the app reports them: call `api.view.page(params, { replace: true })` for the screen shown on load, `api.view.page(params)` on every change of screen, and draw what `api.view.onNavigate` hands back. The `app-pages` shell does this for its pages (move within a page with `ctx.go(ctx.id, params)`), and the `app-vite` template does it through `useRoute` (Preact) or `watchRoute` and `go` (vanilla).
 
+**Never draw a Back button.** Report each screen with `api.view.page` and let the tab's Back and Forward walk it. An opened item, a detail screen or a wizard step is a route of its own, so the tab's Back returns to the list or the step before; there is no `ctx.back()`. `design-check` fails an app that draws a button whose text is "Back" or starts "Back to", an icon-only `chevron-left` or `arrow-left` button (a pager's "Previous …" tooltip is fine), or calls `history.back()` or `router.back()`.
+
 One app can have many pages. The host gives a view string params, and the app decides what they mean (the usual one is `page`).
 
 - `api.view.params`: the params this view was opened with, a frozen object, `{}` when there are none. Read it once at mount.

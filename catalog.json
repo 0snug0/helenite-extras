@@ -112,6 +112,7 @@
         "pages/tv/lib.js",
         "pages/tv/panels.js",
         "pages/tv/polling.js",
+        "pages/tv/route.js",
         "pages/tv/search.js",
         "pages/tv/sonarr.js",
         "router.js",

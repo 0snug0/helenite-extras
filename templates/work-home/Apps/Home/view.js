@@ -3437,91 +3437,83 @@ function Ia(e, t) {
 	return Q(_, "div", ["hx-hint"], "J / K or arrow keys move between emails."), b;
 }
 function La(e, t) {
-	let { api: n, rows: r, byPath: i, idx: a, go: o, status: s, act: c, exit: l } = t, u = !0, d = Math.min(Math.max(0, a), Math.max(0, r.length - 1)), f = (e) => o({
+	let { api: n, rows: r, byPath: i, idx: a, go: o, status: s, act: c } = t, l = !0, u = Math.min(Math.max(0, a), Math.max(0, r.length - 1)), d = (e) => o({
 		page: "inbox",
 		view: "triage",
 		status: s,
 		i: String(Math.max(0, Math.min(r.length - 1, e)))
-	}), p = Q(e, "div", ["hx-triage"]), m = Q(p, "div", ["hx-triage-top"]);
-	if (!r.length) return Q(m, "span", ["hx-triage-count"], "Nothing left to triage"), Q(U(p, {
+	}), f = Q(e, "div", ["hx-triage"]), p = Q(f, "div", ["hx-triage-top"]);
+	if (!r.length) return Q(p, "span", ["hx-triage-count"], "Nothing left to triage"), Q(U(f, {
 		title: "Inbox clear",
 		icon: "check"
-	}).body, "div", [], s === "open" ? "Nothing is waiting on you." : `No email is ${s}.`), B(m, {
-		text: "Back to list",
-		icon: "arrow-left",
-		onClick: l
-	}), () => {
-		u = !1;
+	}).body, "div", [], s === "open" ? "Nothing is waiting on you." : `No email is ${s}.`), () => {
+		l = !1;
 	};
-	let h = r[d], g = i.get(h.path);
-	Q(m, "span", ["hx-triage-count"], `Triage ${d + 1} of ${r.length}`), B(m, {
-		text: "Back to list",
-		icon: "arrow-left",
-		onClick: l
-	});
-	let _ = U(p, {
-		title: h.subject,
+	let m = r[u], h = i.get(m.path);
+	Q(p, "span", ["hx-triage-count"], `Triage ${u + 1} of ${r.length}`);
+	let g = U(f, {
+		title: m.subject,
 		icon: "mail"
-	}), v = Q(_.body, "div", ["hx-badges"]);
-	h.priority && it(v, pa[h.priority] ?? "default", `${ha(h.priority)} priority`), h.received && Q(v, "span", ["hx-muted"], ga(h.received)), h.from && Q(v, "span", ["hx-muted"], `From: ${h.from}`), Ea(_.body, "Why it needs you", h.reason);
-	let y = Q(_.body, "div", ["hx-preview"], "Reading the email…");
-	n.vault.read(h.path).then((e) => {
-		if (!u) return;
+	}), _ = Q(g.body, "div", ["hx-badges"]);
+	m.priority && it(_, pa[m.priority] ?? "default", `${ha(m.priority)} priority`), m.received && Q(_, "span", ["hx-muted"], ga(m.received)), m.from && Q(_, "span", ["hx-muted"], `From: ${m.from}`), Ea(g.body, "Why it needs you", m.reason);
+	let v = Q(g.body, "div", ["hx-preview"], "Reading the email…");
+	n.vault.read(m.path).then((e) => {
+		if (!l) return;
 		let t = xa(e).replace(/\n{3,}/g, "\n\n");
-		y.textContent = t ? t.length > 1400 ? `${t.slice(0, 1400)}…` : t : "No preview text in this note.";
+		v.textContent = t ? t.length > 1400 ? `${t.slice(0, 1400)}…` : t : "No preview text in this note.";
 	}, () => {
-		u && (y.textContent = "Could not read the email.");
+		l && (v.textContent = "Could not read the email.");
 	});
-	let b = () => {
-		let e = _a($(g, "Gmail-Url"));
-		e && n.workspace.openUrl ? n.workspace.openUrl(e) : n.workspace.openNote(h.path);
-	}, x = (e) => ma.find((t) => t.status === e), S = Q(p, "div", ["hx-actions"]), C = Q(S, "div", ["hx-actions-left"]), w = Q(S, "div", ["hx-actions-right"]);
-	B(C, {
+	let y = () => {
+		let e = _a($(h, "Gmail-Url"));
+		e && n.workspace.openUrl ? n.workspace.openUrl(e) : n.workspace.openNote(m.path);
+	}, b = (e) => ma.find((t) => t.status === e), x = Q(f, "div", ["hx-actions"]), S = Q(x, "div", ["hx-actions-left"]), C = Q(x, "div", ["hx-actions-right"]);
+	B(S, {
 		text: "Reply",
 		variant: "primary",
 		icon: "reply",
-		onClick: b
-	}), B(C, {
+		onClick: y
+	}), B(S, {
 		text: "Open note",
 		icon: "file-text",
-		onClick: () => n.workspace.openNote(h.path)
-	}), B(C, {
+		onClick: () => n.workspace.openNote(m.path)
+	}), B(S, {
 		text: "Archive",
 		icon: "archive",
-		onClick: () => c(h, x("archived"))
-	}), B(C, {
+		onClick: () => c(m, b("archived"))
+	}), B(S, {
 		text: "Spam",
 		icon: "shield-alert",
-		onClick: () => c(h, x("spam"))
-	}), B(C, {
+		onClick: () => c(m, b("spam"))
+	}), B(S, {
 		text: "Dismiss",
 		icon: "x",
-		onClick: () => c(h, x("dismissed"))
-	}), B(w, {
+		onClick: () => c(m, b("dismissed"))
+	}), B(C, {
 		icon: "chevron-left",
 		variant: "icon",
 		label: "Previous",
-		onClick: () => f(d - 1)
-	}), B(w, {
+		onClick: () => d(u - 1)
+	}), B(C, {
 		text: "Skip",
 		icon: "chevron-right",
-		onClick: () => f(d + 1)
-	}), Q(p, "div", ["hx-hint"], "Keys: R reply, O open note, E archive, X spam, D dismiss, J next, K previous.");
-	let T = (e) => {
+		onClick: () => d(u + 1)
+	}), Q(f, "div", ["hx-hint"], "Keys: R reply, O open note, E archive, X spam, D dismiss, J next, K previous.");
+	let w = (e) => {
 		if (Ta(e) || e.metaKey || e.ctrlKey || e.altKey) return;
 		let t = {
-			r: b,
-			o: () => n.workspace.openNote(h.path),
-			e: () => c(h, x("archived")),
-			x: () => c(h, x("spam")),
-			d: () => c(h, x("dismissed")),
-			j: () => f(d + 1),
-			k: () => f(d - 1)
+			r: y,
+			o: () => n.workspace.openNote(m.path),
+			e: () => c(m, b("archived")),
+			x: () => c(m, b("spam")),
+			d: () => c(m, b("dismissed")),
+			j: () => d(u + 1),
+			k: () => d(u - 1)
 		}[e.key.toLowerCase()];
 		t && (e.preventDefault(), t());
 	};
-	return document.addEventListener("keydown", T), () => {
-		u = !1, document.removeEventListener("keydown", T);
+	return document.addEventListener("keydown", w), () => {
+		l = !1, document.removeEventListener("keydown", w);
 	};
 }
 // src/pages/FollowUps.jsx
@@ -3779,11 +3771,7 @@ function Ba() {
 					idx: f,
 					go: r,
 					status: l,
-					act: p,
-					exit: () => r({
-						page: "inbox",
-						status: l
-					})
+					act: p
 				});
 				let h = U(i, {
 					title: "Email to triage",

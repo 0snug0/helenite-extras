@@ -4,7 +4,7 @@
 //
 // The original closure is split into parts that share one context object `c` (state, clients, ...):
 // actions.js (Sonarr refresh, panel, monitoring, grabs, removals), search.js (one-click season/episode search),
-// panels.js (the season list and release table), draw.js (page), active.js (top table and on-disk tree), polling.js (SABnzbd
+// panels.js (the season list and release table), route.js (the panel and release view as routes), draw.js (page), active.js (top table and on-disk tree), polling.js (SABnzbd
 // and the poll), fill.js (Plex, missing shows, availability, scores). Each exports install(c).
 // Shared code is in ../../core/: services (SABnzbd, Plex, TMDB), the release table and modal, posters, score badges.
 // Store keys are used under their old names through ctx.store, which stores them as `tv:<key>` (core/migrate-keys.js).
@@ -24,6 +24,7 @@ import { install as installDraw } from "./draw.js";
 import { install as installActive } from "./active.js";
 import { install as installPolling } from "./polling.js";
 import { install as installFill } from "./fill.js";
+import { install as installRoute } from "./route.js";
 
 const savedObject = v => (v && typeof v === "object" && !Array.isArray(v) ? v : null);
 
@@ -115,12 +116,13 @@ async function start(root, ctx, have) {
 		});
 	}
 
-	for (const install of [installActions, installSearch, installPanels, installDraw, installActive, installPolling, installFill]) install(c);
+	for (const install of [installActions, installSearch, installPanels, installDraw, installActive, installPolling, installFill, installRoute]) install(c);
 	c.busy = () => state.grabbing || state.panel?.phase === "loading";
 	// The release picker modal is core's; this page supplies the panel and the redraw.
 	const modal = createReleaseModal({
 		state, api: { ui: { overlay: on => api.ui?.overlay?.(on) } },
 		draw: () => c.draw(), releasePanel: show => c.releasePanel(show), register: fn => disposers.push(fn), onHide: ctx.onHide,
+		onClose: () => ctx.go(ctx.id, {}),
 	});
 	Object.assign(c, { drawModal: modal.drawModal, redrawModal: modal.redrawModal });
 
@@ -133,27 +135,9 @@ async function start(root, ctx, have) {
 		add: async r => { await c.client.addMonitored(r.raw, state.series); await c.refreshSonarr(); },
 	});
 
-	// ctx.params.id (a show's tmdb or tvdb id, or its card key) scrolls to that show's card and highlights it. The panel opens
-	// by itself only when Sonarr already has the show: opening it for any other show would add it to Sonarr, which a link
-	// must not do. An id that matches no show is ignored.
-	let openedFor = null;
-	function openFromParams() {
-		const id = ctx.params?.id;
-		state.focus = null;
-		if (id == null || id === "" || String(id) === openedFor) return;
-		const known = !state.loading && !(state.error && state.series.length === 0);
-		const shows = lib.buildShows(c.notes, state.series, state.queue, known, state.ids);
-		const show = shows.find(s => s.key === String(id) || [s.tmdbId, s.tvdbId].some(x => x && String(x) === String(id)));
-		if (!show) return;
-		openedFor = String(id);
-		state.focus = show.key;
-		if (show.series && state.panel?.key !== show.key) c.openShow(show);
-		else c.draw();
-		const card = [...root.querySelectorAll(".dl-card")].find(el => el.dataset.showKey === show.key);
-		card?.scrollIntoView?.({ block: "center" });
-	}
-	const offFocus = ctx.onParams(() => { openedFor = null; if (c.ready && !state.loading) openFromParams(); });
-	disposers.push(offFocus);
+	// The show panel and its release view are routes (route.js): Back, Forward and a deep link draw what ctx.params names.
+	const offRoute = ctx.onParams(() => { if (c.ready && !state.loading) c.applyRoute(); });
+	disposers.push(offRoute);
 
 	// Render the notes first so a hung Sonarr cannot blank the page; chips say "Checking Sonarr" until the first fetch settles.
 	state.loading = true;
@@ -174,7 +158,7 @@ async function start(root, ctx, have) {
 	c.loadPlex().then(() => { if (alive && !c.sortFocused()) c.draw(); });
 	c.fillAvailability();
 	c.resolveIds().then(c.addMissing).then(() => { if (alive && !c.sortFocused()) c.draw(); return Promise.all([c.fillAvailability(), c.fillScores()]); });
-	openFromParams();
+	c.applyRoute();
 
 	return () => {
 		alive = false;

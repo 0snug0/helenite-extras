@@ -2,10 +2,11 @@
 // Pages are imported on first visit, mounted once, then hidden and kept alive (their state survives navigation). A page whose
 // import or mount fails gets an error state with a Retry button; the nav keeps working.
 // create-helenite copies this file and router.js from here into `--template app-pages`, so there is one copy to maintain.
-// A page keeps its scroll position while another is shown. A "Back" control appears in the nav while there is history.
+// A page keeps its scroll position while another is shown. The app draws no Back of its own: every page and screen is reported
+// with api.view.page, and the tab's Back and Forward buttons walk them.
 // The nav is a sticky ui-kit toolbar holding tabs, the status strip is chips and a failed page is an errorState; the caller
 // passes those parts as `parts` (the shell cannot know where an app keeps its ui-kit.js). The shell's own layout classes are
-// `<prefix>-shell`, `-status`, `-body` and `-page`; `-nav`, `-nav-btn`, `-nav-back`, `-chip`, `-error` and `-retry` mark the parts.
+// `<prefix>-shell`, `-status`, `-body` and `-page`; `-nav`, `-nav-btn`, `-chip`, `-error` and `-retry` mark the parts.
 import { createRouter } from "./router.js";
 
 function h(parent, tag, cls, text) {
@@ -35,16 +36,12 @@ function scopedStore(store, page) {
 const TONES = { ok: "success", down: "danger", unset: "default" };
 
 /** nav: [[pageId, label], ...]; pages: { id: () => import("./pages/id/index.js") }; prefix: the CSS class prefix;
- *  parts: { toolbar, tabs, button, chip, errorState } from ui-kit. */
+ *  parts: { toolbar, tabs, chip, errorState } from ui-kit. */
 export async function mountShell(root, api, { nav: NAV, pages, prefix = "app", parts }) {
-	const { toolbar, tabs, button, chip, errorState } = parts;
+	const { toolbar, tabs, chip, errorState } = parts;
 	const shell = h(root, "div", `${prefix}-shell`);
 	const nav = toolbar(shell, { sticky: true, label: "Pages" });
 	nav.classList.add(`${prefix}-nav`);
-	const back = button(nav, { icon: "chevron-left", label: "Back", variant: "icon", onClick: () => router.back() });
-	const backBtn = back.el;
-	backBtn.classList.add(`${prefix}-nav-back`);
-	backBtn.hidden = true;
 	const status = h(shell, "div", `${prefix}-status`);
 	const body = h(shell, "div", `${prefix}-body`);
 	const buttons = {};
@@ -92,7 +89,6 @@ export async function mountShell(root, api, { nav: NAV, pages, prefix = "app", p
 			// This page's own id: go(ctx.id, params) moves within the page, and the tab's Back button returns.
 			id: page,
 			go: (p, params) => router.go(p, params),
-			back: () => router.back(),
 			get params() { return pane.params; },
 			onParams: cb => { pane.listeners.add(cb); return () => pane.listeners.delete(cb); },
 			// cb() runs each time the shell hides this page (another page was shown). Anything the page put outside its own pane
@@ -133,7 +129,6 @@ export async function mountShell(root, api, { nav: NAV, pages, prefix = "app", p
 			restore();
 			scrollAfterLayout(restore);
 		}
-		backBtn.hidden = !router || !router.canBack();
 		if (leaving) for (const cb of [...leaving.hideListeners]) { try { cb(); } catch { /* a page's listener must not break navigation */ } }
 		const pane = panes[page];
 		pane.params = params;

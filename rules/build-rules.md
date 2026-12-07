@@ -12,7 +12,7 @@ These rules apply to every Helenite plugin, vault app and theme, wherever it is 
 - Build controls from the design system's `ui.*` parts (the `helenite` module) or `@helenite/ui-kit` for apps. See the [design system reference](https://github.com/0snug0/helenite-extras/tree/main/docs/design-system). If a part is missing, add it to the design system rather than hand-rolling one.
 - Take colours, sizes and spacing from the theme's CSS variables, never hard-coded values.
 - No emoji. Every icon-only button has a Lucide icon and a tooltip.
-- Report every screen to the tab's history, so Back and Forward work.
+- Report every screen to the tab's history, so Back and Forward work. Never draw a Back button inside an app: report each screen with `api.view.page` and let the tab's Back and Forward walk it. `design-check` fails an app that draws one.
 - Keep every hand-written source file under 500 lines. Run `npm run check:size` (or `pnpm check:size`) and see the [code rules](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/code-rules.md).
 - Edit sources, never a built `main.js` or `view.js`.
 
