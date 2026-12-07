@@ -179,6 +179,11 @@ input[type=text]:where(:not(.prompt-input)):focus, input[type=search]:focus, inp
 input[type=range].slider { -webkit-appearance: none; appearance: none; width: 140px; height: var(--slider-track-height); background: linear-gradient(to right, var(--interactive-accent) var(--hel-fill, 0%), var(--slider-track-background) var(--hel-fill, 0%)); border-radius: var(--slider-track-height); outline: none; }
 input[type=range].slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--interactive-accent), 0 0 0 4px hsla(var(--interactive-accent-hsl), 0.3); }
 input[type=range].slider:disabled { opacity: 0.5; }
+/* A slider's current value, just before its track (ui.sliderValue). Sized to the longest value its limits allow, so the track never shifts. */
+.slider-value { display: inline-block; min-width: calc(var(--hel-slider-value-chars, 2) * 1ch); text-align: end; font-size: var(--font-ui-small); font-variant-numeric: tabular-nums; color: var(--text-muted); white-space: nowrap; vertical-align: middle; }
+:not(.setting-item-control) > .slider-value { margin-inline-end: var(--size-4-2); }
+/* Outside a flex control row (a table cell), the readout and its track never wrap apart. */
+:not(.setting-item-control):has(> .slider-value) { white-space: nowrap; }
 input[type=range].slider::-webkit-slider-thumb {
   -webkit-appearance: none; width: var(--slider-thumb-width); height: var(--slider-thumb-height);
   border-radius: var(--slider-thumb-radius); background: white; border: var(--slider-thumb-border-width) solid var(--slider-thumb-border-color); box-shadow: var(--shadow-s);

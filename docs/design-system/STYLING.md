@@ -224,6 +224,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-toggle-label` | The toggle's label text. |
 | `hel-toggle.is-pill` | `ui.toggle({ pill: true })`: a checkbox pill for a row of compact options, `--hel-pill-height` (26px) tall: a small rounded `hel-toggle-check` box and the label, muted until hovered or checked (`is-checked`, accent box with a check). The checkbox inside covers the pill and takes the focus ring. |
 | `hel-slider` | `ui.slider`'s `<input type="range">`, with `slider`. The track is filled with the accent up to the thumb: `ui.slider` sets `--hel-fill` (a percentage) on it as it moves. |
+| `slider-value` | The current value of a range slider, just before its track (`ui.sliderValue`, `ui.slider` with `showValue`, and every `SliderComponent`). Muted, tabular numbers; `--hel-slider-value-chars`, set from the longest value the limits allow, fixes its width so the track never shifts. In a table cell it stays on one line with its track. |
 | `hel-tabs` | The tab strip from `ui.tabs`. Finesse Tabs: a flat strip on a hairline; muted text, normal text on hover (with a faint indicator); the chosen tab is normal text with a 2px `--hel-tab-indicator` underline (default `--text-normal`); `--hel-ring-focus` on keyboard focus. |
 | `hel-tab` | One tab. `is-active` marks the chosen one. |
 | `hel-tab-badge` | The count shown on a tab: a muted pill with tabular numbers; on the chosen tab an accent tint with `--text-accent`. Hidden at 0. |
