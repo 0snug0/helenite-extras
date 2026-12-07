@@ -58,7 +58,7 @@ export const PARTS = {
 	rating: "figures", statTiles: "figures", sectionHeading: "headings", monthGrid: "month", frameDialog: "frame-dialog",
 	popover: "popovers", toc: "toc", markdownField: "plugin-only", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",
 	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-context", watchPane: "pane-context", responsive: "responsive", watchFormat: "watch-format", columnGrid: "responsive", masterDetail: "master-detail", composer: "composer", keyValue: "key-value", codeBlock: "code-block",
-	meter: "meters", barChart: "bar-chart", thread: "threads", threadText: "threads", board: "boards", cardGrid: "card-grid",
+	meter: "meters", barChart: "bar-chart", thread: "threads", threadText: "threads", chat: "threads", board: "boards", cardGrid: "card-grid",
 	posterRow: "poster-row", picker: "picker", calendarStrip: "calendar-strip", settings: "plugin-only",
 };
 

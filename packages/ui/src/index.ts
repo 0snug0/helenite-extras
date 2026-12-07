@@ -53,6 +53,8 @@ export { swatch } from "./swatch";
 export type { SwatchOptions, SwatchKind } from "./swatch";
 export { pickerGrid } from "./picker-grid";
 export type { PickerOption, PickerGridOptions, PickerGridHandle } from "./picker-grid";
+export { chat } from "./chat";
+export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions } from "./chat";
 export { thread, threadText } from "./thread";
 export type { ThreadOptions, Thread, ThreadEntry } from "./thread";
 export { codeBlock } from "./code-block";

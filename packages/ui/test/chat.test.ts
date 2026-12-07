@@ -1,0 +1,84 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { designSystemCss } from "./ds-css";
+import { chat } from "../src";
+
+const host = () => document.body.appendChild(document.createElement("div"));
+const css = designSystemCss();
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("chat", () => {
+  it("draws messages on two sides: a name and avatar on the start side, none on the end side", () => {
+    const c = chat(host());
+    expect([...c.el.classList]).toEqual(["hel-chat"]);
+    const them = c.message({ author: "Session 7cd13873", icon: "bot", meta: "5:40 AM" });
+    const me = c.message({ side: "end", meta: "6:31 AM" });
+    expect(them.el.classList.contains("is-start")).toBe(true);
+    expect(them.el.querySelector(".hel-avatar.hel-chat-avatar")!.getAttribute("data-icon")).toBe("bot");
+    expect(them.head.querySelector(".hel-chat-author")!.textContent).toBe("Session 7cd13873");
+    expect(them.head.querySelector(".hel-chat-meta")!.textContent).toBe("5:40 AM");
+    expect(me.el.classList.contains("is-end")).toBe(true);
+    expect(me.el.querySelector(".hel-avatar")).toBeNull();
+    expect(me.head.childElementCount).toBe(0);
+    expect(me.foot.textContent).toBe("6:31 AM");
+    expect(them.body.classList.contains("hel-chat-bubble")).toBe(true);
+  });
+
+  it("a grouped message keeps the avatar's room but shows no name", () => {
+    const m = chat(host()).message({ author: "Session a", icon: "bot", grouped: true });
+    expect(m.el.classList.contains("is-grouped")).toBe(true);
+    expect(m.head.childElementCount).toBe(0);
+    expect(m.el.querySelector(".hel-chat-avatar")!.hasAttribute("data-icon")).toBe(false);
+  });
+
+  it("a quote goes above the bubble and calls back when clicked", () => {
+    const m = chat(host()).message({});
+    let went = 0;
+    const q = m.quote("Session a: the design", () => went++);
+    expect(q.nextElementSibling).toBe(m.body);
+    expect(q.tagName).toBe("BUTTON");
+    q.click();
+    expect(went).toBe(1);
+    expect(m.quote("plain").tagName).toBe("DIV");
+  });
+
+  it("system lines, a warning with its icon, and a divider", () => {
+    const c = chat(host());
+    const s = c.system("Moved to Ready");
+    const w = c.system("The session ended", { tone: "warning" });
+    const d = c.divider("Session b took over");
+    expect(s.classList.contains("is-warning")).toBe(false);
+    expect(s.querySelector(".hel-chat-system-icon")).toBeNull();
+    expect(w.classList.contains("is-warning")).toBe(true);
+    expect(w.querySelector(".hel-chat-system-icon")!.getAttribute("data-icon")).toBe("triangle-alert");
+    expect(d.getAttribute("role")).toBe("separator");
+    expect(d.textContent).toBe("Session b took over");
+  });
+
+  it("a fold starts closed, opens from its button and holds a chat of its own", () => {
+    const seen: boolean[] = [];
+    const f = chat(host()).fold({ summary: "Started session a · Moved to Doing", more: "3 more", onToggle: (o) => seen.push(o) });
+    expect(f.el.querySelector(".hel-chat-system-text")!.textContent).toBe("Started session a · Moved to Doing");
+    expect(f.toggle.textContent).toBe("3 more");
+    expect(f.body.el.hidden).toBe(true);
+    expect(f.toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(f.toggle.getAttribute("aria-controls")).toBe(f.body.el.id);
+    f.body.system("Preparing");
+    f.toggle.click();
+    expect(f.isOpen()).toBe(true);
+    expect(f.body.el.hidden).toBe(false);
+    expect(seen).toEqual([true]);
+    f.setOpen(false);
+    expect(f.body.el.hidden).toBe(true);
+    expect(chat(host()).fold({ summary: "5 progress notes", open: true }).toggle.textContent).toBe("5 progress notes");
+  });
+
+  it("is styled from tokens only", () => {
+    const rules = css.split("\n").filter((l) => /^\.hel-chat|^button\.hel-chat|^@(container|media).*hel-chat/.test(l));
+    expect(rules.length).toBeGreaterThan(10);
+    for (const r of rules) expect(r).not.toMatch(/#[0-9a-f]{3,8}\b|rgb\(/i);
+    expect(css).toContain(".hel-chat-message.is-end { align-self: flex-end;");
+  });
+});
