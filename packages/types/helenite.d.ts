@@ -331,6 +331,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { ColumnGridOptions } from "helenite/internal/ui/src/column-grid";
   export { masterDetail } from "helenite/internal/ui/src/master-detail";
   export type { MasterDetailOptions, MasterDetailHandle } from "helenite/internal/ui/src/master-detail";
+  export { installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, TOOLTIP_DELAY } from "helenite/internal/ui/src/tooltip";
+  export type { TooltipRect, TooltipInstallOptions } from "helenite/internal/ui/src/tooltip";
 }
 
 declare module 'helenite/internal/ui/src/icons' {
@@ -1996,6 +1998,55 @@ declare module 'helenite/internal/ui/src/master-detail' {
    * window's, so it works in a side panel as well as a full page.
    */
   export function masterDetail(parent: HTMLElement, o: MasterDetailOptions): MasterDetailHandle;
+}
+
+declare module 'helenite/internal/ui/src/tooltip' {
+  /** How long the pointer rests on something before its tooltip shows, in ms. */
+  export const TOOLTIP_DELAY = 500;
+  export interface TooltipRect {
+      left: number;
+      width: number;
+      top: number;
+      bottom: number;
+  }
+  export interface TooltipInstallOptions {
+      /** The wait before a tip shows, in ms. Default {@link TOOLTIP_DELAY}. */
+      delay?: number;
+  }
+  /**
+   * Where a tip of size `tip` goes for a target at `target` in a view of size `view` (all px): below and centred, above
+   * when there is no room below, and at least 4 px inside every edge. A tip wider or taller than the view starts at 4.
+   */
+  export function tooltipPosition(target: TooltipRect, tip: {
+      width: number;
+      height: number;
+  }, view: {
+      width: number;
+      height: number;
+  }, gap?: number): {
+      left: number;
+      top: number;
+      above: boolean;
+  };
+  /** The text `el` gives: `data-tip`, else its title (or the title it lent), else an icon-only button's aria-label. */
+  export function tooltipText(el: Element): string;
+  /**
+   * Shows `text` for `at` (an element, or a viewport rectangle) in the document's one tip, replacing any other. `owner`
+   * marks who showed it, so {@link hideTooltip} with the same owner hides only its own. No text hides the tip.
+   */
+  export function showTooltip(at: Element | TooltipRect, text: string, opts?: {
+      document?: Document;
+      owner?: unknown;
+  }): HTMLElement | null;
+  /** Hides the document's tip; given `owner`, only when that owner showed it (one caller never hides another's tip). */
+  export function hideTooltip(doc?: Document, owner?: unknown): void;
+  /**
+   * Shows a tooltip for everything under `root` (an element or a whole document): any `title`, `data-tip`, icon-only
+   * button's `aria-label`, and text cut short by an ellipsis, with no code per element. `data-tip=""` turns an
+   * element's tip off, and a tip another caller showed with {@link showTooltip} and an owner is not replaced. Returns what stops it. A
+   * document gets one install: a second (another copy of this part) does nothing and returns a no-op.
+   */
+  export function installTooltips(root: Document | Element, opts?: TooltipInstallOptions): () => void;
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/design/modals' {

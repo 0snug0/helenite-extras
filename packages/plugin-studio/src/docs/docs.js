@@ -1077,6 +1077,11 @@ export const GUIDES = [
 									"`unknown`",
 									"A `hel-` class or `--hel-` variable the design system does not have",
 									"The closest name; your own names do not start with `hel-`"
+								],
+								[
+									"`tooltip`",
+									"A tooltip drawn by hand: an element given `role=\"tooltip\"`, or a class named like a tip (`.my-tip`, `.card-tooltip`) placed with `position: fixed` or `absolute`",
+									"A `title` or an icon button's `aria-label`, which an app frame and the host show as Helenite's tooltip; `showTooltip` from `@helenite/ui-kit` for a label at a place; `setTooltip` in a plugin"
 								]
 							]
 						}
@@ -1092,6 +1097,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "modals",
 						"title": "Modals"
+					},
+					{
+						"kind": "section",
+						"id": "tooltips",
+						"title": "Tooltips"
 					},
 					{
 						"kind": "tokens",
@@ -1846,7 +1856,7 @@ export const GUIDES = [
 								[
 									"`dropdown(parent, { options: [{ value, text }], value?, label?, compact?, onChange? })`",
 									"`{ el, setValue, setDisabled }`",
-									"Obsidian's `dropdown`. `compact` is shorter, for toolbars and rows. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a vault app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list."
+									"Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a vault app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list."
 								],
 								[
 									"`slider(parent, { min, max, step?, value, label, onChange })`",
@@ -2003,6 +2013,46 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "plugin-only",
 						"title": "Plugin-only parts"
+					}
+				]
+			},
+			{
+				"id": "ui-tooltip-vault-apps-and-web-pages",
+				"title": "ui.tooltip (vault apps and web pages)",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "import { installTooltips, showTooltip, hideTooltip } from '@helenite/ui-kit';\nel.title = 'Due Friday';                       // nothing else: every app frame already shows it\nshowTooltip(card, 'Standup\\n09:30 to 09:45', { owner: grid });   // a label at a place, at once\nhideTooltip(document, grid);",
+						"lang": "ts"
+					},
+					{
+						"text": "Helenite's hover label where the host's `setTooltip` does not reach. Every vault app frame installs it before the app loads (except an embed, whose frame is only as tall as its content, so the browser's own `title` stays there): any `title`, an icon-only button's `aria-label` (a `button`, `[role=button]` or `.clickable-icon` with no text), a `data-tip` and text cut short by an ellipsis or a line clamp show it half a second after the pointer rests, and at once when moving straight on from another. `data-tip=\"\"` turns an element's tip off. A plugin uses `setTooltip`; the host's tooltip there behaves the same."
+					},
+					{
+						"text": "It has the theme's `.tooltip` look (in `design-system.css`, so a frame has it too), wraps to `min(var(--tooltip-max-width), 100vw - 8px)`, stays 4 px inside every edge of the viewport and goes above its target when there is no room below, so it is never cut at the frame's or pane's border. There is one tip per document, shared by every copy of the part (the frame's and the one an app bundles): showing one replaces the other."
+					},
+					{
+						"list": [
+							"`installTooltips(root, { delay? })` starts it for an element or a whole document and returns what stops it. A document gets one install: a second does nothing, so an app may call it for when it runs outside Helenite.",
+							"`showTooltip(at, text, { owner?, document? })` shows `text` (lines split by `\\n`) at an element or a viewport rectangle `{ left, width, top, bottom }`. The installed tooltip leaves a tip shown with an `owner` alone.",
+							"`hideTooltip(doc, owner?)` hides it; with `owner`, only the tip that owner showed.",
+							"`tooltipPosition(target, tip, view)` is the placement alone, for a test."
+						]
+					},
+					{
+						"text": "`design-check` flags a tooltip drawn by hand (rule `tooltip`)."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "buttons",
+						"title": "Buttons"
+					},
+					{
+						"kind": "section",
+						"id": "tooltips",
+						"title": "Tooltips"
 					}
 				]
 			},
@@ -2486,6 +2536,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "buttons",
 						"title": "Buttons"
+					},
+					{
+						"kind": "section",
+						"id": "tooltips",
+						"title": "Tooltips"
 					}
 				]
 			},
@@ -2762,6 +2817,9 @@ export const GUIDES = [
 					},
 					{
 						"text": "`variant: 'icon'` draws any action as an icon button, with its label as the accessible name (a Reset beside a hotkey)."
+					},
+					{
+						"text": "`text` sets the visible words when they differ from the label, which stays the accessible name and tooltip. A setting that overrides its Default shows `useDefault` as its icon and the default value, placed before the control so the control never moves: `ui.action(el, 'useDefault', { label: 'Use default (16)', text: '16', onClick })`, then `el.prepend(...)`. The theme cuts a long value and shows only the icon on a narrow row."
 					}
 				],
 				"links": [
@@ -4497,6 +4555,10 @@ export const GUIDES = [
 									"Icon-only buttons with a Lucide icon and a tooltip that shows after about 0.5 s. No emoji."
 								],
 								[
+									"Tooltips",
+									"Fully readable at any pane width: they wrap to the viewport and stay 4 px inside every edge, going above when there is no room below. Never cut at the app's border. Use `title` or `aria-label` (an app frame shows `ui.tooltip`), `showTooltip` for a label at a place, `setTooltip` in a plugin; never draw your own."
+								],
+								[
 									"Header",
 									"The title never hides action buttons. At most 2 visible actions, then a `...` menu. The primary link (for example Open in Gmail) sits at the far right and never moves. The `...` menu closes on click-away and looks like a button."
 								],
@@ -4552,7 +4614,13 @@ export const GUIDES = [
 						}
 					}
 				],
-				"links": []
+				"links": [
+					{
+						"kind": "section",
+						"id": "tooltips",
+						"title": "Tooltips"
+					}
+				]
 			},
 			{
 				"id": "opting-out",
@@ -6051,6 +6119,23 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-tooltip-vault-apps-and-web-pages-ui-tooltip-vault-apps-and-web-pages",
+		"title": "ui.tooltip (vault apps and web pages)",
+		"kind": "app",
+		"lang": "ts",
+		"code": "import { installTooltips, showTooltip, hideTooltip } from '@helenite/ui-kit';\nel.title = 'Due Friday';                       // nothing else: every app frame already shows it\nshowTooltip(card, 'Standup\\n09:30 to 09:45', { owner: grid });   // a label at a place, at once\nhideTooltip(document, grid);",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-tooltip-vault-apps-and-web-pages",
+		"links": [
+			{
+				"kind": "section",
+				"id": "tooltips",
+				"title": "Tooltips"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-toc-ui-toc",
 		"title": "ui.toc",
 		"kind": "plugin",
@@ -7023,5 +7108,6 @@ export const DS_SECTIONS = {
 	"chart-select": "Clickable bar chart",
 	"armed-sticky": "Two-click buttons and sticky toolbars",
 	"omnibox": "Address bar",
-	"hero": "Hero"
+	"hero": "Hero",
+	"tooltips": "Tooltips"
 };

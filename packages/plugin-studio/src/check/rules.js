@@ -4,7 +4,7 @@
 import { CLASSES, PARTS, PREFIXES, TOKENS, VARIABLES } from "./data.js";
 import { ownNames, subject } from "./css.js";
 
-export const RULES = ["colour", "spacing", "radius", "font", "control", "restyle", "window-width", "unknown", "root-var", "part-colour", "obsidian-class", "back", "ignore"];
+export const RULES = ["colour", "spacing", "radius", "font", "control", "restyle", "window-width", "unknown", "root-var", "part-colour", "obsidian-class", "back", "tooltip", "ignore"];
 
 /** Overriding variables is a theme's job: only these are checked in one. */
 export const THEME_RULES = ["unknown", "root-var", "part-colour", "obsidian-class"];

@@ -99,6 +99,8 @@ function segmented(parent, o) {
     el2.setAttribute("aria-labelledby", label.id);
     label.textContent = o.label;
     el2.appendChild(label);
+  } else if (o.ariaLabel) {
+    el2.setAttribute("aria-label", o.ariaLabel);
   } else if (parent.classList.contains("hel-field-control") && parent.dataset.labelledby) {
     el2.setAttribute("aria-labelledby", parent.dataset.labelledby);
   }
@@ -111,7 +113,14 @@ function segmented(parent, o) {
     const b = doc.createElement("button");
     b.type = "button";
     b.classList.add("hel-segment");
-    b.textContent = opt.text;
+    if (opt.icon) {
+      b.classList.add("is-icon");
+      b.setAttribute("aria-label", opt.text);
+      const icon = doc.createElement("span");
+      icon.classList.add("hel-segment-icon");
+      renderIcon(icon, opt.icon);
+      b.appendChild(icon);
+    } else b.textContent = opt.text;
     b.addEventListener("click", () => {
       if (opt.value === current2) return;
       current2 = opt.value;
@@ -285,10 +294,10 @@ function table(parent, o) {
     const tr = tbody.insertRow();
     tr.classList.add("hel-table-row");
     if (o.rowData) Object.assign(tr.dataset, o.rowData(row));
-    const level = o.rowLevel?.(row) ?? 0;
-    if (level > 0) {
+    const level2 = o.rowLevel?.(row) ?? 0;
+    if (level2 > 0) {
       tr.classList.add("is-nested");
-      tr.dataset.level = String(level);
+      tr.dataset.level = String(level2);
     }
     if (o.rowMuted?.(row)) tr.classList.add("is-muted");
     for (const c2 of o.columns) {
@@ -579,11 +588,25 @@ function searchInput(parent, o) {
   });
   return el2;
 }
-function setFill(el2) {
+function sliderFill(el2) {
   const min = Number(el2.min);
   const span = Number(el2.max) - min;
   const pct = span > 0 ? (Number(el2.value) - min) / span * 100 : 0;
   el2.style.setProperty("--hel-fill", `${Math.min(100, Math.max(0, pct))}%`);
+}
+function sliderValue(slider2, format = String) {
+  const el2 = slider2.ownerDocument.createElement("span");
+  el2.className = "slider-value";
+  el2.setAttribute("aria-hidden", "true");
+  slider2.before(el2);
+  const update = () => {
+    const values = [Number(slider2.min), Number(slider2.max), Number(slider2.value)];
+    const longest = values.reduce((n, v) => Math.max(n, format(v).length), 1);
+    el2.style.setProperty("--hel-slider-value-chars", String(longest));
+    el2.textContent = format(Number(slider2.value));
+  };
+  update();
+  return { el: el2, update };
 }
 function slider(parent, o) {
   const el2 = input(parent, "range", ["slider", "hel-slider"], o.label);
@@ -591,9 +614,11 @@ function slider(parent, o) {
   el2.max = String(o.max);
   el2.step = String(o.step ?? 1);
   el2.value = String(o.value);
-  setFill(el2);
+  sliderFill(el2);
+  const readout = o.showValue ? sliderValue(el2, typeof o.showValue === "function" ? o.showValue : String) : null;
   el2.addEventListener("input", () => {
-    setFill(el2);
+    sliderFill(el2);
+    readout?.update();
     o.onChange(Number(el2.value));
   });
   return el2;
@@ -604,13 +629,21 @@ function toggle(parent, o) {
   const doc = parent.ownerDocument;
   const el2 = doc.createElement("label");
   el2.classList.add("hel-toggle");
-  const box = doc.createElement("div");
-  box.classList.add("checkbox-container");
   const input2 = doc.createElement("input");
   input2.type = "checkbox";
-  input2.setAttribute("role", "switch");
-  box.appendChild(input2);
-  el2.appendChild(box);
+  const box = doc.createElement(o.pill ? "span" : "div");
+  if (o.pill) {
+    el2.classList.add("is-pill");
+    box.classList.add("hel-toggle-check");
+    box.setAttribute("aria-hidden", "true");
+    renderIcon(box, "check");
+    el2.append(input2, box);
+  } else {
+    input2.setAttribute("role", "switch");
+    box.classList.add("checkbox-container");
+    box.appendChild(input2);
+    el2.appendChild(box);
+  }
   if (o.hideLabel) input2.setAttribute("aria-label", o.label);
   else {
     const text = doc.createElement("span");
@@ -621,6 +654,7 @@ function toggle(parent, o) {
   const setValue = (v) => {
     input2.checked = v;
     box.classList.toggle("is-enabled", v);
+    el2.classList.toggle("is-checked", v);
   };
   const setDisabled = (d) => {
     input2.disabled = d;
@@ -631,6 +665,7 @@ function toggle(parent, o) {
   setDisabled(o.disabled ?? false);
   input2.addEventListener("change", () => {
     box.classList.toggle("is-enabled", input2.checked);
+    el2.classList.toggle("is-checked", input2.checked);
     o.onChange?.(input2.checked);
   });
   input2.addEventListener("keydown", (e) => {
@@ -646,7 +681,50 @@ function toggle(parent, o) {
   return { el: el2, setValue, setDisabled };
 }
 
+// packages/ui/src/menu.ts
+var renderer2 = null;
+function setMenuRenderer(fn) {
+  renderer2 = fn;
+}
+function openMenu(items, at, o) {
+  renderer2?.(items, at, o);
+}
+
 // packages/ui/src/dropdown.ts
+var OPEN_KEYS = /* @__PURE__ */ new Set([" ", "Enter", "ArrowDown", "ArrowUp", "F4"]);
+var BOUND = /* @__PURE__ */ new WeakSet();
+function selectMenu(select) {
+  if (BOUND.has(select)) return;
+  BOUND.add(select);
+  const open = (e) => {
+    if (select.disabled) return;
+    e.preventDefault();
+    select.focus({ preventScroll: true });
+    const r = select.getBoundingClientRect();
+    openMenu(
+      Array.from(select.options).map((o) => ({
+        title: o.textContent ?? o.value,
+        checked: o.value === select.value,
+        disabled: o.disabled,
+        onClick: () => {
+          if (o.value === select.value) return;
+          select.value = o.value;
+          select.dispatchEvent(new Event("input", { bubbles: true }));
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      })),
+      { x: r.left, y: r.bottom },
+      { doc: select.ownerDocument, width: r.width }
+    );
+  };
+  select.addEventListener("mousedown", (e) => {
+    if (e.button === 0) open(e);
+  });
+  select.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented) return;
+    if (OPEN_KEYS.has(e.key) && !e.metaKey && !e.ctrlKey) open(e);
+  });
+}
 function dropdown(parent, o) {
   const doc = parent.ownerDocument;
   const el2 = doc.createElement("select");
@@ -661,6 +739,7 @@ function dropdown(parent, o) {
   }
   if (o.value !== void 0) el2.value = o.value;
   el2.addEventListener("change", () => o.onChange?.(el2.value));
+  selectMenu(el2);
   joinField(parent, el2);
   parent.appendChild(el2);
   return {
@@ -962,19 +1041,19 @@ function drawFields(parent, fields) {
       read[f.id] = () => sel.value;
       first ??= sel;
     } else if (f.kind === "multi") {
-      const list = checkList(row, { options: f.options.map((x) => ({ value: x.value, text: x.label, detail: x.detail, disabled: x.disabled })), value: f.value ?? [] });
-      if (label) list.el.setAttribute("aria-labelledby", label.id);
-      read[f.id] = () => list.value();
-      first ??= list.el.querySelector("input:not(:disabled)");
+      const list2 = checkList(row, { options: f.options.map((x) => ({ value: x.value, text: x.label, detail: x.detail, disabled: x.disabled })), value: f.value ?? [] });
+      if (label) list2.el.setAttribute("aria-labelledby", label.id);
+      read[f.id] = () => list2.value();
+      first ??= list2.el.querySelector("input:not(:disabled)");
     } else {
       let value = f.value ?? "";
-      const list = choiceList(row, {
+      const list2 = choiceList(row, {
         options: f.options.map((x) => ({ value: x.value, text: x.label, detail: x.detail, disabled: x.disabled })),
         value: f.value,
         onChange: (v) => value = v
       });
-      list.el.classList.add("hel-modal-choices");
-      for (const r of list.el.querySelectorAll(".hel-choice")) r.classList.add("hel-modal-choice");
+      list2.el.classList.add("hel-modal-choices");
+      for (const r of list2.el.querySelectorAll(".hel-choice")) r.classList.add("hel-modal-choice");
       read[f.id] = () => value;
     }
   }
@@ -1028,6 +1107,29 @@ function callout(parent, o) {
       el2.hidden = false;
     }
   };
+}
+
+// packages/ui/src/hero.ts
+function hero(parent, o) {
+  const el2 = make(parent, "section", ["hel-hero"]);
+  const title = make(el2, "h1", ["hel-hero-title"], o.title);
+  let lead = null;
+  const setLead = (t) => {
+    if (!t) {
+      lead?.remove();
+      lead = null;
+      return;
+    }
+    lead ??= make(el2, "p", ["hel-hero-lead"]);
+    el2.insertBefore(lead, title.nextSibling);
+    lead.textContent = t;
+  };
+  setLead(o.lead ?? "");
+  const actions2 = make(el2, "div", ["hel-hero-actions"]);
+  const buttons = (o.actions ?? []).map((a) => button(actions2, a));
+  return { el: el2, actions: actions2, buttons, setTitle: (t) => {
+    title.textContent = t;
+  }, setLead };
 }
 
 // packages/ui/src/popover.ts
@@ -1118,7 +1220,7 @@ function popover(at, o = {}) {
   queueMicrotask(() => {
     if (!open) return;
     update();
-    if (!el2.contains(doc.activeElement)) (el2.querySelector(FOCUSABLE) ?? el2).focus({ preventScroll: true });
+    if (o.focus !== false && !el2.contains(doc.activeElement)) (el2.querySelector(FOCUSABLE) ?? el2).focus({ preventScroll: true });
   });
   return { el: el2, head, body, footer, titleEl, update, close: () => close() };
 }
@@ -1166,6 +1268,111 @@ function place(el2, a, side, win) {
   if (scrolled) scrolled.scrollTop = scrollTop;
 }
 
+// packages/ui/src/toc.ts
+var lists = 0;
+var level = (item) => Math.max(1, Math.min(6, Math.floor(item.level ?? 1)));
+function toc(parent, o) {
+  const title = o.title ?? "Contents";
+  const el2 = make(parent, "nav", ["hel-toc"]);
+  el2.setAttribute("aria-label", title);
+  const ticks = make(el2, "div", ["hel-toc-ticks"]);
+  ticks.setAttribute("aria-hidden", "true");
+  const panel = make(el2, "div", ["hel-toc-panel"]);
+  const head = make(panel, "div", ["hel-toc-head"]);
+  const list2 = make(panel, "ol", ["hel-toc-list"]);
+  list2.id = `hel-toc-${++lists}`;
+  let items = o.items;
+  let active = o.active ?? null;
+  let variant = o.variant ?? "panel";
+  let collapsed = o.collapsed ?? false;
+  const drawHead = () => {
+    head.replaceChildren();
+    if (variant === "panel") {
+      const toggle2 = make(head, "button", ["hel-toc-toggle"]);
+      toggle2.setAttribute("type", "button");
+      toggle2.setAttribute("aria-controls", list2.id);
+      toggle2.setAttribute("aria-expanded", String(!collapsed));
+      renderIcon(make(toggle2, "span", ["hel-toc-chevron"]), "chevron-down");
+      make(toggle2, "span", ["hel-toc-title"], title);
+      toggle2.addEventListener("click", () => {
+        if (o.onCollapse) o.onCollapse(!collapsed);
+        else setCollapsed(!collapsed);
+      });
+      if (o.onHide) button(head, { variant: "icon", icon: "panel-left-close", label: `Hide ${title.toLowerCase()}`, onClick: () => o.onHide?.() });
+    } else {
+      make(head, "span", ["hel-toc-title"], title);
+      if (o.onShow) button(head, { variant: "icon", icon: "panel-left-open", label: `Show ${title.toLowerCase()}`, onClick: () => o.onShow?.() });
+    }
+  };
+  const drawItems = () => {
+    list2.replaceChildren();
+    ticks.replaceChildren();
+    if (!items.length) make(list2, "li", ["hel-toc-empty"], o.empty ?? "No entries");
+    for (const item of items) {
+      const depth = String(level(item) - 1);
+      const row = make(make(list2, "li", []), "button", ["hel-toc-item"]);
+      make(row, "span", ["hel-toc-text"], item.text);
+      row.setAttribute("type", "button");
+      row.dataset.id = item.id;
+      row.style.setProperty("--hel-toc-depth", depth);
+      row.addEventListener("click", () => o.onSelect?.(item.id));
+      const tick = make(ticks, "span", ["hel-toc-tick"]);
+      tick.dataset.id = item.id;
+      tick.style.setProperty("--hel-toc-depth", depth);
+    }
+    mark(true);
+  };
+  const mark = (reveal) => {
+    for (const node of el2.querySelectorAll(".hel-toc-item, .hel-toc-tick")) {
+      const on = node.dataset.id === active;
+      node.classList.toggle("is-active", on);
+      if (!node.classList.contains("hel-toc-item")) continue;
+      if (on) node.setAttribute("aria-current", "location");
+      else node.removeAttribute("aria-current");
+      if (on && reveal && list2.scrollHeight > list2.clientHeight) {
+        const r = node.getBoundingClientRect();
+        const box = list2.getBoundingClientRect();
+        if (r.top < box.top) list2.scrollTop -= box.top - r.top;
+        else if (r.bottom > box.bottom) list2.scrollTop += r.bottom - box.bottom;
+      }
+    }
+  };
+  const setCollapsed = (next) => {
+    collapsed = next;
+    el2.classList.toggle("is-collapsed", collapsed && variant === "panel");
+    list2.hidden = collapsed && variant === "panel";
+    head.querySelector(".hel-toc-toggle")?.setAttribute("aria-expanded", String(!collapsed));
+  };
+  let drawn = null;
+  const setVariant = (next) => {
+    variant = next;
+    el2.classList.toggle("is-panel", variant === "panel");
+    el2.classList.toggle("is-ticks", variant === "ticks");
+    if (drawn !== variant) {
+      const focused = head.contains(el2.ownerDocument.activeElement);
+      drawHead();
+      drawn = variant;
+      if (focused) head.querySelector("button")?.focus();
+    }
+    setCollapsed(collapsed);
+  };
+  setVariant(variant);
+  drawItems();
+  return {
+    el: el2,
+    setItems: (next) => {
+      items = next;
+      drawItems();
+    },
+    setActive: (id) => {
+      active = id;
+      mark(true);
+    },
+    setVariant,
+    setCollapsed
+  };
+}
+
 // packages/ui/src/card.ts
 var PULSE_MS = 2400;
 function card(parent, o = {}) {
@@ -1173,6 +1380,7 @@ function card(parent, o = {}) {
   if (o.compact) el2.classList.add("is-compact");
   if (o.attention) el2.classList.add("is-attention");
   if (o.sticky) el2.classList.add("is-sticky");
+  if (o.prose) el2.classList.add("is-prose");
   const head = make(el2, "div", ["hel-card-head"]);
   if (o.icon) renderIcon(make(head, "span", ["hel-card-icon"]), o.icon);
   const titleEl = o.title !== void 0 ? make(head, "div", ["hel-card-title"], o.title) : null;
@@ -1244,15 +1452,6 @@ function disclosure(parent, o) {
   } };
 }
 
-// packages/ui/src/menu.ts
-var renderer2 = null;
-function setMenuRenderer(fn) {
-  renderer2 = fn;
-}
-function openMenu(items, at) {
-  renderer2?.(items, at);
-}
-
 // packages/ui/src/list-row.ts
 var ROW_CHIPS = 3;
 function listRow(parent, o) {
@@ -1264,7 +1463,16 @@ function listRow(parent, o) {
   if (obsidian) row.classList.add("nav-file-title");
   if (o.active) row.classList.add("is-active");
   row.title = o.title;
-  if (o.icon) renderIcon(make(row, "span", ["hel-list-row-icon"]), o.icon);
+  if (o.icon) {
+    const icon = make(row, "span", ["hel-list-row-icon"]);
+    if (o.iconTone && o.iconTone !== "default") icon.classList.add(`is-${o.iconTone}`);
+    if (o.spin) icon.classList.add("is-spinning");
+    if (o.iconLabel) {
+      icon.setAttribute("role", "img");
+      icon.setAttribute("aria-label", o.iconLabel);
+    }
+    renderIcon(icon, o.icon);
+  }
   if (o.dot) statusDot(row, o.dot.tone, o.dot.label, { pulse: o.dot.pulse });
   const title = make(row, "div", ["hel-list-row-title"], o.title);
   if (tree) title.classList.add("tree-item-inner");
@@ -1370,6 +1578,8 @@ function listGroup(parent, o) {
 var composerCounter = 0;
 function composer(parent, o) {
   const el2 = make(parent, "div", ["hel-composer"]);
+  const card2 = o.layout === "card";
+  if (card2) el2.classList.add("is-card");
   let input2;
   if (o.createInput) {
     input2 = o.createInput(el2);
@@ -1377,6 +1587,7 @@ function composer(parent, o) {
   } else {
     const ta = make(el2, "textarea", ["hel-composer-input"]);
     ta.rows = o.rows ?? 3;
+    ta.style.setProperty("--hel-composer-rows", String(o.rows ?? 3));
     if (o.placeholder !== void 0) ta.placeholder = o.placeholder;
     input2 = ta;
   }
@@ -1386,6 +1597,7 @@ function composer(parent, o) {
   const field2 = parent.classList.contains("hel-field-control");
   if (!field2) input2.setAttribute("aria-label", o.placeholder ?? "Message");
   joinField(parent, input2);
+  const footer = card2 ? make(el2, "div", ["hel-composer-footer"]) : null;
   let busy = false;
   const attached = [];
   const addAttachment = (a) => {
@@ -1415,17 +1627,18 @@ function composer(parent, o) {
     el2.classList.add("has-attach");
     const attach = button(el2, { variant: "icon", icon: "paperclip", label: o.attachLabel ?? "Attach" });
     attach.el.classList.add("hel-composer-attach");
-    el2.insertBefore(attach.el, chips.nextSibling);
+    el2.insertBefore(attach.el, footer ?? chips.nextSibling);
     attach.el.addEventListener("click", () => {
       if (busy) return;
-      void Promise.resolve().then(o.onAttach).then((list) => {
-        for (const a of list ?? []) addAttachment(a);
+      void Promise.resolve().then(o.onAttach).then((list2) => {
+        for (const a of list2 ?? []) addAttachment(a);
       }).catch((err) => console.error(err));
     });
   }
   const label = o.submitLabel ?? "Send";
-  const send = button(el2, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
+  const send = button(footer ?? el2, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
   send.el.classList.add("hel-composer-send");
+  if (footer) measureFooter(el2, footer);
   if (o.hint !== void 0) {
     const hint = make(el2, "div", ["hel-composer-hint"], o.hint);
     hint.id = `hel-composer-${++composerCounter}-hint`;
@@ -1482,7 +1695,17 @@ function composer(parent, o) {
     submit();
   });
   send.el.addEventListener("click", submit);
-  return { el: el2, input: input2, setBusy, focus: () => input2.focus(), clear: clear2, addAttachment, attachments: () => [...attached] };
+  return { el: el2, input: input2, setBusy, focus: () => input2.focus(), clear: clear2, addAttachment, attachments: () => [...attached], footer };
+}
+function measureFooter(el2, footer) {
+  const measure = () => {
+    const w = footer.offsetWidth;
+    if (w) el2.style.setProperty("--hel-composer-footer-width", `${w}px`);
+  };
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(measure).observe(footer, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden", "class", "style"] });
+  }
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(measure).observe(footer);
 }
 function hostInput(el2, input2, rows) {
   let box = input2;
@@ -1574,7 +1797,7 @@ function slashMenu(el2, input2, load) {
       if (settled) return failed ? status(() => errorState(menu2, "Could not load commands.", () => update(), { variant: "inline" })) : close();
       failed = false;
       loading ??= Promise.resolve().then(load).then(
-        (list) => void (all = list?.length ? list : null),
+        (list2) => void (all = list2?.length ? list2 : null),
         (err) => {
           console.error(err);
           failed = true;
@@ -1690,20 +1913,20 @@ function board(parent, o = {}) {
     });
     c2.addEventListener("dragend", finish);
   };
-  const wireDrop = ({ el: laneEl, head, list, footer }, lane2) => {
+  const wireDrop = ({ el: laneEl, head, list: list2, footer }, lane2) => {
     laneEl.addEventListener("dragover", (e) => {
       if (!dragged) return;
       e.preventDefault();
-      list.classList.add("is-drop-target");
+      list2.classList.add("is-drop-target");
     });
     laneEl.addEventListener("dragleave", (e) => {
-      if (!laneEl.contains(e.relatedTarget)) list.classList.remove("is-drop-target");
+      if (!laneEl.contains(e.relatedTarget)) list2.classList.remove("is-drop-target");
     });
     laneEl.addEventListener("drop", (e) => {
       if (!dragged) return;
       e.preventDefault();
       const { id, el: moving } = dragged;
-      const others = Array.from(list.querySelectorAll(":scope > .hel-board-card")).filter((c2) => c2 !== moving);
+      const others = Array.from(list2.querySelectorAll(":scope > .hel-board-card")).filter((c2) => c2 !== moving);
       let index = others.findIndex((c2) => {
         const r = c2.getBoundingClientRect();
         return e.clientY < r.top + r.height / 2;
@@ -1722,11 +1945,11 @@ function board(parent, o = {}) {
     laneEl.setAttribute("aria-label", l2.label);
     const head = make(laneEl, "div", ["hel-board-lane-head"]);
     if (l2.title !== void 0) drawTitle(head, l2.title, l2.onTitleClick);
-    const list = make(laneEl, "div", ["hel-board-list"]);
+    const list2 = make(laneEl, "div", ["hel-board-list"]);
     const footer = make(laneEl, "div", ["hel-board-lane-footer"]);
-    if (o.onDrop) wireDrop({ el: laneEl, head, list, footer }, l2.id);
+    if (o.onDrop) wireDrop({ el: laneEl, head, list: list2, footer }, l2.id);
     const addCard = (c2) => {
-      const handle = card(list, { compact: true, ...c2.title !== void 0 ? { title: c2.title } : {}, ...c2.tone ? { tone: c2.tone } : {} });
+      const handle = card(list2, { compact: true, ...c2.title !== void 0 ? { title: c2.title } : {}, ...c2.tone ? { tone: c2.tone } : {} });
       const root = handle.el;
       root.classList.add("hel-board-card");
       root.dataset.id = c2.id;
@@ -1738,7 +1961,7 @@ function board(parent, o = {}) {
       const actions2 = make(row, "div", ["hel-board-card-actions"]);
       return { ...handle, content, actions: actions2, meta: make(handle.body, "div", ["hel-board-card-meta"]) };
     };
-    return { el: laneEl, head, list, footer, card: addCard };
+    return { el: laneEl, head, list: list2, footer, card: addCard };
   };
   return { el: el2, lane };
 }
@@ -1928,13 +2151,299 @@ function pickerGrid(parent, o) {
   };
 }
 
+// packages/ui/src/chat.ts
+var folds = 0;
+function chat(parent) {
+  return list(make(parent, "div", ["hel-chat"]));
+}
+function list(el2) {
+  return {
+    el: el2,
+    message(o = {}) {
+      const side = o.side ?? "start";
+      const row = make(el2, "div", ["hel-chat-message", `is-${side}`]);
+      if (o.grouped) row.classList.add("is-grouped");
+      if (o.tone === "warning") row.classList.add("is-warning");
+      if (side === "start") {
+        const avatar2 = make(row, "span", ["hel-avatar", "is-small", "hel-chat-avatar"]);
+        avatar2.setAttribute("aria-hidden", "true");
+        if (o.icon && !o.grouped) renderIcon(avatar2, o.icon);
+      }
+      const col = make(row, "div", ["hel-chat-column"]);
+      const head = make(col, "div", ["hel-chat-head"]);
+      if (side === "start" && !o.grouped) {
+        if (o.author) make(head, "span", ["hel-chat-author"], o.author);
+        if (o.meta) make(head, "span", ["hel-chat-meta"], o.meta);
+      }
+      const body = make(col, "div", ["hel-chat-bubble"]);
+      const foot = make(col, "div", ["hel-chat-foot"]);
+      if (side === "end" && o.meta) make(foot, "span", ["hel-chat-meta"], o.meta);
+      const actions2 = make(row, "div", ["hel-chat-actions"]);
+      return {
+        el: row,
+        head,
+        body,
+        foot,
+        actions: actions2,
+        quote(text, onClick) {
+          const q = make(col, onClick ? "button" : "div", ["hel-chat-quote"], text);
+          if (onClick) {
+            q.type = "button";
+            q.addEventListener("click", onClick);
+          }
+          col.insertBefore(q, body);
+          return q;
+        }
+      };
+    },
+    system(text, o = {}) {
+      const line = make(el2, "div", ["hel-chat-system"]);
+      if (o.tone === "warning") line.classList.add("is-warning");
+      const icon = o.icon ?? (o.tone === "warning" ? "triangle-alert" : void 0);
+      if (icon) {
+        const i = make(line, "span", ["hel-chat-system-icon"]);
+        i.setAttribute("aria-hidden", "true");
+        renderIcon(i, icon);
+      }
+      make(line, "span", ["hel-chat-system-text"], text);
+      return line;
+    },
+    divider(text) {
+      const line = make(el2, "div", ["hel-chat-divider"], text);
+      line.setAttribute("role", "separator");
+      return line;
+    },
+    fold(o) {
+      const wrap = make(el2, "div", ["hel-chat-fold"]);
+      const row = make(wrap, "div", ["hel-chat-system", "hel-chat-fold-row"]);
+      if (o.more) make(row, "span", ["hel-chat-system-text"], o.summary);
+      const toggle2 = make(row, "button", ["hel-chat-fold-toggle"], o.more ?? o.summary);
+      toggle2.type = "button";
+      const chevron = make(toggle2, "span", ["hel-chat-fold-chevron"]);
+      chevron.setAttribute("aria-hidden", "true");
+      renderIcon(chevron, "chevron-right");
+      const inner = list(make(wrap, "div", ["hel-chat", "hel-chat-fold-body"]));
+      inner.el.id = `hel-chat-fold-${++folds}`;
+      toggle2.setAttribute("aria-controls", inner.el.id);
+      const setOpen2 = (open) => {
+        wrap.classList.toggle("is-open", open);
+        toggle2.setAttribute("aria-expanded", String(open));
+        inner.el.hidden = !open;
+      };
+      setOpen2(o.open ?? false);
+      toggle2.addEventListener("click", () => {
+        const next = !wrap.classList.contains("is-open");
+        setOpen2(next);
+        o.onToggle?.(next);
+      });
+      return { el: wrap, toggle: toggle2, body: inner, setOpen: setOpen2, isOpen: () => wrap.classList.contains("is-open") };
+    }
+  };
+}
+
+// packages/ui/src/omnibox.ts
+var omniboxCounter = 0;
+function omnibox(parent, o) {
+  const id = `hel-omnibox-${++omniboxCounter}`;
+  const placeholder = o.placeholder ?? "Search or enter address";
+  const el2 = make(parent, "div", ["hel-omnibox"]);
+  const iconEl = make(el2, "span", ["hel-omnibox-icon"]);
+  iconEl.setAttribute("aria-hidden", "true");
+  const chipSlot = make(el2, "span", ["hel-omnibox-scope"]);
+  const locationEl = make(el2, "div", ["hel-omnibox-location"]);
+  const input2 = make(el2, "input", ["hel-input", "hel-omnibox-input"]);
+  input2.type = "text";
+  input2.spellcheck = false;
+  input2.autocomplete = "off";
+  input2.placeholder = placeholder;
+  input2.setAttribute("aria-label", o.label ?? placeholder);
+  input2.setAttribute("role", "combobox");
+  input2.setAttribute("aria-autocomplete", "list");
+  input2.setAttribute("aria-expanded", "false");
+  input2.setAttribute("aria-controls", `${id}-list`);
+  input2.hidden = true;
+  const listEl = make(el2, "div", ["hel-popover", "hel-omnibox-list"]);
+  listEl.id = `${id}-list`;
+  listEl.setAttribute("role", "listbox");
+  listEl.hidden = true;
+  const body = make(listEl, "div", ["hel-popover-body"]);
+  let restIcon = o.icon;
+  let opened = false;
+  let current2 = null;
+  let rows = [];
+  let active = -1;
+  const drawIcon = (name) => {
+    iconEl.replaceChildren();
+    renderIcon(iconEl, name);
+  };
+  drawIcon(restIcon);
+  const ask2 = () => o.onQuery(input2.value, current2);
+  const setActive = (i) => {
+    rows[active]?.el.classList.remove("is-active");
+    rows[active]?.el.setAttribute("aria-selected", "false");
+    active = rows.length ? Math.max(0, Math.min(i, rows.length - 1)) : -1;
+    const now = rows[active];
+    if (!now) return input2.removeAttribute("aria-activedescendant");
+    now.el.classList.add("is-active");
+    now.el.setAttribute("aria-selected", "true");
+    input2.setAttribute("aria-activedescendant", now.el.id);
+    now.el.scrollIntoView?.({ block: "nearest" });
+  };
+  const place2 = () => {
+    const anchor = o.listAnchor?.();
+    if (!anchor || anchor === el2) {
+      listEl.style.left = "";
+      listEl.style.right = "";
+      return;
+    }
+    const a = anchor.getBoundingClientRect();
+    const b = el2.getBoundingClientRect();
+    listEl.style.left = `${a.left - b.left}px`;
+    listEl.style.right = `${b.right - a.right}px`;
+  };
+  const setScope = (scope) => {
+    current2 = scope;
+    chipSlot.replaceChildren();
+    if (scope) chip(chipSlot, scope.label, { tone: "accent", onRemove: () => {
+      setScope(null);
+      input2.focus();
+      ask2();
+    } });
+  };
+  const choose2 = (i, evt) => {
+    const hit = rows[i];
+    if (!hit) return;
+    close();
+    o.onChoose(hit.row, evt);
+  };
+  const close = () => {
+    if (!opened) return;
+    opened = false;
+    el2.classList.remove("is-open");
+    input2.hidden = true;
+    input2.value = "";
+    locationEl.hidden = false;
+    setScope(null);
+    handle.setResults([]);
+    drawIcon(restIcon);
+    if (el2.ownerDocument.activeElement === input2) input2.blur();
+    o.onOpenChange?.(false);
+  };
+  const open = (oo = {}) => {
+    const was = opened;
+    opened = true;
+    el2.classList.add("is-open");
+    locationEl.hidden = true;
+    input2.hidden = false;
+    drawIcon("search");
+    setScope(oo.scope ?? null);
+    input2.value = oo.text ?? "";
+    input2.focus();
+    input2.select();
+    if (!was) o.onOpenChange?.(true);
+    ask2();
+  };
+  el2.addEventListener("mousedown", (e) => {
+    if (opened || e.button !== 0) return;
+    e.preventDefault();
+    open();
+  });
+  listEl.addEventListener("mousedown", (e) => e.preventDefault());
+  input2.addEventListener("blur", () => close());
+  input2.addEventListener("input", () => {
+    const v = input2.value;
+    const prefix = !current2 && o.prefixScopes ? Object.keys(o.prefixScopes).find((p2) => v.startsWith(p2)) : void 0;
+    if (prefix) {
+      setScope(o.prefixScopes[prefix]);
+      input2.value = v.slice(prefix.length).trimStart();
+    }
+    ask2();
+  });
+  input2.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (rows.length) setActive((active + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      e.stopPropagation();
+      choose2(Math.max(active, 0), e);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      close();
+    } else if (e.key === "Backspace" && current2 && !input2.value) {
+      e.preventDefault();
+      setScope(null);
+      ask2();
+    }
+  });
+  const handle = {
+    el: el2,
+    iconEl,
+    locationEl,
+    input: input2,
+    listEl,
+    setIcon: (name) => {
+      restIcon = name;
+      if (!opened) drawIcon(name);
+    },
+    open,
+    close,
+    isOpen: () => opened,
+    scope: () => current2,
+    setScope: (scope) => {
+      setScope(scope);
+      if (opened) ask2();
+    },
+    setResults: (groups) => {
+      body.replaceChildren();
+      rows = [];
+      active = -1;
+      for (const g of groups) {
+        if (!g.rows.length) continue;
+        if (g.title) make(body, "div", ["hel-omnibox-group"], g.title).setAttribute("role", "presentation");
+        for (const row of g.rows) {
+          const i = rows.length;
+          const r = make(body, "div", ["hel-list-row"]);
+          r.id = `${id}-row-${i}`;
+          r.setAttribute("role", "option");
+          r.setAttribute("aria-selected", "false");
+          r.title = row.title;
+          if (row.icon) {
+            const ic = make(r, "span", ["hel-list-row-icon"]);
+            ic.setAttribute("aria-hidden", "true");
+            renderIcon(ic, row.icon);
+          }
+          make(r, "div", ["hel-list-row-title"], row.title);
+          if (row.hotkey) make(make(r, "div", ["hel-list-row-meta"]), "kbd", ["suggestion-hotkey"], row.hotkey);
+          else if (row.meta) make(r, "div", ["hel-list-row-meta"], row.meta);
+          r.addEventListener("mousemove", () => {
+            if (active !== i) setActive(i);
+          });
+          r.addEventListener("click", (e) => choose2(i, e));
+          rows.push({ row, el: r });
+        }
+      }
+      const show = opened && rows.length > 0;
+      listEl.hidden = !show;
+      input2.setAttribute("aria-expanded", String(show));
+      if (show) {
+        place2();
+        setActive(0);
+      } else input2.removeAttribute("aria-activedescendant");
+    }
+  };
+  return handle;
+}
+
 // packages/ui/src/thread.ts
 function threadText(parent, text = "") {
   return make(parent, "div", ["hel-thread-text"], text);
 }
 function thread(parent, o = {}) {
   const max = o.maxIndent ?? 3;
-  const list = (into, cls, depth) => {
+  const list2 = (into, cls, depth) => {
     const el2 = make(into, "div", cls);
     return {
       el: el2,
@@ -1943,7 +2452,7 @@ function thread(parent, o = {}) {
         let replies;
         return {
           el: entry,
-          replies: () => replies ??= list(entry, depth < max ? ["hel-thread-replies"] : ["hel-thread-replies", "is-flat"], depth + 1)
+          replies: () => replies ??= list2(entry, depth < max ? ["hel-thread-replies"] : ["hel-thread-replies", "is-flat"], depth + 1)
         };
       },
       event(text) {
@@ -1953,12 +2462,22 @@ function thread(parent, o = {}) {
       }
     };
   };
-  return list(parent, ["hel-thread"], 0);
+  return list2(parent, ["hel-thread"], 0);
 }
 
 // packages/ui/src/code-block.ts
 function codeBlock(parent, code, o = {}) {
-  const el2 = make(parent, "pre", ["hel-code-block"], code);
+  let host = parent;
+  if (o.title !== void 0 || o.onCopy) {
+    host = make(parent, "div", ["hel-code-frame"]);
+    const head = make(host, "div", ["hel-code-head"]);
+    make(head, "span", ["hel-code-title"], o.title ?? "");
+    if (o.onCopy) {
+      const copy = button(head, { variant: "icon", icon: "copy", label: `Copy ${(o.label ?? "code").toLowerCase()}`, onClick: () => o.onCopy?.(el2.textContent ?? "") });
+      copy.el.classList.add("hel-code-copy");
+    }
+  }
+  const el2 = make(host, "pre", ["hel-code-block"], code);
   el2.tabIndex = 0;
   el2.setAttribute("role", "group");
   el2.setAttribute("aria-label", o.label ?? "Code");
@@ -2069,9 +2588,15 @@ function statTiles(parent, tiles) {
   return el2;
 }
 function sectionHeading(parent, o) {
-  const level = o.level ?? 2;
-  const el2 = make(parent, "div", ["hel-heading", `is-level-${level}`]);
-  const titleEl = make(el2, `h${level}`, ["hel-heading-title"], o.title);
+  const level2 = o.level ?? 2;
+  const el2 = make(parent, "div", ["hel-heading", `is-level-${level2}`]);
+  if (o.icon) {
+    el2.classList.add("has-icon");
+    const icon = make(el2, "span", ["hel-heading-icon"]);
+    icon.setAttribute("aria-hidden", "true");
+    renderIcon(icon, o.icon);
+  }
+  const titleEl = make(el2, `h${level2}`, ["hel-heading-title"], o.title);
   if (o.extra !== void 0) make(el2, "span", ["hel-heading-extra"], o.extra);
   const actions2 = make(el2, "div", ["hel-heading-actions"]);
   return { el: el2, titleEl, actions: actions2 };
@@ -2131,8 +2656,8 @@ function monthGrid(parent, o) {
         ev.stopPropagation();
         open?.close();
         open = popover(more.el, { title: `${day.toLocaleDateString(void 0, { weekday: "short", month: "short", day: "numeric" })} \xB7 ${events.length}` });
-        const list = make(open.body, "div", ["hel-month-list"]);
-        for (const e of events) drawEvent(list, e);
+        const list2 = make(open.body, "div", ["hel-month-list"]);
+        for (const e of events) drawEvent(list2, e);
       }
     });
     more.el.classList.add("hel-month-more");
@@ -2154,9 +2679,9 @@ function keyValue(parent, rows) {
     } else if (typeof v === "string") {
       value.textContent = v;
     } else if (Array.isArray(v)) {
-      const list = make(value, "ul", []);
+      const list2 = make(value, "ul", []);
       for (const item of v) {
-        const li = make(list, "li", [], item);
+        const li = make(list2, "li", [], item);
         if (r.isNew?.(item)) {
           const tone = r.newTone ?? "accent";
           li.classList.add("is-new");
@@ -2275,6 +2800,336 @@ function watchPane(el2, onChange, o = {}) {
   };
 }
 
+// packages/ui/src/format.ts
+var FORMATS = { narrow: 0, medium: 480, wide: 760 };
+var SLACK2 = 16;
+function watchFormat(el2, onChange, o = {}) {
+  const lines = Object.entries(o.formats ?? FORMATS).sort((a, b) => a[1] - b[1]);
+  if (!lines.length) throw new Error("watchFormat: name at least one format");
+  const reached = (width2) => lines.reduce((found, [, from], i) => width2 >= from ? i : found, 0);
+  let width = el2.clientWidth;
+  let measured = width > 0;
+  let at = measured ? reached(width) : lines.length - 1;
+  let stopped = false;
+  let queued = false;
+  const refresh = () => {
+    if (stopped) return;
+    width = el2.clientWidth;
+    if (!width) return;
+    let next = reached(width);
+    if (measured && next > at) next = Math.max(at, reached(width - SLACK2));
+    measured = true;
+    if (next === at) return;
+    const previous = lines[at][0];
+    at = next;
+    onChange(lines[at][0], previous);
+  };
+  const win = el2.ownerDocument.defaultView;
+  const sizes = win?.ResizeObserver ? new win.ResizeObserver(() => {
+    if (queued) return;
+    queued = true;
+    win.requestAnimationFrame(() => {
+      queued = false;
+      refresh();
+    });
+  }) : null;
+  sizes?.observe(el2);
+  return {
+    get format() {
+      return lines[at][0];
+    },
+    get width() {
+      return width;
+    },
+    refresh,
+    stop() {
+      stopped = true;
+      sizes?.disconnect();
+    }
+  };
+}
+
+// packages/ui/src/responsive.ts
+function responsive(parent, o = {}) {
+  const el2 = make(parent, "div", ["hel-responsive"]);
+  let cleanup = null;
+  let stopped = false;
+  const clean = () => {
+    const run = cleanup;
+    cleanup = null;
+    run?.();
+  };
+  let drawing = false;
+  let again = false;
+  const draw2 = () => {
+    if (!o.render || stopped) return;
+    if (drawing) {
+      again = true;
+      return;
+    }
+    drawing = true;
+    try {
+      for (let pass = 0; pass < 2 && !stopped; pass++) {
+        again = false;
+        clean();
+        el2.replaceChildren();
+        cleanup = o.render(el2, watch.format) || null;
+        if (!again) break;
+      }
+    } finally {
+      drawing = false;
+      if (stopped) clean();
+    }
+  };
+  const watch = watchFormat(el2, (format, previous) => {
+    el2.dataset.format = format;
+    o.onChange?.(format, previous);
+    draw2();
+  }, o);
+  const stop = () => {
+    stopped = true;
+    watch.stop();
+    clean();
+  };
+  el2.dataset.format = watch.format;
+  try {
+    draw2();
+  } catch (e) {
+    stop();
+    throw e;
+  }
+  return {
+    el: el2,
+    get format() {
+      return watch.format;
+    },
+    get width() {
+      return watch.width;
+    },
+    refresh: () => watch.refresh(),
+    redraw: draw2,
+    stop
+  };
+}
+
+// packages/ui/src/column-grid.ts
+function columnGrid(parent, o = {}) {
+  const el2 = make(parent, "div", ["hel-column-grid"]);
+  if (o.min !== void 0) el2.style.setProperty("--hel-column-min", `${o.min}px`);
+  return el2;
+}
+
+// packages/ui/src/master-detail.ts
+function masterDetail(parent, o) {
+  const el2 = make(parent, "div", ["hel-master-detail"]);
+  if (o.masterWidth) el2.style.setProperty("--hel-master-width", `${o.masterWidth}px`);
+  const pane2 = (cls) => make(el2, "div", ["hel-master-detail-pane", cls]);
+  const left = pane2("hel-master-detail-master");
+  const masterHeader = make(left, "div", ["hel-master-detail-header"]);
+  const master = make(left, "div", ["hel-master-detail-body"]);
+  const right = pane2("hel-master-detail-detail");
+  const detailHeader = make(right, "div", ["hel-master-detail-header"]);
+  const back = button(detailHeader, { variant: "icon", icon: "chevron-left", label: "Back", onClick: () => o.onBack() });
+  back.el.classList.add("hel-master-detail-back");
+  const detail = make(right, "div", ["hel-master-detail-body"]);
+  let open = !!o.open;
+  let single = false;
+  let listScroll = 0;
+  const paint = () => {
+    el2.dataset.layout = single ? "single" : "split";
+    el2.classList.toggle("is-open", open);
+    back.el.hidden = !(single && open);
+  };
+  const watch = watchFormat(el2, (format) => {
+    const was = single;
+    single = format === "single";
+    if (single && !was && open) listScroll = master.scrollTop;
+    paint();
+    if (!single && was && open) master.scrollTop = listScroll;
+    if (single !== was) o.onLayout?.(single);
+  }, { formats: { single: 0, split: o.splitFrom ?? 600 } });
+  single = watch.format === "single";
+  paint();
+  return {
+    el: el2,
+    masterHeader,
+    master,
+    detailHeader,
+    detail,
+    back,
+    get single() {
+      return single;
+    },
+    get open() {
+      return open;
+    },
+    setOpen(next) {
+      if (next === open) return;
+      if (next && single) listScroll = master.scrollTop;
+      open = next;
+      paint();
+      if (!next && single) master.scrollTop = listScroll;
+    },
+    refresh: () => watch.refresh(),
+    stop: () => watch.stop()
+  };
+}
+
+// packages/ui/src/tooltip.ts
+var TOOLTIP_DELAY = 500;
+var WARM_MS = 300;
+var EDGE = 4;
+var STATE = /* @__PURE__ */ Symbol.for("helenite.ui.tooltip");
+var BORROWED = "data-tooltip-title";
+var OWNER = `[data-tip], [title], [${BORROWED}], button[aria-label], [role="button"][aria-label], .clickable-icon[aria-label]`;
+function stateOf(doc) {
+  const d = doc;
+  return d[STATE] ??= { el: null, owner: null, hiddenAt: -Infinity, stop: null };
+}
+function tooltipPosition(target, tip, view, gap = 6) {
+  const clamp = (v, size, span) => Math.max(EDGE, Math.min(v, span - size - EDGE));
+  const left = clamp(target.left + target.width / 2 - tip.width / 2, tip.width, view.width);
+  let top = target.bottom + gap;
+  let above = false;
+  if (top + tip.height > view.height - EDGE && target.top - tip.height - gap >= EDGE) {
+    top = target.top - tip.height - gap;
+    above = true;
+  }
+  return { left, top: clamp(top, tip.height, view.height), above };
+}
+function isIconButton(el2) {
+  const button2 = el2.tagName === "BUTTON" || el2.getAttribute("role") === "button" || el2.classList.contains("clickable-icon");
+  return button2 && !(el2.textContent ?? "").trim();
+}
+function tooltipText(el2) {
+  const own = el2.getAttribute("data-tip") ?? el2.getAttribute("title") ?? el2.getAttribute(BORROWED);
+  if (own) return own;
+  return isIconButton(el2) ? el2.getAttribute("aria-label") ?? "" : "";
+}
+function cutTextAt(target) {
+  let el2 = target;
+  for (let depth = 0; el2 && depth < 4; depth++, el2 = el2.parentElement) {
+    if (el2 === el2.ownerDocument.body || !el2.style) return null;
+    if (el2.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el2.tagName)) return null;
+    const style = el2.ownerDocument.defaultView?.getComputedStyle(el2);
+    if (!style) return null;
+    const clamp = style.getPropertyValue("-webkit-line-clamp");
+    const cut = clamp && clamp !== "none" && el2.scrollHeight > el2.clientHeight + 1 || style.textOverflow === "ellipsis" && el2.scrollWidth > el2.clientWidth + 1;
+    if (!cut) continue;
+    const text = (el2.innerText || el2.textContent || "").replace(/\s+/g, " ").trim();
+    return text ? { el: el2, text } : null;
+  }
+  return null;
+}
+function showTooltip(at, text, opts = {}) {
+  const isEl = (v) => typeof v.getBoundingClientRect === "function";
+  const doc = opts.document ?? (isEl(at) ? at.ownerDocument : document);
+  if (!text) {
+    hideTooltip(doc);
+    return null;
+  }
+  const s = stateOf(doc);
+  if (!s.el) {
+    s.el = doc.createElement("div");
+    s.el.className = "tooltip hel-tooltip";
+    s.el.setAttribute("role", "tooltip");
+  }
+  const el2 = s.el;
+  s.owner = opts.owner ?? null;
+  el2.textContent = text;
+  el2.style.left = "0px";
+  el2.style.top = "0px";
+  if (!el2.isConnected) doc.body.append(el2);
+  const r = isEl(at) ? at.getBoundingClientRect() : at;
+  const win = doc.defaultView;
+  const box = el2.getBoundingClientRect();
+  const pos = tooltipPosition(r, box, { width: win?.innerWidth ?? box.width, height: win?.innerHeight ?? box.height });
+  el2.classList.toggle("mod-top", pos.above);
+  el2.classList.toggle("mod-bottom", !pos.above);
+  el2.style.left = `${pos.left}px`;
+  el2.style.top = `${pos.top}px`;
+  return el2;
+}
+function hideTooltip(doc = document, owner) {
+  const s = stateOf(doc);
+  if (!s.el?.isConnected || owner !== void 0 && s.owner !== owner) return;
+  s.el.remove();
+  s.owner = null;
+  s.hiddenAt = Date.now();
+}
+function installTooltips(root, opts = {}) {
+  const doc = root.nodeType === 9 ? root : root.ownerDocument;
+  const win = doc.defaultView;
+  const s = stateOf(doc);
+  if (s.stop || !win) return () => {
+  };
+  const delay = opts.delay ?? TOOLTIP_DELAY;
+  const owner = {};
+  let timer = 0;
+  let current2 = null;
+  let restore = null;
+  const hide = () => {
+    win.clearTimeout(timer);
+    timer = 0;
+    current2 = null;
+    restore?.();
+    restore = null;
+    hideTooltip(doc, owner);
+  };
+  const borrow = (el2) => {
+    const title = el2.getAttribute("title");
+    if (!title) return;
+    el2.removeAttribute("title");
+    el2.setAttribute(BORROWED, title);
+    restore = () => {
+      el2.removeAttribute(BORROWED);
+      if (!el2.hasAttribute("title")) el2.setAttribute("title", title);
+    };
+  };
+  const onOver = (e) => {
+    const target = e.target;
+    if (!target?.closest || !root.contains(target)) return;
+    const labelled = target.closest(OWNER);
+    const el2 = labelled && root.contains(labelled) ? labelled : cutTextAt(target)?.el ?? null;
+    if (el2 === current2) return;
+    hide();
+    if (!el2) return;
+    const text = el2 === labelled ? tooltipText(el2) : cutTextAt(target)?.text ?? "";
+    if (!text) return;
+    borrow(el2);
+    current2 = el2;
+    const show = () => {
+      timer = 0;
+      const other = s.el?.isConnected && s.owner !== null && s.owner !== owner;
+      if (current2 === el2 && el2.isConnected && !other) showTooltip(el2, text, { owner });
+    };
+    const warm = s.el?.isConnected || Date.now() - s.hiddenAt < WARM_MS;
+    if (warm || delay <= 0) show();
+    else timer = win.setTimeout(show, delay);
+  };
+  const onOut = (e) => {
+    if (current2 && !current2.contains(e.relatedTarget)) hide();
+  };
+  doc.addEventListener("mouseover", onOver, true);
+  doc.addEventListener("mouseout", onOut, true);
+  doc.addEventListener("mousedown", hide, true);
+  doc.addEventListener("keydown", hide, true);
+  win.addEventListener("scroll", hide, true);
+  win.addEventListener("blur", hide);
+  const stop = () => {
+    doc.removeEventListener("mouseover", onOver, true);
+    doc.removeEventListener("mouseout", onOut, true);
+    doc.removeEventListener("mousedown", hide, true);
+    doc.removeEventListener("keydown", hide, true);
+    win.removeEventListener("scroll", hide, true);
+    win.removeEventListener("blur", hide);
+    hide();
+    if (s.stop === stop) s.stop = null;
+  };
+  s.stop = stop;
+  return stop;
+}
+
 // packages/ui-kit/src/bridge.ts
 var current = null;
 var listeners = [];
@@ -2339,16 +3194,17 @@ async function form(o) {
   const r = await modal({ title: o.title, fields: o.fields, actions: actions(o) });
   return r.action === ACTION ? r.values : null;
 }
-async function menu(items, at) {
+async function menu(items, at, o = {}) {
   const id = await getBridge().ui.menu({
-    items: items.map((it, i) => it === "separator" ? { separator: true } : { id: String(i), label: it.title, icon: it.icon, danger: it.danger, disabled: it.disabled }),
-    at
+    items: items.map((it, i) => it === "separator" ? { separator: true } : { id: String(i), label: it.title, icon: it.icon, danger: it.danger, disabled: it.disabled, checked: it.checked }),
+    at,
+    ...o.width ? { width: o.width } : {}
   });
   const chosen = id == null ? void 0 : items[Number(id)];
   if (chosen && chosen !== "separator") await chosen.onClick();
 }
-setMenuRenderer((items, at) => {
-  menu(items, "clientX" in at ? { x: at.clientX, y: at.clientY } : at).catch((err) => console.error(err));
+setMenuRenderer((items, at, o) => {
+  menu(items, "clientX" in at ? { x: at.clientX, y: at.clientY } : at, { width: o?.width }).catch((err) => console.error(err));
 });
 function promptSecret(name) {
   const api = getBridge();
@@ -2389,7 +3245,10 @@ var KIT_ICONS = {
   search: [c(11, 11, 8), p("m21 21-4.3-4.3")],
   // densityAction's two states
   "align-justify": [l(3, 6, 21, 6), l(3, 12, 21, 12), l(3, 18, 21, 18)],
-  "rows-2": [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }], p("M3 12h18")]
+  "rows-2": [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }], p("M3 12h18")],
+  // toc's Hide and Show buttons
+  "panel-left-close": [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }], p("M9 3v18"), p("m16 15-3-3 3-3")],
+  "panel-left-open": [["rect", { width: "18", height: "18", x: "3", y: "3", rx: "2" }], p("M9 3v18"), p("m14 9 3 3-3 3")]
 };
 var SVG = "http://www.w3.org/2000/svg";
 var NAME = /^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -2662,14 +3521,14 @@ function picker(o) {
   let active = 0;
   const listId = nextId("hel-pick");
   const el2 = h("div", { cls: "hel-picker" });
-  const list = h("div", { cls: "hel-picker-list", attr: { role: "listbox", id: listId, "aria-label": o.label, tabindex: o.searchable ? -1 : 0 } });
+  const list2 = h("div", { cls: "hel-picker-list", attr: { role: "listbox", id: listId, "aria-label": o.label, tabindex: o.searchable ? -1 : 0 } });
   const search = o.searchable ? h("input", { cls: "hel-input hel-picker-search", attr: { type: "search", placeholder: "Filter\u2026", "aria-label": "Filter", "aria-controls": listId }, on: { input: (e) => {
     q = e.target.value;
     active = 0;
     draw2();
   } } }) : null;
   if (search) el2.append(search);
-  el2.append(list);
+  el2.append(list2);
   const visible = () => options.filter((x) => !q || `${x.label} ${x.detail ?? ""}`.toLowerCase().includes(q.toLowerCase()));
   const choose2 = (opt) => {
     if (opt.disabled) return;
@@ -2678,17 +3537,17 @@ function picker(o) {
     o.onChange?.(opt.value);
   };
   function draw2() {
-    clear(list);
+    clear(list2);
     const vis = visible();
     active = Math.min(active, Math.max(0, vis.length - 1));
     vis.forEach((opt, i) => {
-      list.append(h("div", {
+      list2.append(h("div", {
         cls: ["hel-option", opt.value === value && "is-selected", i === active && "is-active", opt.disabled && "is-disabled"].filter(Boolean),
         attr: { role: "option", "aria-selected": opt.value === value, "aria-disabled": opt.disabled, "data-value": opt.value },
         on: { click: () => choose2(opt) }
       }, h("span", { cls: "hel-option-label", text: opt.label }), opt.detail ? h("span", { cls: "hel-option-detail", text: opt.detail }) : null));
     });
-    if (!vis.length) list.append(h("div", { cls: "hel-option-none", text: "No matches" }));
+    if (!vis.length) list2.append(h("div", { cls: "hel-option-none", text: "No matches" }));
   }
   el2.addEventListener("keydown", (e) => {
     const vis = visible();
@@ -2818,8 +3677,10 @@ function frameDialog(o) {
 }
 export {
   ACTION_CONFIRMS,
+  FORMATS,
   KIT_ICONS,
   STANDARD_ACTIONS,
+  TOOLTIP_DELAY,
   action,
   addDays,
   append,
@@ -2833,12 +3694,14 @@ export {
   callout,
   card,
   cardGrid,
+  chat,
   checkList,
   chip,
   choiceList,
   choose,
   clear,
   codeBlock,
+  columnGrid,
   composer,
   confirm,
   copyText,
@@ -2855,7 +3718,10 @@ export {
   frameDialog,
   getBridge,
   h,
+  hero,
+  hideTooltip,
   installObsidianDom,
+  installTooltips,
   isoDay2 as isoDay,
   keyValue,
   kitIconRenderer,
@@ -2863,6 +3729,7 @@ export {
   listRow,
   loadingLine,
   loadingState,
+  masterDetail,
   mediaCard,
   mediaGrid,
   menu,
@@ -2873,6 +3740,7 @@ export {
   moreButton,
   nextId,
   notice,
+  omnibox,
   onBridge,
   openMenu,
   openUrl,
@@ -2887,13 +3755,18 @@ export {
   promptSecret,
   rating,
   renderIcon,
+  responsive,
   searchInput,
   sectionHeading,
   segmented,
+  selectMenu,
   setBridge,
   setIconRenderer,
   setMenuRenderer,
+  showTooltip,
   slider,
+  sliderFill,
+  sliderValue,
   statTiles,
   statusDot,
   statusText,
@@ -2903,7 +3776,11 @@ export {
   textInput,
   thread,
   threadText,
+  toc,
   toggle,
   toolbar,
+  tooltipPosition,
+  tooltipText,
+  watchFormat,
   watchPane
 };

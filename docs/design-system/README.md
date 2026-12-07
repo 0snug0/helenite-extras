@@ -364,6 +364,26 @@ Options: `title`, `icon`, `label` (its accessible name when there is no title), 
 
 Focus moves into it (to its first control, unless you focus one yourself); `focus: false` leaves focus where it is, for a peek that opens on hover. Escape, a click outside it and `close()` close it, and focus goes back to `returnFocus`, or to what had it before, unless the user has moved it elsewhere. Clicks on its anchor, a menu or a suggestion list do not count as outside, so an anchor button decides itself what a second click does. One popover is open at a time. `onClose` gets why: `'escape'`, `'outside'` or `'close'`.
 
+### ui.tooltip (vault apps and web pages)
+
+```ts
+import { installTooltips, showTooltip, hideTooltip } from '@helenite/ui-kit';
+el.title = 'Due Friday';                       // nothing else: every app frame already shows it
+showTooltip(card, 'Standup\n09:30 to 09:45', { owner: grid });   // a label at a place, at once
+hideTooltip(document, grid);
+```
+
+Helenite's hover label where the host's `setTooltip` does not reach. Every vault app frame installs it before the app loads (except an embed, whose frame is only as tall as its content, so the browser's own `title` stays there): any `title`, an icon-only button's `aria-label` (a `button`, `[role=button]` or `.clickable-icon` with no text), a `data-tip` and text cut short by an ellipsis or a line clamp show it half a second after the pointer rests, and at once when moving straight on from another. `data-tip=""` turns an element's tip off. A plugin uses `setTooltip`; the host's tooltip there behaves the same.
+
+It has the theme's `.tooltip` look (in `design-system.css`, so a frame has it too), wraps to `min(var(--tooltip-max-width), 100vw - 8px)`, stays 4 px inside every edge of the viewport and goes above its target when there is no room below, so it is never cut at the frame's or pane's border. There is one tip per document, shared by every copy of the part (the frame's and the one an app bundles): showing one replaces the other.
+
+- `installTooltips(root, { delay? })` starts it for an element or a whole document and returns what stops it. A document gets one install: a second does nothing, so an app may call it for when it runs outside Helenite.
+- `showTooltip(at, text, { owner?, document? })` shows `text` (lines split by `\n`) at an element or a viewport rectangle `{ left, width, top, bottom }`. The installed tooltip leaves a tip shown with an `owner` alone.
+- `hideTooltip(doc, owner?)` hides it; with `owner`, only the tip that owner showed.
+- `tooltipPosition(target, tip, view)` is the placement alone, for a test.
+
+`design-check` flags a tooltip drawn by hand (rule `tooltip`).
+
 ### ui.toc
 
 ```ts

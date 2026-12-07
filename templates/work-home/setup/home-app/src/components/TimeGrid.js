@@ -4,10 +4,9 @@
 // days and snaps to a day. Plain DOM in the UI kit's style (`timeGrid(parent, options)`), so a page draws it from a
 // <Kit>. It knows nothing about what an event means: the caller fills each card (`drawEvent`) and names its classes
 // (`classOf`). The geometry is lib/timegrid.js.
-import { renderIcon } from "../ui-kit.js";
+import { hideTooltip, renderIcon, showTooltip } from "../ui-kit.js";
 import { allDayOn, boxOf, columnLayout, hourRange, indexAt, layoutDay, nowTop, topOf } from "../lib/timegrid.js";
 import { parseYmd, ymd } from "../lib/dates.js";
-import { hideTip as hideTipFor, showTipFor } from "../lib/tooltip.js";
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const KEEP_MS = 10 * 60 * 1000; // a scroll made in the last 10 minutes survives a redraw
@@ -132,15 +131,15 @@ export function timeGrid(parent, o) {
 		}
 
 		// Hover text: the app's one tip, under the card (or the scroll area's bottom), at once (a native title waits
-		// about a second). Placed in viewport coordinates by lib/tooltip.js, so it stays inside the app.
+		// about a second). The design system's tooltip (ui.tooltip) keeps it inside the app.
 		const tipOwner = {};
 		const showTip = (card, text) => {
 			if (!text || card.classList.contains("is-open")) return;
 			const r = card.getBoundingClientRect();
 			const bottom = Math.min(r.bottom, scroll.getBoundingClientRect().bottom);
-			showTipFor(doc, { left: r.left, width: r.width, top: r.top, bottom }, text, tipOwner);
+			showTooltip({ left: r.left, width: r.width, top: r.top, bottom }, text, { document: doc, owner: tipOwner });
 		};
-		const hideTip = () => hideTipFor(doc, tipOwner);
+		const hideTip = () => hideTooltip(doc, tipOwner);
 		cleanups.push(hideTip);
 		listen(scroll, "scroll", hideTip, { passive: true });
 

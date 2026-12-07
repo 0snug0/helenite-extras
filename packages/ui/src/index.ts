@@ -87,3 +87,5 @@ export { columnGrid } from "./column-grid";
 export type { ColumnGridOptions } from "./column-grid";
 export { masterDetail } from "./master-detail";
 export type { MasterDetailOptions, MasterDetailHandle } from "./master-detail";
+export { installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, TOOLTIP_DELAY } from "./tooltip";
+export type { TooltipRect, TooltipInstallOptions } from "./tooltip";

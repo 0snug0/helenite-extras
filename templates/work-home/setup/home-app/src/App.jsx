@@ -9,7 +9,7 @@ import { addDays, isoWeek, ymd } from "./lib/dates.js";
 import { combineSchedule } from "./lib/schedule.js";
 import { draftsOf, inboxOf } from "./lib/lists.js";
 import { splitParts } from "./lib/meetings.js";
-import { installTooltips } from "./lib/tooltip.js";
+import { installTooltips } from "./ui-kit.js";
 import Today from "./pages/Today.jsx";
 import FollowUps from "./pages/FollowUps.jsx";
 import Inbox from "./pages/Inbox.jsx";
@@ -62,7 +62,8 @@ export default function App() {
 
 	const refresh = () => { meetings.refresh(); emails.refresh(); chats.refresh(); accounts.refresh(); reviews.refresh(); schedule.refresh(); };
 
-	// Tooltips half a second after the pointer rests on something.
+	// The design system's tooltips (ui.tooltip), half a second after the pointer rests on something. Helenite installs them
+	// in every app frame already; this covers the app run anywhere else (a second install does nothing).
 	const root = useRef(null);
 	useEffect(() => installTooltips(root.current), []);
 

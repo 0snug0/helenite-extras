@@ -187,26 +187,7 @@
 	height: 100px;
 }
 
-/* Hover tooltip + click affordance */
-.movie-stats .ms-tip {
-	position: absolute;
-	z-index: 30;
-	transform: translateX(-50%);
-	padding: 3px var(--size-4-2);
-	border-radius: 5px;
-	background: var(--background-primary);
-	border: 1px solid var(--background-modifier-border);
-	box-shadow: var(--shadow-s);
-	font-size: var(--font-ui-smaller);
-	font-variant-numeric: tabular-nums;
-	white-space: nowrap;
-	pointer-events: none;
-	opacity: 0;
-	transition: opacity 80ms ease;
-}
-.movie-stats .ms-tip.is-visible {
-	opacity: 1;
-}
+/* Click affordance */
 .movie-stats .is-clickable {
 	cursor: pointer;
 }

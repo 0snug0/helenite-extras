@@ -111,11 +111,10 @@
 .menu-item-icon { display: flex; color: var(--icon-color); --icon-size: var(--icon-s); }
 .menu-item-title { flex: 1; }
 
-/* Notices & tooltips */
+/* Notices (the tooltip look is in 06g-design-system-tooltip.css, so app frames get it too) */
 .notice-container { position: fixed; top: var(--size-4-8); right: var(--size-4-3); z-index: var(--layer-notice); display: flex; flex-direction: column; gap: var(--size-4-2); }
 .notice { background-color: var(--background-modifier-message); color: var(--text-on-accent-inverted); padding: var(--size-4-3) var(--size-4-4); border-radius: var(--radius-m); font-size: var(--font-ui-small); box-shadow: var(--shadow-s); max-width: 320px; }
 .theme-dark .notice { color: #eee; }
-.tooltip { position: fixed; z-index: var(--layer-tooltip); background-color: var(--background-modifier-message); color: #eee; padding: var(--size-2-3) var(--size-4-2); border-radius: var(--radius-s); font-size: var(--font-ui-smaller); width: max-content; max-width: min(var(--tooltip-max-width), calc(100vw - 8px)); line-height: var(--line-height-tight); white-space: pre-line; overflow-wrap: anywhere; text-align: left; }
 
 /* ───────────────────────── 8. Form controls ─────────────────────────────── */
 button:not(.clickable-icon) {
