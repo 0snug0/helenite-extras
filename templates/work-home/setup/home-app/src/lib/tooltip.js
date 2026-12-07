@@ -13,13 +13,51 @@ export function tipOf(el) {
 	return isIconButton ? el.getAttribute("aria-label") ?? "" : "";
 }
 
-/** Where the tip goes: below the target, centred, kept inside the viewport (all in pixels). */
+const EDGE = 4; // the least distance between a tip and the viewport's edge, in pixels
+
+/**
+ * Where the tip goes: below the target, centred, kept at least 4 px inside the viewport on both axes (all in pixels).
+ * It goes above when there is no room below; a tip wider or taller than the view starts at 4 on that axis.
+ */
 export function tipPosition(target, tip, view, gap = 6) {
-	let left = target.left + target.width / 2 - tip.width / 2;
-	left = Math.max(4, Math.min(left, view.width - tip.width - 4));
+	const clamp = (v, size, span) => Math.max(EDGE, Math.min(v, span - size - EDGE));
+	const left = clamp(target.left + target.width / 2 - tip.width / 2, tip.width, view.width);
 	let top = target.bottom + gap;
-	if (top + tip.height > view.height - 4) top = Math.max(4, target.top - tip.height - gap);
-	return { left, top };
+	if (top + tip.height > view.height - EDGE) top = target.top - tip.height - gap;
+	return { left, top: clamp(top, tip.height, view.height) };
+}
+
+// One tip per document, shared by every caller, so two never stack: showing one replaces the other.
+const tips = new WeakMap(); // document -> { el, owner }
+
+/** Shows `text` under `rect` (a viewport rectangle) in the document's one `.home-tip`. No text, no tip. */
+export function showTipFor(doc, rect, text, owner = null) {
+	if (!text) { hideTip(doc); return; }
+	const win = doc.defaultView;
+	let t = tips.get(doc);
+	if (!t) {
+		const el = doc.createElement("div");
+		el.className = "home-tip";
+		el.setAttribute("role", "tooltip");
+		t = { el, owner: null };
+		tips.set(doc, t);
+	}
+	t.owner = owner;
+	t.el.textContent = text;
+	t.el.style.left = "0px";
+	t.el.style.top = "0px";
+	if (!t.el.isConnected) doc.body.append(t.el);
+	const { left, top } = tipPosition(rect, t.el.getBoundingClientRect(), { width: win.innerWidth, height: win.innerHeight });
+	t.el.style.left = `${left}px`;
+	t.el.style.top = `${top}px`;
+}
+
+/** Hides the document's tip; with `owner`, only when that owner showed it (so one caller never hides another's tip). */
+export function hideTip(doc, owner) {
+	const t = tips.get(doc);
+	if (!t || (owner !== undefined && t.owner !== owner)) return;
+	t.el.remove();
+	t.owner = null;
 }
 
 /** Starts showing tooltips for everything inside `root`. Returns a function that stops. `delay` is for tests. */
@@ -28,27 +66,15 @@ export function installTooltips(root, delay = TIP_DELAY_MS) {
 	const win = doc.defaultView;
 	let timer = 0;
 	let current = null;
-	let tip = null;
+	const owner = {};
 
 	const hide = () => {
 		win.clearTimeout(timer);
 		timer = 0;
 		current = null;
-		tip?.remove();
-		tip = null;
+		hideTip(doc, owner);
 	};
-	const show = (el, text) => {
-		tip = doc.createElement("div");
-		tip.className = "home-tip";
-		tip.setAttribute("role", "tooltip");
-		tip.textContent = text;
-		doc.body.append(tip);
-		const t = el.getBoundingClientRect();
-		const box = tip.getBoundingClientRect();
-		const { left, top } = tipPosition(t, box, { width: win.innerWidth, height: win.innerHeight });
-		tip.style.left = `${left}px`;
-		tip.style.top = `${top}px`;
-	};
+	const show = (el, text) => showTipFor(doc, el.getBoundingClientRect(), text, owner);
 	const onOver = (e) => {
 		const el = e.target.closest?.("[title], [data-tip], button[aria-label], [role=button][aria-label]");
 		if (!el || !root.contains(el) || el === current) return;
