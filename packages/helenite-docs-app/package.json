@@ -1,0 +1,23 @@
+{
+  "name": "@helenite/helenite-docs-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Source of the Helenite features docs app. Vite builds it into Apps/Helenite Docs (view.js, view.css, app.md) and, from the same code, into dist-web/ (a static page).",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "build:web": "node web/build.mjs",
+    "web": "node web/build.mjs --serve",
+    "watch": "vite build --watch",
+    "test": "vitest run",
+    "check:size": "node ../../scripts/check-file-size.mjs src web"
+  },
+  "dependencies": {
+    "@helenite/ui-kit": "workspace:*",
+    "preact": "^10.29.0"
+  },
+  "devDependencies": {
+    "happy-dom": "^20.0.0",
+    "vite": "^8.0.0"
+  }
+}
