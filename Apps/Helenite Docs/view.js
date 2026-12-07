@@ -982,11 +982,28 @@ var Q = [
 		intro: "Run AI coding agents beside your notes, and keep every conversation as a note.",
 		features: [
 			{
+				id: "chat",
+				title: "Chat over Claude Code",
+				summary: "A chat view over Claude Code's own terminal session. Switch to the terminal and back at any time.",
+				body: ["Claude Code runs in a real terminal, and Helenite draws a chat over that same session. Tool calls read as plain lines, a changed file is one card, and a question the agent asks is a card you answer in place. Switch to the terminal for a slash command and come back; it is one session."],
+				points: [
+					"Chat and terminal share one live session",
+					"Questions and changed files as cards",
+					"Paste a screenshot; usage shows as rings; Stop ends a turn",
+					"Codex, Gemini CLI and OpenCode get the same chat"
+				],
+				where: [
+					"core-terminal",
+					"core-chats",
+					"core-ask-widgets"
+				]
+			},
+			{
 				id: "harness",
 				title: "AI Harness",
 				summary: "Terminal sessions for several agent CLIs in one pane.",
 				body: ["A pane hosts real terminal sessions, so any command-line agent works. A pty host keeps sessions running while you move around the app."],
-				points: ["Several CLIs side by side", "Real terminals, not a chat imitation"],
+				points: ["Several CLIs side by side", "Real terminals, with a chat view over the same session"],
 				where: [
 					"core-terminal",
 					"packages/pty-host",
@@ -1218,7 +1235,7 @@ var Q = [
 ], gt = (e) => Q.find((t) => t.id === e) ?? null, _t = (e, t) => e?.features.find((e) => e.id === t) ?? null, vt = {
 	problem: "You build an app with Claude Code, and then you have to ask where it runs and whether it is still up. Helenite gives each app one address, and the app stays in the folder Claude Code works in.",
 	obsidian: "Like Obsidian: a vault of markdown notes you open on your computer, with Obsidian plugins and themes running in it.",
-	vscode: "Like VS Code: a workspace for working on code with an AI agent, with terminals, git and agent panes beside your notes.",
+	vscode: "Like VS Code: a workspace for working on code with an AI agent, with terminals, git and agent panes beside your notes, and a chat view over Claude Code's terminal.",
 	loop: "Scaffold an app with create-helenite, change it by chat with Claude Code, and see it in an app tab and at its address.",
 	links: [{
 		page: "build",

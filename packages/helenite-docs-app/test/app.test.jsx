@@ -114,6 +114,15 @@ describe("Helenite Docs", () => {
 		expect(root.querySelector("[data-intro]")).toBeNull();
 	});
 
+	it("opens the Agents tab on the chat over Claude Code, and no point denies the chat", async () => {
+		const agents = GROUPS.find((g) => g.id === "agents");
+		expect(agents.features[0].id).toBe("chat");
+		expect(agents.features[0].open).toBeUndefined();
+		for (const f of agents.features) for (const p of f.points) expect(p).not.toMatch(/not a chat imitation/i);
+		await open({ params: { page: "agents" } });
+		expect(cards()[0]).toBe("chat");
+	});
+
 	it("calls only Cloud planned", async () => {
 		await open({ params: { page: "build", feature: "publish" } });
 		expect(root.textContent).toContain("Cloud: planned");

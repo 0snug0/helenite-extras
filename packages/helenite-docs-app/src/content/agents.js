@@ -5,11 +5,19 @@ export default {
 	intro: "Run AI coding agents beside your notes, and keep every conversation as a note.",
 	features: [
 		{
+			id: "chat",
+			title: "Chat over Claude Code",
+			summary: "A chat view over Claude Code's own terminal session. Switch to the terminal and back at any time.",
+			body: ["Claude Code runs in a real terminal, and Helenite draws a chat over that same session. Tool calls read as plain lines, a changed file is one card, and a question the agent asks is a card you answer in place. Switch to the terminal for a slash command and come back; it is one session."],
+			points: ["Chat and terminal share one live session", "Questions and changed files as cards", "Paste a screenshot; usage shows as rings; Stop ends a turn", "Codex, Gemini CLI and OpenCode get the same chat"],
+			where: ["core-terminal", "core-chats", "core-ask-widgets"],
+		},
+		{
 			id: "harness",
 			title: "AI Harness",
 			summary: "Terminal sessions for several agent CLIs in one pane.",
 			body: ["A pane hosts real terminal sessions, so any command-line agent works. A pty host keeps sessions running while you move around the app."],
-			points: ["Several CLIs side by side", "Real terminals, not a chat imitation"],
+			points: ["Several CLIs side by side", "Real terminals, with a chat view over the same session"],
 			where: ["core-terminal", "packages/pty-host", "packages/harnesses"],
 		},
 		{
