@@ -70,6 +70,8 @@ function TabBar({ site, tab, narrow, open }) {
 				value: tab?.id ?? "",
 				onSelect: (id) => { const p = first(site.navigation.tabs.find((t) => t.id === id)); if (p) open(p); },
 			});
+			// The web export (npm run build:web) draws each tab as a link to its first page.
+			strip.current.el.querySelectorAll(".hel-tab").forEach((b, i) => { const p = first(site.navigation.tabs[i]); if (p) b.dataset.href = `/${p}`; });
 			// The contents column sticks just under the toolbar, whatever height the toolbar wraps to.
 			const app = el.closest(".hdocs-app");
 			const watch = typeof ResizeObserver === "function" && app ? new ResizeObserver(() => app.style.setProperty("--hdocs-top", `${bar.offsetHeight}px`)) : null;

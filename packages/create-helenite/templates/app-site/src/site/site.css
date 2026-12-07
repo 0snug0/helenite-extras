@@ -1,0 +1,22 @@
+/* The site's layout. Only the theme's variables, so light and dark follow Helenite (and, on the web, the visitor's
+   system setting through helenite.css). The parts (hero, cards, tabs, disclosure) are styled by the design system. */
+.hsite { container: hsite / inline-size; color: var(--text-normal); }
+.hsite-bar { gap: var(--size-4-3); margin-bottom: 0; flex-wrap: nowrap; }
+.hsite-name { margin-inline-end: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); color: var(--text-normal); }
+.hsite-bar > .hel-tabs { flex: 0 1 auto; }
+.hsite-bar > .hel-button { flex: none; }
+.hsite-body { display: grid; gap: var(--size-4-6); max-width: var(--hel-page-readable-width, 760px); margin-inline: auto; padding: var(--size-4-4) var(--size-4-4) var(--size-4-6); }
+.hsite-page { display: grid; gap: var(--size-4-6); min-width: 0; }
+.hsite-page > .hel-contents, .hsite-faq { min-width: 0; }
+.hsite-faq > .hel-contents > .hel-heading { margin-bottom: var(--size-4-2); }
+.hsite-stack { display: grid; gap: var(--size-4-2); }
+.hsite-text { color: var(--text-muted); line-height: var(--line-height-normal); }
+.hsite-text > p { margin: 0; }
+.hsite-prose { margin: 0; line-height: var(--line-height-normal); }
+.hsite-page > :is(ul, ol) { margin: 0; padding-inline-start: var(--size-4-6); line-height: var(--line-height-normal); }
+.hsite-foot { padding-block: var(--size-4-4); border-top: 1px solid var(--background-modifier-border); text-align: center; font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.hsite-missing { display: grid; justify-items: center; gap: var(--size-4-3); }
+@container hsite (max-width: 480px) {
+	.hsite-body, .hsite-page { gap: var(--size-4-4); }
+	.hsite-body { padding: var(--size-4-3) var(--size-4-2) var(--size-4-4); }
+}

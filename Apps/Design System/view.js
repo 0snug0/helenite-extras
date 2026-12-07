@@ -1255,33 +1255,50 @@ function Bt(e, t) {
 		}
 	};
 }
+// ../ui/src/hero.ts
+function Vt(e, t) {
+	let n = V(e, "section", ["hel-hero"]), r = V(n, "h1", ["hel-hero-title"], t.title), i = null, a = (e) => {
+		e ? (i ??= V(n, "p", ["hel-hero-lead"]), n.insertBefore(i, r.nextSibling), i.textContent = e) : (i?.remove(), i = null);
+	};
+	a(t.lead ?? "");
+	let o = V(n, "div", ["hel-hero-actions"]);
+	return {
+		el: n,
+		actions: o,
+		buttons: (t.actions ?? []).map((e) => B(o, e)),
+		setTitle: (e) => {
+			r.textContent = e;
+		},
+		setLead: a
+	};
+}
 // ../ui/src/popover.ts
-var Vt = 0, W = 8, Ht = 6, Ut = 160, Wt = ".menu, .suggestion-container, .notice-container", Gt = "input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), a[href], [contenteditable]:not([contenteditable=false]), [tabindex]:not([tabindex=\"-1\"])", Kt = /* @__PURE__ */ new WeakMap();
-function qt(e, t = {}) {
+var Ht = 0, W = 8, Ut = 6, Wt = 160, Gt = ".menu, .suggestion-container, .notice-container", Kt = "input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), a[href], [contenteditable]:not([contenteditable=false]), [tabindex]:not([tabindex=\"-1\"])", qt = /* @__PURE__ */ new WeakMap();
+function Jt(e, t = {}) {
 	let n = e && "nodeType" in e ? e : null, r = t.document ?? n?.ownerDocument ?? t.returnFocus?.ownerDocument ?? document, i = r.defaultView ?? window;
-	Kt.get(r)?.();
+	qt.get(r)?.();
 	let a = r.activeElement, o = r.querySelectorAll(".modal-container"), s = V(n?.closest(".modal-container") ?? a?.closest(".modal-container") ?? o[o.length - 1] ?? r.body, "div", ["hel-popover"]);
 	s.setAttribute("role", "dialog"), s.tabIndex = -1, t.width !== void 0 && s.style.setProperty("--hel-popover-width", `${t.width}px`);
 	let c = V(s, "div", ["hel-popover-head"]);
 	t.icon && z(V(c, "span", ["hel-popover-icon"]), t.icon);
 	let l = null;
-	t.title === void 0 ? t.label !== void 0 && s.setAttribute("aria-label", t.label) : (l = V(c, "div", ["hel-popover-title"], t.title), l.id = `hel-popover-${++Vt}-title`, s.setAttribute("aria-labelledby", l.id));
+	t.title === void 0 ? t.label !== void 0 && s.setAttribute("aria-label", t.label) : (l = V(c, "div", ["hel-popover-title"], t.title), l.id = `hel-popover-${++Ht}-title`, s.setAttribute("aria-labelledby", l.id));
 	let u = V(s, "div", ["hel-popover-body"]);
 	t.quote !== void 0 && V(u, "blockquote", ["hel-popover-quote"], t.quote);
-	let d = V(s, "div", ["hel-popover-footer"]), f = !0, p = Yt(e), m = () => {
-		f && (n?.isConnected && (p = Yt(n)), Xt(s, p, t.side ?? "bottom", i));
+	let d = V(s, "div", ["hel-popover-footer"]), f = !0, p = Xt(e), m = () => {
+		f && (n?.isConnected && (p = Xt(n)), Zt(s, p, t.side ?? "bottom", i));
 	}, h = (e = "close") => {
 		if (!f) return;
-		f = !1, Kt.delete(r), r.removeEventListener("mousedown", g, !0), r.removeEventListener("keydown", _), r.removeEventListener("scroll", v, !0), i.removeEventListener("resize", m), y?.disconnect(), b.disconnect();
-		let n = s.contains(r.activeElement) || Jt(r);
+		f = !1, qt.delete(r), r.removeEventListener("mousedown", g, !0), r.removeEventListener("keydown", _), r.removeEventListener("scroll", v, !0), i.removeEventListener("resize", m), y?.disconnect(), b.disconnect();
+		let n = s.contains(r.activeElement) || Yt(r);
 		s.remove();
 		let o = t.returnFocus ?? a, c = () => {
 			o?.isConnected && o !== r.body && o.focus({ preventScroll: !0 });
 		};
-		n && e !== "outside" ? c() : n && i.setTimeout(() => Jt(r) && c(), 0), t.onClose?.(e);
+		n && e !== "outside" ? c() : n && i.setTimeout(() => Yt(r) && c(), 0), t.onClose?.(e);
 	}, g = (e) => {
 		let t = e.target;
-		s.contains(t) || n?.contains(t) || t.closest?.(Wt) || h("outside");
+		s.contains(t) || n?.contains(t) || t.closest?.(Gt) || h("outside");
 	}, _ = (e) => {
 		e.key !== "Escape" || e.defaultPrevented || e.isComposing || (e.preventDefault(), e.stopPropagation(), h("escape"));
 	}, v = (e) => {
@@ -1296,8 +1313,8 @@ function qt(e, t = {}) {
 	return b.observe(r.body, {
 		childList: !0,
 		subtree: !0
-	}), Kt.set(r, h), m(), queueMicrotask(() => {
-		f && (m(), t.focus !== !1 && !s.contains(r.activeElement) && (s.querySelector(Gt) ?? s).focus({ preventScroll: !0 }));
+	}), qt.set(r, h), m(), queueMicrotask(() => {
+		f && (m(), t.focus !== !1 && !s.contains(r.activeElement) && (s.querySelector(Kt) ?? s).focus({ preventScroll: !0 }));
 	}), {
 		el: s,
 		head: c,
@@ -1308,11 +1325,11 @@ function qt(e, t = {}) {
 		close: () => h()
 	};
 }
-function Jt(e) {
+function Yt(e) {
 	let t = e.activeElement;
 	return !t || t === e.body || !t.isConnected;
 }
-function Yt(e) {
+function Xt(e) {
 	return e ? "nodeType" in e ? e.getBoundingClientRect() : "left" in e ? e : {
 		left: e.x,
 		right: e.x,
@@ -1320,7 +1337,7 @@ function Yt(e) {
 		bottom: e.y
 	} : null;
 }
-function Xt(e, t, n, r) {
+function Zt(e, t, n, r) {
 	let i = r.innerWidth, a = r.innerHeight, o = e.querySelector(":scope > .hel-popover-body"), s = o?.scrollTop ?? 0;
 	e.style.maxHeight = "";
 	let { width: c, height: l } = e.getBoundingClientRect(), u = (e, t, n) => Math.max(W, Math.min(e, n - t - W)), d, f, p = n;
@@ -1328,24 +1345,24 @@ function Xt(e, t, n, r) {
 	else {
 		d = t.left, d + c > i - W && t.right - c >= W && t.right <= i - W && (d = t.right - c);
 		let r = {
-			bottom: a - t.bottom - Ht - W,
-			top: t.top - Ht - W
+			bottom: a - t.bottom - Ut - W,
+			top: t.top - Ut - W
 		}, o = n === "bottom" ? "top" : "bottom";
 		l > r[n] && (l <= r[o] || r[o] > r[n]) && (p = o);
 		let s = l;
-		s > r[p] && (s = Math.min(s, Math.max(r[p], Ut), a - 16), e.style.maxHeight = `${s}px`), f = u(p === "bottom" ? t.bottom + Ht : t.top - Ht - s, s, a);
+		s > r[p] && (s = Math.min(s, Math.max(r[p], Wt), a - 16), e.style.maxHeight = `${s}px`), f = u(p === "bottom" ? t.bottom + Ut : t.top - Ut - s, s, a);
 	}
 	e.style.left = `${u(d, c, i)}px`, e.style.top = `${f}px`, e.dataset.side = p, o && (o.scrollTop = s);
 }
 // ../ui/src/toc.ts
-var Zt = 0, Qt = (e) => Math.max(1, Math.min(6, Math.floor(e.level ?? 1)));
-function $t(e, t) {
+var Qt = 0, $t = (e) => Math.max(1, Math.min(6, Math.floor(e.level ?? 1)));
+function en(e, t) {
 	let n = t.title ?? "Contents", r = V(e, "nav", ["hel-toc"]);
 	r.setAttribute("aria-label", n);
 	let i = V(r, "div", ["hel-toc-ticks"]);
 	i.setAttribute("aria-hidden", "true");
 	let a = V(r, "div", ["hel-toc-panel"]), o = V(a, "div", ["hel-toc-head"]), s = V(a, "ol", ["hel-toc-list"]);
-	s.id = `hel-toc-${++Zt}`;
+	s.id = `hel-toc-${++Qt}`;
 	let c = t.items, l = t.active ?? null, u = t.variant ?? "panel", d = t.collapsed ?? !1, f = () => {
 		if (o.replaceChildren(), u === "panel") {
 			let e = V(o, "button", ["hel-toc-toggle"]);
@@ -1366,7 +1383,7 @@ function $t(e, t) {
 	}, p = () => {
 		s.replaceChildren(), i.replaceChildren(), c.length || V(s, "li", ["hel-toc-empty"], t.empty ?? "No entries");
 		for (let e of c) {
-			let n = String(Qt(e) - 1), r = V(V(s, "li", []), "button", ["hel-toc-item"]);
+			let n = String($t(e) - 1), r = V(V(s, "li", []), "button", ["hel-toc-item"]);
 			V(r, "span", ["hel-toc-text"], e.text), r.setAttribute("type", "button"), r.dataset.id = e.id, r.style.setProperty("--hel-toc-depth", n), r.addEventListener("click", () => t.onSelect?.(e.id));
 			let a = V(i, "span", ["hel-toc-tick"]);
 			a.dataset.id = e.id, a.style.setProperty("--hel-toc-depth", n);
@@ -1402,7 +1419,7 @@ function $t(e, t) {
 	};
 }
 // ../ui/src/card.ts
-var en = 2400;
+var tn = 2400;
 function G(e, t = {}) {
 	let n = V(e, "div", ["hel-card"]);
 	t.compact && n.classList.add("is-compact"), t.attention && n.classList.add("is-attention"), t.sticky && n.classList.add("is-sticky"), t.prose && n.classList.add("is-prose");
@@ -1424,19 +1441,19 @@ function G(e, t = {}) {
 		setTone: c,
 		setBusy: l,
 		pulse: () => {
-			clearTimeout(u), n.classList.add("is-pulse"), u = setTimeout(() => n.classList.remove("is-pulse"), en);
+			clearTimeout(u), n.classList.add("is-pulse"), u = setTimeout(() => n.classList.remove("is-pulse"), tn);
 		}
 	};
 }
 // ../ui/src/disclosure.ts
-var tn = "a, button, input, select, textarea, label, [role=\"button\"]", nn = 0;
-function rn(e, t) {
+var nn = "a, button, input, select, textarea, label, [role=\"button\"]", rn = 0;
+function an(e, t) {
 	let n = G(e, t), { el: r, head: i, body: a, footer: o } = n, s = n.titleEl;
 	r.classList.add("hel-disclosure");
 	let c = V(i, "div", ["hel-disclosure-lead"]), l = V(i, "div", ["hel-disclosure-heading"]);
 	l.appendChild(s);
 	let u = V(l, "div", ["hel-disclosure-summary"], t.summary ?? ""), d = V(r, "div", ["hel-disclosure-peek"]);
-	r.insertBefore(d, a), a.id = `hel-disclosure-${++nn}`, i.setAttribute("role", "button"), i.setAttribute("aria-controls", a.id), i.tabIndex = 0;
+	r.insertBefore(d, a), a.id = `hel-disclosure-${++rn}`, i.setAttribute("role", "button"), i.setAttribute("aria-controls", a.id), i.tabIndex = 0;
 	let f = (e) => {
 		r.classList.toggle("is-open", e), i.setAttribute("aria-expanded", String(e)), a.hidden = !e, o.hidden = !e;
 	};
@@ -1446,7 +1463,7 @@ function rn(e, t) {
 		t.onToggle ? t.onToggle(e) : f(e);
 	};
 	return i.addEventListener("click", (e) => {
-		let t = e.target.closest(tn);
+		let t = e.target.closest(nn);
 		t && t !== i && i.contains(t) || p();
 	}), i.addEventListener("keydown", (e) => {
 		e.target !== i || e.key !== "Enter" && e.key !== " " || (e.preventDefault(), p());
@@ -1463,8 +1480,8 @@ function rn(e, t) {
 	};
 }
 // ../ui/src/list-row.ts
-var an = 3;
-function on(e, t) {
+var on = 3;
+function sn(e, t) {
 	let n = t.obsidianClass === "tree-item", r = t.obsidianClass !== void 0, i = V(t.obsidianClass === "nav-file-title" ? V(e, "div", ["nav-file"]) : e, "div", ["hel-list-row"]);
 	if (n && i.classList.add("tree-item-self", "is-clickable"), r && i.classList.add("nav-file-title"), t.active && i.classList.add("is-active"), i.title = t.title, t.icon) {
 		let e = V(i, "span", ["hel-list-row-icon"]);
@@ -1491,7 +1508,7 @@ function on(e, t) {
 	let o = (t.chips ?? []).map((e) => typeof e == "string" ? { text: e } : e);
 	if (t.dot && (t.sub || o.length) && i.classList.add("has-dot"), t.sub && (i.classList.add("has-sub"), V(i, "div", ["hel-list-row-sub"], t.sub)), o.length) {
 		i.classList.add("has-chips");
-		let e = V(i, "div", ["hel-list-row-chips"]), t = o.length > 4 ? o.slice(0, an) : o;
+		let e = V(i, "div", ["hel-list-row-chips"]), t = o.length > 4 ? o.slice(0, on) : o;
 		for (let n of t) mt(e, n.text, {
 			tone: n.tone,
 			title: n.title ?? n.text
@@ -1518,14 +1535,14 @@ function on(e, t) {
 		e.preventDefault(), Tt(c(), e);
 	}), i;
 }
-var sn = 0;
-function cn(e, t) {
+var cn = 0;
+function ln(e, t) {
 	let n = V(e, "div", ["hel-list-group"]), r = V(n, "div", ["hel-list-group-header"]);
 	r.setAttribute("role", "button"), r.tabIndex = 0;
 	let i = V(r, "span", ["hel-list-group-chevron", "collapse-icon"]);
 	z(i, "chevron-down"), V(r, "span", ["hel-list-group-title"], t.title), t.count !== void 0 && V(r, "span", ["hel-list-group-count"], String(t.count));
 	let a = V(n, "div", ["hel-list-group-body"]);
-	a.id = `hel-list-group-${++sn}-body`, r.setAttribute("aria-controls", a.id);
+	a.id = `hel-list-group-${++cn}-body`, r.setAttribute("aria-controls", a.id);
 	let o = t.collapsed ?? !1, s = () => {
 		n.classList.toggle("is-collapsed", o), i.classList.toggle("is-collapsed", o), r.setAttribute("aria-expanded", String(!o)), a.hidden = o;
 	}, c = () => {
@@ -1539,12 +1556,12 @@ function cn(e, t) {
 	};
 }
 // ../ui/src/composer.ts
-var ln = 0;
-function un(e, t) {
+var un = 0;
+function dn(e, t) {
 	let n = V(e, "div", ["hel-composer"]), r = t.layout === "card";
 	r && n.classList.add("is-card");
 	let i;
-	if (t.createInput) i = t.createInput(n), fn(n, i, t.rows ?? 3);
+	if (t.createInput) i = t.createInput(n), pn(n, i, t.rows ?? 3);
 	else {
 		let e = V(n, "textarea", ["hel-composer-input"]);
 		e.rows = t.rows ?? 3, e.style.setProperty("--hel-composer-rows", String(t.rows ?? 3)), t.placeholder !== void 0 && (e.placeholder = t.placeholder), i = e;
@@ -1589,9 +1606,9 @@ function un(e, t) {
 		text: u,
 		variant: "primary"
 	});
-	if (d.el.classList.add("hel-composer-send"), o && dn(n, o), t.hint !== void 0) {
+	if (d.el.classList.add("hel-composer-send"), o && fn(n, o), t.hint !== void 0) {
 		let e = V(n, "div", ["hel-composer-hint"], t.hint);
-		e.id = `hel-composer-${++ln}-hint`;
+		e.id = `hel-composer-${++un}-hint`;
 		let r = [i.getAttribute("aria-describedby"), e.id].filter(Boolean).join(" ");
 		i.setAttribute("aria-describedby", r);
 	}
@@ -1617,7 +1634,7 @@ function un(e, t) {
 			f(!1), console.error(e);
 		})) : n !== !1 && p();
 	};
-	t.slashCommands && pn(n, i, t.slashCommands);
+	t.slashCommands && mn(n, i, t.slashCommands);
 	let h = !1;
 	return i.addEventListener("compositionstart", () => h = !0), i.addEventListener("compositionend", () => h = !1), i.addEventListener("keydown", (e) => {
 		if (e.key !== "Enter" || e.isComposing || h) return;
@@ -1634,7 +1651,7 @@ function un(e, t) {
 		footer: o
 	};
 }
-function dn(e, t) {
+function fn(e, t) {
 	let n = () => {
 		let n = t.offsetWidth;
 		n && e.style.setProperty("--hel-composer-footer-width", `${n}px`);
@@ -1650,15 +1667,15 @@ function dn(e, t) {
 		]
 	}), typeof ResizeObserver < "u" && new ResizeObserver(n).observe(t);
 }
-function fn(e, t, n) {
+function pn(e, t, n) {
 	let r = t;
 	for (; r.parentElement && r.parentElement !== e;) r = r.parentElement;
 	r.classList.add("hel-composer-host"), r.style.setProperty("--hel-composer-rows", String(n)), r.addEventListener("mousedown", (e) => {
 		e.target !== r || r === t || e.offsetX >= r.clientWidth || e.offsetY >= r.clientHeight || (e.preventDefault(), t.focus());
 	});
 }
-function pn(e, t, n) {
-	let r = `hel-composer-${++ln}-menu`, i = V(e, "div", ["hel-composer-menu"]);
+function mn(e, t, n) {
+	let r = `hel-composer-${++un}-menu`, i = V(e, "div", ["hel-composer-menu"]);
 	i.id = r, i.setAttribute("role", "listbox"), i.setAttribute("aria-label", "Commands"), i.hidden = !0, t.setAttribute("aria-autocomplete", "list"), t.setAttribute("aria-controls", r), t.setAttribute("aria-expanded", "false");
 	let a = null, o = null, s = !1, c = 0, l = [], u = 0, d = () => {
 		let e = t.value.slice(0, t.selectionStart ?? t.value.length), n = /^\/(\S*)$/.exec(e);
@@ -1718,25 +1735,25 @@ function pn(e, t, n) {
 	});
 }
 // ../ui/src/board.ts
-var mn = "button, a, input, select, textarea, label";
-function hn(e, t, n) {
+var hn = "button, a, input, select, textarea, label";
+function gn(e, t, n) {
 	let r = V(e, n ? "button" : "span", ["hel-board-lane-title"], t);
 	n && (r.type = "button", r.addEventListener("click", () => n()));
 }
-function gn(e, t) {
+function _n(e, t) {
 	let n = V(V(e, "label", ["hel-check", "hel-board-card-check"]), "input", []);
 	n.type = "checkbox", n.checked = t.checked, n.setAttribute("aria-label", t.label), n.addEventListener("change", () => t.onToggle(n.checked));
 }
-var _n = 0;
-function vn(e, t, n, r) {
+var vn = 0;
+function yn(e, t, n, r) {
 	e.classList.add("is-clickable");
 	let i = V(e, "button", ["hel-board-card-open"]);
-	e.prepend(i), i.type = "button", r ? i.setAttribute("aria-label", r) : (t.id = `hel-board-card-${++_n}-content`, i.setAttribute("aria-labelledby", t.id)), e.addEventListener("click", (t) => {
-		let r = t.target.closest(mn);
+	e.prepend(i), i.type = "button", r ? i.setAttribute("aria-label", r) : (t.id = `hel-board-card-${++vn}-content`, i.setAttribute("aria-labelledby", t.id)), e.addEventListener("click", (t) => {
+		let r = t.target.closest(hn);
 		r !== i && r && e.contains(r) || n();
 	});
 }
-function yn(e, t = {}) {
+function bn(e, t = {}) {
 	let n = V(e, "div", ["hel-board"]);
 	n.setAttribute("role", "group"), t.label && n.setAttribute("aria-label", t.label);
 	let r = null, i = () => n.querySelectorAll(".hel-board-list.is-drop-target").forEach((e) => e.classList.remove("is-drop-target")), a = () => {
@@ -1769,7 +1786,7 @@ function yn(e, t = {}) {
 			let r = V(n, "div", ["hel-board-lane"]);
 			r.dataset.lane = e.id, r.setAttribute("role", "group"), r.setAttribute("aria-label", e.label);
 			let i = V(r, "div", ["hel-board-lane-head"]);
-			e.title !== void 0 && hn(i, e.title, e.onTitleClick);
+			e.title !== void 0 && gn(i, e.title, e.onTitleClick);
 			let a = V(r, "div", ["hel-board-list"]), c = V(r, "div", ["hel-board-lane-footer"]);
 			return t.onDrop && s({
 				el: r,
@@ -1789,9 +1806,9 @@ function yn(e, t = {}) {
 					}), r = n.el;
 					r.classList.add("hel-board-card"), r.dataset.id = e.id, t.onDrop && e.draggable !== !1 && o(r, e.id);
 					let i = V(n.body, "div", ["hel-board-card-row"]);
-					e.check && gn(i, e.check);
+					e.check && _n(i, e.check);
 					let s = V(i, "div", ["hel-board-card-content", "markdown-rendered"]);
-					e.onOpen && vn(r, s, e.onOpen, e.label ?? e.title);
+					e.onOpen && yn(r, s, e.onOpen, e.label ?? e.title);
 					let c = V(i, "div", ["hel-board-card-actions"]);
 					return {
 						...n,
@@ -1805,23 +1822,23 @@ function yn(e, t = {}) {
 	};
 }
 // ../ui/src/meter.ts
-function bn(e, t, n) {
+function xn(e, t, n) {
 	if (n.value === void 0 || !Number.isFinite(n.value)) return;
 	let r = Math.min(100, Math.max(0, n.value)), i = V(e, t, ["hel-meter-bar"]);
 	i.setAttribute("role", "progressbar"), i.setAttribute("aria-label", n.label), i.setAttribute("aria-valuemin", "0"), i.setAttribute("aria-valuemax", "100"), i.setAttribute("aria-valuenow", String(Math.round(r))), n.text && i.setAttribute("aria-valuetext", n.text), V(i, t, ["hel-meter-fill"]).style.width = `${r}%`;
 }
-function xn(e, t) {
+function Sn(e, t) {
 	let n = t.layout ?? "inline", r = n === "inline" ? "span" : "div", i = V(e, r, [
 		"hel-meter",
 		`is-${t.tone ?? "default"}`,
 		...n === "inline" ? [] : [`is-${n}`]
 	]);
-	if (t.title && (i.title = t.title), t.layout === "bar") return bn(i, r, t), t.showText && (i.classList.add("has-text"), V(i, "span", ["hel-meter-text"], t.text ?? "–")), i;
+	if (t.title && (i.title = t.title), t.layout === "bar") return xn(i, r, t), t.showText && (i.classList.add("has-text"), V(i, "span", ["hel-meter-text"], t.text ?? "–")), i;
 	let a = n === "stacked" ? V(i, r, ["hel-meter-head"]) : i;
-	return V(a, "span", ["hel-meter-label"], t.label), n === "inline" && bn(i, r, t), V(a, "span", ["hel-meter-text"], t.text), n === "stacked" && bn(i, r, t), t.sub && V(i, r, ["hel-meter-sub"], t.sub), i;
+	return V(a, "span", ["hel-meter-label"], t.label), n === "inline" && xn(i, r, t), V(a, "span", ["hel-meter-text"], t.text), n === "stacked" && xn(i, r, t), t.sub && V(i, r, ["hel-meter-sub"], t.sub), i;
 }
 // ../ui/src/bar-chart.ts
-function Sn(e, t) {
+function Cn(e, t) {
 	let n = V(e, "div", ["hel-bar-chart"]), r = V(n, "div", ["hel-bar-chart-plot"]);
 	r.setAttribute("role", t.onSelect ? "group" : "img"), r.setAttribute("aria-label", t.label);
 	let i = t.buckets.map((e) => Number.isFinite(e.value) && e.value > 0 ? e.value : 0), a = i.reduce((e, t) => Math.max(e, t), 0);
@@ -1840,20 +1857,20 @@ function Sn(e, t) {
 	return n;
 }
 // ../ui/src/avatar.ts
-var Cn = /[\p{L}\p{N}\p{Emoji_Presentation}]|\uFE0F/u, wn = (e) => Array.from(new Intl.Segmenter().segment(e), (e) => e.segment);
-function Tn(e) {
+var wn = /[\p{L}\p{N}\p{Emoji_Presentation}]|\uFE0F/u, Tn = (e) => Array.from(new Intl.Segmenter().segment(e), (e) => e.segment);
+function En(e) {
 	if (/^\+\d+$/.test(e)) return e;
-	let t = e.split(/\s+/).filter((e) => Cn.test(e)), n = (e) => wn(e).find((e) => Cn.test(e)) ?? "";
+	let t = e.split(/\s+/).filter((e) => wn.test(e)), n = (e) => Tn(e).find((e) => wn.test(e)) ?? "";
 	if (t.length > 1) return n(t[0]) + n(t[t.length - 1]);
-	let r = t[0] ?? e, i = wn(r);
+	let r = t[0] ?? e, i = Tn(r);
 	return i.length <= 2 ? r : n(r) || i[0];
 }
-function En(e, t) {
-	let n = t.text.normalize().trim() || "?", r = Tn(n), i = r.toUpperCase(), a = V(e, "span", ["hel-avatar", `is-${t.size ?? "medium"}`], i.length === r.length ? i : r);
+function Dn(e, t) {
+	let n = t.text.normalize().trim() || "?", r = En(n), i = r.toUpperCase(), a = V(e, "span", ["hel-avatar", `is-${t.size ?? "medium"}`], i.length === r.length ? i : r);
 	return a.title = n, a.setAttribute("role", "img"), a.setAttribute("aria-label", n), a;
 }
 // ../ui/src/swatch.ts
-var Dn = {
+var On = {
 	color: "background",
 	radius: "border-radius",
 	shadow: "box-shadow",
@@ -1862,12 +1879,12 @@ var Dn = {
 	"font-size": "font-size",
 	"font-weight": "font-weight"
 };
-function On(e, t) {
+function kn(e, t) {
 	let n = V(e, "span", ["hel-swatch", `is-${t.kind}`]);
-	return n.title = t.title ?? t.value, n.setAttribute("role", "img"), n.setAttribute("aria-label", t.label), V(n, "span", ["hel-swatch-fill"], t.kind.startsWith("font-") ? "Aa" : void 0).style.setProperty(Dn[t.kind], t.value), n;
+	return n.title = t.title ?? t.value, n.setAttribute("role", "img"), n.setAttribute("aria-label", t.label), V(n, "span", ["hel-swatch-fill"], t.kind.startsWith("font-") ? "Aa" : void 0).style.setProperty(On[t.kind], t.value), n;
 }
 // ../ui/src/picker-grid.ts
-function kn(e, t) {
+function An(e, t) {
 	let n = V(e, "div", ["hel-picker-grid"]);
 	n.setAttribute("role", "radiogroup"), t.label ? n.setAttribute("aria-label", t.label) : e.classList.contains("hel-field-control") && e.dataset.labelledby && n.setAttribute("aria-labelledby", e.dataset.labelledby);
 	let r = t.value, i = [], a = () => {
@@ -1915,11 +1932,11 @@ function kn(e, t) {
 	};
 }
 // ../ui/src/chat.ts
-var An = 0;
-function jn(e) {
-	return Mn(V(e, "div", ["hel-chat"]));
-}
+var jn = 0;
 function Mn(e) {
+	return Nn(V(e, "div", ["hel-chat"]));
+}
+function Nn(e) {
 	return {
 		el: e,
 		message(t = {}) {
@@ -1968,8 +1985,8 @@ function Mn(e) {
 			i.type = "button";
 			let a = V(i, "span", ["hel-chat-fold-chevron"]);
 			a.setAttribute("aria-hidden", "true"), z(a, "chevron-right");
-			let o = Mn(V(n, "div", ["hel-chat", "hel-chat-fold-body"]));
-			o.el.id = `hel-chat-fold-${++An}`, i.setAttribute("aria-controls", o.el.id);
+			let o = Nn(V(n, "div", ["hel-chat", "hel-chat-fold-body"]));
+			o.el.id = `hel-chat-fold-${++jn}`, i.setAttribute("aria-controls", o.el.id);
 			let s = (e) => {
 				n.classList.toggle("is-open", e), i.setAttribute("aria-expanded", String(e)), o.el.hidden = !e;
 			};
@@ -1987,10 +2004,10 @@ function Mn(e) {
 	};
 }
 // ../ui/src/thread.ts
-function Nn(e, t = "") {
+function Pn(e, t = "") {
 	return V(e, "div", ["hel-thread-text"], t);
 }
-function Pn(e, t = {}) {
+function Fn(e, t = {}) {
 	let n = t.maxIndent ?? 3, r = (e, t, i) => {
 		let a = V(e, "div", t);
 		return {
@@ -2011,7 +2028,7 @@ function Pn(e, t = {}) {
 	return r(e, ["hel-thread"], 0);
 }
 // ../ui/src/code-block.ts
-function Fn(e, t, n = {}) {
+function In(e, t, n = {}) {
 	let r = e;
 	if (n.title !== void 0 || n.onCopy) {
 		r = V(e, "div", ["hel-code-frame"]);
@@ -2027,8 +2044,8 @@ function Fn(e, t, n = {}) {
 	return i.tabIndex = 0, i.setAttribute("role", "group"), i.setAttribute("aria-label", n.label ?? "Code"), i;
 }
 // ../ui/src/media.ts
-var In = (e) => `url("${e.replace(/["\\\n\r]/g, (e) => encodeURIComponent(e))}")`;
-function Ln(e, t) {
+var Ln = (e) => `url("${e.replace(/["\\\n\r]/g, (e) => encodeURIComponent(e))}")`;
+function Rn(e, t) {
 	let n = V(e, t.onClick ? "a" : "div", ["hel-art"]);
 	if (t.onClick) {
 		let e = t.onClick;
@@ -2037,26 +2054,26 @@ function Ln(e, t) {
 		});
 	}
 	let r = V(n, "div", ["hel-art-image"]);
-	return r.setAttribute("role", "img"), r.setAttribute("aria-label", t.label ?? t.title), t.src ? r.style.backgroundImage = In(t.src) : (n.classList.add("is-missing"), r.textContent = t.title), n;
+	return r.setAttribute("role", "img"), r.setAttribute("aria-label", t.label ?? t.title), t.src ? r.style.backgroundImage = Ln(t.src) : (n.classList.add("is-missing"), r.textContent = t.title), n;
 }
-function Rn(e, t = {}) {
+function zn(e, t = {}) {
 	let n = V(e, "div", ["hel-media-grid", `is-${t.layout ?? "grid"}`]);
 	return t.minWidth !== void 0 && n.style.setProperty("--hel-media-min", `${t.minWidth}px`), n;
 }
-function zn(e, t) {
+function Bn(e, t) {
 	let n = G(e, {
 		tone: t.selected ? "accent" : "default",
 		compact: !0
 	});
 	n.el.classList.add("hel-media-card", `is-${t.layout ?? "tile"}`), t.plain && n.el.classList.add("is-plain"), t.focused && n.el.classList.add("is-focused");
-	let r = Ln(n.el, t.art);
+	let r = Rn(n.el, t.art);
 	return n.el.insertBefore(r, n.body), t.title !== void 0 && (V(n.body, "div", ["hel-media-title"], t.title).title = t.title), t.detail && (V(n.body, "div", ["hel-media-detail"], t.detail).title = t.detail), {
 		...n,
 		art: r
 	};
 }
 // ../ui/src/figures.ts
-function Bn(e, t, n = {}) {
+function Vn(e, t, n = {}) {
 	let r = V(e, "div", ["hel-figures"]);
 	n.columns && r.classList.add("is-columns");
 	for (let e of t) {
@@ -2074,7 +2091,7 @@ function Bn(e, t, n = {}) {
 	}
 	return r;
 }
-function Vn(e, t) {
+function Hn(e, t) {
 	let n = t.max ?? 5, r = V(e, "span", ["hel-rating"]);
 	r.setAttribute("role", "img");
 	let i = typeof t.value == "number" && Number.isFinite(t.value) && t.value > 0 ? Math.min(t.value, n) : 0;
@@ -2083,7 +2100,7 @@ function Vn(e, t) {
 	let a = "★".repeat(n);
 	return V(r, "span", ["hel-rating-base"], a), V(r, "span", ["hel-rating-fill"], a).style.width = `${i / n * 100}%`, r;
 }
-function Hn(e, t) {
+function Un(e, t) {
 	let n = V(e, "div", ["hel-stats"]);
 	for (let e of t) {
 		let t = V(n, e.onClick ? "button" : "div", ["hel-stat"]);
@@ -2091,7 +2108,7 @@ function Hn(e, t) {
 	}
 	return n;
 }
-function Un(e, t) {
+function Wn(e, t) {
 	let n = t.level ?? 2, r = V(e, "div", ["hel-heading", `is-level-${n}`]);
 	if (t.icon) {
 		r.classList.add("has-icon");
@@ -2106,8 +2123,8 @@ function Un(e, t) {
 	};
 }
 // ../ui/src/month-grid.ts
-var Wn = (e) => String(e).padStart(2, "0"), Gn = (e) => `${e.getFullYear()}-${Wn(e.getMonth() + 1)}-${Wn(e.getDate())}`, Kn = (e, t) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + t);
-function qn(e, t) {
+var Gn = (e) => String(e).padStart(2, "0"), Kn = (e) => `${e.getFullYear()}-${Gn(e.getMonth() + 1)}-${Gn(e.getDate())}`, qn = (e, t) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + t);
+function Jn(e, t) {
 	let n = V(e, t.onClick ? "a" : "div", ["hel-month-event"]);
 	if (n.title = t.tooltip ?? t.title, t.lead !== void 0 && V(n, "span", ["hel-month-event-lead"], t.lead), V(n, "span", ["hel-month-event-title"], t.title), t.onClick) {
 		let e = t.onClick;
@@ -2116,29 +2133,29 @@ function qn(e, t) {
 		});
 	}
 }
-function Jn(e, t) {
-	let n = Math.max(1, t.max ?? 3), r = t.weekStart ?? 1, i = Gn(t.today ?? /* @__PURE__ */ new Date()), a = new Date(t.month.getFullYear(), t.month.getMonth(), 1), o = new Date(t.month.getFullYear(), t.month.getMonth() + 1, 0), s = Kn(a, -((a.getDay() - r + 7) % 7)), c = Kn(o, (r + 6 - o.getDay() + 7) % 7), l = V(e, "div", ["hel-month"]);
+function Yn(e, t) {
+	let n = Math.max(1, t.max ?? 3), r = t.weekStart ?? 1, i = Kn(t.today ?? /* @__PURE__ */ new Date()), a = new Date(t.month.getFullYear(), t.month.getMonth(), 1), o = new Date(t.month.getFullYear(), t.month.getMonth() + 1, 0), s = qn(a, -((a.getDay() - r + 7) % 7)), c = qn(o, (r + 6 - o.getDay() + 7) % 7), l = V(e, "div", ["hel-month"]);
 	l.style.setProperty("--hel-month-rows", String(n));
-	for (let e = 0; e < 7; e++) V(l, "div", ["hel-month-weekday"], Kn(s, e).toLocaleDateString(void 0, { weekday: "short" }));
+	for (let e = 0; e < 7; e++) V(l, "div", ["hel-month-weekday"], qn(s, e).toLocaleDateString(void 0, { weekday: "short" }));
 	let u = null;
-	for (let e = s; e <= c; e = Kn(e, 1)) {
-		let r = Gn(e), o = e.getMonth() === a.getMonth(), s = V(l, "div", ["hel-month-day"]);
+	for (let e = s; e <= c; e = qn(e, 1)) {
+		let r = Kn(e), o = e.getMonth() === a.getMonth(), s = V(l, "div", ["hel-month-day"]);
 		s.dataset.day = r, o || s.classList.add("is-outside"), r === i && (s.classList.add("is-today"), s.setAttribute("aria-current", "date")), V(s, "div", ["hel-month-num"], String(e.getDate()));
 		let c = V(s, "div", ["hel-month-events"]);
 		if (!o) continue;
 		let d = t.events(r), f = d.length > n ? d.slice(0, n - 1) : d;
-		for (let e of f) qn(c, e);
+		for (let e of f) Jn(c, e);
 		if (d.length <= n) continue;
 		let p = e, m = B(c, {
 			text: `+${d.length - f.length} more`,
 			onClick: (e) => {
-				e.stopPropagation(), u?.close(), u = qt(m.el, { title: `${p.toLocaleDateString(void 0, {
+				e.stopPropagation(), u?.close(), u = Jt(m.el, { title: `${p.toLocaleDateString(void 0, {
 					weekday: "short",
 					month: "short",
 					day: "numeric"
 				})} · ${d.length}` });
 				let t = V(u.body, "div", ["hel-month-list"]);
-				for (let e of d) qn(t, e);
+				for (let e of d) Jn(t, e);
 			}
 		});
 		m.el.classList.add("hel-month-more");
@@ -2146,7 +2163,7 @@ function Jn(e, t) {
 	return l;
 }
 // ../ui/src/key-value.ts
-function Yn(e, t) {
+function Xn(e, t) {
 	let n = V(e, "dl", ["hel-kv"]);
 	for (let e of t) {
 		let t = V(n, "div", ["hel-kv-row"]);
@@ -2168,7 +2185,7 @@ function Yn(e, t) {
 	return n;
 }
 // ../ui/src/actions.ts
-var Xn = {
+var Zn = {
 	back: {
 		icon: "chevron-left",
 		label: "Back",
@@ -2244,7 +2261,7 @@ var Xn = {
 		label: "Copy",
 		variant: "icon"
 	}
-}, Zn = {
+}, Qn = {
 	delete: (e) => ({
 		title: `Delete ${e}`,
 		message: `Delete ${e}? This cannot be undone.`,
@@ -2257,7 +2274,7 @@ var Xn = {
 	})
 };
 // ../ui/src/pane-header.ts
-function Qn(e, t) {
+function $n(e, t) {
 	let n = e === "detailed";
 	return {
 		icon: n ? "align-justify" : "rows-2",
@@ -2266,7 +2283,7 @@ function Qn(e, t) {
 		onClick: () => t(n ? "compact" : "detailed")
 	};
 }
-function $n(e, t) {
+function er(e, t) {
 	let n = e.ownerDocument, r = n.createElement("div");
 	r.className = "hel-pane-header nav-header";
 	let i = n.createElement("div");
@@ -2283,14 +2300,14 @@ function $n(e, t) {
 	return e.prepend(r), r;
 }
 // ../ui/src/pane.ts
-var er = 400, tr = 16, nr = {
+var tr = 400, nr = 16, rr = {
 	sidebar: "sidebar",
 	dock: "bottom",
 	embed: "embed",
 	tab: "main",
 	job: "main"
 };
-function rr(e) {
+function ir(e) {
 	if (e.closest(".mod-left-split")) return {
 		region: "sidebar",
 		side: "left"
@@ -2307,17 +2324,17 @@ function rr(e) {
 		region: "main",
 		side: null
 	};
-	let t = nr[e.ownerDocument.documentElement.dataset.placement ?? ""];
+	let t = rr[e.ownerDocument.documentElement.dataset.placement ?? ""];
 	return t ? {
 		region: t,
 		side: null
 	} : null;
 }
-function ir(e, t, n, r = 0) {
+function ar(e, t, n, r = 0) {
 	let { region: i, side: a } = e ?? {
 		region: "main",
 		side: null
-	}, o = n.compactBelow ?? er;
+	}, o = n.compactBelow ?? tr;
 	return {
 		region: i,
 		side: a,
@@ -2325,18 +2342,18 @@ function ir(e, t, n, r = 0) {
 		width: t
 	};
 }
-function ar(e, t = {}) {
-	return ir(rr(e), e.clientWidth, t);
+function or(e, t = {}) {
+	return ar(ir(e), e.clientWidth, t);
 }
-function or(e, t, n = {}) {
-	let r = ar(e, n), i = r.width, a = !1, o = () => {
+function sr(e, t, n = {}) {
+	let r = or(e, n), i = r.width, a = !1, o = () => {
 		if (a) return;
-		let o = rr(e);
+		let o = ir(e);
 		if (!o && !e.isConnected) return;
 		i = e.clientWidth || i;
-		let s = r, c = s.compact && s.region !== "sidebar" ? tr : 0;
+		let s = r, c = s.compact && s.region !== "sidebar" ? nr : 0;
 		r = {
-			...ir(o, i, n, c),
+			...ar(o, i, n, c),
 			width: e.clientWidth
 		}, (r.region !== s.region || r.side !== s.side || r.compact !== s.compact) && t(r, s);
 	}, s = e.ownerDocument.defaultView, c = s?.ResizeObserver ? new s.ResizeObserver(o) : null;
@@ -2356,18 +2373,18 @@ function or(e, t, n = {}) {
 	};
 }
 // ../ui/src/format.ts
-var sr = {
+var cr = {
 	narrow: 0,
 	medium: 480,
 	wide: 760
-}, cr = 16;
-function lr(e, t, n = {}) {
-	let r = Object.entries(n.formats ?? sr).sort((e, t) => e[1] - t[1]);
+}, lr = 16;
+function ur(e, t, n = {}) {
+	let r = Object.entries(n.formats ?? cr).sort((e, t) => e[1] - t[1]);
 	if (!r.length) throw Error("watchFormat: name at least one format");
 	let i = (e) => r.reduce((t, [, n], r) => e >= n ? r : t, 0), a = e.clientWidth, o = a > 0, s = o ? i(a) : r.length - 1, c = !1, l = !1, u = () => {
 		if (c || (a = e.clientWidth, !a)) return;
 		let n = i(a);
-		if (o && n > s && (n = Math.max(s, i(a - cr))), o = !0, n === s) return;
+		if (o && n > s && (n = Math.max(s, i(a - lr))), o = !0, n === s) return;
 		let l = r[s][0];
 		s = n, t(r[s][0], l);
 	}, d = e.ownerDocument.defaultView, f = d?.ResizeObserver ? new d.ResizeObserver(() => {
@@ -2389,7 +2406,7 @@ function lr(e, t, n = {}) {
 	};
 }
 // ../ui/src/responsive.ts
-function ur(e, t = {}) {
+function dr(e, t = {}) {
 	let n = V(e, "div", ["hel-responsive"]), r = null, i = !1, a = () => {
 		let e = r;
 		r = null, e?.();
@@ -2405,7 +2422,7 @@ function ur(e, t = {}) {
 				}
 			}
 		}
-	}, l = lr(n, (e, r) => {
+	}, l = ur(n, (e, r) => {
 		n.dataset.format = e, t.onChange?.(e, r), c();
 	}, t), u = () => {
 		i = !0, l.stop(), a();
@@ -2430,12 +2447,12 @@ function ur(e, t = {}) {
 	};
 }
 // ../ui/src/column-grid.ts
-function dr(e, t = {}) {
+function fr(e, t = {}) {
 	let n = V(e, "div", ["hel-column-grid"]);
 	return t.min !== void 0 && n.style.setProperty("--hel-column-min", `${t.min}px`), n;
 }
 // ../ui/src/master-detail.ts
-function fr(e, t) {
+function pr(e, t) {
 	let n = V(e, "div", ["hel-master-detail"]);
 	t.masterWidth && n.style.setProperty("--hel-master-width", `${t.masterWidth}px`);
 	let r = (e) => V(n, "div", ["hel-master-detail-pane", e]), i = r("hel-master-detail-master"), a = V(i, "div", ["hel-master-detail-header"]), o = V(i, "div", ["hel-master-detail-body"]), s = r("hel-master-detail-detail"), c = V(s, "div", ["hel-master-detail-header"]), l = B(c, {
@@ -2447,7 +2464,7 @@ function fr(e, t) {
 	l.el.classList.add("hel-master-detail-back");
 	let u = V(s, "div", ["hel-master-detail-body"]), d = !!t.open, f = !1, p = 0, m = () => {
 		n.dataset.layout = f ? "single" : "split", n.classList.toggle("is-open", d), l.el.hidden = !(f && d);
-	}, h = lr(n, (e) => {
+	}, h = ur(n, (e) => {
 		let n = f;
 		f = e === "single", f && !n && d && (p = o.scrollTop), m(), !f && n && d && (o.scrollTop = p), f !== n && t.onLayout?.(f);
 	}, { formats: {
@@ -2475,40 +2492,40 @@ function fr(e, t) {
 	};
 }
 // ../ui-kit/src/bridge.ts
-var pr = null, mr = [];
-function hr(e) {
-	if (e !== pr) {
-		pr = e;
-		for (let e of mr) e();
+var mr = null, hr = [];
+function gr(e) {
+	if (e !== mr) {
+		mr = e;
+		for (let e of hr) e();
 	}
 }
-function gr(e) {
-	mr.push(e);
+function _r(e) {
+	hr.push(e);
 }
-function _r() {
-	return pr;
+function vr() {
+	return mr;
 }
 function K() {
-	if (!pr) throw Error("ui-kit: no host bridge. Call setBridge(api) with the app's capability api first.");
-	return pr;
+	if (!mr) throw Error("ui-kit: no host bridge. Call setBridge(api) with the app's capability api first.");
+	return mr;
 }
-var vr = (e) => K().ui.modal(e), yr = (e, t) => {
+var yr = (e) => K().ui.modal(e), br = (e, t) => {
 	K().ui.notice(e, t);
 };
-async function br(e, t = "Copied") {
+async function xr(e, t = "Copied") {
 	let n = K().ui;
 	try {
 		if (!n.copy) throw Error("no clipboard");
 		await n.copy(String(e));
 	} catch {
-		return yr("Could not copy. Select the text and press ⌘C or Ctrl+C.", { kind: "error" }), !1;
+		return br("Could not copy. Select the text and press ⌘C or Ctrl+C.", { kind: "error" }), !1;
 	}
-	return yr(t, {
+	return br(t, {
 		kind: "success",
 		timeoutMs: 2e3
 	}), !0;
 }
-var q = "action", xr = (e) => [{
+var q = "action", Sr = (e) => [{
 	id: "cancel",
 	label: e.cancel ?? "Cancel"
 }, e.danger ? {
@@ -2520,15 +2537,15 @@ var q = "action", xr = (e) => [{
 	label: e.action,
 	primary: !0
 }];
-async function Sr(e) {
-	return (await vr({
+async function Cr(e) {
+	return (await yr({
 		title: e.title,
 		body: [{ text: e.message }],
-		actions: xr(e)
+		actions: Sr(e)
 	})).action === q;
 }
-async function Cr(e) {
-	let t = await vr({
+async function wr(e) {
+	let t = await yr({
 		title: e.title,
 		fields: [{
 			id: "v",
@@ -2537,12 +2554,12 @@ async function Cr(e) {
 			value: e.value,
 			placeholder: e.placeholder
 		}],
-		actions: xr(e)
+		actions: Sr(e)
 	});
 	return t.action === q ? String(t.values.v ?? "") : null;
 }
-async function wr(e) {
-	let t = await vr({
+async function Tr(e) {
+	let t = await yr({
 		title: e.title,
 		fields: [{
 			id: "choice",
@@ -2554,20 +2571,20 @@ async function wr(e) {
 				disabled: e.disabled
 			}))
 		}],
-		actions: xr({ action: "Select" }),
+		actions: Sr({ action: "Select" }),
 		width: "wide"
 	});
 	return t.action === q && String(t.values.choice ?? "") || null;
 }
-async function Tr(e) {
-	let t = await vr({
+async function Er(e) {
+	let t = await yr({
 		title: e.title,
 		fields: e.fields,
-		actions: xr(e)
+		actions: Sr(e)
 	});
 	return t.action === q ? t.values : null;
 }
-async function Er(e, t, n = {}) {
+async function Dr(e, t, n = {}) {
 	let r = await K().ui.menu({
 		items: e.map((e, t) => e === "separator" ? { separator: !0 } : {
 			id: String(t),
@@ -2583,17 +2600,17 @@ async function Er(e, t, n = {}) {
 	i && i !== "separator" && await i.onClick();
 }
 wt((e, t, n) => {
-	Er(e, "clientX" in t ? {
+	Dr(e, "clientX" in t ? {
 		x: t.clientX,
 		y: t.clientY
 	} : t, { width: n?.width }).catch((e) => console.error(e));
 });
-function Dr(e) {
+function Or(e) {
 	let t = K();
 	if (!t.secrets) throw Error("ui-kit: this host has no secrets.prompt");
 	return t.secrets.prompt(e);
 }
-function Or(e) {
+function kr(e) {
 	K().workspace?.openUrl(e);
 }
 // ../ui-kit/src/icons.ts
@@ -2601,12 +2618,12 @@ var J = (e) => ["path", { d: e }], Y = (e, t, n) => ["circle", {
 	cx: String(e),
 	cy: String(t),
 	r: String(n)
-}], kr = (e, t, n, r) => ["line", {
+}], Ar = (e, t, n, r) => ["line", {
 	x1: String(e),
 	y1: String(t),
 	x2: String(n),
 	y2: String(r)
-}], Ar = {
+}], jr = {
 	"chevron-left": [J("m15 18-6-6 6-6")],
 	"chevron-right": [J("m9 18 6-6-6-6")],
 	"chevron-down": [J("m6 9 6 6 6-6")],
@@ -2620,8 +2637,8 @@ var J = (e) => ["path", { d: e }], Y = (e, t, n) => ["circle", {
 		J("M3 6h18"),
 		J("M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"),
 		J("M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"),
-		kr(10, 11, 10, 17),
-		kr(14, 11, 14, 17)
+		Ar(10, 11, 10, 17),
+		Ar(14, 11, 14, 17)
 	],
 	"external-link": [
 		J("M15 3h6v6"),
@@ -2654,9 +2671,9 @@ var J = (e) => ["path", { d: e }], Y = (e, t, n) => ["circle", {
 	}], J("M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2")],
 	search: [Y(11, 11, 8), J("m21 21-4.3-4.3")],
 	"align-justify": [
-		kr(3, 6, 21, 6),
-		kr(3, 12, 21, 12),
-		kr(3, 18, 21, 18)
+		Ar(3, 6, 21, 6),
+		Ar(3, 12, 21, 12),
+		Ar(3, 18, 21, 18)
 	],
 	"rows-2": [["rect", {
 		width: "18",
@@ -2687,9 +2704,9 @@ var J = (e) => ["path", { d: e }], Y = (e, t, n) => ["circle", {
 		J("M9 3v18"),
 		J("m14 9 3 3-3 3")
 	]
-}, jr = "http://www.w3.org/2000/svg", Mr = /^[a-z0-9][a-z0-9-]{0,63}$/, Nr = 100, Pr = (e) => e.replace(/^lucide-/, ""), Fr = (e, t, n) => {
-	let r = e.ownerDocument, i = r.createElementNS(jr, "svg"), a = {
-		xmlns: jr,
+}, Mr = "http://www.w3.org/2000/svg", Nr = /^[a-z0-9][a-z0-9-]{0,63}$/, Pr = 100, Fr = (e) => e.replace(/^lucide-/, ""), Ir = (e, t, n) => {
+	let r = e.ownerDocument, i = r.createElementNS(Mr, "svg"), a = {
+		xmlns: Mr,
 		width: "24",
 		height: "24",
 		viewBox: "0 0 24 24",
@@ -2703,46 +2720,46 @@ var J = (e) => ["path", { d: e }], Y = (e, t, n) => ["circle", {
 	};
 	for (let [e, t] of Object.entries(a)) i.setAttribute(e, t);
 	for (let [e, t] of n) {
-		let n = r.createElementNS(jr, e);
+		let n = r.createElementNS(Mr, e);
 		for (let [e, r] of Object.entries(t)) n.setAttribute(e, r);
 		i.appendChild(n);
 	}
 	return i;
-}, Ir = (e, t, n) => {
-	e.querySelector(":scope > svg.svg-icon")?.remove(), e.prepend(Fr(e, t, n));
-}, Lr = /* @__PURE__ */ new Map(), Rr = /* @__PURE__ */ new Map(), zr = !1;
-function Br() {
-	!zr && Rr.size && (zr = !0, queueMicrotask(Vr));
-}
+}, Lr = (e, t, n) => {
+	e.querySelector(":scope > svg.svg-icon")?.remove(), e.prepend(Ir(e, t, n));
+}, Rr = /* @__PURE__ */ new Map(), zr = /* @__PURE__ */ new Map(), Br = !1;
 function Vr() {
-	zr = !1;
-	let e = _r()?.ui;
+	!Br && zr.size && (Br = !0, queueMicrotask(Hr));
+}
+function Hr() {
+	Br = !1;
+	let e = vr()?.ui;
 	if (!e) return;
-	let t = Rr;
-	if (Rr = /* @__PURE__ */ new Map(), !e.icons) return;
+	let t = zr;
+	if (zr = /* @__PURE__ */ new Map(), !e.icons) return;
 	let n = [...t.keys()];
-	for (let r = 0; r < n.length; r += Nr) {
-		let i = n.slice(r, r + Nr);
+	for (let r = 0; r < n.length; r += Pr) {
+		let i = n.slice(r, r + Pr);
 		e.icons(i).then((e) => {
 			for (let n of i) {
 				let r = Object.hasOwn(e, n) ? e[n] : null;
-				if (Lr.set(n, r), r) for (let e of t.get(n)) Pr(e.dataset.icon ?? "") === n && Ir(e, n, r);
+				if (Rr.set(n, r), r) for (let e of t.get(n)) Fr(e.dataset.icon ?? "") === n && Lr(e, n, r);
 			}
 		}).catch((e) => console.error(e));
 	}
 }
-gr(() => {
-	Lr.clear(), Br();
+_r(() => {
+	Rr.clear(), Vr();
 });
-var Hr = (e, t) => {
+var Ur = (e, t) => {
 	e.dataset.icon = t;
-	let n = Pr(t), r = Object.hasOwn(Ar, n) ? Ar[n] : Lr.get(n);
-	if (r) return e.replaceChildren(Fr(e, n, r));
-	if (e.querySelector(":scope > svg.svg-icon")?.remove(), r === null || !Mr.test(n)) return;
-	let i = Rr.get(n);
-	i || Rr.set(n, i = /* @__PURE__ */ new Set()), i.add(e), Br();
+	let n = Fr(t), r = Object.hasOwn(jr, n) ? jr[n] : Rr.get(n);
+	if (r) return e.replaceChildren(Ir(e, n, r));
+	if (e.querySelector(":scope > svg.svg-icon")?.remove(), r === null || !Nr.test(n)) return;
+	let i = zr.get(n);
+	i || zr.set(n, i = /* @__PURE__ */ new Set()), i.add(e), Vr();
 };
-et(Hr);
+et(Ur);
 // ../ui-kit/src/dom.ts
 function X(e, t = {}, ...n) {
 	let r = document.createElement(e);
@@ -2750,16 +2767,16 @@ function X(e, t = {}, ...n) {
 	for (let [e, n] of Object.entries(t.attr ?? {})) n != null && (e.startsWith("aria-") ? r.setAttribute(e, String(n)) : n !== !1 && r.setAttribute(e, n === !0 ? "" : String(n)));
 	for (let [e, n] of Object.entries(t.on ?? {})) r.addEventListener(e, n);
 	for (let [e, n] of Object.entries(t.style ?? {})) r.style.setProperty(e, n);
-	return Ur(r, n), r;
+	return Wr(r, n), r;
 }
-function Ur(e, t) {
-	for (let n of t) n != null && n !== !1 && (Array.isArray(n) ? Ur(e, n) : e.appendChild(typeof n == "object" ? n : document.createTextNode(String(n))));
+function Wr(e, t) {
+	for (let n of t) n != null && n !== !1 && (Array.isArray(n) ? Wr(e, n) : e.appendChild(typeof n == "object" ? n : document.createTextNode(String(n))));
 }
 function Z(e) {
 	for (; e.firstChild;) e.removeChild(e.firstChild);
 }
-var Wr = 0, Gr = (e = "hel") => `${e}-${++Wr}`;
-function Kr(e = window) {
+var Gr = 0, Kr = (e = "hel") => `${e}-${++Gr}`;
+function qr(e = window) {
 	let { Node: t, HTMLElement: n, DocumentFragment: r, document: i } = e, a = (e, t) => {
 		if (t == null) return e;
 		typeof t == "string" && (t = { cls: t }), t.cls && (e.className = Array.isArray(t.cls) ? t.cls.join(" ") : t.cls), t.text != null && (e.textContent = String(t.text)), t.title != null && (e.title = t.title);
@@ -2830,7 +2847,7 @@ function Kr(e = window) {
 	});
 }
 // ../ui-kit/src/components/cards.ts
-function qr(e, t) {
+function Jr(e, t) {
 	let n = X("div", { cls: t }), r = () => {
 		n.classList.add("is-fallback"), Z(n), n.append(X("span", {
 			cls: "hel-poster-initial",
@@ -2849,7 +2866,7 @@ function qr(e, t) {
 	});
 	return n.append(i), n;
 }
-function Jr(e) {
+function Yr(e) {
 	let t = X("div", {
 		cls: "hel-cards",
 		attr: { role: "list" },
@@ -2870,7 +2887,7 @@ function Jr(e) {
 					"aria-label": r.title
 				},
 				on: { click: () => e.onSelect?.(r) }
-			}, qr(r, "hel-card-poster"), X("div", { cls: "hel-card-body" }, X("div", {
+			}, Jr(r, "hel-card-poster"), X("div", { cls: "hel-card-body" }, X("div", {
 				cls: "hel-card-title",
 				text: r.title
 			}), r.subtitle ? X("div", {
@@ -2903,7 +2920,7 @@ function Jr(e) {
 		destroy: () => Z(t)
 	};
 }
-function Yr(e) {
+function Xr(e) {
 	let t = X("section", { cls: "hel-poster-row" }), n = e.items, r = () => {
 		Z(t), e.title && t.append(X("h3", {
 			cls: "hel-row-title",
@@ -2925,7 +2942,7 @@ function Yr(e) {
 				"aria-label": t.title
 			},
 			on: { click: () => e.onSelect?.(t) }
-		}, qr(t, "hel-poster"), X("div", {
+		}, Jr(t, "hel-poster"), X("div", {
 			cls: "hel-poster-title",
 			text: t.title
 		}), t.subtitle ? X("div", {
@@ -2943,8 +2960,8 @@ function Yr(e) {
 	};
 }
 // ../ui-kit/src/components/picker.ts
-function Xr(e) {
-	let t = e.options, n = e.value, r = "", i = 0, a = Gr("hel-pick"), o = X("div", { cls: "hel-picker" }), s = X("div", {
+function Zr(e) {
+	let t = e.options, n = e.value, r = "", i = 0, a = Kr("hel-pick"), o = X("div", { cls: "hel-picker" }), s = X("div", {
 		cls: "hel-picker-list",
 		attr: {
 			role: "listbox",
@@ -3020,13 +3037,13 @@ function Xr(e) {
 	};
 }
 // ../ui-kit/src/components/calendar.ts
-function Zr(e) {
+function Qr(e) {
 	let t = (e) => String(e).padStart(2, "0");
 	return `${e.getFullYear()}-${t(e.getMonth() + 1)}-${t(e.getDate())}`;
 }
-var Qr = (e, t) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + t);
-function $r(e) {
-	let t = e.start ?? e.today ?? /* @__PURE__ */ new Date(), n = e.events ?? [], r = e.selected, i = e.days ?? 7, a = Zr(e.today ?? /* @__PURE__ */ new Date()), o = X("div", {
+var $r = (e, t) => new Date(e.getFullYear(), e.getMonth(), e.getDate() + t);
+function ei(e) {
+	let t = e.start ?? e.today ?? /* @__PURE__ */ new Date(), n = e.events ?? [], r = e.selected, i = e.days ?? 7, a = Qr(e.today ?? /* @__PURE__ */ new Date()), o = X("div", {
 		cls: "hel-cal",
 		attr: {
 			role: "group",
@@ -3035,7 +3052,7 @@ function $r(e) {
 	}), s = () => {
 		Z(o);
 		for (let e = 0; e < i; e++) {
-			let i = Qr(t, e), s = Zr(i), l = n.filter((e) => e.date === s);
+			let i = $r(t, e), s = Qr(i), l = n.filter((e) => e.date === s);
 			o.append(X("button", {
 				cls: [
 					"hel-cal-day",
@@ -3081,14 +3098,14 @@ function $r(e) {
 	};
 }
 // ../ui-kit/src/components/actions.ts
-function ei(e, t, n) {
-	let r = Xn[t], i = n.label ?? r.label, a = n.variant ?? r.variant, o = n.onClick, s = Zn[t];
+function ti(e, t, n) {
+	let r = Zn[t], i = n.label ?? r.label, a = n.variant ?? r.variant, o = n.onClick, s = Qn[t];
 	if (s) {
 		let { subject: e } = n;
 		if (!e) throw Error(`ui-kit action: ${t} needs a subject`);
 		let r = s(e);
 		o = async () => {
-			await Sr({
+			await Cr({
 				title: n.title ?? r.title,
 				message: n.message ?? r.message,
 				action: n.confirmText ?? r.action,
@@ -3104,32 +3121,32 @@ function ei(e, t, n) {
 		onClick: o
 	});
 }
-function ti(e, t) {
+function ni(e, t) {
 	let n = e.getBoundingClientRect();
-	Er(t, {
+	Dr(t, {
 		x: n.left,
 		y: n.bottom
 	}).catch((e) => console.error(e));
 }
-function ni(e, t, n = "More") {
+function ri(e, t, n = "More") {
 	let r = B(e, {
 		variant: "icon",
 		icon: "more-horizontal",
 		label: n,
-		onClick: () => ti(r.el, t())
+		onClick: () => ni(r.el, t())
 	});
 	return r;
 }
-function ri(e, t) {
+function ii(e, t) {
 	let n = B(e, {
 		text: t.text,
 		variant: t.variant,
-		onClick: () => ti(n.el, t.items())
+		onClick: () => ni(n.el, t.items())
 	});
 	return n.el.classList.add("is-menu"), n.el.setAttribute("aria-haspopup", "menu"), n;
 }
 // ../ui-kit/src/components/frame-dialog.ts
-function ii(e) {
+function ai(e) {
 	let t = X("div", { cls: "modal-content" }), n = X("div", {
 		cls: ["modal", "hel-frame-dialog-box"],
 		attr: {
@@ -3156,104 +3173,105 @@ function ii(e) {
 	};
 }
 // ../ui-kit/src/index.ts
-var ai = /* @__PURE__ */ t({
-	ACTION_CONFIRMS: () => Zn,
-	FORMATS: () => sr,
-	KIT_ICONS: () => Ar,
-	STANDARD_ACTIONS: () => Xn,
-	action: () => ei,
-	addDays: () => Qr,
-	append: () => Ur,
-	artwork: () => Ln,
-	avatar: () => En,
+var oi = /* @__PURE__ */ t({
+	ACTION_CONFIRMS: () => Qn,
+	FORMATS: () => cr,
+	KIT_ICONS: () => jr,
+	STANDARD_ACTIONS: () => Zn,
+	action: () => ti,
+	addDays: () => $r,
+	append: () => Wr,
+	artwork: () => Rn,
+	avatar: () => Dn,
 	badge: () => ct,
-	barChart: () => Sn,
-	board: () => yn,
+	barChart: () => Cn,
+	board: () => bn,
 	button: () => B,
-	calendarStrip: () => $r,
+	calendarStrip: () => ei,
 	callout: () => Bt,
 	card: () => G,
-	cardGrid: () => Jr,
-	chat: () => jn,
+	cardGrid: () => Yr,
+	chat: () => Mn,
 	checkList: () => Nt,
 	chip: () => mt,
 	choiceList: () => It,
-	choose: () => wr,
+	choose: () => Tr,
 	clear: () => Z,
-	codeBlock: () => Fn,
-	columnGrid: () => dr,
-	composer: () => un,
-	confirm: () => Sr,
-	copyText: () => br,
+	codeBlock: () => In,
+	columnGrid: () => fr,
+	composer: () => dn,
+	confirm: () => Cr,
+	copyText: () => xr,
 	countBadge: () => pt,
-	densityAction: () => Qn,
-	disclosure: () => rn,
+	densityAction: () => $n,
+	disclosure: () => an,
 	drawFields: () => Rt,
 	dropdown: () => kt,
 	emptyState: () => it,
 	errorState: () => st,
 	field: () => gt,
-	figures: () => Bn,
-	form: () => Tr,
-	frameDialog: () => ii,
+	figures: () => Vn,
+	form: () => Er,
+	frameDialog: () => ai,
 	getBridge: () => K,
 	h: () => X,
-	installObsidianDom: () => Kr,
-	isoDay: () => Zr,
-	keyValue: () => Yn,
-	kitIconRenderer: () => Hr,
-	listGroup: () => cn,
-	listRow: () => on,
+	hero: () => Vt,
+	installObsidianDom: () => qr,
+	isoDay: () => Qr,
+	keyValue: () => Xn,
+	kitIconRenderer: () => Ur,
+	listGroup: () => ln,
+	listRow: () => sn,
 	loadingLine: () => ot,
 	loadingState: () => at,
-	masterDetail: () => fr,
-	mediaCard: () => zn,
-	mediaGrid: () => Rn,
-	menu: () => Er,
-	menuButton: () => ri,
-	meter: () => xn,
-	modal: () => vr,
-	monthGrid: () => Jn,
-	moreButton: () => ni,
-	nextId: () => Gr,
-	notice: () => yr,
-	onBridge: () => gr,
+	masterDetail: () => pr,
+	mediaCard: () => Bn,
+	mediaGrid: () => zn,
+	menu: () => Dr,
+	menuButton: () => ii,
+	meter: () => Sn,
+	modal: () => yr,
+	monthGrid: () => Yn,
+	moreButton: () => ri,
+	nextId: () => Kr,
+	notice: () => br,
+	onBridge: () => _r,
 	openMenu: () => Tt,
-	openUrl: () => Or,
-	paneContext: () => ar,
-	paneHeader: () => $n,
-	peekBridge: () => _r,
-	picker: () => Xr,
-	pickerGrid: () => kn,
-	popover: () => qt,
-	posterRow: () => Yr,
-	prompt: () => Cr,
-	promptSecret: () => Dr,
-	rating: () => Vn,
+	openUrl: () => kr,
+	paneContext: () => or,
+	paneHeader: () => er,
+	peekBridge: () => vr,
+	picker: () => Zr,
+	pickerGrid: () => An,
+	popover: () => Jt,
+	posterRow: () => Xr,
+	prompt: () => wr,
+	promptSecret: () => Or,
+	rating: () => Hn,
 	renderIcon: () => z,
-	responsive: () => ur,
+	responsive: () => dr,
 	searchInput: () => yt,
-	sectionHeading: () => Un,
+	sectionHeading: () => Wn,
 	segmented: () => nt,
 	selectMenu: () => Ot,
-	setBridge: () => hr,
+	setBridge: () => gr,
 	setIconRenderer: () => et,
 	setMenuRenderer: () => wt,
 	slider: () => xt,
-	statTiles: () => Hn,
+	statTiles: () => Un,
 	statusDot: () => lt,
 	statusText: () => ut,
-	swatch: () => On,
+	swatch: () => kn,
 	table: () => ft,
 	tabs: () => At,
 	textInput: () => vt,
-	thread: () => Pn,
-	threadText: () => Nn,
-	toc: () => $t,
+	thread: () => Fn,
+	threadText: () => Pn,
+	toc: () => en,
 	toggle: () => St,
 	toolbar: () => jt,
-	watchFormat: () => lr,
-	watchPane: () => or
+	watchFormat: () => ur,
+	watchPane: () => sr
 });
 // src/Kit.jsx
 function Q({ draw: e, deps: t, class: n, label: r }) {
@@ -3271,17 +3289,17 @@ function Q({ draw: e, deps: t, class: n, label: r }) {
 		"aria-label": r
 	});
 }
-function oi(e) {
+function si(e) {
 	let t = L(e);
 	return t.current = e, t;
 }
 // src/demo.js
-var si = 1, ci = (e) => `export default async (ui, el) => {\n${e}\n}`;
-function li(e, t) {
-	let n = e?.message ? `${e.name}: ${e.message}` : String(e), r = String(e?.stack ?? ""), i = t ? r.indexOf(`${t}:`) : -1, a = i < 0 ? 0 : parseInt(r.slice(i + t.length + 1), 10) - si;
+var ci = 1, li = (e) => `export default async (ui, el) => {\n${e}\n}`;
+function ui(e, t) {
+	let n = e?.message ? `${e.name}: ${e.message}` : String(e), r = String(e?.stack ?? ""), i = t ? r.indexOf(`${t}:`) : -1, a = i < 0 ? 0 : parseInt(r.slice(i + t.length + 1), 10) - ci;
 	return a > 0 ? `${n} (line ${a})` : n;
 }
-function ui(e) {
+function di(e) {
 	let t = (t, n) => {
 		for (let r of e()) r?.url && n.includes(r.url) && r.fail(t);
 	}, n = (e) => t(e.error ?? e.message, `${e.filename ?? ""} ${e.error?.stack ?? ""}`), r = (e) => t(e.reason, String(e.reason?.stack ?? ""));
@@ -3294,7 +3312,7 @@ function ui(e) {
 		window.removeEventListener("error", n), window.removeEventListener("unhandledrejection", r), console.error === a && (console.error = i);
 	};
 }
-function di(e, t, n, r, { open: i = !1 } = {}) {
+function fi(e, t, n, r, { open: i = !1 } = {}) {
 	let a = 0, o = null, s = null, c = () => {
 		let e = s;
 		s = null;
@@ -3303,7 +3321,7 @@ function di(e, t, n, r, { open: i = !1 } = {}) {
 		} catch (e) {
 			console.warn(e);
 		}
-	}, l = G(e, { title: t.title }), u = l.body.createDiv({ cls: "ds-stage" }), d = rn(l.body, {
+	}, l = G(e, { title: t.title }), u = l.body.createDiv({ cls: "ds-stage" }), d = an(l.body, {
 		title: "Code",
 		open: i || n.draft !== t.code || n.ran !== null,
 		compact: !0
@@ -3349,7 +3367,7 @@ function di(e, t, n, r, { open: i = !1 } = {}) {
 			fail(t) {
 				i?.el.remove(), i = Bt(e.body, {
 					tone: "danger",
-					text: li(t, a.url),
+					text: ui(t, a.url),
 					live: !0
 				}), i.el.classList.add("ds-run-error"), e.body.prepend(i.el);
 			}
@@ -3363,13 +3381,13 @@ function di(e, t, n, r, { open: i = !1 } = {}) {
 		a++;
 		let e = _();
 		try {
-			v(t.run(ai, e.el));
+			v(t.run(oi, e.el));
 		} catch (t) {
 			e.fail(t);
 		}
 	}
 	async function b(e) {
-		let t = ++a, n = URL.createObjectURL(new Blob([ci(e)], { type: "text/javascript" })), r = null, i = null;
+		let t = ++a, n = URL.createObjectURL(new Blob([li(e)], { type: "text/javascript" })), r = null, i = null;
 		try {
 			r = await import(
 				/* @vite-ignore */
@@ -3384,7 +3402,7 @@ function di(e, t, n, r, { open: i = !1 } = {}) {
 		let o = _();
 		if (o.url = n, i) return o.fail(i.e);
 		try {
-			v(await r.default(ai, o.el));
+			v(await r.default(oi, o.el));
 		} catch (e) {
 			o.fail(e);
 		}
@@ -4722,6 +4740,26 @@ var $ = [
 		}
 	},
 	{
+		id: "hero",
+		title: "Hero",
+		row: !1,
+		code: "// The opening section of a page: a title, a one-line lead and the actions, centred. Narrow, the actions stack full width.\nui.hero(el, {\n  title: 'Plan your garden',\n  lead: 'Beds, seeds and a calendar, from your notes.',\n  actions: [\n    { text: 'Get started', variant: 'primary', onClick: () => ui.notice('Get started') },\n    { text: 'See pricing', onClick: () => ui.notice('See pricing') },\n  ],\n});",
+		run: (e, t) => {
+			e.hero(t, {
+				title: "Plan your garden",
+				lead: "Beds, seeds and a calendar, from your notes.",
+				actions: [{
+					text: "Get started",
+					variant: "primary",
+					onClick: () => e.notice("Get started")
+				}, {
+					text: "See pricing",
+					onClick: () => e.notice("See pricing")
+				}]
+			});
+		}
+	},
+	{
 		id: "check-lists",
 		title: "Check lists",
 		row: !1,
@@ -5443,7 +5481,7 @@ var $ = [
 		}
 	}
 ];
-function fi(e, t) {
+function pi(e, t) {
 	if (!t.length) return null;
 	let n = e.getBoundingClientRect().top + 24;
 	if (e.scrollHeight > e.clientHeight && e.scrollTop + e.clientHeight >= e.scrollHeight - 2) return t.at(-1).dataset.section;
@@ -5452,22 +5490,22 @@ function fi(e, t) {
 	else break;
 	return r.dataset.section;
 }
-function pi(e, t) {
+function mi(e, t) {
 	e.scrollTop += t.getBoundingClientRect().top - e.getBoundingClientRect().top;
 }
-function mi(e, t) {
+function hi(e, t) {
 	let n = e.getBoundingClientRect(), r = t.getBoundingClientRect();
 	return r.bottom > n.top && r.top < n.bottom;
 }
 // src/pages/Contents.jsx
-var hi = "toc", gi = (e) => {
+var gi = "toc", _i = (e) => {
 	let t = e.trim().toLowerCase();
 	return t ? $.filter((e) => e.title.toLowerCase().includes(t) || e.id.includes(t)) : $;
-}, _i = (e) => e.map((e) => ({
+}, vi = (e) => e.map((e) => ({
 	id: e.id,
 	text: e.title
 }));
-function vi(e) {
+function yi(e) {
 	let [t, n] = P({
 		collapsed: !1,
 		hidden: !1
@@ -5475,7 +5513,7 @@ function vi(e) {
 	return F(() => {
 		if (!e) return;
 		let t = !0;
-		return Promise.resolve(e.get(hi)).catch(() => null).then((e) => {
+		return Promise.resolve(e.get(gi)).catch(() => null).then((e) => {
 			t && !r.current && e && typeof e == "object" && n({
 				collapsed: !!e.collapsed,
 				hidden: !!e.hidden
@@ -5489,12 +5527,12 @@ function vi(e) {
 				...n,
 				...t
 			};
-			return e && Promise.resolve(e.set(hi, r)).catch(() => {}), r;
+			return e && Promise.resolve(e.set(gi, r)).catch(() => {}), r;
 		});
 	}];
 }
-function yi({ wide: e, active: t, jumps: n, select: r, store: i }) {
-	let [a, o] = vi(i), s = e && !a.hidden ? "panel" : "ticks", [c, l] = P(""), u = L(null), d = oi({
+function bi({ wide: e, active: t, jumps: n, select: r, store: i }) {
+	let [a, o] = yi(i), s = e && !a.hidden ? "panel" : "ticks", [c, l] = P(""), u = L(null), d = si({
 		select: r,
 		update: o,
 		active: t,
@@ -5504,7 +5542,7 @@ function yi({ wide: e, active: t, jumps: n, select: r, store: i }) {
 	});
 	return I(() => u.current?.setActive(t), [t, n]), I(() => {
 		u.current?.setVariant(s), u.current?.setCollapsed(a.collapsed);
-	}, [s, a.collapsed]), I(() => u.current?.setItems(_i(s === "panel" ? gi(c) : $)), [s, c]), /* @__PURE__ */ R("div", {
+	}, [s, a.collapsed]), I(() => u.current?.setItems(vi(s === "panel" ? _i(c) : $)), [s, c]), /* @__PURE__ */ R("div", {
 		class: `ds-toc is-${s}${s === "panel" && a.collapsed ? " is-collapsed" : ""}`,
 		children: [s === "panel" && !a.collapsed && /* @__PURE__ */ R(Q, {
 			class: "ds-toc-search",
@@ -5521,9 +5559,9 @@ function yi({ wide: e, active: t, jumps: n, select: r, store: i }) {
 			deps: [e],
 			draw: (t) => {
 				let n = d.current;
-				return u.current = $t(t, {
+				return u.current = en(t, {
 					title: "Contents",
-					items: _i(n.variant === "panel" ? gi(n.query) : $),
+					items: vi(n.variant === "panel" ? _i(n.query) : $),
 					active: n.active,
 					variant: n.variant,
 					collapsed: n.state.collapsed,
@@ -5540,12 +5578,12 @@ function yi({ wide: e, active: t, jumps: n, select: r, store: i }) {
 	});
 }
 // src/pages/Components.jsx
-var bi = {
+var xi = {
 	narrow: 0,
 	wide: 720
-}, xi = (e) => $.findIndex((t) => t.id === e);
-function Si({ section: e, pick: t }) {
-	let n = Xe(), r = n.view?.placement === "embed", [i, a] = Qe(bi), o = $[Math.max(0, xi(e))];
+}, Si = (e) => $.findIndex((t) => t.id === e);
+function Ci({ section: e, pick: t }) {
+	let n = Xe(), r = n.view?.placement === "embed", [i, a] = Qe(xi), o = $[Math.max(0, Si(e))];
 	F(() => {
 		e !== o.id && t(o.id, !0);
 	}, [e, o.id]);
@@ -5553,15 +5591,15 @@ function Si({ section: e, pick: t }) {
 		draft: e.code,
 		ran: null
 	}), s.get(e.id)), l = L(/* @__PURE__ */ new Set()).current;
-	F(() => ui(() => l), [l]);
-	let u = L(null), [d, f] = P(o.id), [p, m] = P(0), h = L(null), g = L(null), _ = oi({
+	F(() => di(() => l), [l]);
+	let u = L(null), [d, f] = P(o.id), [p, m] = P(0), h = L(null), g = L(null), _ = si({
 		pick: t,
 		section: o.id
 	}), v = () => !!u.current?.clientHeight, y = L(!1), b = (e) => u.current?.querySelector(`:scope > [data-section="${e}"]`), x = (e) => {
 		if (f(e), !v()) return void (y.current = !0);
 		y.current = !1;
 		let t = b(e);
-		t && pi(u.current, t), h.current = g.current = e, m((e) => e + 1);
+		t && mi(u.current, t), h.current = g.current = e, m((e) => e + 1);
 	};
 	return I(() => {
 		!r && o.id !== h.current && x(o.id);
@@ -5570,10 +5608,10 @@ function Si({ section: e, pick: t }) {
 		if (!e) return;
 		let t = !1, n = () => {
 			if (t = !1, !v()) return;
-			let n = [...e.querySelectorAll(":scope > .ds-section")], r = fi(e, n);
+			let n = [...e.querySelectorAll(":scope > .ds-section")], r = pi(e, n);
 			if (g.current) {
 				let t = b(g.current);
-				t && mi(e, t) ? r = g.current : g.current = null;
+				t && hi(e, t) ? r = g.current : g.current = null;
 			}
 			r && r !== h.current && (h.current = r, f(r), _.current.pick(r, !0));
 		}, r = () => {
@@ -5600,12 +5638,12 @@ function Si({ section: e, pick: t }) {
 		children: /* @__PURE__ */ R(Q, {
 			class: "ds-demo",
 			deps: [o.id],
-			draw: (e) => di(e, o, c(o), l, { open: !0 })
+			draw: (e) => fi(e, o, c(o), l, { open: !0 })
 		})
 	}) : /* @__PURE__ */ R("div", {
 		ref: i,
 		class: `ds-components is-${a}`,
-		children: [/* @__PURE__ */ R(yi, {
+		children: [/* @__PURE__ */ R(bi, {
 			wide: a === "wide",
 			active: d,
 			jumps: p,
@@ -5621,27 +5659,27 @@ function Si({ section: e, pick: t }) {
 				children: /* @__PURE__ */ R(Q, {
 					class: "ds-demo",
 					deps: [e.id],
-					draw: (t) => di(t, e, c(e), l)
+					draw: (t) => fi(t, e, c(e), l)
 				})
 			}, e.id))
 		})]
 	});
 }
 // src/tokens.js
-var Ci = [
+var wi = [
 	"Colours",
 	"Spacing and sizes",
 	"Radius",
 	"Typography",
 	"Shadows",
 	"Other"
-], wi = /^(#|rgb|hsl|color\(|color-mix|oklch|oklab|lch|lab)/i, Ti = /^-?[\d.]+(px|rem|em)$/, Ei = {
+], Ti = /^(#|rgb|hsl|color\(|color-mix|oklch|oklab|lch|lab)/i, Ei = /^-?[\d.]+(px|rem|em)$/, Di = {
 	Colours: "color",
 	"Spacing and sizes": "size",
 	Radius: "radius",
 	Shadows: "shadow"
 };
-function Di(e = document) {
+function Oi(e = document) {
 	let t = /* @__PURE__ */ new Set(), n = (e) => {
 		for (let n = 0; n < e.length; n++) e[n].startsWith("--") && t.add(e[n]);
 	}, r = (e) => {
@@ -5653,19 +5691,19 @@ function Di(e = document) {
 	} catch {}
 	return [...t].sort();
 }
-var Oi = (e) => typeof CSS < "u" && CSS.supports?.("color", e);
-function ki(e, t) {
-	return /shadow|-ring/.test(e) && !/color/.test(e) ? "Shadows" : /radius/.test(e) ? "Radius" : /font|line-height|text-size|weight|^--h[1-6]-/.test(e) && !wi.test(t) ? "Typography" : Ti.test(t) && /^--(size|spacing|gap)|-(size|spacing|width|height|gap|padding|margin)(-|$)/.test(e) ? "Spacing and sizes" : wi.test(t) || /color|background|text-|interactive|border|accent/.test(e) && Oi(t) ? "Colours" : "Other";
+var ki = (e) => typeof CSS < "u" && CSS.supports?.("color", e);
+function Ai(e, t) {
+	return /shadow|-ring/.test(e) && !/color/.test(e) ? "Shadows" : /radius/.test(e) ? "Radius" : /font|line-height|text-size|weight|^--h[1-6]-/.test(e) && !Ti.test(t) ? "Typography" : Ei.test(t) && /^--(size|spacing|gap)|-(size|spacing|width|height|gap|padding|margin)(-|$)/.test(e) ? "Spacing and sizes" : Ti.test(t) || /color|background|text-|interactive|border|accent/.test(e) && ki(t) ? "Colours" : "Other";
 }
-function Ai({ name: e, value: t, group: n }) {
-	return n === "Typography" ? /weight/.test(e) ? "font-weight" : Ti.test(t) && /size|^--font-(ui|text)/.test(e) ? "font-size" : "font-family" : Ei[n] ?? null;
+function ji({ name: e, value: t, group: n }) {
+	return n === "Typography" ? /weight/.test(e) ? "font-weight" : Ei.test(t) && /size|^--font-(ui|text)/.test(e) ? "font-size" : "font-family" : Di[n] ?? null;
 }
-function ji(e, t, { query: n = "", only: r = "all" } = {}) {
-	let i = n.trim().toLowerCase(), a = new Map(Ci.map((e) => [e, []])), o = 0;
+function Mi(e, t, { query: n = "", only: r = "all" } = {}) {
+	let i = n.trim().toLowerCase(), a = new Map(wi.map((e) => [e, []])), o = 0;
 	for (let n of e) {
 		let e = t(n).trim();
 		if (!e || i && !n.toLowerCase().includes(i) && !e.toLowerCase().includes(i)) continue;
-		let s = ki(n, e);
+		let s = Ai(n, e);
 		(r === "all" || s === r) && (a.get(s).push({
 			name: n,
 			value: e,
@@ -5681,8 +5719,8 @@ function ji(e, t, { query: n = "", only: r = "all" } = {}) {
 	};
 }
 // src/pages/Tokens.jsx
-function Mi() {
-	let [e, t] = P(() => Di()), [n, r] = P(""), [i, a] = P("all"), o = L(null), s = L(null), c = () => t(Di());
+function Ni() {
+	let [e, t] = P(() => Oi()), [n, r] = P(""), [i, a] = P("all"), o = L(null), s = L(null), c = () => t(Oi());
 	return F(() => {
 		let e = 0, t = new MutationObserver(() => {
 			clearTimeout(e), e = setTimeout(c, 100);
@@ -5694,7 +5732,7 @@ function Mi() {
 			t.disconnect(), clearTimeout(e);
 		};
 	}, []), I(() => {
-		let t = getComputedStyle(document.body), { total: r, groups: a } = ji(e, (e) => t.getPropertyValue(e), {
+		let t = getComputedStyle(document.body), { total: r, groups: a } = Mi(e, (e) => t.getPropertyValue(e), {
 			query: n,
 			only: i
 		});
@@ -5720,7 +5758,7 @@ function Mi() {
 					options: [{
 						value: "all",
 						text: "All groups"
-					}, ...Ci.map((e) => ({
+					}, ...wi.map((e) => ({
 						value: e,
 						text: e
 					}))],
@@ -5737,7 +5775,7 @@ function Mi() {
 							key: "preview",
 							title: "Preview",
 							fit: !0,
-							cell: (e, t) => Ni(t, e)
+							cell: (e, t) => Pi(t, e)
 						},
 						{
 							key: "name",
@@ -5763,9 +5801,9 @@ function Mi() {
 		})
 	});
 }
-function Ni(e, t) {
-	let n = Ai(t);
-	n && On(e, {
+function Pi(e, t) {
+	let n = ji(t);
+	n && kn(e, {
 		kind: n,
 		value: `var(${t.name})`,
 		label: t.name,
@@ -5773,16 +5811,16 @@ function Ni(e, t) {
 	});
 }
 // src/App.jsx
-var Pi = [{
+var Fi = [{
 	id: "components",
 	text: "Components"
 }, {
 	id: "tokens",
 	text: "Tokens"
-}], Fi = "shell:last", Ii = (e) => Pi.some((t) => t.id === e) ? e : null;
-function Li() {
+}], Ii = "shell:last", Li = (e) => Fi.some((t) => t.id === e) ? e : null;
+function Ri() {
 	let e = Xe();
-	Ae(() => hr(e), [e]);
+	Ae(() => gr(e), [e]);
 	let t = e.view?.placement ?? "tab", n = t === "embed" ? null : e.store, [r, i] = Ze({
 		page: "",
 		section: ""
@@ -5790,8 +5828,8 @@ function Li() {
 	F(() => {
 		if (a) return;
 		let e = !0;
-		return Promise.resolve(n.get(Fi)).catch(() => null).then((t) => {
-			e && (t && typeof t == "object" && Ii(t.page) && i({
+		return Promise.resolve(n.get(Ii)).catch(() => null).then((t) => {
+			e && (t && typeof t == "object" && Li(t.page) && i({
 				page: t.page,
 				section: t.section ?? ""
 			}, { replace: !0 }), o(!0));
@@ -5799,9 +5837,9 @@ function Li() {
 			e = !1;
 		};
 	}, []);
-	let s = Ii(r.page) ?? "components", c = r.section;
+	let s = Li(r.page) ?? "components", c = r.section;
 	F(() => {
-		a && n && Promise.resolve(n.set(Fi, {
+		a && n && Promise.resolve(n.set(Ii, {
 			page: s,
 			section: c
 		})).catch(() => {});
@@ -5813,7 +5851,7 @@ function Li() {
 	]);
 	let l = L(/* @__PURE__ */ new Set()).current;
 	a && l.add(s);
-	let u = oi({
+	let u = si({
 		go: i,
 		section: c
 	}), d = L(null);
@@ -5823,7 +5861,7 @@ function Li() {
 			class: "ds-tabs",
 			deps: [],
 			draw: (e) => (d.current = At(e, {
-				tabs: Pi,
+				tabs: Fi,
 				value: s,
 				onSelect: (e) => u.current.go({
 					page: e,
@@ -5832,21 +5870,21 @@ function Li() {
 			}), () => {
 				d.current = null;
 			})
-		}), a && Pi.filter((e) => l.has(e.id) || e.id === s).map((e) => /* @__PURE__ */ R("div", {
+		}), a && Fi.filter((e) => l.has(e.id) || e.id === s).map((e) => /* @__PURE__ */ R("div", {
 			class: "ds-page",
 			role: "tabpanel",
 			"aria-label": e.text,
 			hidden: e.id !== s,
-			children: e.id === "components" ? /* @__PURE__ */ R(Si, {
+			children: e.id === "components" ? /* @__PURE__ */ R(Ci, {
 				section: c,
 				pick: (e, t) => i({
 					page: "components",
 					section: e
 				}, { replace: t })
-			}) : /* @__PURE__ */ R(Mi, {})
+			}) : /* @__PURE__ */ R(Ni, {})
 		}, e.id))]
 	});
 }
 // src/main.jsx
-var Ri = Ye(Li);
-export { Ri as default };
+var zi = Ye(Ri);
+export { zi as default };
