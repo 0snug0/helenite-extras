@@ -1,0 +1,6 @@
+/* Helenite Docs layout, bundled into view.css. The look comes from the design-system parts (@helenite/ui-kit) and the
+   hel-page class. Only theme variables. */
+.hdocs-app { container-type: inline-size; container-name: app; display: flex; flex-direction: column; min-height: 100%; }
+.hdocs-muted { color: var(--text-muted); }
+.hdocs-intro { margin: 0 0 var(--size-4-3); }
+.hdocs-group .hel-card[data-intro] { margin-bottom: var(--size-4-3); }

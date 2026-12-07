@@ -1,0 +1,42 @@
+/* A copy of packages/apps-runtime/src/sandbox/app-base.css (the base rules an app frame gets inside Helenite), so this package builds from helenite-extras alone. Refresh it when that file changes. */
+/* Base styles for app frames: the host theme's CSS variables arrive on :root; this maps them onto plain elements
+   and the few Obsidian classes apps lean on (buttons, inputs, .dropdown, modal-container). */
+html, body { margin: 0; padding: 0; background: transparent; color: var(--text-normal); font-family: var(--font-interface); font-size: var(--font-text-size, 15px); }
+/* The tab header sits right above a tab: no extra band on top, the sides and foot keep their room (HELENITE-359). */
+html[data-placement="tab"] body { padding: 4px 20px 16px; }
+html[data-placement="embed"] body { padding: 2px 0 6px; }
+#app { min-height: 1px; }
+a { color: var(--text-accent); text-decoration: none; cursor: pointer; }
+a:hover { text-decoration: underline; }
+button {
+	font: inherit; font-size: var(--font-ui-small); color: var(--text-normal);
+	background: var(--interactive-normal); border: 0; box-shadow: var(--input-shadow, 0 0 0 1px var(--background-modifier-border));
+	border-radius: var(--button-radius, 6px); padding: 4px 12px; cursor: pointer; line-height: 1.4;
+}
+button:where(:hover:not(:disabled)) { background: var(--interactive-hover); }   /* lowest specificity: design-system variants (.mod-cta, .clickable-icon) keep their own hover */
+button:disabled { opacity: 0.5; cursor: default; }
+input[type="text"], input[type="search"], select {
+	font: inherit; font-size: var(--font-ui-small); color: var(--text-normal);
+	background: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow, 0 0 0 1px var(--background-modifier-border));
+	border-radius: var(--input-radius, 6px); padding: 4px 8px;
+}
+/* The other text boxes, at no specificity so the design-system parts and the app's own rules win. */
+:where(textarea, input:not([type]), input[type="number"], input[type="email"], input[type="url"], input[type="password"]) {
+	font: inherit; font-size: var(--font-ui-small); color: var(--text-normal);
+	background: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow, 0 0 0 1px var(--background-modifier-border));
+	border-radius: var(--input-radius, 6px); padding: 4px 8px;
+}
+input:focus, select:focus, button:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -1px; }
+:where(textarea:focus) { outline: 2px solid var(--interactive-accent); outline-offset: -1px; }
+/* app frames only: core-docs concept frames take the rules above this line */
+table { border-collapse: collapse; }
+th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--background-modifier-border); }
+h3 { margin: 0; font-size: var(--font-ui-medium); }
+.modal-container { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; }
+.modal-bg { position: absolute; inset: 0; background: var(--background-modifier-cover); }
+.modal { position: relative; background: var(--background-primary); border: 0; border-radius: var(--modal-radius, 12px); box-shadow: var(--shadow-l); padding: 16px; }
+.helenite-app-error { padding: 12px; border: 1px solid var(--background-modifier-error); border-radius: 8px; color: var(--text-error); font-family: var(--font-monospace); white-space: pre-wrap; }
+/* While lifted over the window for a modal, the frame shows only the modal: the app's own content would reflow to
+   window size behind the dim layer, so it is hidden and the host note shows through instead. */
+html.helenite-overlaid #app { visibility: hidden; }
+html.helenite-overlaid body { padding: 0; }

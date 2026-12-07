@@ -93,6 +93,22 @@ importers:
 
   packages/helenite-cc: {}
 
+  packages/helenite-docs-app:
+    dependencies:
+      '@helenite/ui-kit':
+        specifier: workspace:*
+        version: link:../ui-kit
+      preact:
+        specifier: ^10.29.0
+        version: 10.29.8
+    devDependencies:
+      happy-dom:
+        specifier: ^20.0.0
+        version: 20.14.6
+      vite:
+        specifier: ^8.0.0
+        version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)
+
   packages/plugin-studio:
     dependencies:
       '@helenite/ui-kit':
