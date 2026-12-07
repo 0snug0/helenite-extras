@@ -1,0 +1,2 @@
+/* {{nameCss}}: the app's own CSS, bundled into view.css after the site layout (src/site/site.css). Use the theme's
+   variables (var(--text-muted), var(--size-4-2)), not fixed colours, so light and dark follow Helenite. */

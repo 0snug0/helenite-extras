@@ -266,6 +266,8 @@ declare module 'helenite/internal/ui/src/index' {
   export { drawFields } from "helenite/internal/ui/src/fields";
   export type { Field, FieldValues, DrawnFields } from "helenite/internal/ui/src/fields";
   export { callout } from "helenite/internal/ui/src/callout";
+  export { hero } from "helenite/internal/ui/src/hero";
+  export type { HeroOptions, HeroHandle } from "helenite/internal/ui/src/hero";
   export type { CalloutOptions, CalloutHandle, CalloutTone } from "helenite/internal/ui/src/callout";
   export { popover } from "helenite/internal/ui/src/popover";
   export { toc } from "helenite/internal/ui/src/toc";
@@ -793,6 +795,31 @@ declare module 'helenite/internal/ui/src/callout' {
   }
   /** A banner or inline message: toned text, optionally with an action button. Also Obsidian's `callout`. */
   export function callout(parent: HTMLElement, o: CalloutOptions): CalloutHandle;
+}
+
+declare module 'helenite/internal/ui/src/hero' {
+  import { type ButtonHandle, type ButtonOptions } from "helenite/internal/ui/src/button";
+  export interface HeroOptions {
+      /** The page's headline: one short sentence. Drawn as the page's `h1`. */
+      title: string;
+      /** One line under the title, in muted text. */
+      lead?: string;
+      /** The buttons under the lead, in order: the first is usually `variant: "primary"`. */
+      actions?: ButtonOptions[];
+  }
+  export interface HeroHandle {
+      el: HTMLElement;
+      /** The action row, to add more controls into (empty and hidden when there are none). */
+      actions: HTMLElement;
+      buttons: ButtonHandle[];
+      setTitle(t: string): void;
+      setLead(t: string): void;
+  }
+  /**
+   * The opening section of a page (a landing page, a site's home): a title, a one-line lead and an action row, centred.
+   * In a narrow pane the title steps down a size and the actions stack full width.
+   */
+  export function hero(parent: HTMLElement, o: HeroOptions): HeroHandle;
 }
 
 declare module 'helenite/internal/ui/src/popover' {

@@ -283,7 +283,7 @@ n = v.slice, r = { __e: function(e, t, n, r) {
 }, T.prototype.render = w, a = [], s = typeof Promise == "function" ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, c = function(e, t) {
 	return e.__v.__b - t.__v.__b;
 }, A.__r = 0, l = Math.random().toString(8), u = "__d" + l, d = "__a" + l, f = /(PointerCapture)$|Capture$/i, p = 0, m = ie(!1), h = ie(!0), g = 0;
-// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
+// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
 var I, L, me, he, R = 0, ge = [], z = r, _e = z.__b, ve = z.__r, ye = z.diffed, be = z.__c, xe = z.unmount, Se = z.__;
 function B(e, t) {
 	z.__h && z.__h(L, e, R || t), R = 0;
@@ -542,7 +542,7 @@ function Be(e, t, n = {}) {
 		}
 	};
 }
-// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
+// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
 var Ve = 0;
 Array.isArray;
 function G(e, t, n, i, a, o) {
@@ -2688,7 +2688,7 @@ En(() => {
 	let i = Q.get(n);
 	i || Q.set(n, i = /* @__PURE__ */ new Set()), i.add(e), Bn();
 });
-// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/compat/dist/compat.module.js
+// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/compat/dist/compat.module.js
 function Hn(e, t) {
 	for (var n in t) e[n] = t[n];
 	return e;
@@ -3211,6 +3211,7 @@ function Rr({ site: e, path: t, open: n }) {
 					icon: "arrow-right",
 					onClick: () => n(i.path)
 				}).el.classList.add("hdocs-next");
+				for (let [t, n] of [[e.querySelector(".hdocs-previous"), r], [e.querySelector(".hdocs-next"), i]]) t && n && (t.dataset.href = `/${n.path}`);
 			},
 			deps: [r?.path, i?.path]
 		})
@@ -3322,6 +3323,9 @@ function Ur({ site: e, tab: t, narrow: n, open: r }) {
 					let n = a(e.navigation.tabs.find((e) => e.id === t));
 					n && r(n);
 				}
+			}), i.current.el.querySelectorAll(".hel-tab").forEach((t, n) => {
+				let r = a(e.navigation.tabs[n]);
+				r && (t.dataset.href = `/${r}`);
 			});
 			let c = o.closest(".hdocs-app"), l = typeof ResizeObserver == "function" && c ? new ResizeObserver(() => c.style.setProperty("--hdocs-top", `${s.offsetHeight}px`)) : null;
 			return l?.observe(s), { cleanup: () => {

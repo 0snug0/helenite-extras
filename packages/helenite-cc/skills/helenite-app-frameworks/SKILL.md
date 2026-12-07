@@ -12,6 +12,9 @@ A framework is only an authoring layer. Vite compiles `src/` into `view.js` and 
 - **Use it** for an app with more than one section, state (selected year, open panel, filters), or lists built from notes: dashboards, trackers, reading lists. The user asks for "an app from my notes".
 - **Keep `--template app`** for a tiny single-card app. Keep hand-written pages that already work (the Media app's pages); migrate them one page at a time, only when asked.
 - Pages of a multi-page app can be built this way too: the built module's default export works as `(host, ctx)`.
+- **Use `--template app-site`** for a website or landing page: pages of sections (`<Hero>`, `<Features>`/`<Feature>`, `<Faq>`/`<Question>`, `<Cta>`) in `content/*.mdx`, listed in `content/site.json` (name, pages, the bar's button, footer). It reads no notes.
+- **Use `--template app-docs`** for documentation: pages in Mintlify's format (`content/docs.json` and `.mdx`).
+- Both content templates (not `app-vite`, whose pages need notes) also export a static website: `npm run build:web` writes `web/` in the project (one `index.html` per page, readable without script, plus `view.js`, `view.css`, `web.js` and `helenite.css`). Never build it into the vault. Serve it with `npx serve web`. Why Vite and not Astro or Next: `docs/dev/app-platforms.md` in helenite-extras.
 
 ## Start
 

@@ -12,6 +12,8 @@ export function Pager({ site, path, open }) {
 			<Part draw={(el) => {
 				if (previous) button(el, { text: `Previous: ${previous.title}`, icon: "arrow-left", onClick: () => open(previous.path) }).el.classList.add("hdocs-previous");
 				if (next) button(el, { text: `Next: ${next.title}`, icon: "arrow-right", onClick: () => open(next.path) }).el.classList.add("hdocs-next");
+				// The web export (npm run build:web) draws these as plain links.
+				for (const [b, p] of [[el.querySelector(".hdocs-previous"), previous], [el.querySelector(".hdocs-next"), next]]) if (b && p) b.dataset.href = `/${p.path}`;
 			}} deps={[previous?.path, next?.path]} />
 		</div>
 	);
