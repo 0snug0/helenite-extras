@@ -27,6 +27,7 @@ export const GUIDES = [
 	{ id: "publishing", file: "docs/dev/publishing.md", kind: "plugin" },
 	{ id: "code-rules", file: "docs/dev/code-rules.md", kind: "plugin" },
 	{ id: "local-llm", file: "docs/dev/local-llm.md", kind: "plugin" },
+	{ id: "app-platforms", file: "docs/dev/app-platforms.md", kind: "app" },
 ];
 
 /** The Design System app's sections (`helenite-app design-system section=<id>`), by id, with their titles. */
@@ -44,12 +45,12 @@ export const DS_SECTIONS = {
 	"secret-prompt": "Secret prompt", "loading-line": "Loading line", "pane-context": "Pane context",
 	"watch-format": "Width formats", artwork: "Artwork", "state-variants": "Empty and error variants",
 	"table-sort": "Sorting and tree tables", "chart-select": "Clickable bar chart", "armed-sticky": "Two-click buttons and sticky toolbars",
-	omnibox: "Address bar",
+	omnibox: "Address bar", hero: "Hero",
 };
 
 /** A part's name (as `ui.<name>` in a plugin or `<name>` from ui-kit in an app) to the Design System section that shows it. */
 export const PARTS = {
-	omnibox: "omnibox",
+	omnibox: "omnibox", hero: "hero",
 	button: "buttons", action: "actions", STANDARD_ACTIONS: "actions", copyText: "copy-text", segmented: "segmented",
 	menu: "menus", moreButton: "menus", menuButton: "menus", confirm: "modals", prompt: "modals", choose: "modals", form: "modals", promptSecret: "secret-prompt",
 	dialog: "plugin-only", modal: "modals", table: "tables", emptyState: "states", loadingState: "states", loadingLine: "loading-line", errorState: "states",

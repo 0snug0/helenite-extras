@@ -473,6 +473,7 @@ export const TOKENS = {
 };
 export const PARTS = {
 	"omnibox": "omnibox",
+	"hero": "hero",
 	"button": "buttons",
 	"action": "actions",
 	"STANDARD_ACTIONS": "actions",

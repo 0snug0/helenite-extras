@@ -4953,6 +4953,138 @@ export const GUIDES = [
 				"links": []
 			}
 		]
+	},
+	{
+		"id": "app-platforms",
+		"title": "The platform for vault apps",
+		"file": "docs/dev/app-platforms.md",
+		"kind": "app",
+		"sections": [
+			{
+				"id": "intro",
+				"title": "Overview",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "Vault apps are built with **Vite**, with Preact as the framework. This page records why, so the question is settled in one place (HELENITE-532)."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "what-any-platform-has-to-produce",
+				"title": "What any platform has to produce",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "A vault app is three files: `view.js` (one ES module, everything bundled in), `view.css` and `app.md`. A sandboxed frame loads them with `connect-src 'none'` and runs scripts only from the app's own origin. Every screen goes through the route (`api.view.page`), so the tab's Back and Forward buttons work. A website-style app also wants a second output: plain HTML that search engines can read and any static host can serve."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "the-comparison",
+				"title": "The comparison",
+				"level": 2,
+				"blocks": [
+					{
+						"table": {
+							"head": [
+								"Platform",
+								"Frame output (`view.js`, `view.css`, `app.md`)",
+								"Static web export",
+								"Size of a starter",
+								"Agent ergonomics",
+								"`--app-dir`, ui-kit, theme variables"
+							],
+							"rows": [
+								[
+									"**Vite 8** + Preact (chosen)",
+									"Native: library mode, one module, no chunks",
+									"`npm run build:web` (app-site, app-docs): each route drawn at build time",
+									"~20 KB gz with ui-kit",
+									"One config, adapters as folders, React's API",
+									"Already work"
+								],
+								[
+									"Astro",
+									"Fights it: it makes HTML pages with island chunks. One module means bypassing Astro and calling Vite",
+									"Native: its main strength",
+									"Small per page",
+									"New `.astro` syntax, two ways to do each thing",
+									"ui-kit only inside islands. `--app-dir` needs a custom integration"
+								],
+								[
+									"Next.js / Remix (static export)",
+									"Fights it: multi-file chunks, its own router and runtime",
+									"Native",
+									"80 to 100 KB gz of React runtime",
+									"Familiar, but most of the API (server, data loading) does not apply",
+									"Its router fights `useRoute` and the tab's Back and Forward buttons"
+								],
+								[
+									"SvelteKit, SolidStart",
+									"Same as Next: an app shell and chunks",
+									"Native (adapter-static)",
+									"Small",
+									"Agents write Svelte and Solid less reliably than React-style code",
+									"The ui-kit glue (`Part`) written again per framework"
+								],
+								[
+									"Vite + React, Svelte or Solid (new adapters)",
+									"Native: one more adapter folder",
+									"Same as Preact",
+									"React adds ~40 KB. Svelte and Solid are small",
+									"Fine",
+									"Each adapter needs its own `src/helenite/` bindings and `Part`"
+								]
+							]
+						}
+					},
+					{
+						"text": "Vite is already the build tool underneath Astro and SvelteKit. What those frameworks add, page routing and HTML output, conflicts with the single-module frame. Helenite needed two things on top of Vite instead: a starter shaped like a website, and a step that turns the same build into static HTML."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "decisions",
+				"title": "Decisions",
+				"level": 2,
+				"blocks": [
+					{
+						"list": [
+							"**Vite stays the platform.** Astro, Next/Remix and SvelteKit all fight the single-module frame and the tab's Back and Forward buttons.",
+							"**No new framework adapter.** Preact already offers React's API at a fraction of React's size. Svelte and Solid would each need the `Part` glue and their own `src/helenite/` bindings. Adding an adapter stays cheap: it is a folder under `templates/app-vite/adapters/`.",
+							"**Web export only for content apps.** `npm run build:web` exists for `app-site` and `app-docs`, whose pages need no vault data. An `app-vite` app reads notes, so drawing it at build time would show an empty app."
+						]
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "the-web-export",
+				"title": "The web export",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "`npm run build:web` runs `vite build`, then `scripts/build-web.mjs`. That script mounts the built `view.js` in jsdom with the web shim's `api` (`src/web/web.js`) for each page, and writes `web/` in the project, never in the vault:"
+					},
+					{
+						"list": [
+							"`index.html` for each page (`/`, `/pricing/`, ...), holding the page already drawn, so it reads without script and can be indexed. Buttons that go to a page (`data-href`) are written as plain links.",
+							"`view.js` and `view.css` (the files the vault gets), and `web.js`, which mounts the app live over the drawn page. The route follows the address bar through `history`, `openUrl` opens a link, `store` is `localStorage`, and there are no notes.",
+							"`helenite.css`: the design system, the base theme's variables, the menu and a page base. Light or dark follows the visitor's system (`prefers-color-scheme`), in this file only, so the app's own CSS still uses theme variables alone.",
+							"Lucide icons beyond ui-kit's own set come from the `lucide` package at build time and are embedded in each page."
+						]
+					},
+					{
+						"text": "Pages are drawn by mounting the real app, not with `preact-render-to-string`, because ui-kit parts draw in layout effects that server rendering skips."
+					}
+				],
+				"links": []
+			}
+		]
 	}
 ];
 export const EXAMPLES = [
@@ -6890,5 +7022,6 @@ export const DS_SECTIONS = {
 	"table-sort": "Sorting and tree tables",
 	"chart-select": "Clickable bar chart",
 	"armed-sticky": "Two-click buttons and sticky toolbars",
-	"omnibox": "Address bar"
+	"omnibox": "Address bar",
+	"hero": "Hero"
 };
