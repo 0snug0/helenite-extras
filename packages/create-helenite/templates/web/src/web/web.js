@@ -64,7 +64,7 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 			copy: (text) => win.navigator.clipboard.writeText(text),
 			notice(text) {
 				const el = doc.createElement("div");
-				el.className = "hel-web-notice";
+				el.className = "web-notice";
 				el.setAttribute("role", "status");
 				el.textContent = text;
 				doc.body.appendChild(el);

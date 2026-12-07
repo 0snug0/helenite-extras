@@ -103,7 +103,7 @@ input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px 
 table { border-collapse: collapse; }
 th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--background-modifier-border); }
 .menu { position: fixed; z-index: 50; }
-.hel-web-notice { position: fixed; inset-inline-end: var(--size-4-4); inset-block-end: var(--size-4-4); z-index: 60; padding: var(--size-4-2) var(--size-4-3); border-radius: var(--radius-m); background: var(--background-secondary); color: var(--text-normal); box-shadow: var(--shadow-l); font-size: var(--font-ui-small); }
+.web-notice { position: fixed; inset-inline-end: var(--size-4-4); inset-block-end: var(--size-4-4); z-index: 60; padding: var(--size-4-2) var(--size-4-3); border-radius: var(--radius-m); background: var(--background-secondary); color: var(--text-normal); box-shadow: var(--shadow-l); font-size: var(--font-ui-small); }
 `;
 
 /** The `{ ... }` block that opens at `at` (the index of its `{`), braces included. */
@@ -137,9 +137,16 @@ export function webStyles() {
   const dir = join(repoRoot, 'packages/base-theme/css');
   const read = (f) => readFileSync(join(dir, f), 'utf8');
   const ds = readdirSync(dir).sort().filter((f) => /^06[a-z]?-design-system.*\.css$/.test(f)).map(read);
-  const menu = read('05-overlays-and-controls.css').split('\n').filter((l) => /^\.menu[\s.{-]/.test(l)).join('\n');
+  // Whole rules from the app shell's CSS that a page needs: the menu, buttons (their base look comes from the shell, as
+  // in Helenite) and icon buttons. A rule is taken from its selector to its closing brace, however many lines it spans.
+  const rules = (css, selector) => {
+    const out = [];
+    for (const m of css.matchAll(/^([^\n{}@/][^{}]*)\{/gm)) if (selector.test(m[1].trim())) out.push(`${m[1].trim()} ${blockAt(css, m.index + m[0].length - 1)}`);
+    return out.join('\n');
+  };
+  const shell = rules(read('05-overlays-and-controls.css'), /^(?:\.menu|button)[\s.:{-]/) + '\n' + rules(read('03-shell-and-trees.css'), /^\.clickable-icon/);
   return [
     "/* helenite.css: Helenite's design system for the web export, written by create-helenite. Do not edit; scaffold a new app for a newer copy. */",
-    read('00-inter.css'), read('01-variables.css'), webColours(read('02-colors.css')), ...ds, menu, WEB_BASE,
+    read('00-inter.css'), read('01-variables.css'), webColours(read('02-colors.css')), WEB_BASE, shell, ...ds,
   ].join('\n');
 }

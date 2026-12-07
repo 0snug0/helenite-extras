@@ -3,7 +3,7 @@
 .hsite { container: hsite / inline-size; color: var(--text-normal); }
 .hsite-bar { gap: var(--size-4-3); margin-bottom: 0; flex-wrap: nowrap; }
 .hsite-name { margin-inline-end: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); color: var(--text-normal); }
-.hsite-bar > .hel-tabs { flex: 0 1 auto; border-bottom: 0; }
+.hsite-bar > .hel-tabs { flex: 0 1 auto; }
 .hsite-bar > .hel-button { flex: none; }
 .hsite-body { display: grid; gap: var(--size-4-6); max-width: var(--hel-page-readable-width, 760px); margin-inline: auto; padding: var(--size-4-4) var(--size-4-4) var(--size-4-6); }
 .hsite-page { display: grid; gap: var(--size-4-6); min-width: 0; }

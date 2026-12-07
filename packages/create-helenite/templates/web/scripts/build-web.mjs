@@ -80,7 +80,8 @@ async function main() {
 	if (!site.pages.length) fail(`there are no pages to export. Add one to ${site.file}.`);
 	const { pathOfPage, webApi } = await import(pathToFileURL(join(project, "src/web/web.js")).href);
 	const shape = await lucide();
-	const icons = {};
+	// The build draws the wide layout; icons only a narrow pane shows (the bar's "Pages" menu) are added up front.
+	const icons = Object.fromEntries(["menu"].map((n) => [n, shape(n)]));
 	const answer = async (names) => Object.fromEntries(names.map((n) => [n, (icons[n] ??= shape(n))]).filter(([, s]) => s));
 
 	rmSync(out, { recursive: true, force: true });
