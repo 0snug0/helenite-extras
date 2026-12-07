@@ -30,6 +30,7 @@ Every screen, every time:
 | Scroll | Background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top of the view and never scroll away with the content (example: a Runs / Logs tab bar stays put while a long run list scrolls). |
 | Page chrome | No page title that repeats the tab name. No helper wording like "Email to triage". |
 | Actions | Icon-only buttons with a Lucide icon and a tooltip that shows after about 0.5 s. No emoji. |
+| Tooltips | Fully readable at any pane width: they wrap to the viewport and stay 4 px inside every edge, going above when there is no room below. Never cut at the app's border. |
 | Header | The title never hides action buttons. At most 2 visible actions, then a `...` menu. The primary link (for example Open in Gmail) sits at the far right and never moves. The `...` menu closes on click-away and looks like a button. |
 | Lists | List pane wide enough to read. Clicking a row selects it. Overdue rows are red, with no tag. Inline actions are icons, such as dismiss. Nothing is clipped. |
 | Alignment | Text columns are left-aligned in every row. |
