@@ -2,11 +2,17 @@
   "name": "create-helenite",
   "version": "0.1.0",
   "private": true,
-  "description": "Scaffolds a Helenite plugin, theme, vault app or multi-page vault app: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages.",
+  "description": "Scaffolds a Helenite plugin, theme, vault app, multi-page vault app or docs site: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs.",
   "type": "module",
   "bin": { "create-helenite": "bin.mjs" },
   "files": ["bin.mjs", "assets.mjs", "vendor.mjs", "templates", "vendor", "README.md"],
   "scripts": {
     "prepack": "node vendor.mjs"
+  },
+  "//": "devDependencies: what templates/app-docs imports, so Helenite Docs (packages/helenite-docs-app) builds with the template in place.",
+  "devDependencies": {
+    "@mdx-js/rollup": "^3.1.0",
+    "preact": "^10.29.0",
+    "remark-gfm": "^4.0.0"
   }
 }
