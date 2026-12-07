@@ -479,6 +479,17 @@ const panel = ui.toc(row.createDiv({ attr: { style: 'width: 14rem' } }), { items
 // Beside a narrow page: one tick per entry. Hover them, or Tab into them, for the list.
 const ticks = ui.toc(row, { items, variant: 'ticks', active: 'meeting', onSelect: pick, onShow: () => ui.notice('Draw the panel again') });
 } },
+{ id: "hero", title: "Hero", row: false, code: "// The opening section of a page: a title, a one-line lead and the actions, centred. Narrow, the actions stack full width.\nui.hero(el, {\n  title: 'Plan your garden',\n  lead: 'Beds, seeds and a calendar, from your notes.',\n  actions: [\n    { text: 'Get started', variant: 'primary', onClick: () => ui.notice('Get started') },\n    { text: 'See pricing', onClick: () => ui.notice('See pricing') },\n  ],\n});", run: (ui, el) => {
+// The opening section of a page: a title, a one-line lead and the actions, centred. Narrow, the actions stack full width.
+ui.hero(el, {
+  title: 'Plan your garden',
+  lead: 'Beds, seeds and a calendar, from your notes.',
+  actions: [
+    { text: 'Get started', variant: 'primary', onClick: () => ui.notice('Get started') },
+    { text: 'See pricing', onClick: () => ui.notice('See pricing') },
+  ],
+});
+} },
 { id: "check-lists", title: "Check lists", row: false, code: "const caps = ui.field(el, { label: 'Capabilities' });\nui.checkList(caps.control, {\n  options: [\n    { value: 'mail', text: 'Mail', detail: 'Read and send mail' },\n    { value: 'calendar', text: 'Calendar' },\n    { value: 'files', text: 'Files', detail: 'Not offered by this account', disabled: true },\n  ],\n  value: ['mail'],\n  onChange: (v) => {},\n});\nui.button(el, { text: 'Form with a multi field', onClick: () => ui.form({\n  title: 'Connect Git', action: 'Connect',\n  fields: [\n    { id: 'caps', kind: 'multi', label: 'Capabilities', value: ['read'], options: [{ value: 'read', label: 'Read' }, { value: 'write', label: 'Write', detail: 'Commit and push' }] },\n    { id: 'sync', kind: 'checkbox', label: 'Sync now', detail: 'Pulls once, then every hour', value: true },\n  ],\n}) });", run: (ui, el) => {
 const caps = ui.field(el, { label: 'Capabilities' });
 ui.checkList(caps.control, {
