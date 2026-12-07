@@ -1,16 +1,21 @@
-// The docs app mounted in happy-dom with a fake api: every group and feature draws, each screen is reported to the tab
-// so Back and Forward walk them, and the content names what it should.
+// Helenite Docs mounted in happy-dom with a fake api: the pages are docs/site's, in docs.json order; each page is a
+// screen reported to the tab, so Back and Forward walk them; old embeds still open the same page; links route.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
+import * as site from "docs:site";
 import mount from "../src/main.jsx";
-import { GROUPS } from "../src/content/index.js";
+import { navigationOf, pagesOf } from "../../create-helenite/templates/app-docs/vite.docs.mjs";
 
-const flush = async (n = 6) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
+const flush = async (n = 8) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
+const docsJson = JSON.parse(readFileSync(join(import.meta.dirname, "../../../docs/site/docs.json"), "utf8"));
 
 function fakeApi({ params = {}, placement = "tab" } = {}) {
 	const history = [];
 	let at = -1;
 	let navigate = null;
 	const opened = [];
+	const urls = [];
 	const api = {
 		view: {
 			params, placement,
@@ -21,11 +26,11 @@ function fakeApi({ params = {}, placement = "tab" } = {}) {
 			},
 			onNavigate(cb) { navigate = cb; return () => { navigate = null; }; },
 		},
-		workspace: { openApp: (id) => { opened.push(id); }, openUrl: () => {}, openNote: () => {} },
+		workspace: { openApp: (id) => { opened.push(id); }, openUrl: (u) => { urls.push(u); }, openNote: () => {} },
 		ui: { notice: () => {} },
 	};
 	const tab = {
-		history, opened,
+		history, opened, urls,
 		get current() { return history[at]; },
 		async back() { at -= 1; navigate?.({ ...history[at] }); await flush(); },
 		async forward() { at += 1; navigate?.({ ...history[at] }); await flush(); },
@@ -45,93 +50,100 @@ async function open(opts) {
 	await flush();
 	return { api, tab };
 }
-const clickTab = async (id) => { root.querySelector(`[data-tab="${id}"]`).click(); await flush(); };
-const readMore = async (id) => { root.querySelector(`[data-feature="${id}"] button`).click(); await flush(); };
-const cards = () => [...root.querySelectorAll("[data-feature]")].map((c) => c.dataset.feature);
+const title = () => root.querySelector(".hdocs-page .hel-card-title")?.textContent;
+const activeTab = () => root.querySelector(".hel-toolbar .hel-tab.is-active")?.dataset.tab;
+const buttonNamed = (text) => [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === text);
+const click = async (el) => { el.click(); await flush(); };
 
 describe("Helenite Docs", () => {
-	it("opens on the first group with a card per feature", async () => {
-		await open();
-		expect(cards()).toEqual(GROUPS[0].features.map((f) => f.id));
-		expect(root.querySelector(".hel-tab.is-active").dataset.tab).toBe("write");
+	it("lists the pages of docs.json, in its order, each with a title", () => {
+		expect(site.pages.map((p) => p.path)).toEqual(pagesOf(navigationOf(docsJson)));
+		expect(site.navigation.tabs.map((t) => t.id)).toEqual(["write", "agents", "ship", "build"]);
+		for (const p of site.pages) expect(p.title).toBeTruthy();
 	});
 
-	it("draws every group and every feature", async () => {
+	it("opens on the first page: the overview with Why Helenite and a card per feature", async () => {
 		await open();
-		for (const g of GROUPS) {
-			await clickTab(g.id);
-			expect(cards()).toEqual(g.features.map((f) => f.id));
-			for (const f of g.features) {
-				await readMore(f.id);
-				expect(root.querySelector(".hel-card-title").textContent).toBe(f.title);
-				expect(root.querySelectorAll(".hel-card-body > ul > li").length).toBe(f.points.length);
-				await clickTab(g.id); // the open tab returns to the list
-			}
+		expect(title()).toBe("Overview");
+		expect(activeTab()).toBe("write");
+		expect(root.textContent).toMatch(/Why Helenite/);
+		expect(root.querySelectorAll(".hdocs-page .hel-column-grid .hel-card").length).toBe(5);
+		expect(root.querySelector(".hel-toc-item.is-active").textContent).toBe("Overview");
+	});
+
+	it("walks every page with Next, across tabs, and the last has no Next", async () => {
+		await open();
+		const seen = [title()];
+		for (let i = 1; i < site.pages.length; i++) {
+			await click(root.querySelector(".hdocs-next"));
+			seen.push(title());
 		}
+		expect(seen).toEqual(site.pages.map((p) => p.title));
+		expect(root.querySelector(".hdocs-next")).toBeNull();
+		expect(root.querySelector(".hdocs-previous").textContent).toContain("Previous:");
 	});
 
-	it("reports every screen so Back and Forward walk them", async () => {
+	it("reports every page so Back and Forward walk them", async () => {
 		const { tab } = await open();
-		await clickTab("agents");
-		await readMore("reusable");
-		expect(tab.history).toEqual([{}, { page: "agents" }, { page: "agents", feature: "reusable" }]);
+		await click(root.querySelector('.hel-toolbar [data-tab="agents"]'));
+		await click([...root.querySelectorAll(".hel-toc-item")].find((b) => b.textContent === "Reusable agents"));
+		expect(tab.history).toEqual([{}, { page: "agents/index" }, { page: "agents/reusable" }]);
 		await tab.back();
-		expect(cards()).toEqual(GROUPS[1].features.map((f) => f.id));
+		expect(title()).toBe("Overview");
+		expect(activeTab()).toBe("agents");
 		await tab.back();
-		expect(root.querySelector(".hel-tab.is-active").dataset.tab).toBe("write");
+		expect(activeTab()).toBe("write");
 		await tab.forward();
 		await tab.forward();
-		expect(root.querySelector(".hel-card-title").textContent).toBe("Reusable agents");
+		expect(title()).toBe("Reusable agents");
 	});
 
-	it("opens a deep link", async () => {
-		await open({ params: { page: "build", feature: "design-system" } });
-		expect(root.querySelector(".hel-card-title").textContent).toBe("Design System");
+	it("opens an old page=<group> feature=<id> embed on the same page, under its new path", async () => {
+		const { tab } = await open({ params: { page: "agents", feature: "reusable" } });
+		expect(title()).toBe("Reusable agents");
+		expect(tab.current).toEqual({ page: "agents/reusable" });
 	});
 
-	it("falls back to the first group for an unknown page", async () => {
-		await open({ params: { page: "nope" } });
-		expect(root.querySelector(".hel-tab.is-active").dataset.tab).toBe("write");
+	it("opens a group's overview from an old page=<group> link", async () => {
+		await open({ params: { page: "build" } });
+		expect(title()).toBe("Overview");
+		expect(activeTab()).toBe("build");
 	});
 
-	it("opens another app from a feature that links to one", async () => {
-		const { tab } = await open({ params: { page: "build", feature: "apps" } });
-		const b = [...root.querySelectorAll("button")].find((el) => el.textContent.trim() === "Open Plugin Studio");
-		b.click();
+	it("says when a page is not in the docs, with a way to the first page", async () => {
+		const { tab } = await open({ params: { page: "nope/gone" } });
+		expect(root.querySelector(".hel-empty").textContent).toContain("This page is not in the docs.");
+		await click(buttonNamed("Go to the first page"));
+		expect(tab.current).toEqual({ page: "write/index" });
+		expect(title()).toBe("Overview");
+	});
+
+	it("follows links: a link to a page routes, and so does a card's Read more", async () => {
+		const { tab } = await open();
+		await click([...root.querySelectorAll(".hdocs-page a")].find((a) => a.textContent === "The build loop"));
+		expect(tab.current).toEqual({ page: "build/vibe" });
+		await tab.back();
+		await click(root.querySelector(".hdocs-page .hel-column-grid .hel-card button"));
+		expect(tab.current).toEqual({ page: "write/markdown" });
+	});
+
+	it("opens another app from a helenite://app link", async () => {
+		const { tab } = await open({ params: { page: "build/apps" } });
+		await click([...root.querySelectorAll(".hdocs-page a")].find((a) => a.textContent === "Open Plugin Studio"));
 		expect(tab.opened).toEqual(["plugin-studio"]);
 	});
 
-	it("opens with the intro, whose buttons open the features that answer it", async () => {
-		const { tab } = await open();
-		const intro = root.querySelector("[data-intro]");
-		expect(intro.textContent).toMatch(/Obsidian/);
-		expect(intro.textContent).toMatch(/VS Code/);
-		expect(intro.textContent).toMatch(/create-helenite/);
-		[...intro.querySelectorAll("button")].find((b) => b.textContent.trim() === "The build loop").click();
-		await flush();
-		expect(tab.current).toEqual({ page: "build", feature: "vibe" });
-		await clickTab("agents");
-		expect(root.querySelector("[data-intro]")).toBeNull();
-	});
-
-	it("opens the Agents tab on the chat over Claude Code, and no point denies the chat", async () => {
-		const agents = GROUPS.find((g) => g.id === "agents");
-		expect(agents.features[0].id).toBe("chat");
-		expect(agents.features[0].open).toBeUndefined();
-		for (const f of agents.features) for (const p of f.points) expect(p).not.toMatch(/not a chat imitation/i);
-		await open({ params: { page: "agents" } });
-		expect(cards()[0]).toBe("chat");
-	});
-
-	it("calls only Cloud planned", async () => {
-		await open({ params: { page: "build", feature: "publish" } });
-		expect(root.textContent).toContain("Cloud: planned");
+	it("draws callouts and the Where it lives list on a feature page", async () => {
+		await open({ params: { page: "build/publish" } });
+		expect(root.querySelector(".hdocs-page .hel-callout").textContent).toMatch(/planned/);
+		expect(root.textContent).toContain("Where it lives");
+		expect(root.textContent).toContain("core-publish");
 	});
 
 	it("draws in a sidebar and an embed", async () => {
 		for (const placement of ["sidebar", "embed"]) {
 			await open({ placement });
-			expect(cards().length).toBeGreaterThan(0);
+			expect(title()).toBe("Overview");
 			cleanup(); root.remove(); cleanup = null;
 		}
 	});

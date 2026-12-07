@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { claudeMd, CODE_RULES, codeRulesFile, formatSource, heleniteTypes, heleniteVersion, pagesShell, uiKitBundle } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const TEMPLATES = ['plugin', 'theme', 'app', 'app-pages', 'app-vite'];
+const TEMPLATES = ['plugin', 'theme', 'app', 'app-pages', 'app-vite', 'app-docs'];
+// Templates built by Vite from the app-vite base and an adapter; app-docs adds templates/app-docs over Preact's.
+const VITE = new Set(['app-vite', 'app-docs']);
 // app-vite: the framework adapters (templates/app-vite/adapters/<name>). Adding one is adding a folder.
 const FRAMEWORKS = existsSync(join(here, 'templates/app-vite/adapters')) ? readdirSync(join(here, 'templates/app-vite/adapters')) : [];
 // app-vite layers, the same shape as adapters: a folder under styles/ (a CSS framework) or design-systems/ (components and
@@ -31,7 +33,7 @@ const ID = /^[a-z][a-z0-9-]{1,40}$/;
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--app-dir <vault>/Apps/My\ Thing]';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--app-dir <vault>/Apps/My\ Thing]';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -66,7 +68,8 @@ function parseArgs(argv) {
   }
   if (!out.dir) fail(`name the directory to create.\n${USAGE}`);
   if (!TEMPLATES.includes(out.template)) fail(`--template must be one of ${TEMPLATES.join(', ')}.\n${USAGE}`);
-  if (out.appDir && out.template !== 'app-vite') fail(`--app-dir is for --template app-vite.\n${USAGE}`);
+  if (out.appDir && !VITE.has(out.template)) fail(`--app-dir is for --template app-vite or app-docs.\n${USAGE}`);
+  if (out.template === 'app-docs' && out.framework !== 'preact') fail(`--template app-docs is built with Preact (got --framework ${out.framework}).\n${USAGE}`);
   if (out.template !== 'app-vite' && (out.style !== 'none' || out.designSystem !== 'none')) fail(`--style and --design-system are for --template app-vite.\n${USAGE}`);
   if (!FRAMEWORKS.includes(out.framework)) fail(`--framework must be one of ${FRAMEWORKS.join(', ')}.\n${USAGE}`);
   if (out.template === 'app-vite') for (const [kind, v] of [['style', out.style], ['designSystem', out.designSystem]]) if (v !== 'none') findLayer(kind, v, out.framework); // fail before anything is written
@@ -81,6 +84,7 @@ const DESCRIPTIONS = {
   app: 'A starter Helenite app: a card with a table, a button and a notice.',
   'app-pages': 'A starter multi-page Helenite app: a nav bar and two pages (Home, About) that link to each other.',
   'app-vite': 'A starter app built with Vite: it lists the notes it is allowed to read.',
+  'app-docs': 'A docs site: pages written in Mintlify\'s format (docs.json and .mdx), drawn with Helenite\'s design-system parts.',
 };
 const titleOf = (id) => id.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
@@ -130,10 +134,11 @@ if (args.template === 'plugin') {
 }
 if (args.template === 'app' || args.template === 'app-pages') extra['ui-kit.js'] = await uiKitBundle();
 if (args.template === 'app-pages') Object.assign(extra, pagesShell());
-if (args.template === 'app-vite') extra['src/helenite/format.ts'] = formatSource();
+if (VITE.has(args.template)) extra['src/helenite/format.ts'] = formatSource();
+if (args.template === 'app-docs') extra['ui-kit.js'] = await uiKitBundle();
 
 mkdirSync(dest, { recursive: true });
-if (args.template === 'app-vite') {
+if (VITE.has(args.template)) {
   // The shared base, then the chosen adapter over it; their package.json files merge (the adapter adds its dependencies).
   const adapter = join(here, 'templates/app-vite/adapters', args.framework);
   cpSync(join(here, 'templates/app-vite/base'), dest, { recursive: true });
@@ -156,6 +161,14 @@ if (args.template === 'app-vite') {
       }
     }
     imports.push(...(meta.cssImports ?? []));
+  }
+  // app-docs: the docs renderer, its Vite plugin and sample pages over the Preact adapter. Its package.json adds the
+  // MDX build and its scripts.
+  if (args.template === 'app-docs') {
+    const docs = join(here, 'templates/app-docs');
+    cpSync(docs, dest, { recursive: true, filter: (src) => basename(src) !== 'package.json' || dirname(src) !== docs });
+    const add = JSON.parse(readFileSync(join(docs, 'package.json'), 'utf8'));
+    for (const k of Object.keys(add)) pkg[k] = typeof add[k] === 'object' ? { ...pkg[k], ...add[k] } : add[k];
   }
   writeFileSync(pkgFile, `${JSON.stringify(pkg, null, 2)}\n`);
   if (imports.length) {
@@ -180,7 +193,7 @@ for (const file of files(dest)) {
   if (filled !== text) writeFileSync(file, filled);
 }
 // --app-dir gets app.md now, once its placeholders are filled in, so the app is listed before the first build.
-if (args.template === 'app-vite' && args.appDir) {
+if (VITE.has(args.template) && args.appDir) {
   const appDir = resolve(args.appDir);
   mkdirSync(appDir, { recursive: true });
   cpSync(join(dest, 'app.md'), join(appDir, 'app.md'));
@@ -239,6 +252,13 @@ const next = into === 'Apps' && (args.template === 'app' || args.template === 'a
       ? `  The build writes app.md, view.js and view.css into ${resolve(args.appDir)}; approve its permissions and open it with "Apps: Open app…".`
       : `  Vite writes view.js and view.css beside app.md. Copy ${shown}/ (without node_modules) to <vault>/Apps/${name}/, approve its permissions,\n  and open it with "Apps: Open app…". (Keep node_modules out of the vault: it indexes every file; use --app-dir to build into it instead.)`,
     '  Edit src/, rebuild, and Helenite reloads the app when view.js changes.',
+  ],
+  'app-docs': [
+    `  cd ${shown} && npm install && npm run build`,
+    args.appDir
+      ? `  The build writes app.md, view.js and view.css into ${resolve(args.appDir)}; open it with "Apps: Open app…".`
+      : `  Vite writes view.js and view.css beside app.md. Keep node_modules out of the vault: use --app-dir to build into <vault>/Apps/${name}/.`,
+    '  Write pages in content/ (docs.json and .mdx); npm run dev rebuilds on every save and Helenite reloads the app.',
   ],
   'app-pages': [
     `  Copy ${shown}/ to <vault>/Apps/${name}/, approve its permissions,`,

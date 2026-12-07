@@ -1,5 +1,5 @@
-// Helenite imports the built view.js and calls its default export with (root, api); the web page (web/main.js) calls
-// the same function with a browser api.
+// Helenite imports the built view.js and calls its default export with (root, api). Published at a name.helenite.app
+// address, the same module runs there.
 import "./style.css";
 import { defineApp } from "./helenite/index.jsx";
 import App from "./App.jsx";

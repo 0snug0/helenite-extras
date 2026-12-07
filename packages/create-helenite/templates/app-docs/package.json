@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "watch": "vite build --watch",
+    "mint": "cd content && npx mint dev"
+  },
+  "dependencies": { "preact": "^10.29.0" },
+  "devDependencies": { "vite": "^8.0.0", "@mdx-js/rollup": "^3.1.0", "remark-gfm": "^4.0.0" }
+}

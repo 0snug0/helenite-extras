@@ -1,0 +1,83 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Helenite Docs",
+  "colors": {
+    "primary": "#7c3aed"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Write",
+        "groups": [
+          {
+            "group": "Write",
+            "pages": [
+              "write/index",
+              "write/markdown",
+              "write/vaults",
+              "write/files",
+              "write/properties",
+              "write/import"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Agents",
+        "groups": [
+          {
+            "group": "Agents",
+            "pages": [
+              "agents/index",
+              "agents/chat",
+              "agents/harness",
+              "agents/session-notes",
+              "agents/ask",
+              "agents/ide",
+              "agents/reusable",
+              "agents/subagents"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Plan and ship",
+        "short": "Ship",
+        "groups": [
+          {
+            "group": "Plan and ship",
+            "pages": [
+              "ship/index",
+              "ship/queue",
+              "ship/docs",
+              "ship/browser",
+              "ship/git",
+              "ship/accounts",
+              "ship/usage",
+              "ship/local"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Build apps",
+        "short": "Build",
+        "groups": [
+          {
+            "group": "Build apps",
+            "pages": [
+              "build/index",
+              "build/apps",
+              "build/connectors",
+              "build/design-system",
+              "build/create",
+              "build/publish",
+              "build/vibe"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

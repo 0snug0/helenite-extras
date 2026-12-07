@@ -1,0 +1,38 @@
+---
+title: "Quickstart"
+description: "Add a page, build, and open it."
+---
+
+<Steps>
+  <Step title="Write the page">
+    Add `content/guide.mdx` with a `title` and a `description` in its frontmatter.
+  </Step>
+  <Step title="List it">
+    Add `"guide"` to a group's `pages` in `content/docs.json`.
+  </Step>
+  <Step title="Build">
+    Run `npm run dev`. Helenite reloads the app each time the build finishes.
+  </Step>
+</Steps>
+
+<CodeGroup>
+
+```json docs.json
+{ "group": "Get started", "pages": ["index", "quickstart", "guide"] }
+```
+
+```md guide.mdx
+---
+title: "Guide"
+---
+```
+
+</CodeGroup>
+
+<Accordion title="Where do images go?">
+  Put them in `content/images/` and link them as `/images/name.png`. They are built into the app, so keep each one small.
+</Accordion>
+
+<Tip>
+  Back to the [overview](/index).
+</Tip>

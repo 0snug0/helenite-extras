@@ -1,0 +1,48 @@
+/* The docs layout, bundled into view.css. The look comes from the design-system parts; this is only where they sit.
+   Theme variables only, so light and dark follow Helenite. */
+.hdocs-app { container-type: inline-size; container-name: app; min-height: 100%; color: var(--text-normal); }
+
+/* Wide: the contents in a 220px column that stays put and scrolls on its own; the page beside it. */
+.hdocs-app.is-wide .hdocs-layout { display: flex; gap: var(--size-4-4); align-items: flex-start; }
+.hdocs-app.is-wide .hdocs-nav {
+	flex: 0 0 220px; position: sticky; top: var(--hdocs-top, 0px);
+	max-height: calc(100vh - var(--hdocs-top, 0px) - var(--size-4-3)); overflow: auto;
+}
+.hdocs-page { flex: 1 1 auto; min-width: 0; max-width: var(--hel-page-readable-width); }
+.hdocs-app.is-folded .hdocs-page { margin-inline: auto; }
+.hdocs-app.is-folded .hdocs-nav { max-width: var(--hel-page-readable-width); margin: 0 auto var(--size-4-3); }
+
+.hdocs-desc { color: var(--text-muted); margin-top: 0; }
+.hdocs-muted { color: var(--text-muted); }
+.hdocs-page img { max-width: 100%; height: auto; }
+.hdocs-page .hel-card-body a { color: var(--link-color, var(--text-accent)); text-decoration: underline; }
+.hdocs-page .hel-card-body :is(h1, h2, h3) { font-size: var(--font-ui-large); margin-block: var(--size-4-4) var(--size-4-2); }
+.hdocs-page .hel-card-body h4 { font-size: var(--font-ui-medium); }
+/* Text handed into a part (a callout, an accordion, a card) starts and ends flush with it. */
+.hdocs-page :is(.hel-callout-text, .hel-disclosure .hel-card-body, .hdocs-tab-panel) > :first-child { margin-top: 0; }
+.hdocs-page :is(.hel-callout-text, .hel-disclosure .hel-card-body, .hdocs-tab-panel) > :last-child { margin-bottom: 0; }
+.hdocs-missing { display: flex; flex-direction: column; align-items: center; gap: var(--size-4-3); }
+
+/* Components inside a page. */
+.hdocs-group, .hdocs-stack { display: grid; gap: var(--size-4-2); margin-block: var(--size-4-3); }
+.hdocs-group .hel-tabs { margin-bottom: 0; }
+.hdocs-tab-panel > :first-child { margin-top: 0; }
+.hdocs-card-text > :first-child { margin-top: 0; }
+.hdocs-card-text > :last-child { margin-bottom: 0; }
+.hdocs-card-text { color: var(--text-muted); }
+.hdocs-steps { padding-left: var(--size-4-6); }
+.hdocs-step + .hdocs-step { margin-top: var(--size-4-3); }
+.hdocs-step > p { margin-block: var(--size-4-1) 0; }
+.hdocs-step-title { display: block; }
+.hdocs-frame { display: grid; justify-items: center; }
+.hel-card.is-prose .hel-callout, .hel-card.is-prose .hel-code-frame, .hel-card.is-prose > .hel-card-body > .hel-contents > .hel-column-grid { margin-block: var(--size-4-3); }
+
+/* Previous and Next: one line each, Next at the end of the row; stacked where the pane is narrow. */
+.hdocs-pager { display: flex; justify-content: space-between; gap: var(--size-4-2); margin-top: var(--size-4-4); }
+.hdocs-pager .hel-button { min-width: 0; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdocs-pager .hel-button .hel-button-text { overflow: hidden; text-overflow: ellipsis; }
+.hdocs-pager .hdocs-next { margin-inline-start: auto; }
+@container app (max-width: 480px) {
+	.hdocs-pager { flex-direction: column; align-items: stretch; }
+	.hdocs-pager .hdocs-next { margin-inline-start: 0; }
+}
