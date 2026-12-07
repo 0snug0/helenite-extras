@@ -10,7 +10,7 @@ Today the page shows a single line: "create an OAuth client of type Desktop app,
 
 ## What changes for you
 
-A **How to create a Google OAuth client** card sits above the Client ID and Client secret fields. It is open by default while no client is set. Its body holds the five steps and a short note on JavaScript origins and redirect URIs. The same card appears in the **Change Google OAuth client** dialog, closed there.
+A **How to create a Google OAuth client** card sits above the Client ID and Client secret fields. It is open by default while no client is set. Its body holds the five steps, and nothing about JavaScript origins or redirect URIs: a Desktop app client has neither field. (The docs page keeps that explanation.) The same card appears in the **Change Google OAuth client** dialog, closed there.
 
 ```mockup
 title: Connect Google, no client set yet
@@ -26,7 +26,6 @@ height: 620
       <li><b>Create an OAuth client</b>: Credentials → Create credentials → OAuth client ID, type <b>Desktop app</b>.</li>
       <li><b>Paste</b> its Client ID and Client secret below.</li>
     </ol>
-    <div class="hel-callout callout is-info" data-callout="info"><div class="hel-callout-text">JavaScript origins and redirect URIs: leave them alone. A Desktop app client has neither field, and Google accepts the address Helenite signs in on (http://127.0.0.1 with a new port each time). A Web application client does not work, because its redirect URI must match a fixed port.</div></div>
   </div>
 </div>
 <div class="setting-item"><div class="setting-item-info"><div class="setting-item-name">Client ID</div></div><div class="setting-item-control"><input type="text" placeholder="…apps.googleusercontent.com"></div></div>
@@ -50,7 +49,6 @@ height: 640
       <li><b>Create an OAuth client</b>: Credentials → Create credentials → OAuth client ID, type <b>Desktop app</b>.</li>
       <li><b>Paste</b> its Client ID and Client secret below.</li>
     </ol>
-    <div class="hel-callout callout is-info" data-callout="info"><div class="hel-callout-text">JavaScript origins and redirect URIs: leave them alone. A Desktop app client has neither field.</div></div>
   </div>
 </div>
 <div class="setting-item"><div class="setting-item-info"><div class="setting-item-name">Client ID</div></div><div class="setting-item-control"><input type="text"></div></div>
@@ -63,7 +61,7 @@ At narrow width the text wraps, and nothing is cut off.
 | Decision | Picked | Other option | Whose call |
 |---|---|---|---|
 | Client type | **Desktop app** | Web application | Mine, from the code: `startLoopback` listens on `127.0.0.1:0`, a random port, and only Desktop clients accept any loopback port |
-| JS origins / redirect URIs | Say they are not used, and why | Ask for values | Mine, same reason |
+| JS origins / redirect URIs | Not mentioned on the page; explained only in the docs | A callout saying they are not used | Yours |
 | APIs to enable | Gmail and Calendar | Calendar only | Mine: the page asks for both services |
 | Container | `ui.disclosure`, open while no client is set | An always-open callout | Mine: once a client is set, the steps are noise |
 | Missing-client error | Says the Connect Google page shows how | A link to the docs site | Mine: the docs site has no public URL to link yet |
