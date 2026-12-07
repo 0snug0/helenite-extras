@@ -3211,6 +3211,7 @@ function Rr({ site: e, path: t, open: n }) {
 					icon: "arrow-right",
 					onClick: () => n(i.path)
 				}).el.classList.add("hdocs-next");
+				for (let [t, n] of [[e.querySelector(".hdocs-previous"), r], [e.querySelector(".hdocs-next"), i]]) t && n && (t.dataset.href = `/${n.path}`);
 			},
 			deps: [r?.path, i?.path]
 		})
@@ -3322,6 +3323,9 @@ function Ur({ site: e, tab: t, narrow: n, open: r }) {
 					let n = a(e.navigation.tabs.find((e) => e.id === t));
 					n && r(n);
 				}
+			}), i.current.el.querySelectorAll(".hel-tab").forEach((t, n) => {
+				let r = a(e.navigation.tabs[n]);
+				r && (t.dataset.href = `/${r}`);
 			});
 			let c = o.closest(".hdocs-app"), l = typeof ResizeObserver == "function" && c ? new ResizeObserver(() => c.style.setProperty("--hdocs-top", `${s.offsetHeight}px`)) : null;
 			return l?.observe(s), { cleanup: () => {
