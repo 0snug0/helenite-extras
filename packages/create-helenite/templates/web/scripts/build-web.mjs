@@ -52,7 +52,13 @@ const settle = async () => { for (let i = 0; i < 12; i++) await new Promise((r) 
 /** Buttons that go to a page or the web (`data-href`) become plain links, so the page navigates without script. */
 function linksFor(root, rel) {
 	const doc = root.ownerDocument;
-	const local = (href) => (href.startsWith("/") ? `${rel}${href.slice(1)}` || "./" : href);
+	// A page's address is its folder (its index.html), so it ends in a slash; "/" alone is the root.
+	const local = (href) => {
+		if (!href.startsWith("/")) return href;
+		const [path, rest = ""] = href.slice(1).split(/(?=[?#])/);
+		const page = path.replace(/\/?index$/, "");
+		return `${rel}${page && !page.endsWith("/") && !/\.[a-z0-9]+$/i.test(page) ? `${page}/` : page}${rest}` || "./";
+	};
 	for (const b of root.querySelectorAll("button[data-href]")) {
 		const a = doc.createElement("a");
 		for (const { name, value } of b.attributes) if (name !== "type" && name !== "data-href") a.setAttribute(name, value);

@@ -12,6 +12,7 @@ Start with [getting-started.md](./getting-started.md): a working plugin in five 
 | [panes.md](./panes.md) | A design per pane: side panel, main area, bottom dock and embed; `ui.watchPane`, the patterns, and vault apps' placement. |
 | [themes.md](./themes.md) | Variables, public classes, light and dark, snippets, and what reaches vault apps. |
 | [vault-apps.md](./vault-apps.md) | `app.md`, views, the capability `api`, `@helenite/ui-kit`, and the sandbox. |
+| [app-platforms.md](./app-platforms.md) | Why vault apps are built with Vite and Preact (Astro, Next, SvelteKit compared), and the static web export of `app-site` and `app-docs`. |
 | [testing.md](./testing.md) | Unit tests, the plugin test harness, typechecking against `@helenite/types`, screenshots. |
 | [publishing.md](./publishing.md) | Sharing a plugin, theme or app today. |
 | [code-rules.md](./code-rules.md) | The rules every Helenite source file follows: modules, 500 lines at most, one definition, one checker. |
