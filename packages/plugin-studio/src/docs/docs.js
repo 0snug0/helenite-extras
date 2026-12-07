@@ -406,6 +406,11 @@ export const GUIDES = [
 				"links": [
 					{
 						"kind": "section",
+						"id": "threads",
+						"title": "Comment threads"
+					},
+					{
+						"kind": "section",
 						"id": "plugin-only",
 						"title": "Plugin-only parts"
 					}
@@ -1288,7 +1293,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
 					}
 				],
 				"links": [
@@ -2311,6 +2316,32 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "composer",
 						"title": "Composer"
+					}
+				]
+			},
+			{
+				"id": "ui-chat",
+				"title": "ui.chat",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const talk = ui.chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nui.threadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nui.threadText(answer.body, 'A, chat bubbles');\nui.statusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+						"lang": "ts"
+					},
+					{
+						"text": "A conversation drawn as chat, for talk between the user and agents. `message()` adds a bubble: `side: 'end'` is the reader's own (right, accent tint, no name), the default `start` side has an avatar (`icon`, a Lucide name) and `author` and `meta` above the bubble. `grouped` continues the message above by the same author with no avatar or name. Draw the text into `body`, a status under it into `foot`, chips into `head`, and icon buttons (with tooltips) into `actions`, which show on hover or focus. `quote(text, onClick)` puts a one-line quote of what the message answers above the bubble. `system(text)` is a centred muted line; `tone: 'warning'` adds a warning icon and colour. `divider(text)` is a rule with text in the middle. `fold({ summary, more })` is a centred row whose button opens `body`, a chat of its own. Like `ui.thread` it does not update itself: empty it and redraw."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "threads",
+						"title": "Comment threads"
+					},
+					{
+						"kind": "section",
+						"id": "status",
+						"title": "Status, counts and chips"
 					}
 				]
 			},
@@ -4791,7 +4822,13 @@ export const GUIDES = [
 						"text": "To get KEV: `ollama pull kev:4b-q8_0` (4.5 GB). Nothing else to install or configure; Helenite finds it on the next check. It is the one model Settings and the setup wizard offer and recommend."
 					}
 				],
-				"links": []
+				"links": [
+					{
+						"kind": "section",
+						"id": "threads",
+						"title": "Comment threads"
+					}
+				]
 			},
 			{
 				"id": "apple-s-on-device-model",
@@ -6219,6 +6256,51 @@ export const EXAMPLES = [
 				"kind": "section",
 				"id": "cards",
 				"title": "Cards"
+			}
+		],
+		"derived": true
+	},
+	{
+		"id": "parts-ui-chat-ui-chat",
+		"title": "ui.chat",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const talk = ui.chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nui.threadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nui.threadText(answer.body, 'A, chat bubbles');\nui.statusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-chat",
+		"links": [
+			{
+				"kind": "section",
+				"id": "threads",
+				"title": "Comment threads"
+			},
+			{
+				"kind": "section",
+				"id": "status",
+				"title": "Status, counts and chips"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-chat-ui-chat-app",
+		"title": "ui.chat",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { chat, threadText, statusText } from \"./ui-kit.js\";\n\nconst talk = chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nthreadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nthreadText(answer.body, 'A, chat bubbles');\nstatusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-chat",
+		"links": [
+			{
+				"kind": "section",
+				"id": "threads",
+				"title": "Comment threads"
+			},
+			{
+				"kind": "section",
+				"id": "status",
+				"title": "Status, counts and chips"
 			}
 		],
 		"derived": true

@@ -278,7 +278,7 @@ n = v.slice, r = { __e: function(e, t, n, r) {
 }, te.prototype.render = ee, a = [], s = typeof Promise == "function" ? Promise.prototype.then.bind(Promise.resolve()) : setTimeout, c = function(e, t) {
 	return e.__v.__b - t.__v.__b;
 }, k.__r = 0, l = Math.random().toString(8), u = "__d" + l, d = "__a" + l, f = /(PointerCapture)$|Capture$/i, p = 0, m = se(!1), h = se(!0), g = 0;
-// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
+// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/hooks/dist/hooks.module.js
 var j, M, ve, ye, be = 0, xe = [], N = r, Se = N.__b, Ce = N.__r, we = N.diffed, Te = N.__c, Ee = N.unmount, De = N.__;
 function Oe(e, t) {
 	N.__h && N.__h(M, e, be || t), be = 0;
@@ -509,7 +509,7 @@ function Ge(e, t = null) {
 		}
 	};
 }
-// ../../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
+// ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
 var Ke = 0;
 Array.isArray;
 function L(e, t, n, i, a, o) {
@@ -1726,6 +1726,10 @@ var un = [
 				],
 				links: [{
 					kind: "section",
+					id: "threads",
+					title: "Comment threads"
+				}, {
+					kind: "section",
 					id: "plugin-only",
 					title: "Plugin-only parts"
 				}]
@@ -2376,7 +2380,7 @@ var un = [
 				id: "parts",
 				title: "Parts",
 				level: 2,
-				blocks: [{ text: "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text." }],
+				blocks: [{ text: "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text." }],
 				links: [
 					{
 						kind: "section",
@@ -3203,6 +3207,24 @@ var un = [
 						title: "Composer"
 					}
 				]
+			},
+			{
+				id: "ui-chat",
+				title: "ui.chat",
+				level: 3,
+				blocks: [{
+					code: "const talk = ui.chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nui.threadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nui.threadText(answer.body, 'A, chat bubbles');\nui.statusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+					lang: "ts"
+				}, { text: "A conversation drawn as chat, for talk between the user and agents. `message()` adds a bubble: `side: 'end'` is the reader's own (right, accent tint, no name), the default `start` side has an avatar (`icon`, a Lucide name) and `author` and `meta` above the bubble. `grouped` continues the message above by the same author with no avatar or name. Draw the text into `body`, a status under it into `foot`, chips into `head`, and icon buttons (with tooltips) into `actions`, which show on hover or focus. `quote(text, onClick)` puts a one-line quote of what the message answers above the bubble. `system(text)` is a centred muted line; `tone: 'warning'` adds a warning icon and colour. `divider(text)` is a rule with text in the middle. `fold({ summary, more })` is a centred row whose button opens `body`, a chat of its own. Like `ui.thread` it does not update itself: empty it and redraw." }],
+				links: [{
+					kind: "section",
+					id: "threads",
+					title: "Comment threads"
+				}, {
+					kind: "section",
+					id: "status",
+					title: "Status, counts and chips"
+				}]
 			},
 			{
 				id: "ui-confirm-ui-prompt-ui-choose-ui-form",
@@ -4926,7 +4948,11 @@ var un = [
 					{ text: "The smallest KEV model is used unless `model` names another KEV model. Embedding and fill-in models are skipped, and so are Ollama's cloud models, which run on a paid service. A decision model's answer below `minConfidence` (0.6) goes to the fallback. The confidence is the chosen option's probability, and stands in for the reason a decision model doesn't write (\"76% sure\"). The decision format is verified against a live Ollama (`kev:4b-q8_0`); Ollaya serves the same format but has not been run here." },
 					{ text: "To get KEV: `ollama pull kev:4b-q8_0` (4.5 GB). Nothing else to install or configure; Helenite finds it on the next check. It is the one model Settings and the setup wizard offer and recommend." }
 				],
-				links: []
+				links: [{
+					kind: "section",
+					id: "threads",
+					title: "Comment threads"
+				}]
 			},
 			{
 				id: "apple-s-on-device-model",
@@ -6200,6 +6226,45 @@ var un = [
 			kind: "section",
 			id: "cards",
 			title: "Cards"
+		}],
+		derived: !0
+	},
+	{
+		id: "parts-ui-chat-ui-chat",
+		title: "ui.chat",
+		kind: "plugin",
+		lang: "ts",
+		code: "const talk = ui.chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nui.threadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nui.threadText(answer.body, 'A, chat bubbles');\nui.statusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+		guide: "parts",
+		guideTitle: "Helenite design system",
+		section: "ui-chat",
+		links: [{
+			kind: "section",
+			id: "threads",
+			title: "Comment threads"
+		}, {
+			kind: "section",
+			id: "status",
+			title: "Status, counts and chips"
+		}]
+	},
+	{
+		id: "parts-ui-chat-ui-chat-app",
+		title: "ui.chat",
+		kind: "app",
+		lang: "js",
+		code: "import { chat, threadText, statusText } from \"./ui-kit.js\";\n\nconst talk = chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nthreadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nthreadText(answer.body, 'A, chat bubbles');\nstatusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+		guide: "parts",
+		guideTitle: "Helenite design system",
+		section: "ui-chat",
+		links: [{
+			kind: "section",
+			id: "threads",
+			title: "Comment threads"
+		}, {
+			kind: "section",
+			id: "status",
+			title: "Status, counts and chips"
 		}],
 		derived: !0
 	},
@@ -7983,7 +8048,7 @@ function ti(e, t) {
 	return n;
 }
 // src/check/data.js
-var ni = /* @__PURE__ */ "hel-art.hel-art-image.hel-avatar.hel-badge.hel-bar-chart.hel-bar-chart-axis.hel-bar-chart-bar.hel-bar-chart-col.hel-bar-chart-plot.hel-board.hel-board-card.hel-board-card-actions.hel-board-card-check.hel-board-card-content.hel-board-card-meta.hel-board-card-open.hel-board-card-row.hel-board-lane.hel-board-lane-footer.hel-board-lane-head.hel-board-lane-title.hel-board-list.hel-board-page.hel-button.hel-button-icon.hel-button-text.hel-cal.hel-cal-day.hel-cal-dots.hel-cal-dow.hel-cal-more.hel-cal-num.hel-callout.hel-callout-action.hel-callout-text.hel-card.hel-card-badges.hel-card-body.hel-card-footer.hel-card-head.hel-card-icon.hel-card-main.hel-card-meta.hel-card-poster.hel-card-remove.hel-card-sub.hel-card-title.hel-cards.hel-check.hel-check-body.hel-check-detail.hel-check-list.hel-check-text.hel-chip.hel-chip-icon.hel-chip-remove.hel-choice.hel-choice-badge.hel-choice-body.hel-choice-detail.hel-choice-extra.hel-choice-icon.hel-choice-indicator.hel-choice-item.hel-choice-key.hel-choice-list.hel-choice-more.hel-choice-preview.hel-choice-tag.hel-choice-text.hel-choice-title.hel-code-block.hel-code-copy.hel-code-frame.hel-code-head.hel-code-title.hel-column-grid.hel-composer.hel-composer-attach.hel-composer-attachment.hel-composer-attachment-icon.hel-composer-attachment-name.hel-composer-attachment-remove.hel-composer-attachments.hel-composer-footer.hel-composer-hint.hel-composer-host.hel-composer-input.hel-composer-menu.hel-composer-menu-desc.hel-composer-menu-item.hel-composer-menu-name.hel-composer-send.hel-contents.hel-count-badge.hel-count-badge-icon.hel-count-badge-spoken.hel-disclosure.hel-disclosure-heading.hel-disclosure-lead.hel-disclosure-peek.hel-disclosure-summary.hel-dot.hel-empty.hel-error.hel-error-text.hel-field.hel-field-control.hel-field-error.hel-field-hint.hel-field-label.hel-figure.hel-figure-icon.hel-figures.hel-frame-dialog.hel-frame-dialog-box.hel-has-overlay-badge.hel-heading.hel-heading-actions.hel-heading-extra.hel-heading-icon.hel-heading-title.hel-input.hel-kv.hel-kv-key.hel-kv-row.hel-kv-value.hel-list-group.hel-list-group-body.hel-list-group-chevron.hel-list-group-count.hel-list-group-header.hel-list-group-title.hel-list-row.hel-list-row-action.hel-list-row-actions.hel-list-row-chevron.hel-list-row-chips.hel-list-row-chips-more.hel-list-row-icon.hel-list-row-meta.hel-list-row-status.hel-list-row-sub.hel-list-row-tag.hel-list-row-title.hel-loading.hel-loading-text.hel-markdown-field.hel-master-detail.hel-master-detail-back.hel-master-detail-body.hel-master-detail-detail.hel-master-detail-header.hel-master-detail-master.hel-master-detail-pane.hel-media-card.hel-media-detail.hel-media-grid.hel-media-title.hel-meter.hel-meter-bar.hel-meter-fill.hel-meter-head.hel-meter-label.hel-meter-sub.hel-meter-text.hel-modal.hel-modal-actions.hel-modal-actions-start.hel-modal-back.hel-modal-body.hel-modal-check.hel-modal-choice.hel-modal-choices.hel-modal-error.hel-modal-field.hel-modal-input.hel-modal-label.hel-modal-main.hel-modal-message.hel-modal-side.hel-modal-split.hel-modal-title-icon.hel-month.hel-month-day.hel-month-event.hel-month-event-lead.hel-month-event-title.hel-month-events.hel-month-list.hel-month-more.hel-month-num.hel-month-weekday.hel-notice.hel-notice-action.hel-notice-text.hel-option.hel-option-detail.hel-option-none.hel-page.hel-pane-header.hel-picker.hel-picker-cell.hel-picker-dot.hel-picker-grid.hel-picker-icon.hel-picker-list.hel-popover.hel-popover-body.hel-popover-footer.hel-popover-head.hel-popover-icon.hel-popover-quote.hel-popover-title.hel-poster.hel-poster-initial.hel-poster-item.hel-poster-sub.hel-poster-title.hel-progress.hel-progress-fill.hel-pulse.hel-rating.hel-rating-base.hel-rating-fill.hel-responsive.hel-row-title.hel-row-track.hel-scope-bar.hel-scope-bar-hint.hel-search.hel-section.hel-segment.hel-segment-icon.hel-segmented.hel-segmented-label.hel-select.hel-setting-tip.hel-settings-card.hel-slider.hel-spin.hel-spinner.hel-stat.hel-stat-label.hel-stat-value.hel-stats.hel-status-dot.hel-status-text.hel-subpage.hel-subpage-back.hel-subpage-header.hel-subpage-title.hel-summary-row.hel-swatch.hel-swatch-fill.hel-tab.hel-tab-badge.hel-table.hel-table-actions.hel-table-buttons.hel-table-group.hel-table-row.hel-table-scroll.hel-table-sort.hel-table-sort-label.hel-table-spacer.hel-tabs.hel-thread.hel-thread-entry.hel-thread-event.hel-thread-replies.hel-thread-text.hel-toc.hel-toc-chevron.hel-toc-empty.hel-toc-head.hel-toc-item.hel-toc-list.hel-toc-panel.hel-toc-text.hel-toc-tick.hel-toc-ticks.hel-toc-title.hel-toc-toggle.hel-toggle.hel-toggle-check.hel-toggle-label.hel-toolbar.hel-toolbar-end.hel-vault-scope.hel-vault-scope-list.hel-vault-scope-note".split("."), ri = /* @__PURE__ */ "--hel-art-ratio.--hel-badge-radius.--hel-badge-tone.--hel-bar-chart-color.--hel-bar-chart-height.--hel-board-gap.--hel-board-lane-width.--hel-button-active-bg.--hel-button-active-fg.--hel-callout-solid-fg.--hel-card-min.--hel-card-radius.--hel-chip-radius.--hel-chip-tone.--hel-column-min.--hel-composer-button-size.--hel-composer-card-radius.--hel-composer-footer-width.--hel-composer-max-height.--hel-composer-rows.--hel-composer-thumb-cursor.--hel-composer-thumb-size.--hel-control-radius.--hel-corner-shape.--hel-count-badge-attention-fg.--hel-dialog-radius.--hel-error-focus.--hel-error-ring.--hel-fill.--hel-frame-dialog-height.--hel-frame-dialog-width.--hel-kv-divider.--hel-list-row-radius.--hel-loading-delay.--hel-master-width.--hel-media-min.--hel-media-row-art.--hel-menu-item-radius.--hel-menu-radius.--hel-meter-height.--hel-meter-text-width.--hel-meter-width.--hel-modal-bleed.--hel-modal-side-divider.--hel-modal-side-width.--hel-month-lead-color.--hel-month-line.--hel-month-rows.--hel-month-slot.--hel-notice-tone.--hel-page-readable-width.--hel-pane-header-border.--hel-pill-height.--hel-popover-quote-max-height.--hel-popover-width.--hel-progress-fill.--hel-progress-height.--hel-progress-track.--hel-rating-color.--hel-ring.--hel-ring-card.--hel-ring-focus.--hel-ring-hover.--hel-ring-overlay.--hel-scope-bar-bg.--hel-scope-bar-defaults-bg.--hel-segment-active-bg.--hel-segment-active-fg.--hel-segment-track.--hel-shadow-xs.--hel-slider-thumb.--hel-slider-track.--hel-snackbar-bg.--hel-snackbar-fg.--hel-stat-min.--hel-stat-size.--hel-subpage-header-bg.--hel-subpage-header-border.--hel-suggest-max-height.--hel-suggest-max-width.--hel-suggest-min-width.--hel-summary-row-radius.--hel-tab-indicator.--hel-table-active.--hel-table-divider.--hel-table-head.--hel-table-hover.--hel-table-radius.--hel-table-ring.--hel-table-truncate.--hel-thread-indent.--hel-thread-rail.--hel-toc-depth.--hel-toc-indent.--hel-toc-tick-width.--hel-toc-width.--hel-toolbar-gap.--hel-vault-scope-rail".split("."), ii = ["--hel-progress-", "--hel-table-"], ai = {
+var ni = /* @__PURE__ */ "hel-art.hel-art-image.hel-avatar.hel-badge.hel-bar-chart.hel-bar-chart-axis.hel-bar-chart-bar.hel-bar-chart-col.hel-bar-chart-plot.hel-board.hel-board-card.hel-board-card-actions.hel-board-card-check.hel-board-card-content.hel-board-card-meta.hel-board-card-open.hel-board-card-row.hel-board-lane.hel-board-lane-footer.hel-board-lane-head.hel-board-lane-title.hel-board-list.hel-board-page.hel-button.hel-button-icon.hel-button-text.hel-cal.hel-cal-day.hel-cal-dots.hel-cal-dow.hel-cal-more.hel-cal-num.hel-callout.hel-callout-action.hel-callout-text.hel-card.hel-card-badges.hel-card-body.hel-card-footer.hel-card-head.hel-card-icon.hel-card-main.hel-card-meta.hel-card-poster.hel-card-remove.hel-card-sub.hel-card-title.hel-cards.hel-chat.hel-chat-actions.hel-chat-author.hel-chat-avatar.hel-chat-bubble.hel-chat-column.hel-chat-divider.hel-chat-fold.hel-chat-fold-body.hel-chat-fold-chevron.hel-chat-fold-row.hel-chat-fold-toggle.hel-chat-foot.hel-chat-head.hel-chat-message.hel-chat-meta.hel-chat-quote.hel-chat-system.hel-chat-system-icon.hel-chat-system-text.hel-check.hel-check-body.hel-check-detail.hel-check-list.hel-check-text.hel-chip.hel-chip-icon.hel-chip-remove.hel-choice.hel-choice-badge.hel-choice-body.hel-choice-detail.hel-choice-extra.hel-choice-icon.hel-choice-indicator.hel-choice-item.hel-choice-key.hel-choice-list.hel-choice-more.hel-choice-preview.hel-choice-tag.hel-choice-text.hel-choice-title.hel-code-block.hel-code-copy.hel-code-frame.hel-code-head.hel-code-title.hel-column-grid.hel-composer.hel-composer-attach.hel-composer-attachment.hel-composer-attachment-icon.hel-composer-attachment-name.hel-composer-attachment-remove.hel-composer-attachments.hel-composer-footer.hel-composer-hint.hel-composer-host.hel-composer-input.hel-composer-menu.hel-composer-menu-desc.hel-composer-menu-item.hel-composer-menu-name.hel-composer-send.hel-contents.hel-count-badge.hel-count-badge-icon.hel-count-badge-spoken.hel-disclosure.hel-disclosure-heading.hel-disclosure-lead.hel-disclosure-peek.hel-disclosure-summary.hel-dot.hel-empty.hel-error.hel-error-text.hel-field.hel-field-control.hel-field-error.hel-field-hint.hel-field-label.hel-figure.hel-figure-icon.hel-figures.hel-frame-dialog.hel-frame-dialog-box.hel-has-overlay-badge.hel-heading.hel-heading-actions.hel-heading-extra.hel-heading-icon.hel-heading-title.hel-input.hel-kv.hel-kv-key.hel-kv-row.hel-kv-value.hel-list-group.hel-list-group-body.hel-list-group-chevron.hel-list-group-count.hel-list-group-header.hel-list-group-title.hel-list-row.hel-list-row-action.hel-list-row-actions.hel-list-row-chevron.hel-list-row-chips.hel-list-row-chips-more.hel-list-row-icon.hel-list-row-meta.hel-list-row-status.hel-list-row-sub.hel-list-row-tag.hel-list-row-title.hel-loading.hel-loading-text.hel-markdown-field.hel-master-detail.hel-master-detail-back.hel-master-detail-body.hel-master-detail-detail.hel-master-detail-header.hel-master-detail-master.hel-master-detail-pane.hel-media-card.hel-media-detail.hel-media-grid.hel-media-title.hel-meter.hel-meter-bar.hel-meter-fill.hel-meter-head.hel-meter-label.hel-meter-sub.hel-meter-text.hel-modal.hel-modal-actions.hel-modal-actions-start.hel-modal-back.hel-modal-body.hel-modal-check.hel-modal-choice.hel-modal-choices.hel-modal-error.hel-modal-field.hel-modal-input.hel-modal-label.hel-modal-main.hel-modal-message.hel-modal-side.hel-modal-split.hel-modal-title-icon.hel-month.hel-month-day.hel-month-event.hel-month-event-lead.hel-month-event-title.hel-month-events.hel-month-list.hel-month-more.hel-month-num.hel-month-weekday.hel-notice.hel-notice-action.hel-notice-text.hel-option.hel-option-detail.hel-option-none.hel-page.hel-pane-header.hel-picker.hel-picker-cell.hel-picker-dot.hel-picker-grid.hel-picker-icon.hel-picker-list.hel-popover.hel-popover-body.hel-popover-footer.hel-popover-head.hel-popover-icon.hel-popover-quote.hel-popover-title.hel-poster.hel-poster-initial.hel-poster-item.hel-poster-sub.hel-poster-title.hel-progress.hel-progress-fill.hel-pulse.hel-rating.hel-rating-base.hel-rating-fill.hel-responsive.hel-row-title.hel-row-track.hel-scope-bar.hel-scope-bar-hint.hel-search.hel-section.hel-segment.hel-segment-icon.hel-segmented.hel-segmented-label.hel-select.hel-setting-tip.hel-settings-card.hel-slider.hel-spin.hel-spinner.hel-stat.hel-stat-label.hel-stat-value.hel-stats.hel-status-dot.hel-status-text.hel-subpage.hel-subpage-back.hel-subpage-header.hel-subpage-title.hel-summary-row.hel-swatch.hel-swatch-fill.hel-tab.hel-tab-badge.hel-table.hel-table-actions.hel-table-buttons.hel-table-group.hel-table-row.hel-table-scroll.hel-table-sort.hel-table-sort-label.hel-table-spacer.hel-tabs.hel-thread.hel-thread-entry.hel-thread-event.hel-thread-replies.hel-thread-text.hel-toc.hel-toc-chevron.hel-toc-empty.hel-toc-head.hel-toc-item.hel-toc-list.hel-toc-panel.hel-toc-text.hel-toc-tick.hel-toc-ticks.hel-toc-title.hel-toc-toggle.hel-toggle.hel-toggle-check.hel-toggle-label.hel-toolbar.hel-toolbar-end.hel-vault-scope.hel-vault-scope-list.hel-vault-scope-note".split("."), ri = /* @__PURE__ */ "--hel-art-ratio.--hel-badge-radius.--hel-badge-tone.--hel-bar-chart-color.--hel-bar-chart-height.--hel-board-gap.--hel-board-lane-width.--hel-button-active-bg.--hel-button-active-fg.--hel-callout-solid-fg.--hel-card-min.--hel-card-radius.--hel-chip-radius.--hel-chip-tone.--hel-column-min.--hel-composer-button-size.--hel-composer-card-radius.--hel-composer-footer-width.--hel-composer-max-height.--hel-composer-rows.--hel-composer-thumb-cursor.--hel-composer-thumb-size.--hel-control-radius.--hel-corner-shape.--hel-count-badge-attention-fg.--hel-dialog-radius.--hel-error-focus.--hel-error-ring.--hel-fill.--hel-frame-dialog-height.--hel-frame-dialog-width.--hel-kv-divider.--hel-list-row-radius.--hel-loading-delay.--hel-master-width.--hel-media-min.--hel-media-row-art.--hel-menu-item-radius.--hel-menu-radius.--hel-meter-height.--hel-meter-text-width.--hel-meter-width.--hel-modal-bleed.--hel-modal-side-divider.--hel-modal-side-width.--hel-month-lead-color.--hel-month-line.--hel-month-rows.--hel-month-slot.--hel-notice-tone.--hel-page-readable-width.--hel-pane-header-border.--hel-pill-height.--hel-popover-quote-max-height.--hel-popover-width.--hel-progress-fill.--hel-progress-height.--hel-progress-track.--hel-rating-color.--hel-ring.--hel-ring-card.--hel-ring-focus.--hel-ring-hover.--hel-ring-overlay.--hel-scope-bar-bg.--hel-scope-bar-defaults-bg.--hel-segment-active-bg.--hel-segment-active-fg.--hel-segment-track.--hel-shadow-xs.--hel-slider-thumb.--hel-slider-track.--hel-snackbar-bg.--hel-snackbar-fg.--hel-stat-min.--hel-stat-size.--hel-subpage-header-bg.--hel-subpage-header-border.--hel-suggest-max-height.--hel-suggest-max-width.--hel-suggest-min-width.--hel-summary-row-radius.--hel-tab-indicator.--hel-table-active.--hel-table-divider.--hel-table-head.--hel-table-hover.--hel-table-radius.--hel-table-ring.--hel-table-truncate.--hel-thread-indent.--hel-thread-rail.--hel-toc-depth.--hel-toc-indent.--hel-toc-tick-width.--hel-toc-width.--hel-toolbar-gap.--hel-vault-scope-rail".split("."), ii = ["--hel-progress-", "--hel-table-"], ai = {
 	size: {
 		"2px": "--size-2-1",
 		"4px": "--size-4-1",
@@ -8095,6 +8160,7 @@ var ni = /* @__PURE__ */ "hel-art.hel-art-image.hel-avatar.hel-badge.hel-bar-cha
 	barChart: "bar-chart",
 	thread: "threads",
 	threadText: "threads",
+	chat: "threads",
 	board: "boards",
 	cardGrid: "card-grid",
 	posterRow: "poster-row",
@@ -8170,6 +8236,7 @@ var ni = /* @__PURE__ */ "hel-art.hel-art-image.hel-avatar.hel-badge.hel-bar-cha
 	check: "check-lists",
 	choice: "choice-lists",
 	thread: "threads",
+	chat: "threads",
 	heading: "headings",
 	subpage: "plugin-only",
 	section: "plugin-only",

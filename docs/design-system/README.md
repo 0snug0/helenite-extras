@@ -60,7 +60,7 @@ Supported ranges: an exact `x.y.z`, `>=x.y.z`, and `^x.y.z`. For `0.y.z`, `^0.1.
 
 ## Parts
 
-The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
+The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
 
 ### ui.button
 
@@ -504,6 +504,24 @@ ui.threadText(ui.card(answer.el, { compact: true, title: 'You', icon: 'user', to
 ```
 
 A threaded conversation. `entry()` adds a comment: draw its `ui.card` into the entry's `el`. `replies()` is the list under that entry (the same kind of list, added on the first call after what the entry then holds), indented along a rail. Past `maxIndent` levels (default 3) a replies list stays level with the one above. `event(text)` adds a muted line for something that happened. Anything else, such as a callout or a `ui.composer` for a reply, goes into a list's `el`. `ui.threadText(parent, text)` draws text as written, never as markup: line breaks are kept and long words wrap. The thread does not update itself: empty the container and redraw it.
+
+### ui.chat
+
+```ts
+const talk = ui.chat(el);
+const early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });
+early.body.system('Preparing');
+const asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });
+ui.threadText(asked.body, 'Which layout?');
+const answer = talk.message({ side: 'end', meta: '6:26 AM' });
+answer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());
+ui.threadText(answer.body, 'A, chat bubbles');
+ui.statusText(answer.foot, 'Sent to session 32dda9af');
+talk.system('The session ended without closing this ticket.', { tone: 'warning' });
+talk.divider('Session 7cd13873 took over');
+```
+
+A conversation drawn as chat, for talk between the user and agents. `message()` adds a bubble: `side: 'end'` is the reader's own (right, accent tint, no name), the default `start` side has an avatar (`icon`, a Lucide name) and `author` and `meta` above the bubble. `grouped` continues the message above by the same author with no avatar or name. Draw the text into `body`, a status under it into `foot`, chips into `head`, and icon buttons (with tooltips) into `actions`, which show on hover or focus. `quote(text, onClick)` puts a one-line quote of what the message answers above the bubble. `system(text)` is a centred muted line; `tone: 'warning'` adds a warning icon and colour. `divider(text)` is a rule with text in the middle. `fold({ summary, more })` is a centred row whose button opens `body`, a chat of its own. Like `ui.thread` it does not update itself: empty it and redraw.
 
 ### ui.confirm, ui.prompt, ui.choose, ui.form
 

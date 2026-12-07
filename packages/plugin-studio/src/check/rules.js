@@ -20,7 +20,7 @@ const unique = (list) => [...new Set(list)];
 export const PART_SECTIONS = unique([...Object.values(PARTS).filter((s) => s !== "plugin-only"), "plugin-only"]);
 
 const camel = (s) => s.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
-const OTHER_CLASSES = { input: "controls", select: "controls", search: "controls", segment: "segmented", tab: "tabs", modal: "modals", option: "picker", cal: "calendar-strip", cards: "card-grid", stat: "figures", stats: "figures", month: "month", poster: "poster-row", art: "media", kv: "key-value", error: "states", empty: "states", loading: "states", spinner: "states", progress: "states", check: "check-lists", choice: "choice-lists", thread: "threads", heading: "headings", subpage: "plugin-only", section: "plugin-only", "summary-row": "plugin-only", "settings-card": "plugin-only", "scope-bar": "plugin-only", "vault-scope": "plugin-only" };
+const OTHER_CLASSES = { input: "controls", select: "controls", search: "controls", segment: "segmented", tab: "tabs", modal: "modals", option: "picker", cal: "calendar-strip", cards: "card-grid", stat: "figures", stats: "figures", month: "month", poster: "poster-row", art: "media", kv: "key-value", error: "states", empty: "states", loading: "states", spinner: "states", progress: "states", check: "check-lists", choice: "choice-lists", thread: "threads", chat: "threads", heading: "headings", subpage: "plugin-only", section: "plugin-only", "summary-row": "plugin-only", "settings-card": "plugin-only", "scope-bar": "plugin-only", "vault-scope": "plugin-only" };
 
 /** The section that shows the part a `hel-` class belongs to: `hel-list-row-title` is a part of list rows. */
 export function sectionOfClass(name) {
