@@ -16,6 +16,7 @@ export function drawStatus(el: HTMLElement): void {
   // A settings row's control area lays small things out side by side. (`ui.toolbar` is for controls.)
   const labels = ui.settings.section(el, 'Badges, dots, counts, chips, avatars and swatches');
   const row = (name: string) => new ui.settings.row(labels).setName(name).controlEl;
+  ui.settings.tip(new ui.settings.row(labels).setName('Row with a tip').setDesc('Only the short line shows.').nameEl, 'Long detail goes in this info icon.');
   const badges = row('Badges');
   for (const tone of TONES) ui.badge(badges, tone, tone);
   const dots = row('Status dots');

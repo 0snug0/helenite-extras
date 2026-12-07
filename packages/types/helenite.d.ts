@@ -23,7 +23,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { popover } from 'helenite/internal/obsidian-api/src/ui/design/popover';
   import { notice } from 'helenite/internal/obsidian-api/src/ui/design/notice';
   import { action } from 'helenite/internal/obsidian-api/src/ui/design/actions';
-  import { card as settingsCard, openSubpage, section, subpageRow, summaryRow } from 'helenite/internal/obsidian-api/src/ui/design/settings';
+  import { card as settingsCard, openSubpage, section, subpageRow, summaryRow, tip } from 'helenite/internal/obsidian-api/src/ui/design/settings';
   import { scopeBar } from 'helenite/internal/obsidian-api/src/ui/scope-bar';
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
   import { inbox } from 'helenite/internal/obsidian-api/src/inbox';
@@ -123,6 +123,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           scopeBar: typeof scopeBar;
           card: typeof settingsCard;
           vaultScope: typeof vaultScope;
+          tip: typeof tip;
       };
   }>;
   export { inbox };
@@ -214,6 +215,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
               scopeBar: typeof scopeBar;
               card: typeof settingsCard;
               vaultScope: typeof vaultScope;
+              tip: typeof tip;
           };
       }>;
       inbox: Readonly<{
@@ -2442,14 +2444,22 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/settings' {
   export interface SubpageLink {
       name: string;
       desc: string;
+      /** Hover text on the row's info icon: the detail behind a short description. */
+      tip?: string;
       /** The sub-page's header. */
       title: string;
       /** Fills the sub-page's body each time it opens. */
       render: (page: HTMLElement) => void;
   }
+  /**
+   * The shared info icon after a row's name: `text` shows on hover and on focus (the standard tooltip, within half a second, with
+   * an aria-label), so the row's description can stay one short line. Appended to `parent`; nothing when `text` is empty.
+   */
+  export function tip(parent: HTMLElement, text: string | undefined): HTMLElement | null;
   /** A heading row (with `desc` as its description, when given), then the `div.hel-section` to put the section's rows in. */
   export function section(parent: HTMLElement, heading: string, o?: {
       desc?: string;
+      tip?: string;
   }): HTMLElement;
   /**
    * A settings row with a name and a one-line summary, optionally a trailing chevron. With `onClick` the whole row is
@@ -2458,6 +2468,7 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/settings' {
   export function summaryRow(parent: HTMLElement, o: {
       name: string;
       desc: string;
+      tip?: string;
       onClick?: () => void;
       chevron?: boolean;
       chevronTitle?: string;
