@@ -364,7 +364,7 @@
 .hel-omnibox-location { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
 .hel-omnibox-location[hidden], .hel-omnibox-input[hidden], .hel-omnibox-list[hidden] { display: none; }
 input.hel-omnibox-input, input.hel-omnibox-input:hover, input.hel-omnibox-input:focus { flex: 1 1 auto; min-width: 0; height: auto; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: var(--font-ui-small); }
-.hel-omnibox-list { position: absolute; top: calc(100% + var(--size-2-3)); left: 0; right: 0; width: auto; max-width: none; max-height: min(70vh, calc(100vh - var(--header-height) * 3)); z-index: var(--layer-popover); cursor: default; }
+.hel-omnibox > .hel-omnibox-list.hel-popover { position: absolute; top: calc(100% + var(--size-2-3)); left: 0; right: 0; width: auto; max-width: none; max-height: min(70vh, calc(100vh - var(--header-height) * 3)); z-index: var(--layer-popover); cursor: default; }
 .hel-omnibox-list > .hel-popover-body { gap: 0; padding: var(--size-2-3); }
 .hel-omnibox-group { padding: var(--size-4-1) var(--size-4-2) var(--size-2-1); font-size: var(--font-ui-smaller); color: var(--text-muted); font-weight: var(--font-semibold); }
 .hel-omnibox-list .hel-list-row { padding: var(--size-2-3) var(--size-4-2); border-radius: var(--radius-s); cursor: pointer; }
