@@ -3,7 +3,7 @@
 // (`c.state` + `c.drawModal` vs `ctx.state` + `ctx.modal.el`); this keeps the TV shape's explicit parameters.
 // It is ui-kit's frameDialog, not a host modal: a host modal cannot hold a table with its own buttons.
 //
-// createReleaseModal({ state, api, draw, releasePanel, register, onHide, onClose }) -> { el(), closeModal, drawModal, redrawModal }
+// createReleaseModal({ state, api, draw, releasePanel, register, onHide }) -> { el(), closeModal, drawModal, redrawModal }
 //   state         the page's state; the modal is open while state.panel is set (state.panel.key is the item's key,
 //                 findOpen/find/findFocus drive the Ctrl+F bar) and cannot be closed while state.grabbing
 //   api           the host API (api.ui.overlay lifts the frame over the whole window while the modal is open)
@@ -12,20 +12,17 @@
 //   register(fn)  registers a disposer, run when the page is unmounted
 //   onHide(cb)    the page ctx's onHide: the shell hides a page without unmounting it, so the modal (on document.body) closes
 //                 itself then, even while state.grabbing, and does not come back when the page is shown again
-//   onClose()     optional: runs after the user closed the modal (Escape, its close button), so a page whose panel is a
-//                 route can report the list again
 // drawModal(items): items is the page's list of films/shows; the modal shows the one whose key is state.panel.key.
 // Needs a document.
 import { frameDialog } from "./ui-kit.js";
 
-export function createReleaseModal({ state, api, draw, releasePanel, register, onHide, onClose }) {
+export function createReleaseModal({ state, api, draw, releasePanel, register, onHide }) {
 	let modalEl = null, bodyEl = null;
 	// draw() rebuilds everything, so the modal is rebuilt too; its scroll position is carried over.
 	function closeModal() {
 		if (!state.panel || state.grabbing) return;
 		state.panel = null;
 		draw();
-		onClose?.();
 	}
 	function hideModal() {
 		if (!state.panel) return;

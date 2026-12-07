@@ -11,6 +11,8 @@ import { drawAbout, drawDetails, drawKind } from "./create/fields.js";
 import { drawMake } from "./create/make.js";
 
 const DRAW = { kind: drawKind, about: drawAbout, details: drawDetails };
+// The step bar's labels: short, so the bar stays on one line in a narrow pane (the heading has the full title).
+const STEP_TABS = { kind: "Kind", about: "Name", details: "Details", make: "Make" };
 const kindIn = (k) => (KINDS.some((o) => o.value === k) ? k : null);
 
 export default function Create({ api, params, go, store }) {
@@ -50,7 +52,7 @@ export default function Create({ api, params, go, store }) {
 	// The step bar (each step a tab: a later step whose earlier fields are wrong shows the step that has them), then the
 	// step's title and where it is in the form; the last step's button sits at its end.
 	const header = (el) => {
-		const bar = tabs(el, { tabs: steps.map((s, i) => ({ id: s, text: `${i + 1}. ${STEP_TITLES[s]}` })), value: step, onSelect: (s) => live.current.to(s) });
+		const bar = tabs(el, { tabs: steps.map((s, i) => ({ id: s, text: `${i + 1}. ${STEP_TABS[s]}` })), value: step, onSelect: (s) => live.current.to(s) });
 		bar.el.setAttribute("aria-label", "Steps");
 		const head = sectionHeading(el, { title: STEP_TITLES[step], extra: `Step ${at + 1} of ${steps.length}` });
 		if (step === "make") button(head.actions, { text: "Start over", icon: "rotate-ccw", onClick: () => live.current.startOver() });

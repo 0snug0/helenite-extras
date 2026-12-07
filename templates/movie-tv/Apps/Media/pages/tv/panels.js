@@ -1,4 +1,4 @@
-// Part of the TV page: the show panel (the modal body): seasons and episodes with their monitor / search buttons, and the
+// Part of the TV page: the show panel (drawn in place of the list by detail.js): seasons and episodes with their monitor / search buttons, and the
 // release table of one season or episode (core's renderReleaseTable). `c` is the context shared by every part (see index.js).
 import lib from "./lib.js";
 import { KEYS } from "./consts.js";
@@ -22,7 +22,7 @@ export function install(c) {
 	const openReleases = (...a) => c.openReleases(...a);
 	const autoSearch = (...a) => c.autoSearch(...a);
 	const grabRelease = (...a) => c.grabRelease(...a);
-	// The modal: a list of seasons (newest first, each expandable to its episodes). Every season and episode has two
+	// The show's page (detail.js draws it in place of the list; the tab's Back returns): a list of seasons (newest first, each expandable to its episodes). Every season and episode has two
 	// buttons: search (Sonarr's pick, see autoSearch) and interactive search (the release table, to choose by hand).
 	function releasePanel(show) {
 		const p = state.panel;
@@ -32,7 +32,6 @@ export function install(c) {
 		if (p.view) {
 			button(head.actions, { text: "Refresh", disabled: !!panelBusy(), onClick: () => { state.sent.clear(); openReleases(show, p.view.scope); } });
 		}
-		button(head.actions, { text: "Close", disabled: !!state.grabbing || !!p.auto, onClick: () => c.closePanel() });
 
 		if (p.notice) callout(el, { tone: "success", text: p.notice }).el.classList.add("dl-notice");
 		if (p.error) errorState(el, p.error);

@@ -106,6 +106,7 @@
         "pages/tv/actions.js",
         "pages/tv/active.js",
         "pages/tv/consts.js",
+        "pages/tv/detail.js",
         "pages/tv/draw.js",
         "pages/tv/fill.js",
         "pages/tv/index.js",

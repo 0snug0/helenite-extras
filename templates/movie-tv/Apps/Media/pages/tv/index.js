@@ -4,7 +4,7 @@
 //
 // The original closure is split into parts that share one context object `c` (state, clients, ...):
 // actions.js (Sonarr refresh, panel, monitoring, grabs, removals), search.js (one-click season/episode search),
-// panels.js (the season list and release table), route.js (the panel and release view as routes), draw.js (page), active.js (top table and on-disk tree), polling.js (SABnzbd
+// panels.js (the season list and release table), route.js (the panel and release view as routes), detail.js (the open show in place of the list), draw.js (page), active.js (top table and on-disk tree), polling.js (SABnzbd
 // and the poll), fill.js (Plex, missing shows, availability, scores). Each exports install(c).
 // Shared code is in ../../core/: services (SABnzbd, Plex, TMDB), the release table and modal, posters, score badges.
 // Store keys are used under their old names through ctx.store, which stores them as `tv:<key>` (core/migrate-keys.js).
@@ -13,7 +13,7 @@ import * as fl from "../../core/films.js";
 import { createClient } from "./sonarr.js";
 import { createServices } from "../../core/services.js";
 import { createAddSearch } from "../../core/add-search.js";
-import { createReleaseModal } from "../../core/modal.js";
+import { createDetail } from "./detail.js";
 import { button, emptyState, setBridge } from "../../core/ui-kit.js";
 import { registerIcons } from "../../core/icons.js";
 import { KEYS, POLL_MS, ICONS } from "./consts.js";
@@ -118,13 +118,8 @@ async function start(root, ctx, have) {
 
 	for (const install of [installActions, installSearch, installPanels, installDraw, installActive, installPolling, installFill, installRoute]) install(c);
 	c.busy = () => state.grabbing || state.panel?.phase === "loading";
-	// The release picker modal is core's; this page supplies the panel and the redraw.
-	const modal = createReleaseModal({
-		state, api: { ui: { overlay: on => api.ui?.overlay?.(on) } },
-		draw: () => c.draw(), releasePanel: show => c.releasePanel(show), register: fn => disposers.push(fn), onHide: ctx.onHide,
-		onClose: () => ctx.go(ctx.id, {}),
-	});
-	Object.assign(c, { drawModal: modal.drawModal, redrawModal: modal.redrawModal });
+	// The open show is drawn in the page, in place of the list (detail.js), so the tab's Back stays in reach.
+	Object.assign(c, createDetail(c));
 
 	// "Find a show to monitor": Sonarr's own title search; Add puts the show on the monitor list (every episode monitored, nothing searched).
 	c.addSearch = createAddSearch({
