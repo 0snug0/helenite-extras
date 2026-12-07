@@ -294,11 +294,11 @@ function B(e, t) {
 	return e >= n.__.length && n.__.push({}), n.__[e];
 }
 function V(e) {
-	return R = 1, Ce(Me, e);
+	return R = 1, Ce(je, e);
 }
 function Ce(e, t, n) {
 	var r = B(I++, 2);
-	if (r.t = e, !r.__c && (r.__ = [n ? n(t) : Me(void 0, t), function(e) {
+	if (r.t = e, !r.__c && (r.__ = [n ? n(t) : je(void 0, t), function(e) {
 		var t = r.__N ? r.__N[0] : r.__[0], n = r.t(t, e);
 		t !== n && (r.__N = [n, r.__[1]], r.__c.setState({}));
 	}], r.__c = L, !L.__f)) {
@@ -331,11 +331,11 @@ function Ce(e, t, n) {
 }
 function we(e, t) {
 	var n = B(I++, 3);
-	!z.__s && je(n.__H, t) && (n.__ = e, n.u = t, L.__H.__h.push(n));
+	!z.__s && Ae(n.__H, t) && (n.__ = e, n.u = t, L.__H.__h.push(n));
 }
 function H(e, t) {
 	var n = B(I++, 4);
-	!z.__s && je(n.__H, t) && (n.__ = e, n.u = t, L.__h.push(n));
+	!z.__s && Ae(n.__H, t) && (n.__ = e, n.u = t, L.__h.push(n));
 }
 function U(e) {
 	return R = 5, Te(function() {
@@ -344,7 +344,7 @@ function U(e) {
 }
 function Te(e, t) {
 	var n = B(I++, 7);
-	return je(n.__H, t) && (n.__ = e(), n.__H = t, n.__h = e), n.__;
+	return Ae(n.__H, t) && (n.__ = e(), n.__H = t, n.__h = e), n.__;
 }
 function W(e) {
 	var t = L.context[e.__c], n = B(I++, 9);
@@ -354,7 +354,7 @@ function Ee() {
 	for (var e; e = ge.shift();) {
 		var t = e.__H;
 		if (e.__P && t) try {
-			t.__h.some(ke), t.__h.some(Ae), t.__h = [];
+			t.__h.some(G), t.__h.some(ke), t.__h = [];
 		} catch (n) {
 			t.__h = [], z.__e(n, e.__v);
 		}
@@ -369,7 +369,7 @@ z.__b = function(e) {
 	var t = (L = e.__c).__H;
 	t && (me === L ? (t.__h = [], L.__h = [], t.__.some(function(e) {
 		e.__N && (e.__ = e.__N), e.u = e.__N = void 0;
-	})) : (t.__h.some(ke), t.__h.some(Ae), t.__h = [], I = 0)), me = L;
+	})) : (t.__h.some(G), t.__h.some(ke), t.__h = [], I = 0)), me = L;
 }, z.diffed = function(e) {
 	ye && ye(e);
 	var t = e.__c;
@@ -379,8 +379,8 @@ z.__b = function(e) {
 }, z.__c = function(e, t) {
 	t.some(function(e) {
 		try {
-			e.__h.some(ke), e.__h = e.__h.filter(function(e) {
-				return !e.__ || Ae(e);
+			e.__h.some(G), e.__h = e.__h.filter(function(e) {
+				return !e.__ || ke(e);
 			});
 		} catch (n) {
 			t.some(function(e) {
@@ -393,7 +393,7 @@ z.__b = function(e) {
 	var t, n = e.__c;
 	n && n.__H && (n.__H.__.some(function(e) {
 		try {
-			ke(e);
+			G(e);
 		} catch (e) {
 			t = e;
 		}
@@ -406,33 +406,33 @@ function Oe(e) {
 	}, r = setTimeout(n, 35);
 	De && (t = requestAnimationFrame(n));
 }
-function ke(e) {
+function G(e) {
 	var t = L, n = e.__c;
 	typeof n == "function" && (e.__c = void 0, n()), L = t;
 }
-function Ae(e) {
+function ke(e) {
 	var t = L;
 	e.__c = e.__(), L = t;
 }
-function je(e, t) {
+function Ae(e, t) {
 	return !e || e.length !== t.length || t.some(function(t, n) {
 		return t !== e[n];
 	});
 }
-function Me(e, t) {
+function je(e, t) {
 	return typeof t == "function" ? t(e) : t;
 }
 // src/helenite/core.js
-var Ne = ({ from: e, where: t }) => JSON.stringify([e ?? null, Object.entries(t ?? {}).sort(([e], [t]) => e < t ? -1 : 1)]), Pe = (e) => ({
+var Me = ({ from: e, where: t }) => JSON.stringify([e ?? null, Object.entries(t ?? {}).sort(([e], [t]) => e < t ? -1 : 1)]), Ne = (e) => ({
 	path: e.path,
 	basename: e.basename,
 	mtime: e.mtime,
 	fm: e.frontmatter ?? {}
 });
-function Fe(e) {
+function Pe(e) {
 	let t = /* @__PURE__ */ new Map();
 	function n(n) {
-		let r = Ne(n), i = t.get(r);
+		let r = Me(n), i = t.get(r);
 		if (i) return i;
 		let a = /* @__PURE__ */ new Set(), o = {
 			status: "loading",
@@ -452,7 +452,7 @@ function Fe(e) {
 				})));
 				s({
 					status: "ready",
-					notes: r.flat().map(Pe),
+					notes: r.flat().map(Ne),
 					error: null
 				});
 			} catch (e) {
@@ -477,7 +477,7 @@ function Fe(e) {
 		refreshAll: () => Promise.all([...t.values()].map((e) => e.refresh()))
 	};
 }
-function Ie(e) {
+function Fe(e) {
 	let t = {};
 	for (let [n, r] of Object.entries(e ?? {})) {
 		if (r == null || r === "") continue;
@@ -486,9 +486,9 @@ function Ie(e) {
 	}
 	return t;
 }
-function Le(e, t = null) {
+function Ie(e, t = null) {
 	let n = /* @__PURE__ */ new Set(), r = (e) => {
-		let n = Ie(e);
+		let n = Fe(e);
 		return t && delete n.page, n;
 	}, i = r(t ? t.params : e.view?.params), a = (e) => {
 		i = e, n.forEach((e) => e(i));
@@ -510,18 +510,18 @@ function Le(e, t = null) {
 	};
 }
 // src/helenite/format.ts
-var Re = {
+var Le = {
 	narrow: 0,
 	medium: 480,
 	wide: 760
-}, ze = 16;
-function Be(e, t, n = {}) {
-	let r = Object.entries(n.formats ?? Re).sort((e, t) => e[1] - t[1]);
+}, Re = 16;
+function ze(e, t, n = {}) {
+	let r = Object.entries(n.formats ?? Le).sort((e, t) => e[1] - t[1]);
 	if (!r.length) throw Error("watchFormat: name at least one format");
 	let i = (e) => r.reduce((t, [, n], r) => e >= n ? r : t, 0), a = e.clientWidth, o = a > 0, s = o ? i(a) : r.length - 1, c = !1, l = !1, u = () => {
 		if (c || (a = e.clientWidth, !a)) return;
 		let n = i(a);
-		if (o && n > s && (n = Math.max(s, i(a - ze))), o = !0, n === s) return;
+		if (o && n > s && (n = Math.max(s, i(a - Re))), o = !0, n === s) return;
 		let l = r[s][0];
 		s = n, t(r[s][0], l);
 	}, d = e.ownerDocument.defaultView, f = d?.ResizeObserver ? new d.ResizeObserver(() => {
@@ -543,9 +543,9 @@ function Be(e, t, n = {}) {
 	};
 }
 // ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/jsx-runtime/dist/jsxRuntime.module.js
-var Ve = 0;
+var Be = 0;
 Array.isArray;
-function G(e, t, n, i, a, o) {
+function K(e, t, n, i, a, o) {
 	t ||= {};
 	var s, c, l = t;
 	if ("ref" in l) for (c in l = {}, t) c == "ref" ? s = t[c] : l[c] = t[c];
@@ -560,7 +560,7 @@ function G(e, t, n, i, a, o) {
 		__e: null,
 		__c: null,
 		constructor: void 0,
-		__v: --Ve,
+		__v: --Be,
 		__i: -1,
 		__u: 0,
 		__source: a,
@@ -570,118 +570,118 @@ function G(e, t, n, i, a, o) {
 	return r.vnode && r.vnode(u), u;
 }
 // src/helenite/index.jsx
-var He = pe(null);
-function Ue(e) {
+var Ve = pe(null);
+function He(e) {
 	return function(t, n) {
 		let r = n && n.api ? n : null, i = r ? r.api : n, a, o = {
 			api: i,
-			notes: Fe(i),
+			notes: Pe(i),
 			page: r,
-			route: () => a ??= Le(i, r)
+			route: () => a ??= Ie(i, r)
 		};
-		return F(/* @__PURE__ */ G(He.Provider, {
+		return F(/* @__PURE__ */ K(Ve.Provider, {
 			value: o,
-			children: /* @__PURE__ */ G(e, {})
+			children: /* @__PURE__ */ K(e, {})
 		}), t), () => {
 			a?.dispose(), F(null, t);
 		};
 	};
 }
-var We = () => W(He).api;
-function Ge(e) {
-	let t = W(He).route(), [n, r] = V(t.get());
+var Ue = () => W(Ve).api;
+function We(e) {
+	let t = W(Ve).route(), [n, r] = V(t.get());
 	return we(() => (r(t.get()), t.subscribe(r)), [t]), [{
 		...e,
 		...n
 	}, t.go];
 }
-function Ke(e = Re) {
+function Ge(e = Le) {
 	let [t, n] = V(null), [r, i] = V(() => Object.keys(e).reduce((t, n) => e[n] > e[t] ? n : t));
 	return H(() => {
 		if (!t) return;
-		let n = Be(t, i, { formats: e });
+		let n = ze(t, i, { formats: e });
 		return i(n.format), n.stop;
 	}, [t, JSON.stringify(e)]), [n, r];
 }
 // ../../docs/site/write/index.mdx
-function qe(e) {
+function Ke(e) {
 	let t = {
 		a: "a",
 		h2: "h2",
 		p: "p",
 		...e.components
 	}, { Card: n, CardGroup: r } = t;
-	return n || Ye("Card", !0), r || Ye("CardGroup", !0), G(w, { children: [
-		G(t.h2, { children: "Why Helenite" }),
+	return n || Je("Card", !0), r || Je("CardGroup", !0), K(w, { children: [
+		K(t.h2, { children: "Why Helenite" }),
 		"\n",
-		G(t.p, { children: "You build an app with Claude Code, and then you have to ask where it runs and whether it is still up. Helenite gives each app one address, and the app stays in the folder Claude Code works in." }),
+		K(t.p, { children: "You build an app with Claude Code, and then you have to ask where it runs and whether it is still up. Helenite gives each app one address, and the app stays in the folder Claude Code works in." }),
 		"\n",
-		G(t.p, { children: "Like Obsidian: a vault of markdown notes you open on your computer, with Obsidian plugins and themes running in it." }),
+		K(t.p, { children: "Like Obsidian: a vault of markdown notes you open on your computer, with Obsidian plugins and themes running in it." }),
 		"\n",
-		G(t.p, { children: "Like VS Code: a workspace for working on code with an AI agent, with terminals, git and agent panes beside your notes, and a chat view over Claude Code's terminal." }),
+		K(t.p, { children: "Like VS Code: a workspace for working on code with an AI agent, with terminals, git and agent panes beside your notes, and a chat view over Claude Code's terminal." }),
 		"\n",
-		G(t.p, { children: "Scaffold an app with create-helenite, change it by chat with Claude Code, and see it in an app tab and at its address." }),
+		K(t.p, { children: "Scaffold an app with create-helenite, change it by chat with Claude Code, and see it in an app tab and at its address." }),
 		"\n",
-		G(t.p, { children: [
+		K(t.p, { children: [
 			"Read more: ",
-			G(t.a, {
+			K(t.a, {
 				href: "/build/vibe",
 				children: "The build loop"
 			}),
 			" and ",
-			G(t.a, {
+			K(t.a, {
 				href: "/build/publish",
 				children: "Addresses"
 			}),
 			"."
 		] }),
 		"\n",
-		G(t.h2, { children: "Write" }),
+		K(t.h2, { children: "Write" }),
 		"\n",
-		G(r, {
+		K(r, {
 			cols: 2,
 			children: [
-				G(n, {
+				K(n, {
 					title: "Markdown first",
 					href: "/write/markdown",
-					children: G(t.p, { children: "A Live Preview editor over plain markdown files. Obsidian plugins and themes keep working." })
+					children: K(t.p, { children: "A Live Preview editor over plain markdown files. Obsidian plugins and themes keep working." })
 				}),
-				G(n, {
+				K(n, {
 					title: "Vaults and Home",
 					href: "/write/vaults",
-					children: G(t.p, { children: "Switch vaults instantly. Each keeps its own layout, shortcuts and plugin settings." })
+					children: K(t.p, { children: "Switch vaults instantly. Each keeps its own layout, shortcuts and plugin settings." })
 				}),
-				G(n, {
+				K(n, {
 					title: "Files and search",
 					href: "/write/files",
-					children: G(t.p, { children: "A file explorer, a command palette, latest files and hotkeys for moving around quickly." })
+					children: K(t.p, { children: "A file explorer, a command palette, latest files and hotkeys for moving around quickly." })
 				}),
-				G(n, {
+				K(n, {
 					title: "Properties and boards",
 					href: "/write/properties",
-					children: G(t.p, { children: "Edit a note's properties in a form, and turn notes into a Kanban board." })
+					children: K(t.p, { children: "Edit a note's properties in a form, and turn notes into a Kanban board." })
 				}),
-				G(n, {
+				K(n, {
 					title: "Import",
 					href: "/write/import",
-					children: G(t.p, { children: "Bring in an Obsidian vault as it is." })
+					children: K(t.p, { children: "Bring in an Obsidian vault as it is." })
 				})
 			]
 		})
 	] });
 }
-function Je(e = {}) {
+function qe(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(qe, { ...e })
-	}) : qe(e);
+		children: K(Ke, { ...e })
+	}) : Ke(e);
 }
-function Ye(e, t) {
+function Je(e, t) {
 	throw Error("Expected " + (t ? "component" : "object") + " `" + e + "` to be defined: you likely forgot to import, pass, or provide it.");
 }
 // ../../docs/site/write/markdown.mdx
-function Xe(e) {
+function Ye(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -690,43 +690,43 @@ function Xe(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Notes are markdown files in a folder you own. The editor is built on CodeMirror 6 and shows formatting as you type (Live Preview), so there is nothing to export and no lock-in." }),
+	return K(w, { children: [
+		K(t.p, { children: "Notes are markdown files in a folder you own. The editor is built on CodeMirror 6 and shows formatting as you type (Live Preview), so there is nothing to export and no lock-in." }),
 		"\n",
-		G(t.p, { children: "Helenite implements the Obsidian plugin API, so community plugins and themes written for Obsidian load as they are." }),
+		K(t.p, { children: "Helenite implements the Obsidian plugin API, so community plugins and themes written for Obsidian load as they are." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Live Preview, Source and Reading views" }),
+			K(t.li, { children: "Live Preview, Source and Reading views" }),
 			"\n",
-			G(t.li, { children: "Obsidian-compatible plugins and themes" }),
+			K(t.li, { children: "Obsidian-compatible plugins and themes" }),
 			"\n",
-			G(t.li, { children: "Files stay readable in any other editor" }),
+			K(t.li, { children: "Files stay readable in any other editor" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/editor" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/editor" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/obsidian-api" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/obsidian-api" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/markdown-render" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/markdown-render" }) }),
 			"\n"
 		] })
 	] });
 }
-function Ze(e = {}) {
+function Xe(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Xe, { ...e })
-	}) : Xe(e);
+		children: K(Ye, { ...e })
+	}) : Ye(e);
 }
 // ../../docs/site/write/vaults.mdx
-function Qe(e) {
+function Ze(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -735,41 +735,41 @@ function Qe(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "A vault is a folder. Helenite keeps its own data in a Home folder, and each vault remembers how you left it: the open tabs and panes, the rail shortcuts, and which plugins are on with what settings." }),
+	return K(w, { children: [
+		K(t.p, { children: "A vault is a folder. Helenite keeps its own data in a Home folder, and each vault remembers how you left it: the open tabs and panes, the rail shortcuts, and which plugins are on with what settings." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Instant vault switching" }),
+			K(t.li, { children: "Instant vault switching" }),
 			"\n",
-			G(t.li, { children: "A saved layout per vault" }),
+			K(t.li, { children: "A saved layout per vault" }),
 			"\n",
-			G(t.li, { children: "Rail shortcuts per vault" }),
+			K(t.li, { children: "Rail shortcuts per vault" }),
 			"\n",
-			G(t.li, { children: "Plugin and settings overrides per vault" }),
+			K(t.li, { children: "Plugin and settings overrides per vault" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-vault-switcher" }) }),
+			K(t.li, { children: K(t.code, { children: "core-vault-switcher" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-switcher" }) }),
+			K(t.li, { children: K(t.code, { children: "core-switcher" }) }),
 			"\n"
 		] })
 	] });
 }
-function $e(e = {}) {
+function Qe(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Qe, { ...e })
-	}) : Qe(e);
+		children: K(Ze, { ...e })
+	}) : Ze(e);
 }
 // ../../docs/site/write/files.mdx
-function et(e) {
+function $e(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -778,45 +778,45 @@ function et(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Open any note with the command palette, jump back to what you touched last, and move through folders in the file explorer." }),
+	return K(w, { children: [
+		K(t.p, { children: "Open any note with the command palette, jump back to what you touched last, and move through folders in the file explorer." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "File explorer" }),
+			K(t.li, { children: "File explorer" }),
 			"\n",
-			G(t.li, { children: "Command palette" }),
+			K(t.li, { children: "Command palette" }),
 			"\n",
-			G(t.li, { children: "Latest files" }),
+			K(t.li, { children: "Latest files" }),
 			"\n",
-			G(t.li, { children: "Configurable hotkeys" }),
+			K(t.li, { children: "Configurable hotkeys" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-file-explorer" }) }),
+			K(t.li, { children: K(t.code, { children: "core-file-explorer" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-command-palette" }) }),
+			K(t.li, { children: K(t.code, { children: "core-command-palette" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-latest-files" }) }),
+			K(t.li, { children: K(t.code, { children: "core-latest-files" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-hotkeys" }) }),
+			K(t.li, { children: K(t.code, { children: "core-hotkeys" }) }),
 			"\n"
 		] })
 	] });
 }
-function tt(e = {}) {
+function et(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(et, { ...e })
-	}) : et(e);
+		children: K($e, { ...e })
+	}) : $e(e);
 }
 // ../../docs/site/write/properties.mdx
-function nt(e) {
+function tt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -825,37 +825,37 @@ function nt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Frontmatter shows as editable properties. The Kanban plugin builds a board whose cards are notes, so moving a card edits the note." }),
+	return K(w, { children: [
+		K(t.p, { children: "Frontmatter shows as editable properties. The Kanban plugin builds a board whose cards are notes, so moving a card edits the note." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Typed property editor" }),
+			K(t.li, { children: "Typed property editor" }),
 			"\n",
-			G(t.li, { children: "Kanban boards from notes" }),
+			K(t.li, { children: "Kanban boards from notes" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-properties" }) }),
+			K(t.li, { children: K(t.code, { children: "core-properties" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "helenite-kanban" }) }),
+			K(t.li, { children: K(t.code, { children: "helenite-kanban" }) }),
 			"\n"
 		] })
 	] });
 }
-function rt(e = {}) {
+function nt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(nt, { ...e })
-	}) : nt(e);
+		children: K(tt, { ...e })
+	}) : tt(e);
 }
 // ../../docs/site/write/import.mdx
-function it(e) {
+function rt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -864,94 +864,94 @@ function it(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Point the importer at an existing vault. Notes, attachments and settings come across, and plugins and themes are picked up by the compatibility layer." }),
+	return K(w, { children: [
+		K(t.p, { children: "Point the importer at an existing vault. Notes, attachments and settings come across, and plugins and themes are picked up by the compatibility layer." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Obsidian vaults" }),
+			K(t.li, { children: "Obsidian vaults" }),
 			"\n",
-			G(t.li, { children: "Nothing rewritten in your notes" }),
+			K(t.li, { children: "Nothing rewritten in your notes" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-importer" }) }),
+			K(t.li, { children: K(t.code, { children: "core-importer" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/importer" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/importer" }) }),
 			"\n"
 		] })
 	] });
 }
-function at(e = {}) {
+function it(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(it, { ...e })
-	}) : it(e);
+		children: K(rt, { ...e })
+	}) : rt(e);
 }
 // ../../docs/site/agents/index.mdx
-function ot(e) {
+function at(e) {
 	let t = {
 		p: "p",
 		...e.components
 	}, { Card: n, CardGroup: r } = t;
-	return n || ct("Card", !0), r || ct("CardGroup", !0), G(r, {
+	return n || st("Card", !0), r || st("CardGroup", !0), K(r, {
 		cols: 2,
 		children: [
-			G(n, {
+			K(n, {
 				title: "Chat over Claude Code",
 				href: "/agents/chat",
-				children: G(t.p, { children: "A chat view over Claude Code's own terminal session. Switch to the terminal and back at any time." })
+				children: K(t.p, { children: "A chat view over Claude Code's own terminal session. Switch to the terminal and back at any time." })
 			}),
-			G(n, {
+			K(n, {
 				title: "AI Harness",
 				href: "/agents/harness",
-				children: G(t.p, { children: "Terminal sessions for several agent CLIs in one pane." })
+				children: K(t.p, { children: "Terminal sessions for several agent CLIs in one pane." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Session notes",
 				href: "/agents/session-notes",
-				children: G(t.p, { children: "Every session is a live markdown note in Chats/." })
+				children: K(t.p, { children: "Every session is a live markdown note in Chats/." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Interactive questions",
 				href: "/agents/ask",
-				children: G(t.p, { children: "Agents ask you with widgets in the note, not with walls of text." })
+				children: K(t.p, { children: "Agents ask you with widgets in the note, not with walls of text." })
 			}),
-			G(n, {
+			K(n, {
 				title: "IDE and MCP bridge",
 				href: "/agents/ide",
-				children: G(t.p, { children: "Agents can see what is open and act in the app through MCP." })
+				children: K(t.p, { children: "Agents can see what is open and act in the app through MCP." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Reusable agents",
 				href: "/agents/reusable",
-				children: G(t.p, { children: "Save an agent, run it on a schedule, and catch up on missed runs." })
+				children: K(t.p, { children: "Save an agent, run it on a schedule, and catch up on missed runs." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Subagents and inbox",
 				href: "/agents/subagents",
-				children: G(t.p, { children: "Agents hand work to subagents, and results land in one inbox." })
+				children: K(t.p, { children: "Agents hand work to subagents, and results land in one inbox." })
 			})
 		]
 	});
 }
-function st(e = {}) {
+function ot(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(ot, { ...e })
-	}) : ot(e);
+		children: K(at, { ...e })
+	}) : at(e);
 }
-function ct(e, t) {
+function st(e, t) {
 	throw Error("Expected " + (t ? "component" : "object") + " `" + e + "` to be defined: you likely forgot to import, pass, or provide it.");
 }
 // ../../docs/site/agents/chat.mdx
-function lt(e) {
+function ct(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -960,43 +960,43 @@ function lt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Claude Code runs in a real terminal, and Helenite draws a chat over that same session. Tool calls read as plain lines, a changed file is one card, and a question the agent asks is a card you answer in place. Switch to the terminal for a slash command and come back; it is one session." }),
+	return K(w, { children: [
+		K(t.p, { children: "Claude Code runs in a real terminal, and Helenite draws a chat over that same session. Tool calls read as plain lines, a changed file is one card, and a question the agent asks is a card you answer in place. Switch to the terminal for a slash command and come back; it is one session." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Chat and terminal share one live session" }),
+			K(t.li, { children: "Chat and terminal share one live session" }),
 			"\n",
-			G(t.li, { children: "Questions and changed files as cards" }),
+			K(t.li, { children: "Questions and changed files as cards" }),
 			"\n",
-			G(t.li, { children: "Paste a screenshot; usage shows as rings; Stop ends a turn" }),
+			K(t.li, { children: "Paste a screenshot; usage shows as rings; Stop ends a turn" }),
 			"\n",
-			G(t.li, { children: "Codex, Gemini CLI and OpenCode get the same chat" }),
+			K(t.li, { children: "Codex, Gemini CLI and OpenCode get the same chat" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-terminal" }) }),
+			K(t.li, { children: K(t.code, { children: "core-terminal" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-chats" }) }),
+			K(t.li, { children: K(t.code, { children: "core-chats" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-ask-widgets" }) }),
+			K(t.li, { children: K(t.code, { children: "core-ask-widgets" }) }),
 			"\n"
 		] })
 	] });
 }
-function ut(e = {}) {
+function lt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(lt, { ...e })
-	}) : lt(e);
+		children: K(ct, { ...e })
+	}) : ct(e);
 }
 // ../../docs/site/agents/harness.mdx
-function dt(e) {
+function ut(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1005,39 +1005,39 @@ function dt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "A pane hosts real terminal sessions, so any command-line agent works. A pty host keeps sessions running while you move around the app." }),
+	return K(w, { children: [
+		K(t.p, { children: "A pane hosts real terminal sessions, so any command-line agent works. A pty host keeps sessions running while you move around the app." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Several CLIs side by side" }),
+			K(t.li, { children: "Several CLIs side by side" }),
 			"\n",
-			G(t.li, { children: "Real terminals, with a chat view over the same session" }),
+			K(t.li, { children: "Real terminals, with a chat view over the same session" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-terminal" }) }),
+			K(t.li, { children: K(t.code, { children: "core-terminal" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/pty-host" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/pty-host" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/harnesses" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/harnesses" }) }),
 			"\n"
 		] })
 	] });
 }
-function ft(e = {}) {
+function dt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(dt, { ...e })
-	}) : dt(e);
+		children: K(ut, { ...e })
+	}) : ut(e);
 }
 // ../../docs/site/agents/session-notes.mdx
-function pt(e) {
+function ft(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1046,39 +1046,39 @@ function pt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "The conversation is written into a note as it happens, so you can search it, link to it and keep it with the rest of the vault." }),
+	return K(w, { children: [
+		K(t.p, { children: "The conversation is written into a note as it happens, so you can search it, link to it and keep it with the rest of the vault." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Live markdown transcript" }),
+			K(t.li, { children: "Live markdown transcript" }),
 			"\n",
-			G(t.li, { children: "Stored in the vault's Chats folder" }),
+			K(t.li, { children: "Stored in the vault's Chats folder" }),
 			"\n",
-			G(t.li, { children: "Kept in sync with the session" }),
+			K(t.li, { children: "Kept in sync with the session" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-chats" }) }),
+			K(t.li, { children: K(t.code, { children: "core-chats" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-session-sync" }) }),
+			K(t.li, { children: K(t.code, { children: "core-session-sync" }) }),
 			"\n"
 		] })
 	] });
 }
-function mt(e = {}) {
+function pt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(pt, { ...e })
-	}) : pt(e);
+		children: K(ft, { ...e })
+	}) : ft(e);
 }
 // ../../docs/site/agents/ask.mdx
-function ht(e) {
+function mt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1087,35 +1087,35 @@ function ht(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "When an agent needs a decision it draws a choice, a form or a review of a document in the session note, and your answer goes back to it." }),
+	return K(w, { children: [
+		K(t.p, { children: "When an agent needs a decision it draws a choice, a form or a review of a document in the session note, and your answer goes back to it." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Choices and forms in the note" }),
+			K(t.li, { children: "Choices and forms in the note" }),
 			"\n",
-			G(t.li, { children: "Document review with comments" }),
+			K(t.li, { children: "Document review with comments" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-ask-widgets" }) }),
+			K(t.li, { children: K(t.code, { children: "core-ask-widgets" }) }),
 			"\n"
 		] })
 	] });
 }
-function gt(e = {}) {
+function ht(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(ht, { ...e })
-	}) : ht(e);
+		children: K(mt, { ...e })
+	}) : mt(e);
 }
 // ../../docs/site/agents/ide.mdx
-function _t(e) {
+function gt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1124,37 +1124,37 @@ function _t(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "A bridge exposes the open files, the selection and the app's own tools to agents, so they work inside Helenite rather than beside it." }),
+	return K(w, { children: [
+		K(t.p, { children: "A bridge exposes the open files, the selection and the app's own tools to agents, so they work inside Helenite rather than beside it." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Open files and selection" }),
+			K(t.li, { children: "Open files and selection" }),
 			"\n",
-			G(t.li, { children: "App tools over MCP" }),
+			K(t.li, { children: "App tools over MCP" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/agent-bridge" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/agent-bridge" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/mcp-policy" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/mcp-policy" }) }),
 			"\n"
 		] })
 	] });
 }
-function vt(e = {}) {
+function _t(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(_t, { ...e })
-	}) : _t(e);
+		children: K(gt, { ...e })
+	}) : gt(e);
 }
 // ../../docs/site/agents/reusable.mdx
-function yt(e) {
+function vt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1163,39 +1163,39 @@ function yt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "An agent is a saved brief with what it runs on, what starts it and what it may do. Scheduled runs that were missed while the computer slept run when it wakes." }),
+	return K(w, { children: [
+		K(t.p, { children: "An agent is a saved brief with what it runs on, what starts it and what it may do. Scheduled runs that were missed while the computer slept run when it wakes." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Saved agents" }),
+			K(t.li, { children: "Saved agents" }),
 			"\n",
-			G(t.li, { children: "Scheduled and catch-up runs" }),
+			K(t.li, { children: "Scheduled and catch-up runs" }),
 			"\n",
-			G(t.li, { children: "Permissions per agent" }),
+			K(t.li, { children: "Permissions per agent" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-agents" }) }),
+			K(t.li, { children: K(t.code, { children: "core-agents" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/agents" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/agents" }) }),
 			"\n"
 		] })
 	] });
 }
-function bt(e = {}) {
+function yt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(yt, { ...e })
-	}) : yt(e);
+		children: K(vt, { ...e })
+	}) : vt(e);
 }
 // ../../docs/site/agents/subagents.mdx
-function xt(e) {
+function bt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1204,94 +1204,94 @@ function xt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Work an agent delegates shows as its own run. The Agent Inbox collects what needs you: questions, results and failures." }),
+	return K(w, { children: [
+		K(t.p, { children: "Work an agent delegates shows as its own run. The Agent Inbox collects what needs you: questions, results and failures." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Subagent runs" }),
+			K(t.li, { children: "Subagent runs" }),
 			"\n",
-			G(t.li, { children: "One inbox for everything waiting on you" }),
+			K(t.li, { children: "One inbox for everything waiting on you" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-subagents" }) }),
+			K(t.li, { children: K(t.code, { children: "core-subagents" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-agent-inbox" }) }),
+			K(t.li, { children: K(t.code, { children: "core-agent-inbox" }) }),
 			"\n"
 		] })
 	] });
 }
-function St(e = {}) {
+function xt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(xt, { ...e })
-	}) : xt(e);
+		children: K(bt, { ...e })
+	}) : bt(e);
 }
 // ../../docs/site/ship/index.mdx
-function Ct(e) {
+function St(e) {
 	let t = {
 		p: "p",
 		...e.components
 	}, { Card: n, CardGroup: r } = t;
-	return n || Tt("Card", !0), r || Tt("CardGroup", !0), G(r, {
+	return n || wt("Card", !0), r || wt("CardGroup", !0), K(r, {
 		cols: 2,
 		children: [
-			G(n, {
+			K(n, {
 				title: "Work Queue",
 				href: "/ship/queue",
-				children: G(t.p, { children: "Tickets that agents pick up, with a log you can read." })
+				children: K(t.p, { children: "Tickets that agents pick up, with a log you can read." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Interactive design docs",
 				href: "/ship/docs",
-				children: G(t.p, { children: "Documents with wireframe, concept and mockup blocks." })
+				children: K(t.p, { children: "Documents with wireframe, concept and mockup blocks." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Web browser",
 				href: "/ship/browser",
-				children: G(t.p, { children: "A built-in browser that blocks ads and cookie banners." })
+				children: K(t.p, { children: "A built-in browser that blocks ads and cookie banners." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Git manager",
 				href: "/ship/git",
-				children: G(t.p, { children: "Branches, changes and commits without leaving the app." })
+				children: K(t.p, { children: "Branches, changes and commits without leaving the app." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Accounts",
 				href: "/ship/accounts",
-				children: G(t.p, { children: "Connect GitHub, GitLab, Google, Apple, AWS, GCP and mail." })
+				children: K(t.p, { children: "Connect GitHub, GitLab, Google, Apple, AWS, GCP and mail." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Usage and logs",
 				href: "/ship/usage",
-				children: G(t.p, { children: "See what your agents and models used, and what they said." })
+				children: K(t.p, { children: "See what your agents and models used, and what they said." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Local models and speech",
 				href: "/ship/local",
-				children: G(t.p, { children: "Run a local language model and use Apple speech on your Mac." })
+				children: K(t.p, { children: "Run a local language model and use Apple speech on your Mac." })
 			})
 		]
 	});
 }
-function wt(e = {}) {
+function Ct(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Ct, { ...e })
-	}) : Ct(e);
+		children: K(St, { ...e })
+	}) : St(e);
 }
-function Tt(e, t) {
+function wt(e, t) {
 	throw Error("Expected " + (t ? "component" : "object") + " `" + e + "` to be defined: you likely forgot to import, pass, or provide it.");
 }
 // ../../docs/site/ship/queue.mdx
-function Et(e) {
+function Tt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1300,35 +1300,35 @@ function Et(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "A queue of tasks, each with a status, a log and the branch it was built on. You can comment on a ticket and an agent carries on from there." }),
+	return K(w, { children: [
+		K(t.p, { children: "A queue of tasks, each with a status, a log and the branch it was built on. You can comment on a ticket and an agent carries on from there." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Tickets with a readable log" }),
+			K(t.li, { children: "Tickets with a readable log" }),
 			"\n",
-			G(t.li, { children: "Agents work a ticket on its own branch" }),
+			K(t.li, { children: "Agents work a ticket on its own branch" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-work-queue" }) }),
+			K(t.li, { children: K(t.code, { children: "core-work-queue" }) }),
 			"\n"
 		] })
 	] });
 }
-function Dt(e = {}) {
+function Et(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Et, { ...e })
-	}) : Et(e);
+		children: K(Tt, { ...e })
+	}) : Tt(e);
 }
 // ../../docs/site/ship/docs.mdx
-function Ot(e) {
+function Dt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1337,37 +1337,37 @@ function Ot(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "A design doc can sketch a screen, demo a behavior or show the real look of a screen right in the note, instead of describing it in prose." }),
+	return K(w, { children: [
+		K(t.p, { children: "A design doc can sketch a screen, demo a behavior or show the real look of a screen right in the note, instead of describing it in prose." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "wireframe blocks" }),
+			K(t.li, { children: "wireframe blocks" }),
 			"\n",
-			G(t.li, { children: "concept blocks" }),
+			K(t.li, { children: "concept blocks" }),
 			"\n",
-			G(t.li, { children: "mockup blocks that use the app's own styles" }),
+			K(t.li, { children: "mockup blocks that use the app's own styles" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-docs" }) }),
+			K(t.li, { children: K(t.code, { children: "core-docs" }) }),
 			"\n"
 		] })
 	] });
 }
-function kt(e = {}) {
+function Ot(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Ot, { ...e })
-	}) : Ot(e);
+		children: K(Dt, { ...e })
+	}) : Dt(e);
 }
 // ../../docs/site/ship/browser.mdx
-function At(e) {
+function kt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1376,37 +1376,37 @@ function At(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Open pages beside your notes. Ads and cookie prompts are blocked, and agents can read and drive the same pages." }),
+	return K(w, { children: [
+		K(t.p, { children: "Open pages beside your notes. Ads and cookie prompts are blocked, and agents can read and drive the same pages." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Ad and cookie blocking" }),
+			K(t.li, { children: "Ad and cookie blocking" }),
 			"\n",
-			G(t.li, { children: "Usable by agents" }),
+			K(t.li, { children: "Usable by agents" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-web-browser" }) }),
+			K(t.li, { children: K(t.code, { children: "core-web-browser" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/web-browser" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/web-browser" }) }),
 			"\n"
 		] })
 	] });
 }
-function jt(e = {}) {
+function At(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(At, { ...e })
-	}) : At(e);
+		children: K(kt, { ...e })
+	}) : kt(e);
 }
 // ../../docs/site/ship/git.mdx
-function Mt(e) {
+function jt(e) {
 	let t = {
 		code: "code",
 		li: "li",
@@ -1415,83 +1415,209 @@ function Mt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "See what changed, stage it, commit it and switch branches." }),
+	return K(w, { children: [
+		K(t.p, { children: "See what changed, stage it, commit it and switch branches." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Changes and commits" }),
+			K(t.li, { children: "Changes and commits" }),
 			"\n",
-			G(t.li, { children: "Branches" }),
+			K(t.li, { children: "Branches" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "git-manager" }) }),
+			K(t.li, { children: K(t.code, { children: "git-manager" }) }),
 			"\n"
 		] })
 	] });
 }
-function Nt(e = {}) {
+function Mt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Mt, { ...e })
-	}) : Mt(e);
+		children: K(jt, { ...e })
+	}) : jt(e);
 }
 // ../../docs/site/ship/accounts.mdx
-function Pt(e) {
+function Nt(e) {
 	let t = {
+		a: "a",
 		code: "code",
+		h2: "h2",
 		li: "li",
 		p: "p",
 		strong: "strong",
 		ul: "ul",
 		...e.components
-	};
-	return G(w, { children: [
-		G(t.p, { children: "Accounts are set up once and shared with the plugins and agents you allow, so a tool can use a connection without handling the secret." }),
+	}, { Step: n, Steps: r, Warning: i } = t;
+	return n || Ft("Step", !0), r || Ft("Steps", !0), i || Ft("Warning", !0), K(w, { children: [
+		K(t.p, { children: "Accounts are set up once and shared with the plugins and agents you allow, so a tool can use a connection without handling the secret." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "GitHub, GitLab, Google, Apple" }),
+			K(t.li, { children: "GitHub, GitLab, Google, Apple" }),
 			"\n",
-			G(t.li, { children: "AWS, GCP and IMAP mail" }),
+			K(t.li, { children: "AWS, GCP and IMAP mail" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-account-github" }) }),
+			K(t.li, { children: K(t.code, { children: "core-account-github" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-account-gitlab" }) }),
+			K(t.li, { children: K(t.code, { children: "core-account-gitlab" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-account-google" }) }),
+			K(t.li, { children: K(t.code, { children: "core-account-google" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-account-apple" }) }),
+			K(t.li, { children: K(t.code, { children: "core-account-apple" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-account-aws" }) }),
+			K(t.li, { children: K(t.code, { children: "core-account-aws" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-account-gcp" }) }),
+			K(t.li, { children: K(t.code, { children: "core-account-gcp" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-account-imap" }) }),
+			K(t.li, { children: K(t.code, { children: "core-account-imap" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/accounts" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/accounts" }) }),
 			"\n"
-		] })
+		] }),
+		"\n",
+		K(t.h2, { children: "Set up a Google OAuth client" }),
+		"\n",
+		K(t.p, { children: [
+			"A Google account signs in through your own Google OAuth client. You create it once, in Google Cloud Console, and every Google account you add uses it. Helenite asks for it on the ",
+			K(t.strong, { children: "Connect Google" }),
+			" page (Settings → Accounts → Add account → Google), and only in Home."
+		] }),
+		"\n",
+		K(r, { children: [
+			K(n, {
+				title: "Create a Google Cloud project",
+				children: K(t.p, { children: [
+					"Open ",
+					K(t.a, {
+						href: "https://console.cloud.google.com/projectcreate",
+						children: "Google Cloud Console"
+					}),
+					" and create a project, for example \"Helenite\". Any name works."
+				] })
+			}),
+			K(n, {
+				title: "Enable the APIs",
+				children: K(t.p, { children: [
+					"In ",
+					K(t.strong, { children: "APIs & Services → Library" }),
+					", enable the ",
+					K(t.strong, { children: "Gmail API" }),
+					" and the ",
+					K(t.strong, { children: "Google Calendar API" }),
+					". Enable only the ones you will use. Calendar reads use the scope ",
+					K(t.code, { children: "https://www.googleapis.com/auth/calendar.readonly" }),
+					"."
+				] })
+			}),
+			K(n, {
+				title: "Configure the OAuth consent screen",
+				children: K(t.p, { children: [
+					"In ",
+					K(t.strong, { children: "APIs & Services → OAuth consent screen" }),
+					" (called ",
+					K(t.strong, { children: "Google Auth Platform" }),
+					" in newer consoles), choose ",
+					K(t.strong, { children: "External" }),
+					" (or ",
+					K(t.strong, { children: "Internal" }),
+					" for a Workspace organisation), enter an app name and your email, and save. While the app is in ",
+					K(t.strong, { children: "Testing" }),
+					", add your own Google address under ",
+					K(t.strong, { children: "Test users" }),
+					"."
+				] })
+			}),
+			K(n, {
+				title: "Create an OAuth client of type Desktop app",
+				children: K(t.p, { children: [
+					"In ",
+					K(t.strong, { children: "APIs & Services → Credentials" }),
+					" (or ",
+					K(t.strong, { children: "Clients" }),
+					"), choose ",
+					K(t.strong, { children: "Create credentials → OAuth client ID" }),
+					", set ",
+					K(t.strong, { children: "Application type" }),
+					" to ",
+					K(t.strong, { children: "Desktop app" }),
+					", name it, and create it."
+				] })
+			}),
+			K(n, {
+				title: "Paste the Client ID and secret",
+				children: K(t.p, { children: [
+					"Copy the ",
+					K(t.strong, { children: "Client ID" }),
+					" (it ends in ",
+					K(t.code, { children: ".apps.googleusercontent.com" }),
+					") and the ",
+					K(t.strong, { children: "Client secret" }),
+					" into the Connect Google page, then choose ",
+					K(t.strong, { children: "Connect Google" }),
+					"."
+				] })
+			})
+		] }),
+		"\n",
+		K(t.p, { children: K(t.strong, { children: "Authorized JavaScript origins and Redirect URIs" }) }),
+		"\n",
+		K(t.ul, { children: [
+			"\n",
+			K(t.li, { children: [K(t.strong, { children: "Authorized JavaScript origins" }), " list the websites allowed to start a sign-in from a browser page. Helenite signs in from the desktop app, not a website, so it uses none."] }),
+			"\n",
+			K(t.li, { children: [
+				K(t.strong, { children: "Authorized redirect URIs" }),
+				" list the addresses Google may send you back to after you sign in. Helenite listens on ",
+				K(t.code, { children: "http://127.0.0.1:<port>/callback" }),
+				", with a new free port for each sign-in."
+			] }),
+			"\n",
+			K(t.li, { children: [
+				"A ",
+				K(t.strong, { children: "Desktop app" }),
+				" client does not show either field: Google accepts any ",
+				K(t.code, { children: "127.0.0.1" }),
+				" port for it. That is why Helenite needs a Desktop app client."
+			] }),
+			"\n",
+			K(t.li, { children: [
+				"A ",
+				K(t.strong, { children: "Web application" }),
+				" client does not work. It needs each redirect URI written exactly, port included, and the port changes every time."
+			] }),
+			"\n"
+		] }),
+		"\n",
+		K(i, { children: K(t.p, { children: [
+			"While the consent screen is in ",
+			K(t.strong, { children: "Testing" }),
+			", Google signs you out every 7 days, and only the test users you listed can sign in. Work (Workspace) accounts may be blocked by your admin."
+		] }) }),
+		"\n",
+		K(t.p, { children: "If a connector reports \"set up your Google OAuth client in Settings → Accounts → Add account → Google first\", no client is saved yet: follow the steps above." })
 	] });
 }
-function Ft(e = {}) {
+function Pt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Pt, { ...e })
-	}) : Pt(e);
+		children: K(Nt, { ...e })
+	}) : Nt(e);
+}
+function Ft(e, t) {
+	throw Error("Expected " + (t ? "component" : "object") + " `" + e + "` to be defined: you likely forgot to import, pass, or provide it.");
 }
 // ../../docs/site/ship/usage.mdx
 function It(e) {
@@ -1503,33 +1629,33 @@ function It(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Usage shows tokens and cost over time. The LLM log keeps each request so you can inspect what was sent." }),
+	return K(w, { children: [
+		K(t.p, { children: "Usage shows tokens and cost over time. The LLM log keeps each request so you can inspect what was sent." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Usage over time" }),
+			K(t.li, { children: "Usage over time" }),
 			"\n",
-			G(t.li, { children: "A log of model requests" }),
+			K(t.li, { children: "A log of model requests" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-usage" }) }),
+			K(t.li, { children: K(t.code, { children: "core-usage" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-llm-log" }) }),
+			K(t.li, { children: K(t.code, { children: "core-llm-log" }) }),
 			"\n"
 		] })
 	] });
 }
 function Lt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(It, { ...e })
+		children: K(It, { ...e })
 	}) : It(e);
 }
 // ../../docs/site/ship/local.mdx
@@ -1542,37 +1668,37 @@ function Rt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "A local model runs on your machine. On a Mac, Apple's on-device models and speech recognition are available to the app." }),
+	return K(w, { children: [
+		K(t.p, { children: "A local model runs on your machine. On a Mac, Apple's on-device models and speech recognition are available to the app." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Local LLM" }),
+			K(t.li, { children: "Local LLM" }),
 			"\n",
-			G(t.li, { children: "Apple on-device models" }),
+			K(t.li, { children: "Apple on-device models" }),
 			"\n",
-			G(t.li, { children: "Apple speech" }),
+			K(t.li, { children: "Apple speech" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/local-llm" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/local-llm" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/local-llm-apple" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/local-llm-apple" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/local-speech-apple" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/local-speech-apple" }) }),
 			"\n"
 		] })
 	] });
 }
 function zt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Rt, { ...e })
+		children: K(Rt, { ...e })
 	}) : Rt(e);
 }
 // ../../docs/site/build/index.mdx
@@ -1581,47 +1707,47 @@ function Bt(e) {
 		p: "p",
 		...e.components
 	}, { Card: n, CardGroup: r } = t;
-	return n || Ht("Card", !0), r || Ht("CardGroup", !0), G(r, {
+	return n || Ht("Card", !0), r || Ht("CardGroup", !0), K(r, {
 		cols: 2,
 		children: [
-			G(n, {
+			K(n, {
 				title: "Micro-apps",
 				href: "/build/apps",
-				children: G(t.p, { children: "Small apps that run in a sandbox and read your notes." })
+				children: K(t.p, { children: "Small apps that run in a sandbox and read your notes." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Connectors",
 				href: "/build/connectors",
-				children: G(t.p, { children: "Let an app use a service without ever seeing the secret." })
+				children: K(t.p, { children: "Let an app use a service without ever seeing the secret." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Design System",
 				href: "/build/design-system",
-				children: G(t.p, { children: "One set of parts and tokens for plugins, apps and themes." })
+				children: K(t.p, { children: "One set of parts and tokens for plugins, apps and themes." })
 			}),
-			G(n, {
+			K(n, {
 				title: "create-helenite",
 				href: "/build/create",
-				children: G(t.p, { children: "A command that scaffolds a plugin, app or theme." })
+				children: K(t.p, { children: "A command that scaffolds a plugin, app or theme." })
 			}),
-			G(n, {
+			K(n, {
 				title: "Publishing and addresses",
 				href: "/build/publish",
-				children: G(t.p, { children: "Open a vault or an app at a web address, for the people you invite." })
+				children: K(t.p, { children: "Open a vault or an app at a web address, for the people you invite." })
 			}),
-			G(n, {
+			K(n, {
 				title: "The build loop",
 				href: "/build/vibe",
-				children: G(t.p, { children: "Scaffold an app, change it by chat with Claude Code, and see it at its address." })
+				children: K(t.p, { children: "Scaffold an app, change it by chat with Claude Code, and see it at its address." })
 			})
 		]
 	});
 }
 function Vt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Bt, { ...e })
+		children: K(Bt, { ...e })
 	}) : Bt(e);
 }
 function Ht(e, t) {
@@ -1638,44 +1764,44 @@ function Ut(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "An app is a folder with a manifest and a script. It runs in a sandboxed frame with no network and no direct access to your files; it asks for what it needs and you approve it." }),
+	return K(w, { children: [
+		K(t.p, { children: "An app is a folder with a manifest and a script. It runs in a sandboxed frame with no network and no direct access to your files; it asks for what it needs and you approve it." }),
 		"\n",
-		G(t.p, { children: "The same app opens in a tab, in the sidebar or embedded in a note." }),
+		K(t.p, { children: "The same app opens in a tab, in the sidebar or embedded in a note." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Sandboxed, with approved permissions" }),
+			K(t.li, { children: "Sandboxed, with approved permissions" }),
 			"\n",
-			G(t.li, { children: "Tab, sidebar or embed" }),
+			K(t.li, { children: "Tab, sidebar or embed" }),
 			"\n",
-			G(t.li, { children: "Back and Forward work in every app" }),
+			K(t.li, { children: "Back and Forward work in every app" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.a, {
+		K(t.p, { children: K(t.a, {
 			href: "helenite://app/plugin-studio",
 			children: "Open Plugin Studio"
 		}) }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-app-host" }) }),
+			K(t.li, { children: K(t.code, { children: "core-app-host" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-apps" }) }),
+			K(t.li, { children: K(t.code, { children: "core-apps" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/apps-runtime" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/apps-runtime" }) }),
 			"\n"
 		] })
 	] });
 }
 function Wt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Ut, { ...e })
+		children: K(Ut, { ...e })
 	}) : Ut(e);
 }
 // ../../docs/site/build/connectors.mdx
@@ -1688,31 +1814,31 @@ function Gt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "A connector describes a service. The app asks to call it and Helenite adds the credential, so the key never reaches the app." }),
+	return K(w, { children: [
+		K(t.p, { children: "A connector describes a service. The app asks to call it and Helenite adds the credential, so the key never reaches the app." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Secrets stay outside apps" }),
+			K(t.li, { children: "Secrets stay outside apps" }),
 			"\n",
-			G(t.li, { children: "Described once, used by many apps" }),
+			K(t.li, { children: "Described once, used by many apps" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "extras/packages/connectors" }) }),
+			K(t.li, { children: K(t.code, { children: "extras/packages/connectors" }) }),
 			"\n"
 		] })
 	] });
 }
 function Kt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Gt, { ...e })
+		children: K(Gt, { ...e })
 	}) : Gt(e);
 }
 // ../../docs/site/build/design-system.mdx
@@ -1726,40 +1852,40 @@ function qt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "The parts in @helenite/ui-kit give every plugin and app the same buttons, cards and lists, and follow the active theme, light or dark." }),
+	return K(w, { children: [
+		K(t.p, { children: "The parts in @helenite/ui-kit give every plugin and app the same buttons, cards and lists, and follow the active theme, light or dark." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Parts and design tokens" }),
+			K(t.li, { children: "Parts and design tokens" }),
 			"\n",
-			G(t.li, { children: "Light and dark from the theme" }),
+			K(t.li, { children: "Light and dark from the theme" }),
 			"\n",
-			G(t.li, { children: "A check that finds hand-built controls" }),
+			K(t.li, { children: "A check that finds hand-built controls" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.a, {
+		K(t.p, { children: K(t.a, {
 			href: "helenite://app/design-system",
 			children: "Open Design System"
 		}) }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "@helenite/ui-kit" }) }),
+			K(t.li, { children: K(t.code, { children: "@helenite/ui-kit" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "@helenite/base-theme" }) }),
+			K(t.li, { children: K(t.code, { children: "@helenite/base-theme" }) }),
 			"\n"
 		] })
 	] });
 }
 function Jt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(qt, { ...e })
+		children: K(qt, { ...e })
 	}) : qt(e);
 }
 // ../../docs/site/build/create.mdx
@@ -1772,41 +1898,41 @@ function Yt(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: [
+	return K(w, { children: [
+		K(t.p, { children: [
 			"Run it to start a Vite and Preact app, a plugin project or a theme with the right files and checks already in place. ",
-			G(t.code, { children: "--template app-docs" }),
+			K(t.code, { children: "--template app-docs" }),
 			" starts a docs site: pages written in Mintlify's format (",
-			G(t.code, { children: "docs.json" }),
+			K(t.code, { children: "docs.json" }),
 			" and ",
-			G(t.code, { children: ".mdx" }),
+			K(t.code, { children: ".mdx" }),
 			"), drawn with Helenite's design-system parts."
 		] }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "Plugins, apps and themes" }),
+			K(t.li, { children: "Plugins, apps and themes" }),
 			"\n",
-			G(t.li, { children: "Vite and Preact for apps" }),
+			K(t.li, { children: "Vite and Preact for apps" }),
 			"\n",
-			G(t.li, { children: "Docs sites from Mintlify-format pages" }),
+			K(t.li, { children: "Docs sites from Mintlify-format pages" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/create-helenite" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/create-helenite" }) }),
 			"\n"
 		] })
 	] });
 }
 function Xt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Yt, { ...e })
+		children: K(Yt, { ...e })
 	}) : Yt(e);
 }
 // ../../docs/site/build/publish.mdx
@@ -1819,37 +1945,37 @@ function Zt(e) {
 		ul: "ul",
 		...e.components
 	}, { Note: n } = t;
-	return n || $t("Note", !0), G(w, { children: [
-		G(t.p, { children: "Publishing puts a vault or an app at a web address such as name.helenite.app. Your computer connects out to helenite.app, so there is no tunnel to set up, and visitors sign in with an invite link or Google before they see anything." }),
+	return n || $t("Note", !0), K(w, { children: [
+		K(t.p, { children: "Publishing puts a vault or an app at a web address such as name.helenite.app. Your computer connects out to helenite.app, so there is no tunnel to set up, and visitors sign in with an invite link or Google before they see anything." }),
 		"\n",
-		G(n, { children: G(t.p, { children: "Readable while your computer is off (Cloud) is planned and not available yet." }) }),
+		K(n, { children: K(t.p, { children: "Readable while your computer is off (Cloud) is planned and not available yet." }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "A free name.helenite.app address" }),
+			K(t.li, { children: "A free name.helenite.app address" }),
 			"\n",
-			G(t.li, { children: "Invite links or Google sign-in" }),
+			K(t.li, { children: "Invite links or Google sign-in" }),
 			"\n",
-			G(t.li, { children: "Cloud: planned" }),
+			K(t.li, { children: "Cloud: planned" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-publish" }) }),
+			K(t.li, { children: K(t.code, { children: "core-publish" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "services/relay" }) }),
+			K(t.li, { children: K(t.code, { children: "services/relay" }) }),
 			"\n"
 		] })
 	] });
 }
 function Qt(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(Zt, { ...e })
+		children: K(Zt, { ...e })
 	}) : Zt(e);
 }
 function $t(e, t) {
@@ -1865,41 +1991,41 @@ function en(e) {
 		ul: "ul",
 		...e.components
 	};
-	return G(w, { children: [
-		G(t.p, { children: "Start an app with create-helenite in your vault. Ask Claude Code, in a terminal pane beside it, to change it. The app reloads in its tab as it is rebuilt, and once published it is at the same address every time." }),
+	return K(w, { children: [
+		K(t.p, { children: "Start an app with create-helenite in your vault. Ask Claude Code, in a terminal pane beside it, to change it. The app reloads in its tab as it is rebuilt, and once published it is at the same address every time." }),
 		"\n",
-		G(t.p, { children: "This guide is built the same way: its pages are written in Mintlify's format and drawn by Helenite, in an app tab and at its published address." }),
+		K(t.p, { children: "This guide is built the same way: its pages are written in Mintlify's format and drawn by Helenite, in an app tab and at its published address." }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: "create-helenite scaffolds the app" }),
+			K(t.li, { children: "create-helenite scaffolds the app" }),
 			"\n",
-			G(t.li, { children: "Claude Code works in the same folder" }),
+			K(t.li, { children: "Claude Code works in the same folder" }),
 			"\n",
-			G(t.li, { children: "A sandboxed app tab and a web address" }),
+			K(t.li, { children: "A sandboxed app tab and a web address" }),
 			"\n"
 		] }),
 		"\n",
-		G(t.p, { children: G(t.strong, { children: "Where it lives" }) }),
+		K(t.p, { children: K(t.strong, { children: "Where it lives" }) }),
 		"\n",
-		G(t.ul, { children: [
+		K(t.ul, { children: [
 			"\n",
-			G(t.li, { children: G(t.code, { children: "packages/create-helenite" }) }),
+			K(t.li, { children: K(t.code, { children: "packages/create-helenite" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-terminal" }) }),
+			K(t.li, { children: K(t.code, { children: "core-terminal" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-app-host" }) }),
+			K(t.li, { children: K(t.code, { children: "core-app-host" }) }),
 			"\n",
-			G(t.li, { children: G(t.code, { children: "core-publish" }) }),
+			K(t.li, { children: K(t.code, { children: "core-publish" }) }),
 			"\n"
 		] })
 	] });
 }
 function tn(e = {}) {
 	let { wrapper: t } = e.components || {};
-	return t ? G(t, {
+	return t ? K(t, {
 		...e,
-		children: G(en, { ...e })
+		children: K(en, { ...e })
 	}) : en(e);
 }
 // \0docs:site
@@ -2069,121 +2195,121 @@ var nn = /* @__PURE__ */ t({
 		path: "write/index",
 		title: "Overview",
 		description: "A markdown workspace that keeps your notes as plain files.",
-		Content: Je
+		Content: qe
 	},
 	{
 		path: "write/markdown",
 		title: "Markdown first",
 		description: "A Live Preview editor over plain markdown files. Obsidian plugins and themes keep working.",
-		Content: Ze
+		Content: Xe
 	},
 	{
 		path: "write/vaults",
 		title: "Vaults and Home",
 		description: "Switch vaults instantly. Each keeps its own layout, shortcuts and plugin settings.",
-		Content: $e
+		Content: Qe
 	},
 	{
 		path: "write/files",
 		title: "Files and search",
 		description: "A file explorer, a command palette, latest files and hotkeys for moving around quickly.",
-		Content: tt
+		Content: et
 	},
 	{
 		path: "write/properties",
 		title: "Properties and boards",
 		description: "Edit a note's properties in a form, and turn notes into a Kanban board.",
-		Content: rt
+		Content: nt
 	},
 	{
 		path: "write/import",
 		title: "Import",
 		description: "Bring in an Obsidian vault as it is.",
-		Content: at
+		Content: it
 	},
 	{
 		path: "agents/index",
 		title: "Overview",
 		description: "Run AI coding agents beside your notes, and keep every conversation as a note.",
-		Content: st
+		Content: ot
 	},
 	{
 		path: "agents/chat",
 		title: "Chat over Claude Code",
 		description: "A chat view over Claude Code's own terminal session. Switch to the terminal and back at any time.",
-		Content: ut
+		Content: lt
 	},
 	{
 		path: "agents/harness",
 		title: "AI Harness",
 		description: "Terminal sessions for several agent CLIs in one pane.",
-		Content: ft
+		Content: dt
 	},
 	{
 		path: "agents/session-notes",
 		title: "Session notes",
 		description: "Every session is a live markdown note in Chats/.",
-		Content: mt
+		Content: pt
 	},
 	{
 		path: "agents/ask",
 		title: "Interactive questions",
 		description: "Agents ask you with widgets in the note, not with walls of text.",
-		Content: gt
+		Content: ht
 	},
 	{
 		path: "agents/ide",
 		title: "IDE and MCP bridge",
 		description: "Agents can see what is open and act in the app through MCP.",
-		Content: vt
+		Content: _t
 	},
 	{
 		path: "agents/reusable",
 		title: "Reusable agents",
 		description: "Save an agent, run it on a schedule, and catch up on missed runs.",
-		Content: bt
+		Content: yt
 	},
 	{
 		path: "agents/subagents",
 		title: "Subagents and inbox",
 		description: "Agents hand work to subagents, and results land in one inbox.",
-		Content: St
+		Content: xt
 	},
 	{
 		path: "ship/index",
 		title: "Overview",
 		description: "Plan the work, write it down, build it, and see what it costs.",
-		Content: wt
+		Content: Ct
 	},
 	{
 		path: "ship/queue",
 		title: "Work Queue",
 		description: "Tickets that agents pick up, with a log you can read.",
-		Content: Dt
+		Content: Et
 	},
 	{
 		path: "ship/docs",
 		title: "Interactive design docs",
 		description: "Documents with wireframe, concept and mockup blocks.",
-		Content: kt
+		Content: Ot
 	},
 	{
 		path: "ship/browser",
 		title: "Web browser",
 		description: "A built-in browser that blocks ads and cookie banners.",
-		Content: jt
+		Content: At
 	},
 	{
 		path: "ship/git",
 		title: "Git manager",
 		description: "Branches, changes and commits without leaving the app.",
-		Content: Nt
+		Content: Mt
 	},
 	{
 		path: "ship/accounts",
 		title: "Accounts",
 		description: "Connect GitHub, GitLab, Google, Apple, AWS, GCP and mail.",
-		Content: Ft
+		Content: Pt
 	},
 	{
 		path: "ship/usage",
@@ -2249,7 +2375,7 @@ function cn(e, t) {
 	on(e, t);
 }
 // ../ui/src/button.ts
-function K(e, t) {
+function q(e, t) {
 	let n = t.variant ?? "default";
 	if (n === "icon" && !t.label) throw Error("ui.button: an icon button needs a label");
 	let r = e.ownerDocument.createElement("button");
@@ -2285,7 +2411,7 @@ function K(e, t) {
 	};
 }
 // ../ui/src/states.ts
-function q(e, t, n, r) {
+function J(e, t, n, r) {
 	let i = e.ownerDocument.createElement(t);
 	return i.classList.add(...n), r !== void 0 && (i.textContent = r), e.appendChild(i), i;
 }
@@ -2295,7 +2421,7 @@ var ln = {
 	pane: ["is-pane", "pane-empty"]
 };
 function un(e, t, n = {}) {
-	return q(e, "div", ["hel-empty", ...ln[n.variant ?? "centered"]], t);
+	return J(e, "div", ["hel-empty", ...ln[n.variant ?? "centered"]], t);
 }
 // ../ui/src/tabs.ts
 function dn(e, t) {
@@ -2344,12 +2470,12 @@ var pn = {
 	success: "success"
 };
 function mn(e, t) {
-	let n = q(e, "div", ["hel-callout", "callout"]);
+	let n = J(e, "div", ["hel-callout", "callout"]);
 	t.solid && n.classList.add("is-solid"), t.live && n.setAttribute("aria-live", "polite");
-	let r = q(n, "div", ["hel-callout-text"]);
+	let r = J(n, "div", ["hel-callout-text"]);
 	typeof t.text == "string" ? r.textContent = t.text : r.appendChild(t.text);
 	let i = null, a = (e) => {
-		i?.remove(), i = null, e && (i = K(n, e).el, i.classList.add("hel-callout-action"));
+		i?.remove(), i = null, e && (i = q(n, e).el, i.classList.add("hel-callout-action"));
 	};
 	t.action && a(t.action);
 	let o = t.tone ?? "info", s = (e) => {
@@ -2373,35 +2499,35 @@ function mn(e, t) {
 // ../ui/src/toc.ts
 var hn = 0, gn = (e) => Math.max(1, Math.min(6, Math.floor(e.level ?? 1)));
 function _n(e, t) {
-	let n = t.title ?? "Contents", r = q(e, "nav", ["hel-toc"]);
+	let n = t.title ?? "Contents", r = J(e, "nav", ["hel-toc"]);
 	r.setAttribute("aria-label", n);
-	let i = q(r, "div", ["hel-toc-ticks"]);
+	let i = J(r, "div", ["hel-toc-ticks"]);
 	i.setAttribute("aria-hidden", "true");
-	let a = q(r, "div", ["hel-toc-panel"]), o = q(a, "div", ["hel-toc-head"]), s = q(a, "ol", ["hel-toc-list"]);
+	let a = J(r, "div", ["hel-toc-panel"]), o = J(a, "div", ["hel-toc-head"]), s = J(a, "ol", ["hel-toc-list"]);
 	s.id = `hel-toc-${++hn}`;
 	let c = t.items, l = t.active ?? null, u = t.variant ?? "panel", d = t.collapsed ?? !1, f = () => {
 		if (o.replaceChildren(), u === "panel") {
-			let e = q(o, "button", ["hel-toc-toggle"]);
-			e.setAttribute("type", "button"), e.setAttribute("aria-controls", s.id), e.setAttribute("aria-expanded", String(!d)), cn(q(e, "span", ["hel-toc-chevron"]), "chevron-down"), q(e, "span", ["hel-toc-title"], n), e.addEventListener("click", () => {
+			let e = J(o, "button", ["hel-toc-toggle"]);
+			e.setAttribute("type", "button"), e.setAttribute("aria-controls", s.id), e.setAttribute("aria-expanded", String(!d)), cn(J(e, "span", ["hel-toc-chevron"]), "chevron-down"), J(e, "span", ["hel-toc-title"], n), e.addEventListener("click", () => {
 				t.onCollapse ? t.onCollapse(!d) : h(!d);
-			}), t.onHide && K(o, {
+			}), t.onHide && q(o, {
 				variant: "icon",
 				icon: "panel-left-close",
 				label: `Hide ${n.toLowerCase()}`,
 				onClick: () => t.onHide?.()
 			});
-		} else q(o, "span", ["hel-toc-title"], n), t.onShow && K(o, {
+		} else J(o, "span", ["hel-toc-title"], n), t.onShow && q(o, {
 			variant: "icon",
 			icon: "panel-left-open",
 			label: `Show ${n.toLowerCase()}`,
 			onClick: () => t.onShow?.()
 		});
 	}, p = () => {
-		s.replaceChildren(), i.replaceChildren(), c.length || q(s, "li", ["hel-toc-empty"], t.empty ?? "No entries");
+		s.replaceChildren(), i.replaceChildren(), c.length || J(s, "li", ["hel-toc-empty"], t.empty ?? "No entries");
 		for (let e of c) {
-			let n = String(gn(e) - 1), r = q(q(s, "li", []), "button", ["hel-toc-item"]);
-			q(r, "span", ["hel-toc-text"], e.text), r.setAttribute("type", "button"), r.dataset.id = e.id, r.style.setProperty("--hel-toc-depth", n), r.addEventListener("click", () => t.onSelect?.(e.id));
-			let a = q(i, "span", ["hel-toc-tick"]);
+			let n = String(gn(e) - 1), r = J(J(s, "li", []), "button", ["hel-toc-item"]);
+			J(r, "span", ["hel-toc-text"], e.text), r.setAttribute("type", "button"), r.dataset.id = e.id, r.style.setProperty("--hel-toc-depth", n), r.addEventListener("click", () => t.onSelect?.(e.id));
+			let a = J(i, "span", ["hel-toc-tick"]);
 			a.dataset.id = e.id, a.style.setProperty("--hel-toc-depth", n);
 		}
 		m(!0);
@@ -2436,12 +2562,12 @@ function _n(e, t) {
 }
 // ../ui/src/card.ts
 var vn = 2400;
-function J(e, t = {}) {
-	let n = q(e, "div", ["hel-card"]);
+function yn(e, t = {}) {
+	let n = J(e, "div", ["hel-card"]);
 	t.compact && n.classList.add("is-compact"), t.attention && n.classList.add("is-attention"), t.sticky && n.classList.add("is-sticky"), t.prose && n.classList.add("is-prose");
-	let r = q(n, "div", ["hel-card-head"]);
-	t.icon && cn(q(r, "span", ["hel-card-icon"]), t.icon);
-	let i = t.title === void 0 ? null : q(r, "div", ["hel-card-title"], t.title), a = q(n, "div", ["hel-card-body"]), o = q(n, "div", ["hel-card-footer"]), s = "default", c = (e) => {
+	let r = J(n, "div", ["hel-card-head"]);
+	t.icon && cn(J(r, "span", ["hel-card-icon"]), t.icon);
+	let i = t.title === void 0 ? null : J(r, "div", ["hel-card-title"], t.title), a = J(n, "div", ["hel-card-body"]), o = J(n, "div", ["hel-card-footer"]), s = "default", c = (e) => {
 		n.classList.remove(`is-${s}`), s = e, e !== "default" && n.classList.add(`is-${e}`);
 	};
 	c(t.tone ?? "default");
@@ -2462,14 +2588,14 @@ function J(e, t = {}) {
 	};
 }
 // ../ui/src/disclosure.ts
-var yn = "a, button, input, select, textarea, label, [role=\"button\"]", bn = 0;
-function xn(e, t) {
-	let n = J(e, t), { el: r, head: i, body: a, footer: o } = n, s = n.titleEl;
+var bn = "a, button, input, select, textarea, label, [role=\"button\"]", xn = 0;
+function Sn(e, t) {
+	let n = yn(e, t), { el: r, head: i, body: a, footer: o } = n, s = n.titleEl;
 	r.classList.add("hel-disclosure");
-	let c = q(i, "div", ["hel-disclosure-lead"]), l = q(i, "div", ["hel-disclosure-heading"]);
+	let c = J(i, "div", ["hel-disclosure-lead"]), l = J(i, "div", ["hel-disclosure-heading"]);
 	l.appendChild(s);
-	let u = q(l, "div", ["hel-disclosure-summary"], t.summary ?? ""), d = q(r, "div", ["hel-disclosure-peek"]);
-	r.insertBefore(d, a), a.id = `hel-disclosure-${++bn}`, i.setAttribute("role", "button"), i.setAttribute("aria-controls", a.id), i.tabIndex = 0;
+	let u = J(l, "div", ["hel-disclosure-summary"], t.summary ?? ""), d = J(r, "div", ["hel-disclosure-peek"]);
+	r.insertBefore(d, a), a.id = `hel-disclosure-${++xn}`, i.setAttribute("role", "button"), i.setAttribute("aria-controls", a.id), i.tabIndex = 0;
 	let f = (e) => {
 		r.classList.toggle("is-open", e), i.setAttribute("aria-expanded", String(e)), a.hidden = !e, o.hidden = !e;
 	};
@@ -2479,7 +2605,7 @@ function xn(e, t) {
 		t.onToggle ? t.onToggle(e) : f(e);
 	};
 	return i.addEventListener("click", (e) => {
-		let t = e.target.closest(yn);
+		let t = e.target.closest(bn);
 		t && t !== i && i.contains(t) || p();
 	}), i.addEventListener("keydown", (e) => {
 		e.target !== i || e.key !== "Enter" && e.key !== " " || (e.preventDefault(), p());
@@ -2496,49 +2622,49 @@ function xn(e, t) {
 	};
 }
 // ../ui/src/code-block.ts
-function Sn(e, t, n = {}) {
+function Cn(e, t, n = {}) {
 	let r = e;
 	if (n.title !== void 0 || n.onCopy) {
-		r = q(e, "div", ["hel-code-frame"]);
-		let t = q(r, "div", ["hel-code-head"]);
-		q(t, "span", ["hel-code-title"], n.title ?? ""), n.onCopy && K(t, {
+		r = J(e, "div", ["hel-code-frame"]);
+		let t = J(r, "div", ["hel-code-head"]);
+		J(t, "span", ["hel-code-title"], n.title ?? ""), n.onCopy && q(t, {
 			variant: "icon",
 			icon: "copy",
 			label: `Copy ${(n.label ?? "code").toLowerCase()}`,
 			onClick: () => n.onCopy?.(i.textContent ?? "")
 		}).el.classList.add("hel-code-copy");
 	}
-	let i = q(r, "pre", ["hel-code-block"], t);
+	let i = J(r, "pre", ["hel-code-block"], t);
 	return i.tabIndex = 0, i.setAttribute("role", "group"), i.setAttribute("aria-label", n.label ?? "Code"), i;
 }
 // ../ui/src/column-grid.ts
-function Cn(e, t = {}) {
-	let n = q(e, "div", ["hel-column-grid"]);
+function wn(e, t = {}) {
+	let n = J(e, "div", ["hel-column-grid"]);
 	return t.min !== void 0 && n.style.setProperty("--hel-column-min", `${t.min}px`), n;
 }
 // ../ui-kit/src/bridge.ts
-var wn = null, Tn = [];
-function En(e) {
-	Tn.push(e);
-}
-function Dn() {
-	return wn;
+var Tn = null, En = [];
+function Dn(e) {
+	En.push(e);
 }
 function On() {
+	return Tn;
+}
+function kn() {
 	throw Error("ui-kit: no host bridge. Call setBridge(api) with the app's capability api first.");
 }
-var kn = (e, t) => {
-	On().ui.notice(e, t);
+var An = (e, t) => {
+	kn().ui.notice(e, t);
 };
-async function An(e, t = "Copied") {
-	let n = On().ui;
+async function jn(e, t = "Copied") {
+	let n = kn().ui;
 	try {
 		if (!n.copy) throw Error("no clipboard");
 		await n.copy(String(e));
 	} catch {
-		return kn("Could not copy. Select the text and press ⌘C or Ctrl+C.", { kind: "error" }), !1;
+		return An("Could not copy. Select the text and press ⌘C or Ctrl+C.", { kind: "error" }), !1;
 	}
-	return kn(t, {
+	return An(t, {
 		kind: "success",
 		timeoutMs: 2e3
 	}), !0;
@@ -2553,7 +2679,7 @@ var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
 	y1: String(t),
 	x2: String(n),
 	y2: String(r)
-}], jn = {
+}], Mn = {
 	"chevron-left": [Y("m15 18-6-6 6-6")],
 	"chevron-right": [Y("m9 18 6-6-6-6")],
 	"chevron-down": [Y("m6 9 6 6 6-6")],
@@ -2634,9 +2760,9 @@ var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
 		Y("M9 3v18"),
 		Y("m14 9 3 3-3 3")
 	]
-}, Mn = "http://www.w3.org/2000/svg", Nn = /^[a-z0-9][a-z0-9-]{0,63}$/, Pn = 100, Fn = (e) => e.replace(/^lucide-/, ""), In = (e, t, n) => {
-	let r = e.ownerDocument, i = r.createElementNS(Mn, "svg"), a = {
-		xmlns: Mn,
+}, Nn = "http://www.w3.org/2000/svg", Pn = /^[a-z0-9][a-z0-9-]{0,63}$/, Fn = 100, In = (e) => e.replace(/^lucide-/, ""), Ln = (e, t, n) => {
+	let r = e.ownerDocument, i = r.createElementNS(Nn, "svg"), a = {
+		xmlns: Nn,
 		width: "24",
 		height: "24",
 		viewBox: "0 0 24 24",
@@ -2650,101 +2776,101 @@ var Y = (e) => ["path", { d: e }], X = (e, t, n) => ["circle", {
 	};
 	for (let [e, t] of Object.entries(a)) i.setAttribute(e, t);
 	for (let [e, t] of n) {
-		let n = r.createElementNS(Mn, e);
+		let n = r.createElementNS(Nn, e);
 		for (let [e, r] of Object.entries(t)) n.setAttribute(e, r);
 		i.appendChild(n);
 	}
 	return i;
-}, Ln = (e, t, n) => {
-	e.querySelector(":scope > svg.svg-icon")?.remove(), e.prepend(In(e, t, n));
-}, Rn = /* @__PURE__ */ new Map(), Q = /* @__PURE__ */ new Map(), zn = !1;
-function Bn() {
-	!zn && Q.size && (zn = !0, queueMicrotask(Vn));
-}
+}, Rn = (e, t, n) => {
+	e.querySelector(":scope > svg.svg-icon")?.remove(), e.prepend(Ln(e, t, n));
+}, zn = /* @__PURE__ */ new Map(), Q = /* @__PURE__ */ new Map(), Bn = !1;
 function Vn() {
-	zn = !1;
-	let e = Dn()?.ui;
+	!Bn && Q.size && (Bn = !0, queueMicrotask(Hn));
+}
+function Hn() {
+	Bn = !1;
+	let e = On()?.ui;
 	if (!e) return;
 	let t = Q;
 	if (Q = /* @__PURE__ */ new Map(), !e.icons) return;
 	let n = [...t.keys()];
-	for (let r = 0; r < n.length; r += Pn) {
-		let i = n.slice(r, r + Pn);
+	for (let r = 0; r < n.length; r += Fn) {
+		let i = n.slice(r, r + Fn);
 		e.icons(i).then((e) => {
 			for (let n of i) {
 				let r = Object.hasOwn(e, n) ? e[n] : null;
-				if (Rn.set(n, r), r) for (let e of t.get(n)) Fn(e.dataset.icon ?? "") === n && Ln(e, n, r);
+				if (zn.set(n, r), r) for (let e of t.get(n)) In(e.dataset.icon ?? "") === n && Rn(e, n, r);
 			}
 		}).catch((e) => console.error(e));
 	}
 }
-En(() => {
-	Rn.clear(), Bn();
+Dn(() => {
+	zn.clear(), Vn();
 }), sn((e, t) => {
 	e.dataset.icon = t;
-	let n = Fn(t), r = Object.hasOwn(jn, n) ? jn[n] : Rn.get(n);
-	if (r) return e.replaceChildren(In(e, n, r));
-	if (e.querySelector(":scope > svg.svg-icon")?.remove(), r === null || !Nn.test(n)) return;
+	let n = In(t), r = Object.hasOwn(Mn, n) ? Mn[n] : zn.get(n);
+	if (r) return e.replaceChildren(Ln(e, n, r));
+	if (e.querySelector(":scope > svg.svg-icon")?.remove(), r === null || !Pn.test(n)) return;
 	let i = Q.get(n);
-	i || Q.set(n, i = /* @__PURE__ */ new Set()), i.add(e), Bn();
+	i || Q.set(n, i = /* @__PURE__ */ new Set()), i.add(e), Vn();
 });
 // ../../node_modules/.pnpm/preact@10.29.8/node_modules/preact/compat/dist/compat.module.js
-function Hn(e, t) {
+function Un(e, t) {
 	for (var n in t) e[n] = t[n];
 	return e;
 }
-function Un(e, t) {
+function Wn(e, t) {
 	for (var n in e) if (n !== "__source" && !(n in t)) return !0;
 	for (var r in t) if (r !== "__source" && e[r] !== t[r]) return !0;
 	return !1;
 }
-function Wn(e, t) {
+function Gn(e, t) {
 	this.props = e, this.context = t;
 }
-(Wn.prototype = new T()).isPureReactComponent = !0, Wn.prototype.shouldComponentUpdate = function(e, t) {
-	return Un(this.props, e) || Un(this.state, t);
+(Gn.prototype = new T()).isPureReactComponent = !0, Gn.prototype.shouldComponentUpdate = function(e, t) {
+	return Wn(this.props, e) || Wn(this.state, t);
 };
-var Gn = r.__b;
+var Kn = r.__b;
 r.__b = function(e) {
-	e.type && e.type.__f && e.ref && (e.props.ref = e.ref, e.ref = null), Gn && Gn(e);
+	e.type && e.type.__f && e.ref && (e.props.ref = e.ref, e.ref = null), Kn && Kn(e);
 }, typeof Symbol < "u" && Symbol.for;
-var Kn = r.__e;
+var qn = r.__e;
 r.__e = function(e, t, n, r) {
 	if (e.then) {
 		for (var i, a = t; a = a.__;) if ((i = a.__c) && i.__c) return t.__e ?? (t.__e = n.__e, t.__k = n.__k || []), i.__c(e, t);
 	}
-	Kn(e, t, n, r);
+	qn(e, t, n, r);
 };
-var qn = r.unmount;
-function Jn(e, t, n) {
+var Jn = r.unmount;
+function Yn(e, t, n) {
 	return e && (e.__c && e.__c.__H && (e.__c.__H.__.forEach(function(e) {
 		typeof e.__c == "function" && e.__c();
-	}), e.__c.__H = null), (e = Hn({}, e)).__c != null && (e.__c.__P === n && (e.__c.__P = t), e.__c.__e = !0, e.__c = null), e.__k = e.__k && e.__k.map(function(e) {
-		return Jn(e, t, n);
+	}), e.__c.__H = null), (e = Un({}, e)).__c != null && (e.__c.__P === n && (e.__c.__P = t), e.__c.__e = !0, e.__c = null), e.__k = e.__k && e.__k.map(function(e) {
+		return Yn(e, t, n);
 	})), e;
 }
-function Yn(e, t, n) {
+function Xn(e, t, n) {
 	return e && n && (e.__v = null, e.__k = e.__k && e.__k.map(function(e) {
-		return Yn(e, t, n);
+		return Xn(e, t, n);
 	}), e.__c && e.__c.__P === t && (e.__e && n.appendChild(e.__e), e.__c.__e = !0, e.__c.__P = n)), e;
 }
-function Xn() {
+function Zn() {
 	this.__u = 0, this.o = null, this.__b = null;
 }
-function Zn(e) {
+function Qn(e) {
 	var t = e.__ && e.__.__c;
 	return t && t.__a && t.__a(e);
 }
-function Qn() {
+function $n() {
 	this.i = null, this.l = null;
 }
 r.unmount = function(e) {
 	var t = e.__c;
-	t && (t.__z = !0), t && t.__R && t.__R(), t && 32 & e.__u && (e.type = null), qn && qn(e);
-}, (Xn.prototype = new T()).__c = function(e, t) {
+	t && (t.__z = !0), t && t.__R && t.__R(), t && 32 & e.__u && (e.type = null), Jn && Jn(e);
+}, (Zn.prototype = new T()).__c = function(e, t) {
 	var n = t.__c, r = this;
 	r.o ??= [], r.o.push(n);
-	var i = Zn(r.__v), a = !1, o = function() {
+	var i = Qn(r.__v), a = !1, o = function() {
 		a || r.__z || (a = !0, n.__R = null, i ? i(c) : c());
 	};
 	n.__R = o;
@@ -2754,39 +2880,39 @@ r.unmount = function(e) {
 		if (!--r.__u) {
 			if (r.state.__a) {
 				var e = r.state.__a;
-				r.__v.__k[0] = Yn(e, e.__c.__P, e.__c.__O);
+				r.__v.__k[0] = Xn(e, e.__c.__P, e.__c.__O);
 			}
 			var t;
 			for (r.setState({ __a: r.__b = null }); t = r.o.pop();) t.__P = s, t.forceUpdate();
 		}
 	};
 	r.__u++ || 32 & t.__u || r.setState({ __a: r.__b = r.__v.__k[0] }), e.then(o, o);
-}, Xn.prototype.componentWillUnmount = function() {
+}, Zn.prototype.componentWillUnmount = function() {
 	this.o = [];
-}, Xn.prototype.render = function(e, t) {
+}, Zn.prototype.render = function(e, t) {
 	if (this.__b) {
 		if (this.__v.__k) {
 			var n = document.createElement("div"), r = this.__v.__k[0].__c;
-			this.__v.__k[0] = Jn(this.__b, n, r.__O = r.__P);
+			this.__v.__k[0] = Yn(this.__b, n, r.__O = r.__P);
 		}
 		this.__b = null;
 	}
 	var i = t.__a && S(w, null, e.fallback);
 	return i && (i.__u &= -33), [S(w, null, t.__a ? null : e.children), i];
 };
-var $n = function(e, t, n) {
+var er = function(e, t, n) {
 	if (++n[1] === n[0] && e.l.delete(t), e.props.revealOrder && (e.props.revealOrder[0] !== "t" || !e.l.size)) for (n = e.i; n;) {
 		for (; n.length > 3;) n.pop()();
 		if (n[1] < n[0]) break;
 		e.i = n = n[2];
 	}
 };
-function er(e) {
+function tr(e) {
 	return this.getChildContext = function() {
 		return e.context;
 	}, e.children;
 }
-function tr(e) {
+function nr(e) {
 	var t = this, n = e.h;
 	if (t.componentWillUnmount = function() {
 		F(null, t.v), t.v = null, t.h = null;
@@ -2809,24 +2935,24 @@ function tr(e) {
 			}
 		};
 	}
-	F(S(er, { context: t.context }, e.__v), t.v);
+	F(S(tr, { context: t.context }, e.__v), t.v);
 }
-function nr(e, t) {
-	var n = S(tr, {
+function rr(e, t) {
+	var n = S(nr, {
 		__v: e,
 		h: t
 	});
 	return n.containerInfo = t, n;
 }
-(Qn.prototype = new T()).__a = function(e) {
-	var t = this, n = Zn(t.__v), r = t.l.get(e);
+($n.prototype = new T()).__a = function(e) {
+	var t = this, n = Qn(t.__v), r = t.l.get(e);
 	return r[0]++, function(i) {
 		var a = function() {
-			t.props.revealOrder ? (r.push(i), $n(t, e, r)) : i();
+			t.props.revealOrder ? (r.push(i), er(t, e, r)) : i();
 		};
 		n ? n(a) : a();
 	};
-}, Qn.prototype.render = function(e) {
+}, $n.prototype.render = function(e) {
 	this.i = null, this.l = /* @__PURE__ */ new Map();
 	var t = N(e.children);
 	e.revealOrder && e.revealOrder[0] === "b" && t.reverse();
@@ -2836,13 +2962,13 @@ function nr(e, t) {
 		this.i
 	]);
 	return e.children;
-}, Qn.prototype.componentDidUpdate = Qn.prototype.componentDidMount = function() {
+}, $n.prototype.componentDidUpdate = $n.prototype.componentDidMount = function() {
 	var e = this;
 	this.l.forEach(function(t, n) {
-		$n(e, n, t);
+		er(e, n, t);
 	});
 };
-var rr = typeof Symbol < "u" && Symbol.for && Symbol.for("react.element") || 60103, ir = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|image(!S)|letter|lighting|marker(?!H|W|U)|overline|paint|pointer|shape|stop|strikethrough|stroke|text(?!L)|transform|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/, ar = /^on(Ani|Tra|Tou|BeforeInp|Compo)/, or = /[A-Z0-9]/g, sr = typeof document < "u", cr = function(e) {
+var ir = typeof Symbol < "u" && Symbol.for && Symbol.for("react.element") || 60103, ar = /^(?:accent|alignment|arabic|baseline|cap|clip(?!PathU)|color|dominant|fill|flood|font|glyph(?!R)|horiz|image(!S)|letter|lighting|marker(?!H|W|U)|overline|paint|pointer|shape|stop|strikethrough|stroke|text(?!L)|transform|underline|unicode|units|v|vector|vert|word|writing|x(?!C))[A-Z]/, or = /^on(Ani|Tra|Tou|BeforeInp|Compo)/, sr = /[A-Z0-9]/g, cr = typeof document < "u", lr = function(e) {
 	return (typeof Symbol < "u" && typeof Symbol() == "symbol" ? /fil|che|rad/ : /fil|che|ra/).test(e);
 };
 T.prototype.isReactComponent = !0, [
@@ -2864,44 +2990,44 @@ T.prototype.isReactComponent = !0, [
 		}
 	});
 });
-var lr = r.event;
+var ur = r.event;
 r.event = function(e) {
-	return lr && (e = lr(e)), e.persist = function() {}, e.isPropagationStopped = function() {
+	return ur && (e = ur(e)), e.persist = function() {}, e.isPropagationStopped = function() {
 		return this.cancelBubble;
 	}, e.isDefaultPrevented = function() {
 		return this.defaultPrevented;
 	}, e.nativeEvent = e;
 };
-var ur = {
+var dr = {
 	configurable: !0,
 	get: function() {
 		return this.class;
 	}
-}, dr = r.vnode;
+}, fr = r.vnode;
 r.vnode = function(e) {
 	typeof e.type == "string" && function(e) {
 		var t = e.props, n = e.type, r = {}, i = n.indexOf("-") == -1;
 		for (var a in t) {
 			var o = t[a];
-			if (!(a === "value" && "defaultValue" in t && o == null || sr && a === "children" && n === "noscript" || a === "class" || a === "className")) {
+			if (!(a === "value" && "defaultValue" in t && o == null || cr && a === "children" && n === "noscript" || a === "class" || a === "className")) {
 				var s = a.toLowerCase();
-				a === "defaultValue" && "value" in t && t.value == null ? a = "value" : a === "download" && !0 === o ? o = "" : s === "translate" && o === "no" ? o = !1 : s[0] === "o" && s[1] === "n" ? s === "ondoubleclick" ? a = "ondblclick" : s !== "onchange" || n !== "input" && n !== "textarea" || cr(t.type) ? s === "onfocus" ? a = "onfocusin" : s === "onblur" ? a = "onfocusout" : ar.test(a) && (a = s) : s = a = "oninput" : i && ir.test(a) ? a = a.replace(or, "-$&").toLowerCase() : o === null && (o = void 0), s === "oninput" && r[a = s] && (a = "oninputCapture"), r[a] = o;
+				a === "defaultValue" && "value" in t && t.value == null ? a = "value" : a === "download" && !0 === o ? o = "" : s === "translate" && o === "no" ? o = !1 : s[0] === "o" && s[1] === "n" ? s === "ondoubleclick" ? a = "ondblclick" : s !== "onchange" || n !== "input" && n !== "textarea" || lr(t.type) ? s === "onfocus" ? a = "onfocusin" : s === "onblur" ? a = "onfocusout" : or.test(a) && (a = s) : s = a = "oninput" : i && ar.test(a) ? a = a.replace(sr, "-$&").toLowerCase() : o === null && (o = void 0), s === "oninput" && r[a = s] && (a = "oninputCapture"), r[a] = o;
 			}
 		}
 		n == "select" && (r.multiple && Array.isArray(r.value) && (r.value = N(t.children).forEach(function(e) {
 			e.props.selected = r.value.indexOf(e.props.value) != -1;
 		})), r.defaultValue != null && (r.value = N(t.children).forEach(function(e) {
 			e.props.selected = r.multiple ? r.defaultValue.indexOf(e.props.value) != -1 : r.defaultValue == e.props.value;
-		}))), t.class && !t.className ? (r.class = t.class, Object.defineProperty(r, "className", ur)) : t.className && (r.class = r.className = t.className), e.props = r;
-	}(e), e.$$typeof = rr, dr && dr(e);
+		}))), t.class && !t.className ? (r.class = t.class, Object.defineProperty(r, "className", dr)) : t.className && (r.class = r.className = t.className), e.props = r;
+	}(e), e.$$typeof = ir, fr && fr(e);
 };
-var fr = r.__r;
+var pr = r.__r;
 r.__r = function(e) {
-	fr && fr(e), e.__c;
+	pr && pr(e), e.__c;
 };
-var pr = r.diffed;
+var mr = r.diffed;
 r.diffed = function(e) {
-	pr && pr(e);
+	mr && mr(e);
 	var t = e.props, n = e.__e;
 	n != null && e.type === "textarea" && "value" in t && t.value !== n.value && (n.value = t.value == null ? "" : t.value);
 };
@@ -2915,14 +3041,14 @@ function $({ draw: e, deps: t = [], children: n }) {
 		return a(i), () => {
 			typeof n?.cleanup == "function" && n.cleanup(), a(null), t.replaceChildren();
 		};
-	}, t), /* @__PURE__ */ G("div", {
+	}, t), /* @__PURE__ */ K("div", {
 		ref: r,
 		class: "hel-contents",
-		children: i && n != null ? nr(n, i) : null
+		children: i && n != null ? rr(n, i) : null
 	});
 }
 // ../create-helenite/templates/app-docs/src/docs/components.jsx
-var mr = pe({ follow: () => {} }), hr = {
+var hr = pe({ follow: () => {} }), gr = {
 	Note: "info",
 	Info: "info",
 	Tip: "accent",
@@ -2930,8 +3056,8 @@ var mr = pe({ follow: () => {} }), hr = {
 	Check: "success",
 	Danger: "danger"
 };
-function gr({ tone: e, children: t }) {
-	return /* @__PURE__ */ G($, {
+function _r({ tone: e, children: t }) {
+	return /* @__PURE__ */ K($, {
 		draw: (t) => mn(t, {
 			tone: e,
 			text: ""
@@ -2940,14 +3066,14 @@ function gr({ tone: e, children: t }) {
 		children: t
 	});
 }
-var _r = Object.fromEntries(Object.entries(hr).map(([e, t]) => {
-	let n = ({ children: e }) => /* @__PURE__ */ G(gr, {
+var vr = Object.fromEntries(Object.entries(gr).map(([e, t]) => {
+	let n = ({ children: e }) => /* @__PURE__ */ K(_r, {
 		tone: t,
 		children: e
 	});
 	return n.displayName = e, [e, n];
 }));
-function vr(e) {
+function yr(e) {
 	let t = e?.props?.children?.props ?? e?.props ?? {}, n = N(t.children).join("").replace(/\n$/, ""), r = /language-([\w+-]+)/.exec(t.className ?? t.class ?? "")?.[1] ?? "";
 	return {
 		text: n,
@@ -2955,23 +3081,23 @@ function vr(e) {
 		title: String(t["data-meta"] ?? "").trim() || r
 	};
 }
-function yr(e) {
-	let { text: t, title: n } = vr({ props: e });
-	return /* @__PURE__ */ G($, {
+function br(e) {
+	let { text: t, title: n } = yr({ props: e });
+	return /* @__PURE__ */ K($, {
 		draw: (e) => {
-			Sn(e, t, {
+			Cn(e, t, {
 				title: n,
-				onCopy: (e) => An(e)
+				onCopy: (e) => jn(e)
 			});
 		},
 		deps: [t, n]
 	});
 }
-function br({ children: e }) {
-	let t = N(e).filter((e) => e && typeof e == "object").map(vr), [n, r] = V(0), i = t[Math.min(n, t.length - 1)];
-	return /* @__PURE__ */ G("div", {
+function xr({ children: e }) {
+	let t = N(e).filter((e) => e && typeof e == "object").map(yr), [n, r] = V(0), i = t[Math.min(n, t.length - 1)];
+	return /* @__PURE__ */ K("div", {
 		class: "hdocs-group",
-		children: [/* @__PURE__ */ G($, {
+		children: [/* @__PURE__ */ K($, {
 			draw: (e) => {
 				dn(e, {
 					tabs: t.map((e, t) => ({
@@ -2983,22 +3109,22 @@ function br({ children: e }) {
 				});
 			},
 			deps: [t.map((e) => e.title).join("\n"), n]
-		}), i && /* @__PURE__ */ G($, {
+		}), i && /* @__PURE__ */ K($, {
 			draw: (e) => {
-				Sn(e, i.text, {
+				Cn(e, i.text, {
 					title: i.lang,
-					onCopy: (e) => An(e)
+					onCopy: (e) => jn(e)
 				});
 			},
 			deps: [i.text, i.lang]
 		})]
 	});
 }
-function xr({ children: e }) {
+function Sr({ children: e }) {
 	let t = N(e).filter((e) => e && typeof e == "object" && e.props), [n, r] = V(0), i = t[Math.min(n, t.length - 1)];
-	return /* @__PURE__ */ G("div", {
+	return /* @__PURE__ */ K("div", {
 		class: "hdocs-group",
-		children: [/* @__PURE__ */ G($, {
+		children: [/* @__PURE__ */ K($, {
 			draw: (e) => {
 				dn(e, {
 					tabs: t.map((e, t) => ({
@@ -3010,40 +3136,40 @@ function xr({ children: e }) {
 				});
 			},
 			deps: [t.map((e) => e.props.title).join("\n"), n]
-		}), /* @__PURE__ */ G("div", {
+		}), /* @__PURE__ */ K("div", {
 			class: "hdocs-tab-panel",
 			children: i?.props.children
 		})]
 	});
 }
-var Sr = ({ children: e }) => /* @__PURE__ */ G("div", { children: e });
-function Cr({ title: e, href: t, children: n }) {
-	let { follow: r } = W(mr);
-	return /* @__PURE__ */ G($, {
+var Cr = ({ children: e }) => /* @__PURE__ */ K("div", { children: e });
+function wr({ title: e, href: t, children: n }) {
+	let { follow: r } = W(hr);
+	return /* @__PURE__ */ K($, {
 		draw: (n) => {
-			let i = J(n, { title: e });
-			return t && K(i.footer, {
+			let i = yn(n, { title: e });
+			return t && q(i.footer, {
 				text: "Read more",
 				icon: "arrow-right",
 				onClick: () => r(t)
 			}), i.body;
 		},
 		deps: [e, t],
-		children: /* @__PURE__ */ G("div", {
+		children: /* @__PURE__ */ K("div", {
 			class: "hdocs-card-text",
 			children: n
 		})
 	});
 }
-function wr({ children: e }) {
-	return /* @__PURE__ */ G($, {
-		draw: (e) => Cn(e, { min: 200 }),
+function Tr({ children: e }) {
+	return /* @__PURE__ */ K($, {
+		draw: (e) => wn(e, { min: 200 }),
 		children: e
 	});
 }
-function Tr({ title: e, defaultOpen: t, children: n }) {
-	return /* @__PURE__ */ G($, {
-		draw: (n) => xn(n, {
+function Er({ title: e, defaultOpen: t, children: n }) {
+	return /* @__PURE__ */ K($, {
+		draw: (n) => Sn(n, {
 			title: e ?? "",
 			open: t === !0 || t === "true"
 		}).body,
@@ -3051,61 +3177,61 @@ function Tr({ title: e, defaultOpen: t, children: n }) {
 		children: n
 	});
 }
-var Er = ({ children: e }) => /* @__PURE__ */ G("div", {
+var Dr = ({ children: e }) => /* @__PURE__ */ K("div", {
 	class: "hdocs-stack",
 	children: e
-}), Dr = ({ children: e }) => /* @__PURE__ */ G("ol", {
+}), Or = ({ children: e }) => /* @__PURE__ */ K("ol", {
 	class: "hdocs-steps",
 	children: e
-}), Or = ({ title: e, children: t }) => /* @__PURE__ */ G("li", {
+}), kr = ({ title: e, children: t }) => /* @__PURE__ */ K("li", {
 	class: "hdocs-step",
-	children: [e && /* @__PURE__ */ G("strong", {
+	children: [e && /* @__PURE__ */ K("strong", {
 		class: "hdocs-step-title",
 		children: e
 	}), t]
 });
-function kr({ caption: e, children: t }) {
-	return /* @__PURE__ */ G($, {
-		draw: (e) => J(e, {}).body,
+function Ar({ caption: e, children: t }) {
+	return /* @__PURE__ */ K($, {
+		draw: (e) => yn(e, {}).body,
 		deps: [],
-		children: [/* @__PURE__ */ G("div", {
+		children: [/* @__PURE__ */ K("div", {
 			class: "hdocs-frame",
 			children: t
-		}), e && /* @__PURE__ */ G("div", {
+		}), e && /* @__PURE__ */ K("div", {
 			class: "hdocs-muted",
 			children: e
 		})]
 	});
 }
-function Ar({ href: e, children: t, ...n }) {
-	let { follow: r } = W(mr), i = (t) => {
+function jr({ href: e, children: t, ...n }) {
+	let { follow: r } = W(hr), i = (t) => {
 		e && !e.startsWith("#") && (t.preventDefault(), r(e));
 	};
-	return /* @__PURE__ */ G("a", {
+	return /* @__PURE__ */ K("a", {
 		...n,
 		href: e,
 		onClick: i,
 		children: t
 	});
 }
-var jr = {
-	..._r,
-	pre: yr,
-	a: Ar,
-	CodeGroup: br,
-	Tabs: xr,
-	Tab: Sr,
-	Card: Cr,
-	CardGroup: wr,
-	Columns: wr,
-	Accordion: Tr,
-	AccordionGroup: Er,
-	Steps: Dr,
-	Step: Or,
-	Frame: kr
+var Mr = {
+	...vr,
+	pre: br,
+	a: jr,
+	CodeGroup: xr,
+	Tabs: Sr,
+	Tab: Cr,
+	Card: wr,
+	CardGroup: Tr,
+	Columns: Tr,
+	Accordion: Er,
+	AccordionGroup: Dr,
+	Steps: Or,
+	Step: kr,
+	Frame: Ar
 };
 // ../create-helenite/templates/app-docs/src/docs/nav.js
-function Mr(e, t) {
+function Nr(e, t) {
 	let n = new Map(t.pages.map((e) => [e.path, e])), r = (e) => {
 		let r = t.navigation.tabs.find((t) => t.id === e)?.groups.flatMap((e) => e.entries).find((e) => e.page && n.has(e.page));
 		return r ? n.get(r.page) : null;
@@ -3133,8 +3259,8 @@ function Mr(e, t) {
 		unknown: !0
 	};
 }
-var Nr = (e, t) => e.navigation.tabs.find((e) => e.groups.some((e) => e.entries.some((e) => e.page === t))) ?? e.navigation.tabs[0] ?? null;
-function Pr(e, t) {
+var Pr = (e, t) => e.navigation.tabs.find((e) => e.groups.some((e) => e.entries.some((e) => e.page === t))) ?? e.navigation.tabs[0] ?? null;
+function Fr(e, t) {
 	if (!t) return [];
 	let n = new Map(e.pages.map((e) => [e.path, e.title])), r = t.groups.length > 1, i = [];
 	return t.groups.forEach((e, t) => {
@@ -3160,15 +3286,15 @@ function Pr(e, t) {
 		});
 	}), i;
 }
-var Fr = (e) => e.startsWith("@") ? e.slice(1).replace(/#\d+$/, "") : e;
-function Ir(e, t) {
+var Ir = (e) => e.startsWith("@") ? e.slice(1).replace(/#\d+$/, "") : e;
+function Lr(e, t) {
 	let n = e.pages.findIndex((e) => e.path === t);
 	return {
 		previous: n > 0 ? e.pages[n - 1] : null,
 		next: n >= 0 && n < e.pages.length - 1 ? e.pages[n + 1] : null
 	};
 }
-function Lr(e, t, n) {
+function Rr(e, t, n) {
 	if (!e) return null;
 	if (e.startsWith("#")) return { kind: "anchor" };
 	let r = /^helenite:\/\/app\/([a-z][a-z0-9-]*)/.exec(e);
@@ -3196,17 +3322,17 @@ function Lr(e, t, n) {
 	};
 }
 // ../create-helenite/templates/app-docs/src/docs/Pager.jsx
-function Rr({ site: e, path: t, open: n }) {
-	let { previous: r, next: i } = Ir(e, t);
-	return !r && !i ? null : /* @__PURE__ */ G("div", {
+function zr({ site: e, path: t, open: n }) {
+	let { previous: r, next: i } = Lr(e, t);
+	return !r && !i ? null : /* @__PURE__ */ K("div", {
 		class: "hdocs-pager",
-		children: /* @__PURE__ */ G($, {
+		children: /* @__PURE__ */ K($, {
 			draw: (e) => {
-				r && K(e, {
+				r && q(e, {
 					text: `Previous: ${r.title}`,
 					icon: "arrow-left",
 					onClick: () => n(r.path)
-				}).el.classList.add("hdocs-previous"), i && K(e, {
+				}).el.classList.add("hdocs-previous"), i && q(e, {
 					text: `Next: ${i.title}`,
 					icon: "arrow-right",
 					onClick: () => n(i.path)
@@ -3217,11 +3343,11 @@ function Rr({ site: e, path: t, open: n }) {
 		})
 	});
 }
-function zr({ first: e, open: t }) {
-	return /* @__PURE__ */ G($, {
+function Br({ first: e, open: t }) {
+	return /* @__PURE__ */ K($, {
 		draw: (n) => {
 			let r = un(n, "This page is not in the docs.");
-			r.classList.add("hdocs-missing"), e && K(r, {
+			r.classList.add("hdocs-missing"), e && q(r, {
 				text: "Go to the first page",
 				onClick: () => t(e.path)
 			});
@@ -3230,17 +3356,17 @@ function zr({ first: e, open: t }) {
 	});
 }
 // ../create-helenite/templates/app-docs/src/docs/scroll.js
-function Br(e) {
+function Vr(e) {
 	for (let t = e?.parentElement; t; t = t.parentElement) {
 		let e = getComputedStyle(t).overflowY;
 		if ((e === "auto" || e === "scroll") && t.scrollHeight > t.clientHeight) return t;
 	}
 	return e?.ownerDocument.scrollingElement ?? null;
 }
-function Vr(e, t) {
+function Hr(e, t) {
 	let n = U(/* @__PURE__ */ new Map()), r = U(t);
 	H(() => {
-		let i = Br(e.current);
+		let i = Vr(e.current);
 		if (!i) return;
 		r.current = t, i.scrollTop = n.current.get(t) ?? 0;
 		let a = i === i.ownerDocument.scrollingElement ? i.ownerDocument : i, o = () => {
@@ -3250,8 +3376,8 @@ function Vr(e, t) {
 	}, [t]);
 }
 // ../create-helenite/templates/app-docs/src/docs/Docs.jsx
-function Hr({ api: e, site: t, route: n, go: r, format: i }) {
-	let { page: a, unknown: o } = Mr(n, t), s = a ? Nr(t, a.path) : t.navigation.tabs.find((e) => e.id === n.page) ?? t.navigation.tabs[0] ?? null, c = i === "wide", l = i === "narrow", u = (e) => r({ page: e });
+function Ur({ api: e, site: t, route: n, go: r, format: i }) {
+	let { page: a, unknown: o } = Nr(n, t), s = a ? Pr(t, a.path) : t.navigation.tabs.find((e) => e.id === n.page) ?? t.navigation.tabs[0] ?? null, c = i === "wide", l = i === "narrow", u = (e) => r({ page: e });
 	we(() => {
 		a && (n.feature || n.page !== a.path) && n.page && r({ page: a.path }, { replace: !0 });
 	}, [
@@ -3260,34 +3386,34 @@ function Hr({ api: e, site: t, route: n, go: r, format: i }) {
 		n.feature
 	]);
 	let d = (n) => {
-		let r = Lr(n, a?.path ?? "", t);
+		let r = Rr(n, a?.path ?? "", t);
 		r && (r.kind === "page" ? u(r.page) : r.kind === "app" ? e.workspace?.openApp?.(r.id) : r.kind === "url" && e.workspace?.openUrl?.(r.url));
 	}, f = Te(() => ({ follow: d }), [a?.path]), p = U(null);
-	return Vr(p, a?.path ?? ""), t.pages.length ? /* @__PURE__ */ G(mr.Provider, {
+	return Hr(p, a?.path ?? ""), t.pages.length ? /* @__PURE__ */ K(hr.Provider, {
 		value: f,
-		children: /* @__PURE__ */ G("div", {
+		children: /* @__PURE__ */ K("div", {
 			class: `hdocs-app ${c ? "is-wide" : "is-folded"}`,
 			ref: p,
-			children: [/* @__PURE__ */ G(Ur, {
+			children: [/* @__PURE__ */ K(Wr, {
 				site: t,
 				tab: s,
 				narrow: l,
 				open: u
-			}), /* @__PURE__ */ G("div", {
+			}), /* @__PURE__ */ K("div", {
 				class: "hel-page hdocs-layout",
-				children: [s && /* @__PURE__ */ G(Wr, {
+				children: [s && /* @__PURE__ */ K(Gr, {
 					site: t,
 					tab: s,
 					active: a?.path ?? null,
 					wide: c,
 					open: u
-				}, `${c}`), /* @__PURE__ */ G("article", {
+				}, `${c}`), /* @__PURE__ */ K("article", {
 					class: "hdocs-page",
-					children: [a ? /* @__PURE__ */ G(Gr, { page: a }, a.path) : /* @__PURE__ */ G(zr, {
+					children: [a ? /* @__PURE__ */ K(Kr, { page: a }, a.path) : /* @__PURE__ */ K(Br, {
 						first: t.pages[0],
 						open: u,
 						unknown: o
-					}), a && /* @__PURE__ */ G(Rr, {
+					}), a && /* @__PURE__ */ K(zr, {
 						site: t,
 						path: a.path,
 						open: u
@@ -3295,19 +3421,19 @@ function Hr({ api: e, site: t, route: n, go: r, format: i }) {
 				})]
 			})]
 		})
-	}) : /* @__PURE__ */ G("div", {
+	}) : /* @__PURE__ */ K("div", {
 		class: "hdocs-app hel-page",
 		ref: p,
-		children: /* @__PURE__ */ G($, { draw: (e) => {
+		children: /* @__PURE__ */ K($, { draw: (e) => {
 			un(e, "No pages yet. Add one to docs.json.");
 		} })
 	});
 }
-function Ur({ site: e, tab: t, narrow: n, open: r }) {
+function Wr({ site: e, tab: t, narrow: n, open: r }) {
 	let i = U(null);
 	H(() => i.current?.setValue(t?.id ?? ""), [t?.id]);
 	let a = (t) => t.groups.flatMap((e) => e.entries).find((t) => t.page && e.pages.some((e) => e.path === t.page))?.page;
-	return e.navigation.tabs.length < 2 ? null : /* @__PURE__ */ G($, {
+	return e.navigation.tabs.length < 2 ? null : /* @__PURE__ */ K($, {
 		draw: (o) => {
 			let s = fn(o, {
 				sticky: !0,
@@ -3335,14 +3461,14 @@ function Ur({ site: e, tab: t, narrow: n, open: r }) {
 		deps: [n, e]
 	});
 }
-function Wr({ site: e, tab: t, active: n, wide: r, open: i }) {
+function Gr({ site: e, tab: t, active: n, wide: r, open: i }) {
 	let a = U(null), [o, s] = V(!0);
 	H(() => a.current?.setActive(n), [n]);
-	let c = Pr(e, t);
-	return /* @__PURE__ */ G("nav", {
+	let c = Fr(e, t);
+	return /* @__PURE__ */ K("nav", {
 		class: "hdocs-nav",
 		"aria-label": "Contents",
-		children: /* @__PURE__ */ G($, {
+		children: /* @__PURE__ */ K($, {
 			draw: (e) => (a.current = _n(e, {
 				items: c,
 				active: n,
@@ -3350,7 +3476,7 @@ function Wr({ site: e, tab: t, active: n, wide: r, open: i }) {
 				title: r ? t.title : "Contents",
 				collapsed: !r && o,
 				onSelect: (e) => {
-					i(Fr(e)), r || s(!0);
+					i(Ir(e)), r || s(!0);
 				},
 				...r ? {} : { onCollapse: (e) => s(e) }
 			}), { cleanup: () => {
@@ -3365,26 +3491,26 @@ function Wr({ site: e, tab: t, active: n, wide: r, open: i }) {
 		})
 	});
 }
-function Gr({ page: e }) {
+function Kr({ page: e }) {
 	let { Content: t } = e;
-	return /* @__PURE__ */ G($, {
-		draw: (t) => J(t, {
+	return /* @__PURE__ */ K($, {
+		draw: (t) => yn(t, {
 			title: e.title,
 			prose: !0
 		}).body,
 		deps: [e.path],
-		children: [e.description && /* @__PURE__ */ G("p", {
+		children: [e.description && /* @__PURE__ */ K("p", {
 			class: "hdocs-desc",
 			children: e.description
-		}), /* @__PURE__ */ G(t, { components: jr })]
+		}), /* @__PURE__ */ K(t, { components: Mr })]
 	});
 }
 // src/App.jsx
-function Kr() {
-	let e = We(), [t, n] = Ge({}), [r, i] = Ke();
-	return /* @__PURE__ */ G("div", {
+function qr() {
+	let e = Ue(), [t, n] = We({}), [r, i] = Ge();
+	return /* @__PURE__ */ K("div", {
 		ref: r,
-		children: /* @__PURE__ */ G(Hr, {
+		children: /* @__PURE__ */ K(Ur, {
 			api: e,
 			site: nn,
 			route: t,
@@ -3394,5 +3520,5 @@ function Kr() {
 	});
 }
 // src/main.jsx
-var qr = Ue(Kr);
-export { qr as default };
+var Jr = He(qr);
+export { Jr as default };

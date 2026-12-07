@@ -42,7 +42,7 @@ export function createGoogleAuth(o: GoogleAuthOptions) {
     const clientId = o.secrets.get(PROVIDER_GOOGLE, 'GOOGLE_CLIENT_ID');
     return clientId ? { clientId, clientSecret: o.secrets.get(PROVIDER_GOOGLE, 'GOOGLE_CLIENT_SECRET') ?? undefined, issuer: 'shared' } : null;
   };
-  const missing = () => new Error('set up your Google OAuth client in Settings → Accounts → Add account → Google first');
+  const missing = () => new Error('set up your Google OAuth client in Settings → Accounts → Add account → Google first: that page shows how to create one (a Desktop app client)');
   /** A new sign-in: the one Google OAuth client (Settings → Accounts) first, the old GCAL_* client only if that is unset. */
   const forConnect = () => shared() ?? own() ?? (() => { throw missing(); })();
   /** A refresh: the client that issued the token. */

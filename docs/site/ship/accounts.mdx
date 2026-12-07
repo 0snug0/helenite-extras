@@ -18,3 +18,38 @@ Accounts are set up once and shared with the plugins and agents you allow, so a 
 - `core-account-gcp`
 - `core-account-imap`
 - `packages/accounts`
+
+## Set up a Google OAuth client
+
+A Google account signs in through your own Google OAuth client. You create it once, in Google Cloud Console, and every Google account you add uses it. Helenite asks for it on the **Connect Google** page (Settings → Accounts → Add account → Google), and only in Home.
+
+<Steps>
+<Step title="Create a Google Cloud project">
+Open [Google Cloud Console](https://console.cloud.google.com/projectcreate) and create a project, for example "Helenite". Any name works.
+</Step>
+<Step title="Enable the APIs">
+In **APIs & Services → Library**, enable the **Gmail API** and the **Google Calendar API**. Enable only the ones you will use. Calendar reads use the scope `https://www.googleapis.com/auth/calendar.readonly`.
+</Step>
+<Step title="Configure the OAuth consent screen">
+In **APIs & Services → OAuth consent screen** (called **Google Auth Platform** in newer consoles), choose **External** (or **Internal** for a Workspace organisation), enter an app name and your email, and save. While the app is in **Testing**, add your own Google address under **Test users**.
+</Step>
+<Step title="Create an OAuth client of type Desktop app">
+In **APIs & Services → Credentials** (or **Clients**), choose **Create credentials → OAuth client ID**, set **Application type** to **Desktop app**, name it, and create it.
+</Step>
+<Step title="Paste the Client ID and secret">
+Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) and the **Client secret** into the Connect Google page, then choose **Connect Google**.
+</Step>
+</Steps>
+
+**Authorized JavaScript origins and Redirect URIs**
+
+- **Authorized JavaScript origins** list the websites allowed to start a sign-in from a browser page. Helenite signs in from the desktop app, not a website, so it uses none.
+- **Authorized redirect URIs** list the addresses Google may send you back to after you sign in. Helenite listens on `http://127.0.0.1:<port>/callback`, with a new free port for each sign-in.
+- A **Desktop app** client does not show either field: Google accepts any `127.0.0.1` port for it. That is why Helenite needs a Desktop app client.
+- A **Web application** client does not work. It needs each redirect URI written exactly, port included, and the port changes every time.
+
+<Warning>
+While the consent screen is in **Testing**, Google signs you out every 7 days, and only the test users you listed can sign in. Work (Workspace) accounts may be blocked by your admin.
+</Warning>
+
+If a connector reports "set up your Google OAuth client in Settings → Accounts → Add account → Google first", no client is saved yet: follow the steps above.
