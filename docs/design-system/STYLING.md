@@ -421,7 +421,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-kv` | `ui.keyValue`, a `<dl>`. A Finesse-style key-value list (Finesse has none, so it is drawn from the tokens): two columns, the keys muted and medium weight, the values in normal text. |
 | `hel-kv-row` | One key and its value. Rows share the list's columns (subgrid) and are split by a `--hel-kv-divider` hairline. |
 | `hel-kv-key` | The key (`<dt>`). |
-| `hel-kv-value` | The value (`<dd>`). `is-empty` when it shows the empty text. A list value stacks its items without bullets. A list item is `is-new` when `isNew` marks it, plus `is-warning` with `newTone: 'warning'`. An item `flag` marks takes its tone as a class (`is-warning`) and a badge with the flag's text. |
+| `hel-kv-value` | The value (`<dd>`). `is-empty` when it shows the empty text. A list value stacks its items without bullets. A list item is `is-new` when `isNew` marks it, plus `is-warning` with `newTone: 'warning'`. An item `flag` marks takes its tone as a class (`is-warning`, drawn in the warning colour) and a badge with the flag's text. A key takes at most 40% of the width and wraps beyond it. |
 
 ### Threads
 
