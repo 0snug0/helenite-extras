@@ -57,11 +57,8 @@ jobs:
           node scripts/release.mjs v${{ steps.version.outputs.version }}
           git push origin v${{ steps.version.outputs.version }}
       - if: steps.exists.outputs.skip != 'true'
-        id: packages
-        name: Pack (and publish) the packages
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: node scripts/release-packages.mjs ${{ steps.version.outputs.version }} --publish
+        name: Pack the packages
+        run: node scripts/release-packages.mjs ${{ steps.version.outputs.version }}
       - if: steps.exists.outputs.skip != 'true'
         name: Publish the GitHub release
         env:
@@ -71,7 +68,14 @@ jobs:
           gh release create "v$v" out/release/helenite-extras-$v.tar.gz out/release/helenite-extras-$v.tar.gz.sha256 out/release/release.json out/packages/*.tgz \
             --verify-tag --latest --title "v$v" \
             --notes "Built from $(git rev-parse --short HEAD^) on main. Pin it in Helenite with: node packaging/scripts/extras-release.mjs pin $v"
-      # Last: the tag and the GitHub release are made by now, so a failure here is fixed by the next merge.
+      # After the GitHub release, so a failed publish to npm never leaves a tag without its release (Helenite pins those).
+      - if: steps.exists.outputs.skip != 'true'
+        id: packages
+        name: Publish the packages to npm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node scripts/release-packages.mjs ${{ steps.version.outputs.version }} --publish
+      # Last: the tag and the GitHub release are made by now, so a failure here or above is fixed by the next merge.
       - if: steps.exists.outputs.skip != 'true' && steps.packages.outputs.published == 'true'
         name: Scaffold each template at this version and build it from npm
         run: bash scripts/release-scaffold-check.sh ${{ steps.version.outputs.version }}
