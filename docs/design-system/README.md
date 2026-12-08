@@ -510,7 +510,7 @@ ui.keyValue(el, [
 ]);
 ```
 
-A definition list. A value is text, a list of strings (drawn as a list; `isNew` marks items with a "new" badge, accent or, with `newTone: 'warning'`, warning for something to look at twice such as an added permission), or a node drawn as given. An empty string or list shows `empty` ("None" by default).
+A definition list. A value is text, a list of strings (drawn as a list; `isNew` marks items with a "new" badge, accent or, with `newTone: 'warning'`, warning for something to look at twice such as an added permission; `flag: (item) => ({ text, tone })` gives an item a badge of its own instead, such as a warning "not installed"), or a node drawn as given. An empty string or list shows `empty` ("None" by default).
 
 ### ui.thread, ui.threadText
 

@@ -2327,7 +2327,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "A definition list. A value is text, a list of strings (drawn as a list; `isNew` marks items with a \"new\" badge, accent or, with `newTone: 'warning'`, warning for something to look at twice such as an added permission), or a node drawn as given. An empty string or list shows `empty` (\"None\" by default)."
+						"text": "A definition list. A value is text, a list of strings (drawn as a list; `isNew` marks items with a \"new\" badge, accent or, with `newTone: 'warning'`, warning for something to look at twice such as an added permission; `flag: (item) => ({ text, tone })` gives an item a badge of its own instead, such as a warning \"not installed\"), or a node drawn as given. An empty string or list shows `empty` (\"None\" by default)."
 					}
 				],
 				"links": [
@@ -3239,12 +3239,13 @@ export const GUIDES = [
 								[
 									"`trust`",
 									"Only `sandboxed` is supported."
+								],
+								[
+									"`provides`, `uses`",
+									"Links to other apps in the vault: files and code the app shares, and what it takes from others ([Links between apps](#links-between-apps))."
 								]
 							]
 						}
-					},
-					{
-						"text": "The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `inbox` kinds, `code`, jobs), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again."
 					}
 				],
 				"links": [
@@ -3254,6 +3255,79 @@ export const GUIDES = [
 						"title": "Plugin-only parts"
 					}
 				]
+			},
+			{
+				"id": "links-between-apps",
+				"title": "Links between apps",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "An app says what it shares with other apps (`provides`) and what it takes from them (`uses`). Helenite checks both."
+					},
+					{
+						"code": "# Apps/Downloads/app.md\nid: downloads\nprovides:\n  files:\n    setup:    { path: Sources/Download setup.json,    schema: contracts/setup.json,    write: shared }\n    requests: { path: Sources/Download requests.json, schema: contracts/requests.json, write: shared }\n  api:\n    client:\n      package: ./api\n      net: [http://localhost:7878]\n      secrets: [{ name: RADARR_API_KEY, hosts: [http://localhost:7878] }]",
+						"lang": "yaml"
+					},
+					{
+						"code": "# Apps/Media/app.md\nid: media\nprovides:\n  files:\n    availability: { path: Sources/Availability.json, schema: contracts/availability.json, write: outside }\nuses:\n  files: [downloads.setup, downloads.requests]\n  api: [downloads.client]\n  opens: [downloads]",
+						"lang": "yaml"
+					},
+					{
+						"table": {
+							"head": [
+								"Key",
+								"Meaning"
+							],
+							"rows": [
+								[
+									"`provides.files.<name>`",
+									"A vault JSON file the app owns. `path` is vault-relative, ends in `.json`, with no glob and no `..`. `schema` is a JSON Schema file inside the app, in the same subset as agent-job schemas (`type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `anyOf`). `write` is `owner` (the default: only this app writes), `shared` (this app and every app that uses it) or `outside` (no app writes; a script does)."
+								],
+								[
+									"`provides.api.<name>`",
+									"A code package in the app's folder (`package`, a folder with a `package.json` that has a `name`), plus the `net` origins and `secrets` (same form as top-level `secrets`, bound to hosts in this `net`) it needs."
+								],
+								[
+									"`uses.files`, `uses.api`",
+									"Contracts of other apps, named `<app>.<name>`."
+								],
+								[
+									"`uses.opens`",
+									"App ids it may open with `api.workspace.openApp`. An app may always open itself."
+								]
+							]
+						}
+					},
+					{
+						"text": "Names match `^[a-z][a-z0-9-]*$`. What each link grants:"
+					},
+					{
+						"list": [
+							"A provider reads and writes its own files (only reads an `outside` one). It does not list them under `vault`.",
+							"A consumer reads a used file, and writes it when the rule is `shared`.",
+							"A used package's hosts join the consumer's `net`. Its secrets are stored once, with the provider: `api.net.fetch` fills them in for either app, and `api.secrets.prompt` from the consumer saves into the provider's store (the prompt is titled with the provider's name).",
+							"A use whose provider is not installed is shown in the permission dialog and the Apps panel (\"Needs\"), but grants nothing."
+						]
+					},
+					{
+						"text": "Checks:"
+					},
+					{
+						"list": [
+							"**When apps load:** an app that provides a path another app already provides is not loaded (the error names both; `Apps/` is scanned first, then by folder name). Neither is an app whose schema is not JSON or uses another keyword, or whose `api` package has no named `package.json`.",
+							"**Permissions:** the permission hash covers each use as it resolves (path, rule, a hash of the schema file, the package's hosts and secrets). So when a provider changes a contract, every app that uses it is asked again.",
+							"**Writes:** every app write to a contracted file, the provider's too, is checked: first the rule (`denied`), then that it is JSON matching the schema (`invalid`, with the first five errors). `api.notes.update` on one is refused.",
+							"**Shared files use compare-and-set.** `api.vault.read(path, { version: true })` returns `{ text, version }` (`version` is `null` when the file is missing). Pass it back: `api.vault.write(path, text, { ifVersion })`. A write to a `shared` file without `ifVersion` is refused with `version-required`; one made after the file changed is refused with `conflict`, and the app reads again. `ifVersion: null` means \"only if it does not exist yet\"."
+						]
+					},
+					{
+						"text": "**Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the vault's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the vault root. A consumer depends on the package by name with `\"*\"` (`\"@vault/downloads-api\": \"*\"`): npm has no `workspace:*`."
+					},
+					{
+						"text": "The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again."
+					}
+				],
+				"links": []
 			},
 			{
 				"id": "where-an-app-appears",
@@ -3312,12 +3386,12 @@ export const GUIDES = [
 							],
 							"rows": [
 								[
-									"`api.vault.read(path)`, `api.vault.list(glob)`",
-									"a matching `vault.read` glob"
+									"`api.vault.read(path, { version? })`, `api.vault.list(glob)`",
+									"a matching `vault.read` glob, or a used or provided file; `{ version: true }` returns `{ text, version }`"
 								],
 								[
-									"`api.vault.write(path, text)`",
-									"a matching `vault.write` glob"
+									"`api.vault.write(path, text, { ifVersion? })`",
+									"a matching `vault.write` glob, or a writable contracted file (checked against its rule and schema; `ifVersion` is required on `shared` files)"
 								],
 								[
 									"`api.notes.query({ from, where })`",
@@ -3344,8 +3418,12 @@ export const GUIDES = [
 									"`vault.read`"
 								],
 								[
-									"`api.workspace.openUrl(url)`, `api.workspace.openApp(id, { params })`",
-									"nothing (`http` and `https` links only); `params` open the app's view on a page (see Pages and deep links)"
+									"`api.workspace.openUrl(url)`",
+									"nothing (`http` and `https` links only)"
+								],
+								[
+									"`api.workspace.openApp(id, { params })`",
+									"`id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links)"
 								],
 								[
 									"`api.connectors.<id>.<method>(...)`",

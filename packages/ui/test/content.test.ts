@@ -349,6 +349,18 @@ describe("keyValue newTone", () => {
   });
 });
 
+describe("keyValue flag", () => {
+  it("draws a flagged item with its own badge and tone, and does not also mark it new", () => {
+    const el = keyValue(host(), [{ key: "Uses", value: ["client", "setup"], isNew: () => true, flag: (x) => (x === "client" ? { text: "not installed", tone: "warning" } : undefined) }]);
+    const [a, b] = [...el.querySelectorAll("li")];
+    expect(a.classList.contains("is-warning")).toBe(true);
+    expect(a.classList.contains("is-new")).toBe(false);
+    expect(a.querySelector(".hel-badge")!.textContent).toBe("not installed");
+    expect(a.querySelector(".hel-badge")!.classList.contains("is-warning")).toBe(true);
+    expect(b.classList.contains("is-new")).toBe(true);
+  });
+});
+
 describe("frame safety (content parts)", () => {
   it("draw into the parent's document", () => {
     const doc = document.implementation.createHTMLDocument("frame");

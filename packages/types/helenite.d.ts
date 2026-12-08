@@ -1798,6 +1798,7 @@ declare module 'helenite/internal/ui/src/month-grid' {
 }
 
 declare module 'helenite/internal/ui/src/key-value' {
+  import { type Tone } from "helenite/internal/ui/src/states";
   export interface KeyValueRow {
       key: string;
       /** Text, a list of items, or a node drawn as given. */
@@ -1808,6 +1809,14 @@ declare module 'helenite/internal/ui/src/key-value' {
       isNew?: (item: string) => boolean;
       /** The new items' tone: `accent` (the default) or `warning`, for something to look at twice (a permission being added). */
       newTone?: "accent" | "warning";
+      /**
+       * Flags a list item with a badge of its own, for a state other than "new" (a provider that is "not installed"). The
+       * item takes the tone as a class (`is-warning`). Checked before `isNew`; a flagged item is not also marked new.
+       */
+      flag?: (item: string) => {
+          text: string;
+          tone: Tone;
+      } | undefined;
   }
   /** A definition list: a key and its value per row. */
   export function keyValue(parent: HTMLElement, rows: KeyValueRow[]): HTMLElement;

@@ -1,4 +1,4 @@
-import { badge, make } from "./states";
+import { badge, make, type Tone } from "./states";
 
 export interface KeyValueRow {
   key: string;
@@ -10,6 +10,11 @@ export interface KeyValueRow {
   isNew?: (item: string) => boolean;
   /** The new items' tone: `accent` (the default) or `warning`, for something to look at twice (a permission being added). */
   newTone?: "accent" | "warning";
+  /**
+   * Flags a list item with a badge of its own, for a state other than "new" (a provider that is "not installed"). The
+   * item takes the tone as a class (`is-warning`). Checked before `isNew`; a flagged item is not also marked new.
+   */
+  flag?: (item: string) => { text: string; tone: Tone } | undefined;
 }
 
 /** A definition list: a key and its value per row. */
@@ -29,7 +34,12 @@ export function keyValue(parent: HTMLElement, rows: KeyValueRow[]): HTMLElement 
       const list = make(value, "ul", []);
       for (const item of v) {
         const li = make(list, "li", [], item);
-        if (r.isNew?.(item)) {
+        const f = r.flag?.(item);
+        if (f) {
+          if (f.tone !== "default") li.classList.add(`is-${f.tone}`);
+          li.append(" ");
+          badge(li, f.text, f.tone);
+        } else if (r.isNew?.(item)) {
           const tone = r.newTone ?? "accent";
           li.classList.add("is-new");
           if (tone === "warning") li.classList.add("is-warning");

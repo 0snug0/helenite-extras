@@ -598,7 +598,7 @@ Seen in: apps-runtime dialogs.ts:26-33 (permission sections with lists); rendere
 `.helenite-field` rows; plugin-browser trust lines (trust-modal.ts:22-23).
 
 ```ts
-keyValue(parent, rows: { key: string; value: string | string[] | Node; empty?: string; isNew?: (item: string) => boolean }[]): HTMLElement
+keyValue(parent, rows: { key: string; value: string | string[] | Node; empty?: string; isNew?: (item: string) => boolean; newTone?: 'accent' | 'warning'; flag?: (item: string) => { text: string; tone: Tone } | undefined }[]): HTMLElement
 ```
 Classes: `hel-kv`, `hel-kv-row`, `hel-kv-key`, `hel-kv-value`, `is-empty`, `is-new`.
 
