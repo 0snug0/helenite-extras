@@ -27,6 +27,9 @@ describe("Finesse key-value list", () => {
 
   it("the stylesheet shares the columns between rows and splits them with the divider token", () => {
     expect(css).toContain("grid-template-columns: subgrid");
+    // A long key wraps at 40% of the width, so a narrow dialog keeps its values on screen.
+    expect(css).toContain("grid-template-columns: fit-content(40%) minmax(0, 1fr)");
+    expect(css).toContain(".hel-kv-value li.is-warning { color: var(--text-warning); }");
     expect(css).toContain("border-top: 1px solid var(--hel-kv-divider)");
     expect(css).toContain("--hel-kv-divider: var(--background-modifier-border)");
   });
