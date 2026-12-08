@@ -3294,6 +3294,18 @@ export const GUIDES = [
 								[
 									"`uses.opens`",
 									"App ids it may open with `api.workspace.openApp`. An app may always open itself."
+								],
+								[
+									"`provides.calls.<name>`",
+									"A request other apps may send while both run ([Runtime calls](#runtime-calls)): a one-line `description` (the permission dialog shows \"Can ask <App> to: <description>\"), JSON Schema files for `args` and `result` (the same subset), and an optional `callers` list of the app ids allowed to call it."
+								],
+								[
+									"`provides.service`",
+									"The script that answers the calls (required with `calls`), such as `build/service.js`."
+								],
+								[
+									"`uses.calls`",
+									"Calls of other apps it may make, named `<app>.<name>`."
 								]
 							]
 						}
@@ -3317,7 +3329,36 @@ export const GUIDES = [
 							"**When apps load:** an app that provides a path another app already provides is not loaded (the error names both; `Apps/` is scanned first, then by folder name). Neither is an app whose schema is not JSON or uses another keyword, or whose `api` package has no named `package.json`.",
 							"**Permissions:** the permission hash covers each use as it resolves (path, rule, a hash of the schema file, the package's hosts and secrets). So when a provider changes a contract, every app that uses it is asked again.",
 							"**Writes:** every app write to a contracted file, the provider's too, is checked: first the rule (`denied`), then that it is JSON matching the schema (`invalid`, with the first five errors). `api.notes.update` on one is refused.",
+							"**Calls:** each use of a call carries its description and the hashes of its schema files into the permission hash, so a changed call asks again.",
 							"**Shared files use compare-and-set.** `api.vault.read(path, { version: true })` returns `{ text, version }` (`version` is `null` when the file is missing). Pass it back: `api.vault.write(path, text, { ifVersion })`. A write to a `shared` file without `ifVersion` is refused with `version-required`; one made after the file changed is refused with `conflict`, and the app reads again. `ifVersion: null` means \"only if it does not exist yet\"."
+						]
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "runtime-calls",
+				"title": "Runtime calls",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "Use `api` for pure logic that runs in the caller. Use `calls` for anything that talks to a service or changes something: the provider's own code answers, with the provider's own permissions, so the caller needs none of its hosts or keys."
+					},
+					{
+						"code": "# Apps/Downloads/app.md\nprovides:\n  calls:\n    request: { description: Find a release and send it to Radarr or Sonarr, args: contracts/request-args.json, result: contracts/request-result.json }\n  service: build/service.js",
+						"lang": "yaml"
+					},
+					{
+						"code": "// Downloads: src/service.js, built to build/service.js\nexport default function start(api) {\n  api.calls.handle(\"request\", async (args, { caller }) => {\n    const r = await api.net.fetch({ url: \"http://localhost:7878/api/v3/movie\", method: \"POST\", headers: { \"X-Api-Key\": \"{{secret:RADARR_API_KEY}}\" }, body: JSON.stringify(args) });\n    return { sent: r.status < 300 };\n  });\n}\n\n// Media: uses: { calls: [downloads.request] }\nconst result = await api.apps.call(\"downloads\", \"request\", { title: \"Heat\", year: 1995 });",
+						"lang": "js"
+					},
+					{
+						"list": [
+							"**Where it runs.** The service runs in a hidden, sandboxed window of its own: no network but `api.net.fetch`, no storage but `api.store`, and the provider's grant for everything. It starts on the first call and closes after two minutes without calls. An open tab of the provider does not answer calls. The entry's default export gets `api` and registers its handlers; a call to a name it did not register fails.",
+							"**What Helenite checks, in main:** the caller declares the use and is granted; the provider is installed and granted; the caller is on `callers` when there is one; `args` match the schema before the service sees them, and the result matches before the caller sees it. Both are JSON, at most 1 MB each way, and a call has 30 seconds.",
+							"**The handler knows who called:** `fn(args, { caller })`, so it can log or refuse.",
+							"**Nesting:** a service may call other apps, at most 3 calls deep. A call back into an app already in the chain is refused, so two apps cannot loop.",
+							"**Errors** reject with `err.code`: `not-granted`, `not-installed`, `invalid-args`, `invalid-result`, `timeout` or `failed` (the handler threw; its message is kept). The caller decides what to show."
 						]
 					},
 					{
@@ -3424,6 +3465,14 @@ export const GUIDES = [
 								[
 									"`api.workspace.openApp(id, { params })`",
 									"`id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links)"
+								],
+								[
+									"`api.apps.call(app, name, args)`",
+									"`<app>.<name>` in `uses.calls` (see [Runtime calls](#runtime-calls))"
+								],
+								[
+									"`api.calls.handle(name, fn)`",
+									"only in the app's service: a name in its own `provides.calls`"
 								],
 								[
 									"`api.connectors.<id>.<method>(...)`",
