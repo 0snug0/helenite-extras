@@ -19,7 +19,7 @@
     "happy-dom": "^20.0.0"
   },
   "files": [
-    "src",
+    "dist",
     "README.md"
   ],
   "repository": {
@@ -28,6 +28,15 @@
     "directory": "packages/ui-kit"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./ui-kit.css": "./dist/ui-kit.css"
+    }
   }
 }

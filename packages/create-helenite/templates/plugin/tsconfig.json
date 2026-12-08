@@ -8,7 +8,7 @@
     "skipLibCheck": true,
     "isolatedModules": true,
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "types": []
+    "types": ["@helenite/types"]
   },
-  "include": ["src/**/*.ts", "test/**/*.ts", "types/helenite.d.ts"]
+  "include": ["src/**/*.ts", "test/**/*.ts"]
 }

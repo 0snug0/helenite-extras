@@ -12,6 +12,7 @@
     "check:size": "node ../../scripts/check-file-size.mjs src test ../create-helenite/templates/app-docs"
   },
   "dependencies": {
+    "@helenite/ui": "workspace:*",
     "@helenite/ui-kit": "workspace:*",
     "preact": "^10.29.0"
   },

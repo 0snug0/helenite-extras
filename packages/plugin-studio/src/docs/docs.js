@@ -48,7 +48,7 @@ export const GUIDES = [
 						"lang": "sh"
 					},
 					{
-						"text": "This writes `~/hello-helenite` with a manifest, `src/main.ts`, a test, a build script and `types/helenite.d.ts` (the types of the `helenite` module, built from this checkout). The plugin's id, `hello-helenite`, is made from the name; pass `--id` to choose another. create-helenite refuses a folder that is not empty."
+						"text": "This writes `~/hello-helenite` with a manifest, `src/main.ts`, a test, a build script and a `package.json` that depends on `@helenite/types` (the types of the `helenite` module) from npm, at the latest released version. `npm update @helenite/types` takes newer types. The plugin's id, `hello-helenite`, is made from the name; pass `--id` to choose another. create-helenite refuses a folder that is not empty."
 					}
 				],
 				"links": []
@@ -3509,14 +3509,14 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "`@helenite/ui-kit` gives apps the design-system parts. A frame cannot resolve package names, so an app imports a bundled copy by relative path; the template's `ui-kit.js` is one, made by create-helenite from `packages/ui-kit`."
+						"text": "`@helenite/ui-kit` gives apps the design-system parts. A frame cannot resolve package names, so the built app carries the kit. An app built with Vite (`app-vite`, `app-docs`, `app-site`) depends on the npm package `@helenite/ui-kit` and its build bundles it into `view.js`; `npm update @helenite/ui @helenite/ui-kit` takes a newer one. An app with no build step (`app`, `app-pages`) imports a bundled copy by relative path: the template's `ui-kit.js`, made by create-helenite from `packages/ui-kit`."
 					},
 					{
 						"list": [
 							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `toc`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
 							"**Posters, scores, calendars and big dialogs** are `mediaGrid` and `mediaCard`, `figures`, `rating`, `statTiles`, `sectionHeading`, `monthGrid` and the kit's `frameDialog`, all styled by the design system, so an app needs no CSS for them. The movie-tv template's Media app is the worked example.",
 							"**The kit's own parts** (`cardGrid`, `posterRow`, `picker`, `calendarStrip`) need `packages/ui-kit/src/ui-kit.css`: copy it into the app and `@import` it from `view.css`.",
-							"**Icons**: any Lucide name works (`icon: \"terminal\"`, or `renderIcon(el, \"file-text\")`). A frame has no Obsidian icon set, so the kit carries the standard action icons and a few more, which draw at once, and asks the host for any other name (`api.ui.icons`), which draws a moment later: call `setBridge(api)`. A name the host does not know only sets `data-icon`. An app made before this gets it by taking a new `ui-kit.js`. `setIconRenderer` replaces the renderer.",
+							"**Icons**: any Lucide name works (`icon: \"terminal\"`, or `renderIcon(el, \"file-text\")`). A frame has no Obsidian icon set, so the kit carries the standard action icons and a few more, which draw at once, and asks the host for any other name (`api.ui.icons`), which draws a moment later: call `setBridge(api)`. A name the host does not know only sets `data-icon`. An app made before this gets it by taking a new `ui-kit.js` (or, built with Vite, by `npm update`). `setIconRenderer` replaces the renderer.",
 							"**Overlays** go through the host: call `setBridge(api)` first, or they throw. `confirm`, `prompt`, `choose`, `form`, `menu` (and a `listRow`'s `menu`) and `notice` send a declarative spec to the host, which draws the modal or menu over the whole window with the same dialog and menu plugins use, and sends back the answer. `notice` honours `kind` and `timeoutMs`. `prompt` has no `validate`, because a callback cannot cross the bridge.",
 							"Every app modal is labelled by the host with the app's icon, name and id (\"From Downloadrr · downloadrr\"). The app cannot style or place it: the spec carries only text, fields and action labels, and only `width: \"wide\"` changes its size.",
 							"The host checks every spec: a title up to 120 characters, up to 20 body blocks, 20 fields and 3 actions besides Cancel, and up to 200 menu items, ids made of letters, digits and `_ . : -`. A bad spec rejects with `invalid-spec`. A field with `secret` rejects with `secret-field`: ask for a secret only with `promptSecret(name)` (`api.secrets.prompt`), whose dialog only the host draws.",
@@ -4360,7 +4360,7 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"**A scaffolded plugin** has a copy in `types/helenite.d.ts`, included by its `tsconfig.json`. `npm run typecheck` runs `tsc --noEmit -p .`. To pick up a newer Helenite, build the types in your checkout and copy the file over.",
+							"**A scaffolded plugin** depends on `@helenite/types` from npm, loaded by its `tsconfig.json` (`\"types\": [\"@helenite/types\"]`). `npm run typecheck` runs `tsc --noEmit -p .`. To pick up a newer Helenite, run `npm update @helenite/types`.",
 							"**A plugin in this repository** maps the module in its `tsconfig.json`, as `catalog/plugins/sample-design-system` does: `\"paths\": { \"helenite\": [\"../../packages/types/helenite.d.ts\"] }`, with a `typecheck` script that builds the types first."
 						]
 					},
@@ -4703,7 +4703,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Share the app's folder (`app.md`, `view.js`, `view.css`, `ui-kit.js` and anything else it imports). It installs into `<vault>/Apps/<Name>/`. The user approves its permissions when it first opens, so declare only what it uses."
+						"text": "Share the app's folder (`app.md`, `view.js`, `view.css`, `ui-kit.js` and anything else it imports; an app built with Vite shares `app.md` and its `build/`, where the kit is already bundled into `view.js`). It installs into `<vault>/Apps/<Name>/`. The user approves its permissions when it first opens, so declare only what it uses."
 					}
 				],
 				"links": []

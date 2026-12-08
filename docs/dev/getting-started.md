@@ -19,7 +19,7 @@ HELENITE=$PWD
 node packages/create-helenite/bin.mjs ~/hello-helenite --template plugin --name "Hello Helenite"
 ```
 
-This writes `~/hello-helenite` with a manifest, `src/main.ts`, a test, a build script and `types/helenite.d.ts` (the types of the `helenite` module, built from this checkout). The plugin's id, `hello-helenite`, is made from the name; pass `--id` to choose another. create-helenite refuses a folder that is not empty.
+This writes `~/hello-helenite` with a manifest, `src/main.ts`, a test, a build script and a `package.json` that depends on `@helenite/types` (the types of the `helenite` module) from npm, at the latest released version. `npm update @helenite/types` takes newer types. The plugin's id, `hello-helenite`, is made from the name; pass `--id` to choose another. create-helenite refuses a folder that is not empty.
 
 ## 2. Build and test it
 

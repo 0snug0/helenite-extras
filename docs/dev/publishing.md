@@ -26,7 +26,7 @@ Share the theme's folder (`manifest.json` and `theme.css`). It installs into `~/
 
 ## A vault app
 
-Share the app's folder (`app.md`, `view.js`, `view.css`, `ui-kit.js` and anything else it imports). It installs into `<vault>/Apps/<Name>/`. The user approves its permissions when it first opens, so declare only what it uses.
+Share the app's folder (`app.md`, `view.js`, `view.css`, `ui-kit.js` and anything else it imports; an app built with Vite shares `app.md` and its `build/`, where the kit is already bundled into `view.js`). It installs into `<vault>/Apps/<Name>/`. The user approves its permissions when it first opens, so declare only what it uses.
 
 ## The packages
 

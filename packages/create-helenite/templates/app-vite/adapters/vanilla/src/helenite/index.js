@@ -2,7 +2,7 @@
 // watchRoute / go for the screen shown, and watchFormat for the layout that fits the app's width.
 import { createNotes, createRoute, select } from "./core.js";
 
-export { FORMATS, watchFormat } from "./format.ts";
+export { FORMATS, watchFormat } from "@helenite/ui/format";
 
 let current = null;
 

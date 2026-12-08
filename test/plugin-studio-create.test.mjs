@@ -33,8 +33,16 @@ function vault(t) {
   symlinkSync(join(root, 'templates'), join(dir, 'templates'));
   return dir;
 }
+/**
+ * A stand-in `npm` first on PATH: `npm view @helenite/ui-kit version` says 9.9.9, so create-helenite finds the
+ * packages' version (with no vendor/packages.json in a checkout it asks npm) without the network.
+ */
+const stubBin = mkdtempSync(join(tmpdir(), 'plugin-studio-npm-'));
+process.on('exit', () => rmSync(stubBin, { recursive: true, force: true }));
+writeFileSync(join(stubBin, 'npm'), '#!/bin/sh\n[ "$1 $2 $3" = "view @helenite/ui-kit version" ] && echo 9.9.9 && exit 0\nexit 1\n', { mode: 0o755 });
+const env = { ...process.env, PATH: `${stubBin}:${process.env.PATH}` };
 /** The command as shown, less the install this repository has already had. */
-const run = (cwd, text) => spawnSync('sh', ['-e', '-c', text.replace(/pnpm install &&\n/, '')], { cwd, encoding: 'utf8' });
+const run = (cwd, text) => spawnSync('sh', ['-e', '-c', text.replace(/pnpm install &&\n/, '')], { cwd, encoding: 'utf8', env });
 
 // Quotes, `$(…)`, backticks, a backslash and a leading hyphen: each is data, never shell syntax.
 const NAMES = ["Eric's Notes", 'Say "Hi" $(touch PWNED) `touch PWNED`', 'Back\\slash & co;', '-n', 'Café ✨'];
@@ -219,7 +227,7 @@ test('plugin: with a plugin of that id installed, the command stops before it wr
 });
 
 const bin = join(root, 'packages/create-helenite/bin.mjs');
-const node = (cwd, ...args) => spawnSync(process.execPath, [bin, ...args], { cwd, encoding: 'utf8' });
+const node = (cwd, ...args) => spawnSync(process.execPath, [bin, ...args], { cwd, encoding: 'utf8', env });
 
 test('app-vite: the app.md written into the app folder has its placeholders filled in, and the build goes to build/', (t) => {
   const dir = vault(t);

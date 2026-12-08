@@ -3,7 +3,7 @@
 import { createContext, render } from "preact";
 import { useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from "preact/hooks";
 import { createNotes, createRoute, select } from "./core.js";
-import { FORMATS, watchFormat } from "./format.ts";
+import { FORMATS, watchFormat } from "@helenite/ui/format";
 
 export { FORMATS, watchFormat };
 

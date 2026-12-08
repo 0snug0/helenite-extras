@@ -1,7 +1,7 @@
 {
   "name": "@helenite/connectors",
   "version": "0.1.0",
-  "description": "Connector SDK and first-party connectors (radarr, sonarr, sabnzbd, plex, tmdb, letterboxd, google-calendar), keychain secret store, Settings \u2192 Secrets tab.",
+  "description": "Connector SDK and first-party connectors (radarr, sonarr, sabnzbd, plex, tmdb, letterboxd, google-calendar), keychain secret store, Settings → Secrets tab.",
   "type": "module",
   "main": "src/index.ts",
   "exports": {
@@ -19,7 +19,7 @@
     "obsidian": "1.14.4"
   },
   "files": [
-    "src",
+    "dist",
     "contracts",
     "README.md"
   ],
@@ -29,6 +29,30 @@
     "directory": "packages/connectors"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./data": {
+        "types": "./dist/data/index.d.ts",
+        "default": "./dist/data/index.js"
+      },
+      "./data/schema": {
+        "types": "./dist/data/schema.d.ts",
+        "default": "./dist/data/schema.js"
+      },
+      "./main": {
+        "types": "./dist/main/index.d.ts",
+        "default": "./dist/main/index.js"
+      },
+      "./ui": {
+        "types": "./dist/ui/index.d.ts",
+        "default": "./dist/ui/index.js"
+      }
+    }
   }
 }

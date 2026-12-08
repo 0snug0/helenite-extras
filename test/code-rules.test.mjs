@@ -44,6 +44,10 @@ test('create-helenite copied away from this checkout (as the app packages it) st
     for (const f of ['bin.mjs', 'adopt.mjs', 'assets.mjs', 'package.json', 'templates', 'vendor']) cpSync(join(src, f), join(tool, f), { recursive: true });
     const dest = join(tmp, 'probe');
     execFileSync(process.execPath, [join(tool, 'bin.mjs'), dest, '--template', 'app-vite', '--name', 'Probe'], { stdio: 'pipe' });
+    // The staged copy asks for the packages vendor.mjs saved the version of: the version this release publishes.
+    const { version } = JSON.parse(readFileSync(join(tool, 'vendor/packages.json'), 'utf8'));
+    assert.match(version, /^\d+\.\d+\.\d+$/);
+    assert.equal(JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8')).dependencies['@helenite/ui'], `^${version}`);
     assert.deepEqual(JSON.parse(readFileSync(join(dest, 'rules/code-rules.json'), 'utf8')), JSON.parse(readFileSync(join(root, 'rules/code-rules.json'), 'utf8')));
     assert.ok(existsSync(join(dest, 'scripts/check-file-size.mjs')));
     assert.equal(JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8')).scripts['check:size'], 'node scripts/check-file-size.mjs src');
