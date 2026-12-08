@@ -4766,7 +4766,7 @@ var cn = [
 				level: 2,
 				blocks: [{ list: [
 					"**Start.** Load the skill for what you are building (`helenite-apps`, `helenite-app-frameworks` or `helenite-plugins`). Read the ticket and any earlier notes first.",
-					"**Put each part where it belongs.** A vault app is built into `<vault>/Apps/<Name>/` and a vault plugin lives in `<vault>/<configDir>/plugins/<id>/`, where `<vault>` is the real vault root (the `[Helenite]` context line or `helenite_context`), never a git worktree's copy of it. A `create-helenite` project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
+					"**Put each part where it belongs.** A vault app is built into `<vault>/Apps/<Name>/` and a vault plugin lives in `<vault>/<configDir>/plugins/<id>/`, where `<vault>` is the real vault root (the `[Helenite]` context line or `helenite_context`), never a git worktree's copy of it. An app's source lives there too: `<vault>/Apps/<Name>/src` is committed, and `build/` and `node_modules/` are git-ignored; Helenite builds it on Reload and after a merge. A plugin project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
 					"**Apply the checklist as you build.** It is cheaper to build it in than to fix it after.",
 					"**Check the result.** Take a screenshot of each screen you touched (`view_screenshot`), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed.",
 					"**Make it live.** Reload the app or plugin; for code in a git repository, merge to `main` first. The change is done when it is live.",
@@ -5108,7 +5108,7 @@ var cn = [
 						"Static web export",
 						"Size of a starter",
 						"Agent ergonomics",
-						"`--app-dir`, ui-kit, theme variables"
+						"build into the vault app's build/ folder, ui-kit, theme variables"
 					],
 					rows: [
 						[
@@ -5125,7 +5125,7 @@ var cn = [
 							"Native: its main strength",
 							"Small per page",
 							"New `.astro` syntax, two ways to do each thing",
-							"ui-kit only inside islands. `--app-dir` needs a custom integration"
+							"ui-kit only inside islands. building into the vault app's build/ folder needs a custom integration"
 						],
 						[
 							"Next.js / Remix (static export)",
@@ -7216,7 +7216,7 @@ var Dn = [
 	{
 		value: "app-vite",
 		text: "Vite and Preact",
-		detail: "Components, state and a route for Back and Forward. The source lives outside the vault; the build writes the app."
+		detail: "Components, state and a route for Back and Forward. The source is in the app's folder; Helenite builds it into build/."
 	},
 	{
 		value: "app",
@@ -7349,14 +7349,16 @@ function Kn(e = {}) {
 	let t = Un(Dn, e.kind), n = String(e.name ?? "").trim(), r = t === "theme" ? "" : String(e.id ?? "").trim() || zn(n), i = {};
 	n ? Ln.test(n) && (i.name = "Leave out slashes and line breaks, and do not start with a dot.") : i.name = "Enter a name.", t !== "theme" && (n || String(e.id ?? "").trim()) && (In.test(r) ? t === "plugin" && r.startsWith("core-") ? i.id = "Helenite keeps ids that start with core- for its own plugins." : t === "app" && Rn.includes(r) && (i.id = `An app with the id ${r} ships with helenite-extras. Pick another.`) : i.id = String(e.id ?? "").trim() ? "Use 2 to 41 lowercase letters, digits and hyphens, starting with a letter." : "The name makes no id: enter one (lowercase letters, digits and hyphens, starting with a letter).");
 	let a = t === "app" ? Un(On, e.template) : t, o = Wn(Mn, e.placements ?? Gn().placements);
-	return t === "app" && !o.length && (i.placements = "Pick at least one place for the app to show."), {
+	t === "app" && !o.length && (i.placements = "Pick at least one place for the app to show.");
+	let s = t === "app" ? `Apps/${n}` : t === "theme" ? `.helenite/themes/${n}` : `Projects/${r}`;
+	return {
 		kind: t,
 		name: n,
 		id: r,
 		errors: i,
-		folder: t === "app" ? `Apps/${n}` : t === "theme" ? `.helenite/themes/${n}` : `Projects/${r}`,
+		folder: s,
 		template: a,
-		source: a === "app-vite" ? `$HOME/.helenite-app-src/${r}` : null,
+		source: a === "app-vite" ? s : null,
 		installed: t === "plugin" ? `.helenite/plugins/${r}` : null,
 		description: Vn(e.description),
 		repo: Un(Nn, e.repo),
@@ -7494,11 +7496,11 @@ function er(e, t, { set: n }) {
 	return t.kind === "app" ? $n(e, t, n) : Qn(e, t, n);
 }
 // src/create/commands.js
-var tr = (e) => e.repo === "" && e.kind !== "theme", nr = (e) => `"${e.source}"`;
+var tr = (e) => e.repo === "" && e.kind !== "theme", nr = (e) => Y(e.source);
 function rr(e) {
 	let t = [`--template ${e.template}`, `--name ${Y(e.name)}`];
-	e.id && t.push(`--id ${e.id}`), e.description && t.push(`--description ${Y(Hn(e.description))}`), e.source && t.push(`--app-dir ${Y(e.folder)}`);
-	let n = `node ${e.repo}packages/create-helenite/bin.mjs ${e.source ? nr(e) : Y(e.folder)} ${t.join(" ")}`;
+	e.id && t.push(`--id ${e.id}`), e.description && t.push(`--description ${Y(Hn(e.description))}`);
+	let n = `node ${e.repo}packages/create-helenite/bin.mjs ${Y(e.folder)} ${t.join(" ")}`;
 	return tr(e) ? `pnpm install &&\n${n}` : n;
 }
 var ir = (e) => `(cd ${Y(e.folder)} && npm install && npm run build)`, ar = (e) => `mkdir -p .helenite/plugins &&\nmkdir ${Y(e.installed)} &&\ncp ${Y(e.folder)}/dist/* ${Y(`${e.installed}/`)}`, or = (e) => `{ [ ! -e ${Y(e)} ] || { echo ${Y(`${e} is already there`)} >&2; false; }; }`, sr = (e) => `(cd ${nr(e)} && npm install && npm run build)`;
@@ -7526,7 +7528,7 @@ function dr(e) {
 	] : e.kind === "app" ? [
 		`Helenite lists ${e.folder} by itself (run “Apps: Rescan apps” if it does not).`,
 		"Open it with the button below or with “Apps: Open app…”, and approve its permissions.",
-		...e.source ? [`Its source is in ${e.source.replace("$HOME", "~")}: edit src/ there and build again; Helenite reloads the open app.`] : []
+		...e.source ? [`Its source is in ${e.source}/src: edit it and press Reload on the app; Helenite builds it.`] : []
 	] : [`Open Settings, Appearance, and pick ${e.name} under Themes.`, "After you edit theme.css, pick another theme and then this one again, or restart."];
 }
 // src/create/brief.js
@@ -7557,7 +7559,7 @@ function gr(e) {
 	return e.audience === "just-me" ? [`If a plugin with the id ${e.id} is already installed, stop and tell me. Never overwrite, move or delete an existing folder.`, `Create it with plugin_scaffold {id: "${e.id}", name: ${JSON.stringify(e.name)}, scope: "${e.scope === "home" ? "global" : "vault"}", template: "${t}"}.`] : [`If "${e.folder}" or "${e.installed}" already exists, stop and tell me. Never overwrite, move or delete an existing folder.`, `From the vault's folder, scaffold it with create-helenite (do not write the project's files from nothing):\n\n${mr(rr(e))}`];
 }
 function _r(e) {
-	return [`If ${[e.folder, e.source?.replace("$HOME", "~")].filter(Boolean).map((e) => `"${e}"`).join(" or ")} already exists, stop and tell me. Never overwrite, move or delete an existing folder.`, `From the vault's folder, scaffold it with create-helenite (do not write the project's files from nothing):\n\n${mr(rr(e))}`];
+	return [`If "${e.folder}" already exists, stop and tell me. Never overwrite, move or delete an existing folder.`, `From the vault's folder, scaffold it with create-helenite (do not write the project's files from nothing):\n\n${mr(rr(e))}`];
 }
 var vr = {
 	plugin: "Load the helenite-plugin-creator and helenite-plugins skills. The table below is the plugin-creator brief: take the known rows as answered and ask (in one wizard) only for the rows marked unclear.",
@@ -7571,14 +7573,13 @@ var vr = {
 	theme: "Style it by overriding variables and the public hel- classes: colours belong in the theme's variables."
 };
 function br(e) {
-	return e.kind === "plugin" ? e.audience === "just-me" ? `plugin_reload {id: "${e.id}"}, then read plugin_logs, and check it like a user (a sample note, view_screenshot). Tell me to switch it on in Settings to keep it.` : `Build it and install the build:\n\n${mr(ur(e))}\n\nAfter later changes:\n\n${mr(lr(e))}\n\nThen check plugin_logs. If Helenite does not list the plugin yet, tell me to restart it.` : e.kind === "app" ? `${e.source ? `Build it (the build writes view.js, view.css and app.md into ${e.folder}):\n\n${mr(ur(e))}\n\nThen reload` : "Reload"} the apps (app_reload), open it (app_open ${e.id}), look at it (view_screenshot, in light and dark) and read its logs (plugin_logs).` : "Tell me to pick it under Settings, Appearance. Check it in light and in dark.";
+	return e.kind === "plugin" ? e.audience === "just-me" ? `plugin_reload {id: "${e.id}"}, then read plugin_logs, and check it like a user (a sample note, view_screenshot). Tell me to switch it on in Settings to keep it.` : `Build it and install the build:\n\n${mr(ur(e))}\n\nAfter later changes:\n\n${mr(lr(e))}\n\nThen check plugin_logs. If Helenite does not list the plugin yet, tell me to restart it.` : e.kind === "app" ? `${e.source ? `Build it (the build writes view.js and view.css into ${e.folder}/build, which is git-ignored; Reload builds it too):\n\n${mr(ur(e))}\n\nThen reload` : "Reload"} the apps (app_reload), open it (app_open ${e.id}), look at it (view_screenshot, in light and dark) and read its logs (plugin_logs).` : "Tell me to pick it under Settings, Appearance. Check it in light and in dark.";
 }
 function xr(e) {
 	let t = [
 		`Name: ${e.name}`,
 		e.id && `Id: ${e.id}`,
-		`Folder: ${e.folder}`,
-		e.source && `Source: ${e.source.replace("$HOME", "~")} (outside the vault)`
+		`Folder: ${e.folder}`
 	].filter(Boolean), n = e.kind === "plugin" ? `\n\n| Row | Answer |\n| --- | --- |\n${hr(e).map(([e, t]) => `| ${e} | ${t.replace(/\|/g, "\\|")} |`).join("\n")}` : "", r = e.kind === "app" ? `\n\nIt shows in: ${e.placements.map((e) => X(Mn, e).toLowerCase()).join(", ")} (the view's placement).${e.notes ? ` It reads notes from ${e.notes}: narrow vault.read to that.` : ""}` : "", i = e.kind === "plugin" ? gr(e) : e.kind === "app" ? _r(e) : _r({
 		...e,
 		source: null

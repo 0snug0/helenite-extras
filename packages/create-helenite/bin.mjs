@@ -4,6 +4,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { adopt } from './adopt.mjs';
 import { claudeMd, CODE_RULES, codeRulesFile, formatSource, heleniteTypes, heleniteVersion, pagesShell, uiKitBundle, webStyles } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -35,7 +36,7 @@ const ID = /^[a-z][a-z0-9-]{1,40}$/;
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--app-dir <vault>/Apps/My\ Thing]';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] | --adopt <old-project-dir> [--dry-run]\nCreate an app in the vault\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -43,7 +44,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', appDir: null, style: 'none', designSystem: 'none', description: null, list: false };
+  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', adopt: null, dryRun: false, style: 'none', designSystem: 'none', description: null, list: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') {
@@ -54,11 +55,16 @@ function parseArgs(argv) {
       out.list = true;
       continue;
     }
-    const m = /^--(template|name|id|description|framework|app-dir|style|design-system)(?:=(.*))?$/.exec(a);
+    if (a === '--dry-run') {
+      out.dryRun = true;
+      continue;
+    }
+    if (a === '--app-dir' || a.startsWith('--app-dir=')) fail("--app-dir is gone: create the project in the vault's app folder (<vault>/Apps/<Name>); its build writes into build/ there.");
+    const m = /^--(template|name|id|description|framework|adopt|style|design-system)(?:=(.*))?$/.exec(a);
     if (m) {
       const value = m[2] ?? argv[++i];
       if (value === undefined || value === '') fail(`--${m[1]} needs a value.\n${USAGE}`);
-      out[{ 'app-dir': 'appDir', 'design-system': 'designSystem' }[m[1]] ?? m[1]] = value;
+      out[{ 'design-system': 'designSystem' }[m[1]] ?? m[1]] = value;
     } else if (a.startsWith('-')) fail(`unknown option ${a}.\n${USAGE}`);
     else if (out.dir) fail(`one directory only (got ${out.dir} and ${a}).\n${USAGE}`);
     else out.dir = a;
@@ -68,9 +74,10 @@ function parseArgs(argv) {
     console.log(['frameworks:', ...FRAMEWORKS.map((f) => `  ${f}`), 'styles (CSS frameworks):', '  none: plain CSS over the theme variables', ...row('style').map((r) => `  ${r}`), 'design systems:', '  none: no component set', ...row('designSystem').map((r) => `  ${r}`)].join('\n'));
     process.exit(0);
   }
+  if (out.adopt) return out;
+  if (out.dryRun) fail(`--dry-run is for --adopt.\n${USAGE}`);
   if (!out.dir) fail(`name the directory to create.\n${USAGE}`);
   if (!TEMPLATES.includes(out.template)) fail(`--template must be one of ${TEMPLATES.join(', ')}.\n${USAGE}`);
-  if (out.appDir && !VITE.has(out.template)) fail(`--app-dir is for --template app-vite, app-docs or app-site.\n${USAGE}`);
   if (CONTENT.has(out.template) && out.framework !== 'preact') fail(`--template ${out.template} is built with Preact (got --framework ${out.framework}).\n${USAGE}`);
   if (out.template !== 'app-vite' && (out.style !== 'none' || out.designSystem !== 'none')) fail(`--style and --design-system are for --template app-vite.\n${USAGE}`);
   if (!FRAMEWORKS.includes(out.framework)) fail(`--framework must be one of ${FRAMEWORKS.join(', ')}.\n${USAGE}`);
@@ -113,6 +120,14 @@ function files(dir) {
 }
 
 const args = parseArgs(process.argv.slice(2));
+if (args.adopt) {
+  try {
+    console.log(adopt(args.adopt, { dryRun: args.dryRun }).join('\n'));
+  } catch (e) {
+    fail(e.message);
+  }
+  process.exit(0);
+}
 const { id, name } = names(args);
 const dest = resolve(args.dir);
 ensureEmpty(dest);
@@ -196,24 +211,12 @@ if (VITE.has(args.template)) {
   const stackLine = `stack: { framework: ${args.framework}, style: ${args.style}, designSystem: ${args.designSystem} }`;
   const manifestFile = join(dest, 'app.md');
   writeFileSync(manifestFile, readFileSync(manifestFile, 'utf8').replace(/^(description:.*)$/m, `$1\n${stackLine}`));
-  // --app-dir: the project (node_modules, src) lives outside the vault, which indexes everything under it; `npm run build`
-  // writes view.js, view.css and app.md into the app folder in the vault.
-  if (args.appDir) {
-    const appDir = resolve(args.appDir);
-    writeFileSync(join(dest, 'helenite.json'), `${JSON.stringify({ appDir }, null, 2)}\n`);
-  }
 }
 else cpSync(join(here, 'templates', args.template), dest, { recursive: true });
 for (const file of files(dest)) {
   const text = readFileSync(file, 'utf8');
   const filled = text.replace(/\{\{(id|name|nameJs|nameJson|nameYaml|nameCss|description|descriptionJson|descriptionYaml|helenite)\}\}/g, (_, k) => vars[k] ?? fail(`template ${relative(dest, file)} uses {{${k}}}, which ${args.template} does not set`));
   if (filled !== text) writeFileSync(file, filled);
-}
-// --app-dir gets app.md now, once its placeholders are filled in, so the app is listed before the first build.
-if (VITE.has(args.template) && args.appDir) {
-  const appDir = resolve(args.appDir);
-  mkdirSync(appDir, { recursive: true });
-  cpSync(join(dest, 'app.md'), join(appDir, 'app.md'));
 }
 // npm pack leaves out files named .gitignore, so the templates carry it as `gitignore`.
 if (existsSync(join(dest, 'gitignore'))) renameSync(join(dest, 'gitignore'), join(dest, '.gitignore'));
@@ -241,6 +244,12 @@ const rel = relative(process.cwd(), dest);
 const shown = rel && !rel.startsWith('..') ? rel : dest;
 // Written straight where Helenite loads it from (a vault's Apps folder, a themes folder): there is nothing to copy.
 const into = basename(dirname(dest));
+// Vite apps live in the vault's app folder: their source stays there and the build writes into build/.
+const viteNext = () => [
+  `  cd ${shown} && npm install && npm run build   # writes build/view.js and build/view.css`,
+  '  Or ask Helenite to build it (app_reload, or Reload on the app): it installs and builds. Approve its permissions and open it with "Apps: Open app…".',
+  ...(into === 'Apps' ? [] : [`  Helenite only loads it from <vault>/Apps/${name}: this folder is not named Apps/, so create it there (or move it).`]),
+];
 const next = into === 'Apps' && (args.template === 'app' || args.template === 'app-pages') ? [
   '  Approve its permissions and open it with the command "Apps: Open app…".',
 ] : into === 'themes' && args.template === 'theme' ? [
@@ -264,25 +273,16 @@ const next = into === 'Apps' && (args.template === 'app' || args.template === 'a
     '  and open it with the command "Apps: Open app…".',
   ],
   'app-vite': [
-    `  cd ${shown} && npm install && npm run build`,
-    args.appDir
-      ? `  The build writes app.md, view.js and view.css into ${resolve(args.appDir)}; approve its permissions and open it with "Apps: Open app…".`
-      : `  Vite writes view.js and view.css beside app.md. Copy ${shown}/ (without node_modules) to <vault>/Apps/${name}/, approve its permissions,\n  and open it with "Apps: Open app…". (Keep node_modules out of the vault: it indexes every file; use --app-dir to build into it instead.)`,
-    '  Edit src/, rebuild, and Helenite reloads the app when view.js changes.',
+    ...viteNext(),
+    '  Edit src/, and Helenite reloads the open app when build/ changes (npm run watch rebuilds on save).',
   ],
   'app-docs': [
-    `  cd ${shown} && npm install && npm run build`,
-    args.appDir
-      ? `  The build writes app.md, view.js and view.css into ${resolve(args.appDir)}; open it with "Apps: Open app…".`
-      : `  Vite writes view.js and view.css beside app.md. Keep node_modules out of the vault: use --app-dir to build into <vault>/Apps/${name}/.`,
+    ...viteNext(),
     '  Write pages in content/ (docs.json and .mdx); npm run dev rebuilds on every save and Helenite reloads the app.',
     '  npm run build:web writes the same pages as a static website into web/ (not into the vault), for any static host.',
   ],
   'app-site': [
-    `  cd ${shown} && npm install && npm run build`,
-    args.appDir
-      ? `  The build writes app.md, view.js and view.css into ${resolve(args.appDir)}; open it with "Apps: Open app…".`
-      : `  Vite writes view.js and view.css beside app.md. Keep node_modules out of the vault: use --app-dir to build into <vault>/Apps/${name}/.`,
+    ...viteNext(),
     '  Write pages in content/ (site.json and .mdx); npm run dev rebuilds on every save and Helenite reloads the app.',
     '  npm run build:web writes the site as static HTML into web/ (not into the vault), for any static host.',
   ],

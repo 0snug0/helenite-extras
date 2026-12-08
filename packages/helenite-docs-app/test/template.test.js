@@ -24,14 +24,14 @@ function scaffold(name) {
 const build = (dir) => spawnSync(process.execPath, [vite, "build"], { cwd: dir, encoding: "utf8", env: { ...process.env, NODE_ENV: "production" } });
 
 describe("app-docs template", () => {
-	it("scaffolds a docs project that builds into view.js and view.css", () => {
+	it("scaffolds a docs project that builds into build/view.js and build/view.css", () => {
 		const dir = scaffold("plain");
 		const r = build(dir);
 		expect(r.status, r.stderr + r.stdout).toBe(0);
-		const js = readFileSync(join(dir, "view.js"), "utf8");
+		const js = readFileSync(join(dir, "build/view.js"), "utf8");
 		expect(js).toContain("Quickstart");
 		expect(js).not.toMatch(/from\s*["'](?:preact|@helenite)/);
-		expect(readFileSync(join(dir, "view.css"), "utf8")).toContain("hdocs-pager");
+		expect(readFileSync(join(dir, "build/view.css"), "utf8")).toContain("hdocs-pager");
 		expect(readFileSync(join(dir, "app.md"), "utf8")).toMatch(/^id: docs-x$/m);
 		expect(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).scripts).toMatchObject({ dev: "vite build --watch", mint: "cd content && npx mint dev" });
 	});
@@ -43,7 +43,7 @@ describe("app-docs template", () => {
 		expect(r.status, r.stderr).toBe(0);
 		expect(r.stdout + r.stderr).toMatch(/quickstart\.mdx: <ParamField> is not shown in Helenite/);
 		expect(r.stdout + r.stderr).not.toMatch(/NotATag/);
-		expect(readFileSync(join(dir, "view.js"), "utf8")).toContain("is not shown in Helenite");
+		expect(readFileSync(join(dir, "build/view.js"), "utf8")).toContain("is not shown in Helenite");
 	});
 
 	it("inlines a small image, and fails the build for one over 2 MB", () => {
@@ -52,7 +52,7 @@ describe("app-docs template", () => {
 		writeFileSync(join(dir, "content/images/dot.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64"));
 		writeFileSync(join(dir, "content/quickstart.mdx"), '---\ntitle: "Q"\n---\n\n![A dot](/images/dot.png)\n');
 		expect(build(dir).status).toBe(0);
-		expect(readFileSync(join(dir, "view.js"), "utf8")).toContain("data:image/png;base64,iVBOR");
+		expect(readFileSync(join(dir, "build/view.js"), "utf8")).toContain("data:image/png;base64,iVBOR");
 		writeFileSync(join(dir, "content/images/big.png"), Buffer.alloc(2 * 1024 * 1024 + 1));
 		writeFileSync(join(dir, "content/quickstart.mdx"), '---\ntitle: "Q"\n---\n\n<img src="/images/big.png" alt="Big" />\n');
 		const r = build(dir);

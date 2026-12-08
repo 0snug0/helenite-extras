@@ -10,7 +10,7 @@ export const KINDS = [
 
 /** create-helenite's app templates. Vite and Preact is the default for a new app (the helenite-app-frameworks skill). */
 export const APP_TEMPLATES = [
-	{ value: "app-vite", text: "Vite and Preact", detail: "Components, state and a route for Back and Forward. The source lives outside the vault; the build writes the app." },
+	{ value: "app-vite", text: "Vite and Preact", detail: "Components, state and a route for Back and Forward. The source is in the app's folder; Helenite builds it into build/." },
 	{ value: "app", text: "One screen", detail: "A single page of design-system parts (ui-kit.js), no build step." },
 	{ value: "app-pages", text: "Several pages", detail: "A nav bar and one page per tab, drawn with design-system parts, no build step." },
 ];
@@ -83,8 +83,8 @@ export function emptyForm() {
 
 /**
  * The form's values, checked. `errors` names the fields that are wrong; `ok` means the command can be shown.
- * `folder` is what create-helenite writes (an app's folder in the vault, even when its source lives elsewhere), `source`
- * is an app-vite project's folder outside the vault, `installed` (plugins only) is where Helenite loads the build from.
+ * `folder` is what create-helenite writes (an app's folder in the vault), `source`
+ * is an app-vite project's folder (the same folder: its source lives in the app's folder), `installed` (plugins only) is where Helenite loads the build from.
  */
 export function project(form = {}) {
 	const kind = among(KINDS, form.kind);
@@ -104,7 +104,7 @@ export function project(form = {}) {
 	const folder = kind === "app" ? `Apps/${name}` : kind === "theme" ? `.helenite/themes/${name}` : `Projects/${id}`;
 	return {
 		kind, name, id, errors, folder, template,
-		source: template === "app-vite" ? `$HOME/.helenite-app-src/${id}` : null,
+		source: template === "app-vite" ? folder : null,
 		installed: kind === "plugin" ? `.helenite/plugins/${id}` : null,
 		description: clean(form.description),
 		repo: among(REPOS, form.repo),

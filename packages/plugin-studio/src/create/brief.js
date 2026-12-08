@@ -38,9 +38,8 @@ function pluginSteps(p) {
 }
 
 function appSteps(p) {
-	const folders = [p.folder, p.source?.replace("$HOME", "~")].filter(Boolean);
 	return [
-		`If ${folders.map((f) => `"${f}"`).join(" or ")} already exists, stop and tell me. Never overwrite, move or delete an existing folder.`,
+		`If "${p.folder}" already exists, stop and tell me. Never overwrite, move or delete an existing folder.`,
 		`From the vault's folder, scaffold it with create-helenite (do not write the project's files from nothing):\n\n${fence(scaffoldCommand(p))}`,
 	];
 }
@@ -65,7 +64,7 @@ function finish(p) {
 		return `Build it and install the build:\n\n${fence(finishCommand(p))}\n\nAfter later changes:\n\n${fence(rebuildCommand(p))}\n\nThen check plugin_logs. If Helenite does not list the plugin yet, tell me to restart it.`;
 	}
 	if (p.kind === "app") {
-		const built = p.source ? `Build it (the build writes view.js, view.css and app.md into ${p.folder}):\n\n${fence(finishCommand(p))}\n\nThen reload` : "Reload";
+		const built = p.source ? `Build it (the build writes view.js and view.css into ${p.folder}/build, which is git-ignored; Reload builds it too):\n\n${fence(finishCommand(p))}\n\nThen reload` : "Reload";
 		return `${built} the apps (app_reload), open it (app_open ${p.id}), look at it (view_screenshot, in light and dark) and read its logs (plugin_logs).`;
 	}
 	return "Tell me to pick it under Settings, Appearance. Check it in light and in dark.";
@@ -73,7 +72,7 @@ function finish(p) {
 
 /** The message an agent session gets. */
 export function brief(p) {
-	const head = [`Name: ${p.name}`, p.id && `Id: ${p.id}`, `Folder: ${p.folder}`, p.source && `Source: ${p.source.replace("$HOME", "~")} (outside the vault)`].filter(Boolean);
+	const head = [`Name: ${p.name}`, p.id && `Id: ${p.id}`, `Folder: ${p.folder}`].filter(Boolean);
 	const rows = p.kind === "plugin" ? `\n\n| Row | Answer |\n| --- | --- |\n${pluginRows(p).map(([k, v]) => `| ${k} | ${v.replace(/\|/g, "\\|")} |`).join("\n")}` : "";
 	const app = p.kind === "app" ? `\n\nIt shows in: ${p.placements.map((v) => textOf(PLACEMENTS, v).toLowerCase()).join(", ")} (the view's placement).${p.notes ? ` It reads notes from ${p.notes}: narrow vault.read to that.` : ""}` : "";
 	const steps = p.kind === "plugin" ? pluginSteps(p) : p.kind === "app" ? appSteps(p) : appSteps({ ...p, source: null });

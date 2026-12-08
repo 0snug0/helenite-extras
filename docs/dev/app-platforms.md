@@ -8,10 +8,10 @@ A vault app is three files: `view.js` (one ES module, everything bundled in), `v
 
 ## The comparison
 
-| Platform | Frame output (`view.js`, `view.css`, `app.md`) | Static web export | Size of a starter | Agent ergonomics | `--app-dir`, ui-kit, theme variables |
+| Platform | Frame output (`view.js`, `view.css`, `app.md`) | Static web export | Size of a starter | Agent ergonomics | build into the vault app's build/ folder, ui-kit, theme variables |
 |---|---|---|---|---|---|
 | **Vite 8** + Preact (chosen) | Native: library mode, one module, no chunks | `npm run build:web` (app-site, app-docs): each route drawn at build time | ~20 KB gz with ui-kit | One config, adapters as folders, React's API | Already work |
-| Astro | Fights it: it makes HTML pages with island chunks. One module means bypassing Astro and calling Vite | Native: its main strength | Small per page | New `.astro` syntax, two ways to do each thing | ui-kit only inside islands. `--app-dir` needs a custom integration |
+| Astro | Fights it: it makes HTML pages with island chunks. One module means bypassing Astro and calling Vite | Native: its main strength | Small per page | New `.astro` syntax, two ways to do each thing | ui-kit only inside islands. building into the vault app's build/ folder needs a custom integration |
 | Next.js / Remix (static export) | Fights it: multi-file chunks, its own router and runtime | Native | 80 to 100 KB gz of React runtime | Familiar, but most of the API (server, data loading) does not apply | Its router fights `useRoute` and the tab's Back and Forward buttons |
 | SvelteKit, SolidStart | Same as Next: an app shell and chunks | Native (adapter-static) | Small | Agents write Svelte and Solid less reliably than React-style code | The ui-kit glue (`Part`) written again per framework |
 | Vite + React, Svelte or Solid (new adapters) | Native: one more adapter folder | Same as Preact | React adds ~40 KB. Svelte and Solid are small | Fine | Each adapter needs its own `src/helenite/` bindings and `Part` |

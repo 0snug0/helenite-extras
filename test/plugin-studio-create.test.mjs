@@ -63,7 +63,7 @@ test('in the app repository the scaffolder is under extras/, and nothing is inst
   assert.match(command(p), /^node extras\/packages\/create-helenite\/bin\.mjs /);
   assert.match(brief(p), /extras\/docs\/design-system\/README\.md/);
   assert.match(command(project({ kind: 'app', name: 'X1', template: 'app' })), /^pnpm install &&\nnode packages\//);
-  assert.match(command(project({ kind: 'app', name: 'X1', repo: 'extras/' })), /\nnode extras\/packages\/create-helenite\/bin\.mjs "\$HOME\/\.helenite-app-src\/x1" --template app-vite /);
+  assert.match(command(project({ kind: 'app', name: 'X1', repo: 'extras/' })), /\nnode extras\/packages\/create-helenite\/bin\.mjs 'Apps\/X1' --template app-vite /);
   assert.match(command(project({ kind: 'theme', name: 'X1' })), /^node packages\//);
   assert.equal(project({ name: 'X1', repo: '; rm -rf /' }).repo, '', 'only the listed places');
 });
@@ -86,22 +86,24 @@ test('a plugin brief is the plugin-creator brief: known rows answered, the rest 
   assert.ok(!mine.includes('bin.mjs'), 'a single-file plugin is not scaffolded with create-helenite');
 });
 
-test('app-vite: the project goes outside the vault and the build writes the app; an app that is there stops it', (t) => {
+test('app-vite: the project is made in the app folder and built into build/; an app that is there stops it', (t) => {
   const dir = vault(t);
-  const home = join(dir, 'home');
-  mkdirSync(home);
   const p = project({ kind: 'app', name: "Eric's Books", id: 'books', description: 'Lists "books".' });
   assert.equal(p.template, 'app-vite', 'a new app is built with Vite by default');
-  const r = spawnSync('sh', ['-e', '-c', scaffoldCommand(p).replace(/pnpm install &&\n/, '')], { cwd: dir, encoding: 'utf8', env: { ...process.env, HOME: home } });
+  assert.doesNotMatch(scaffoldCommand(p), /--app-dir/);
+  const r = run(dir, scaffoldCommand(p));
   assert.equal(r.status, 0, r.stderr);
-  assert.ok(existsSync(join(home, '.helenite-app-src/books/src/main.jsx')), 'the source is outside the vault');
+  assert.ok(existsSync(join(dir, "Apps/Eric's Books/src/main.jsx")), 'the source is in the app folder');
   assert.match(readFileSync(join(dir, "Apps/Eric's Books/app.md"), 'utf8'), /^id: books$/m);
+  assert.match(readFileSync(join(dir, "Apps/Eric's Books/.gitignore"), 'utf8'), /^node_modules\/\nbuild\/$/m);
+  assert.ok(!existsSync(join(dir, "Apps/Eric's Books/helenite.json")));
   assert.ok(!existsSync(join(dir, "Apps/Eric's Books/node_modules")));
-  const again = spawnSync('sh', ['-e', '-c', command(p).replace(/pnpm install &&\n/, '')], { cwd: dir, encoding: 'utf8', env: { ...process.env, HOME: home } });
+  const again = run(dir, command(p));
   assert.notEqual(again.status, 0);
   assert.match(again.stderr, /Apps\/Eric's Books is already there/);
-  assert.match(rebuildCommand(p), /^\(cd "\$HOME\/\.helenite-app-src\/books" && npm run build\)$/);
-  assert.ok(openSteps(p).some((s) => s.includes('~/.helenite-app-src/books')));
+  assert.match(command(p), /npm install && npm run build\)$/);
+  assert.match(rebuildCommand(p), /^\(cd .*Apps\/Eric.*Books.* && npm run build\)$/);
+  assert.ok(openSteps(p).some((s) => s.includes("Apps/Eric's Books/src") && s.includes('Reload')));
 });
 
 test('typed control characters never reach the command or the brief', () => {
@@ -129,7 +131,7 @@ test('the brief carries the description, the scaffold command, the folders not t
   for (const part of ['List my books.', scaffoldCommand(p), '"Projects/reading-list" or ".helenite/plugins/reading-list"', 'Never overwrite', 'helenite-plugin-creator', 'docs/design-system/README.md', rebuildCommand(p)]) assert.ok(text.includes(part), part);
   assert.match(brief(project({ kind: 'app', name: 'Reading list', template: 'app' })), /ui-kit\.js[\s\S]*app_open reading-list/);
   const vite = brief(project({ kind: 'app', name: 'Reading list', placements: ['tab'], notes: 'Books/**' }));
-  for (const part of ['helenite-app-frameworks', '--app-dir \'Apps/Reading list\'', 'useRoute', 'It shows in: a tab', 'Books/**', 'npm run build', 'app_open reading-list', 'design-check.mjs "$HOME/.helenite-app-src/reading-list"']) assert.ok(vite.includes(part), part);
+  for (const part of ['helenite-app-frameworks', 'useRoute', 'It shows in: a tab', 'Books/**', 'npm run build', 'app_open reading-list', 'design-check.mjs \'Apps/Reading list\'', 'Apps/Reading list/build']) assert.ok(vite.includes(part), part);
   for (const kind of ['plugin', 'app', 'theme']) assert.ok(openSteps(project({ kind, name: 'N1' })).length >= 2);
 });
 
@@ -216,11 +218,103 @@ test('plugin: with a plugin of that id installed, the command stops before it wr
   assert.ok(!existsSync(join(dir, 'Projects')));
 });
 
-test('app-vite --app-dir: the app.md written into the app folder has its placeholders filled in', (t) => {
+const bin = join(root, 'packages/create-helenite/bin.mjs');
+const node = (cwd, ...args) => spawnSync(process.execPath, [bin, ...args], { cwd, encoding: 'utf8' });
+
+test('app-vite: the app.md written into the app folder has its placeholders filled in, and the build goes to build/', (t) => {
   const dir = vault(t);
-  const r = spawnSync(process.execPath, [join(root, 'packages/create-helenite/bin.mjs'), 'src-project', '--template', 'app-vite', '--name', 'Built', '--description', 'Built elsewhere.', '--app-dir', 'Apps/Built'], { cwd: dir, encoding: 'utf8' });
+  const r = node(dir, 'Apps/Built', '--template', 'app-vite', '--name', 'Built', '--description', 'Built here.');
   assert.equal(r.status, 0, r.stderr);
   const manifest = readFileSync(join(dir, 'Apps/Built/app.md'), 'utf8');
   assert.doesNotMatch(manifest, /\{\{/);
-  assert.match(manifest, /^description: "Built elsewhere\."$/m);
+  assert.match(manifest, /^description: "Built here\."$/m);
+  const config = readFileSync(join(dir, 'Apps/Built/vite.config.mjs'), 'utf8');
+  assert.match(config, /outDir = join\(here, "build"\)/);
+  assert.doesNotMatch(config, /appDir|helenite-app-md/);
+  assert.match(r.stdout, /build\/view\.js/);
+  assert.doesNotMatch(r.stdout, /Apps\/Built is not named/);
+  assert.match(node(dir, 'elsewhere/Built', '--template', 'app-vite', '--name', 'Built').stdout, /<vault>\/Apps\/Built/);
+});
+
+test('--app-dir is refused with the way forward', (t) => {
+  const dir = vault(t);
+  for (const flag of [['--app-dir', 'Apps/Built'], ['--app-dir=Apps/Built']]) {
+    const r = node(dir, 'src-project', '--template', 'app-vite', ...flag);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /--app-dir is gone: create the project in the vault's app folder \(<vault>\/Apps\/<Name>\); its build writes into build\/ there\./);
+    assert.ok(!existsSync(join(dir, 'src-project')));
+  }
+});
+
+/** An old-style project outside the vault (helenite.json with appDir) and the app folder it built into. */
+function oldProject(dir, { appHolds = {} } = {}) {
+  const project = join(dir, 'old/books');
+  const appDir = join(dir, 'vault/Apps/Books');
+  const made = node(dir, project, '--template', 'app-vite', '--name', 'Books');
+  assert.equal(made.status, 0, made.stderr);
+  // What the old template had: appDir in helenite.json, a vite.config.mjs that builds there, built files and node_modules.
+  writeFileSync(join(project, 'helenite.json'), JSON.stringify({ appDir: '../../vault/Apps/Books' }));
+  writeFileSync(join(project, 'vite.config.mjs'), `import { copyFileSync, existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+const here = dirname("x");
+const config = existsSync(join(here, "helenite.json")) ? JSON.parse(readFileSync(join(here, "helenite.json"), "utf8")) : {};
+const outDir = config.appDir ? resolve(here, config.appDir) : here;
+export default {
+	plugins: [
+		{ name: "helenite-app-md", closeBundle() { if (outDir !== here) copyFileSync(join(here, "app.md"), join(outDir, "app.md")); } },
+	],
+	build: { outDir, emptyOutDir: false, // outDir may be the app folder itself
+	},
+};
+`);
+  mkdirSync(join(project, 'node_modules/x'), { recursive: true });
+  writeFileSync(join(project, 'node_modules/x/i.js'), '');
+  writeFileSync(join(project, 'view.js'), 'built at the root');
+  mkdirSync(join(project, '.git'));
+  mkdirSync(appDir, { recursive: true });
+  writeFileSync(join(appDir, 'app.md'), 'old manifest');
+  writeFileSync(join(appDir, 'view.js'), 'old build');
+  writeFileSync(join(appDir, 'view.css'), 'old css');
+  for (const [name, text] of Object.entries(appHolds)) writeFileSync(join(appDir, name), text);
+  return { project, appDir };
+}
+
+test('--adopt --dry-run only says what it would do', (t) => {
+  const dir = vault(t);
+  const { project, appDir } = oldProject(dir);
+  const r = node(dir, '--adopt', project, '--dry-run');
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /Would adopt/);
+  assert.equal(readFileSync(join(appDir, 'app.md'), 'utf8'), 'old manifest');
+  assert.ok(!existsSync(join(appDir, 'src')) && !existsSync(join(appDir, '.gitignore')));
+});
+
+test('--adopt moves the source into the app folder and leaves the old project alone', (t) => {
+  const dir = vault(t);
+  const { project, appDir } = oldProject(dir);
+  const before = readdirSync(project).sort();
+  const r = node(dir, '--adopt', project);
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /npm install/);
+  assert.match(readFileSync(join(appDir, 'app.md'), 'utf8'), /^id: books$/m, "the project's app.md replaces the folder's");
+  assert.ok(existsSync(join(appDir, 'src/main.jsx')) && existsSync(join(appDir, 'package.json')));
+  for (const gone of ['view.js', 'view.css', 'helenite.json', 'node_modules', '.git']) assert.ok(!existsSync(join(appDir, gone)), gone);
+  assert.match(readFileSync(join(appDir, '.gitignore'), 'utf8'), /^node_modules\/\nbuild\/$/m);
+  const config = readFileSync(join(appDir, 'vite.config.mjs'), 'utf8');
+  assert.match(config, /const outDir = join\(here, "build"\);/);
+  assert.match(config, /emptyOutDir: true/);
+  assert.doesNotMatch(config, /helenite-app-md|appDir/);
+  assert.deepEqual(readdirSync(project).sort(), before, 'the old project is untouched');
+  assert.equal(readFileSync(join(project, 'view.js'), 'utf8'), 'built at the root');
+});
+
+test('--adopt refuses an app folder that holds other files, and changes nothing', (t) => {
+  const dir = vault(t);
+  const { project, appDir } = oldProject(dir, { appHolds: { 'notes.md': 'mine' } });
+  const r = node(dir, '--adopt', project);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /In the way: notes\.md/);
+  assert.equal(readFileSync(join(appDir, 'view.js'), 'utf8'), 'old build');
+  assert.ok(!existsSync(join(appDir, 'src')));
+  assert.equal(node(dir, '--adopt', join(dir, 'nothing')).status, 1);
 });

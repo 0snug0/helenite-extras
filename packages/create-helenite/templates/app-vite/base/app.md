@@ -16,7 +16,7 @@ vault: { read: ["**/*.md"], write: [] }
 ---
 # {{name}}
 
-A Helenite vault app made by create-helenite (`--template app-vite`). `view.js` and `view.css` are built from `src/` by Vite (`npm run build`); do not edit them by hand. Narrow `vault.read` above to the folders the app really needs.
+A Helenite vault app made by create-helenite (`--template app-vite`). `build/view.js` and `build/view.css` are built from `src/` by Vite (`npm run build`, or Reload in Helenite); do not edit them by hand. `build/` and `node_modules/` are git-ignored. Narrow `vault.read` above to the folders the app really needs.
 
 ## Back and Forward
 
