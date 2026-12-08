@@ -2,8 +2,10 @@
 // Run by CI after the release tag is made. Sets <version> on the packages app authors depend on, builds each one's
 // dist/ (JS and .d.ts files, from the TypeScript source), packs each into out/packages/*.tgz (pnpm turns `workspace:*`
 // into the version and swaps in publishConfig's main, types and exports, which name dist/), and with --publish publishes
-// them to npm, where an app's `npm update` finds them. Publishing needs NODE_AUTH_TOKEN (the repository's NPM_TOKEN
-// secret): without one, or when publishing fails, the tarballs are only attached to the GitHub release (a warning,
+// them to npm, where an app's `npm update` finds them. Publishing uses npm trusted publishing: in a GitHub Actions job
+// with the id-token permission, pnpm trades the job's OIDC token for a short-lived npm one (each package names
+// 0snug0/helenite-extras and release.yml as its trusted publisher on npmjs.com); NODE_AUTH_TOKEN is the fallback.
+// Without either, or when publishing fails, the tarballs are only attached to the GitHub release (a warning,
 // not a failure). --vendor packs only VENDORED into create-helenite's vendor/packages/ instead, before the release is tagged.
 // The version is written into the checkout's package.json files and never committed. In the workspace the packages
 // keep resolving src/*.ts: only a packed copy uses dist/.
@@ -118,8 +120,8 @@ function main() {
 
   if (process.argv.includes('--publish')) {
     let published = false;
-    if (!process.env.NODE_AUTH_TOKEN) {
-      console.log('::notice::No NPM_TOKEN secret: the packages are attached to the release but not published to npm.');
+    if (!process.env.ACTIONS_ID_TOKEN_REQUEST_URL && !process.env.NODE_AUTH_TOKEN) {
+      console.log('::notice::No id-token permission and no NODE_AUTH_TOKEN: the packages are attached to the release but not published to npm.');
     } else {
       try {
         for (const dir of PUBLISHED) {
