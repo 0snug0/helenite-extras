@@ -3,8 +3,7 @@
 # - a GitHub release with helenite-extras-<version>.tar.gz and its .sha256 (scripts/release-artifact.mjs), which
 #   Helenite's packaging pins by version and checksum;
 # - the @helenite/types, ui, ui-kit, connectors and create-helenite packages (scripts/release-packages.mjs): attached to
-#   the release, and published to npm with trusted publishing (OIDC: the id-token permission below; NPM_TOKEN is only a
-#   fallback until it is proven). Then a new project of each template that depends
+#   the release, and published to npm with trusted publishing (OIDC: the id-token permission below; no npm token). Then a new project of each template that depends
 #   on them is scaffolded at this version, installed from npm and built (scripts/release-scaffold-check.sh).
 name: Release
 
@@ -77,8 +76,6 @@ jobs:
       - if: steps.exists.outputs.skip != 'true'
         id: packages
         name: Publish the packages to npm
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: node scripts/release-packages.mjs ${{ steps.version.outputs.version }} --publish
       # Last: the tag and the GitHub release are made by now, so a failure here or above is fixed by the next merge.
       - if: steps.exists.outputs.skip != 'true' && steps.packages.outputs.published == 'true'

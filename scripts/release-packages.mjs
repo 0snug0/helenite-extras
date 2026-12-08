@@ -4,8 +4,8 @@
 // into the version and swaps in publishConfig's main, types and exports, which name dist/), and with --publish publishes
 // them to npm, where an app's `npm update` finds them. Publishing uses npm trusted publishing: in a GitHub Actions job
 // with the id-token permission, pnpm trades the job's OIDC token for a short-lived npm one (each package names
-// 0snug0/helenite-extras and release.yml as its trusted publisher on npmjs.com); NODE_AUTH_TOKEN is the fallback.
-// Without either, or when publishing fails, the tarballs are only attached to the GitHub release (a warning,
+// 0snug0/helenite-extras and release.yml as its trusted publisher on npmjs.com); a NODE_AUTH_TOKEN, if set, is the
+// fallback. Without either, or when publishing fails, the tarballs are only attached to the GitHub release (a warning,
 // not a failure). --vendor packs only VENDORED into create-helenite's vendor/packages/ instead, before the release is tagged.
 // The version is written into the checkout's package.json files and never committed. In the workspace the packages
 // keep resolving src/*.ts: only a packed copy uses dist/.
