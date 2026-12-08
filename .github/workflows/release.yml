@@ -1,0 +1,71 @@
+# Every merge to main that passes CI becomes a release, v<major>.<minor>.<commits on main> (scripts/release-files.mjs):
+# - a tag whose commit is main's plus its build output (scripts/release.mjs), which the app's plugin browser reads;
+# - a GitHub release with helenite-extras-<version>.tar.gz and its .sha256 (scripts/release-artifact.mjs), which
+#   Helenite's packaging pins by version and checksum;
+# - the @helenite/ui, ui-kit, connectors and create-helenite packages (scripts/release-packages.mjs): attached to the
+#   release, and published to npm when the NPM_TOKEN secret is set.
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0 # the version counts main's commits
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - id: version
+        run: echo "version=$(node -e "import('./scripts/release-files.mjs').then(m => console.log(m.releaseVersion('.')))")" >> "$GITHUB_OUTPUT"
+      - id: exists
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/v${{ steps.version.outputs.version }}" >/dev/null; then
+            echo "::notice::v${{ steps.version.outputs.version }} is already released"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.exists.outputs.skip != 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.exists.outputs.skip != 'true'
+        run: pnpm build:release
+      - if: steps.exists.outputs.skip != 'true'
+        run: node scripts/release-artifact.mjs --version ${{ steps.version.outputs.version }}
+      - if: steps.exists.outputs.skip != 'true'
+        name: Tag main's commit plus its build
+        run: |
+          node scripts/release.mjs v${{ steps.version.outputs.version }}
+          git push origin v${{ steps.version.outputs.version }}
+      - if: steps.exists.outputs.skip != 'true'
+        name: Pack (and publish) the packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node scripts/release-packages.mjs ${{ steps.version.outputs.version }} --publish
+      - if: steps.exists.outputs.skip != 'true'
+        name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${{ steps.version.outputs.version }}
+          gh release create "v$v" out/release/helenite-extras-$v.tar.gz out/release/helenite-extras-$v.tar.gz.sha256 out/release/release.json out/packages/*.tgz \
+            --verify-tag --latest --title "v$v" \
+            --notes "Built from $(git rev-parse --short HEAD^) on main. Pin it in Helenite with: node packaging/scripts/extras-release.mjs pin $v"

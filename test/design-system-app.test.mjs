@@ -1,7 +1,7 @@
 // Apps/Design System: built by Vite from packages/design-system-app, whose generated demos are fresh; the app folder
 // holds only the build and its docs.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -23,7 +23,8 @@ test('every demo has its own id, and a function beside the same code as text', (
   }
 });
 
-test('the app folder is the build: app.md is the source copy, view.js and view.css are marked as generated', () => {
+// The build is not in git (CI builds it into each release): checked once `pnpm build` has made it.
+test('the app folder is the build: app.md is the source copy, view.js and view.css are marked as generated', { skip: !existsSync(join(APP, 'view.js')) && 'not built: run pnpm build' }, () => {
   assert.deepEqual(readdirSync(APP).filter((n) => !n.startsWith('.')).sort(), ['README.md', 'app.md', 'view.css', 'view.js']);
   assert.equal(readFileSync(join(APP, 'app.md'), 'utf8'), readFileSync(join(SOURCE, 'app.md'), 'utf8'));
   assert.match(readFileSync(join(APP, 'app.md'), 'utf8'), /^id: design-system$/m);

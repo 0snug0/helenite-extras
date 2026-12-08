@@ -1,8 +1,7 @@
 {
   "name": "@helenite/connectors",
   "version": "0.1.0",
-  "private": true,
-  "description": "Connector SDK and first-party connectors (radarr, sonarr, sabnzbd, plex, tmdb, letterboxd, google-calendar), keychain secret store, Settings → Secrets tab.",
+  "description": "Connector SDK and first-party connectors (radarr, sonarr, sabnzbd, plex, tmdb, letterboxd, google-calendar), keychain secret store, Settings \u2192 Secrets tab.",
   "type": "module",
   "main": "src/index.ts",
   "exports": {
@@ -18,5 +17,18 @@
   },
   "devDependencies": {
     "obsidian": "1.14.4"
+  },
+  "files": [
+    "src",
+    "contracts",
+    "README.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0snug0/helenite-extras",
+    "directory": "packages/connectors"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }
