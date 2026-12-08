@@ -4774,7 +4774,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Helenite has no plugin, theme or app directory yet, and none of its packages is on npm. Sharing today means sharing the folder."
+						"text": "Helenite has no plugin, theme or app directory yet. Sharing today means sharing the folder. (The packages a project builds on, `@helenite/types`, `ui`, `ui-kit`, `connectors` and `create-helenite`, are on npm, published by every helenite-extras release.)"
 					}
 				],
 				"links": []

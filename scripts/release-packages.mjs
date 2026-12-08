@@ -127,8 +127,7 @@ function main() {
         }
         published = true;
       } catch (e) {
-        // The GitHub release still goes out: new projects link the packages create-helenite ships (--packages local)
-        // until they are on npm (HELENITE-558).
+        // The GitHub release still goes out; --packages local links the packages create-helenite ships meanwhile.
         console.log(`::warning::Publishing to npm failed, so the packages are only attached to the release: ${String(e.message).split('\n')[0]}`);
       }
     }
