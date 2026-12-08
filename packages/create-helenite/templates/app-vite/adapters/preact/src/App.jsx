@@ -11,7 +11,7 @@ export default function App() {
 			{loading && <p class="muted">Loading…</p>}
 			{error && <p>Could not read notes: {String(error.message ?? error)}</p>}
 			<ul class={format === "narrow" ? undefined : "app-grid"}>{notes.map((n) => <li key={n.path}>{n.basename}</li>)}</ul>
-			{/* hel-ignore control: the plain starter has no parts; --design-system modern, or ui-kit.js, brings them */}
+			{/* hel-ignore control: the plain starter has no parts; --design-system modern, or @helenite/ui-kit, brings them */}
 			<button onClick={refresh}>Refresh</button>
 		</div>
 	);

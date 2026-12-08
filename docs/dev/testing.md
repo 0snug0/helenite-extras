@@ -19,7 +19,7 @@ That sample resolves `obsidian` and `helenite` to Helenite's own sources in its 
 
 `@helenite/types` is generated from the runtime `helenite` module (`node packages/types/build.mjs`, or `pnpm --filter @helenite/types build`), so it cannot drift from what Helenite provides. It writes `packages/types/helenite.d.ts`.
 
-- **A scaffolded plugin** has a copy in `types/helenite.d.ts`, included by its `tsconfig.json`. `npm run typecheck` runs `tsc --noEmit -p .`. To pick up a newer Helenite, build the types in your checkout and copy the file over.
+- **A scaffolded plugin** depends on `@helenite/types` from npm, loaded by its `tsconfig.json` (`"types": ["@helenite/types"]`). `npm run typecheck` runs `tsc --noEmit -p .`. To pick up a newer Helenite, run `npm update @helenite/types`.
 - **A plugin in this repository** maps the module in its `tsconfig.json`, as `catalog/plugins/sample-design-system` does: `"paths": { "helenite": ["../../packages/types/helenite.d.ts"] }`, with a `typecheck` script that builds the types first.
 
 `pnpm -s typecheck` at the root runs every package's `typecheck` script.

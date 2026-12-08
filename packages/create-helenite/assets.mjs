@@ -69,13 +69,32 @@ export async function uiKitBundle() {
     write: false,
     logLevel: 'warning',
   });
-  return `// @helenite/ui-kit ${version}, bundled by create-helenite. Do not edit; to update it, scaffold a new app and copy its ui-kit.js.\n${out.outputFiles[0].text}`;
+  return `// @helenite/ui-kit ${version}, bundled by create-helenite for an app with no build step. Do not edit; to update it, scaffold a new app and copy its ui-kit.js (or move the app to --template app-vite, which depends on the package).\n${out.outputFiles[0].text}`;
 }
 
-/** `watchFormat` of `@helenite/ui` for an app-vite project: one TypeScript file with no imports, so it stays the one source. */
-export function formatSource() {
-  if (!inRepo) return vendored('format.ts');
-  return `// Copied by create-helenite from @helenite/ui. Do not edit.\n${readFileSync(join(repoRoot, 'packages/ui/src/format.ts'), 'utf8')}`;
+/**
+ * The version of the @helenite packages a new project depends on (`^` it): `--packages-version` when given, else the
+ * one the same release publishes (vendor/packages.json, which vendor.mjs writes: a packed or staged copy has it), else
+ * the latest on npm. Fails with the way forward when none is found (no vendor file and no network).
+ */
+export function packagesVersion(flag) {
+  const ok = (v) => typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v);
+  if (flag !== undefined && flag !== null) {
+    if (!ok(flag)) throw new Error(`--packages-version must be a version such as 0.2.160 (got "${flag}").`);
+    return flag;
+  }
+  const file = join(vendorDir, 'packages.json');
+  if (existsSync(file)) {
+    const { version } = JSON.parse(readFileSync(file, 'utf8'));
+    if (ok(version)) return version;
+  }
+  try {
+    const v = execFileSync('npm', ['view', '@helenite/ui-kit', 'version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], timeout: 30_000 }).trim();
+    if (ok(v)) return v;
+  } catch {
+    // no network, or not published: the message below says what to do
+  }
+  throw new Error('could not find the @helenite packages\' version (no vendor/packages.json, and `npm view @helenite/ui-kit version` failed). Pass --packages-version X.Y.Z.');
 }
 
 /** The multi-page shell of `--template app-pages`: router.js and shell.js, copied from templates/movie-tv/Apps/Media so the Media app stays the one source. */

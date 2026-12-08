@@ -7,6 +7,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./field": "./src/field.ts",
+    "./format": "./src/format.ts",
     "./tooltip": "./src/tooltip.ts"
   },
   "scripts": {
@@ -17,7 +18,7 @@
     "happy-dom": "^20.0.0"
   },
   "files": [
-    "src",
+    "dist",
     "README.md"
   ],
   "repository": {
@@ -26,6 +27,26 @@
     "directory": "packages/ui"
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./field": {
+        "types": "./dist/field.d.ts",
+        "default": "./dist/field.js"
+      },
+      "./format": {
+        "types": "./dist/format.d.ts",
+        "default": "./dist/format.js"
+      },
+      "./tooltip": {
+        "types": "./dist/tooltip.d.ts",
+        "default": "./dist/tooltip.js"
+      }
+    }
   }
 }

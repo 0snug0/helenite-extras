@@ -13,7 +13,6 @@ The full guide is `docs/dev/plugins.md` in the helenite-extras repository.
 | `src/settings.ts` | The saved data and its defaults, kept apart so the test can run without the app. |
 | `test/settings.test.ts` | A unit test (vitest). |
 | `styles.css` | Your CSS, copied into `dist/` by the build. Prefer the design-system parts to your own CSS. |
-| `types/helenite.d.ts` | The types of the `helenite` module (`@helenite/types`). |
 | `build.mjs` | Bundles `src/main.ts` into `dist/main.js` with esbuild. |
 
 ## Commands
@@ -40,11 +39,10 @@ Every view this plugin registers must work with the tab's Back and Forward butto
 
 ## The `helenite` types
 
-`@helenite/types` is private to the helenite-extras repository and not on npm, so create-helenite copied its file into `types/helenite.d.ts`. To update it, build it in your helenite-extras checkout and copy it over:
+The `helenite` module's types come from the npm package `@helenite/types` (a dev dependency; `tsconfig.json` loads it with `"types": ["@helenite/types"]`). To take newer types:
 
 ```sh
-pnpm --filter @helenite/types build
-cp <helenite>/packages/types/helenite.d.ts types/helenite.d.ts
+npm update @helenite/types
 ```
 
 ## Run in Obsidian too

@@ -105,6 +105,9 @@ importers:
 
   packages/helenite-docs-app:
     dependencies:
+      '@helenite/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@helenite/ui-kit':
         specifier: workspace:*
         version: link:../ui-kit

@@ -1,42 +1,117 @@
 // Usage: node scripts/release-packages.mjs <version> [--publish]
-// Run by CI after the release tag is made. Sets <version> on the packages app authors depend on, packs each into
-// out/packages/*.tgz (pnpm turns `workspace:*` into the version), and with --publish publishes them to npm, where an
-// app's `npm update` finds them. Publishing needs NODE_AUTH_TOKEN (the repository's NPM_TOKEN secret): without one the
-// tarballs are only attached to the GitHub release.
-// The version is written into the checkout's package.json files and never committed.
+// Run by CI after the release tag is made. Sets <version> on the packages app authors depend on, builds each one's
+// dist/ (JS and .d.ts files, from the TypeScript source), packs each into out/packages/*.tgz (pnpm turns `workspace:*`
+// into the version and swaps in publishConfig's main, types and exports, which name dist/), and with --publish publishes
+// them to npm, where an app's `npm update` finds them. Publishing needs NODE_AUTH_TOKEN (the repository's NPM_TOKEN
+// secret): without one the tarballs are only attached to the GitHub release.
+// The version is written into the checkout's package.json files and never committed. In the workspace the packages
+// keep resolving src/*.ts: only a packed copy uses dist/.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** The published packages, in dependency order (ui-kit depends on ui). */
-export const PUBLISHED = ['ui', 'ui-kit', 'connectors', 'create-helenite'];
+export const PUBLISHED = ['types', 'ui', 'ui-kit', 'connectors', 'create-helenite'];
+/** The packages whose source is TypeScript under src/: they ship a dist/ built from it. */
+export const BUILT = ['ui', 'ui-kit', 'connectors'];
 
-const [version] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
-  console.error('usage: node scripts/release-packages.mjs X.Y.Z [--publish]');
-  process.exit(1);
+/** Every file under `dir`, recursively. */
+const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
+
+/**
+ * The specifier with the extension Node's ESM loader needs: tsc keeps `./states` as it is written, which a bundler
+ * resolves and Node does not. A folder import becomes `<folder>/index.js`. Bare specifiers are left alone.
+ */
+export function withExtension(spec, fromDir) {
+  if (!/^\.\.?\//.test(spec) || /\.(m?js|json|css)$/.test(spec)) return spec;
+  const target = join(fromDir, spec);
+  if (existsSync(`${target}.js`)) return `${spec}.js`;
+  if (existsSync(join(target, 'index.js'))) return `${spec}/index.js`;
+  return spec;
 }
-const out = join(root, 'out/packages');
-rmSync(out, { recursive: true, force: true });
-mkdirSync(out, { recursive: true });
 
-for (const dir of PUBLISHED) {
-  const file = join(root, 'packages', dir, 'package.json');
-  const pkg = JSON.parse(readFileSync(file, 'utf8'));
-  pkg.version = version;
-  writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
-}
-for (const dir of PUBLISHED) execFileSync('pnpm', ['pack', '--pack-destination', out], { cwd: join(root, 'packages', dir), stdio: 'inherit' });
-console.log(`packed ${readdirSync(out).join(', ')}`);
-
-if (process.argv.includes('--publish')) {
-  if (!process.env.NODE_AUTH_TOKEN) {
-    console.log('::notice::No NPM_TOKEN secret: the packages are attached to the release but not published to npm.');
-  } else {
-    for (const dir of PUBLISHED) {
-      execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd: join(root, 'packages', dir), stdio: 'inherit' });
-    }
+/** Rewrites the relative imports and exports of every .js and .d.ts file under `dist` (see withExtension). */
+export function fixSpecifiers(dist) {
+  for (const file of walk(dist).filter((f) => /\.(js|d\.ts)$/.test(f))) {
+    const text = readFileSync(file, 'utf8');
+    const out = text.replace(/((?:\bfrom|\bimport)\s*\(?\s*)(["'])(\.\.?\/[^"']+)\2/g, (_, lead, q, spec) => `${lead}${q}${withExtension(spec, dirname(file))}${q}`);
+    if (out !== text) writeFileSync(file, out);
   }
 }
+
+/**
+ * Builds packages/<dir>/dist: JS and .d.ts files from src/ with the workspace's tsc (the package's own tsconfig, its
+ * tests left out), the other files of src/ (such as ui-kit.css) copied as they are, and relative imports given their
+ * extension. Fails when publishConfig.exports names a dist/ file the build did not write.
+ */
+export function buildDist(dir) {
+  const pkgDir = join(root, 'packages', dir);
+  const dist = join(pkgDir, 'dist');
+  rmSync(dist, { recursive: true, force: true });
+  const own = JSON.parse(readFileSync(join(pkgDir, 'tsconfig.json'), 'utf8'));
+  // The declarations a package's source leans on (connectors: the `helenite` module's types) stay in; tests do not.
+  const include = ['src', ...(own.include ?? []).filter((p) => p.endsWith('.d.ts'))];
+  const config = join(pkgDir, 'tsconfig.publish.json');
+  writeFileSync(config, JSON.stringify({
+    extends: './tsconfig.json',
+    compilerOptions: { noEmit: false, declaration: true, outDir: 'dist', rootDir: 'src', sourceMap: false },
+    include,
+    exclude: ['src/**/*.test.ts'],
+  }, null, 2));
+  try {
+    execFileSync(join(root, 'node_modules/.bin/tsc'), ['-p', config], { cwd: pkgDir, stdio: 'inherit' });
+  } finally {
+    rmSync(config, { force: true });
+  }
+  for (const file of walk(join(pkgDir, 'src')).filter((f) => !/\.tsx?$/.test(f))) {
+    const to = join(dist, relative(join(pkgDir, 'src'), file));
+    mkdirSync(dirname(to), { recursive: true });
+    copyFileSync(file, to);
+  }
+  fixSpecifiers(dist);
+  const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
+  const named = [pkg.publishConfig.main, pkg.publishConfig.types, ...Object.values(pkg.publishConfig.exports).flatMap((e) => (typeof e === 'string' ? [e] : Object.values(e)))];
+  const missing = named.filter((f) => !existsSync(join(pkgDir, f)));
+  if (missing.length) throw new Error(`${dir}: publishConfig names ${missing.join(', ')}, which the build did not write`);
+}
+
+function main() {
+  const [version] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+  if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
+    console.error('usage: node scripts/release-packages.mjs X.Y.Z [--publish]');
+    process.exit(1);
+  }
+  const out = join(root, 'out/packages');
+  rmSync(out, { recursive: true, force: true });
+  mkdirSync(out, { recursive: true });
+
+  for (const dir of PUBLISHED) {
+    const file = join(root, 'packages', dir, 'package.json');
+    const pkg = JSON.parse(readFileSync(file, 'utf8'));
+    pkg.version = version;
+    writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
+  }
+  for (const dir of BUILT) buildDist(dir);
+  // create-helenite's prepack (vendor.mjs) records the packages' version in vendor/packages.json: this one.
+  const env = { ...process.env, HELENITE_EXTRAS_VERSION: version };
+  for (const dir of PUBLISHED) execFileSync('pnpm', ['pack', '--pack-destination', out], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
+  console.log(`packed ${readdirSync(out).join(', ')}`);
+
+  if (process.argv.includes('--publish')) {
+    let published = false;
+    if (!process.env.NODE_AUTH_TOKEN) {
+      console.log('::notice::No NPM_TOKEN secret: the packages are attached to the release but not published to npm.');
+    } else {
+      for (const dir of PUBLISHED) {
+        execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
+      }
+      published = true;
+    }
+    // The release workflow's scaffold check runs only when the packages reached npm.
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `published=${published}\n`);
+  }
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) main();

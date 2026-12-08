@@ -26,8 +26,8 @@ Start with [getting-started.md](./getting-started.md): a working plugin in five 
   ```
 
   It never writes into a folder that is not empty. `--id` defaults to the name made lowercase with hyphens, or to the folder's name. Ids are 2 to 41 lowercase letters, digits and hyphens, starting with a letter; a plugin id may not start with `core-`. A name may hold quotes, backslashes and any Unicode, but no slash or line break, and may not start with a dot.
-- **`@helenite/types`** (`packages/types`): the types of the `helenite` module, generated from the runtime module so they cannot drift. The plugin template gets a copy in `types/helenite.d.ts`.
-- **`@helenite/ui-kit`** (`packages/ui-kit`): the design-system parts for vault apps. The app template gets a bundle in `ui-kit.js`.
+- **`@helenite/types`** (`packages/types`): the types of the `helenite` module, generated from the runtime module so they cannot drift. Published to npm; the plugin template depends on it (`"types": ["@helenite/types"]` in its `tsconfig.json`).
+- **`@helenite/ui-kit`** (`packages/ui-kit`): the design-system parts for vault apps. Published to npm: the Vite templates (`app-vite`, `app-docs`, `app-site`) depend on it by version, and `npm update` takes a newer one. The `app` and `app-pages` templates have no build step, so they get a bundle in `ui-kit.js`.
 - **The plugin test harness** (`plugins/core-build/test/harness.ts`): loads a built plugin into a real Helenite `App` under vitest and jsdom. See [testing.md](./testing.md).
 - **Settings, Design system** (in Home): every part, live, next to the code that draws it.
 

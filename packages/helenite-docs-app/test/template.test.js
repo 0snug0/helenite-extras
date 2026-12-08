@@ -17,7 +17,7 @@ afterAll(() => rmSync(base, { recursive: true, force: true }));
 
 function scaffold(name) {
 	const dir = join(base, name);
-	const r = spawnSync(process.execPath, [join(here, "../create-helenite/bin.mjs"), dir, "--template", "app-docs", "--name", "Docs X"], { encoding: "utf8" });
+	const r = spawnSync(process.execPath, [join(here, "../create-helenite/bin.mjs"), dir, "--template", "app-docs", "--name", "Docs X", "--packages-version", "9.9.9"], { encoding: "utf8" });
 	expect(r.status, r.stderr).toBe(0);
 	return dir;
 }
