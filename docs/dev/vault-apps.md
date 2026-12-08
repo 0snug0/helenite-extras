@@ -77,8 +77,62 @@ What it does, for people reading the note.
 | `code` | `true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds)). |
 | `jobs`, `agentJobs` | Background jobs (`id`, `entry`, `every: 30m`, `timeout`) and headless agent runs. |
 | `trust` | Only `sandboxed` is supported. |
+| `provides`, `uses` | Links to other apps in the vault: files and code the app shares, and what it takes from others ([Links between apps](#links-between-apps)). |
 
-The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `inbox` kinds, `code`, jobs), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
+### Links between apps
+
+An app says what it shares with other apps (`provides`) and what it takes from them (`uses`). Helenite checks both.
+
+```yaml
+# Apps/Downloads/app.md
+id: downloads
+provides:
+  files:
+    setup:    { path: Sources/Download setup.json,    schema: contracts/setup.json,    write: shared }
+    requests: { path: Sources/Download requests.json, schema: contracts/requests.json, write: shared }
+  api:
+    client:
+      package: ./api
+      net: [http://localhost:7878]
+      secrets: [{ name: RADARR_API_KEY, hosts: [http://localhost:7878] }]
+```
+
+```yaml
+# Apps/Media/app.md
+id: media
+provides:
+  files:
+    availability: { path: Sources/Availability.json, schema: contracts/availability.json, write: outside }
+uses:
+  files: [downloads.setup, downloads.requests]
+  api: [downloads.client]
+  opens: [downloads]
+```
+
+| Key | Meaning |
+| --- | --- |
+| `provides.files.<name>` | A vault JSON file the app owns. `path` is vault-relative, ends in `.json`, with no glob and no `..`. `schema` is a JSON Schema file inside the app, in the same subset as agent-job schemas (`type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `anyOf`). `write` is `owner` (the default: only this app writes), `shared` (this app and every app that uses it) or `outside` (no app writes; a script does). |
+| `provides.api.<name>` | A code package in the app's folder (`package`, a folder with a `package.json` that has a `name`), plus the `net` origins and `secrets` (same form as top-level `secrets`, bound to hosts in this `net`) it needs. |
+| `uses.files`, `uses.api` | Contracts of other apps, named `<app>.<name>`. |
+| `uses.opens` | App ids it may open with `api.workspace.openApp`. An app may always open itself. |
+
+Names match `^[a-z][a-z0-9-]*$`. What each link grants:
+
+- A provider reads and writes its own files (only reads an `outside` one). It does not list them under `vault`.
+- A consumer reads a used file, and writes it when the rule is `shared`.
+- A used package's hosts join the consumer's `net`. Its secrets are stored once, with the provider: `api.net.fetch` fills them in for either app, and `api.secrets.prompt` from the consumer saves into the provider's store (the prompt is titled with the provider's name).
+- A use whose provider is not installed is shown in the permission dialog and the Apps panel ("Needs"), but grants nothing.
+
+Checks:
+
+- **When apps load:** an app that provides a path another app already provides is not loaded (the error names both; `Apps/` is scanned first, then by folder name). Neither is an app whose schema is not JSON or uses another keyword, or whose `api` package has no named `package.json`.
+- **Permissions:** the permission hash covers each use as it resolves (path, rule, a hash of the schema file, the package's hosts and secrets). So when a provider changes a contract, every app that uses it is asked again.
+- **Writes:** every app write to a contracted file, the provider's too, is checked: first the rule (`denied`), then that it is JSON matching the schema (`invalid`, with the first five errors). `api.notes.update` on one is refused.
+- **Shared files use compare-and-set.** `api.vault.read(path, { version: true })` returns `{ text, version }` (`version` is `null` when the file is missing). Pass it back: `api.vault.write(path, text, { ifVersion })`. A write to a `shared` file without `ifVersion` is refused with `version-required`; one made after the file changed is refused with `conflict`, and the app reads again. `ifVersion: null` means "only if it does not exist yet".
+
+**Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the vault's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the vault root. A consumer depends on the package by name with `"*"` (`"@vault/downloads-api": "*"`): npm has no `workspace:*`.
+
+The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
 
 ## Where an app appears
 
@@ -110,15 +164,16 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 
 | Call | Needs |
 | --- | --- |
-| `api.vault.read(path)`, `api.vault.list(glob)` | a matching `vault.read` glob |
-| `api.vault.write(path, text)` | a matching `vault.write` glob |
+| `api.vault.read(path, { version? })`, `api.vault.list(glob)` | a matching `vault.read` glob, or a used or provided file; `{ version: true }` returns `{ text, version }` |
+| `api.vault.write(path, text, { ifVersion? })` | a matching `vault.write` glob, or a writable contracted file (checked against its rule and schema; `ifVersion` is required on `shared` files) |
 | `api.notes.query({ from, where })` | `vault.read`; returns `[{ path, basename, frontmatter, mtime }]` |
 | `api.notes.update(path, patch)` | `vault.write`; patches frontmatter (`null` deletes a key) |
 | `api.store.get(key)`, `set`, `delete`, `all` | nothing: the app's own JSON store |
 | `api.net.fetch({ url, method, headers, body })` | the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. |
 | `api.secrets.status()`, `api.secrets.prompt(name)` | a declared secret. There is no way to read a secret's value. |
 | `api.workspace.openNote(path)` | `vault.read` |
-| `api.workspace.openUrl(url)`, `api.workspace.openApp(id, { params })` | nothing (`http` and `https` links only); `params` open the app's view on a page (see Pages and deep links) |
+| `api.workspace.openUrl(url)` | nothing (`http` and `https` links only) |
+| `api.workspace.openApp(id, { params })` | `id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links) |
 | `api.connectors.<id>.<method>(...)` | the id in `connectors` |
 | `api.data.list(contract)`, `api.data.act(contract, action, record)` | the contract in `data` |
 | `api.ui.modal(spec)`, `api.ui.menu(spec)`, `api.ui.notice(text, { kind?, timeoutMs? })` | nothing: drawn by the host (see the UI kit below, which builds these specs) |
