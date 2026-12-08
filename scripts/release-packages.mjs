@@ -16,6 +16,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const PUBLISHED = ['types', 'ui', 'ui-kit', 'connectors', 'create-helenite'];
 /** The packages whose source is TypeScript under src/: they ship a dist/ built from it. */
 export const BUILT = ['ui', 'ui-kit', 'connectors'];
+/** The packages create-helenite ships as tarballs in vendor/packages/ (--vendor), for new projects to link (--packages local). */
+export const VENDORED = ['types', 'ui', 'ui-kit'];
 
 /** Every file under `dir`, recursively. */
 const walk = (dir) => readdirSync(dir).flatMap((n) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));
@@ -80,34 +82,54 @@ export function buildDist(dir) {
 function main() {
   const [version] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
-    console.error('usage: node scripts/release-packages.mjs X.Y.Z [--publish]');
+    console.error('usage: node scripts/release-packages.mjs X.Y.Z [--publish | --vendor]');
     process.exit(1);
   }
   const out = join(root, 'out/packages');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
+  const vendor = process.argv.includes('--vendor');
+  const packing = vendor ? VENDORED : PUBLISHED;
+  const original = {};
   for (const dir of PUBLISHED) {
     const file = join(root, 'packages', dir, 'package.json');
-    const pkg = JSON.parse(readFileSync(file, 'utf8'));
+    original[file] = readFileSync(file, 'utf8');
+    const pkg = JSON.parse(original[file]);
     pkg.version = version;
     writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
   }
-  for (const dir of BUILT) buildDist(dir);
+  for (const dir of BUILT.filter((d) => packing.includes(d))) buildDist(dir);
   // create-helenite's prepack (vendor.mjs) records the packages' version in vendor/packages.json: this one.
   const env = { ...process.env, HELENITE_EXTRAS_VERSION: version };
-  for (const dir of PUBLISHED) execFileSync('pnpm', ['pack', '--pack-destination', out], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
+  for (const dir of packing) execFileSync('pnpm', ['pack', '--pack-destination', out], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
   console.log(`packed ${readdirSync(out).join(', ')}`);
+  if (vendor) {
+    // Before the release is tagged: the package.json files go back to main's (release.mjs tags a clean checkout).
+    for (const [file, text] of Object.entries(original)) writeFileSync(file, text);
+    const dest = join(root, 'packages/create-helenite/vendor/packages');
+    rmSync(dest, { recursive: true, force: true });
+    mkdirSync(dest, { recursive: true });
+    for (const dir of VENDORED) copyFileSync(join(out, `helenite-${dir}-${version}.tgz`), join(dest, `${dir}.tgz`));
+    console.log(`vendored ${VENDORED.join(', ')} into ${relative(root, dest)}`);
+    return;
+  }
 
   if (process.argv.includes('--publish')) {
     let published = false;
     if (!process.env.NODE_AUTH_TOKEN) {
       console.log('::notice::No NPM_TOKEN secret: the packages are attached to the release but not published to npm.');
     } else {
-      for (const dir of PUBLISHED) {
-        execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
+      try {
+        for (const dir of PUBLISHED) {
+          execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
+        }
+        published = true;
+      } catch (e) {
+        // The GitHub release still goes out: new projects link the packages create-helenite ships (--packages local)
+        // until they are on npm (HELENITE-558).
+        console.log(`::warning::Publishing to npm failed, so the packages are only attached to the release: ${String(e.message).split('\n')[0]}`);
       }
-      published = true;
     }
     // The release workflow's scaffold check runs only when the packages reached npm.
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `published=${published}\n`);

@@ -5,7 +5,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, s
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { adopt } from './adopt.mjs';
-import { claudeMd, CODE_RULES, codeRulesFile, heleniteTypes, heleniteVersion, packagesVersion, pagesShell, uiKitBundle, webStyles } from './assets.mjs';
+import { claudeMd, CODE_RULES, codeRulesFile, DEFAULT_PACKAGES_SOURCE, heleniteTypes, heleniteVersion, localPackages, packagesVersion, pagesShell, uiKitBundle, webStyles } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = ['plugin', 'theme', 'app', 'app-pages', 'app-vite', 'app-docs', 'app-site'];
@@ -36,7 +36,7 @@ const ID = /^[a-z][a-z0-9-]{1,40}$/;
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run]\nCreate an app in the vault\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run]\nCreate an app in the vault\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -44,7 +44,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', adopt: null, dryRun: false, style: 'none', designSystem: 'none', description: null, list: false, packagesVersion: null };
+  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', adopt: null, dryRun: false, style: 'none', designSystem: 'none', description: null, list: false, packagesVersion: null, packages: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') {
@@ -60,7 +60,7 @@ function parseArgs(argv) {
       continue;
     }
     if (a === '--app-dir' || a.startsWith('--app-dir=')) fail("--app-dir is gone: create the project in the vault's app folder (<vault>/Apps/<Name>); its build writes into build/ there.");
-    const m = /^--(template|name|id|description|framework|adopt|style|design-system|packages-version)(?:=(.*))?$/.exec(a);
+    const m = /^--(template|name|id|description|framework|adopt|style|design-system|packages-version|packages)(?:=(.*))?$/.exec(a);
     if (m) {
       const value = m[2] ?? argv[++i];
       if (value === undefined || value === '') fail(`--${m[1]} needs a value.\n${USAGE}`);
@@ -145,23 +145,37 @@ const vars = {
 const description = args.description?.replace(/\s+/g, ' ').trim() || DESCRIPTIONS[args.template];
 Object.assign(vars, { description, descriptionJson: JSON.stringify(description), descriptionYaml: JSON.stringify(description) });
 const extra = {};
-// The @helenite packages a Vite app or a plugin depends on, by version (`npm update` takes a newer one). Templates with
+// The @helenite packages a Vite app or a plugin depends on: `file:` links to the ones shipped here (--packages local), or by version from npm (--packages npm, where `npm update` takes a newer one). Templates with
 // no build step (app, app-pages) get the kit bundled as ui-kit.js instead: an app frame cannot resolve package names.
 const deps = {};
-let packages = null;
-if (args.template === 'plugin' || VITE.has(args.template)) {
+// `local` (the default until they are on npm, HELENITE-558): `file:` links to the packages that ship with this
+// create-helenite, so `npm install` needs no registry. A release's tarballs are copied into the project
+// (helenite-packages/), so it keeps building wherever the vault goes; a checkout's package folders are linked in place.
+const source = args.packages ?? (args.packagesVersion ? 'npm' : DEFAULT_PACKAGES_SOURCE);
+if (source !== 'local' && source !== 'npm') fail(`--packages must be local or npm (got "${source}").`);
+const needs = args.template === 'plugin' ? ['types'] : VITE.has(args.template) ? ['ui', ...(CONTENT.has(args.template) ? ['ui-kit'] : [])] : [];
+const local = needs.length && source === 'local' ? localPackages() : null;
+if (needs.length && source === 'local' && !local) fail('no local @helenite packages here (no vendor/packages/ and no helenite-extras checkout). Pass --packages npm.');
+const spec = {};
+if (local) {
+  for (const n of needs) spec[n] = local.packed ? `file:./helenite-packages/${n}.tgz` : `file:${local.files[n]}`;
+} else if (needs.length) {
+  let range = null;
   try {
-    packages = `^${packagesVersion(args.packagesVersion ?? undefined)}`;
+    range = `^${packagesVersion(args.packagesVersion ?? undefined)}`;
   } catch (e) {
     fail(e.message);
   }
+  for (const n of needs) spec[n] = range;
 }
 if (args.template === 'plugin') {
   // The plugin manifest's minAppVersion range: the Helenite version the types describe.
   vars.helenite = `^${heleniteVersion(heleniteTypes())}`;
-  deps.devDependencies = { '@helenite/types': packages };
+  deps.devDependencies = { '@helenite/types': spec.types };
 }
-if (VITE.has(args.template)) deps.dependencies = { '@helenite/ui': packages, ...(CONTENT.has(args.template) ? { '@helenite/ui-kit': packages } : {}) };
+if (VITE.has(args.template)) deps.dependencies = Object.fromEntries(needs.map((n) => [`@helenite/${n}`, spec[n]]));
+// A release's tarballs, copied in beside package.json (the `file:./helenite-packages/…` links above).
+if (local?.packed) for (const n of needs) extra[`helenite-packages/${n}.tgz`] = { copyFrom: local.files[n] };
 if (args.template === 'app' || args.template === 'app-pages') extra['ui-kit.js'] = await uiKitBundle();
 if (args.template === 'app-pages') Object.assign(extra, pagesShell());
 if (CONTENT.has(args.template)) {
@@ -232,7 +246,8 @@ for (const file of files(dest)) {
 if (existsSync(join(dest, 'gitignore'))) renameSync(join(dest, 'gitignore'), join(dest, '.gitignore'));
 for (const [rel, text] of Object.entries(extra)) {
   mkdirSync(dirname(join(dest, rel)), { recursive: true });
-  writeFileSync(join(dest, rel), text);
+  if (typeof text === 'string') writeFileSync(join(dest, rel), text);
+  else cpSync(text.copyFrom, join(dest, rel));
 }
 
 // A project with a package.json gets the code rules (rules/code-rules.json, the one definition, from this checkout or vendor/) and
@@ -259,7 +274,7 @@ const into = basename(dirname(dest));
 const viteNext = () => [
   `  cd ${shown} && npm install && npm run build   # writes build/view.js and build/view.css`,
   '  Or ask Helenite to build it (app_reload, or Reload on the app): it installs and builds. Approve its permissions and open it with "Apps: Open app…".',
-  `  npm update @helenite/ui${CONTENT.has(args.template) ? ' @helenite/ui-kit' : ''}   # takes a newer design system`,
+  local ? '  The @helenite packages come from this Helenite (helenite-packages/ or its extras), not npm: scaffold again with a newer Helenite to take a newer design system.' : `  npm update @helenite/ui${CONTENT.has(args.template) ? ' @helenite/ui-kit' : ''}   # takes a newer design system`,
   ...(into === 'Apps' ? [] : [`  Helenite only loads it from <vault>/Apps/${name}: this folder is not named Apps/, so create it there (or move it).`]),
 ];
 const next = into === 'Apps' && (args.template === 'app' || args.template === 'app-pages') ? [
@@ -272,7 +287,7 @@ const next = into === 'Apps' && (args.template === 'app' || args.template === 'a
     '  npm install',
     '  npm run build      # writes dist/main.js and dist/manifest.json',
     '  npm test',
-    '  npm update @helenite/types   # takes newer Helenite types',
+    local ? '  (@helenite/types comes from this Helenite, not npm.)' : '  npm update @helenite/types   # takes newer Helenite types',
     '',
     `Then copy dist/ into <Home>/.obsidian/plugins/${id}/ (or <vault>/.helenite/plugins/${id}/),`,
     'restart Helenite and turn the plugin on in Settings, Community plugins.',
