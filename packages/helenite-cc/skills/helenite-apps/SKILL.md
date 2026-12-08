@@ -25,6 +25,14 @@ Apps run sandboxed in an iframe: no Node, no direct network, no host DOM. They u
 
 Tools: `app_list`, `app_open`, `app_reload`, `apps_add_entry` (`mcp__helenite__*`). Scaffold with the `create-helenite` script (skill `helenite-app-frameworks` says where it is and how to run it), then `app_reload` and `app_open`. `app_reload` rescans the apps and remounts the open views of one app (`appId`), or of all. An app's errors are in `plugin_logs` with the app id; `view_screenshot` shows what it draws. There is no tool that scaffolds or tests an app.
 
+Checking an open app view yourself:
+
+- `app_open {appId, args}` shows that page: `args` are the view's params (`{"page": "services"}`). An open tab is moved there and gets a history step, so Back returns; `newTab: true` opens another tab instead, and `viewId` picks one of several views. `app_reload` with `args` remounts on that page.
+- `app_read {appId}` returns the view's page (`app:<id>?<params>`), its text and the elements you can act on, each with a ref.
+- `app_do {appId, steps}` acts in it with `browser_do`'s steps (`click`, `type`, `select`, `press`, `wait`, `extract`, `scroll`; no `goto`). A target is a ref, a CSS selector or `{text, role, within}`; check a box by clicking its label: `{"do": "click", "target": {"text": "Sonarr", "role": "checkbox"}}`. It returns the run's result and the view afterwards. Tabs, the sidebar and the dock only, not embeds in notes.
+- `app_view {appId, width, theme}` draws the view 240 to 1600 px wide, centred, and/or in the `light` or `dark` theme, with a strip saying so; the rest of the window is unchanged. It stays until `reset: true`, the strip's Reset, the tab closing or your session ending, so you can click and `view_screenshot` in it. Use it for the narrow and light/dark checks.
+- With several open views of one app, pass `leaf` (a leaf id from `helenite_context`) instead of `appId`.
+
 App UI: `@helenite/ui-kit` gives the design-system parts (`button`, `table`, `card`, ...) with the same signatures as plugins' `ui.*`. A frame cannot resolve package names: an app with no build step imports a bundled copy (`./ui-kit.js`), and a Vite app (`app-vite`, `app-docs`, `app-site`) depends on the npm package `@helenite/ui-kit`, which its build bundles (`npm update @helenite/ui @helenite/ui-kit` takes a newer one). Either calls `setBridge(api)` before any overlay. Today only `notice` works through the bridge (without options); `confirm`, `prompt`, `choose`, `form` and `menu` need host support that is not built yet.
 
 After building UI, check it against the design system: `node scripts/design-check.mjs <app folder>` in helenite-extras (`extras/scripts/…` in the app's repository) names each hard-coded value, hand-built control and restyled part, and what to use instead; fix them, or keep one with `hel-ignore <rule>: reason` ("Check a project" in `docs/dev/design-system.md`).
@@ -63,7 +71,7 @@ Start with `node <create-helenite>/bin.mjs <dir> --template app-pages` (skill he
 
 **Migrating older apps.** An app cannot read another app's store or secrets. Merge stores with a one-time script run on the vault (see `templates/movie-tv/setup/migrate-to-media.mjs`): copy each key as `<page>:<key>` into the new app's `.helenite/apps/<id>/store.json`, never overwrite an existing key, never touch the sources. Merge each old `settings.json` the same way (same key names). Secrets live in the keychain and cannot be copied: tell the user to set them again on the Settings page.
 
-**Before telling the user it is done:** open the app (`app_open`), click every nav button and look at each page, walk back and forward through them with the tab's buttons, trigger one setup state and one deep link (`page=<id>` on the fence), confirm the nav still works after a page fails, take a screenshot of each page, read `plugin_logs` with the app id, and run the app's unit tests, if it has any, with a test runner. Fix what you saw, then report.
+**Before telling the user it is done:** open the app (`app_open`), click every nav button (`app_do`) and look at each page, walk back and forward through them with the tab's buttons, trigger one setup state and one deep link (`page=<id>` on the fence), confirm the nav still works after a page fails, take a screenshot of each page, read `plugin_logs` with the app id, and run the app's unit tests, if it has any, with a test runner. Fix what you saw, then report.
 
 ## Code rules
 
