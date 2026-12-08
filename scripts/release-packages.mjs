@@ -1,9 +1,10 @@
-// Usage: node scripts/release-packages.mjs <version> [--publish]
+// Usage: node scripts/release-packages.mjs <version> [--publish | --vendor]
 // Run by CI after the release tag is made. Sets <version> on the packages app authors depend on, builds each one's
 // dist/ (JS and .d.ts files, from the TypeScript source), packs each into out/packages/*.tgz (pnpm turns `workspace:*`
 // into the version and swaps in publishConfig's main, types and exports, which name dist/), and with --publish publishes
 // them to npm, where an app's `npm update` finds them. Publishing needs NODE_AUTH_TOKEN (the repository's NPM_TOKEN
-// secret): without one the tarballs are only attached to the GitHub release.
+// secret): without one, or when publishing fails, the tarballs are only attached to the GitHub release (a warning,
+// not a failure). --vendor packs only VENDORED into create-helenite's vendor/packages/ instead, before the release is tagged.
 // The version is written into the checkout's package.json files and never committed. In the workspace the packages
 // keep resolving src/*.ts: only a packed copy uses dist/.
 import { execFileSync } from 'node:child_process';
