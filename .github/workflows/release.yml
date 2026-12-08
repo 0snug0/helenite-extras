@@ -3,7 +3,8 @@
 # - a GitHub release with helenite-extras-<version>.tar.gz and its .sha256 (scripts/release-artifact.mjs), which
 #   Helenite's packaging pins by version and checksum;
 # - the @helenite/types, ui, ui-kit, connectors and create-helenite packages (scripts/release-packages.mjs): attached to
-#   the release, and published to npm when the NPM_TOKEN secret is set. Then a new project of each template that depends
+#   the release, and published to npm with trusted publishing (OIDC: the id-token permission below; NPM_TOKEN is only a
+#   fallback until it is proven). Then a new project of each template that depends
 #   on them is scaffolded at this version, installed from npm and built (scripts/release-scaffold-check.sh).
 name: Release
 
@@ -16,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write # npm trusted publishing: pnpm publish trades the workflow's OIDC token for a short-lived npm one
 
 concurrency:
   group: release
