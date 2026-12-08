@@ -23,7 +23,9 @@ export type SettingValue = string | number | boolean;
  */
 export interface ConnectorCalendarEvent {
   id: string; calendarId: string; summary: string; start: string; end: string; allDay: boolean; location?: string; htmlLink?: string; account: string;
+  response?: EventResponse; attendees?: string[]; organizer?: string; hangoutLink?: string;
 }
+export type EventResponse = 'accepted' | 'tentative' | 'needsAction' | 'declined';
 export interface ConnectorAccounts {
   calendarEvents(o: { from: string; to: string; accounts?: string[] }): Promise<{ events: ConnectorCalendarEvent[]; errors: { account: string; message: string }[] }>;
   list(): { id: string; label: string; provider: string; services: string[] }[];

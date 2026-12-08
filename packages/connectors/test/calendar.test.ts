@@ -47,6 +47,12 @@ describe('google-calendar alias', () => {
     expect(acc.calls).toEqual([{ from: 'F', to: 'T', accounts: ['g1'] }]);
     expect(out).toEqual([{ id: 'a', summary: 'S-a', start: '2026-01-01T10:00:00Z', end: '2026-01-01T11:00:00Z', allDay: false, location: 'L', htmlLink: 'h' }]);
   });
+  it('passes the RSVP, attendees, organizer and call link through as response, attendees, organizer and link', async () => {
+    const acc = fakeAccounts();
+    acc.calendarEvents = async () => ({ events: [{ ...ev('g1', 'a'), response: 'declined', attendees: ['x@y.z'], organizer: 'o@y.z', hangoutLink: 'https://meet/x' }], errors: [] });
+    const [e] = await googleCalendar.client(ctxOf(acc)).listEvents({ timeMin: 'F', timeMax: 'T' });
+    expect(e).toMatchObject({ response: 'declined', attendees: ['x@y.z'], organizer: 'o@y.z', link: 'https://meet/x' });
+  });
   it('derives listCalendars from granted Google accounts without fetching', async () => {
     const ctx = ctxOf(fakeAccounts());
     expect(await googleCalendar.client(ctx).listCalendars()).toEqual([{ id: 'g1', summary: 'Work', primary: true }]);
