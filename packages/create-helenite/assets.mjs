@@ -100,10 +100,11 @@ export function packagesVersion(flag) {
 /** The @helenite packages a new project can depend on. */
 export const PACKAGES = ['types', 'ui', 'ui-kit'];
 /**
- * Where a new project takes the @helenite packages from when `--packages` is not given. `local` until they are on npm
- * (HELENITE-558): then make it `npm`, and new projects ask npm for `^` the release's version again.
+ * Where a new project takes the @helenite packages from when `--packages` is not given. `npm`: they are published
+ * there on every release (HELENITE-558), so a new project asks for `^` the release's version and `npm update` takes newer
+ * ones. `--packages local` still links the copies shipped here, for working offline or on unreleased packages.
  */
-export const DEFAULT_PACKAGES_SOURCE = 'local';
+export const DEFAULT_PACKAGES_SOURCE = 'npm';
 
 /**
  * The @helenite packages that ship with this create-helenite, for `--packages local`: the tarballs a release packs into
