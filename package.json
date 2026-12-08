@@ -1,12 +1,15 @@
 {
   "name": "helenite-extras",
+  "version": "0.2.0",
   "private": true,
   "packageManager": "pnpm@11.27.1",
   "scripts": {
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test && node --test \"test/*.test.mjs\"",
     "build": "pnpm -r --if-present build",
-    "check:size": "node scripts/check-file-size.mjs"
+    "check:size": "node scripts/check-file-size.mjs",
+    "build:release": "pnpm build && pnpm --dir templates/work-home/setup/home-app --ignore-workspace install --frozen-lockfile && pnpm --dir templates/work-home/setup/home-app --ignore-workspace build && node packages/create-helenite/vendor.mjs",
+    "release:artifact": "node scripts/release-artifact.mjs"
   },
   "devDependencies": {
     "typescript": "7.0.2",

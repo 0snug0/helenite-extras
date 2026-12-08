@@ -14,3 +14,9 @@ out/
 .omc/
 .claude/
 /Chats/
+# Build output: never committed. CI builds it into each release (scripts/release-files.mjs): the release tag's commit and
+# the release artifact carry it. dist/ above covers the catalog plugins and base-theme.
+/Apps/*/view.js
+/Apps/*/view.css
+/templates/work-home/Apps/Home/view.js
+/templates/work-home/Apps/Home/view.css

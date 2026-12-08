@@ -15,7 +15,7 @@ To write a plugin, an app or a theme, clone this repository and open the folder 
 git clone https://github.com/0snug0/helenite-extras.git
 ```
 
-In Helenite, choose **Open folder as vault** and pick the clone, then open [Start here](<Start here.md>). Its apps are in the vault straight away, with nothing to install or build:
+Build its apps once (`pnpm install`, then `pnpm build`: built files are not in git), then in Helenite choose **Open folder as vault**, pick the clone and open [Start here](<Start here.md>). Its apps:
 
 - **Design System**: every design-system part live, with code you can edit and run, and the theme's tokens.
 - **Plugin Studio**: the guides and examples from `docs/`, a form for a new project and a design-system check of your projects, linked to the Design System app.
@@ -28,14 +28,15 @@ The Helenite app mounts this repository as a git submodule at `extras/`, and lis
 
 ```
 pnpm install
-pnpm build        # base CSS, the catalog plugins' dist/
+pnpm build        # base CSS, the catalog plugins' dist/, the apps in Apps/
+pnpm build:release  # all of that, plus the Work Home app and create-helenite's vendor/: everything a release ships
 pnpm typecheck
 pnpm test         # package tests, plus node --test test/ for the catalog
 ```
 
 Tests that load the real plugin API (the catalog plugins' `plugin.test.ts`, the connectors' settings tabs) need the app's runtime. They run from the app (`pnpm test` there) and are skipped in a standalone clone. `packages/types/helenite.d.ts` is generated from the app's `helenite` module and committed; the app regenerates it with `pnpm --filter @helenite/types build`.
 
-CI (`.github/workflows/ci.yml`) runs `pnpm typecheck`, `pnpm test`, `pnpm check:size` and `pnpm build` on every pull request. While built files are committed, its `verify-built` job rebuilds them (`pnpm build`, and `pnpm build` in `templates/work-home/setup/home-app`) and fails when any differs from the commit: rebuild and commit the result.
+Built files are never committed (`.gitignore` lists them): commit sources only. CI (`.github/workflows/ci.yml`) runs `pnpm build:release`, `pnpm typecheck`, `pnpm test` and `pnpm check:size` on every pull request, then packs the release artifact, so a change that would break a release fails before it merges. Tests that look at a build skip until it exists.
 
 Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test checks it), so a run leaves no temp folder behind. In the app it hands over to the app's setup, which also ends the run's processes and launchd jobs; a standalone clone removes the run's `TMPDIR` when it ends (`HELENITE_TEST_KEEP=1` keeps it).
 
@@ -51,7 +52,7 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | `templates/movie-tv` | A vault template; its `Apps/Media` is a catalog app |
 | `templates/work-home` | A work vault template with sample notes; its `Apps/Home` is a catalog app with five pages (Today, Follow-ups, Inbox, Customers, Review), built with Vite and Preact from `setup/home-app`, and a request contract for actions a vault plugin runs ([its README](templates/work-home/README.md)) |
 | `Apps/Design System` | A vault app showing every `@helenite/ui-kit` part and the theme's tokens, built with Vite and Preact from `packages/design-system-app`. `scripts/design-system-app.mjs` regenerates its demos (a test fails while they are stale; see [its README](<Apps/Design System/README.md>)) |
-| `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/`, a form in steps that makes a new plugin, app or theme (with your agent, or a command to copy), and a design-system check of a project, linked to the Design System app. Open this repository as a vault to use it. The folder is a build: the source is `packages/plugin-studio` (Preact and `@helenite/ui-kit`, built by Vite; [its README](packages/plugin-studio/README.md)), and `scripts/plugin-studio-docs.mjs` regenerates its `src/docs/docs.js` and `src/check/data.js` (a test fails while they or the build are stale). The check also runs as `node scripts/design-check.mjs <folder>` ([Check a project](docs/dev/design-system.md#check-a-project)) |
+| `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/`, a form in steps that makes a new plugin, app or theme (with your agent, or a command to copy), and a design-system check of a project, linked to the Design System app. Open this repository as a vault to use it. The folder is a build: the source is `packages/plugin-studio` (Preact and `@helenite/ui-kit`, built by Vite; [its README](packages/plugin-studio/README.md)), and `scripts/plugin-studio-docs.mjs` regenerates its `src/docs/docs.js` and `src/check/data.js` (a test fails while they are stale). The check also runs as `node scripts/design-check.mjs <folder>` ([Check a project](docs/dev/design-system.md#check-a-project)) |
 | `catalog.json` | What the plugin browser lists |
 
 ## The catalog
@@ -68,14 +69,18 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 
 Exactly one of `path` and `repo`. The app reads `catalog.json` at the latest release tag and drops any entry that breaks these rules (`scripts/catalog.mjs` is the reference; `node --test test/` checks the real file). The browser shows extras and Obsidian side by side and the extras entry wins on the same id. Design systems are not installed from the browser yet (they are used through `create-helenite --design-system`).
 
-The apps in `Apps/` are not catalog entries: they come with a clone of this repository, where they match the sources and docs beside them. The catalog's in-repository paths stay `catalog/` and `templates/`.
+The apps in `Apps/` are not catalog entries: they come with a clone of this repository (built with `pnpm build`) and with each release artifact. The catalog's in-repository paths stay `catalog/` and `templates/`.
 
 ## Releasing
 
-```
-node scripts/release.mjs v0.2.0
-git push --follow-tags
-gh release create v0.2.0
-```
+Every merge to main that passes CI is a release; nobody tags by hand. `.github/workflows/release.yml` runs after CI on main and:
 
-`release.mjs` builds each `catalog/plugins/<dir>` into its `dist/`, points that plugin's entry at the `dist` folder with the files written, validates the catalog, commits (dist is git-ignored, so it is added by force) and tags. The release tag is what the app installs from, so push the tag and publish the release before expecting the browser to see it.
+1. Works out the version, `<major>.<minor>.<commits on main>` (major and minor from the root `package.json`; `scripts/release-files.mjs`). Bump them there for a breaking or a notable change.
+2. Runs `pnpm build:release` and packs `helenite-extras-<version>.tar.gz` with its `.sha256` (`scripts/release-artifact.mjs`): one folder holding the catalog and everything it installs, the built apps in `Apps/`, the design-system stylesheet, `helenite-cc` and `create-helenite` with its `vendor/`, in this repository's own paths.
+3. Tags `v<version>` on a commit of its own: main's commit plus the built files (`scripts/release.mjs`). The app's plugin browser reads `catalog.json` and each item's files at the latest release tag, so the tag must carry the build; main never does.
+4. Packs `@helenite/ui`, `@helenite/ui-kit`, `@helenite/connectors` and `create-helenite` at that version (`scripts/release-packages.mjs`) and publishes them to npm when the repository has an `NPM_TOKEN` secret.
+5. Publishes the GitHub release with the artifact, its checksum, `release.json` and the package tarballs, marked latest.
+
+Helenite's packaging takes extras from one of these releases, pinned by version and checksum, not from the submodule's commit: in the app's repository, `node packaging/scripts/extras-release.mjs pin <version>`.
+
+To try a release locally: `pnpm build:release`, then `node scripts/release-artifact.mjs --version 0.0.0-local` (it writes `out/release/`).

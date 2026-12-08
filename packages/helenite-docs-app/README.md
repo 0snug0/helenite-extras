@@ -5,7 +5,7 @@ The source of the Helenite features guide. The pages are in [`docs/site`](../../
 ```
 pnpm install                                          # once, from helenite-extras
 pnpm --filter @helenite/helenite-docs-app build       # the vault app
-pnpm --filter @helenite/helenite-docs-app test        # the app in happy-dom, the template build, and that the committed build is fresh
+pnpm --filter @helenite/helenite-docs-app test        # the app in happy-dom, the template build, and that the app builds
 pnpm --filter @helenite/helenite-docs-app mint        # optional: preview docs/site in Mintlify itself (npx mint dev, needs the network)
 ```
 

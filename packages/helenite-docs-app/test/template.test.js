@@ -1,9 +1,9 @@
 // @vitest-environment node
 // create-helenite --template app-docs: scaffold a project, build it with Vite, and check what the docs build promises:
 // the pages are docs.json's, an unsupported component warns (and shows a notice), images are inlined with a size
-// limit. Also the renderer's navigation helpers, and that the committed Apps/Helenite Docs build is fresh.
+// limit. Also the renderer's navigation helpers, and that Apps/Helenite Docs builds (not in git: CI builds it into each release).
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { componentsUsed, frontmatter, navigationOf, pagesOf } from "../../create-helenite/templates/app-docs/vite.docs.mjs";
@@ -110,14 +110,11 @@ describe("docs navigation", () => {
 });
 
 describe("Apps/Helenite Docs", () => {
-	it("is built from the current source and docs/site", () => {
+	it("builds from the current source and docs/site", () => {
 		const out = join(base, "fresh");
 		mkdirSync(out, { recursive: true });
 		execFileSync(process.execPath, [vite, "build"], { cwd: here, env: { ...process.env, NODE_ENV: "production", HELENITE_DOCS_OUT: out }, stdio: "pipe" });
-		const app = join(here, "../../Apps/Helenite Docs");
-		// Bundle comments name each module by its path from here, and node_modules sits one level higher in Helenite's
-		// workspace than in a standalone checkout: compare without that prefix.
-		const read = (p) => readFileSync(p, "utf8").replace(/^\/\/ (?:\.\.\/)+node_modules\//gm, "// node_modules/");
-		for (const f of ["view.js", "view.css", "app.md"]) expect(read(join(out, f)), `${f} is stale: run pnpm --filter @helenite/helenite-docs-app build`).toBe(read(join(app, f)));
+		for (const f of ["view.js", "view.css", "app.md"]) expect(existsSync(join(out, f)), f).toBe(true);
+		expect(readFileSync(join(out, "app.md"), "utf8")).toBe(readFileSync(join(here, "app.md"), "utf8"));
 	});
 });

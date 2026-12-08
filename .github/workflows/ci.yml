@@ -1,5 +1,7 @@
 # Checks every pull request and every push to main. A standalone clone has no Helenite app around it, so the tests that
 # need the app's runtime skip themselves here and run from the app's repository instead.
+# Built output is not in git: this job builds everything a release ships first (so the tests that look at the build run),
+# and packs the release artifact, so a change that would break the release fails here, before it merges.
 name: CI
 
 on:
@@ -27,36 +29,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build:release
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm check:size
-      - run: pnpm build
-
-  # Interim, until built files leave git: the built outputs are committed (catalog/plugins/*/dist, Apps/*/view.js and
-  # view.css, the work-home template's Home app), so rebuild them all and fail when any differs from the commit.
-  verify-built:
-    name: built files are up to date
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - name: Build the work-home template's Home app
-        working-directory: templates/work-home/setup/home-app
-        run: |
-          pnpm install --frozen-lockfile --ignore-workspace
-          pnpm --ignore-workspace build
-      - name: Fail on stale built files
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "::error::Built files are stale. Run pnpm build (and pnpm build in templates/work-home/setup/home-app), then commit the result."
-            git status --short
-            git diff --stat
-            exit 1
-          fi
+      - name: Pack the release artifact
+        run: node scripts/release-artifact.mjs --version 0.0.0-ci

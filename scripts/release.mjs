@@ -1,13 +1,14 @@
 // Usage: node scripts/release.mjs <tag>
-// Builds every catalog/plugins/<dir> into dist/, points that plugin's catalog.json entry at the dist folder with the
-// files that were written, commits (dist is git-ignored, so it is added by force) and tags <tag>.
-// Push with `git push --follow-tags`, then `gh release create <tag>`: the app reads catalog.json at the latest release tag.
+// Run by CI (.github/workflows/release.yml) on a built checkout of main. Main holds no build output, but the app's
+// plugin browser reads catalog.json and each item's files at the latest release tag, so the tag points at a commit of
+// its own: main's commit plus the built files (git-ignored, so added by force). It is never merged back.
+// Push it with `git push origin <tag>`.
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPlugin, pluginsDir } from './build-plugin.mjs';
+import { builtFiles } from './release-files.mjs';
 import { validateCatalog } from './catalog.mjs';
+import { readFileSync } from 'node:fs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tag = process.argv[2];
@@ -16,30 +17,18 @@ if (!tag || !/^v\d+\.\d+\.\d+/.test(tag)) {
   process.exit(1);
 }
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-if (git('status', '--porcelain') !== '') {
-  console.error('the working tree has changes: commit or stash them first');
+// Built files are ignored, so a built checkout is still clean; anything else means the commit is not main's.
+if (git('status', '--porcelain', '--untracked-files=no') !== '') {
+  console.error('the working tree has changes to tracked files: release from a clean checkout');
   process.exit(1);
 }
-
-const catalogFile = join(root, 'catalog.json');
-const catalog = JSON.parse(readFileSync(catalogFile, 'utf8'));
-for (const dir of readdirSync(pluginsDir)) {
-  const pluginDir = join(pluginsDir, dir);
-  if (!existsSync(join(pluginDir, 'manifest.json'))) continue;
-  const manifest = JSON.parse(readFileSync(join(pluginDir, 'manifest.json'), 'utf8'));
-  await buildPlugin(pluginDir);
-  const files = readdirSync(join(pluginDir, 'dist')).filter((f) => f === 'manifest.json' || f === 'styles.css' || f.endsWith('.js')).sort();
-  const entry = catalog.entries.find((e) => e.id === manifest.id);
-  if (!entry) throw new Error(`catalog.json has no entry for plugin ${manifest.id} (catalog/plugins/${dir})`);
-  entry.path = relative(root, join(pluginDir, 'dist'));
-  entry.files = files;
-}
-const { errors } = validateCatalog(catalog);
+const { errors } = validateCatalog(JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8')));
 if (errors.length) throw new Error(`catalog.json is invalid:\n${errors.join('\n')}`);
-writeFileSync(catalogFile, JSON.stringify(catalog, null, 2) + '\n');
 
-git('add', 'catalog.json');
-for (const e of catalog.entries) if (e.path?.endsWith('/dist')) git('add', '-f', e.path);
-git('commit', '-m', `release ${tag}`);
-git('tag', tag);
-console.log(`released ${tag}: ${catalog.entries.filter((e) => e.path?.endsWith('/dist')).length} plugins built`);
+const files = builtFiles(root);
+git('switch', '--detach');
+git('add', '-f', '--', ...files);
+const id = ['-c', 'user.name=helenite-release', '-c', 'user.email=helenite-release@users.noreply.github.com'];
+git(...id, 'commit', '-m', `release ${tag}: main ${git('rev-parse', '--short', 'HEAD')} plus its build`);
+git(...id, 'tag', '-a', tag, '-m', `release ${tag}`);
+console.log(`tagged ${tag} with ${files.length} built files`);

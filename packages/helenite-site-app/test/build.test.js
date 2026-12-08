@@ -1,5 +1,5 @@
 // @vitest-environment node
-// The builds: the committed Apps/Helenite Site is fresh, build:web writes the three pages (drawn, readable without
+// The builds: Vite builds Apps/Helenite Site (not in git: CI builds it into each release), build:web writes the three pages (drawn, readable without
 // script, with the favicon and the logo), and the renderer files copied from create-helenite's app-site template are
 // still the template's, so the site draws pages the way every scaffolded site does.
 import { execFileSync } from "node:child_process";
@@ -15,15 +15,12 @@ const read = (p) => readFileSync(p, "utf8");
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 
 describe("Helenite Site builds", () => {
-	it("the committed Apps/Helenite Site build is fresh", () => {
+	it("builds the app: view.js, view.css and the app.md copy", () => {
 		const out = join(base, "fresh");
 		mkdirSync(out, { recursive: true });
 		execFileSync(process.execPath, [vite, "build"], { cwd: here, env: { ...process.env, NODE_ENV: "production", HELENITE_SITE_OUT: out }, stdio: "pipe" });
-		const app = join(here, "../../Apps/Helenite Site");
-		// The bundler names each module in a comment by its path from the output folder: leave those out of the comparison.
-		const code = (p) => read(p).replace(/^\/\/ [^\n]*node_modules\/[^\n]*$/gm, "");
-		for (const f of ["view.js", "view.css", "app.md"]) expect(code(join(out, f)), `${f} is stale: run pnpm --filter @helenite/helenite-site-app build`).toBe(code(join(app, f)));
-		expect(readdirSync(app).sort()).toEqual(["app.md", "view.css", "view.js"]);
+		expect(readdirSync(out).sort()).toEqual(["app.md", "view.css", "view.js"]);
+		expect(read(join(out, "app.md"))).toBe(read(join(here, "app.md")));
 	});
 
 	it("build:web writes Home, Features and Download as drawn pages, with the favicon", () => {
