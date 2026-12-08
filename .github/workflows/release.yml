@@ -50,6 +50,9 @@ jobs:
       - if: steps.exists.outputs.skip != 'true'
         run: pnpm build:release
       - if: steps.exists.outputs.skip != 'true'
+        name: Pack the packages create-helenite ships (new projects link them until they are on npm)
+        run: node scripts/release-packages.mjs ${{ steps.version.outputs.version }} --vendor
+      - if: steps.exists.outputs.skip != 'true'
         run: node scripts/release-artifact.mjs --version ${{ steps.version.outputs.version }}
       - if: steps.exists.outputs.skip != 'true'
         name: Tag main's commit plus its build

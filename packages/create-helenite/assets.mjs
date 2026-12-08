@@ -97,6 +97,30 @@ export function packagesVersion(flag) {
   throw new Error('could not find the @helenite packages\' version (no vendor/packages.json, and `npm view @helenite/ui-kit version` failed). Pass --packages-version X.Y.Z.');
 }
 
+/** The @helenite packages a new project can depend on. */
+export const PACKAGES = ['types', 'ui', 'ui-kit'];
+/**
+ * Where a new project takes the @helenite packages from when `--packages` is not given. `local` until they are on npm
+ * (HELENITE-558): then make it `npm`, and new projects ask npm for `^` the release's version again.
+ */
+export const DEFAULT_PACKAGES_SOURCE = 'local';
+
+/**
+ * The @helenite packages that ship with this create-helenite, for `--packages local`: the tarballs a release packs into
+ * vendor/packages/ (scripts/release-packages.mjs --vendor; Helenite bundles them with its extras), else the package
+ * folders of a helenite-extras checkout. Null when neither is here.
+ */
+export function localPackages() {
+  const packed = join(vendorDir, 'packages');
+  if (PACKAGES.every((n) => existsSync(join(packed, `${n}.tgz`)))) {
+    return { packed: true, files: Object.fromEntries(PACKAGES.map((n) => [n, join(packed, `${n}.tgz`)])) };
+  }
+  if (inRepo && PACKAGES.every((n) => existsSync(join(repoRoot, 'packages', n, 'package.json')))) {
+    return { packed: false, files: Object.fromEntries(PACKAGES.map((n) => [n, join(repoRoot, 'packages', n)])) };
+  }
+  return null;
+}
+
 /** The multi-page shell of `--template app-pages`: router.js and shell.js, copied from templates/movie-tv/Apps/Media so the Media app stays the one source. */
 export function pagesShell() {
   if (!inRepo) return { 'router.js': vendored('pages-router.js'), 'shell.js': vendored('pages-shell.js') };
