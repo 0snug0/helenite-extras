@@ -4,7 +4,7 @@
   "packageManager": "pnpm@11.27.1",
   "scripts": {
     "typecheck": "pnpm -r --if-present typecheck",
-    "test": "pnpm -r --if-present test && node --test test/",
+    "test": "pnpm -r --if-present test && node --test \"test/*.test.mjs\"",
     "build": "pnpm -r --if-present build",
     "check:size": "node scripts/check-file-size.mjs"
   },
