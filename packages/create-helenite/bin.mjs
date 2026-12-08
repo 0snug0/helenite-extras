@@ -155,7 +155,8 @@ const source = args.packages ?? (args.packagesVersion ? 'npm' : DEFAULT_PACKAGES
 if (source !== 'local' && source !== 'npm') fail(`--packages must be local or npm (got "${source}").`);
 const needs = args.template === 'plugin' ? ['types'] : VITE.has(args.template) ? ['ui', ...(CONTENT.has(args.template) ? ['ui-kit'] : [])] : [];
 const local = needs.length && source === 'local' ? localPackages() : null;
-if (needs.length && source === 'local' && !local) fail('no local @helenite packages here (no vendor/packages/ and no helenite-extras checkout). Pass --packages npm.');
+// Asked for by name, local packages must be here; by default a copy without them (packed with npm pack) uses npm.
+if (needs.length && args.packages === 'local' && !local) fail('no local @helenite packages here (no vendor/packages/ and no helenite-extras checkout). Pass --packages npm.');
 const spec = {};
 if (local) {
   for (const n of needs) spec[n] = local.packed ? `file:./helenite-packages/${n}.tgz` : `file:${local.files[n]}`;
