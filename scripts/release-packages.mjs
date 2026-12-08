@@ -125,7 +125,14 @@ function main() {
     } else {
       try {
         for (const dir of PUBLISHED) {
-          execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
+          const cwd = join(root, 'packages', dir);
+          const { name } = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8'));
+          // A re-run after a partial publish skips the versions npm already has (npm never takes one twice).
+          if (onNpm(name, version)) {
+            console.log(`${name}@${version} is already on npm`);
+            continue;
+          }
+          execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd, stdio: 'inherit', env });
         }
         published = true;
       } catch (e) {
@@ -135,6 +142,15 @@ function main() {
     }
     // The release workflow's scaffold check runs only when the packages reached npm.
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `published=${published}\n`);
+  }
+}
+
+/** Whether npm has <name>@<version>: `npm view` prints the version when it does, nothing (or fails) when not. */
+export function onNpm(name, version) {
+  try {
+    return execFileSync('npm', ['view', `${name}@${version}`, 'version'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() === version;
+  } catch {
+    return false;
   }
 }
 
