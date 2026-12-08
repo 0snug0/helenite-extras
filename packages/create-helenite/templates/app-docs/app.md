@@ -16,7 +16,7 @@ views:
 ---
 # {{name}}
 
-A docs site made by create-helenite (`--template app-docs`). The pages are in `content/`, in Mintlify's format: `docs.json` lists the tabs, groups and pages, and each page is an `.mdx` file. `npm run build` draws them with Helenite's design-system parts into `view.js` and `view.css`; `npm run dev` rebuilds on every save and Helenite reloads the app. Do not edit the built files.
+A docs site made by create-helenite (`--template app-docs`). The pages are in `content/`, in Mintlify's format: `docs.json` lists the tabs, groups and pages, and each page is an `.mdx` file. `npm run build` draws them with Helenite's design-system parts into `build/view.js` and `build/view.css` (git-ignored; Reload in Helenite builds it too); `npm run dev` rebuilds on every save and Helenite reloads the app. Do not edit the built files.
 
 - Supported components: `Note`, `Info`, `Tip`, `Warning`, `Check`, `Danger`, `Card`, `CardGroup`, `Columns`, `Tabs`, `Accordion`, `Steps`, `Frame`, `CodeGroup` and code fences. Any other component shows "<Name> is not shown in Helenite" and the build warns.
 - Images are built into `view.js`: the build warns over 300 KB and fails over 2 MB.

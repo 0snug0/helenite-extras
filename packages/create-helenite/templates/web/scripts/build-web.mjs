@@ -74,8 +74,9 @@ function linksFor(root, rel) {
 const escape = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 async function main() {
+	// The app's build/ folder; a helenite.json with "appDir" (a project from before the source moved into the vault) still wins.
 	const config = existsSync(join(project, "helenite.json")) ? JSON.parse(readFileSync(join(project, "helenite.json"), "utf8")) : {};
-	const built = config.appDir ? resolve(project, config.appDir) : project;
+	const built = config.appDir ? resolve(project, config.appDir) : join(project, "build");
 	const view = join(built, "view.js");
 	if (!existsSync(view)) fail(`no ${relative(project, view) || view}: run npm run build first.`);
 	const site = await pagesOf();

@@ -5,7 +5,7 @@
   "description": "Scaffolds a Helenite plugin, theme, vault app, multi-page vault app, docs site or website: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site.",
   "type": "module",
   "bin": { "create-helenite": "bin.mjs" },
-  "files": ["bin.mjs", "assets.mjs", "vendor.mjs", "templates", "vendor", "README.md"],
+  "files": ["bin.mjs", "adopt.mjs", "assets.mjs", "vendor.mjs", "templates", "vendor", "README.md"],
   "scripts": {
     "prepack": "node vendor.mjs"
   },

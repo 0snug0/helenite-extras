@@ -4517,7 +4517,7 @@ export const GUIDES = [
 					{
 						"list": [
 							"**Start.** Load the skill for what you are building (`helenite-apps`, `helenite-app-frameworks` or `helenite-plugins`). Read the ticket and any earlier notes first.",
-							"**Put each part where it belongs.** A vault app is built into `<vault>/Apps/<Name>/` and a vault plugin lives in `<vault>/<configDir>/plugins/<id>/`, where `<vault>` is the real vault root (the `[Helenite]` context line or `helenite_context`), never a git worktree's copy of it. A `create-helenite` project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
+							"**Put each part where it belongs.** A vault app is built into `<vault>/Apps/<Name>/` and a vault plugin lives in `<vault>/<configDir>/plugins/<id>/`, where `<vault>` is the real vault root (the `[Helenite]` context line or `helenite_context`), never a git worktree's copy of it. An app's source lives there too: `<vault>/Apps/<Name>/src` is committed, and `build/` and `node_modules/` are git-ignored; Helenite builds it on Reload and after a merge. A plugin project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
 							"**Apply the checklist as you build.** It is cheaper to build it in than to fix it after.",
 							"**Check the result.** Take a screenshot of each screen you touched (`view_screenshot`), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed.",
 							"**Make it live.** Reload the app or plugin; for code in a git repository, merge to `main` first. The change is done when it is live.",
@@ -5063,7 +5063,7 @@ export const GUIDES = [
 								"Static web export",
 								"Size of a starter",
 								"Agent ergonomics",
-								"`--app-dir`, ui-kit, theme variables"
+								"build into the vault app's build/ folder, ui-kit, theme variables"
 							],
 							"rows": [
 								[
@@ -5080,7 +5080,7 @@ export const GUIDES = [
 									"Native: its main strength",
 									"Small per page",
 									"New `.astro` syntax, two ways to do each thing",
-									"ui-kit only inside islands. `--app-dir` needs a custom integration"
+									"ui-kit only inside islands. building into the vault app's build/ folder needs a custom integration"
 								],
 								[
 									"Next.js / Remix (static export)",

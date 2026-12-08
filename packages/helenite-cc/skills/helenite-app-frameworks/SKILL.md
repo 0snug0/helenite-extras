@@ -5,7 +5,7 @@ description: Create or build a Helenite vault app (a dashboard, tracker, or any 
 
 # Apps with a framework and Vite
 
-A framework is only an authoring layer. Vite compiles `src/` into `view.js` and `view.css` beside `app.md`; the sandboxed frame loads those two files exactly as it loads a hand-written app. Manifest, permissions, CSP and `api` are unchanged. Never reach outside them: no network from the frame, no `localStorage` (use `api.store`), secrets only as `{{secret:NAME}}` through `api.net.fetch`.
+A framework is only an authoring layer. Vite compiles `src/` into `build/view.js` and `build/view.css` in the app's folder, beside `app.md`; the sandboxed frame loads those two files exactly as it loads a hand-written app. Manifest, permissions, CSP and `api` are unchanged. Never reach outside them: no network from the frame, no `localStorage` (use `api.store`), secrets only as `{{secret:NAME}}` through `api.net.fetch`.
 
 ## When to use it
 
@@ -14,20 +14,20 @@ A framework is only an authoring layer. Vite compiles `src/` into `view.js` and 
 - Pages of a multi-page app can be built this way too: the built module's default export works as `(host, ctx)`.
 - **Use `--template app-site`** for a website or landing page: pages of sections (`<Hero>`, `<Features>`/`<Feature>`, `<Faq>`/`<Question>`, `<Cta>`) in `content/*.mdx`, listed in `content/site.json` (name, pages, the bar's button, footer). It reads no notes.
 - **Use `--template app-docs`** for documentation: pages in Mintlify's format (`content/docs.json` and `.mdx`).
-- Both content templates (not `app-vite`, whose pages need notes) also export a static website: `npm run build:web` writes `web/` in the project (one `index.html` per page, readable without script, plus `view.js`, `view.css`, `web.js` and `helenite.css`). Never build it into the vault. Serve it with `npx serve web`. Why Vite and not Astro or Next: `docs/dev/app-platforms.md` in helenite-extras.
+- Both content templates (not `app-vite`, whose pages need notes) also export a static website: `npm run build:web` writes `web/` in the project (one `index.html` per page, readable without script, plus `view.js`, `view.css`, `web.js` and `helenite.css`). It is not part of the vault app. Serve it with `npx serve web`. Why Vite and not Astro or Next: `docs/dev/app-platforms.md` in helenite-extras.
 
 ## Start
 
 The scaffolder is `create-helenite`. In the Helenite app it is at `../../tools/create-helenite/bin.mjs` relative to this skill's base directory (shown when the skill loads); in a helenite-extras checkout (or `extras/` in the app) it is `packages/create-helenite/bin.mjs`. Needs `node` and `npm` on PATH and network for `npm install`.
 
-**Keep the project OUTSIDE the vault.** Helenite indexes and watches every file in the vault, and `node_modules` has thousands. Put the source in `~/.helenite-app-src/<id>` (any folder outside the vault) and let the build write the app into the vault with `--app-dir`:
+**The project lives in the app's folder in the vault: `<vault>/Apps/<Name>/`.** `app.md`, `package.json`, `src/` and `vite.config.mjs` are the app's source; the build writes `view.js` and `view.css` into `build/` there. `build/` and `node_modules/` are git-ignored (the scaffold writes the `.gitignore`) and never committed. Helenite skips `node_modules/`, `src/` and `build/` when it indexes and watches the vault, and loads `view.js` and `view.css` from `build/` first, then from the app folder, so the manifest keeps `entry: view.js` and `style: view.css`.
 
 ```
-node <create-helenite>/bin.mjs ~/.helenite-app-src/<id> --template app-vite --name "My App" --app-dir "<vault>/Apps/My App"
-cd ~/.helenite-app-src/<id> && npm install && npm run build     # npm run watch keeps rebuilding
+node <create-helenite>/bin.mjs "<vault>/Apps/My App" --template app-vite --name "My App"
+cd "<vault>/Apps/My App" && npm install && npm run build     # npm run watch keeps rebuilding
 ```
 
-`<vault>` is the vault root from the `[Helenite]` context line or `helenite_context` (`vault.root`), never your working directory: a ticket session runs in a git worktree, and an app built into the worktree's `Apps/` is not the one Helenite loads. The vault's `Apps/My App/` then holds only `app.md`, `view.js` and `view.css`. Then `app_reload` and `app_open`, and tell the user to approve the permission prompt. Without `--app-dir` the project is built in place (only for a project already outside the vault).
+`<vault>` is the vault root from the `[Helenite]` context line or `helenite_context` (`vault.root`). Outside a queue ticket, edit the app in the vault directly. A ticket session runs in a git worktree of the vault repository: it edits the app's source in its own worktree and commits it, and Helenite builds the app after the ticket merges. You do not have to run the build yourself: `app_reload` (like the app tab's Reload button and the command "Apps: Build and reload apps") installs the dependencies when `node_modules/` is missing, runs `npm|pnpm|yarn run build`, then reloads. Then `app_open`, and tell the user to approve the permission prompt. `--app-dir` and `~/.helenite-app-src` are gone. To move an old project (one with `helenite.json` and an `appDir`) into the vault: `node <create-helenite>/bin.mjs --adopt <old-project> [--dry-run]`; it copies the source into the app folder, leaves the old folder as it was, and you then press Reload.
 
 Frameworks available are the folders under `templates/app-vite/adapters/` (`preact` default, `vanilla`). The CLI lists them when `--framework` is wrong. Choose Preact unless the user names another; it has the React API you know.
 
@@ -46,15 +46,15 @@ When a side panel should show a different design, not only a narrower one, branc
 ## The layout
 
 ```
-app.md, package.json, vite.config.mjs, vite.adapter.mjs, helenite.json (appDir)
+app.md, package.json, vite.config.mjs, vite.adapter.mjs, .gitignore (node_modules/, build/)
 src/main.jsx            export default defineApp(App)
 src/App.jsx             your components
 src/helenite/core.js    framework-free createNotes(api): query, cache, refresh, update (shared, do not fork)
 src/helenite/index.jsx  the adapter: defineApp, useApi, usePage, useNotes, useNote
-view.js, view.css       BUILD OUTPUT. Never edit; run the build.
+build/view.js, build/view.css   BUILD OUTPUT, git-ignored. Never edit; run the build.
 ```
 
-Edit `src/` (and `app.md` in the project; the build copies it into the vault), build, then `app_reload` (the host also reloads open views when `view.js` changes). Narrow `vault.read` in `app.md` to the folders the app needs, and add `vault.write` only if it edits notes.
+Edit `src/` and `app.md`, then `app_reload` (it builds first); with `npm run watch` running, the host reloads the open app when `build/` changes. Narrow `vault.read` in `app.md` to the folders the app needs, and add `vault.write` only if it edits notes.
 
 ## Back and Forward (required)
 

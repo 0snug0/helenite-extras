@@ -16,7 +16,7 @@ views:
 ---
 # {{name}}
 
-A website made by create-helenite (`--template app-site`). The pages are in `content/`: `site.json` names the site, lists its pages in order and holds the bar's button and the footer line; each page is an `.mdx` file. `npm run build` draws them with Helenite's design-system parts into `view.js` and `view.css`; `npm run dev` rebuilds on every save and Helenite reloads the app. Do not edit the built files.
+A website made by create-helenite (`--template app-site`). The pages are in `content/`: `site.json` names the site, lists its pages in order and holds the bar's button and the footer line; each page is an `.mdx` file. `npm run build` draws them with Helenite's design-system parts into `build/view.js` and `build/view.css` (git-ignored; Reload in Helenite builds it too); `npm run dev` rebuilds on every save and Helenite reloads the app. Do not edit the built files.
 
 - Sections: `<Hero title lead action href secondary secondaryHref>`, `<Features>` of `<Feature icon title>`, `<Faq>` of `<Question title>`, `<Cta title action href>`, and `Note`, `Info`, `Tip`, `Warning`, `Check`, `Danger`. Plain Markdown between them is drawn as prose. Any other component shows "<Name> is not shown in Helenite" and the build warns.
 - Links: `/pricing` opens a page, `https://...` opens in the browser, `helenite://app/<id>` opens an app.

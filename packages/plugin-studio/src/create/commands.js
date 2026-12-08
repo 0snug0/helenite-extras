@@ -5,16 +5,15 @@ import { oneLine, quote } from "./model.js";
 /** Installs the packages create-helenite needs, in a helenite-extras vault (the app repository has them already). */
 const needsInstall = (p) => p.repo === "" && p.kind !== "theme";
 
-/** An app-vite project's folder, outside the vault: double quotes, so the shell expands $HOME (the id is checked). */
-export const sourceDir = (p) => `"${p.source}"`;
+/** An app-vite project's folder: the app's own folder in the vault, where its src/ and package.json live. */
+export const sourceDir = (p) => quote(p.source);
 
 /** Runs create-helenite from the vault's folder. It refuses a folder that holds anything. */
 export function scaffoldCommand(p) {
 	const flags = [`--template ${p.template}`, `--name ${quote(p.name)}`];
 	if (p.id) flags.push(`--id ${p.id}`);
 	if (p.description) flags.push(`--description ${quote(oneLine(p.description))}`);
-	if (p.source) flags.push(`--app-dir ${quote(p.folder)}`);
-	const run = `node ${p.repo}packages/create-helenite/bin.mjs ${p.source ? sourceDir(p) : quote(p.folder)} ${flags.join(" ")}`;
+	const run = `node ${p.repo}packages/create-helenite/bin.mjs ${quote(p.folder)} ${flags.join(" ")}`;
 	return needsInstall(p) ? `pnpm install &&\n${run}` : run;
 }
 
@@ -24,13 +23,13 @@ const install = (p) => `mkdir -p .helenite/plugins &&\nmkdir ${quote(p.installed
 /** Said before anything is downloaded or written. */
 const notThere = (path) => `{ [ ! -e ${quote(path)} ] || { echo ${quote(`${path} is already there`)} >&2; false; }; }`;
 
-/** An app-vite build: Vite writes view.js, view.css and app.md into the app's folder in the vault. */
+/** An app-vite build: Vite writes view.js and view.css into build/ in the app's folder (git-ignored). */
 export const appBuild = (p) => `(cd ${sourceDir(p)} && npm install && npm run build)`;
 
 /** Everything an author without an agent runs, from the vault's folder, to get something Helenite can load. */
 export function command(p) {
 	if (p.kind === "plugin") return [notThere(p.installed), scaffoldCommand(p), build(p), install(p)].join(" &&\n");
-	// create-helenite checks the source folder; --app-dir would write app.md into an app that is there already.
+	// create-helenite refuses a folder that holds anything, so the app's folder must not be there yet.
 	if (p.source) return [notThere(p.folder), scaffoldCommand(p), appBuild(p)].join(" &&\n");
 	return scaffoldCommand(p);
 }
@@ -57,7 +56,7 @@ export function openSteps(p) {
 		return [
 			`Helenite lists ${p.folder} by itself (run “Apps: Rescan apps” if it does not).`,
 			"Open it with the button below or with “Apps: Open app…”, and approve its permissions.",
-			...(p.source ? [`Its source is in ${p.source.replace("$HOME", "~")}: edit src/ there and build again; Helenite reloads the open app.`] : []),
+			...(p.source ? [`Its source is in ${p.source}/src: edit it and press Reload on the app; Helenite builds it.`] : []),
 		];
 	}
 	return [
