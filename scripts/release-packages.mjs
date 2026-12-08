@@ -94,7 +94,9 @@ function main() {
     writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
   }
   for (const dir of BUILT) buildDist(dir);
-  for (const dir of PUBLISHED) execFileSync('pnpm', ['pack', '--pack-destination', out], { cwd: join(root, 'packages', dir), stdio: 'inherit' });
+  // create-helenite's prepack (vendor.mjs) records the packages' version in vendor/packages.json: this one.
+  const env = { ...process.env, HELENITE_EXTRAS_VERSION: version };
+  for (const dir of PUBLISHED) execFileSync('pnpm', ['pack', '--pack-destination', out], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
   console.log(`packed ${readdirSync(out).join(', ')}`);
 
   if (process.argv.includes('--publish')) {
@@ -103,7 +105,7 @@ function main() {
       console.log('::notice::No NPM_TOKEN secret: the packages are attached to the release but not published to npm.');
     } else {
       for (const dir of PUBLISHED) {
-        execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd: join(root, 'packages', dir), stdio: 'inherit' });
+        execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
       }
       published = true;
     }
