@@ -4,5 +4,5 @@
   "private": true,
   "description": "Claude Code plugin shipped with Helenite: skills, prompt addendum, hook client, plugin-native hook/MCP variants.",
   "type": "module",
-  "scripts": { "test": "node --test test/" }
+  "scripts": { "test": "node --test \"test/*.test.mjs\"" }
 }
