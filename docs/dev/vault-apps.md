@@ -311,7 +311,7 @@ The policy is built in `packages/apps-runtime/src/host/frame.ts`. Background job
 | Storage | `api.store` |
 | Crypto, canvas, Web Audio | as on any web page |
 
-Not there yet: binary `api.net.fetch` (it decodes every response as text), copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, and USB, serial, Bluetooth and HID devices.
+Not there yet: binary `api.net.fetch` (it decodes every response as text), copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices.
 
 ### Opt-in permissions
 
@@ -326,7 +326,6 @@ permissions: [camera, microphone]
 | `network` | connect to any website (saved secrets stay out of reach) | `fetch` and WebSocket over `https:` / `wss:` |
 | `clipboard` | read the clipboard | `api.ui.readClipboard()` |
 | `camera`, `microphone` | use them | `navigator.mediaDevices.getUserMedia` |
-| `location` | know where the user is (macOS asks too) | `navigator.geolocation` |
 | `screen` | record the screen the user picks, every time | `navigator.mediaDevices.getDisplayMedia` |
 | `fullscreen` | go full screen | `el.requestFullscreen()` |
 | `popups` | open web pages without a click | `window.open` |

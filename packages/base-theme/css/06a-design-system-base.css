@@ -53,6 +53,13 @@ button.hel-button { transition: background-color 0.12s ease-in-out, box-shadow 0
 
 /* ui.splitButton: a button and the arrow that opens its other choices, joined. */
 .hel-split { display: inline-flex; gap: 1px; }
+/* The same in a dialog's button row, whose choices are listed above it, so they stay inside the dialog. */
+.hel-split-anchor { position: relative; display: inline-flex; }
+.menu.hel-split-menu { position: absolute; inset-inline-end: 0; bottom: calc(100% + var(--size-2-2)); width: max-content; min-width: 100%; z-index: var(--layer-menu); }
+.menu.hel-split-menu[hidden] { display: none; }
+.menu.hel-split-menu > button.menu-item { width: 100%; justify-content: flex-start; text-align: start; background: transparent; box-shadow: none; }
+.menu.hel-split-menu .menu-item-title { flex: 1; }
+.menu.hel-split-menu > button.menu-item:hover, .menu.hel-split-menu > button.menu-item:focus-visible { background: var(--background-modifier-hover); }
 .hel-split > button.hel-button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
 .hel-split > button.hel-button.hel-split-more { border-start-start-radius: 0; border-end-start-radius: 0; padding-inline: var(--size-4-2); }
 button.hel-button:not(.clickable-icon):not(.is-link):active { transform: translateY(0.5px); filter: brightness(0.97); }

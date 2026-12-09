@@ -276,6 +276,8 @@ export const CLASSES = [
 	"hel-spin",
 	"hel-spinner",
 	"hel-split",
+	"hel-split-anchor",
+	"hel-split-menu",
 	"hel-split-more",
 	"hel-stat",
 	"hel-stat-label",

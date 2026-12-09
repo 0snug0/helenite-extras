@@ -3977,7 +3977,7 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "Not there yet: binary `api.net.fetch` (it decodes every response as text), copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, and USB, serial, Bluetooth and HID devices."
+						"text": "Not there yet: binary `api.net.fetch` (it decodes every response as text), copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices."
 					}
 				],
 				"links": [
@@ -4027,11 +4027,6 @@ export const GUIDES = [
 									"`camera`, `microphone`",
 									"use them",
 									"`navigator.mediaDevices.getUserMedia`"
-								],
-								[
-									"`location`",
-									"know where the user is (macOS asks too)",
-									"`navigator.geolocation`"
 								],
 								[
 									"`screen`",

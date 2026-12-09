@@ -2223,8 +2223,8 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
        */
       menu?: boolean;
       /**
-       * Other ways of doing it: the button gets an arrow joined to it (`ui.splitButton`) whose menu lists them. Like a
-       * `menu` action's, a choice cannot answer a `userAnswer` dialog.
+       * Other ways of doing it: the button gets an arrow joined to it (as `ui.splitButton`) that lists them. Not for a
+       * `menu` or `iconOnly` action. A choice may answer a `userAnswer` dialog, on the user's own click, as a button does.
        */
       choices?: {
           text: string;
