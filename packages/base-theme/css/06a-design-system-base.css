@@ -273,7 +273,7 @@ button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srg
 .hel-field-control > :is(.hel-input, .hel-select) { min-width: 0; max-width: 100%; box-sizing: border-box; }
 .hel-field.is-fill > .hel-field-control > :is(input.hel-input, .hel-select, .search-input-container) { flex: 1 1 12em; min-width: 0; box-sizing: border-box; }
 .hel-field.is-fill > .hel-field-control > :is(textarea.hel-input, .hel-choice-list, .hel-check-list, .hel-picker-grid) { flex: 1 1 100%; min-width: 0; box-sizing: border-box; }
-.hel-field-hint { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+.hel-field-hint { font-size: var(--font-ui-smaller); color: var(--text-muted); overflow-wrap: anywhere; }
 .hel-field-error { font-size: var(--font-ui-smaller); color: var(--text-error); }
 /* base.css gives a textarea an input's one-line height; a multiline box grows with its rows */
 .hel-input.is-multiline { height: auto; box-sizing: border-box; }
@@ -296,6 +296,9 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-select.is-compact { height: calc(var(--input-height) - var(--size-4-2)); font-size: var(--font-ui-smaller); }
 .hel-toggle { display: inline-flex; align-items: center; gap: var(--size-4-2); font-size: var(--font-ui-small); color: var(--text-normal); cursor: var(--cursor); }
 .hel-toggle.is-disabled { opacity: 0.5; cursor: default; }
+.hel-toggle.has-hint { display: flex; align-items: flex-start; }
+.hel-toggle-text { display: flex; flex-direction: column; gap: var(--size-2-1); min-width: 0; }
+.hel-toggle-hint { font-size: var(--font-ui-smaller); color: var(--text-muted); }
 .hel-toggle .checkbox-container:has(input:focus-visible) { outline: none; box-shadow: var(--hel-ring-focus); }
 /* Finesse Toggles: the track darkens a step on hover, on or off. */
 .hel-toggle:not(.is-disabled) .checkbox-container:not(.is-enabled):hover { background-color: var(--background-modifier-border-hover); }

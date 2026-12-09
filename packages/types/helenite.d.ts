@@ -647,6 +647,8 @@ declare module 'helenite/internal/ui/src/toggle' {
       disabled?: boolean;
       /** Names the switch without showing the label (a row that shows the name elsewhere). */
       hideLabel?: boolean;
+      /** A muted line under the label that says what the switch does; it describes the switch to a screen reader. */
+      hint?: string;
       /** Draws it as a small checkbox pill ("✓ Worktree") for a row of compact options, in place of the switch. */
       pill?: boolean;
       onChange?: (v: boolean) => void;
