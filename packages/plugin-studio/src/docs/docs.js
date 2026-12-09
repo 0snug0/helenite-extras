@@ -4644,10 +4644,10 @@ export const GUIDES = [
 					{
 						"list": [
 							"**Start.** Load the skill for what you are building (`helenite-apps`, `helenite-app-frameworks` or `helenite-plugins`). Read the ticket and any earlier notes first.",
-							"**Put each part where it belongs.** A vault app is built into `<vault>/Apps/<Name>/` and a vault plugin lives in `<vault>/<configDir>/plugins/<id>/`, where `<vault>` is the real vault root (the `[Helenite]` context line or `helenite_context`), never a git worktree's copy of it. An app's source lives there too: `<vault>/Apps/<Name>/src` is committed, and `build/` and `node_modules/` are git-ignored; Helenite builds it on Reload and after a merge. A plugin project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
+							"**Put each part where it belongs.** A vault app is `Apps/<Name>/` (`src/` is committed; `build/` and `node_modules/` are git-ignored; Helenite builds it on Reload and after a merge) and a vault plugin is `<configDir>/plugins/<id>/`. A queue ticket session runs in a git worktree: it creates and edits all of them in its worktree, commits and merges, and never writes into the vault's own checkout. A chat session with no ticket writes into the vault itself (the root in the `[Helenite]` context line or `helenite_context`). A plugin project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
 							"**Apply the checklist as you build.** It is cheaper to build it in than to fix it after.",
-							"**Check the result.** Take a screenshot of each screen you touched (`view_screenshot`), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed.",
-							"**Make it live.** Reload the app or plugin; for code in a git repository, merge to `main` first. The change is done when it is live.",
+							"**Make it live.** Reload the app or plugin. Helenite loads from the vault, not from a branch, so a ticket session builds and tests in its worktree, then merges first (`queue_merge`). When the answer says the ticket stays in Doing, Helenite has merged and built: check it live.",
+							"**Check the result.** Take a screenshot of each screen you touched (`view_screenshot`), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed. Never answer an app's permission prompt for the user. If something is wrong, fix it and merge again.",
 							"**Close the ticket** with a note that lists the checklist rows verified."
 						]
 					}
