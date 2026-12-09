@@ -7,6 +7,8 @@ export interface ToggleOptions {
   disabled?: boolean;
   /** Names the switch without showing the label (a row that shows the name elsewhere). */
   hideLabel?: boolean;
+  /** A muted line under the label that says what the switch does; it describes the switch to a screen reader. */
+  hint?: string;
   /** Draws it as a small checkbox pill ("✓ Worktree") for a row of compact options, in place of the switch. */
   pill?: boolean;
   onChange?: (v: boolean) => void;
@@ -17,6 +19,8 @@ export interface ToggleHandle {
   setValue(v: boolean): void;
   setDisabled(d: boolean): void;
 }
+
+let hints = 0;
 
 /**
  * An on/off switch with its label. The switch is Obsidian's `checkbox-container` (with `is-enabled` when on), so a
@@ -47,7 +51,21 @@ export function toggle(parent: HTMLElement, o: ToggleOptions): ToggleHandle {
     const text = doc.createElement("span");
     text.classList.add("hel-toggle-label");
     text.textContent = o.label;
-    el.appendChild(text);
+    if (o.hint) {
+      el.classList.add("has-hint");
+      const id = `hel-toggle-${++hints}`;
+      const both = doc.createElement("span");
+      both.classList.add("hel-toggle-text");
+      const hint = doc.createElement("span");
+      hint.classList.add("hel-toggle-hint");
+      hint.id = `${id}-hint`;
+      hint.textContent = o.hint;
+      text.id = `${id}-label`;
+      input.setAttribute("aria-labelledby", text.id);
+      input.setAttribute("aria-describedby", hint.id);
+      both.append(text, hint);
+      el.appendChild(both);
+    } else el.appendChild(text);
   }
 
   const setValue = (v: boolean): void => {
