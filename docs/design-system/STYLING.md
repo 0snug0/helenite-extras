@@ -108,6 +108,8 @@ The base theme's look comes from Finesse UI (Community, CC BY 4.0). Most of it i
 | Class | What it is |
 | --- | --- |
 | `hel-button` | A button made by `ui.button`. Also carries `mod-cta` (primary), `mod-warning` (danger) or `clickable-icon` (icon). With the `draggable` option it has `draggable="true"` (grab cursor), and `is-dragging` (50% opacity) while dragged. |
+| `hel-split` | The pair made by `ui.splitButton`: a button and the arrow joined to it. |
+| `hel-split-more` | The arrow, which opens the menu of other choices. |
 | `hel-button-icon` | The icon slot inside a button. Hidden when empty. |
 | `hel-button-text` | The text slot inside a button. |
 | `hel-segmented` | The group of a `ui.segmented` control. |

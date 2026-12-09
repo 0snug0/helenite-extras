@@ -50,6 +50,11 @@ body {
 /* Finesse Buttons: states every variant shares. The base look and hover come from base.css (or a theme); these add the
    pressed step, a two-ring focus that clears the button's own ring, and a quiet disabled. */
 button.hel-button { transition: background-color 0.12s ease-in-out, box-shadow 0.12s ease-in-out; }
+
+/* ui.splitButton: a button and the arrow that opens its other choices, joined. */
+.hel-split { display: inline-flex; gap: 1px; }
+.hel-split > button.hel-button:first-child { border-start-end-radius: 0; border-end-end-radius: 0; }
+.hel-split > button.hel-button.hel-split-more { border-start-start-radius: 0; border-end-start-radius: 0; padding-inline: var(--size-4-2); }
 button.hel-button:not(.clickable-icon):not(.is-link):active { transform: translateY(0.5px); filter: brightness(0.97); }
 /* A menu button (ui.menuButton) is frameless like a dropdown (HELENITE-536): no fill or ring at rest, a wash on hover.
    Before the focus rule below, so keyboard focus still rings it. A primary or danger one, or is-framed, keeps its box. */

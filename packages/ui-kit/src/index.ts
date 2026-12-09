@@ -8,13 +8,13 @@ export * from "./components/actions";
 export * from "./components/frame-dialog";
 export {
   STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, FORMATS,
-  button, segmented, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid,
+  button, splitButton, joinMenu, segmented, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid,
   field, textInput, searchInput, slider, sliderFill, sliderValue, toggle, dropdown, selectMenu, tabs, toolbar, callout, hero, card, disclosure, checkList, choiceList, listRow, listGroup,
   popover, toc, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, meter, barChart, chat, omnibox, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
   installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, TOOLTIP_DELAY,
 } from "@helenite/ui";
 export type {
-  ButtonOptions, ButtonHandle, ButtonVariant, SegmentedOptions, TableOptions, TableColumn, TableGroup, TableHandle, Tone, StateVariant,
+  ButtonOptions, ButtonHandle, ButtonVariant, SplitButtonOptions, SegmentedOptions, TableOptions, TableColumn, TableGroup, TableHandle, Tone, StateVariant,
   ErrorStateOptions, LoadingStateOptions, LoadingStateElement, LoadingLine, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions,
   SliderOptions, SliderValue, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, IconRenderer,
   CalloutOptions, CalloutHandle, CalloutTone, HeroOptions, HeroHandle, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle,

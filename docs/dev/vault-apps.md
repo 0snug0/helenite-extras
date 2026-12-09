@@ -287,15 +287,54 @@ The kit's reference is `packages/ui-kit/README.md`, and the parts are in [docs/d
 
 ## The sandbox
 
-Each view runs in an `<iframe sandbox="allow-scripts">` with an opaque origin, under a content security policy set for that app:
+Each view runs in an `<iframe sandbox="allow-scripts allow-forms">` with an opaque origin, under a content security policy set for that app (an app the user [allowed something](#opt-in-permissions) runs on its own origin instead):
 
 - Scripts load only from the app's own folder and Helenite's frame host (no inline scripts, no `eval`); styles likewise, plus inline styles. `code: true` adds `blob:` modules ([below](#running-code-the-app-builds)).
 - No network from the frame (`connect-src 'none'`): `fetch`, XHR and WebSockets are blocked. Use `api.net.fetch`.
-- No forms that submit, no plugins (`object-src`), and no nested frames.
-- Images only from `data:`, `blob:` and the origins in `net`. Fonts only from `data:`.
+- `<form onsubmit>` runs, but no form is ever sent (`form-action 'none'`). No plugins (`object-src`) and no nested frames.
+- Images, audio and video only from `data:`, `blob:` and the origins in `net`. Fonts only from `data:`.
 - No Node, no `require`, no access to the host page's DOM, no popups, and no `localStorage`. Use `api.store`.
+- A blocked call (`alert`, `confirm`, `prompt`, `print`, `<a download>`, `window.open` of anything but a web link, or an [opt-in permission](#opt-in-permissions) the app does not list) shows the user a notice saying so.
 
 The policy is built in `packages/apps-runtime/src/host/frame.ts`. Background jobs run in a hidden frame with the same api and the same limits.
+
+### What works, and what to use
+
+| Need | Use |
+|---|---|
+| Open or import a file | `<input type="file">`, then `file.text()` / `file.arrayBuffer()` |
+| Drop or paste a file | the `drop` and `paste` events |
+| Confirm, prompt, form, menu | `api.ui.modal`, `api.ui.menu`, or the UI kit's `confirm` / `prompt` / `choose` / `form` |
+| Print, save a file | `api.ui.print`, `api.ui.saveFile` |
+| Copy text, open a link | `api.ui.copy`, any `<a href="https://…">`, `window.open(webLink)` on a click, `api.workspace.openUrl` |
+| Images, PDFs and other binary files in the vault | `api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs |
+| Storage | `api.store` |
+| Crypto, canvas, Web Audio | as on any web page |
+
+Not there yet: binary `api.net.fetch` (it decodes every response as text), copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, and USB, serial, Bluetooth and HID devices.
+
+### Opt-in permissions
+
+An app lists what it may ask for in `app.md`; the user is asked the first time it uses it, and can allow it for this app, once, or for every app, or block it. They change it later in the app's info window, or under Settings, Apps. Embeds never ask, and background jobs get none of these.
+
+```yaml
+permissions: [camera, microphone]
+```
+
+| Permission | The app can | How |
+|---|---|---|
+| `network` | connect to any website (saved secrets stay out of reach) | `fetch` and WebSocket over `https:` / `wss:` |
+| `clipboard` | read the clipboard | `api.ui.readClipboard()` |
+| `camera`, `microphone` | use them | `navigator.mediaDevices.getUserMedia` |
+| `location` | know where the user is (macOS asks too) | `navigator.geolocation` |
+| `screen` | record the screen the user picks, every time | `navigator.mediaDevices.getDisplayMedia` |
+| `fullscreen` | go full screen | `el.requestFullscreen()` |
+| `popups` | open web pages without a click | `window.open` |
+| `storage` | keep data in browser storage, separate for each app | `localStorage`, IndexedDB |
+| `eval` | run code it builds from text | `eval`, `new Function` |
+| `folders` | open a folder outside the vault that the user picks | `api.files.pickFolder()`, then `list`, `read`, `write` |
+
+`api.permissions.query(name)` answers `"granted"`, `"denied"` or `"prompt"` without asking; `api.permissions.request(name)` asks. Allowing one reloads the view (not for `clipboard`, `popups` and `folders`), so ask early or keep what the user typed in `api.store`. Never available: Helenite's own window, Node, and another app's data.
 
 ### Running code the app builds
 
@@ -311,7 +350,7 @@ try {
 }
 ```
 
-- The code gets nothing new: it runs in the same frame, with the same `api` and the same limits. `eval`, `new Function`, inline scripts and `data:` scripts stay blocked.
+- The code gets nothing new: it runs in the same frame, with the same `api` and the same limits. Inline scripts and `data:` scripts stay blocked, and so do `eval` and `new Function` unless the user allows the `eval` permission.
 - It does let the app turn data (a note, a fetched response, a link's params) into code, so the user is asked to approve it: "Run code it builds while it runs". Run only what the user wrote or chose to run, never a deep link's params.
 - A blob module has no folder: it cannot `import` the app's files by relative path. Pass it what it needs, as `kit` and `el` above.
 - An endless loop in the code hangs the app's frame, so run it when the user asks, not on each keystroke.
