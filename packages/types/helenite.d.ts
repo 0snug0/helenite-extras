@@ -13,7 +13,7 @@ declare module 'helenite' {
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
-  import { avatar, badge, barChart, board, button, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, chat, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
+  import { avatar, badge, barChart, board, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, chat, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -43,6 +43,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   export const version: string;
   export const ui: Readonly<{
       button: typeof button;
+      splitButton: typeof splitButton;
       segmented: typeof segmented;
       table: typeof table;
       emptyState: typeof emptyState;
@@ -138,6 +139,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       version: string;
       ui: Readonly<{
           button: typeof button;
+          splitButton: typeof splitButton;
           segmented: typeof segmented;
           table: typeof table;
           emptyState: typeof emptyState;
@@ -246,6 +248,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { IconRenderer } from "helenite/internal/ui/src/icons";
   export { button } from "helenite/internal/ui/src/button";
   export type { ButtonOptions, ButtonHandle, ButtonVariant } from "helenite/internal/ui/src/button";
+  export { splitButton, joinMenu } from "helenite/internal/ui/src/split-button";
+  export type { SplitButtonOptions } from "helenite/internal/ui/src/split-button";
   export { segmented } from "helenite/internal/ui/src/segmented";
   export type { SegmentedOptions } from "helenite/internal/ui/src/segmented";
   export { table } from "helenite/internal/ui/src/table";
@@ -365,6 +369,61 @@ declare module 'helenite/internal/ui/src/button' {
       setPressed(p: boolean): void;
   }
   export function button(parent: HTMLElement, o: ButtonOptions): ButtonHandle;
+}
+
+declare module 'helenite/internal/ui/src/split-button' {
+  import type { ButtonHandle, ButtonOptions } from "helenite/internal/ui/src/button";
+  import type { MenuItemSpec } from "helenite/internal/ui/src/menu";
+  export interface SplitButtonOptions extends Pick<ButtonOptions, "text" | "icon" | "disabled" | "onClick"> {
+      variant?: "default" | "primary";
+      /** The other ways of doing it, in the arrow's menu. */
+      items: MenuItemSpec[];
+      /** The arrow's tooltip and accessible name ("More ways to allow"). */
+      label: string;
+  }
+  /**
+   * Joins an arrow to a button that is already drawn: the arrow opens `items` under it. For the parts that draw their own
+   * buttons (a dialog's action row); use `splitButton` otherwise. Returns the arrow.
+   */
+  export function joinMenu(main: HTMLButtonElement, items: MenuItemSpec[], label: string): HTMLButtonElement;
+  /** A button with an arrow joined to it: the button does the usual thing, the arrow's menu the others. */
+  export function splitButton(parent: HTMLElement, o: SplitButtonOptions): ButtonHandle & {
+      more: HTMLButtonElement;
+  };
+}
+
+declare module 'helenite/internal/ui/src/menu' {
+  export type MenuItemSpec = {
+      title: string;
+      icon?: string;
+      danger?: boolean;
+      disabled?: boolean;
+      /**
+       * A check mark when true; false marks an item that can be checked but is not (a menu of options, one or more on).
+       * The helenite module's `ui.menu` draws it, and so does ui-kit's bridge menu (vault apps), through the host.
+       */
+      checked?: boolean;
+      /** Shown on hover. Host-only: ui-kit's bridge menu ignores it. */
+      tooltip?: string;
+      onClick: () => unknown;
+  } | "separator";
+  /** Where a menu opens, besides its point: the document to draw in (a popout's), and a least width (a dropdown's own). */
+  export interface MenuOpenOptions {
+      doc?: Document;
+      width?: number;
+  }
+  /** Opens a context menu at a mouse event or a point (client coordinates in the parent's document). */
+  export type MenuRenderer = (items: MenuItemSpec[], at: MouseEvent | {
+      x: number;
+      y: number;
+  }, o?: MenuOpenOptions) => void;
+  /** Host runtimes install the menu a part opens (the helenite module's `ui.menu`, or ui-kit's bridge menu). */
+  export function setMenuRenderer(fn: MenuRenderer | null): void;
+  /** Opens a menu through the installed renderer. Without one (a bare test or preview), nothing opens. */
+  export function openMenu(items: MenuItemSpec[], at: MouseEvent | {
+      x: number;
+      y: number;
+  }, o?: MenuOpenOptions): void;
 }
 
 declare module 'helenite/internal/ui/src/segmented' {
@@ -1183,40 +1242,6 @@ declare module 'helenite/internal/ui/src/list-row' {
       el: HTMLElement;
       body: HTMLElement;
   };
-}
-
-declare module 'helenite/internal/ui/src/menu' {
-  export type MenuItemSpec = {
-      title: string;
-      icon?: string;
-      danger?: boolean;
-      disabled?: boolean;
-      /**
-       * A check mark when true; false marks an item that can be checked but is not (a menu of options, one or more on).
-       * The helenite module's `ui.menu` draws it, and so does ui-kit's bridge menu (vault apps), through the host.
-       */
-      checked?: boolean;
-      /** Shown on hover. Host-only: ui-kit's bridge menu ignores it. */
-      tooltip?: string;
-      onClick: () => unknown;
-  } | "separator";
-  /** Where a menu opens, besides its point: the document to draw in (a popout's), and a least width (a dropdown's own). */
-  export interface MenuOpenOptions {
-      doc?: Document;
-      width?: number;
-  }
-  /** Opens a context menu at a mouse event or a point (client coordinates in the parent's document). */
-  export type MenuRenderer = (items: MenuItemSpec[], at: MouseEvent | {
-      x: number;
-      y: number;
-  }, o?: MenuOpenOptions) => void;
-  /** Host runtimes install the menu a part opens (the helenite module's `ui.menu`, or ui-kit's bridge menu). */
-  export function setMenuRenderer(fn: MenuRenderer | null): void;
-  /** Opens a menu through the installed renderer. Without one (a bare test or preview), nothing opens. */
-  export function openMenu(items: MenuItemSpec[], at: MouseEvent | {
-      x: number;
-      y: number;
-  }, o?: MenuOpenOptions): void;
 }
 
 declare module 'helenite/internal/ui/src/composer' {
@@ -2197,6 +2222,16 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
        * (the `...` button busy, the error line, `ctx.close`), but cannot answer a `userAnswer` dialog. No `...` without one.
        */
       menu?: boolean;
+      /**
+       * Other ways of doing it: the button gets an arrow joined to it (as `ui.splitButton`) that lists them. Not for a
+       * `menu` or `iconOnly` action. A choice may answer a `userAnswer` dialog, on the user's own click, as a button does.
+       */
+      choices?: {
+          text: string;
+          onClick: (ctx: DialogContext<T>) => unknown;
+      }[];
+      /** The arrow's tooltip and accessible name ("More options" without it). */
+      choicesLabel?: string;
       /**
        * Runs on click. The dialog stays open until it calls `ctx.close(v)`. A returned promise keeps the dialog busy (this
        * button busy, the others disabled) until it settles; a throw or rejection shows its message and re-enables them.

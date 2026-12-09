@@ -2,6 +2,8 @@ export { setIconRenderer, renderIcon } from "./icons";
 export type { IconRenderer } from "./icons";
 export { button } from "./button";
 export type { ButtonOptions, ButtonHandle, ButtonVariant } from "./button";
+export { splitButton, joinMenu } from "./split-button";
+export type { SplitButtonOptions } from "./split-button";
 export { segmented } from "./segmented";
 export type { SegmentedOptions } from "./segmented";
 export { table } from "./table";

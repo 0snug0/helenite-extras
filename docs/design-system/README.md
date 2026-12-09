@@ -622,6 +622,25 @@ ui.dialog(app, {
 });
 ```
 
+### ui.splitButton
+
+A button with an arrow joined to it: the button does the usual thing, the arrow opens a menu of the other ways of doing it. `label` is the arrow's tooltip.
+
+```js
+ui.splitButton(el, {
+  text: 'Allow for this app',
+  variant: 'primary',
+  label: 'More ways to allow',
+  onClick: () => allow(),
+  items: [
+    { title: 'Allow once', onClick: () => allowOnce() },
+    { title: 'Always allow', onClick: () => allowAlways() },
+  ],
+});
+```
+
+In a `ui.dialog`, give an action `choices: [{ text, onClick }]` and `choicesLabel` for the same thing in the button row.
+
 ### ui.menu, ui.moreButton, ui.menuButton
 
 ```ts

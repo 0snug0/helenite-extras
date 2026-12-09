@@ -65,6 +65,7 @@ export function drawDialogs(el: HTMLElement, plugin: SampleDesignSystemPlugin): 
   });
   ui.menuButton(floating, { text: 'Add to…', items });
   ui.moreButton(floating, items);
+  ui.splitButton(floating, { text: 'Share', label: 'More ways to share', items: items(), onClick: () => void ui.notice('Shared') });
 
   const notices = ui.toolbar(ui.settings.section(el, 'Notices'), { label: 'Notices' });
   for (const kind of ['info', 'success', 'error'] as const) {
