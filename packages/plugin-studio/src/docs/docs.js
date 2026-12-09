@@ -3495,6 +3495,14 @@ export const GUIDES = [
 									"nothing: the host writes up to 200,000 characters to the clipboard (a frame has none), on a click (at most 10 in 10 seconds). The kit's `copyText(text)` does it and says \"Copied\"; pair it with the `copy` standard action"
 								],
 								[
+									"`api.ui.print({ svg, widthMm? })`",
+									"nothing: the user confirms in the system print dialog. The SVG (up to 1 MB, with its `xmlns`) is drawn as an image, so no script in it runs, centred on a blank page, `widthMm` wide (default 100). Resolves `true` once the dialog has closed, `false` if cancelled."
+								],
+								[
+									"`api.ui.saveFile({ name, data, encoding })`",
+									"nothing: the system save dialog, with `name` (a file name, no folders) filled in; the host writes `data` (`encoding` is `\"utf8\"` or `\"base64\"`, up to 10 MB) where the user chose. Resolves `{ saved }`; the app never learns the path. A frame cannot print or download by itself, and `api.vault.write` takes text only, so this is how an app hands out a PNG. One dialog at a time per app (`dialog-open`), at most 5 in 10 seconds (`dialog-rate`); a bad argument is refused with `invalid-spec`. An older Helenite has neither call: check that `api.ui.saveFile` exists before showing a button."
+								],
+								[
 									"`api.ui.overlay(on)`",
 									"nothing: lifts the frame over the whole window, below a host strip (see below)"
 								],
