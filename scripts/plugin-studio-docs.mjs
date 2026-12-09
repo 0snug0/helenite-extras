@@ -52,7 +52,7 @@ export const DS_SECTIONS = {
 export const PARTS = {
 	omnibox: "omnibox", hero: "hero", tooltip: "tooltips", installTooltips: "tooltips", showTooltip: "tooltips", hideTooltip: "tooltips",
 	button: "buttons", action: "actions", STANDARD_ACTIONS: "actions", copyText: "copy-text", segmented: "segmented",
-	menu: "menus", moreButton: "menus", menuButton: "menus", confirm: "modals", prompt: "modals", choose: "modals", form: "modals", promptSecret: "secret-prompt",
+	menu: "menus", moreButton: "menus", menuButton: "menus", splitButton: "menus", confirm: "modals", prompt: "modals", choose: "modals", form: "modals", promptSecret: "secret-prompt",
 	dialog: "plugin-only", modal: "modals", table: "tables", emptyState: "states", loadingState: "states", loadingLine: "loading-line", errorState: "states",
 	badge: "badges", statusDot: "badges", notice: "notices", field: "controls", textInput: "controls", searchInput: "controls",
 	slider: "controls", toggle: "controls", dropdown: "controls", tabs: "tabs", toolbar: "tabs", statusText: "status",

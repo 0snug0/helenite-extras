@@ -499,6 +499,7 @@ export const PARTS = {
 	"menu": "menus",
 	"moreButton": "menus",
 	"menuButton": "menus",
+	"splitButton": "menus",
 	"confirm": "modals",
 	"prompt": "modals",
 	"choose": "modals",

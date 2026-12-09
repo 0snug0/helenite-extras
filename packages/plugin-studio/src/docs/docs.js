@@ -2532,6 +2532,11 @@ export const GUIDES = [
 				"links": [
 					{
 						"kind": "section",
+						"id": "menus",
+						"title": "Menus"
+					},
+					{
+						"kind": "section",
 						"id": "plugin-only",
 						"title": "Plugin-only parts"
 					}
@@ -6976,6 +6981,23 @@ export const EXAMPLES = [
 				"kind": "section",
 				"id": "key-value",
 				"title": "Key-value lists"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-splitbutton-ui-splitbutton",
+		"title": "ui.splitButton",
+		"kind": "plugin",
+		"lang": "js",
+		"code": "ui.splitButton(el, {\n  text: 'Allow for this app',\n  variant: 'primary',\n  label: 'More ways to allow',\n  onClick: () => allow(),\n  items: [\n    { title: 'Allow once', onClick: () => allowOnce() },\n    { title: 'Always allow', onClick: () => allowAlways() },\n  ],\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-splitbutton",
+		"links": [
+			{
+				"kind": "section",
+				"id": "menus",
+				"title": "Menus"
 			}
 		]
 	},
