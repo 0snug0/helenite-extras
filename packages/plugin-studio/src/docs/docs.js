@@ -8,8 +8,22 @@ export const GUIDES = [
 		"kind": "plugin",
 		"sections": [
 			{
-				"id": "intro",
-				"title": "Overview",
+				"id": "start-from-an-idea",
+				"title": "Start from an idea",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "You do not have to know what to make. In any vault, open a chat and type what you want, such as \"I want to track my movies\". Your agent recommends a plugin, a vault app or a theme and says why, asks a few questions, draws it in a note under `Designs/`, and builds it once you approve. The **Plugin Studio** app offers the same: on its Create page, keep **Not sure yet**."
+					},
+					{
+						"text": "To write a plugin yourself, carry on below."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "a-plugin-by-hand",
+				"title": "A plugin by hand",
 				"level": 2,
 				"blocks": [
 					{
@@ -19,7 +33,7 @@ export const GUIDES = [
 						"text": "The `sh` blocks on this page are run, in order, by the app's `plugins/core-build/test/create-helenite.test.ts`, so they stay correct. (The test starts no app: it loads the plugin into the test harness instead, and links `npm install`'s packages from the repository instead of downloading them.)"
 					},
 					{
-						"text": "In a vault that holds this repository, the **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run."
+						"text": "The **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run."
 					}
 				],
 				"links": []
@@ -3599,7 +3613,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "An app can be opened in, or moved to, a tab, a side panel, the bottom dock or a note. `paneContext` and `watchPane` from the UI kit say which, `api.view.placement` and `<html data-placement>` carry it, and [panes.md](./panes.md) has the patterns."
+						"text": "An app can be opened in, or moved to, a tab, a side panel, the bottom dock or a note. `paneContext` and `watchPane` from the UI kit say which, `api.view.placement` and `<html data-placement>` carry it, and [panes.md](./panes.md) has the patterns. An app is reactive by default (the whole app in any pane); a small view for a side panel or a note is a [widget](./panes.md#widgets)."
 					}
 				],
 				"links": [
@@ -4207,7 +4221,35 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A view can be opened in, or dragged to, any pane: the main area, a popout window, the left or right side panel, or the bottom dock. A design that works at 1200px is usually wrong at 300px. So ask which pane the view is in, and draw the design that fits it."
+						"text": "A view can be opened in, or dragged to, any pane: the main area, a popout window, the left or right side panel, or the bottom dock. A layout that works at 1200px is usually wrong at 300px."
+					},
+					{
+						"text": "**Build reactive by default:** the whole view works at any width. In a side panel it rearranges, but nothing is taken away. A cut-down view is only ever a [widget](#widgets)."
+					},
+					{
+						"table": {
+							"head": [
+								"Screens",
+								"What to build"
+							],
+							"rows": [
+								[
+									"**Reactive** (default)",
+									"Every screen and action works from about 300px wide up. Opens in a tab, the side panel or a note"
+								],
+								[
+									"**Desktop only** (only when you are sure)",
+									"Designed for 760px and wider. Opens in a tab only; a plugin sets `isDesktopOnly: true`"
+								],
+								[
+									"**Mobile only**",
+									"One column designed for a phone, centred on wider screens. Opens in a tab or the side panel"
+								]
+							]
+						}
+					},
+					{
+						"text": "Helenite has no phone app today, so \"phone\" means the layout is ready for one."
 					},
 					{
 						"table": {
@@ -4222,25 +4264,25 @@ export const GUIDES = [
 									"`main`",
 									"A tab, a split, a popout window",
 									"Wide, unless split narrow",
-									"The full design"
+									"The wide layout"
 								],
 								[
 									"`sidebar` (`side`: `left` or `right`)",
 									"A side panel",
 									"About 300px wide, tall",
-									"The compact design"
+									"The whole view, rearranged"
 								],
 								[
 									"`bottom`",
 									"The bottom dock",
 									"Wide, short",
-									"The full design, scrolling"
+									"The wide layout, scrolling"
 								],
 								[
 									"`embed`",
 									"A vault app inside a note",
 									"The note's width, the app's own height",
-									"Something small and self-contained"
+									"The layout that fits, or a widget"
 								]
 							]
 						}
@@ -4364,24 +4406,24 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "**One view, two designs.** Register one view type and switch inside it. A second \"sidebar\" view type leaves the wrong design in place when someone drags the tab."
+						"text": "**One view, two layouts.** Register one view type and switch inside it. A second \"sidebar\" view type leaves the wrong layout in place when someone drags the tab."
 					},
 					{
 						"text": "**Keep the data outside the design.** Both designs draw from the same state in your plugin. Switching is then one redraw, and nothing is lost. Keep what the user did to the view (groups closed, \"show more\") on the view, or in `app.saveLocalStorage`."
 					},
 					{
-						"text": "**Compact keeps the essentials; the rest is one step away.** Every feature stays reachable, but not all of it is on screen:"
+						"text": "**Rearrange, never remove.** Every feature stays in the narrow layout, even when it takes a click to reach:"
 					},
 					{
 						"table": {
 							"head": [
-								"In the full design",
-								"In the compact design"
+								"In the wide layout",
+								"In the narrow layout"
 							],
 							"rows": [
 								[
 									"A toolbar of buttons and toggles",
-									"The one primary action (`ui.button`, \"New ticket\"), and `ui.moreButton` for the rest"
+									"The one primary action (`ui.button`, \"New ticket\"), and `ui.moreButton` with all the rest"
 								],
 								[
 									"A board, or a grid of cards",
@@ -4389,7 +4431,7 @@ export const GUIDES = [
 								],
 								[
 									"A table with several columns",
-									"One line per row: the name, one `meta`, a badge only when it matters"
+									"One line per row: the name, one `meta`, a badge only when it matters. The opened row shows the other columns"
 								],
 								[
 									"Buttons on each card",
@@ -4400,17 +4442,21 @@ export const GUIDES = [
 									"The first ten rows, then \"Show more\""
 								],
 								[
-									"Statistics, filters, history",
-									"Leave them out, and offer \"Open full view\" in the ⋯ menu"
+									"A side bar of filters",
+									"A filter button that opens them (`ui.popover` or `ui.dialog`)"
+								],
+								[
+									"Statistics, history",
+									"A `ui.disclosure` under the list, or a screen of their own"
 								]
 							]
 						}
 					},
 					{
-						"text": "Keep what the user must not miss: an error, or why something is not running, belongs in both designs (`ui.callout`)."
+						"text": "An error, or why something is not running, stays on screen in both (`ui.callout`)."
 					},
 					{
-						"text": "A view's `contentEl` has no padding of its own, so put `hel-page` on the compact design's container (`el.toggleClass('hel-page', compact)`) to keep it off the panel's edges."
+						"text": "A view's `contentEl` has no padding of its own, so put `hel-page` on the narrow layout's container (`el.toggleClass('hel-page', compact)`) to keep it off the panel's edges."
 					},
 					{
 						"text": "**Offer the side panel.** Dragging the tab works, but a command and a pane-menu item say that it can be done:"
@@ -4426,7 +4472,7 @@ export const GUIDES = [
 						"text": "**\"Open\" means the full view.** When both can be open, the ribbon icon and the plain \"Open\" command should find or make a leaf outside the side panels, and leave a side panel's view where it is. `getLeavesOfType` also returns the side panel's leaf, so filter it out by `getRoot()`."
 					},
 					{
-						"text": "The core Work queue plugin does all of this: a board in the main area, and in a side panel a \"New ticket\" button over a list of tickets grouped by status (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`)."
+						"text": "The core Work queue plugin shows the switching: a board in the main area, and in a side panel a \"New ticket\" button over a list of tickets grouped by status (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`). Its side panel leaves parts of the board out, which is a widget's job, so copy the mechanics and not the cuts."
 					}
 				],
 				"links": [
@@ -4452,10 +4498,73 @@ export const GUIDES = [
 					},
 					{
 						"kind": "section",
+						"id": "popovers",
+						"title": "Popovers"
+					},
+					{
+						"kind": "section",
+						"id": "disclosure",
+						"title": "Disclosure cards"
+					},
+					{
+						"kind": "section",
 						"id": "callouts",
 						"title": "Callouts"
 					}
 				]
+			},
+			{
+				"id": "widgets",
+				"title": "Widgets",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "A widget is a small view designed size by size, for a side panel or a note, that opens the full view on a click. Sizes are Small (about 300 × 160px, one thing at a glance), Medium (about 300 × 280px, plus one table or chart) and Large (the whole side panel, with tabs). It is built from what Helenite has today:"
+					},
+					{
+						"table": {
+							"head": [
+								"You want",
+								"Vault app",
+								"Plugin"
+							],
+							"rows": [
+								[
+									"A widget in the side panel",
+									"A second view in `app.md` (`id: widget`, `placement: [sidebar, embed]`)",
+									"A second view type opened in the right sidebar, with a command to add it"
+								],
+								[
+									"A sized widget in a note",
+									"The `helenite-app <id>` fence with `view: widget`, `size:`, `height:`",
+									"A code block, with the size and options in its body"
+								],
+								[
+									"A \"dashboard\" for now",
+									"A note with several of these, stacked",
+									"The same"
+								],
+								[
+									"Click through",
+									"`api.workspace.openApp(<own id>, { params })`",
+									"Find or make the main-area leaf and set its state"
+								],
+								[
+									"Options (which team)",
+									"Fence params in a note; `api.store` for the side panel",
+									"Block body in a note; view state in the side panel"
+								]
+							]
+						}
+					},
+					{
+						"text": "**Not possible yet** (each needs new support in the Helenite app): a dashboard the user arranges, with sized widgets in a grid; a way to declare widgets, their sizes and options; an \"Add widget\" list; a host-drawn form for options; and per-widget options for a side-panel app view (its params are dropped after load, and `api.store` is shared by every copy)."
+					},
+					{
+						"text": "The rules for designing one and the recipes are in the agent skill's [widgets.md](../../packages/helenite-cc/skills/helenite-plugin-creator/widgets.md)."
+					}
+				],
+				"links": []
 			},
 			{
 				"id": "vault-apps",
@@ -4463,7 +4572,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "An app's frame is told its placement, not the side: `paneContext` and `watchPane` from `ui-kit.js` give the same `Pane`, with `side: null`. List the panes your app is designed for in the manifest (`placement: [tab, sidebar]`, see [vault-apps.md](./vault-apps.md))."
+						"text": "An app's frame is told its placement, not the side: `paneContext` and `watchPane` from `ui-kit.js` give the same `Pane`, with `side: null`. A reactive app lists them all in the manifest (`placement: [tab, sidebar, embed]`, see [vault-apps.md](./vault-apps.md))."
 					},
 					{
 						"code": "import { paneContext, watchPane } from \"./ui-kit.js\";\n\nexport default function mount(root, api) {\n  let watch;\n  const render = () => {\n    root.replaceChildren();\n    if ((watch?.pane ?? paneContext(root)).compact) drawList(root);\n    else drawGrid(root);\n  };\n  watch = watchPane(root, render);\n  render();\n  return () => watch.stop();\n}",

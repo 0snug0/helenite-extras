@@ -1,12 +1,24 @@
 // The message an agent session gets from the Create page. For a plugin it is the helenite-plugin-creator skill's brief,
 // filled in from the form, so the agent asks only what is still unclear; for an app it follows helenite-app-frameworks
-// and helenite-apps; for a theme, the theme guide. No DOM, so the tests run it in Node.
-import { AUDIENCES, PLACEMENTS, SCOPES, SURFACES, quote, textOf } from "./model.js";
-import { finishCommand, rebuildCommand, scaffoldCommand, sourceDir } from "./commands.js";
+// and helenite-apps; for a theme, the theme guide; for an idea, the idea word for word for the helenite-idea skill. It
+// names no path in a helenite-extras checkout, so it works in a vault without one. No DOM, so the tests run it in Node.
+import { AUDIENCES, SCOPES, SCREENS, SURFACES, WIDGET_SIZES, quote, textOf } from "./model.js";
+import { finishCommand, rebuildCommand, scaffoldArgs, sourceDir } from "./commands.js";
 
 const NOUN = { plugin: "plugin", app: "vault app", theme: "theme" };
+/** The guides, on GitHub: the vault need not hold helenite-extras. */
+const ONLINE = "https://github.com/0snug0/helenite-extras/blob/main/";
 const GUIDE = { plugin: "docs/dev/plugins.md", app: "docs/dev/vault-apps.md", theme: "docs/dev/themes.md" };
+/** The create-helenite that comes with Helenite, which the agent's skills locate. */
+const TOOL = "<create-helenite>";
+const scaffoldStep = (p) => `From the vault's folder, scaffold it with the create-helenite built into Helenite (the helenite-app-frameworks skill says where \`${TOOL}\` is) and these flags (do not write the project's files from nothing):\n\n${fence(`node ${TOOL}/bin.mjs ${scaffoldArgs(p)}`)}`;
 const fence = (text) => `\`\`\`sh\n${text}\n\`\`\``;
+
+/** The screens choice and what it makes the agent build. */
+const screensRule = (p) => `${textOf(SCREENS, p.screens)}: ${SCREENS.find((s) => s.value === p.screens).rule}`;
+const sizes = (p) => p.widgets.map((w) => textOf(WIDGET_SIZES, w)).join(", ");
+const widgetShows = (p) => p.widgetShows.replace(/\n+/g, "; ") || "propose it";
+const WIDGET_GUIDE = `${ONLINE}packages/helenite-cc/skills/helenite-plugin-creator/widgets.md`;
 
 /** The plugin-creator brief's rows: known from the form, or left for the agent to decide (marked unclear). */
 function pluginRows(p) {
@@ -17,6 +29,8 @@ function pluginRows(p) {
 		["Scope", textOf(SCOPES, p.scope)],
 		["Account", "None, unless the description names a service"],
 		["Surfaces", surfaces || "unclear: decide from the description"],
+		["Screens", `${screensRule(p)}${p.screens === "desktop" ? ". Set `isDesktopOnly: true` in manifest.json" : ""}`],
+		["Widgets", p.widgets.length ? `${sizes(p)}. Shows: ${widgetShows(p)}. Follow ${WIDGET_GUIDE}` : "none, unless the description asks for one"],
 		["Settings", p.settings ? p.settings.replace(/\n+/g, "; ") : "propose them yourself (the skill's step 3)"],
 		["Permissions", "declare only what the code uses (`fs:vault`, `net:<host>`, `shell`, `agent:tools`)"],
 		["Form", p.audience === "just-me" ? "a single main.js (plugin_scaffold)" : "a TypeScript project (create-helenite)"],
@@ -24,7 +38,8 @@ function pluginRows(p) {
 }
 
 function pluginSteps(p) {
-	const template = SURFACES.find((s) => s.value === p.surfaces[0])?.template ?? "settings-tab";
+	// A widget is a view of its own, so with nothing else picked the plugin starts from one.
+	const template = SURFACES.find((s) => s.value === p.surfaces[0])?.template ?? (p.widgets.length ? "sidebar-view" : "settings-tab");
 	if (p.audience === "just-me") {
 		return [
 			`If a plugin with the id ${p.id} is already installed, stop and tell me. Never overwrite, move or delete an existing folder.`,
@@ -33,14 +48,14 @@ function pluginSteps(p) {
 	}
 	return [
 		`If "${p.folder}" or "${p.installed}" already exists, stop and tell me. Never overwrite, move or delete an existing folder.`,
-		`From the vault's folder, scaffold it with create-helenite (do not write the project's files from nothing):\n\n${fence(scaffoldCommand(p))}`,
+		scaffoldStep(p),
 	];
 }
 
 function appSteps(p) {
 	return [
 		`If "${p.folder}" already exists, stop and tell me. Never overwrite, move or delete an existing folder.`,
-		`From the vault's folder, scaffold it with create-helenite (do not write the project's files from nothing):\n\n${fence(scaffoldCommand(p))}`,
+		scaffoldStep(p),
 	];
 }
 
@@ -51,8 +66,8 @@ const SKILLS = {
 };
 
 const PARTS = {
-	plugin: "Draw with the `ui` parts of the `helenite` module before any markup of your own. Every view works with the tab's Back and Forward buttons and follows the panel's width.",
-	"app-vite": "Hold every screen in the route (useRoute) so Back and Forward work, keep the app responsive from wide down to about 300px, and style with the theme's variables.",
+	plugin: "Draw with the `ui` parts of the `helenite` module before any markup of your own. Every view works with the tab's Back and Forward buttons and suits the screens chosen above.",
+	"app-vite": "Hold every screen in the route (useRoute) so Back and Forward work, make it suit the screens chosen above, and style with the theme's variables.",
 	app: "Draw with the parts of ./ui-kit.js before any markup of your own, and keep Back and Forward working.",
 	"app-pages": "Draw with the parts of ./ui-kit.js before any markup of your own, and keep Back and Forward working.",
 	theme: "Style it by overriding variables and the public hel- classes: colours belong in the theme's variables.",
@@ -70,38 +85,60 @@ function finish(p) {
 	return "Tell me to pick it under Settings, Appearance. Check it in light and in dark.";
 }
 
+/** What the form says about an app, under the skills line. */
+function appText(p) {
+	const placement = `\n\nScreens: ${screensRule(p)} (the view's \`placement: [${p.placements.join(", ")}]\`).`;
+	const widget = p.widgets.length ? ` Add a widget in these sizes: ${sizes(p)}. It shows: ${widgetShows(p)}. Follow ${WIDGET_GUIDE}.` : "";
+	const notes = p.notes ? ` It reads notes from ${p.notes}: narrow vault.read to that.` : "";
+	return `${placement}${widget}${notes}`;
+}
+
+/** An idea's brief: the skill decides the kind, asks and draws, so there is nothing to scaffold yet. */
+const ideaBrief = (p) => `I have an idea for something to make in Helenite:
+
+<idea>
+${p.description}
+</idea>
+
+Load the helenite-idea skill and follow it: recommend what to make, ask me what is still unclear, draw it, and build nothing until I approve the drawings.`;
+
 /** The message an agent session gets. */
 export function brief(p) {
+	if (p.kind === "idea") return ideaBrief(p);
 	const head = [`Name: ${p.name}`, p.id && `Id: ${p.id}`, `Folder: ${p.folder}`].filter(Boolean);
 	const rows = p.kind === "plugin" ? `\n\n| Row | Answer |\n| --- | --- |\n${pluginRows(p).map(([k, v]) => `| ${k} | ${v.replace(/\|/g, "\\|")} |`).join("\n")}` : "";
-	const app = p.kind === "app" ? `\n\nIt shows in: ${p.placements.map((v) => textOf(PLACEMENTS, v).toLowerCase()).join(", ")} (the view's placement).${p.notes ? ` It reads notes from ${p.notes}: narrow vault.read to that.` : ""}` : "";
+	const app = p.kind === "app" ? appText(p) : "";
 	const steps = p.kind === "plugin" ? pluginSteps(p) : p.kind === "app" ? appSteps(p) : appSteps({ ...p, source: null });
 	// The author's own files: an app-vite project's source, a single-file plugin's folder, or what create-helenite wrote.
 	const target = p.source ? sourceDir(p) : quote(p.kind === "plugin" && p.audience === "just-me" ? p.installed : p.folder);
-	const checked = `node ${p.repo}scripts/design-check.mjs ${target}`;
+	const checked = `node ${TOOL}/vendor/scripts/design-check.mjs ${target}`;
 	const numbered = [
 		...steps,
-		`Change it to do what is described. ${PARTS[p.template]} Do not hard-code a colour, spacing, radius or font where a token exists, do not hand-build a control a part covers, and do not restyle a part with CSS${p.kind === "theme" ? " outside the public classes" : ""}. The parts and tokens are in ${p.repo}docs/design-system/README.md and STYLING.md.`,
+		`Change it to do what is described. ${PARTS[p.template]} Do not hard-code a colour, spacing, radius or font where a token exists, do not hand-build a control a part covers, and do not restyle a part with CSS${p.kind === "theme" ? " outside the public classes" : ""}. The parts and tokens are in ${ONLINE}docs/design-system/README.md and ${ONLINE}docs/design-system/STYLING.md.`,
 		finish(p),
 		`Run the design-system check and fix its findings:\n\n${fence(checked)}`,
 	].map((s, i) => `${i + 1}. ${s}`);
 	return `Create a Helenite ${NOUN[p.kind]} in this vault, then make it do what is described.
+
+Before you build anything, ask me what is still unclear and draw it as mockups in Designs/${p.name}.md, then wait for my approval (steps 5 and 6 of the helenite-idea skill). What is filled in below is already answered: do not ask it again.
 
 ${head.join("\n")}
 
 What it should do:
 ${p.description || "Nothing beyond what the template does."}
 
-${SKILLS[p.kind]} Guide: ${p.repo}${GUIDE[p.kind]}.${rows}${app}
+${SKILLS[p.kind]} Guide: ${ONLINE}${GUIDE[p.kind]}${rows}${app}
 
 ${numbered.join("\n")}`;
 }
 
-/** The ticket's title for what `p` makes. */
-export const initiativeTitle = (p) => `Make the ${NOUN[p.kind]} ${p.name}`;
+/** The ticket's title for what `p` makes. An idea has no name yet, so its first line stands in, cut at 60 characters. */
+export const initiativeTitle = (p) => (p.kind === "idea"
+	? `Make: ${[...p.description.split("\n")[0]].slice(0, 60).join("").trim()}`
+	: `Make the ${NOUN[p.kind]} ${p.name}`);
 
 /**
- * The message an agent session gets from Make it (HELENITE-421): file the brief as one initiative in the work queue and
+ * The message an agent session gets from + Work Queue (HELENITE-421): file the brief as one initiative in the work queue and
  * build nothing itself. The queue's design session then plans it, splits it into tasks and lands them in one pull
  * request.
  */

@@ -1,5 +1,5 @@
 // Plugin Studio's Create page (packages/plugin-studio/src/create): the checks on the form, and the commands it shows run for
-// real in a throwaway vault whose packages/ is this repository's.
+// real in a throwaway vault, with this repository's create-helenite in place of the one npx would download.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -11,9 +11,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const create = join(root, 'packages/plugin-studio/src/create');
-const { project, reachable, stepsOf } = await import(pathToFileURL(join(create, 'model.js')).href);
+const { emptyForm, project: anyProject, reachable, stepsOf } = await import(pathToFileURL(join(create, 'model.js')).href);
 const { command, openSteps, rebuildCommand, scaffoldCommand } = await import(pathToFileURL(join(create, 'commands.js')).href);
 const { brief, initiativeRequest, initiativeTitle } = await import(pathToFileURL(join(create, 'brief.js')).href);
+const { IDEAS } = await import(pathToFileURL(join(create, 'ideas.js')).href);
+/** A form with a kind picked: a plugin unless it says otherwise. */
+const project = (form) => anyProject({ kind: 'plugin', ...form });
+const bin = join(root, 'packages/create-helenite/bin.mjs');
 
 /** esbuild (the ui-kit bundle) and TypeScript (the plugin's types) come with `pnpm install`. */
 const installed = (() => {
@@ -29,8 +33,6 @@ const installed = (() => {
 function vault(t) {
   const dir = mkdtempSync(join(tmpdir(), 'plugin-studio-vault-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  symlinkSync(join(root, 'packages'), join(dir, 'packages'));
-  symlinkSync(join(root, 'templates'), join(dir, 'templates'));
   return dir;
 }
 /**
@@ -41,14 +43,15 @@ const stubBin = mkdtempSync(join(tmpdir(), 'plugin-studio-npm-'));
 process.on('exit', () => rmSync(stubBin, { recursive: true, force: true }));
 writeFileSync(join(stubBin, 'npm'), '#!/bin/sh\n[ "$1 $2 $3" = "view @helenite/ui-kit version" ] && echo 9.9.9 && exit 0\nexit 1\n', { mode: 0o755 });
 const env = { ...process.env, PATH: `${stubBin}:${process.env.PATH}` };
-/** The command as shown, less the install this repository has already had. */
-const run = (cwd, text) => spawnSync('sh', ['-e', '-c', text.replace(/pnpm install &&\n/, '')], { cwd, encoding: 'utf8', env });
+/** The command as shown, with this repository's create-helenite in place of the download. */
+const run = (cwd, text) => spawnSync('sh', ['-e', '-c', text.replaceAll('npx -y create-helenite@latest', `'${process.execPath}' '${bin}'`)], { cwd, encoding: 'utf8', env });
 
 // Quotes, `$(…)`, backticks, a backslash and a leading hyphen: each is data, never shell syntax.
 const NAMES = ["Eric's Notes", 'Say "Hi" $(touch PWNED) `touch PWNED`', 'Back\\slash & co;', '-n', 'Café ✨'];
 
 test('the form says what is wrong before there is a command', () => {
   assert.deepEqual(Object.keys(project({}).errors), ['name']);
+  assert.equal(project({}).errors.description, undefined, 'a picked kind needs no description');
   assert.ok(project({ name: 'a/b' }).errors.name);
   assert.ok(project({ name: '.hidden' }).errors.name);
   assert.ok(project({ name: '2048' }).errors.id, 'a plugin needs an id');
@@ -66,14 +69,66 @@ test('each kind goes where Helenite loads it from', () => {
   assert.equal(project({ kind: 'theme', name: 'My Thing' }).folder, '.helenite/themes/My Thing');
 });
 
-test('in the app repository the scaffolder is under extras/, and nothing is installed first', () => {
-  const p = project({ kind: 'app', name: 'X1', template: 'app', repo: 'extras/' });
-  assert.match(command(p), /^node extras\/packages\/create-helenite\/bin\.mjs /);
-  assert.match(brief(p), /extras\/docs\/design-system\/README\.md/);
-  assert.match(command(project({ kind: 'app', name: 'X1', template: 'app' })), /^pnpm install &&\nnode packages\//);
-  assert.match(command(project({ kind: 'app', name: 'X1', repo: 'extras/' })), /\nnode extras\/packages\/create-helenite\/bin\.mjs 'Apps\/X1' --template app-vite /);
-  assert.match(command(project({ kind: 'theme', name: 'X1' })), /^node packages\//);
-  assert.equal(project({ name: 'X1', repo: '; rm -rf /' }).repo, '', 'only the listed places');
+test('no command or brief needs a helenite-extras checkout: the scaffolder is downloaded or built into Helenite', () => {
+  for (const [kind, extra] of [['plugin', {}], ['plugin', { audience: 'just-me', widgets: ['small'] }], ['app', { widgets: ['large'] }], ['app', { template: 'app' }], ['theme', {}], ['idea', {}]]) {
+    const p = project({ kind, name: 'X1', description: 'Does it.', ...extra });
+    const texts = [brief(p), initiativeRequest(p), ...(kind === 'idea' ? [] : [command(p)])];
+    // `helenite-extras/blob/…` is a link to GitHub, not a folder in the vault.
+    for (const text of texts) assert.doesNotMatch(text, /packages\/create-helenite|(?<!helenite-)extras\/|pnpm install|(^|\s)scripts\/design-check/m, `${kind}: ${text}`);
+  }
+  assert.match(command(project({ kind: 'theme', name: 'X1' })), /^npx -y create-helenite@latest '\.helenite\/themes\/X1' --template theme /);
+  const app = brief(project({ kind: 'app', name: 'X1' }));
+  for (const part of ["node <create-helenite>/bin.mjs 'Apps/X1' --template app-vite", "node <create-helenite>/vendor/scripts/design-check.mjs 'Apps/X1'", 'https://github.com/0snug0/helenite-extras/blob/main/docs/dev/vault-apps.md', 'https://github.com/0snug0/helenite-extras/blob/main/docs/design-system/README.md']) assert.ok(app.includes(part), part);
+  assert.ok(!('repo' in emptyForm()) && !('repo' in project({ name: 'X1', repo: 'extras/' })));
+});
+
+test('a new form is an idea: three steps, and only a description is needed', () => {
+  assert.equal(emptyForm().kind, 'idea');
+  assert.equal(anyProject({}).kind, 'idea');
+  assert.deepEqual(stepsOf('idea'), ['kind', 'about', 'make']);
+  const empty = anyProject({ name: 'a/b', id: 'Bad Id', description: ' \n ' });
+  assert.deepEqual(empty.errors, { description: 'Type your idea first.' });
+  assert.equal(reachable(empty, 'make'), 'about');
+  assert.equal(reachable(empty, 'kind'), 'kind');
+  const p = anyProject({ description: 'I want to track my movies', widgets: ['small'] });
+  assert.deepEqual([p.ok, p.name, p.id, p.folder, p.widgets], [true, '', '', null, []]);
+  assert.equal(reachable(p, 'make'), 'make');
+  assert.equal(reachable(p, 'details'), 'kind', 'an idea has no details step');
+});
+
+test('an idea brief is the idea word for word and the helenite-idea skill, with nothing to scaffold', () => {
+  const idea = 'I want an app that counts words\nin the note I am writing, "live" | `now`';
+  const p = anyProject({ description: idea });
+  const text = brief(p);
+  assert.ok(text.includes(`<idea>\n${idea}\n</idea>`));
+  assert.match(text, /Load the helenite-idea skill/);
+  assert.match(text, /build nothing until I approve/);
+  assert.doesNotMatch(text, /create-helenite|plugin_scaffold|--template/);
+  assert.equal(initiativeTitle(p), 'Make: I want an app that counts words');
+  assert.ok(initiativeRequest(p).includes(`<brief>\n${text}\n</brief>`));
+  const long = anyProject({ description: `${'a'.repeat(59)}✨ and more` });
+  assert.equal(initiativeTitle(long), `Make: ${'a'.repeat(59)}✨`, 'cut at 60 characters, never through one');
+});
+
+test('the idea box suggests many kinds of idea', () => {
+  assert.equal(IDEAS.length, 12);
+  assert.equal(new Set(IDEAS).size, 12);
+  assert.equal(IDEAS[0], 'I want to track sports scores');
+});
+
+test('the design check that create-helenite ships runs away from this repository', { skip: !installed && 'run pnpm install' }, async (t) => {
+  const { designCheckBundle } = await import(pathToFileURL(join(root, 'packages/create-helenite/assets.mjs')).href);
+  const dir = vault(t);
+  writeFileSync(join(dir, 'design-check.mjs'), await designCheckBundle());
+  mkdirSync(join(dir, 'App'));
+  writeFileSync(join(dir, 'App/app.md'), '---\nid: x\n---\n');
+  writeFileSync(join(dir, 'App/view.css'), '.x { color: #ff0000; }\n');
+  const check = () => spawnSync(process.execPath, ['design-check.mjs', 'App'], { cwd: dir, encoding: 'utf8' });
+  const found = check();
+  assert.equal(found.status, 1, found.stderr);
+  assert.match(found.stdout, /view\.css:1[\s\S]*1 finding/);
+  writeFileSync(join(dir, 'App/view.css'), '.x { color: var(--text-normal); }\n');
+  assert.equal(check().status, 0);
 });
 
 test('the form has a step per screen, and a step past a wrong field shows that field', () => {
@@ -81,17 +136,41 @@ test('the form has a step per screen, and a step past a wrong field shows that f
   assert.deepEqual(stepsOf('theme'), ['kind', 'about', 'make']);
   assert.equal(reachable(project({}), 'make'), 'about');
   assert.equal(reachable(project({ name: 'Fine' }), 'make'), 'make');
-  assert.equal(reachable(project({ kind: 'app', name: 'Fine', placements: [] }), 'make'), 'details');
   assert.equal(reachable(project({ kind: 'theme', name: 'Fine' }), 'details'), 'kind', 'a theme has no details step');
 });
 
 test('a plugin brief is the plugin-creator brief: known rows answered, the rest marked unclear', () => {
   const shared = brief(project({ name: 'Queries', surfaces: ['view', 'code-block'], settings: 'Date format\nEmpty text' }));
-  for (const part of ['| Audience | Shareable |', '| Scope | This vault |', '| Surfaces | Code block, Sidebar view |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
+  for (const part of ['| Audience | Shareable |', '| Scope | This vault |', '| Surfaces | Code block, View |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
   const mine = brief(project({ name: 'Queries', audience: 'just-me', scope: 'home', surfaces: ['view'] }));
-  for (const part of ['| Audience | Just me |', '| Surfaces | Sidebar view |', '| Settings | propose them yourself','plugin_scaffold {id: "queries", name: "Queries", scope: "global", template: "sidebar-view"}', 'plugin_reload']) assert.ok(mine.includes(part), part);
+  for (const part of ['| Audience | Just me |', '| Surfaces | View |', '| Settings | propose them yourself','plugin_scaffold {id: "queries", name: "Queries", scope: "global", template: "sidebar-view"}', 'plugin_reload']) assert.ok(mine.includes(part), part);
   assert.ok(brief(project({ name: 'Queries' })).includes('| Surfaces | unclear: decide from the description |'));
   assert.ok(!mine.includes('bin.mjs'), 'a single-file plugin is not scaffolded with create-helenite');
+});
+
+test('screens default to reactive, and decide where the view opens', () => {
+  assert.deepEqual([project({ name: 'N1' }).screens, project({ name: 'N1' }).placements], ['reactive', ['tab', 'sidebar', 'embed']]);
+  assert.deepEqual(project({ name: 'N1', screens: 'desktop' }).placements, ['tab']);
+  assert.deepEqual(project({ name: 'N1', screens: 'mobile' }).placements, ['tab', 'sidebar']);
+  assert.equal(project({ name: 'N1', screens: 'watch' }).screens, 'reactive', 'only the listed choices');
+  assert.match(brief(project({ name: 'N1' })), /\| Screens \| Reactive: every screen and action works/);
+  assert.match(brief(project({ name: 'N1', screens: 'desktop' })), /\| Screens \| Desktop only: .*isDesktopOnly: true/);
+  assert.doesNotMatch(brief(project({ name: 'N1', screens: 'mobile' })), /isDesktopOnly/);
+  assert.doesNotMatch(brief(project({ kind: 'theme', name: 'N1' })), /Screens|widget/i);
+});
+
+test('a widget is in the brief only when a size is picked', () => {
+  const none = project({ name: 'N1', widgetShows: 'The score' });
+  assert.deepEqual([none.widgets, none.widgetShows], [[], ''], 'text with no size is ignored');
+  assert.match(brief(none), /\| Widgets \| none, unless the description asks for one \|/);
+  assert.doesNotMatch(brief(project({ kind: 'app', name: 'N1' })), /widget/i);
+  const some = project({ name: 'N1', widgets: ['huge', 'medium', 'small'], widgetShows: 'Small: the score\nOption: which team' });
+  assert.deepEqual(some.widgets, ['small', 'medium'], 'unknown sizes are dropped');
+  assert.match(brief(some), /\| Widgets \| Small, Medium\. Shows: Small: the score; Option: which team\. Follow https:\/\/github\.com\/0snug0\/helenite-extras\/blob\/main\/packages\/helenite-cc\/skills\/helenite-plugin-creator\/widgets\.md \|/);
+  assert.match(brief(project({ kind: 'app', name: 'N1', widgets: ['large'] })), /Add a widget in these sizes: Large\. It shows: propose it\. Follow https:\S+\/helenite-plugin-creator\/widgets\.md\./);
+  assert.match(brief(project({ name: 'N1', audience: 'just-me', widgets: ['small'] })), /template: "sidebar-view"/);
+  assert.match(brief(project({ name: 'N1', audience: 'just-me' })), /template: "settings-tab"/);
+  assert.deepEqual(project({ kind: 'theme', name: 'N1', widgets: ['small'] }).widgets, [], 'a theme has no widget');
 });
 
 test('app-vite: the project is made in the app folder and built into build/; an app that is there stops it', (t) => {
@@ -120,7 +199,11 @@ test('typed control characters never reach the command or the brief', () => {
   assert.match(scaffoldCommand(p), /--description 'one \[201~ two three'/);
 });
 
-test('Make it asks the agent to file the whole brief as one initiative with queue_add (HELENITE-421)', () => {
+test('a picked kind is drawn and approved before it is built, as Quick Create says', () => {
+  for (const kind of ['plugin', 'app', 'theme']) assert.match(brief(project({ kind, name: 'N1' })), /Before you build anything, .*draw it as mockups in Designs\/N1\.md, then wait for my approval/);
+});
+
+test('+ Work Queue asks the agent to file the whole brief as one initiative with queue_add (HELENITE-421)', () => {
   for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'vault app'], ['theme', 'theme']]) {
     const p = project({ kind, name: 'Reading list', id: 'reading-list', description: 'List my books.' });
     const text = initiativeRequest(p);
@@ -133,13 +216,13 @@ test('Make it asks the agent to file the whole brief as one initiative with queu
   }
 });
 
-test('the brief carries the description, the scaffold command, the folders not to overwrite and the design-system rule', () => {
+test('the brief carries the description, the scaffold flags, the folders not to overwrite and the design-system rule', () => {
   const p = project({ name: 'Reading list', description: 'List my books.' });
   const text = brief(p);
-  for (const part of ['List my books.', scaffoldCommand(p), '"Projects/reading-list" or ".helenite/plugins/reading-list"', 'Never overwrite', 'helenite-plugin-creator', 'docs/design-system/README.md', rebuildCommand(p)]) assert.ok(text.includes(part), part);
+  for (const part of ['List my books.', scaffoldCommand(p).replace('npx -y create-helenite@latest', 'node <create-helenite>/bin.mjs'), '"Projects/reading-list" or ".helenite/plugins/reading-list"', 'Never overwrite', 'helenite-plugin-creator', 'docs/design-system/README.md', rebuildCommand(p)]) assert.ok(text.includes(part), part);
   assert.match(brief(project({ kind: 'app', name: 'Reading list', template: 'app' })), /ui-kit\.js[\s\S]*app_open reading-list/);
-  const vite = brief(project({ kind: 'app', name: 'Reading list', placements: ['tab'], notes: 'Books/**' }));
-  for (const part of ['helenite-app-frameworks', 'useRoute', 'It shows in: a tab', 'Books/**', 'npm run build', 'app_open reading-list', 'design-check.mjs \'Apps/Reading list\'', 'Apps/Reading list/build']) assert.ok(vite.includes(part), part);
+  const vite = brief(project({ kind: 'app', name: 'Reading list', screens: 'desktop', notes: 'Books/**' }));
+  for (const part of ['helenite-app-frameworks', 'useRoute', 'Screens: Desktop only', '`placement: [tab]`', 'Books/**', 'npm run build', 'app_open reading-list', 'design-check.mjs \'Apps/Reading list\'', 'Apps/Reading list/build']) assert.ok(vite.includes(part), part);
   for (const kind of ['plugin', 'app', 'theme']) assert.ok(openSteps(project({ kind, name: 'N1' })).length >= 2);
 });
 
@@ -226,7 +309,6 @@ test('plugin: with a plugin of that id installed, the command stops before it wr
   assert.ok(!existsSync(join(dir, 'Projects')));
 });
 
-const bin = join(root, 'packages/create-helenite/bin.mjs');
 const node = (cwd, ...args) => spawnSync(process.execPath, [bin, ...args], { cwd, encoding: 'utf8', env });
 
 test('app-vite: the app.md written into the app folder has its placeholders filled in, and the build goes to build/', (t) => {

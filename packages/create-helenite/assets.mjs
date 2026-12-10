@@ -73,6 +73,26 @@ export async function uiKitBundle() {
 }
 
 /**
+ * `scripts/design-check.mjs` with Plugin Studio's check module as one script that needs nothing beside it, so a copy of
+ * create-helenite away from this repository (the one Helenite ships) can check a project against the design system.
+ */
+export async function designCheckBundle() {
+  if (!inRepo) return vendored('scripts/design-check.mjs');
+  const { build } = await import('esbuild');
+  const out = await build({
+    entryPoints: [join(repoRoot, 'scripts/design-check.mjs')],
+    absWorkingDir: repoRoot,
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    target: 'node22',
+    write: false,
+    logLevel: 'warning',
+  });
+  return out.outputFiles[0].text;
+}
+
+/**
  * The version of the @helenite packages a new project depends on (`^` it): `--packages-version` when given, else the
  * one the same release publishes (vendor/packages.json, which vendor.mjs writes: a packed or staged copy has it), else
  * the latest on npm. Fails with the way forward when none is found (no vendor file and no network).

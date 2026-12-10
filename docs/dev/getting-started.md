@@ -1,10 +1,18 @@
 # Hello world in 5 minutes
 
+## Start from an idea
+
+You do not have to know what to make. In any vault, open a chat and type what you want, such as "I want to track my movies". Your agent recommends a plugin, a vault app or a theme and says why, asks a few questions, draws it in a note under `Designs/`, and builds it once you approve. The **Plugin Studio** app offers the same: on its Create page, keep **Not sure yet**.
+
+To write a plugin yourself, carry on below.
+
+## A plugin by hand
+
 This page takes you from nothing to a working Helenite plugin: scaffold it, build it, put it in a scratch Helenite and turn it on. It assumes you know how Obsidian plugins work.
 
 The `sh` blocks on this page are run, in order, by the app's `plugins/core-build/test/create-helenite.test.ts`, so they stay correct. (The test starts no app: it loads the plugin into the test harness instead, and links `npm install`'s packages from the repository instead of downloading them.)
 
-In a vault that holds this repository, the **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run.
+The **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run.
 
 ## Before you start
 

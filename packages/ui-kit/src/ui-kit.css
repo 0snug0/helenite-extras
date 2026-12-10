@@ -47,3 +47,70 @@
 .hel-cal-dots { display: flex; gap: 2px; min-height: 6px; }
 .hel-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-muted); display: inline-block; }
 .hel-cal-more { font-size: var(--font-ui-smaller); color: var(--text-faint); }
+
+/* previews: layoutPreview's looping drawing of a Helenite window, and the popover previewButton opens it in */
+.hel-preview { position: relative; display: flex; justify-content: center; gap: 3%; aspect-ratio: 16 / 10; padding: 3%; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); background: var(--background-primary); overflow: hidden; box-sizing: border-box; flex: none; }
+.hel-preview i { display: block; flex: none; height: 4px; border-radius: var(--radius-s); background: var(--background-modifier-border); }
+.hel-preview-title { margin-top: var(--size-4-2); font-weight: var(--font-semibold); font-size: var(--font-ui-small); color: var(--text-normal); }
+.hel-preview-caption { font-size: var(--font-ui-smaller); color: var(--text-muted); }
+
+/* screens: one window changing width */
+.hel-preview.is-screens { background: var(--background-secondary); }
+.hel-preview-window { width: 100%; height: 100%; display: flex; flex-direction: column; gap: var(--size-4-2); padding: var(--size-4-2); border: 1px solid var(--interactive-accent); border-radius: var(--radius-m); background: var(--background-primary); overflow: hidden; box-sizing: border-box; }
+.hel-preview .hel-preview-window i { width: 40px; height: 7px; background: var(--interactive-accent); }
+.hel-preview-grid { flex: 1; display: flex; flex-wrap: wrap; gap: var(--size-4-1); min-height: 0; }
+.hel-preview-grid b { flex: 1 1 80px; border-radius: var(--radius-s); border: 1px solid var(--background-modifier-border); background: var(--background-secondary); }
+.hel-preview.is-reactive .hel-preview-window { animation: hel-preview-morph 5s ease-in-out infinite; }
+.hel-preview.is-desktop .hel-preview-grid { flex-wrap: nowrap; }
+.hel-preview.is-desktop .hel-preview-grid b { flex: 0 0 90px; }
+.hel-preview.is-desktop .hel-preview-window { animation: hel-preview-squeeze 5s ease-in-out infinite; }
+.hel-preview.is-mobile .hel-preview-grid { flex-direction: column; flex-wrap: nowrap; width: 64px; align-self: center; }
+.hel-preview.is-mobile .hel-preview-grid b { flex: 1; }
+.hel-preview.is-mobile .hel-preview-window i { align-self: center; }
+.hel-preview.is-mobile .hel-preview-window { animation: hel-preview-widen 5s ease-in-out infinite; }
+
+/* widgets: a card grows in the side panel, a pointer clicks it and the full view opens */
+.hel-preview.is-widget { justify-content: flex-start; }
+.hel-preview-left { width: 17%; display: flex; flex-direction: column; gap: 9%; padding: 3% 2%; background: var(--background-secondary); border-radius: var(--radius-s); }
+.hel-preview-main { position: relative; flex: 1; display: flex; flex-direction: column; gap: 5%; min-width: 0; }
+.hel-preview-tabs { display: flex; height: 9%; }
+.hel-preview-tabs b { width: 24%; border-radius: var(--radius-s); background: var(--background-secondary); }
+.hel-preview-lines { flex: 1; display: flex; flex-direction: column; gap: 7%; }
+.hel-preview-right { position: relative; width: 30%; overflow: hidden; background: var(--background-secondary); border-radius: var(--radius-s); }
+.hel-preview-card { position: absolute; left: 7%; right: 7%; top: 3%; height: var(--hel-preview-card); display: flex; flex-direction: column; justify-content: space-evenly; gap: 3px; padding: 6%; border: 1px solid var(--interactive-accent); border-radius: var(--radius-s); background: var(--background-primary); overflow: hidden; box-sizing: border-box; animation: hel-preview-grow 4s cubic-bezier(.3,.7,.2,1) infinite; }
+.hel-preview.is-small { --hel-preview-card: 24%; }
+.hel-preview.is-medium { --hel-preview-card: 52%; }
+.hel-preview.is-large { --hel-preview-card: 94%; }
+.hel-preview-score { display: flex; justify-content: space-between; align-items: center; }
+.hel-preview-score b { width: 22%; aspect-ratio: 1; border-radius: 50%; background: var(--interactive-accent); }
+.hel-preview .hel-preview-score i { width: 34%; height: 7px; background: var(--text-muted); }
+.hel-preview-extra { display: flex; flex-direction: column; gap: var(--size-4-1); }
+.hel-preview-tabrow { display: flex; gap: 6%; }
+.hel-preview .hel-preview-tabrow i { flex: 1; }
+.hel-preview .hel-preview-tabrow i:first-child { background: var(--interactive-accent); }
+.hel-preview-full { position: absolute; inset: 14% 0 0 0; opacity: 0; display: flex; flex-direction: column; gap: 9%; padding: 6%; border: 1px solid var(--interactive-accent); border-radius: var(--radius-s); background: var(--background-primary); box-sizing: border-box; animation: hel-preview-open 4s ease-in-out infinite; }
+.hel-preview .hel-preview-full i:first-child { height: 9px; background: var(--interactive-accent); }
+.hel-preview-cursor { position: absolute; left: 62%; top: 60%; width: 11px; height: 15px; background: var(--text-normal); clip-path: polygon(0 0, 100% 65%, 55% 68%, 35% 100%); opacity: 0; animation: hel-preview-click 4s ease-in-out infinite; }
+
+@keyframes hel-preview-morph { 0%, 18% { width: 100%; } 34%, 50% { width: 46%; } 66%, 82% { width: 28%; border-radius: var(--radius-l); } 98%, 100% { width: 100%; } }
+@keyframes hel-preview-squeeze { 0%, 25% { width: 100%; } 55%, 85% { width: 28%; border-radius: var(--radius-l); border-color: var(--text-error); } 100% { width: 100%; } }
+@keyframes hel-preview-widen { 0%, 25% { width: 28%; border-radius: var(--radius-l); } 55%, 85% { width: 100%; } 100% { width: 28%; border-radius: var(--radius-l); } }
+@keyframes hel-preview-grow { 0%, 5% { height: 0; opacity: 0; } 25%, 92% { height: var(--hel-preview-card); opacity: 1; } 100% { height: var(--hel-preview-card); opacity: 0; } }
+@keyframes hel-preview-click { 0%, 28% { opacity: 0; left: 55%; top: 70%; } 36% { opacity: 1; left: 55%; top: 70%; } 50% { opacity: 1; left: 82%; top: 16%; transform: none; } 54% { transform: scale(.65); } 58%, 66% { opacity: 1; left: 82%; top: 16%; transform: none; } 76%, 100% { opacity: 0; left: 82%; top: 16%; } }
+@keyframes hel-preview-open { 0%, 56% { opacity: 0; transform: scale(.9); } 70%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hel-preview * { animation: none !important; }
+  .hel-preview.is-reactive .hel-preview-window { width: 46%; }
+  .hel-preview.is-desktop .hel-preview-window { width: 28%; border-color: var(--text-error); }
+}
+
+/* rolling example: rollingExample's text over an empty textarea. The part places it where the box's own text starts; these are its values until then */
+.hel-roll { position: relative; flex: 1 1 100%; min-width: 0; }
+.hel-roll > textarea { display: block; width: 100%; box-sizing: border-box; }
+.hel-roll-text { position: absolute; inset: var(--size-4-1) var(--size-4-2); overflow: hidden; pointer-events: none; color: var(--text-faint); font-size: var(--font-ui-small); line-height: normal; }
+.hel-roll-text[hidden] { display: none; }
+.hel-roll-text > span { position: absolute; inset: 0; transition: transform .5s cubic-bezier(.22, .8, .24, 1), opacity .5s; }
+.hel-roll-text > span.is-in { transform: translateY(100%); opacity: 0; }
+.hel-roll-text > span.is-out { transform: translateY(-100%); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hel-roll-text > span { transition: none; } }
