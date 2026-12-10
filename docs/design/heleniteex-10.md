@@ -1,6 +1,6 @@
 # Agents can use the Browser tabs you already have open
 
-An agent will be able to list your open Browser tabs, read one, and (after asking you) click, type and navigate in it. "Summarize the tab I have open" then just works. Please approve the design.
+An agent will be able to list your open Browser tabs, read one, and (after asking you) click, type and navigate in it. "Summarize the tab I have open" then just works. And when Helenite asks, you can say yes for the whole session or for good, so you stop pressing Allow. Please approve the design.
 
 ## 1. Engineering review
 
@@ -43,26 +43,50 @@ The other option was a separate family (`tab_list`, `tab_read`, `tab_click`…).
 | `browser_do` that clicks, types, selects or presses; `goto`; `browser_navigate` | Helenite asks you first |
 | `browser_close` | always refused: an agent never closes your tab |
 
-How often it asks:
+How often it asks is up to you (next section). Tabs an agent opened itself behave as they do today.
 
-- **A normal session:** once per tab per site. Allow covers that tab, on that site, until the session ends.
-- **A Helenite agent** (such as the Queue worker): every time, as it already does for clicking and typing.
+### Fewer Allow presses
 
-Tabs an agent opened itself behave as they do today.
+You asked for this: "It is getting frustrating have to constantly press allow." Every question about an MCP tool gets these answers:
+
+| Answer | What it covers |
+|---|---|
+| **Allow** | this one call |
+| **Allow for this session** | the same thing again, until this session ends |
+| **Always allow in this vault** | the same thing in every session of this vault, including Helenite agents, until you remove it |
+| Deny, Deny and stop | as today |
+
+"The same thing" means:
+
+- **An MCP tool:** that tool, from that server. Allowing one tool does not allow the others.
+- **Clicking and typing in the browser:** that site. Allowing github.com says nothing about your bank.
+- **A saved browser action:** that action.
+
+When Helenite's browser question is about to be asked, you are not also asked about the tool: one press, not two.
+
+Your "always" choices are kept in the app's own data, not in the vault, so an agent cannot add one. You can see and remove them in Settings → Agents. Today the answer is Claude's own "Always allow …" rule where it offers one, and the browser question has no such answer at all; for MCP tools these two replace it. Commands and file edits are unchanged.
+
+| Piece | File (in the app) |
+|---|---|
+| The question for a tool | `packages/agent-bridge/src/hooks.ts` |
+| The answers shown | `plugins/core-ask-widgets/src/form.ts` |
+| The browser question | `packages/agent-bridge/src/mcp-browser-ok.ts` |
+| The list in Settings | `plugins/core-agents/src/settings-tab.ts` |
 
 ### Risks
 
 | Risk | Answer |
 |---|---|
 | Your tabs can hold private pages, signed in as you | Off unless you turned the vault switch on, and its description now says it covers your open tabs |
-| Changing a page you are halfway through (a draft, a form) | The question above; no closing |
+| Changing a page you are halfway through (a draft, a form) | Helenite asks first; no closing |
+| "Always allow" lets an unattended agent act on a signed-in site without asking | You choose it per tool or per site, it is listed in Settings, and one click removes it |
 | Between the two tasks, your tab ids could already be clickable | The first task must refuse every changing call on your tabs. The refusal lives in the plugin (`agent.ts`), which only accepts a change when the bridge says you allowed it (`userOk`, which an agent cannot pass itself) |
 | A page moves to another site while you are being asked | Same check as today: nothing is done, ask again |
 | A background tab may read as empty | Covered by an end-to-end check on a tab that is not in front |
 
 ### How the work splits
 
-Two tasks, one after the other, both in the same few files: reading first (safe on its own), then acting.
+Three tasks: reading first (safe on its own), then the new Allow answers, then acting, which uses them.
 
 ## 2. Design
 
@@ -76,7 +100,7 @@ width: 720
 <div class="setting-item">
   <div class="setting-item-info">
     <div class="setting-item-name">Agents can use the browser</div>
-    <div class="setting-item-description">Agent sessions in this vault can open pages and read the tabs you have open, signed in as you. They ask before changing a tab you opened. A Helenite agent also needs its own browser permission, and asks you before it clicks or types.</div>
+    <div class="setting-item-description">Agent sessions in this vault can open pages and read the tabs you have open, signed in as you. They ask before changing a tab you opened. A Helenite agent also needs its own browser permission.</div>
   </div>
   <div class="setting-item-control"><div class="checkbox-container is-enabled"><input type="checkbox" checked></div></div>
 </div>
@@ -88,7 +112,7 @@ width: 340
 <div class="setting-item">
   <div class="setting-item-info">
     <div class="setting-item-name">Agents can use the browser</div>
-    <div class="setting-item-description">Agent sessions in this vault can open pages and read the tabs you have open, signed in as you. They ask before changing a tab you opened. A Helenite agent also needs its own browser permission, and asks you before it clicks or types.</div>
+    <div class="setting-item-description">Agent sessions in this vault can open pages and read the tabs you have open, signed in as you. They ask before changing a tab you opened. A Helenite agent also needs its own browser permission.</div>
   </div>
   <div class="setting-item-control"><div class="checkbox-container is-enabled"><input type="checkbox" checked></div></div>
 </div>
@@ -96,9 +120,9 @@ width: 340
 
 After HELENITEEX-9 alone, the second sentence reads "They cannot change a tab you opened."
 
-### The question before changing your tab (HELENITEEX-11)
+### The question, with the new answers (HELENITEEX-13; your-tab wording by HELENITEEX-11)
 
-This is the permission question Helenite already shows in a session, with new text. The mockups are an approximation of its frame; the build uses the existing widget.
+This is the permission question Helenite already shows in a session. The mockups approximate its frame; the build uses the existing widget. A question about any other MCP tool looks the same, titled "Allow <tool>?".
 
 ```mockup
 title: Question, normal width
@@ -106,10 +130,12 @@ width: 640
 <div class="hel-card">
   <div class="hel-card-head"><div class="hel-card-title">Allow changes to your tab on github.com/o/r/pull/12?</div></div>
   <div class="hel-card-body">
-    <p>You opened this tab. Allow lets this session click, type and navigate in it while it stays on github.com.</p>
+    <p>You opened this tab. "For this session" and "Always" cover clicking, typing and navigating on github.com.</p>
     <pre><code>click  "Merge pull request"</code></pre>
     <div style="display:flex; gap: var(--size-4-2); flex-wrap: wrap">
       <button class="hel-button mod-cta">Allow</button>
+      <button class="hel-button">Allow for this session</button>
+      <button class="hel-button">Always allow in this vault</button>
       <button class="hel-button">Deny</button>
       <button class="hel-button">Deny and stop</button>
     </div>
@@ -123,10 +149,12 @@ width: 340
 <div class="hel-card">
   <div class="hel-card-head"><div class="hel-card-title" style="overflow-wrap:anywhere">Allow changes to your tab on github.com/o/r/pull/12?</div></div>
   <div class="hel-card-body">
-    <p>You opened this tab. Allow lets this session click, type and navigate in it while it stays on github.com.</p>
+    <p>You opened this tab. "For this session" and "Always" cover clicking, typing and navigating on github.com.</p>
     <pre style="white-space:pre-wrap"><code>click  "Merge pull request"</code></pre>
     <div style="display:flex; gap: var(--size-4-2); flex-wrap: wrap">
       <button class="hel-button mod-cta">Allow</button>
+      <button class="hel-button">Allow for this session</button>
+      <button class="hel-button">Always allow in this vault</button>
       <button class="hel-button">Deny</button>
       <button class="hel-button">Deny and stop</button>
     </div>
@@ -134,18 +162,59 @@ width: 340
 </div>
 ```
 
-For a Helenite agent the second sentence reads "Allow covers these steps only." For a navigation, the box shows `go to <address>`.
+### Taking an "always" back (HELENITEEX-13)
+
+Settings → Agents, a new section.
+
+```mockup
+title: Always allowed, normal width
+width: 720
+<div class="setting-item setting-item-heading"><div class="setting-item-info"><div class="setting-item-name">Always allowed</div><div class="setting-item-description">Agents in this vault do these without asking.</div></div></div>
+<div class="setting-item">
+  <div class="setting-item-info"><div class="setting-item-name" style="overflow-wrap:anywhere">Click and type on github.com</div><div class="setting-item-description">Browser</div></div>
+  <div class="setting-item-control"><button class="hel-button">Remove</button></div>
+</div>
+<div class="setting-item">
+  <div class="setting-item-info"><div class="setting-item-name" style="overflow-wrap:anywhere">browser_open</div><div class="setting-item-description">MCP tool from helenite</div></div>
+  <div class="setting-item-control"><button class="hel-button">Remove</button></div>
+</div>
+<div class="setting-item">
+  <div class="setting-item-info"><div class="setting-item-name" style="overflow-wrap:anywhere">search_threads</div><div class="setting-item-description">MCP tool from claude.ai Gmail</div></div>
+  <div class="setting-item-control"><button class="hel-button">Remove</button></div>
+</div>
+```
+
+```mockup
+title: Always allowed, narrow
+width: 340
+<div class="setting-item setting-item-heading"><div class="setting-item-info"><div class="setting-item-name">Always allowed</div><div class="setting-item-description">Agents in this vault do these without asking.</div></div></div>
+<div class="setting-item">
+  <div class="setting-item-info"><div class="setting-item-name" style="overflow-wrap:anywhere">Click and type on github.com</div><div class="setting-item-description">Browser</div></div>
+  <div class="setting-item-control"><button class="hel-button">Remove</button></div>
+</div>
+<div class="setting-item">
+  <div class="setting-item-info"><div class="setting-item-name" style="overflow-wrap:anywhere">browser_open</div><div class="setting-item-description">MCP tool from helenite</div></div>
+  <div class="setting-item-control"><button class="hel-button">Remove</button></div>
+</div>
+<div class="setting-item">
+  <div class="setting-item-info"><div class="setting-item-name" style="overflow-wrap:anywhere">search_threads</div><div class="setting-item-description">MCP tool from claude.ai Gmail</div></div>
+  <div class="setting-item-control"><button class="hel-button">Remove</button></div>
+</div>
+```
+
+With nothing in it: "Nothing yet. Choose Always allow in this vault on a question to add it here."
 
 ## 3. Tasks
 
 | Order | Task | Needs first |
 |---|---|---|
 | 1 | HELENITEEX-9: list open Browser tabs and read a tab's content | nothing |
-| 2 | HELENITEEX-11: act on open Browser tabs (click, type, navigate) | HELENITEEX-9 |
+| 2 | HELENITEEX-13: Allow for this session, and Always allow in this vault | HELENITEEX-9 (shares its working copy) |
+| 3 | HELENITEEX-11: act on open Browser tabs (click, type, navigate) | HELENITEEX-9, HELENITEEX-13 |
 
-### Where both are built
+### Where they are built
 
-In the Helenite app's repository, not this one. Its local checkout is far behind and has unsaved edits, so do not build in it: fetch, and work in a new worktree from `origin/main`. HELENITEEX-9 puts its work on a branch named `initiative/HELENITEEX-10` there; HELENITEEX-11 builds on that branch, and one pull request in the app carries both. Nothing in `helenite-extras` changes apart from this doc (the tools are not part of the `helenite` module, so no types to regenerate).
+In the Helenite app's repository, not this one. Its local checkout is far behind and has unsaved edits, so do not build in it: fetch, and work in a new worktree from `origin/main`. HELENITEEX-9 puts its work on a branch named `initiative/HELENITEEX-10` there; the other two build on that branch, and one pull request in the app carries all three. Nothing in `helenite-extras` changes apart from this doc (the tools are not part of the `helenite` module, so no types to regenerate).
 
 ### HELENITEEX-9: list and read
 
@@ -157,16 +226,24 @@ Its approved design (list the tabs; read one for URL, title, text) stands. This 
 - Setting description (`settings.ts`) and `docs/browser.md`.
 - **Check:** unit tests in `plugins/core-web-browser/test/web-browser.test.ts` (listing, stable ids, closed tab, switch off, refusals); `pnpm --dir apps/desktop e2e:web-browser` reading a hand-opened tab that is not in front; then ask an agent to "summarize the open tab" with no `browser_open`.
 
+### HELENITEEX-13: fewer Allow presses
+
+- A store of allowed things in the bridge: session ones in memory, vault ones in app data.
+- The two new answers in `form.ts`, used by `hooks.ts` (MCP tools) and `mcp-browser-ok.ts` (browser), which skip the question when already allowed.
+- The "Always allowed" list in Settings → Agents.
+- **Check:** tests that a session answer does not reach another session, a vault answer reaches new sessions in that vault only, Remove makes it ask again, one site does not cover another; then answer Always once in the app and see a new session not ask.
+
 ### HELENITEEX-11: act
 
 - `mcp-browser.ts`: apply the rules table to the user's tabs, for normal and agent sessions (today only agent sessions get the question; both now need the means to ask).
 - `agent.ts`: accept `do` and `navigate` on the user's tab only with `userOk`; `close` stays refused.
-- Remember "allowed" per session, tab and site, in memory only.
+- Ask with HELENITEEX-13's question and answers; no memory of its own.
 - Update the setting description, the tool descriptions and `docs/browser.md` (it says "never one you opened").
-- **Check:** tests in `packages/agent-bridge/test/mcp-browser.test.ts` and `mcp-browser-agent.test.ts` (asked once vs. every time, Deny does nothing, new site asks again, close refused); end-to-end click and type in a hand-opened tab.
+- **Check:** tests in `packages/agent-bridge/test/mcp-browser.test.ts` and `mcp-browser-agent.test.ts` (Allow asks again next time, Deny does nothing, new site asks again, close refused); end-to-end click and type in a hand-opened tab.
 
 ## Not doing
 
 - Closing your tabs, or moving and reordering them.
 - Listing tabs from other vaults or from Chrome or Safari.
 - A per-tab "hide from agents" control. The vault switch is the control.
+- The new answers for commands and file edits, or an "allow everything" switch.
