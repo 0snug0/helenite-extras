@@ -97,7 +97,7 @@ The callback runs only when `region`, `side` or `compact` changes, not on every 
 
 | In the wide layout | In the narrow layout |
 | --- | --- |
-| A toolbar of buttons and toggles | The one primary action (`ui.button`, "New ticket"), and `ui.moreButton` with all the rest |
+| A toolbar of buttons and toggles | The one primary action (an icon `ui.button`, `plus` for New, last at the top right), and `ui.moreButton` with all the rest |
 | A board, or a grid of cards | `ui.listRow` in a `ui.listGroup` per column, with the count in the group's head |
 | A table with several columns | One line per row: the name, one `meta`, a badge only when it matters. The opened row shows the other columns |
 | Buttons on each card | A click that opens the editor (`ui.dialog`), and the row's `menu`, with a `more-horizontal` row action that opens it too (a right-click alone is easy to miss, and a keyboard cannot do it) |
@@ -129,7 +129,7 @@ For a menu item, override `onPaneMenu(menu, source)` on the view, add the item, 
 
 **"Open" means the full view.** When both can be open, the ribbon icon and the plain "Open" command should find or make a leaf outside the side panels, and leave a side panel's view where it is. `getLeavesOfType` also returns the side panel's leaf, so filter it out by `getRoot()`.
 
-The core Work queue plugin shows the switching: a board in the main area, and in a side panel a "New ticket" button over a list of tickets grouped by status (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`). Its side panel leaves parts of the board out, which is a widget's job, so copy the mechanics and not the cuts.
+The core Work queue plugin shows both apart: the full board at any width, with its lanes stacked as a list in a narrow pane (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`), and a separate widget view for the side bar that opens the board on a click (`widget.ts`).
 
 ## Widgets
 

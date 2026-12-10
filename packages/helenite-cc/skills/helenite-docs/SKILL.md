@@ -7,6 +7,8 @@ description: How to write a document the user will read in Helenite, such as a d
 
 The user reads these to decide something. Write so they can decide quickly: say what and why first, show what is easier seen than read, and keep the rest short.
 
+**Icons over words.** Draw wireframes and mockups the same way as the app: a common action is an icon-only Lucide button with a tooltip (`plus` new, `pencil` edit, `play` run, `arrow-up-right` open), New is always the last button at the top right, and headline numbers sit in one row or one per line: `rules/build-rules.md` in helenite-extras.
+
 ## Shape
 
 1. **Title and one line** saying what this is and what you need from the reader.
