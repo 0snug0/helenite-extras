@@ -3477,7 +3477,7 @@ export const GUIDES = [
 								],
 								[
 									"`api.net.fetch({ url, method, headers, body })`",
-									"the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts."
+									"the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. Resolves `{ status, headers, text, json }`; add `as: \"bytes\"` for the body as a `Uint8Array` (up to 10 MB, code `too-large`; a status of 400 or more always rejects; not in a published app)."
 								],
 								[
 									"`api.secrets.status()`, `api.secrets.prompt(name)`",
@@ -3971,6 +3971,10 @@ export const GUIDES = [
 									"`api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs"
 								],
 								[
+									"Images, PDFs and other binary downloads",
+									"`api.net.fetch({ url, as: \"bytes\" })` resolves a `Uint8Array`, up to 10 MB"
+								],
+								[
 									"Storage",
 									"`api.store`"
 								],
@@ -3982,7 +3986,7 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "Not there yet: binary `api.net.fetch` (it decodes every response as text), copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices."
+						"text": "Not there yet: copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices."
 					}
 				],
 				"links": [

@@ -204,7 +204,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.notes.query({ from, where })` | `vault.read`; returns `[{ path, basename, frontmatter, mtime }]` |
 | `api.notes.update(path, patch)` | `vault.write`; patches frontmatter (`null` deletes a key) |
 | `api.store.get(key)`, `set`, `delete`, `all` | nothing: the app's own JSON store |
-| `api.net.fetch({ url, method, headers, body })` | the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. |
+| `api.net.fetch({ url, method, headers, body })` | the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. Resolves `{ status, headers, text, json }`; add `as: "bytes"` for the body as a `Uint8Array` (up to 10 MB, code `too-large`; a status of 400 or more always rejects; not in a published app). |
 | `api.secrets.status()`, `api.secrets.prompt(name)` | a declared secret. There is no way to read a secret's value. |
 | `api.workspace.openNote(path)` | `vault.read` |
 | `api.workspace.openUrl(url)` | nothing (`http` and `https` links only) |
@@ -308,10 +308,11 @@ The policy is built in `packages/apps-runtime/src/host/frame.ts`. Background job
 | Print, save a file | `api.ui.print`, `api.ui.saveFile` |
 | Copy text, open a link | `api.ui.copy`, any `<a href="https://…">`, `window.open(webLink)` on a click, `api.workspace.openUrl` |
 | Images, PDFs and other binary files in the vault | `api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs |
+| Images, PDFs and other binary downloads | `api.net.fetch({ url, as: "bytes" })` resolves a `Uint8Array`, up to 10 MB |
 | Storage | `api.store` |
 | Crypto, canvas, Web Audio | as on any web page |
 
-Not there yet: binary `api.net.fetch` (it decodes every response as text), copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices.
+Not there yet: copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices.
 
 ### Opt-in permissions
 
