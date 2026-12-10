@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const create = join(root, 'packages/plugin-studio/src/create');
 const { project, reachable, stepsOf } = await import(pathToFileURL(join(create, 'model.js')).href);
 const { command, openSteps, rebuildCommand, scaffoldCommand } = await import(pathToFileURL(join(create, 'commands.js')).href);
-const { brief, initiativeRequest, initiativeTitle } = await import(pathToFileURL(join(create, 'brief.js')).href);
+const { brief, briefTask, initiativeRequest, initiativeTitle } = await import(pathToFileURL(join(create, 'brief.js')).href);
 
 /** esbuild (the ui-kit bundle) and TypeScript (the plugin's types) come with `pnpm install`. */
 const installed = (() => {
@@ -129,7 +129,29 @@ test('Make it asks the agent to file the whole brief as one initiative with queu
     assert.match(text, /do not build it yourself/);
     assert.equal(initiativeTitle(p), `Make the ${noun} Reading list`);
     assert.ok(text.includes(`title: Make the ${noun} Reading list`), kind);
-    assert.ok(text.includes(`<brief>\n${brief(p)}\n</brief>`), kind);
+    assert.ok(text.includes(`<brief>\n${briefTask(p)}\n</brief>`), kind);
+    assert.doesNotMatch(text, /How should this .* go ahead\?/, 'the initiative path asks nothing: it files the whole brief');
+  }
+});
+
+test('the brief asks quick start or add to queue before any scaffold, build or write, and both paths are written out (HELENITE-14)', () => {
+  for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'vault app'], ['theme', 'theme']]) {
+    const p = project({ kind, name: 'Reading list', id: 'reading-list', description: 'List my books.' });
+    const text = brief(p);
+    const question = text.indexOf(`"How should this ${noun} go ahead?"`);
+    assert.ok(question >= 0, `${kind}: the question is asked`);
+    assert.match(text, /ask me one question with the wizard tool/, kind);
+    assert.match(text, /- Quick start: build it now/, kind);
+    assert.match(text, /- Add to queue: write the brief as one ticket in the work queue, and build nothing\./, kind);
+    // Nothing that scaffolds, writes or builds comes before the question.
+    assert.ok(question < text.indexOf(scaffoldCommand(p)), `${kind}: the question comes before the scaffold`);
+    assert.ok(question < text.indexOf('<brief>'), `${kind}: the question comes before the brief`);
+    // Quick start runs the brief's steps as they are today.
+    assert.ok(text.includes(`<brief>\n${briefTask(p)}\n</brief>`), `${kind}: quick start has the same steps`);
+    assert.match(text, /Quick start: do every step of the brief below, in order\./, kind);
+    // Add to queue files the brief as a ticket and stops there.
+    assert.match(text, /Add to queue: call queue_add once, with the title "Make the .*Reading list"/, kind);
+    assert.match(text, /Do not scaffold, write, build, install, reload or check anything\./, kind);
   }
 });
 
