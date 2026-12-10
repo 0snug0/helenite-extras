@@ -1,7 +1,7 @@
 // The app mounted in happy-dom with a fake host api: every demo draws without an error, the route follows the pages
 // and components (so the tab's Back and Forward buttons have entries to walk), and a deep link lands where it says.
 import { installObsidianDom } from "@helenite/ui-kit";
-import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
 import mount from "../src/main.jsx";
 import { SECTIONS } from "../src/sections.generated.js";
 import { groupOf, groupTokens, swatchKind } from "../src/tokens.js";
@@ -101,9 +101,8 @@ describe("Components", () => {
 		box.dispatchEvent(new Event("input"));
 		const [run, reset] = buttons.querySelectorAll(".hel-toolbar[aria-label='Code actions'] button");
 		run.click();
-		await settle(10);
 		// happy-dom cannot import a blob: module, so the import itself fails; either way the preview says so
-		expect(danger(buttons)).not.toBeNull();
+		await vi.waitFor(() => expect(danger(buttons)).not.toBeNull(), { timeout: 4000 });
 		expect(danger(section("tables"))).toBeNull();
 		reset.click();
 		await settle();

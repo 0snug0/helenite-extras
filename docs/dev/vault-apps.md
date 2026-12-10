@@ -292,7 +292,8 @@ Each view runs in an `<iframe sandbox="allow-scripts allow-forms">` with an opaq
 - Scripts load only from the app's own folder and Helenite's frame host (no inline scripts, no `eval`); styles likewise, plus inline styles. `code: true` adds `blob:` modules ([below](#running-code-the-app-builds)).
 - No network from the frame (`connect-src 'none'`): `fetch`, XHR and WebSockets are blocked. Use `api.net.fetch`.
 - `<form onsubmit>` runs, but no form is ever sent (`form-action 'none'`). No plugins (`object-src`) and no nested frames.
-- Images, audio and video only from `data:`, `blob:` and the origins in `net`. Fonts only from `data:`.
+- Images, audio and video only from `data:`, `blob:` and the origins in `net`. Fonts only from `data:` and the app's own folder.
+- [Web workers](#fonts-and-web-workers) from the app's own files and `blob:`. A worker has the frame's limits: no network, no `eval`.
 - No Node, no `require`, no access to the host page's DOM, no popups, and no `localStorage`. Use `api.store`.
 - A blocked call (`alert`, `confirm`, `prompt`, `print`, `<a download>`, `window.open` of anything but a web link, or an [opt-in permission](#opt-in-permissions) the app does not list) shows the user a notice saying so.
 
@@ -311,9 +312,27 @@ The policy is built in `packages/apps-runtime/src/host/frame.ts`. Background job
 | Images, PDFs and other binary files in the vault | `api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs |
 | Images, PDFs and other binary downloads | `api.net.fetch({ url, as: "bytes" })` resolves a `Uint8Array`, up to 10 MB |
 | Storage | `api.store` |
+| Your own font files | `@font-face { src: url("./fonts/mine.woff2") }` ([below](#fonts-and-web-workers)) |
+| Work off the main thread | `new Worker("./worker.js")` ([below](#fonts-and-web-workers)) |
 | Crypto, canvas, Web Audio | as on any web page |
 
-Not there yet: showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices.
+Not there yet: showing a file in Finder, the user's location, and USB, serial, Bluetooth and HID devices.
+
+### Fonts and web workers
+
+A font file (`.woff2`, `.woff`, `.ttf`, `.otf`) in the app's folder loads from a relative `url()` in the app's stylesheet. A Vite build puts it inside `view.css` instead, which works too.
+
+A worker is a script file in the app's folder:
+
+```js
+const worker = new Worker("./worker.js"); // or new Worker("./worker.js", { type: "module" })
+```
+
+A relative address means the app's own folder. In a Vite app, `new Worker(new URL("./worker.js", import.meta.url), { type: "module" })` and `import W from "./worker.js?worker"` both work: Vite writes the worker to `build/assets/`.
+
+- A worker has the frame's limits and no `api`: send it what it needs with `postMessage`, and make `api` calls in the view.
+- `new Worker` starts your file through a small `blob:` script, so inside the worker `self.location` is that `blob:` address. Use `import.meta.url` (module workers) to find files beside it. Use `Worker`, not `SharedWorker`.
+- A background service cannot start workers.
 
 ### Opt-in permissions
 
