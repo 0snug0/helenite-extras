@@ -208,6 +208,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.secrets.status()`, `api.secrets.prompt(name)` | a declared secret. There is no way to read a secret's value. |
 | `api.workspace.openNote(path)` | `vault.read` |
 | `api.workspace.openUrl(url)` | nothing (`http` and `https` links only) |
+| `api.workspace.reveal(path)` | `vault.read` for the path, and a click. Shows the file or folder in Finder; `denied` from a job or service, `not-found` when nothing is there |
 | `api.workspace.openApp(id, { params })` | `id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links) |
 | `api.apps.call(app, name, args)` | `<app>.<name>` in `uses.calls` (see [Runtime calls](#runtime-calls)) |
 | `api.calls.handle(name, fn)` | only in the app's service: a name in its own `provides.calls` |
