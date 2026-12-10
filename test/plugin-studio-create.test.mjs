@@ -199,6 +199,10 @@ test('typed control characters never reach the command or the brief', () => {
   assert.match(scaffoldCommand(p), /--description 'one \[201~ two three'/);
 });
 
+test('a picked kind is drawn and approved before it is built, as Quick Create says', () => {
+  for (const kind of ['plugin', 'app', 'theme']) assert.match(brief(project({ kind, name: 'N1' })), /Before you build anything, .*draw it as mockups in Designs\/N1\.md, then wait for my approval/);
+});
+
 test('+ Work Queue asks the agent to file the whole brief as one initiative with queue_add (HELENITE-421)', () => {
   for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'vault app'], ['theme', 'theme']]) {
     const p = project({ kind, name: 'Reading list', id: 'reading-list', description: 'List my books.' });

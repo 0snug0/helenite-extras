@@ -150,6 +150,22 @@ describe("Plugin Studio", () => {
 		expect(shown().textContent).not.toContain("Work Queue");
 	});
 
+	it("finishes on the step on screen when it was left while the agent was being asked", async () => {
+		const { api, tab } = await open({ params: { page: "create" } });
+		let answer;
+		api.agent.ask = () => new Promise((r) => { answer = r; });
+		await clickButton("Next");
+		await type("Describe your idea", "I want a habit tracker");
+		await clickButton("Review");
+		await clickButton("Quick Create");
+		await tab.back();
+		await tab.forward();
+		answer(true);
+		await flush();
+		expect(shown().textContent).toContain("Sent to your agent.");
+		expect(shown().querySelector('[aria-label="Make it"]')).toBeNull();
+	});
+
 	it("says what each Make button does when hovered", async () => {
 		await open({ params: { page: "create", kind: "app" } });
 		await type("Name", "Reading list");

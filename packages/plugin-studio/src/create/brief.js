@@ -120,6 +120,8 @@ export function brief(p) {
 	].map((s, i) => `${i + 1}. ${s}`);
 	return `Create a Helenite ${NOUN[p.kind]} in this vault, then make it do what is described.
 
+Before you build anything, ask me what is still unclear and draw it as mockups in Designs/${p.name}.md, then wait for my approval (steps 5 and 6 of the helenite-idea skill). What is filled in below is already answered: do not ask it again.
+
 ${head.join("\n")}
 
 What it should do:

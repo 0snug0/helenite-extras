@@ -49,13 +49,15 @@ function summary(p) {
 const drawSent = (page, how) => callout(page, { tone: "success", text: SENDS[how].done });
 
 /**
- * `state` outlives a redraw: whether a request is on its way, whether the brief is open, and `sent`, what was last
- * handed to the agent and by which button. While the form still gives that brief the step stays closed out.
+ * `state` outlives a redraw: whether a request is on its way, whether the brief is open, `sent` (what was last handed
+ * to the agent and by which button; while the form still gives that brief the step stays closed out) and `settle`,
+ * which the drawing on screen sets so a request that started on an earlier one finishes on it.
  */
 export function drawMake(page, p, { api, state }) {
 	keyValue(card(page, { title: "What will be made", icon: "package" }).body, summary(p));
 
 	const text = brief(p);
+	state.settle = null;
 	if (state.sent?.brief === text) {
 		drawSent(page, state.sent.how);
 		return;
@@ -66,7 +68,7 @@ export function drawMake(page, p, { api, state }) {
 		b.el.title = s.title;
 		return b;
 	});
-	buttons[0].el.classList.add("hel-toolbar-end");
+	buttons[0].el.classList.add("hel-toolbar-end", "ps-queue");
 	const busy = (on) => { for (const b of buttons) b.setBusy(on); };
 	busy(state.sending);
 
@@ -79,25 +81,33 @@ export function drawMake(page, p, { api, state }) {
 	if (p.kind !== "idea") drawRest(page, p, api, state);
 	const rest = [...page.children].slice(before);
 
+	state.settle = (error) => {
+		busy(false);
+		if (state.sent?.brief === text) {
+			for (const el of [bar, failed.el, ...rest]) el.remove();
+			drawSent(page, state.sent.how);
+		} else if (error) {
+			const instead = p.kind === "idea" ? "Type your idea in a chat instead." : "Run the command under “In a terminal” yourself instead.";
+			failed.setText(`The agent could not be reached: ${error.message ?? error}. ${instead}`);
+			failed.show();
+		}
+	};
+
 	async function send(how) {
 		if (state.sending) return;
 		state.sending = true;
 		busy(true);
+		let error = null;
 		try {
 			// false: this Helenite has no agent to hand it to.
 			if ((await api.agent.ask(SENDS[how].message(p))) === false) throw new Error("no agent is available");
 			state.sent = { brief: text, how };
-			for (const el of [bar, failed.el, ...rest]) el.remove();
-			drawSent(page, how);
 			notice(SENDS[how].notice, { kind: "success" });
 		} catch (err) {
-			const instead = p.kind === "idea" ? "Type your idea in a chat instead." : "Run the command under “In a terminal” yourself instead.";
-			failed.setText(`The agent could not be reached: ${err?.message ?? err}. ${instead}`);
-			failed.show();
-		} finally {
-			state.sending = false;
-			busy(false);
+			error = err;
 		}
+		state.sending = false;
+		state.settle?.(error);
 	}
 }
 
