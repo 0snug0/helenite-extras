@@ -33,7 +33,17 @@ HELENITEEX-5 first, then HELENITEEX-7.
 
 ### New: the idea flow in chat (HELENITEEX-7)
 
-In a new vault, open a chat and type, for example, "I want to track sports scores inside Helenite". No kind to pick, no app to install.
+In a new vault, open a chat and type, for example, "I want to create a sports app in Helenite". That is all: it starts the skill, the same as picking **Not sure yet** in Plugin Studio. No form to fill in, no app to install.
+
+The agent works out what you mean (here, an app for following sports scores) and you correct it in the wizard if it guessed wrong.
+
+**Saying "app" does not pick the kind.** People say "app" for anything. The agent leans to a vault app, and recommends a plugin only when it clearly fits better, saying why. You always get the final pick.
+
+| You type | It recommends |
+| --- | --- |
+| "I want to create a sports app in Helenite" | A vault app: its own screens for scores and teams |
+| "Make me an app that counts the words in the note I'm writing" | A plugin: "A vault app can't follow what you type in a note. A plugin can." |
+| "An app for tracking the books I've read" | A vault app: it has screens of its own, made from your notes |
 
 ```mermaid
 flowchart TD
@@ -49,7 +59,7 @@ The wizard asks at most four things, and only what your idea does not already an
 
 | Step | Asks | For the score example, it recommends |
 | --- | --- | --- |
-| What to make | Vault app, plugin or theme | A vault app: it has screens and data of its own |
+| What to make | Vault app, plugin or theme, asked even if you said "app" | A vault app: it has screens and data of its own |
 | What it does | Features, pick several | Follow teams, today's scores, game details |
 | What screens is it for? and Add a widget? | Reactive, Desktop only, Mobile only; widget Small, Medium, Large | Reactive, with Small and Medium widgets |
 | Where the information comes from | Your notes, a web service, typed by hand | A web service, and says if it needs a key |
@@ -577,6 +587,7 @@ Only the new ones; the widget decisions are already locked. All are my calls.
 | Decision | Choice | Instead of |
 | --- | --- | --- |
 | Where the idea flow starts | Typing the idea in a chat; Plugin Studio offers the same | Only a Plugin Studio form, which a new vault does not have |
+| The word "app" (yours) | Not taken as the kind: lean to a vault app, recommend a plugin when it fits better | Always building an app when someone says "app" |
 | Idea flow's home | A new skill, `helenite-idea` | Stretching the plugin skill |
 | Before building | Always drawings you approve | Building straight from the answers |
 | Where the drawings go | A note, `Designs/<Name>.md`, in your vault | Only in chat |
@@ -599,20 +610,21 @@ Build from `docs/design/heleniteex-5.md`, "Build plan", steps 1 to 11. Nothing h
 
 Read `docs/design/heleniteex-5.md` first and build on what it landed (`widgets.md`, `SCREENS`, `WIDGET_SIZES`). `skills/` is `packages/helenite-cc/skills/`, `studio/` is `packages/plugin-studio/src/`.
 
-1. New `skills/helenite-idea/SKILL.md`. Description: use first when someone describes something they want in Helenite ("I want to track…") or asks to make a new app, plugin or theme. It stays general: no sports wording beyond one example line. Steps:
+1. New `skills/helenite-idea/SKILL.md`. Description: use first when someone describes something they want in Helenite, such as "I want to create a sports app in Helenite" or "I want to track…", or asks to make a new app, plugin or theme. It stays general: no sports wording beyond one example line. Steps:
+   - **Interpret**: turn the one line into a short statement of what it will do ("a sports app" means following sports scores). Say it in the wizard's context so the user can correct it; do not ask them to rephrase.
    - **Look**: read the idea, the `[Helenite]` line and the vault's notes. Check `catalog.json` and existing apps in case it already exists. No questions yet.
-   - **Recommend a kind, with one reason**: vault app for screens or data of its own; plugin to change how Helenite or notes behave (code block, command, status bar); theme for looks only; an Apps launcher entry (`apps_add_entry`) for quick access to something.
+   - **Recommend a kind, with one reason**: vault app for screens or data of its own; plugin to change how Helenite or notes behave (code block, command, status bar); theme for looks only; an Apps launcher entry (`apps_add_entry`) for quick access to something. The word "app" in the request does not choose the kind: when both would work, recommend a vault app; recommend a plugin, and say why in plain words, only when the idea needs what an app cannot do. The wizard still asks "What to make", unless the user insisted on a kind (for example "it must be a plugin").
    - **One wizard** (`mcp__helenite__wizard`), up to the four steps in the table above, skipping what the request already answers; every choice has a recommendation first, with `recommended: true`; one free-text field for other ideas. Screens defaults to Reactive.
    - **Design note** `Designs/<Name>.md`, following `helenite-docs`: it opens with the recommendation in one sentence, then `mockup` blocks of the wide view, the narrow view (reactive: the whole app rearranged, nothing removed; desktop only needs none) and each widget size (rules from `../helenite-plugin-creator/widgets.md`), then what needs a key or does not exist yet. A theme draws a sample screen in light and dark.
    - **Approve** with `mcp__helenite__ask` and `review`; in a queue session, through `queue_close` questions. Build nothing before approval.
    - **Hand over**: app to `helenite-app-frameworks`, plugin to `helenite-plugin-creator` (its brief and wizard already answered), theme to `docs/dev/themes.md`; then `helenite-build-workflow`.
-2. `packages/helenite-cc/prompts/addendum.md`: a new idea loads `helenite-idea` first. Replace the "propose the app's sections, then build" sentence and the plugin-from-an-idea bullet accordingly.
+2. `packages/helenite-cc/prompts/addendum.md`: a new idea loads `helenite-idea` first. Remove the rule that anything called an app "is a vault app" (that bullet applies only once the kind is settled), and replace its "propose the app's sections, then build" sentence and the plugin-from-an-idea bullet accordingly. The description of `helenite-app-frameworks` ("load this FIRST for any new app") changes to match.
 3. `skills/helenite-app-frameworks/SKILL.md`, `skills/helenite-plugin-creator/SKILL.md` (descriptions and a first line) and `skills/helenite-build-workflow/SKILL.md` (step 1): point to `helenite-idea` for a new idea without an approved design.
-4. `packages/helenite-cc/test/plugin.test.mjs`: add the skill to the list, raise the skill count to 12, and assert it names the wizard, `mockup`, `recommended` and the approval step, and that the addendum names it.
+4. `packages/helenite-cc/test/plugin.test.mjs`: add the skill to the list, raise the skill count to 12, and assert it names the wizard, `mockup`, `recommended`, the approval step and the rule about the word "app", and that the addendum names it and no longer says an app request "is a vault app".
 5. `studio/create/model.js`: `KINDS` gains `{ value: "idea", text: "Not sure yet" }` first and as `emptyForm`'s kind; `stepsOf("idea")` is `kind, about, make`; `project` requires only a description (`errors.description`), no name, id or folder; `reachable` honours it.
 6. `studio/create/brief.js`: for `idea`, a short brief (the idea word for word, "Load the helenite-idea skill", no scaffold command); `initiativeTitle` is "Make: <first line of the idea, at most 60 characters>".
 7. `studio/pages/Create.jsx` (default kind, step labels "Idea" and "Your idea", error check), `pages/create/fields.js` (`drawAbout` for an idea), `pages/create/make.js` (two summary rows, the paragraph as drawn, no terminal or Load cards).
 8. `docs/dev/getting-started.md`: a short "Start from an idea" section at the top, outside the run `sh` blocks. `packages/plugin-studio/app.md`: mention the idea choice. Run `node scripts/plugin-studio-docs.mjs`.
 9. Tests: `test/plugin-studio-create.test.mjs` (idea steps, required description, brief) and `packages/plugin-studio/test/app.test.jsx` (walk the three steps; tests that relied on Plugin being the default say `kind=plugin`).
 
-**How to check:** `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm check:size`, `node scripts/design-check.mjs packages/plugin-studio`; the new Create screens at normal and narrow width, light and dark; Back and Forward walk the steps. In an empty vault with the new skills, type an idea unrelated to sports and confirm: a recommended kind with a reason, a wizard with recommendations, a design note with drawings, and nothing built before approval. If the build session cannot load its own skills, say so and leave that run to the user.
+**How to check:** `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm check:size`, `node scripts/design-check.mjs packages/plugin-studio`; the new Create screens at normal and narrow width, light and dark; Back and Forward walk the steps. In an empty vault with the new skills, type an idea unrelated to sports that calls itself an "app" but suits a plugin, and confirm a plugin is recommended with the reason. Then type a plain "I want to create a … app in Helenite" and confirm: a recommended kind with a reason, a wizard with recommendations, a design note with drawings, and nothing built before approval. If the build session cannot load its own skills, say so and leave that run to the user.
