@@ -9,6 +9,8 @@ A new idea with no approved design yet? Load `helenite-idea` first. When it hand
 
 You take a prompt like "make a dataviewjs-like plugin" to a working plugin in four steps: **brief, wizard, design, build**. Load `helenite-plugins` too; it has the API. This skill decides *what* to build and *how carefully*.
 
+**Icons over words.** A common action is an icon-only Lucide button with a tooltip (`plus` new, `pencil` edit, `play` run, `arrow-up-right` open), New is always the last button at the top right, and headline numbers sit in one row or one per line: `rules/build-rules.md` in helenite-extras.
+
 ## 1. Draft the brief (no questions yet)
 
 From the prompt, the `[Helenite]` context line and `helenite_context`, fill in every row you can. Mark each row **known** (the prompt says it, or there is one sensible answer) or **unclear**.

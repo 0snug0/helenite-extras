@@ -53,6 +53,8 @@ Plugin UI (settings tabs, modals, buttons, tables): use the `helenite` module's 
 
 For an app with several sections or state, or lists driven by notes, use the `helenite-app-frameworks` skill (`--template app-vite`, Vite + Preact) instead of hand-writing DOM code.
 
+**Icons over words.** A common action is an icon-only Lucide button with a tooltip (`plus` new, `pencil` edit, `play` run, `arrow-up-right` open), New is always the last button at the top right, and headline numbers sit in one row or one per line: `rules/build-rules.md` in helenite-extras.
+
 ## Back and Forward (required)
 
 Every app must work with the Back and Forward buttons at the top of its tab (also when editing an app that lacks it). The host only knows the screens the app reports: `api.view.page(params, { replace: true })` for the screen shown on load, `api.view.page(params)` on each change of screen, and `api.view.onNavigate(cb)` to draw the one Back, Forward or a deep link asks for. The `app-pages` shell does this for page switches, and a screen inside a page goes through `ctx.go(ctx.id, params)` drawn from `ctx.params` / `ctx.onParams` (an app whose `shell.js` has no `ctx.id` passes the page's own id). `app-vite` apps use `useRoute` / `watchRoute` (see helenite-app-frameworks).
