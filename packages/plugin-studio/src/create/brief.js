@@ -102,8 +102,8 @@ ${p.description}
 
 Load the helenite-idea skill and follow it: recommend what to make, ask me what is still unclear, draw it, and build nothing until I approve the drawings.`;
 
-/** The message an agent session gets. */
-export function brief(p) {
+/** The task itself: what to make and the build steps. The quick-start path runs it; the queue path files it as a ticket. */
+export function briefTask(p) {
 	if (p.kind === "idea") return ideaBrief(p);
 	const head = [`Name: ${p.name}`, p.id && `Id: ${p.id}`, `Folder: ${p.folder}`].filter(Boolean);
 	const rows = p.kind === "plugin" ? `\n\n| Row | Answer |\n| --- | --- |\n${pluginRows(p).map(([k, v]) => `| ${k} | ${v.replace(/\|/g, "\\|")} |`).join("\n")}` : "";
@@ -132,6 +132,28 @@ ${SKILLS[p.kind]} Guide: ${ONLINE}${GUIDE[p.kind]}${rows}${app}
 ${numbered.join("\n")}`;
 }
 
+/**
+ * The message an agent session gets. For a plugin, app or theme it asks one wizard question first (HELENITE-14): quick
+ * start runs the brief's steps, add to queue files the brief as one ticket and builds nothing. Only the chosen path runs.
+ * An idea keeps its own flow: helenite-idea asks and draws first.
+ */
+export function brief(p) {
+	if (p.kind === "idea") return briefTask(p);
+	return `Before you scaffold, build, install, reload or write anything, ask me one question with the wizard tool (mcp__helenite__wizard) and wait for my answer: "How should this ${NOUN[p.kind]} go ahead?"
+- Quick start: build it now, following the brief's steps in order.
+- Add to queue: write the brief as one ticket in the work queue, and build nothing.
+
+Then do only the path I choose. Nothing from the other path runs.
+
+Quick start: do every step of the brief below, in order.
+
+Add to queue: call queue_add once, with the title "${initiativeTitle(p)}" and the brief between <brief> and </brief> (without those tags), word for word, as its body. Then reply with the new ticket's id and stop. Do not scaffold, write, build, install, reload or check anything.
+
+<brief>
+${briefTask(p)}
+</brief>`;
+}
+
 /** The ticket's title for what `p` makes. An idea has no name yet, so its first line stands in, cut at 60 characters. */
 export const initiativeTitle = (p) => (p.kind === "idea"
 	? `Make: ${[...p.description.split("\n")[0]].slice(0, 60).join("").trim()}`
@@ -153,6 +175,6 @@ Call queue_add once, with:
 The queue's design session plans it, splits it into tasks and asks me to approve the design. Reply with the new initiative's id.
 
 <brief>
-${brief(p)}
+${briefTask(p)}
 </brief>`;
 }

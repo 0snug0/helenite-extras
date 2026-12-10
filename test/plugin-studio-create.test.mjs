@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const create = join(root, 'packages/plugin-studio/src/create');
 const { emptyForm, project: anyProject, reachable, stepsOf } = await import(pathToFileURL(join(create, 'model.js')).href);
 const { command, openSteps, rebuildCommand, scaffoldCommand } = await import(pathToFileURL(join(create, 'commands.js')).href);
-const { brief, initiativeRequest, initiativeTitle } = await import(pathToFileURL(join(create, 'brief.js')).href);
+const { brief, briefTask, initiativeRequest, initiativeTitle } = await import(pathToFileURL(join(create, 'brief.js')).href);
 const { IDEAS } = await import(pathToFileURL(join(create, 'ideas.js')).href);
 /** A form with a kind picked: a plugin unless it says otherwise. */
 const project = (form) => anyProject({ kind: 'plugin', ...form });
@@ -105,7 +105,7 @@ test('an idea brief is the idea word for word and the helenite-idea skill, with 
   assert.match(text, /build nothing until I approve/);
   assert.doesNotMatch(text, /create-helenite|plugin_scaffold|--template/);
   assert.equal(initiativeTitle(p), 'Make: I want an app that counts words');
-  assert.ok(initiativeRequest(p).includes(`<brief>\n${text}\n</brief>`));
+  assert.ok(initiativeRequest(p).includes(`<brief>\n${briefTask(p)}\n</brief>`));
   const long = anyProject({ description: `${'a'.repeat(59)}✨ and more` });
   assert.equal(initiativeTitle(long), `Make: ${'a'.repeat(59)}✨`, 'cut at 60 characters, never through one');
 });
@@ -212,8 +212,32 @@ test('+ Work Queue asks the agent to file the whole brief as one initiative with
     assert.match(text, /do not build it yourself/);
     assert.equal(initiativeTitle(p), `Make the ${noun} Reading list`);
     assert.ok(text.includes(`title: Make the ${noun} Reading list`), kind);
-    assert.ok(text.includes(`<brief>\n${brief(p)}\n</brief>`), kind);
+    assert.ok(text.includes(`<brief>\n${briefTask(p)}\n</brief>`), kind);
+    assert.doesNotMatch(text, /How should this .* go ahead\?/, 'the initiative path asks nothing: it files the whole brief');
   }
+});
+
+test('the brief asks quick start or add to queue before any scaffold, build or write, and both paths are written out (HELENITE-14)', () => {
+  for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'vault app'], ['theme', 'theme']]) {
+    const p = project({ kind, name: 'Reading list', id: 'reading-list', description: 'List my books.' });
+    const text = brief(p);
+    const question = text.indexOf(`"How should this ${noun} go ahead?"`);
+    assert.ok(question >= 0, `${kind}: the question is asked`);
+    assert.match(text, /ask me one question with the wizard tool/, kind);
+    assert.match(text, /- Quick start: build it now/, kind);
+    assert.match(text, /- Add to queue: write the brief as one ticket in the work queue, and build nothing\./, kind);
+    // Nothing that scaffolds, writes or builds comes before the question.
+    assert.ok(question < text.indexOf('\n1. '), `${kind}: the question comes before the first step (the scaffold)`);
+    assert.ok(question < text.indexOf('<brief>'), `${kind}: the question comes before the brief`);
+    // Quick start runs the brief's steps as they are today.
+    assert.ok(text.includes(`<brief>\n${briefTask(p)}\n</brief>`), `${kind}: quick start has the same steps`);
+    assert.match(text, /Quick start: do every step of the brief below, in order\./, kind);
+    // Add to queue files the brief as a ticket and stops there.
+    assert.match(text, /Add to queue: call queue_add once, with the title "Make the .*Reading list"/, kind);
+    assert.match(text, /Do not scaffold, write, build, install, reload or check anything\./, kind);
+  }
+  // An idea keeps its own flow: no choice, helenite-idea asks first.
+  assert.doesNotMatch(brief(project({ kind: 'idea', description: 'I want an app that counts words' })), /How should this/);
 });
 
 test('the brief carries the description, the scaffold flags, the folders not to overwrite and the design-system rule', () => {
