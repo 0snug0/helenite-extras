@@ -99,54 +99,74 @@ width: 320
 </div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Next</button></div></div></div></div>
 ```
 
-#### Step 2: Your idea
+#### Step 2: Describe your idea
 
-With "Not sure yet" there are three steps: Kind, Idea, Make. No name or id is asked. If the box is empty, Review says "Describe your idea."
+With "Not sure yet" there are three steps: Kind, Idea, Make. One label and one box, nothing else. While the box is empty, the example inside it changes every 5 seconds.
 
 ```mockup
-title: Your idea, normal
+title: Describe your idea, normal (watch the example change)
 width: 720
 <div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-body">
-  <div class="hel-field is-fill"><label class="hel-field-label">Your idea</label><div class="hel-field-control"><textarea class="hel-input" rows="4" placeholder="I want to track sports scores inside Helenite"></textarea></div><div class="hel-field-hint">One line is enough. Your agent asks about the rest.</div></div>
+  <div class="hel-field is-fill"><label class="hel-field-label">Describe your idea</label><div class="hel-field-control"><textarea id="idea" class="hel-input" rows="4" placeholder="I want to track sports scores"></textarea></div></div>
 </div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Review</button></div></div></div></div>
+<script>
+const ideas = ["I want to track sports scores", "I want to track my movies", "I want to create a GTA IV user guide", "I want to build a QR code generator", "I want a reading list with ratings", "I want to plan my meals for the week", "I want to track my workouts", "I want a habit tracker", "I want to see my monthly spending", "I want to plan a trip", "I want a Pomodoro timer", "I want to keep my recipes in one place"];
+let i = 0;
+setInterval(() => { i = (i + 1) % ideas.length; idea.placeholder = ideas[i]; }, 5000);
+</script>
 ```
 
 ```mockup
-title: Your idea, narrow, left empty
+title: Describe your idea, narrow, Review pressed while empty
 width: 320
 <div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-body">
-  <div class="hel-field is-fill is-invalid"><label class="hel-field-label">Your idea</label><div class="hel-field-control"><textarea class="hel-input" rows="4" placeholder="I want to track sports scores inside Helenite"></textarea></div><div class="hel-field-error">Describe your idea.</div></div>
+  <div class="hel-field is-fill is-invalid"><label class="hel-field-label">Describe your idea</label><div class="hel-field-control"><textarea id="idea" class="hel-input" rows="4" placeholder="I want to track sports scores"></textarea></div><div class="hel-field-error">Type your idea first.</div></div>
 </div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Review</button></div></div></div></div>
+<script>
+const ideas = ["I want to track sports scores", "I want to track my movies", "I want to create a GTA IV user guide", "I want to build a QR code generator", "I want a reading list with ratings", "I want to plan my meals for the week", "I want to track my workouts", "I want a habit tracker", "I want to see my monthly spending", "I want to plan a trip", "I want a Pomodoro timer", "I want to keep my recipes in one place"];
+let i = 0;
+setInterval(() => { i = (i + 1) % ideas.length; idea.placeholder = ideas[i]; }, 5000);
+</script>
 ```
 
-#### Step 3: Make, from an idea
+#### Step 3: Make
 
-Same button as today. The terminal and "Load it" cards are left out, since there is nothing to scaffold yet.
+Two buttons replace **Add to the work queue**, for every kind. Hover one to read what it does.
+
+| Button | Tooltip | What happens |
+| --- | --- | --- |
+| **Quick Create** (main) | "Start now in a chat. Your agent asks a few questions, shows drawings, then builds." | Your agent gets the brief right away |
+| **+ Work Queue** | "Add it to your work queue. It is designed and built in the background." | Filed as an initiative, as today |
 
 ```mockup
-title: Make from an idea, normal
+title: Make, normal
 width: 720
 <div class="hel-page is-readable">
   <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">What will be made</div></div><div class="hel-card-body"><dl class="hel-kv">
     <div class="hel-kv-row"><dt class="hel-kv-key">Kind</dt><dd class="hel-kv-value">Your agent recommends it</dd></div>
     <div class="hel-kv-row"><dt class="hel-kv-key">Idea</dt><dd class="hel-kv-value">I want to track sports scores inside Helenite</dd></div>
   </dl></div></div>
-  <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">With the work queue</div></div><div class="hel-card-body"><p>Your agent files this idea in the work queue. The queue asks you about it, shows you drawings to approve, then builds it.</p><div class="hel-toolbar"><button class="hel-button mod-cta">Add to the work queue</button></div></div></div>
+  <div class="hel-toolbar">
+    <button class="hel-button hel-toolbar-end" title="Add it to your work queue. It is designed and built in the background.">+ Work Queue</button>
+    <button class="hel-button mod-cta" title="Start now in a chat. Your agent asks a few questions, shows drawings, then builds.">Quick Create</button>
+  </div>
 </div>
 ```
 
 ```mockup
-title: Make from an idea, narrow, long text
+title: Make, narrow, long text
 width: 320
 <div class="hel-page is-readable">
   <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">What will be made</div></div><div class="hel-card-body"><dl class="hel-kv">
     <div class="hel-kv-row"><dt class="hel-kv-key">Kind</dt><dd class="hel-kv-value">Your agent recommends it</dd></div>
     <div class="hel-kv-row"><dt class="hel-kv-key">Idea</dt><dd class="hel-kv-value">I want to track sports scores inside Helenite, follow a few teams, and see the score in the side panel while I write</dd></div>
   </dl></div></div>
-  <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">With the work queue</div></div><div class="hel-card-body"><p>Your agent files this idea in the work queue. The queue asks you about it, shows you drawings to approve, then builds it.</p><div class="hel-toolbar"><button class="hel-button mod-cta">Add to the work queue</button></div></div></div>
+  <div class="hel-toolbar">
+    <button class="hel-button hel-toolbar-end" title="Add it to your work queue. It is designed and built in the background.">+ Work Queue</button>
+    <button class="hel-button mod-cta" title="Start now in a chat. Your agent asks a few questions, shows drawings, then builds.">Quick Create</button>
+  </div>
 </div>
 ```
-
 
 ### New: no more "helenite-extras is" (HELENITEEX-7)
 
@@ -637,6 +657,8 @@ Only the new ones; the widget decisions are already locked. All are my calls.
 | Before building | Always drawings you approve | Building straight from the answers |
 | Where the drawings go | A note, `Designs/<Name>.md`, in your vault | Only in chat |
 | Wizard default | "Not sure yet", first in the list | Plugin preselected |
+| Step 2 wording (yours) | Only "Describe your idea", with a changing example | A heading, a label, a fixed example and a hint |
+| Make buttons (yours) | "Quick Create" and "+ Work Queue", with tooltips | One "Add to the work queue" button and a paragraph |
 | Finding the tools (yours) | Built into Helenite; the terminal command downloads them with `npx` | Asking where helenite-extras is |
 
 **Not doing:** no sports or other example app, and no "New app" button on an empty vault (that is in the Helenite app).
@@ -669,7 +691,7 @@ Read `docs/design/heleniteex-5.md` first and build on what it landed (`widgets.m
 4. `packages/helenite-cc/test/plugin.test.mjs`: add the skill to the list, raise the skill count to 12, and assert it names the wizard, `mockup`, `recommended`, the approval step and the rule about the word "app", and that the addendum names it and no longer says an app request "is a vault app".
 5. `studio/create/model.js`: `KINDS` gains `{ value: "idea", text: "Not sure yet" }` first and as `emptyForm`'s kind; `stepsOf("idea")` is `kind, about, make`; `project` requires only a description (`errors.description`), no name, id or folder; `reachable` honours it.
 6. `studio/create/brief.js`: for `idea`, a short brief (the idea word for word, "Load the helenite-idea skill", no scaffold command); `initiativeTitle` is "Make: <first line of the idea, at most 60 characters>".
-7. `studio/pages/Create.jsx` (default kind, step labels "Idea" and "Your idea", error check), `pages/create/fields.js` (`drawAbout` for an idea), `pages/create/make.js` (two summary rows, the paragraph as drawn, no terminal or Load cards).
+7. `studio/pages/Create.jsx` (default kind, step label "Idea", no step heading on the idea step, error check), `pages/create/fields.js` (`drawAbout` for an idea), `pages/create/make.js` (two summary rows for an idea, no terminal or Load cards).
 8. `docs/dev/getting-started.md`: a short "Start from an idea" section at the top, outside the run `sh` blocks. `packages/plugin-studio/app.md`: mention the idea choice. Run `node scripts/plugin-studio-docs.mjs`.
 9. Tests: `test/plugin-studio-create.test.mjs` (idea steps, required description, brief) and `packages/plugin-studio/test/app.test.jsx` (walk the three steps; tests that relied on Plugin being the default say `kind=plugin`).
 
@@ -678,5 +700,8 @@ Read `docs/design/heleniteex-5.md` first and build on what it landed (`widgets.m
 12. `studio/create/brief.js`: no repository paths. The scaffold step says to run the create-helenite built into Helenite (the `helenite-app-frameworks` skill says where) with the flags shown; guides and the design-system reference are GitHub links; the check is `node <create-helenite>/vendor/scripts/design-check.mjs <folder>`.
 13. `packages/create-helenite/vendor.mjs`: bundle `scripts/design-check.mjs` (with `packages/plugin-studio/src/check`) into `vendor/scripts/design-check.mjs` with esbuild. In `skills/helenite-apps`, `helenite-plugins` and `helenite-app-frameworks`, name that path first and the checkout path second.
 14. Tests: `test/plugin-studio-create.test.mjs` runs the shown command with the repository's `bin.mjs` in place of `npx -y create-helenite@latest`, and asserts no brief or command contains `packages/create-helenite` or `extras/`; one test runs the vendored design check from a folder outside the repository.
+
+15. The idea step (`pages/create/fields.js`): one `field` labelled "Describe your idea" with no hint, and no `sectionHeading` title above it (`Create.jsx`). The error is "Type your idea first." The placeholder rotates every 5 seconds through a list in a new `studio/create/ideas.js`: "I want to track sports scores"; "I want to track my movies"; "I want to create a GTA IV user guide"; "I want to build a QR code generator"; "I want a reading list with ratings"; "I want to plan my meals for the week"; "I want to track my workouts"; "I want a habit tracker"; "I want to see my monthly spending"; "I want to plan a trip"; "I want a Pomodoro timer"; "I want to keep my recipes in one place". It starts at a random one, rotates only while the box is empty, stays still under `prefers-reduced-motion`, and the timer is cleared when the step goes away.
+16. `pages/create/make.js`, every kind: remove the "With the work queue" card and its paragraph. A `toolbar` under the summary holds `+ Work Queue` (`button`, icon `plus`, text "Work Queue") and `Quick Create` (primary, icon `zap`), each with the tooltip in the table above as its `title`. Quick Create calls `api.agent.ask(brief(p))`; + Work Queue calls `api.agent.ask(initiativeRequest(p))`. After either, both go and a success `callout` says "Sent to your agent. Follow it in the chat." or "Filed in the work queue. Follow it on the board." A failure shows today's danger callout. Update `app.md` (it says "Send to agent") and `app.test.jsx`.
 
 **How to check:** `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm check:size`, `node scripts/design-check.mjs packages/plugin-studio`; the new Create screens at normal and narrow width, light and dark; Back and Forward walk the steps. In an empty vault with no helenite-extras in it, with the new skills, type an idea unrelated to sports that calls itself an "app" but suits a plugin, and confirm a plugin is recommended with the reason. Then type a plain "I want to create a … app in Helenite" and confirm: a recommended kind with a reason, a wizard with recommendations, a design note with drawings, and nothing built before approval. If the build session cannot load its own skills, say so and leave that run to the user.
