@@ -22,6 +22,7 @@ Skills, docs, Plugin Studio and one shared part in the apps' UI kit. Nothing new
 | --- | --- |
 | The agent skips the new skill and starts building | The app's standing instructions (`prompts/addendum.md`) and both creator skills' descriptions point to it first |
 | It asks too much for a clear request | Anything the request already says is not asked |
+| A vault without helenite-extras lacks a tool the build needs | The design check is packed into the scaffolder Helenite ships; guides are linked on GitHub |
 | It promises a widget feature that does not exist | The widget guide lists what is missing in the app |
 | The two tasks drift apart or collide in the same files | HELENITEEX-7 starts only after HELENITEEX-5 has landed, and uses its names |
 
@@ -107,7 +108,6 @@ title: Your idea, normal
 width: 720
 <div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-body">
   <div class="hel-field is-fill"><label class="hel-field-label">Your idea</label><div class="hel-field-control"><textarea class="hel-input" rows="4" placeholder="I want to track sports scores inside Helenite"></textarea></div><div class="hel-field-hint">One line is enough. Your agent asks about the rest.</div></div>
-  <div class="hel-field is-fill"><label class="hel-field-label">helenite-extras is</label><div class="hel-field-control"><select class="hel-select dropdown"><option>This vault</option></select></div><div class="hel-field-hint">The folder you opened as a vault, or extras/ inside the Helenite app's repository.</div></div>
 </div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Review</button></div></div></div></div>
 ```
 
@@ -116,7 +116,6 @@ title: Your idea, narrow, left empty
 width: 320
 <div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-body">
   <div class="hel-field is-fill is-invalid"><label class="hel-field-label">Your idea</label><div class="hel-field-control"><textarea class="hel-input" rows="4" placeholder="I want to track sports scores inside Helenite"></textarea></div><div class="hel-field-error">Describe your idea.</div></div>
-  <div class="hel-field is-fill"><label class="hel-field-label">helenite-extras is</label><div class="hel-field-control"><select class="hel-select dropdown"><option>This vault</option></select></div></div>
 </div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Review</button></div></div></div></div>
 ```
 
@@ -148,6 +147,52 @@ width: 320
 </div>
 ```
 
+
+### New: no more "helenite-extras is" (HELENITEEX-7)
+
+Creating something works with only Helenite, in any vault. The **helenite-extras is** question is gone: the agent uses the scaffolder and the design check built into Helenite.
+
+The Name step, for when you pick a kind yourself:
+
+```mockup
+title: Name step, normal
+width: 720
+<div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-body">
+  <div class="hel-field is-fill"><label class="hel-field-label">Name</label><div class="hel-field-control"><input class="hel-input" placeholder="Reading list"></div></div>
+  <div class="hel-field is-fill"><label class="hel-field-label">Id</label><div class="hel-field-control"><input class="hel-input" placeholder="reading-list"></div><div class="hel-field-hint">Lowercase letters, digits and hyphens. Left empty, it comes from the name.</div></div>
+  <div class="hel-field is-fill"><label class="hel-field-label">Description</label><div class="hel-field-control"><textarea class="hel-input" rows="4"></textarea></div><div class="hel-field-hint">What it should do. It goes into the project, and the agent builds from it.</div></div>
+</div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Next</button></div></div></div></div>
+```
+
+```mockup
+title: Name step, narrow
+width: 320
+<div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-body">
+  <div class="hel-field is-fill"><label class="hel-field-label">Name</label><div class="hel-field-control"><input class="hel-input" placeholder="Reading list"></div></div>
+  <div class="hel-field is-fill"><label class="hel-field-label">Id</label><div class="hel-field-control"><input class="hel-input" placeholder="reading-list"></div><div class="hel-field-hint">Lowercase letters, digits and hyphens. Left empty, it comes from the name.</div></div>
+  <div class="hel-field is-fill"><label class="hel-field-label">Description</label><div class="hel-field-control"><textarea class="hel-input" rows="4"></textarea></div><div class="hel-field-hint">What it should do. It goes into the project, and the agent builds from it.</div></div>
+</div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Next</button></div></div></div></div>
+```
+
+On the Make step, the terminal command no longer points into a folder either:
+
+```mockup
+title: Terminal card, normal
+width: 720
+<div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">In a terminal</div></div><div class="hel-card-body">
+  <p>Run this in the vault's folder (it needs Node 22 or later and npm). It writes Apps/Scores, and stops if that is already in use.</p>
+  <pre style="overflow-x: auto"><code>npx -y create-helenite@latest 'Apps/Scores' --template app-vite --name 'Scores' --id scores</code></pre>
+</div></div></div>
+```
+
+```mockup
+title: Terminal card, narrow
+width: 320
+<div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">In a terminal</div></div><div class="hel-card-body">
+  <p>Run this in the vault's folder (it needs Node 22 or later and npm). It writes Apps/Scores, and stops if that is already in use.</p>
+  <pre style="overflow-x: auto"><code>npx -y create-helenite@latest 'Apps/Scores' --template app-vite --name 'Scores' --id scores</code></pre>
+</div></div></div>
+```
 
 ### Approved: widget previews (HELENITEEX-5)
 
@@ -592,6 +637,7 @@ Only the new ones; the widget decisions are already locked. All are my calls.
 | Before building | Always drawings you approve | Building straight from the answers |
 | Where the drawings go | A note, `Designs/<Name>.md`, in your vault | Only in chat |
 | Wizard default | "Not sure yet", first in the list | Plugin preselected |
+| Finding the tools (yours) | Built into Helenite; the terminal command downloads them with `npx` | Asking where helenite-extras is |
 
 **Not doing:** no sports or other example app, and no "New app" button on an empty vault (that is in the Helenite app).
 
@@ -617,7 +663,7 @@ Read `docs/design/heleniteex-5.md` first and build on what it landed (`widgets.m
    - **One wizard** (`mcp__helenite__wizard`), up to the four steps in the table above, skipping what the request already answers; every choice has a recommendation first, with `recommended: true`; one free-text field for other ideas. Screens defaults to Reactive.
    - **Design note** `Designs/<Name>.md`, following `helenite-docs`: it opens with the recommendation in one sentence, then `mockup` blocks of the wide view, the narrow view (reactive: the whole app rearranged, nothing removed; desktop only needs none) and each widget size (rules from `../helenite-plugin-creator/widgets.md`), then what needs a key or does not exist yet. A theme draws a sample screen in light and dark.
    - **Approve** with `mcp__helenite__ask` and `review`; in a queue session, through `queue_close` questions. Build nothing before approval.
-   - **Hand over**: app to `helenite-app-frameworks`, plugin to `helenite-plugin-creator` (its brief and wizard already answered), theme to `docs/dev/themes.md`; then `helenite-build-workflow`.
+   - **Hand over**: app to `helenite-app-frameworks`, plugin to `helenite-plugin-creator` (its brief and wizard already answered), theme to the theme guide (`https://github.com/0snug0/helenite-extras/blob/main/docs/dev/themes.md`, since the vault has no copy); then `helenite-build-workflow`.
 2. `packages/helenite-cc/prompts/addendum.md`: a new idea loads `helenite-idea` first. Remove the rule that anything called an app "is a vault app" (that bullet applies only once the kind is settled), and replace its "propose the app's sections, then build" sentence and the plugin-from-an-idea bullet accordingly. The description of `helenite-app-frameworks` ("load this FIRST for any new app") changes to match.
 3. `skills/helenite-app-frameworks/SKILL.md`, `skills/helenite-plugin-creator/SKILL.md` (descriptions and a first line) and `skills/helenite-build-workflow/SKILL.md` (step 1): point to `helenite-idea` for a new idea without an approved design.
 4. `packages/helenite-cc/test/plugin.test.mjs`: add the skill to the list, raise the skill count to 12, and assert it names the wizard, `mockup`, `recommended`, the approval step and the rule about the word "app", and that the addendum names it and no longer says an app request "is a vault app".
@@ -627,4 +673,10 @@ Read `docs/design/heleniteex-5.md` first and build on what it landed (`widgets.m
 8. `docs/dev/getting-started.md`: a short "Start from an idea" section at the top, outside the run `sh` blocks. `packages/plugin-studio/app.md`: mention the idea choice. Run `node scripts/plugin-studio-docs.mjs`.
 9. Tests: `test/plugin-studio-create.test.mjs` (idea steps, required description, brief) and `packages/plugin-studio/test/app.test.jsx` (walk the three steps; tests that relied on Plugin being the default say `kind=plugin`).
 
-**How to check:** `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm check:size`, `node scripts/design-check.mjs packages/plugin-studio`; the new Create screens at normal and narrow width, light and dark; Back and Forward walk the steps. In an empty vault with the new skills, type an idea unrelated to sports that calls itself an "app" but suits a plugin, and confirm a plugin is recommended with the reason. Then type a plain "I want to create a … app in Helenite" and confirm: a recommended kind with a reason, a wizard with recommendations, a design note with drawings, and nothing built before approval. If the build session cannot load its own skills, say so and leave that run to the user.
+10. Remove the "helenite-extras is" question: `REPOS`, `repo` in `emptyForm` and `project` (`studio/create/model.js`), the field in `pages/create/fields.js`, and its stored value in `pages/Create.jsx`. Leave the Check page as it is: it asks nothing.
+11. `studio/create/commands.js`: the terminal command runs `npx -y create-helenite@latest` with the same flags; drop `needsInstall` and the `pnpm install`. `pages/create/make.js`: "it needs Node 22 or later and npm".
+12. `studio/create/brief.js`: no repository paths. The scaffold step says to run the create-helenite built into Helenite (the `helenite-app-frameworks` skill says where) with the flags shown; guides and the design-system reference are GitHub links; the check is `node <create-helenite>/vendor/scripts/design-check.mjs <folder>`.
+13. `packages/create-helenite/vendor.mjs`: bundle `scripts/design-check.mjs` (with `packages/plugin-studio/src/check`) into `vendor/scripts/design-check.mjs` with esbuild. In `skills/helenite-apps`, `helenite-plugins` and `helenite-app-frameworks`, name that path first and the checkout path second.
+14. Tests: `test/plugin-studio-create.test.mjs` runs the shown command with the repository's `bin.mjs` in place of `npx -y create-helenite@latest`, and asserts no brief or command contains `packages/create-helenite` or `extras/`; one test runs the vendored design check from a folder outside the repository.
+
+**How to check:** `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm check:size`, `node scripts/design-check.mjs packages/plugin-studio`; the new Create screens at normal and narrow width, light and dark; Back and Forward walk the steps. In an empty vault with no helenite-extras in it, with the new skills, type an idea unrelated to sports that calls itself an "app" but suits a plugin, and confirm a plugin is recommended with the reason. Then type a plain "I want to create a … app in Helenite" and confirm: a recommended kind with a reason, a wizard with recommendations, a design note with drawings, and nothing built before approval. If the build session cannot load its own skills, say so and leave that run to the user.
