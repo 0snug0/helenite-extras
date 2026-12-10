@@ -4423,7 +4423,7 @@ export const GUIDES = [
 							"rows": [
 								[
 									"A toolbar of buttons and toggles",
-									"The one primary action (`ui.button`, \"New ticket\"), and `ui.moreButton` with all the rest"
+									"The one primary action (an icon `ui.button`, `plus` for New, last at the top right), and `ui.moreButton` with all the rest"
 								],
 								[
 									"A board, or a grid of cards",
@@ -4472,7 +4472,7 @@ export const GUIDES = [
 						"text": "**\"Open\" means the full view.** When both can be open, the ribbon icon and the plain \"Open\" command should find or make a leaf outside the side panels, and leave a side panel's view where it is. `getLeavesOfType` also returns the side panel's leaf, so filter it out by `getRoot()`."
 					},
 					{
-						"text": "The core Work queue plugin shows the switching: a board in the main area, and in a side panel a \"New ticket\" button over a list of tickets grouped by status (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`). Its side panel leaves parts of the board out, which is a widget's job, so copy the mechanics and not the cuts."
+						"text": "The core Work queue plugin shows both apart: the full board at any width, with its lanes stacked as a list in a narrow pane (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`), and a separate widget view for the side bar that opens the board on a click (`widget.ts`)."
 					}
 				],
 				"links": [
@@ -5057,7 +5057,11 @@ export const GUIDES = [
 								],
 								[
 									"Actions",
-									"Icon-only buttons with a Lucide icon and a tooltip that shows after about 0.5 s. No emoji."
+									"Prefer an icon to a word: a common action is an icon-only Lucide button with a tooltip that shows after about 0.5 s (new or add `plus`, edit `pencil`, run or start `play`, pause `pause`, stop `square`, open the full view `arrow-up-right`). Words only where no icon is clear, in mockups too. No emoji. New (or add) is always the last button at the top right; other header buttons sit to its left."
+								],
+								[
+									"Figures",
+									"A row of headline numbers stays on one line. If it cannot, one per line, label then value, never an uneven grid."
 								],
 								[
 									"Tooltips",
