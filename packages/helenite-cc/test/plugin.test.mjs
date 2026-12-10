@@ -11,14 +11,14 @@ test('manifest, variants and skills are well formed', () => {
   const hooks = JSON.parse(readFileSync(join(root, 'variants/hooks.plugin.json'), 'utf8')).hooks;
   assert.ok(hooks.Stop && hooks.PreToolUse);
   assert.match(readFileSync(join(root, 'variants/mcp.plugin.json'), 'utf8'), /\$\{HELENITE_MCP_URL\}/);
-  for (const s of ['helenite-plugins', 'helenite-plugin-creator', 'helenite-apps', 'helenite-app-frameworks', 'helenite-layout', 'helenite-notes', 'helenite-docs', 'helenite-build-workflow']) {
+  for (const s of ['helenite-plugins', 'helenite-plugin-creator', 'helenite-apps', 'helenite-app-frameworks', 'helenite-layout', 'helenite-notes', 'helenite-docs', 'helenite-build-workflow', 'helenite-idea']) {
     const md = readFileSync(join(root, 'skills', s, 'SKILL.md'), 'utf8');
     assert.match(md, new RegExp(`^---\\nname: ${s}\\ndescription: .+\\n---`));
   }
   assert.ok(existsSync(join(root, 'prompts/addendum.md')));
   // Default load must not double-register hooks or the MCP server.
   assert.ok(!existsSync(join(root, 'hooks/hooks.json')) && !existsSync(join(root, '.mcp.json')));
-  assert.ok(readdirSync(join(root, 'skills')).length === 11);
+  assert.ok(readdirSync(join(root, 'skills')).length === 12);
 });
 
 test('content skill and addendum cover the ask and render-check tools', () => {
@@ -47,6 +47,31 @@ test('plugin creator skill drives the wizard and the design system', () => {
   assert.match(md, /Just me/);
   assert.match(md, /Shareable/);
   for (const ref of md.matchAll(/\]\(([\w-]+\.md)\)/g)) assert.ok(existsSync(join(dir, ref[1])), `missing ${ref[1]}`);
+});
+
+test('idea skill recommends a kind, asks a wizard, draws mockups and waits for approval', () => {
+  const md = readFileSync(join(root, 'skills/helenite-idea/SKILL.md'), 'utf8');
+  assert.match(md, /^---\nname: helenite-idea\ndescription: Use first .*I want to create a sports app in Helenite/);
+  assert.match(md, /mcp__helenite__wizard/);
+  assert.match(md, /`recommended: true`/);
+  assert.match(md, /```json[\s\S]*"recommended": true/);
+  assert.match(md, /`mockup`/);
+  assert.match(md, /mcp__helenite__ask` and `review`/);
+  assert.match(md, /queue_close/);
+  assert.match(md, /Build nothing before approval/);
+  assert.match(md, /The word "app" does not choose the kind/);
+  // It is for any idea: sports is one example in the description, nowhere else.
+  assert.doesNotMatch(md.split('\n---\n')[1], /sport/i);
+  for (const ref of md.matchAll(/\]\((\.\.\/[\w/-]+\.md)\)/g)) assert.ok(existsSync(join(root, 'skills/helenite-idea', ref[1])), `missing ${ref[1]}`);
+  JSON.parse(md.split('```json\n')[1].split('\n```')[0]);
+
+  const addendum = readFileSync(join(root, 'prompts/addendum.md'), 'utf8');
+  assert.match(addendum, /Load the skill helenite-idea FIRST/);
+  assert.match(addendum, /The word "app" does not pick the kind/);
+  assert.doesNotMatch(addendum, /is a vault app/);
+  for (const s of ['helenite-app-frameworks', 'helenite-plugin-creator', 'helenite-build-workflow']) {
+    assert.match(readFileSync(join(root, 'skills', s, 'SKILL.md'), 'utf8'), /helenite-idea/, s);
+  }
 });
 
 test('apps skill covers multi-page apps, read-only deep links and the app-pages template', () => {

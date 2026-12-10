@@ -1,6 +1,10 @@
 /* Plugin Studio's layout, bundled into view.css. The look comes from the design-system parts (@helenite/ui-kit) and the
    design system's hel-page class: add a part to the design system before adding a look here. Only theme variables. */
 
+@import "@helenite/ui-kit/ui-kit.css";
+
 /* The app root is a size container, so layouts answer the width of the tab, sidebar or embed, not the window. */
 .ps-app { container-type: inline-size; container-name: app; display: flex; flex-direction: column; min-height: 100%; }
 .ps-page[hidden] { display: none; }
+/* The Work Queue button's plus is drawn thin, as a "+" before its words. */
+.ps-queue svg { stroke-width: var(--icon-stroke, 1.75px); }

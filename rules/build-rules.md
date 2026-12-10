@@ -11,7 +11,9 @@ These rules apply to every Helenite plugin, vault app and theme, wherever it is 
 
 - Build controls from the design system's `ui.*` parts (the `helenite` module) or `@helenite/ui-kit` for apps. See the [design system reference](https://github.com/0snug0/helenite-extras/tree/main/docs/design-system). If a part is missing, add it to the design system rather than hand-rolling one.
 - Take colours, sizes and spacing from the theme's CSS variables, never hard-coded values.
-- No emoji. Every icon-only button has a Lucide icon and a tooltip.
+- Prefer an icon to a word. A common action is an icon-only Lucide button with a tooltip: new or add `plus`, edit `pencil`, run or start `play`, pause `pause`, stop `square`, open the full view `arrow-up-right`. Use words only where no icon is clear. Draw mockups the same way. No emoji.
+- The New (or add) button is always the last button at the top right of a view, panel or widget. Other header buttons sit to its left.
+- A row of headline numbers stays on one line. If it cannot, show one per line, label then value. Never wrap it into an uneven grid.
 - Hover text must always be fully readable inside the app or pane. Give an element a `title`, or an icon button an `aria-label`: every vault app frame shows it as the design system's tooltip (`ui.tooltip`), and a plugin calls the host's `setTooltip`. For a label at a place of your own (a calendar card), call `showTooltip` from `@helenite/ui-kit`. It wraps to the pane, stays 4 px inside every edge and goes above when there is no room below. Never draw a tooltip yourself: `design-check` flags one (rule `tooltip`).
 - Report every screen to the tab's history, so Back and Forward work. Never draw a Back button inside an app: report each screen with `api.view.page` and let the tab's Back and Forward walk it. `design-check` fails an app that draws one.
 - Keep every hand-written source file under 500 lines. Run `npm run check:size` (or `pnpm check:size`) and see the [code rules](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/code-rules.md).

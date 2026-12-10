@@ -105,12 +105,77 @@ describe("Plugin Studio", () => {
 		expect(shown().querySelector("input").value).toBe("Reading list");
 		await tab.forward();
 		await tab.forward();
-		await clickButton("Add to the work queue");
+		await clickButton("Work Queue");
 		expect(tab.asked[0]).toContain("queue_add once");
 		expect(tab.asked[0]).toContain("kind: \"initiative\"");
 		expect(tab.asked[0]).toContain("title: Make the vault app Reading list");
 		expect(tab.asked[0]).toContain("Create a Helenite vault app");
 		expect(tab.asked[0]).toContain("--template app-vite");
+	});
+
+	it("starts on Not sure yet and walks the idea's three steps with Back and Forward", async () => {
+		const { tab } = await open({ params: { page: "create" } });
+		const picked = () => shown().querySelector('[role="option"][aria-selected="true"], input[type="radio"]:checked')?.closest("[role=option], label, .hel-choice")?.textContent;
+		expect(picked()).toContain("Not sure yet");
+		await clickButton("Next");
+		expect(tab.current).toMatchObject({ page: "create", kind: "idea", step: "about" });
+		const steps = () => [...shown().querySelectorAll("[data-tab]")].map((t) => t.textContent);
+		expect(steps()).toEqual(["1. Kind", "2. Idea", "3. Make"]);
+		// One label and one box: no step heading, hint or second field.
+		expect(shown().querySelector(".hel-section-heading")).toBeNull();
+		expect(shown().querySelectorAll(".hel-field").length).toBe(1);
+		expect(shown().querySelector(".hel-field-hint")).toBeNull();
+		expect(shown().querySelector("textarea").getAttribute("aria-label")).toBe("Describe your idea");
+		expect(shown().querySelector(".hel-roll-text").textContent).toMatch(/^I want /);
+		await clickButton("Review");
+		expect(tab.current.step).toBe("about");
+		expect(shown().textContent).toContain("Type your idea first.");
+		await type("Describe your idea", "I want to track my movies");
+		expect(shown().textContent).not.toContain("Type your idea first.");
+		expect(shown().querySelector(".hel-roll-text").hidden).toBe(true);
+		await clickButton("Review");
+		expect(tab.current.step).toBe("make");
+		expect(shown().textContent).toContain("Your agent recommends it");
+		expect(shown().textContent).toContain("I want to track my movies");
+		for (const none of ["In a terminal", "Load it", "Open it", "The brief it gets"]) expect(shown().textContent).not.toContain(none);
+		await tab.back();
+		expect(shown().querySelector("textarea").value).toBe("I want to track my movies");
+		await tab.forward();
+		await clickButton("Quick Create");
+		expect(tab.asked[0]).toContain("Load the helenite-idea skill");
+		expect(tab.asked[0]).toContain("I want to track my movies");
+		expect(tab.asked[0]).not.toContain("queue_add");
+		expect(shown().textContent).toContain("Sent to your agent. Follow it in the chat.");
+		expect(shown().textContent).not.toContain("Quick Create");
+		expect(shown().textContent).not.toContain("Work Queue");
+	});
+
+	it("finishes on the step on screen when it was left while the agent was being asked", async () => {
+		const { api, tab } = await open({ params: { page: "create" } });
+		let answer;
+		api.agent.ask = () => new Promise((r) => { answer = r; });
+		await clickButton("Next");
+		await type("Describe your idea", "I want a habit tracker");
+		await clickButton("Review");
+		await clickButton("Quick Create");
+		await tab.back();
+		await tab.forward();
+		answer(true);
+		await flush();
+		expect(shown().textContent).toContain("Sent to your agent.");
+		expect(shown().querySelector('[aria-label="Make it"]')).toBeNull();
+	});
+
+	it("says what each Make button does when hovered", async () => {
+		await open({ params: { page: "create", kind: "app" } });
+		await type("Name", "Reading list");
+		await clickButton("Next");
+		await clickButton("Review");
+		const titles = Object.fromEntries([...shown().querySelectorAll('[aria-label="Make it"] button')].map((b) => [b.textContent.trim(), b.title]));
+		expect(titles).toEqual({
+			"Work Queue": "Add it to your work queue. It is designed and built in the background.",
+			"Quick Create": "Start now in a chat. Your agent asks a few questions, shows drawings, then builds.",
+		});
 	});
 
 	it("closes out the last step once it is filed in the work queue", async () => {
@@ -119,25 +184,26 @@ describe("Plugin Studio", () => {
 		await clickButton("Next");
 		await clickButton("Review");
 		expect(shown().textContent).toContain("In a terminal");
-		await clickButton("Add to the work queue");
+		await clickButton("Work Queue");
 		const text = shown().textContent;
-		expect(text).toContain("nothing more to do here");
-		for (const gone of ["In a terminal", "Open it", "The brief it gets", "Add to the work queue"]) expect(text).not.toContain(gone);
+		expect(text).toContain("Filed in the work queue. Follow it on the board.");
+		for (const gone of ["In a terminal", "Open it", "The brief it gets", "Quick Create"]) expect(text).not.toContain(gone);
 		expect(text).toContain("What will be made");
 	});
 
-	it("keeps the terminal command when the agent cannot be reached", async () => {
+	it("keeps the terminal command and both buttons when the agent cannot be reached", async () => {
 		const { api } = await open({ params: { page: "create", kind: "app" } });
 		api.agent.ask = async () => false;
 		await type("Name", "Reading list");
 		await clickButton("Next");
 		await clickButton("Review");
-		await clickButton("Add to the work queue");
+		await clickButton("Quick Create");
 		const text = shown().textContent;
 		expect(text).toContain("could not be reached");
 		expect(text).toContain("In a terminal");
-		expect(text).toContain("create-helenite");
-		expect(text).not.toContain("nothing more to do here");
+		expect(text).toContain("npx -y create-helenite@latest");
+		expect(text).toContain("Quick Create");
+		expect(text).not.toContain("Sent to your agent");
 	});
 
 	it("will not go past a step whose fields are wrong, and a deep link to the last step lands on them", async () => {

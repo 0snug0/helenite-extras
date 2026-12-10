@@ -231,7 +231,7 @@ Every call is a message to the host, checked against the manifest in the main pr
 
 ## A design per pane
 
-An app can be opened in, or moved to, a tab, a side panel, the bottom dock or a note. `paneContext` and `watchPane` from the UI kit say which, `api.view.placement` and `<html data-placement>` carry it, and [panes.md](./panes.md) has the patterns.
+An app can be opened in, or moved to, a tab, a side panel, the bottom dock or a note. `paneContext` and `watchPane` from the UI kit say which, `api.view.placement` and `<html data-placement>` carry it, and [panes.md](./panes.md) has the patterns. An app is reactive by default (the whole app in any pane); a small view for a side panel or a note is a [widget](./panes.md#widgets).
 
 ## Pages and deep links
 

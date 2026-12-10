@@ -7,7 +7,7 @@ description: Use whenever building or changing a Helenite app, plugin or theme. 
 
 The full workflow and checklist is in `docs/dev/app-build-workflow.md` in helenite-extras. Read it before you build. The steps and checklist below are the default. Build that way unless the user asks for something else, and then do what they ask.
 
-1. Load the skill for what you are building: `helenite-app-frameworks` for a new app (`helenite-apps` for the manifest and api), `helenite-plugin-creator` for a new plugin (`helenite-plugins` for the API).
+1. A new idea with no approved design starts with `helenite-idea`, which picks the kind and gets drawings approved. Then load the skill for what you are building: `helenite-app-frameworks` for a new app (`helenite-apps` for the manifest and api), `helenite-plugin-creator` for a new plugin (`helenite-plugins` for the API).
 2. Put each part where it belongs. A vault app is `Apps/<Name>/`, source and all (its build writes the git-ignored `build/`), and a vault plugin is `<configDir>/plugins/<id>/`. Which copy of the vault you write depends on the session:
    - **A ticket session** (it runs in a git worktree) creates and edits everything in its own worktree, new `Apps/<Name>` folders and `.helenite/plugins/<id>` folders included, commits it and merges. Never write into the vault's own checkout. Scaffold an app into `<your worktree>/Apps/<Name>` with create-helenite; write a plugin's `manifest.json` and `main.js` into your worktree yourself (`plugin_scaffold` writes into the vault, so do not use it here).
    - **A chat session with no ticket** writes into the vault itself: `<vault>` is the root in the `[Helenite]` context line or `helenite_context` (scaffold the app into `<vault>/Apps/<Name>`, let `plugin_scaffold` write the plugin, `app_reload` builds the app).
@@ -22,7 +22,8 @@ Checklist, every screen:
 
 - **Scroll:** background refresh keeps scroll position. Switching tabs keeps each tab's own scroll. Tabs stay anchored at the top of the view and never scroll away with the content (example: a Runs / Logs tab bar that stays put while a long run list scrolls).
 - **Chrome:** no page title that repeats the tab name, and no helper wording.
-- **Actions:** icon-only buttons with a Lucide icon and a tooltip that shows after about 0.5 s. No emoji.
+- **Actions:** prefer an icon to a word: a common action is an icon-only Lucide button with a tooltip that shows after about 0.5 s (new or add `plus`, edit `pencil`, run or start `play`, pause `pause`, stop `square`, open the full view `arrow-up-right`). Words only where no icon is clear. No emoji. New (or add) is always the last button at the top right.
+- **Figures:** a row of headline numbers stays on one line; if it cannot, one per line, label then value.
 - **Tooltips:** fully readable at any pane width. They wrap to the viewport (`max-width: min(28em, calc(100vw - 8px))`) and stay 4 px inside every edge, going above when there is no room below. Never cut at the app's border. Use `title` or `aria-label` (every app frame shows them as `ui.tooltip`), `showTooltip` from `@helenite/ui-kit` for a label at a place, `setTooltip` in a plugin; never draw your own.
 - **Header:** the title never hides action buttons. Show at most 2 actions, then a `...` menu. The primary link sits at the far right and never moves. The `...` menu closes on click-away and looks like a button.
 - **Lists:** the list pane is wide enough to read. Clicking a row selects it. Overdue rows are red, with no tag. Inline actions are icons. Nothing is clipped.
