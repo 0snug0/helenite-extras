@@ -105,7 +105,7 @@
   .hel-preview.is-desktop .hel-preview-window { width: 28%; border-color: var(--text-error); }
 }
 
-/* rolling example: rollingExample's text over an empty textarea, padded and sized as the textarea's own text */
+/* rolling example: rollingExample's text over an empty textarea. The part places it where the box's own text starts; these are its values until then */
 .hel-roll { position: relative; flex: 1 1 100%; min-width: 0; }
 .hel-roll > textarea { display: block; width: 100%; box-sizing: border-box; }
 .hel-roll-text { position: absolute; inset: var(--size-4-1) var(--size-4-2); overflow: hidden; pointer-events: none; color: var(--text-faint); font-size: var(--font-ui-small); line-height: normal; }
