@@ -3492,6 +3492,10 @@ export const GUIDES = [
 									"nothing (`http` and `https` links only)"
 								],
 								[
+									"`api.workspace.reveal(path)`",
+									"`vault.read` for the path, and a click. Shows the file or folder in Finder; `denied` from a job or service, `not-found` when nothing is there"
+								],
+								[
 									"`api.workspace.openApp(id, { params })`",
 									"`id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links)"
 								],
