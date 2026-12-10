@@ -39,7 +39,7 @@ Checking an open app view yourself:
 
 App UI: `@helenite/ui-kit` gives the design-system parts (`button`, `table`, `card`, ...) with the same signatures as plugins' `ui.*`. A frame cannot resolve package names: an app with no build step imports a bundled copy (`./ui-kit.js`), and a Vite app (`app-vite`, `app-docs`, `app-site`) depends on the npm package `@helenite/ui-kit`, which its build bundles (`npm update @helenite/ui @helenite/ui-kit` takes a newer one). Either calls `setBridge(api)` before any overlay. `notice`, `confirm`, `prompt`, `choose`, `form` and `menu` all work through the bridge.
 
-After building UI, check it against the design system: `node scripts/design-check.mjs <app folder>` in helenite-extras (`extras/scripts/…` in the app's repository) names each hard-coded value, hand-built control and restyled part, and what to use instead; fix them, or keep one with `hel-ignore <rule>: reason` ("Check a project" in `docs/dev/design-system.md`).
+After building UI, check it against the design system: `node <create-helenite>/vendor/scripts/design-check.mjs <app folder>` (skill helenite-app-frameworks says where `<create-helenite>` is; in a helenite-extras checkout, `node scripts/design-check.mjs <app folder>`, under `extras/` in the app's repository) names each hard-coded value, hand-built control and restyled part, and what to use instead; fix them, or keep one with `hel-ignore <rule>: reason` ("Check a project" in `docs/dev/design-system.md`).
 
 `node <create-helenite>/bin.mjs <dir> --template app` writes a starter app (`app.md`, `view.js` with ui-kit, `ui-kit.js`), and `docs/dev/vault-apps.md` is the full guide (manifest keys, the `api`, the sandbox).
 

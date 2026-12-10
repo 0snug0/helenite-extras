@@ -57,6 +57,8 @@ Not in the kit: `ui.dialog` (a plugin modal the plugin draws into; a frame can o
 
 `previewButton(parent, { label, scene, title, caption })` draws a play button that opens an animated preview of a layout choice on hover, focus or click; put it in a `choiceList` option's `trailing` slot. `layoutPreview(parent, { scene })` draws just the animation. Scenes: `reactive`, `desktop`, `mobile` (a window changing width) and `small`, `medium`, `large` (a widget of that size, clicked to open the full view). It is decorative, so say the same thing in words, and holds still with reduced motion. Both need `ui-kit.css`.
 
+`rollingExample(textarea, { examples, intervalMs?, start? })` shows an example inside an empty textarea that rolls upward to the next one every 5 seconds, from a random start; it hides while the box holds text and swaps without sliding with reduced motion. It wraps the textarea and returns `{ el, stop }`; call `stop()` when the box goes away, and give the box a label, since the example is hidden from screen readers. It needs `ui-kit.css`.
+
 `cardGrid` (its cards are `ui.card`'s `hel-card`, styled by design-system.css), `posterRow`, `picker`, `calendarStrip`. Classes are `hel-*`. Each takes an options object and returns `{ el, ...handle }`; append `el` yourself.
 
 Secrets and links also go through the host: `promptSecret(name)` and `openUrl(url)`. See `src/bridge.ts` for the specs the host implements.

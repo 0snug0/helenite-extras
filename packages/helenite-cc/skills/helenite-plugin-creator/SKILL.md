@@ -1,9 +1,11 @@
 ---
 name: helenite-plugin-creator
-description: Turn a one-line plugin idea into a built Helenite plugin. Drafts a brief from the prompt, asks a short wizard only for what is unclear (who it is for, scope, surfaces, screens, widgets, settings), designs the settings page from the design system, then builds and checks it. Use when the user asks to create, make or build a plugin, including Obsidian-style ones like a dataviewjs-like query plugin.
+description: Turn a one-line plugin idea into a built Helenite plugin. Drafts a brief from the prompt, asks a short wizard only for what is unclear (who it is for, scope, surfaces, screens, widgets, settings), designs the settings page from the design system, then builds and checks it. Use when the user asks to create, make or build a plugin, including Obsidian-style ones like a dataviewjs-like query plugin; for a new idea without an approved design, load helenite-idea first.
 ---
 
 # Creating a Helenite plugin
+
+A new idea with no approved design yet? Load `helenite-idea` first. When it hands over, the brief and the wizard are already answered: take them from its design note and go to step 3.
 
 You take a prompt like "make a dataviewjs-like plugin" to a working plugin in four steps: **brief, wizard, design, build**. Load `helenite-plugins` too; it has the API. This skill decides *what* to build and *how carefully*.
 

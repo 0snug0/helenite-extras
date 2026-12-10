@@ -1,8 +1,9 @@
-// The Create form's input steps, drawn with ui-kit parts: what to make, its name and purpose, and the details its kind
+// The Create form's input steps, drawn with ui-kit parts: what to make, its name and purpose (or just the idea), and the details its kind
 // asks for (a plugin's helenite-plugin-creator rows, an app's template; both their screens and widget). Each draw returns the fields whose
 // errors the page sets as the form changes, so typing never redraws (and never loses focus).
-import { callout, checkList, choiceList, dropdown, field, previewButton, textInput } from "@helenite/ui-kit";
-import { APP_TEMPLATES, AUDIENCES, KINDS, REPOS, SCOPES, SCREENS, SURFACES, WIDGET_SIZES, slug } from "../../create/model.js";
+import { callout, checkList, choiceList, field, previewButton, rollingExample, textInput } from "@helenite/ui-kit";
+import { IDEAS } from "../../create/ideas.js";
+import { APP_TEMPLATES, AUDIENCES, KINDS, SCOPES, SCREENS, SURFACES, WIDGET_SIZES, slug } from "../../create/model.js";
 
 const options = (list) => list.map(({ value, text, detail }) => ({ value, text, detail }));
 
@@ -19,7 +20,17 @@ export function drawKind(el, form, { set }) {
 	return {};
 }
 
-export function drawAbout(el, form, { set, saveRepo }) {
+/** One label and one box, with a changing example in it while it is empty. `stop` ends the example's timer. */
+function drawIdea(el, form, set) {
+	const label = "Describe your idea";
+	const description = field(el, { label, fill: true });
+	const box = textInput(description.control, { value: form.description, multiline: true, rows: 4, label, onInput: (v) => set({ description: v }) });
+	const { stop } = rollingExample(box, { examples: IDEAS });
+	return { description, stop };
+}
+
+export function drawAbout(el, form, { set }) {
+	if (form.kind === "idea") return drawIdea(el, form, set);
 	const name = field(el, { label: "Name", fill: true });
 	textInput(name.control, { value: form.name, placeholder: "Reading list", onInput: (v) => set({ name: v }) });
 	let id = null;
@@ -30,8 +41,6 @@ export function drawAbout(el, form, { set, saveRepo }) {
 	}
 	const desc = field(el, { label: "Description", hint: "What it should do. It goes into the project, and the agent builds from it.", fill: true });
 	textInput(desc.control, { value: form.description, multiline: true, rows: 4, onInput: (v) => set({ description: v }) });
-	const repo = field(el, { label: "helenite-extras is", hint: "The folder you opened as a vault, or extras/ inside the Helenite app's repository.", fill: true });
-	dropdown(repo.control, { value: form.repo, options: REPOS, onChange: (v) => { set({ repo: v }); saveRepo(v); } });
 	return { name, id };
 }
 

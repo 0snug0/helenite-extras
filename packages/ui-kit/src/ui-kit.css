@@ -104,3 +104,13 @@
   .hel-preview.is-reactive .hel-preview-window { width: 46%; }
   .hel-preview.is-desktop .hel-preview-window { width: 28%; border-color: var(--text-error); }
 }
+
+/* rolling example: rollingExample's text over an empty textarea, padded and sized as the textarea's own text */
+.hel-roll { position: relative; flex: 1 1 100%; min-width: 0; }
+.hel-roll > textarea { display: block; width: 100%; box-sizing: border-box; }
+.hel-roll-text { position: absolute; inset: var(--size-4-1) var(--size-4-2); overflow: hidden; pointer-events: none; color: var(--text-faint); font-size: var(--font-ui-small); line-height: normal; }
+.hel-roll-text[hidden] { display: none; }
+.hel-roll-text > span { position: absolute; inset: 0; transition: transform .5s cubic-bezier(.22, .8, .24, 1), opacity .5s; }
+.hel-roll-text > span.is-in { transform: translateY(100%); opacity: 0; }
+.hel-roll-text > span.is-out { transform: translateY(-100%); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .hel-roll-text > span { transition: none; } }

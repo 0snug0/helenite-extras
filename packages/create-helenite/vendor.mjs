@@ -2,7 +2,7 @@
 // works away from a helenite-extras checkout (or extras/ in the app).
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CODE_RULES, extrasRoot, heleniteTypes, pagesShell, uiKitBundle, vendorDir, webStyles } from './assets.mjs';
+import { CODE_RULES, designCheckBundle, extrasRoot, heleniteTypes, pagesShell, uiKitBundle, vendorDir, webStyles } from './assets.mjs';
 import { releaseVersion } from '../../scripts/release-files.mjs';
 
 mkdirSync(vendorDir, { recursive: true });
@@ -19,4 +19,6 @@ for (const rel of CODE_RULES) {
   mkdirSync(join(vendorDir, rel, '..'), { recursive: true });
   copyFileSync(join(extrasRoot, rel), join(vendorDir, rel));
 }
-console.log(`wrote ${vendorDir}/helenite.d.ts, ui-kit.js, pages-router.js, pages-shell.js, helenite.css, packages.json and ${CODE_RULES.join(', ')}`);
+// The design-system check, bundled, so a vault without helenite-extras can run it: vendor/scripts/design-check.mjs.
+writeFileSync(join(vendorDir, 'scripts/design-check.mjs'), await designCheckBundle());
+console.log(`wrote ${vendorDir}/helenite.d.ts, ui-kit.js, pages-router.js, pages-shell.js, helenite.css, packages.json, scripts/design-check.mjs and ${CODE_RULES.join(', ')}`);

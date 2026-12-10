@@ -2,20 +2,19 @@
 // loadable (a plugin's build and install, an app-vite build). No DOM, so the tests run them in a throwaway vault.
 import { oneLine, quote } from "./model.js";
 
-/** Installs the packages create-helenite needs, in a helenite-extras vault (the app repository has them already). */
-const needsInstall = (p) => p.repo === "" && p.kind !== "theme";
-
 /** An app-vite project's folder: the app's own folder in the vault, where its src/ and package.json live. */
 export const sourceDir = (p) => quote(p.source);
 
-/** Runs create-helenite from the vault's folder. It refuses a folder that holds anything. */
-export function scaffoldCommand(p) {
+/** What create-helenite is told: the folder, then the flags. */
+export function scaffoldArgs(p) {
 	const flags = [`--template ${p.template}`, `--name ${quote(p.name)}`];
 	if (p.id) flags.push(`--id ${p.id}`);
 	if (p.description) flags.push(`--description ${quote(oneLine(p.description))}`);
-	const run = `node ${p.repo}packages/create-helenite/bin.mjs ${quote(p.folder)} ${flags.join(" ")}`;
-	return needsInstall(p) ? `pnpm install &&\n${run}` : run;
+	return `${quote(p.folder)} ${flags.join(" ")}`;
 }
+
+/** Runs create-helenite from the vault's folder, downloading it from npm. It refuses a folder that holds anything. */
+export const scaffoldCommand = (p) => `npx -y create-helenite@latest ${scaffoldArgs(p)}`;
 
 const build = (p) => `(cd ${quote(p.folder)} && npm install && npm run build)`;
 // The last mkdir has no -p: it fails, and nothing is copied, when a plugin with this id is there already.

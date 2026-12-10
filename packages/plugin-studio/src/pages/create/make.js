@@ -1,16 +1,29 @@
-// The Create form's last step: what will be made, a button that asks the user's agent session to file the brief as an
-// initiative in the work queue (HELENITE-421), the brief itself, the same work as a terminal command, and how to open or
-// load the result. Once it is filed the step closes out: only what will be made and a line saying so stay. Nothing here
-// writes to the vault.
+// The Create form's last step: what will be made, and two ways to hand it to the user's agent: Quick Create (the brief,
+// to start now) and + Work Queue (a request to file it as an initiative, HELENITE-421). For a picked kind it also shows
+// the brief, the same work as a terminal command, and how to open or load the result; an idea has none of those yet.
+// Once either button has handed it over the step closes out: only what will be made and a line saying so stay.
+// Nothing here writes to the vault.
 import { button, callout, card, disclosure, keyValue, notice, toolbar } from "@helenite/ui-kit";
 import { APP_TEMPLATES, AUDIENCES, KINDS, SCOPES, SCREENS, SURFACES, WIDGET_SIZES, textOf } from "../../create/model.js";
 import { command, openSteps, rebuildCommand } from "../../create/commands.js";
 import { brief, initiativeRequest } from "../../create/brief.js";
 import { h, snippet } from "../../docs/render.js";
 
-const NOUN = { plugin: "plugin", app: "app", theme: "theme" };
+const SENDS = {
+	queue: {
+		text: "Work Queue", icon: "plus", message: initiativeRequest,
+		title: "Add it to your work queue. It is designed and built in the background.",
+		done: "Filed in the work queue. Follow it on the board.", notice: "Filed in the work queue",
+	},
+	quick: {
+		text: "Quick Create", icon: "zap", variant: "primary", message: brief,
+		title: "Start now in a chat. Your agent asks a few questions, shows drawings, then builds.",
+		done: "Sent to your agent. Follow it in the chat.", notice: "Sent to your agent",
+	},
+};
 
 function summary(p) {
+	if (p.kind === "idea") return [{ key: "Kind", value: "Your agent recommends it" }, { key: "Idea", value: p.description.replace(/\n+/g, " ") }];
 	const rows = [{ key: "Kind", value: textOf(KINDS, p.kind) }, { key: "Name", value: p.name }];
 	if (p.id) rows.push({ key: "Id", value: p.id });
 	rows.push({ key: "Folder", value: p.folder });
@@ -32,57 +45,60 @@ function summary(p) {
 	return rows;
 }
 
-/** The closing line once the agent has the request: nothing below it is left to do. */
-function drawSent(body) {
-	body.replaceChildren();
-	callout(body, { tone: "success", text: "Filed as an initiative in the work queue. Follow it on the board; there is nothing more to do here." });
-}
+/** The closing line once the agent has it: nothing below it is left to do. */
+const drawSent = (page, how) => callout(page, { tone: "success", text: SENDS[how].done });
 
 /**
- * `state` outlives a redraw: whether a request is on its way, whether the brief is open, and `sent`, the request last
- * handed to the agent. While the form still gives that request the step stays closed out.
+ * `state` outlives a redraw: whether a request is on its way, whether the brief is open, and `sent`, what was last
+ * handed to the agent and by which button. While the form still gives that brief the step stays closed out.
  */
 export function drawMake(page, p, { api, state }) {
 	keyValue(card(page, { title: "What will be made", icon: "package" }).body, summary(p));
 
-	const agent = card(page, { title: "With the work queue", icon: "list-todo", prose: true });
-	const text = initiativeRequest(p);
-	if (state.sent === text) {
-		drawSent(agent.body);
+	const text = brief(p);
+	if (state.sent?.brief === text) {
+		drawSent(page, state.sent.how);
 		return;
 	}
-	h(agent.body, "p", `Your agent files this ${NOUN[p.kind]} as an initiative in the work queue (an agent session starts if none is running). The queue designs it, splits it into tasks, asks you to approve the design, then builds the tasks and lands them in one pull request.`);
-	const send = button(toolbar(agent.body, { label: "With the work queue" }), {
-		text: "Add to the work queue", icon: "list-plus", variant: "primary",
-		onClick: async () => {
-			if (state.sending) return;
-			state.sending = true;
-			send.setBusy(true);
-			try {
-				// false: this Helenite has no agent to hand it to.
-				if ((await api.agent.ask(text)) === false) throw new Error("no agent is available");
-				state.sent = text;
-				for (const el of rest) el.remove();
-				drawSent(agent.body);
-				notice("Filed in the work queue", { kind: "success" });
-			} catch (err) {
-				failed.setText(`The agent could not be reached: ${err?.message ?? err}. Run the command under “In a terminal” yourself instead.`);
-				failed.show();
-			} finally {
-				state.sending = false;
-				send.setBusy(false);
-			}
-		},
+	const bar = toolbar(page, { label: "Make it" });
+	const buttons = Object.entries(SENDS).map(([how, s]) => {
+		const b = button(bar, { text: s.text, icon: s.icon, variant: s.variant, onClick: () => send(how) });
+		b.el.title = s.title;
+		return b;
 	});
-	send.setBusy(state.sending);
-	const failed = callout(agent.body, { tone: "danger", text: "", live: true });
+	buttons[0].el.classList.add("hel-toolbar-end");
+	const busy = (on) => { for (const b of buttons) b.setBusy(on); };
+	busy(state.sending);
+
+	const failed = callout(page, { tone: "danger", text: "", live: true });
 	failed.hide();
 
-	// Everything after the button is another way to make it, so it goes once the agent has the brief. It is drawn into
-	// the page itself, so the page spaces its cards.
+	// Everything after the buttons is another way to make it, so it goes once the agent has it. It is drawn into the
+	// page itself, so the page spaces its cards.
 	const before = page.children.length;
-	drawRest(page, p, api, state);
+	if (p.kind !== "idea") drawRest(page, p, api, state);
 	const rest = [...page.children].slice(before);
+
+	async function send(how) {
+		if (state.sending) return;
+		state.sending = true;
+		busy(true);
+		try {
+			// false: this Helenite has no agent to hand it to.
+			if ((await api.agent.ask(SENDS[how].message(p))) === false) throw new Error("no agent is available");
+			state.sent = { brief: text, how };
+			for (const el of [bar, failed.el, ...rest]) el.remove();
+			drawSent(page, how);
+			notice(SENDS[how].notice, { kind: "success" });
+		} catch (err) {
+			const instead = p.kind === "idea" ? "Type your idea in a chat instead." : "Run the command under “In a terminal” yourself instead.";
+			failed.setText(`The agent could not be reached: ${err?.message ?? err}. ${instead}`);
+			failed.show();
+		} finally {
+			state.sending = false;
+			busy(false);
+		}
+	}
 }
 
 /** The brief, the same work as a terminal command, and how to open or load the result. */
@@ -91,9 +107,8 @@ function drawRest(page, p, api, state) {
 	snippet(shown.body, brief(p), { label: "Brief" });
 
 	const terminal = card(page, { title: "In a terminal", icon: "terminal", prose: true });
-	const writes = [p.folder, p.installed, p.source?.replace("$HOME", "~")].filter(Boolean).join(" and ");
-	const needs = p.kind === "theme" ? "" : ", npm and pnpm";
-	h(terminal.body, "p", `Run this in the vault's folder (it needs Node 22 or later${needs}). It writes ${writes}, and stops if one is already in use.${p.kind === "plugin" && p.audience === "just-me" ? " It makes the TypeScript project; the single-file form needs your agent (plugin_scaffold)." : ""}`);
+	const writes = [p.folder, p.installed, p.source?.replace("$HOME", "~")].filter((v, i, all) => v && all.indexOf(v) === i).join(" and ");
+	h(terminal.body, "p", `Run this in the vault's folder (it needs Node 22 or later and npm). It writes ${writes}, and stops if ${p.installed ? "one" : "that"} is already in use.${p.kind === "plugin" && p.audience === "just-me" ? " It makes the TypeScript project; the single-file form needs your agent (plugin_scaffold)." : ""}`);
 	snippet(terminal.body, command(p), { label: "Command" });
 
 	const next = card(page, { title: p.kind === "app" ? "Open it" : "Load it", icon: p.kind === "app" ? "app-window" : "plug", prose: true });

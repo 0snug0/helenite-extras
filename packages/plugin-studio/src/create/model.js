@@ -3,6 +3,7 @@
 // call it, brief.js what an agent gets. The plugin choices are the rows of the helenite-plugin-creator skill's brief.
 
 export const KINDS = [
+	{ value: "idea", text: "Not sure yet", detail: "Describe your idea. Your agent recommends what to make and draws it for you to approve." },
 	{ value: "plugin", text: "Plugin", detail: "Runs inside Helenite: views, commands, code blocks, settings. Uses the ui parts of the helenite module." },
 	{ value: "app", text: "Vault app", detail: "A sandboxed app in this vault's Apps folder, made from your notes. Built with Vite, drawn with design-system parts or theme variables." },
 	{ value: "theme", text: "Theme", detail: "A stylesheet over Helenite's variables and public hel- classes, for light and dark." },
@@ -67,15 +68,9 @@ export const WIDGET_SIZES = [
 	{ value: "large", text: "Large", detail: "Fills the side panel, with tabs.", caption: "Fills the side panel, with tabs. A click opens the full view." },
 ];
 
-/** Where helenite-extras is, from the vault's folder: it is the vault, or the app repository holds it under extras/. */
-export const REPOS = [
-	{ value: "", text: "This vault" },
-	{ value: "extras/", text: "The extras/ folder of this vault" },
-];
-
 /** The form's steps, in order. Each is a screen of its own, so Back and Forward walk them. */
 export function stepsOf(kind) {
-	return kind === "theme" ? ["kind", "about", "make"] : ["kind", "about", "details", "make"];
+	return kind === "theme" || kind === "idea" ? ["kind", "about", "make"] : ["kind", "about", "details", "make"];
 }
 export const STEP_TITLES = { kind: "What to make", about: "Name and purpose", details: "Details", make: "Make it" };
 
@@ -98,38 +93,44 @@ export const quote = (s) => `'${String(s).replaceAll("'", "'\\''")}'`;
 const among = (list, value) => (list.some((o) => o.value === value) ? value : list[0].value);
 const someOf = (list, values) => (Array.isArray(values) ? list.map((o) => o.value).filter((v) => values.includes(v)) : []);
 
-/** A new form: a plugin, every choice at its default. */
+/** A new form: just an idea, every other choice at its default. */
 export function emptyForm() {
-	return { kind: "plugin", name: "", id: "", description: "", template: "app-vite", repo: "", audience: "shareable", scope: "vault", surfaces: [], settings: "", screens: "reactive", widgets: [], widgetShows: "", notes: "" };
+	return { kind: "idea", name: "", id: "", description: "", template: "app-vite", audience: "shareable", scope: "vault", surfaces: [], settings: "", screens: "reactive", widgets: [], widgetShows: "", notes: "" };
 }
 
 /**
  * The form's values, checked. `errors` names the fields that are wrong; `ok` means the command can be shown.
  * `folder` is what create-helenite writes (an app's folder in the vault), `source`
  * is an app-vite project's folder (the same folder: its source lives in the app's folder), `installed` (plugins only) is where Helenite loads the build from.
+ * An idea has only its description: the agent decides the kind, so there is no name, id or folder yet.
  */
 export function project(form = {}) {
 	const kind = among(KINDS, form.kind);
-	const name = String(form.name ?? "").trim();
-	const id = kind === "theme" ? "" : String(form.id ?? "").trim() || slug(name);
+	const idea = kind === "idea";
+	const name = idea ? "" : String(form.name ?? "").trim();
+	// A theme and an idea have no id.
+	const hasId = !idea && kind !== "theme";
+	const id = hasId ? String(form.id ?? "").trim() || slug(name) : "";
+	const description = clean(form.description);
 	const errors = {};
-	if (!name) errors.name = "Enter a name.";
+	if (idea) {
+		if (!description) errors.description = "Type your idea first.";
+	} else if (!name) errors.name = "Enter a name.";
 	else if (BAD_NAME.test(name)) errors.name = "Leave out slashes and line breaks, and do not start with a dot.";
-	if (kind !== "theme" && (name || String(form.id ?? "").trim())) {
+	if (hasId && (name || String(form.id ?? "").trim())) {
 		if (!ID.test(id)) errors.id = String(form.id ?? "").trim() ? "Use 2 to 41 lowercase letters, digits and hyphens, starting with a letter." : "The name makes no id: enter one (lowercase letters, digits and hyphens, starting with a letter).";
 		else if (kind === "plugin" && id.startsWith("core-")) errors.id = "Helenite keeps ids that start with core- for its own plugins.";
 		else if (kind === "app" && TAKEN_APPS.includes(id)) errors.id = `An app with the id ${id} ships with helenite-extras. Pick another.`;
 	}
 	const template = kind === "app" ? among(APP_TEMPLATES, form.template) : kind;
 	const screens = among(SCREENS, form.screens);
-	const widgets = kind === "theme" ? [] : someOf(WIDGET_SIZES, form.widgets);
-	const folder = kind === "app" ? `Apps/${name}` : kind === "theme" ? `.helenite/themes/${name}` : `Projects/${id}`;
+	const widgets = hasId ? someOf(WIDGET_SIZES, form.widgets) : [];
+	const folder = idea ? null : kind === "app" ? `Apps/${name}` : kind === "theme" ? `.helenite/themes/${name}` : `Projects/${id}`;
 	return {
 		kind, name, id, errors, folder, template,
 		source: template === "app-vite" ? folder : null,
 		installed: kind === "plugin" ? `.helenite/plugins/${id}` : null,
-		description: clean(form.description),
-		repo: among(REPOS, form.repo),
+		description,
 		audience: among(AUDIENCES, form.audience),
 		scope: among(SCOPES, form.scope),
 		surfaces: someOf(SURFACES, form.surfaces),
@@ -148,7 +149,7 @@ export function reachable(p, step) {
 	const steps = stepsOf(p.kind);
 	const at = steps.includes(step) ? step : steps[0];
 	if (steps.indexOf(at) <= steps.indexOf("about")) return at;
-	if (p.errors.name || p.errors.id) return "about";
+	if (!p.ok) return "about";
 	return at;
 }
 

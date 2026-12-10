@@ -8,8 +8,22 @@ export const GUIDES = [
 		"kind": "plugin",
 		"sections": [
 			{
-				"id": "intro",
-				"title": "Overview",
+				"id": "start-from-an-idea",
+				"title": "Start from an idea",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "You do not have to know what to make. In any vault, open a chat and type what you want, such as \"I want to track my movies\". Your agent recommends a plugin, a vault app or a theme and says why, asks a few questions, draws it in a note under `Designs/`, and builds it once you approve. The **Plugin Studio** app offers the same: on its Create page, keep **Not sure yet**."
+					},
+					{
+						"text": "To write a plugin yourself, carry on below."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "a-plugin-by-hand",
+				"title": "A plugin by hand",
 				"level": 2,
 				"blocks": [
 					{
@@ -19,7 +33,7 @@ export const GUIDES = [
 						"text": "The `sh` blocks on this page are run, in order, by the app's `plugins/core-build/test/create-helenite.test.ts`, so they stay correct. (The test starts no app: it loads the plugin into the test harness instead, and links `npm install`'s packages from the repository instead of downloading them.)"
 					},
 					{
-						"text": "In a vault that holds this repository, the **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run."
+						"text": "The **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run."
 					}
 				],
 				"links": []

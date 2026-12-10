@@ -275,6 +275,8 @@ export const CLASSES = [
 	"hel-rating-base",
 	"hel-rating-fill",
 	"hel-responsive",
+	"hel-roll",
+	"hel-roll-text",
 	"hel-row-title",
 	"hel-row-track",
 	"hel-scope-bar",

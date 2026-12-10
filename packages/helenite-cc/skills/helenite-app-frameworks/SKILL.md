@@ -1,9 +1,11 @@
 ---
 name: helenite-app-frameworks
-description: Create or build a Helenite vault app (a dashboard, tracker, or any app made from the vault's notes; Vite, Preact, React) - load this FIRST for any new app. Says where the create-helenite scaffolder is in the packaged Helenite and how to author the app with a framework (Preact today, others as adapters) built by Vite into plain view.js and view.css, with useNotes over the user's markdown notes. For the manifest, the api and multi-page apps, see helenite-apps.
+description: Create or build a Helenite vault app (a dashboard, tracker, or any app made from the vault's notes; Vite, Preact, React) once its kind and design are settled; for a new idea load helenite-idea first. Says where the create-helenite scaffolder is in the packaged Helenite and how to author the app with a framework (Preact today, others as adapters) built by Vite into plain view.js and view.css, with useNotes over the user's markdown notes. For the manifest, the api and multi-page apps, see helenite-apps.
 ---
 
 # Apps with a framework and Vite
+
+A new idea with no approved design yet? Load `helenite-idea` first: it picks the kind, draws it and gets approval, then comes back here.
 
 A framework is only an authoring layer. Vite compiles `src/` into `build/view.js` and `build/view.css` in the app's folder, beside `app.md`; the sandboxed frame loads those two files exactly as it loads a hand-written app. Manifest, permissions, CSP and `api` are unchanged. Never reach outside them: no network from the frame, no `localStorage` (use `api.store`), secrets only as `{{secret:NAME}}` through `api.net.fetch`.
 
@@ -98,7 +100,7 @@ Adding a CSS framework or design system is the same idea: a layer folder (`templ
 
 ## Before telling the user it is done
 
-Build, `app_open`, look at it with real notes (`view_screenshot` target `helenite-app`), click each control, and check an empty vault state and an error state. The first open shows the permission prompt over the app until the user allows it; say so rather than approving it yourself. Visit each screen and confirm the tab's Back and Forward buttons walk them. Read `plugin_logs` with the app id (an empty list is "no errors"). Report what you saw, the log result and the `check:size` result.
+Build, `app_open`, look at it with real notes (`view_screenshot` target `helenite-app`), click each control, and check an empty vault state and an error state. The first open shows the permission prompt over the app until the user allows it; say so rather than approving it yourself. Visit each screen and confirm the tab's Back and Forward buttons walk them. Read `plugin_logs` with the app id (an empty list is "no errors"). Run the design-system check, `node <create-helenite>/vendor/scripts/design-check.mjs <app folder>` (in a helenite-extras checkout, `node scripts/design-check.mjs <app folder>`), and fix what it names. Report what you saw, the log result, the design check and the `check:size` result.
 
 ## Code rules
 

@@ -7,6 +7,7 @@ export * from "./components/calendar";
 export * from "./components/actions";
 export * from "./components/frame-dialog";
 export * from "./components/preview";
+export * from "./components/rolling-example";
 export {
   STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, FORMATS,
   button, splitButton, joinMenu, segmented, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid,
