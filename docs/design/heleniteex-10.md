@@ -47,14 +47,14 @@ How often it asks is up to you (next section). Tabs an agent opened itself behav
 
 ### Fewer Allow presses
 
-You asked for this: "It is getting frustrating have to constantly press allow." Every question about an MCP tool gets these answers:
+You asked for this: "It is getting frustrating have to constantly press allow." Every question about an MCP tool shows two buttons, **Allow** and **Deny**, each with a small arrow for the other answers:
 
 | Answer | What it covers |
 |---|---|
 | **Allow** | this one call |
-| **Allow for this session** | the same thing again, until this session ends |
-| **Always allow in this vault** | the same thing in every session of this vault, including Helenite agents, until you remove it |
-| Deny, Deny and stop | as today |
+| Allow's arrow: **Allow for this session** | the same thing again, until this session ends |
+| Allow's arrow: **Always allow in this vault** | the same thing in every session of this vault, including Helenite agents, until you remove it |
+| **Deny** (arrow: Deny and stop) | as today |
 
 "The same thing" means:
 
@@ -69,7 +69,7 @@ Your "always" choices are kept in the app's own data, not in the vault, so an ag
 | Piece | File (in the app) |
 |---|---|
 | The question for a tool | `packages/agent-bridge/src/hooks.ts` |
-| The answers shown | `plugins/core-ask-widgets/src/form.ts` |
+| The answers and buttons | `plugins/core-ask-widgets/src/form.ts`, `card.ts` |
 | The browser question | `packages/agent-bridge/src/mcp-browser-ok.ts` |
 | The list in Settings | `plugins/core-agents/src/settings-tab.ts` |
 
@@ -120,47 +120,75 @@ width: 340
 
 After HELENITEEX-9 alone, the second sentence reads "They cannot change a tab you opened."
 
-### The question, with the new answers (HELENITEEX-13; your-tab wording by HELENITEEX-11)
+### The question: two buttons (HELENITEEX-13; your-tab wording by HELENITEEX-11)
 
-This is the permission question Helenite already shows in a session. The mockups approximate its frame; the build uses the existing widget. A question about any other MCP tool looks the same, titled "Allow <tool>?".
+Today the question is a list of answers plus Submit. It becomes **Allow** and **Deny**, and one press answers. The other choices sit behind each button's arrow, using the design system's split button (`ui.splitButton`). A question about any other MCP tool looks the same, titled "Allow <tool>?".
 
 ```mockup
-title: Question, normal width
+title: Normal width, with the arrow next to Allow open (click it to close)
 width: 640
+height: 330
 <div class="hel-card">
   <div class="hel-card-head"><div class="hel-card-title">Allow changes to your tab on github.com/o/r/pull/12?</div></div>
   <div class="hel-card-body">
     <p>You opened this tab. "For this session" and "Always" cover clicking, typing and navigating on github.com.</p>
     <pre><code>click  "Merge pull request"</code></pre>
-    <div style="display:flex; gap: var(--size-4-2); flex-wrap: wrap">
-      <button class="hel-button mod-cta">Allow</button>
-      <button class="hel-button">Allow for this session</button>
-      <button class="hel-button">Always allow in this vault</button>
-      <button class="hel-button">Deny</button>
-      <button class="hel-button">Deny and stop</button>
+    <div style="display:flex; gap: var(--size-4-2); align-items: flex-start">
+      <div style="position:relative">
+        <span class="hel-split"><button class="hel-button mod-cta">Allow</button><button id="a" class="hel-button hel-split-more is-primary mod-cta" aria-label="More ways to allow"><svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></span>
+        <div id="am" class="menu" style="position:absolute; top:100%; left:0; white-space:nowrap">
+          <div class="menu-item"><div class="menu-item-title">Allow for this session</div></div>
+          <div class="menu-item"><div class="menu-item-title">Always allow in this vault</div></div>
+        </div>
+      </div>
+      <div style="position:relative">
+        <span class="hel-split"><button class="hel-button">Deny</button><button id="d" class="hel-button hel-split-more" aria-label="More ways to deny"><svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></span>
+        <div id="dm" class="menu" style="position:absolute; top:100%; left:0; white-space:nowrap" hidden>
+          <div class="menu-item"><div class="menu-item-title">Deny and stop</div></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
+<script>
+  a.onclick = () => { am.hidden = !am.hidden; dm.hidden = true; };
+  d.onclick = () => { dm.hidden = !dm.hidden; am.hidden = true; };
+</script>
 ```
 
 ```mockup
-title: Question, narrow
+title: Narrow (click an arrow)
 width: 340
+height: 420
 <div class="hel-card">
   <div class="hel-card-head"><div class="hel-card-title" style="overflow-wrap:anywhere">Allow changes to your tab on github.com/o/r/pull/12?</div></div>
   <div class="hel-card-body">
     <p>You opened this tab. "For this session" and "Always" cover clicking, typing and navigating on github.com.</p>
     <pre style="white-space:pre-wrap"><code>click  "Merge pull request"</code></pre>
-    <div style="display:flex; gap: var(--size-4-2); flex-wrap: wrap">
-      <button class="hel-button mod-cta">Allow</button>
-      <button class="hel-button">Allow for this session</button>
-      <button class="hel-button">Always allow in this vault</button>
-      <button class="hel-button">Deny</button>
-      <button class="hel-button">Deny and stop</button>
+    <div style="display:flex; gap: var(--size-4-2); align-items: flex-start">
+      <div style="position:relative">
+        <span class="hel-split"><button class="hel-button mod-cta">Allow</button><button id="a" class="hel-button hel-split-more is-primary mod-cta" aria-label="More ways to allow"><svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></span>
+        <div id="am" class="menu" style="position:absolute; top:100%; left:0; white-space:nowrap" hidden>
+          <div class="menu-item"><div class="menu-item-title">Allow for this session</div></div>
+          <div class="menu-item"><div class="menu-item-title">Always allow in this vault</div></div>
+        </div>
+      </div>
+      <div style="position:relative">
+        <span class="hel-split"><button class="hel-button">Deny</button><button id="d" class="hel-button hel-split-more" aria-label="More ways to deny"><svg class="svg-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button></span>
+        <div id="dm" class="menu" style="position:absolute; top:100%; left:0; white-space:nowrap" hidden>
+          <div class="menu-item"><div class="menu-item-title">Deny and stop</div></div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
+<script>
+  a.onclick = () => { am.hidden = !am.hidden; dm.hidden = true; };
+  d.onclick = () => { dm.hidden = !dm.hidden; am.hidden = true; };
+</script>
 ```
+
+Enter allows once. Escape dismisses, as today. The optional message to Claude stays, above the buttons, and is sent on Deny.
 
 ### Taking an "always" back (HELENITEEX-13)
 
@@ -229,6 +257,7 @@ Its approved design (list the tabs; read one for URL, title, text) stands. This 
 ### HELENITEEX-13: fewer Allow presses
 
 - A store of allowed things in the bridge: session ones in memory, vault ones in app data.
+- The question's buttons become two `ui.splitButton`s in `card.ts` (no option list, Submit or Dismiss button for permission questions).
 - The two new answers in `form.ts`, used by `hooks.ts` (MCP tools) and `mcp-browser-ok.ts` (browser), which skip the question when already allowed.
 - The "Always allowed" list in Settings → Agents.
 - **Check:** tests that a session answer does not reach another session, a vault answer reaches new sessions in that vault only, Remove makes it ask again, one site does not cover another; then answer Always once in the app and see a new session not ask.
