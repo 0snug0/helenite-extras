@@ -101,31 +101,75 @@ width: 320
 
 #### Step 2: Describe your idea
 
-With "Not sure yet" there are three steps: Kind, Idea, Make. One label and one box, nothing else. While the box is empty, the example inside it changes every 5 seconds.
+With "Not sure yet" there are three steps: Kind, Idea, Make. One label and one box, nothing else. While the box is empty, an example inside it rolls upward to the next one every 5 seconds.
 
 ```mockup
-title: Describe your idea, normal (watch the example change)
+title: Describe your idea, normal (watch the example roll up)
 width: 720
+<style>
+.idea-box { position: relative; width: 100%; }
+.idea-box textarea { width: 100%; }
+.idea-roll { position: absolute; top: var(--size-4-2, 8px); left: var(--size-4-3, 12px); right: var(--size-4-3, 12px); height: 3em; overflow: hidden; pointer-events: none; color: var(--text-faint); }
+.idea-roll span { position: absolute; inset: 0; transition: transform .5s cubic-bezier(.22,.8,.24,1), opacity .5s; }
+.idea-roll span.in { transform: translateY(100%); opacity: 0; }
+.idea-roll span.out { transform: translateY(-100%); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .idea-roll span { transition: none; } }
+</style>
 <div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-body">
-  <div class="hel-field is-fill"><label class="hel-field-label">Describe your idea</label><div class="hel-field-control"><textarea id="idea" class="hel-input" rows="4" placeholder="I want to track sports scores"></textarea></div></div>
+  <div class="hel-field is-fill"><label class="hel-field-label">Describe your idea</label><div class="hel-field-control"><div class="idea-box"><textarea id="idea" class="hel-input" rows="4" aria-label="Describe your idea"></textarea><div id="roll" class="idea-roll" aria-hidden="true"><span>I want to track sports scores</span></div></div></div></div>
 </div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Review</button></div></div></div></div>
 <script>
 const ideas = ["I want to track sports scores", "I want to track my movies", "I want to create a GTA IV user guide", "I want to build a QR code generator", "I want a reading list with ratings", "I want to plan my meals for the week", "I want to track my workouts", "I want a habit tracker", "I want to see my monthly spending", "I want to plan a trip", "I want a Pomodoro timer", "I want to keep my recipes in one place"];
 let i = 0;
-setInterval(() => { i = (i + 1) % ideas.length; idea.placeholder = ideas[i]; }, 5000);
+idea.addEventListener('input', () => { roll.hidden = idea.value !== ''; });
+setInterval(() => {
+  if (idea.value) return;
+  i = (i + 1) % ideas.length;
+  const old = roll.lastElementChild;
+  const next = document.createElement('span');
+  next.textContent = ideas[i];
+  next.className = 'in';
+  roll.append(next);
+  next.getBoundingClientRect();
+  next.className = '';
+  old.className = 'out';
+  setTimeout(() => old.remove(), 600);
+}, 5000);
 </script>
 ```
 
 ```mockup
 title: Describe your idea, narrow, Review pressed while empty
 width: 320
+<style>
+.idea-box { position: relative; width: 100%; }
+.idea-box textarea { width: 100%; }
+.idea-roll { position: absolute; top: var(--size-4-2, 8px); left: var(--size-4-3, 12px); right: var(--size-4-3, 12px); height: 3em; overflow: hidden; pointer-events: none; color: var(--text-faint); }
+.idea-roll span { position: absolute; inset: 0; transition: transform .5s cubic-bezier(.22,.8,.24,1), opacity .5s; }
+.idea-roll span.in { transform: translateY(100%); opacity: 0; }
+.idea-roll span.out { transform: translateY(-100%); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .idea-roll span { transition: none; } }
+</style>
 <div class="hel-page is-readable"><div class="hel-card"><div class="hel-card-body">
-  <div class="hel-field is-fill is-invalid"><label class="hel-field-label">Describe your idea</label><div class="hel-field-control"><textarea id="idea" class="hel-input" rows="4" placeholder="I want to track sports scores"></textarea></div><div class="hel-field-error">Type your idea first.</div></div>
+  <div class="hel-field is-fill is-invalid"><label class="hel-field-label">Describe your idea</label><div class="hel-field-control"><div class="idea-box"><textarea id="idea" class="hel-input" rows="4" aria-label="Describe your idea"></textarea><div id="roll" class="idea-roll" aria-hidden="true"><span>I want to track sports scores</span></div></div></div><div class="hel-field-error">Type your idea first.</div></div>
 </div><div class="hel-card-footer"><div class="hel-toolbar"><button class="hel-button mod-cta hel-toolbar-end">Review</button></div></div></div></div>
 <script>
 const ideas = ["I want to track sports scores", "I want to track my movies", "I want to create a GTA IV user guide", "I want to build a QR code generator", "I want a reading list with ratings", "I want to plan my meals for the week", "I want to track my workouts", "I want a habit tracker", "I want to see my monthly spending", "I want to plan a trip", "I want a Pomodoro timer", "I want to keep my recipes in one place"];
 let i = 0;
-setInterval(() => { i = (i + 1) % ideas.length; idea.placeholder = ideas[i]; }, 5000);
+idea.addEventListener('input', () => { roll.hidden = idea.value !== ''; });
+setInterval(() => {
+  if (idea.value) return;
+  i = (i + 1) % ideas.length;
+  const old = roll.lastElementChild;
+  const next = document.createElement('span');
+  next.textContent = ideas[i];
+  next.className = 'in';
+  roll.append(next);
+  next.getBoundingClientRect();
+  next.className = '';
+  old.className = 'out';
+  setTimeout(() => old.remove(), 600);
+}, 5000);
 </script>
 ```
 
@@ -147,7 +191,7 @@ width: 720
     <div class="hel-kv-row"><dt class="hel-kv-key">Idea</dt><dd class="hel-kv-value">I want to track sports scores inside Helenite</dd></div>
   </dl></div></div>
   <div class="hel-toolbar">
-    <button class="hel-button hel-toolbar-end" title="Add it to your work queue. It is designed and built in the background.">+ Work Queue</button>
+    <button class="hel-button hel-toolbar-end" title="Add it to your work queue. It is designed and built in the background." style="display: inline-flex; align-items: center; gap: var(--size-4-1, 4px)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Work Queue</span></button>
     <button class="hel-button mod-cta" title="Start now in a chat. Your agent asks a few questions, shows drawings, then builds.">Quick Create</button>
   </div>
 </div>
@@ -162,7 +206,7 @@ width: 320
     <div class="hel-kv-row"><dt class="hel-kv-key">Idea</dt><dd class="hel-kv-value">I want to track sports scores inside Helenite, follow a few teams, and see the score in the side panel while I write</dd></div>
   </dl></div></div>
   <div class="hel-toolbar">
-    <button class="hel-button hel-toolbar-end" title="Add it to your work queue. It is designed and built in the background.">+ Work Queue</button>
+    <button class="hel-button hel-toolbar-end" title="Add it to your work queue. It is designed and built in the background." style="display: inline-flex; align-items: center; gap: var(--size-4-1, 4px)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Work Queue</span></button>
     <button class="hel-button mod-cta" title="Start now in a chat. Your agent asks a few questions, shows drawings, then builds.">Quick Create</button>
   </div>
 </div>
@@ -701,7 +745,7 @@ Read `docs/design/heleniteex-5.md` first and build on what it landed (`widgets.m
 13. `packages/create-helenite/vendor.mjs`: bundle `scripts/design-check.mjs` (with `packages/plugin-studio/src/check`) into `vendor/scripts/design-check.mjs` with esbuild. In `skills/helenite-apps`, `helenite-plugins` and `helenite-app-frameworks`, name that path first and the checkout path second.
 14. Tests: `test/plugin-studio-create.test.mjs` runs the shown command with the repository's `bin.mjs` in place of `npx -y create-helenite@latest`, and asserts no brief or command contains `packages/create-helenite` or `extras/`; one test runs the vendored design check from a folder outside the repository.
 
-15. The idea step (`pages/create/fields.js`): one `field` labelled "Describe your idea" with no hint, and no `sectionHeading` title above it (`Create.jsx`). The error is "Type your idea first." The placeholder rotates every 5 seconds through a list in a new `studio/create/ideas.js`: "I want to track sports scores"; "I want to track my movies"; "I want to create a GTA IV user guide"; "I want to build a QR code generator"; "I want a reading list with ratings"; "I want to plan my meals for the week"; "I want to track my workouts"; "I want a habit tracker"; "I want to see my monthly spending"; "I want to plan a trip"; "I want a Pomodoro timer"; "I want to keep my recipes in one place". It starts at a random one, rotates only while the box is empty, stays still under `prefers-reduced-motion`, and the timer is cleared when the step goes away.
-16. `pages/create/make.js`, every kind: remove the "With the work queue" card and its paragraph. A `toolbar` under the summary holds `+ Work Queue` (`button`, icon `plus`, text "Work Queue") and `Quick Create` (primary, icon `zap`), each with the tooltip in the table above as its `title`. Quick Create calls `api.agent.ask(brief(p))`; + Work Queue calls `api.agent.ask(initiativeRequest(p))`. After either, both go and a success `callout` says "Sent to your agent. Follow it in the chat." or "Filed in the work queue. Follow it on the board." A failure shows today's danger callout. Update `app.md` (it says "Send to agent") and `app.test.jsx`.
+15. The idea step (`pages/create/fields.js`): one `field` labelled "Describe your idea" with no hint, and no `sectionHeading` title above it (`Create.jsx`). The error is "Type your idea first." Every 5 seconds the example rolls upward (the old one slides up and fades as the next slides in from below, about 0.5 s, as in the mockup: an `aria-hidden` overlay on the textarea, since a native placeholder cannot animate; the textarea keeps an `aria-label`) through a list in a new `studio/create/ideas.js`: "I want to track sports scores"; "I want to track my movies"; "I want to create a GTA IV user guide"; "I want to build a QR code generator"; "I want a reading list with ratings"; "I want to plan my meals for the week"; "I want to track my workouts"; "I want a habit tracker"; "I want to see my monthly spending"; "I want to plan a trip"; "I want a Pomodoro timer"; "I want to keep my recipes in one place". It starts at a random one, shows and rotates only while the box is empty, does not move under `prefers-reduced-motion`, and the timer is cleared when the step goes away.
+16. `pages/create/make.js`, every kind: remove the "With the work queue" card and its paragraph. A `toolbar` under the summary holds `+ Work Queue` (`button`, Lucide icon `plus` drawn thin and centred on the text, text "Work Queue"; never a typed "+") and `Quick Create` (primary, icon `zap`), each with the tooltip in the table above as its `title`. Quick Create calls `api.agent.ask(brief(p))`; + Work Queue calls `api.agent.ask(initiativeRequest(p))`. After either, both go and a success `callout` says "Sent to your agent. Follow it in the chat." or "Filed in the work queue. Follow it on the board." A failure shows today's danger callout. Update `app.md` (it says "Send to agent") and `app.test.jsx`.
 
 **How to check:** `pnpm build`, `pnpm typecheck`, `pnpm test`, `pnpm check:size`, `node scripts/design-check.mjs packages/plugin-studio`; the new Create screens at normal and narrow width, light and dark; Back and Forward walk the steps. In an empty vault with no helenite-extras in it, with the new skills, type an idea unrelated to sports that calls itself an "app" but suits a plugin, and confirm a plugin is recommended with the reason. Then type a plain "I want to create a … app in Helenite" and confirm: a recommended kind with a reason, a wizard with recommendations, a design note with drawings, and nothing built before approval. If the build session cannot load its own skills, say so and leave that run to the user.
