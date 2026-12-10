@@ -37,7 +37,6 @@ export default function Create({ api, params, go, store }) {
 	const to = (s) => go({ kind: p.kind, step: s });
 	const next = () => {
 		if (step === "about" && (p.errors.name || p.errors.id)) return setTried(true);
-		if (step === "details" && p.errors.placements) return setTried(true);
 		setTried(false);
 		to(steps[at + 1]);
 	};
@@ -73,7 +72,6 @@ export default function Create({ api, params, go, store }) {
 		const f = fields.current;
 		f.name?.setError(p.errors.name && (tried || form.name) ? p.errors.name : null);
 		f.id?.setError(p.errors.id && (tried || form.id || form.name) ? p.errors.id : null);
-		f.placements?.setError(p.errors.placements && tried ? p.errors.placements : null);
 		if (f.id?.input) f.id.input.placeholder = slug(form.name) || "reading-list";
 	});
 

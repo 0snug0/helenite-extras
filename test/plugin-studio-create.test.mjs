@@ -81,17 +81,41 @@ test('the form has a step per screen, and a step past a wrong field shows that f
   assert.deepEqual(stepsOf('theme'), ['kind', 'about', 'make']);
   assert.equal(reachable(project({}), 'make'), 'about');
   assert.equal(reachable(project({ name: 'Fine' }), 'make'), 'make');
-  assert.equal(reachable(project({ kind: 'app', name: 'Fine', placements: [] }), 'make'), 'details');
   assert.equal(reachable(project({ kind: 'theme', name: 'Fine' }), 'details'), 'kind', 'a theme has no details step');
 });
 
 test('a plugin brief is the plugin-creator brief: known rows answered, the rest marked unclear', () => {
   const shared = brief(project({ name: 'Queries', surfaces: ['view', 'code-block'], settings: 'Date format\nEmpty text' }));
-  for (const part of ['| Audience | Shareable |', '| Scope | This vault |', '| Surfaces | Code block, Sidebar view |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
+  for (const part of ['| Audience | Shareable |', '| Scope | This vault |', '| Surfaces | Code block, View |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
   const mine = brief(project({ name: 'Queries', audience: 'just-me', scope: 'home', surfaces: ['view'] }));
-  for (const part of ['| Audience | Just me |', '| Surfaces | Sidebar view |', '| Settings | propose them yourself','plugin_scaffold {id: "queries", name: "Queries", scope: "global", template: "sidebar-view"}', 'plugin_reload']) assert.ok(mine.includes(part), part);
+  for (const part of ['| Audience | Just me |', '| Surfaces | View |', '| Settings | propose them yourself','plugin_scaffold {id: "queries", name: "Queries", scope: "global", template: "sidebar-view"}', 'plugin_reload']) assert.ok(mine.includes(part), part);
   assert.ok(brief(project({ name: 'Queries' })).includes('| Surfaces | unclear: decide from the description |'));
   assert.ok(!mine.includes('bin.mjs'), 'a single-file plugin is not scaffolded with create-helenite');
+});
+
+test('screens default to reactive, and decide where the view opens', () => {
+  assert.deepEqual([project({ name: 'N1' }).screens, project({ name: 'N1' }).placements], ['reactive', ['tab', 'sidebar', 'embed']]);
+  assert.deepEqual(project({ name: 'N1', screens: 'desktop' }).placements, ['tab']);
+  assert.deepEqual(project({ name: 'N1', screens: 'mobile' }).placements, ['tab', 'sidebar']);
+  assert.equal(project({ name: 'N1', screens: 'watch' }).screens, 'reactive', 'only the listed choices');
+  assert.match(brief(project({ name: 'N1' })), /\| Screens \| Reactive: every screen and action works/);
+  assert.match(brief(project({ name: 'N1', screens: 'desktop' })), /\| Screens \| Desktop only: .*isDesktopOnly: true/);
+  assert.doesNotMatch(brief(project({ name: 'N1', screens: 'mobile' })), /isDesktopOnly/);
+  assert.doesNotMatch(brief(project({ kind: 'theme', name: 'N1' })), /Screens|widget/i);
+});
+
+test('a widget is in the brief only when a size is picked', () => {
+  const none = project({ name: 'N1', widgetShows: 'The score' });
+  assert.deepEqual([none.widgets, none.widgetShows], [[], ''], 'text with no size is ignored');
+  assert.match(brief(none), /\| Widgets \| none, unless the description asks for one \|/);
+  assert.doesNotMatch(brief(project({ kind: 'app', name: 'N1' })), /widget/i);
+  const some = project({ name: 'N1', widgets: ['huge', 'medium', 'small'], widgetShows: 'Small: the score\nOption: which team' });
+  assert.deepEqual(some.widgets, ['small', 'medium'], 'unknown sizes are dropped');
+  assert.match(brief(some), /\| Widgets \| Small, Medium\. Shows: Small: the score; Option: which team\. Follow packages\/helenite-cc\/skills\/helenite-plugin-creator\/widgets\.md \|/);
+  assert.match(brief(project({ kind: 'app', name: 'N1', widgets: ['large'], repo: 'extras/' })), /Add a widget in these sizes: Large\. It shows: propose it\. Follow extras\/packages\/helenite-cc\/skills\/helenite-plugin-creator\/widgets\.md\./);
+  assert.match(brief(project({ name: 'N1', audience: 'just-me', widgets: ['small'] })), /template: "sidebar-view"/);
+  assert.match(brief(project({ name: 'N1', audience: 'just-me' })), /template: "settings-tab"/);
+  assert.deepEqual(project({ kind: 'theme', name: 'N1', widgets: ['small'] }).widgets, [], 'a theme has no widget');
 });
 
 test('app-vite: the project is made in the app folder and built into build/; an app that is there stops it', (t) => {
@@ -138,8 +162,8 @@ test('the brief carries the description, the scaffold command, the folders not t
   const text = brief(p);
   for (const part of ['List my books.', scaffoldCommand(p), '"Projects/reading-list" or ".helenite/plugins/reading-list"', 'Never overwrite', 'helenite-plugin-creator', 'docs/design-system/README.md', rebuildCommand(p)]) assert.ok(text.includes(part), part);
   assert.match(brief(project({ kind: 'app', name: 'Reading list', template: 'app' })), /ui-kit\.js[\s\S]*app_open reading-list/);
-  const vite = brief(project({ kind: 'app', name: 'Reading list', placements: ['tab'], notes: 'Books/**' }));
-  for (const part of ['helenite-app-frameworks', 'useRoute', 'It shows in: a tab', 'Books/**', 'npm run build', 'app_open reading-list', 'design-check.mjs \'Apps/Reading list\'', 'Apps/Reading list/build']) assert.ok(vite.includes(part), part);
+  const vite = brief(project({ kind: 'app', name: 'Reading list', screens: 'desktop', notes: 'Books/**' }));
+  for (const part of ['helenite-app-frameworks', 'useRoute', 'Screens: Desktop only', '`placement: [tab]`', 'Books/**', 'npm run build', 'app_open reading-list', 'design-check.mjs \'Apps/Reading list\'', 'Apps/Reading list/build']) assert.ok(vite.includes(part), part);
   for (const kind of ['plugin', 'app', 'theme']) assert.ok(openSteps(project({ kind, name: 'N1' })).length >= 2);
 });
 

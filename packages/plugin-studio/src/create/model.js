@@ -30,7 +30,7 @@ export const SCOPES = [
 /** What a plugin adds to Helenite (helenite-plugin-creator, "Surfaces"). The first one picked chooses plugin_scaffold's template. */
 export const SURFACES = [
 	{ value: "code-block", text: "Code block", detail: "Renders a fenced block in notes.", template: "settings-tab" },
-	{ value: "view", text: "Sidebar view", detail: "A pane of its own, in a tab or a side panel.", template: "sidebar-view" },
+	{ value: "view", text: "View", detail: "A screen of its own.", template: "sidebar-view" },
 	{ value: "command", text: "Command", detail: "Runs from the command palette.", template: "command" },
 	{ value: "ribbon", text: "Ribbon icon", detail: "A button in the vault rail.", template: "ribbon-action" },
 	{ value: "status-bar", text: "Status bar item", detail: "A short live readout.", template: "command" },
@@ -38,11 +38,33 @@ export const SURFACES = [
 	{ value: "modal", text: "Dialog", detail: "A modal it opens.", template: "command" },
 ];
 
-/** Where a vault app may show (the view's `placement`). */
-export const PLACEMENTS = [
-	{ value: "tab", text: "A tab" },
-	{ value: "sidebar", text: "A side panel" },
-	{ value: "embed", text: "Embedded in a note" },
+/**
+ * What screens a plugin or app is made for. `placements` is where its view may open, `rule` what the agent builds;
+ * `detail` is under the choice and `caption` under its animated preview.
+ */
+export const SCREENS = [
+	{
+		value: "reactive", text: "Reactive", tag: "Recommended", detail: "Fits any width: desktop, side bar and phone.",
+		caption: "The whole app, rearranged for a desktop tab, the side bar or a phone.", placements: ["tab", "sidebar", "embed"],
+		rule: "every screen and action works from about 300px wide up, and it opens in a tab, the side bar or a note. A narrow pane rearranges it and takes nothing away",
+	},
+	{
+		value: "desktop", text: "Desktop only", detail: "Wide windows only. Pick this only if you are sure.",
+		caption: "Needs a wide window. In the side bar or on a phone it gets cut off.", placements: ["tab"],
+		rule: "designed for 760px and wider, and it opens in a tab only",
+	},
+	{
+		value: "mobile", text: "Mobile only", detail: "Made for phones. Works on desktop, with space around.",
+		caption: "Built narrow. Works on desktop too, with empty space around it.", placements: ["tab", "sidebar"],
+		rule: "one column designed for a phone, centred on wider screens, and it opens in a tab or the side bar",
+	},
+];
+
+/** The widget sizes a plugin or app may add (helenite-plugin-creator/widgets.md). */
+export const WIDGET_SIZES = [
+	{ value: "small", text: "Small", detail: "Just the headline, like a final score.", caption: "One thing at a glance. A click opens the full view." },
+	{ value: "medium", text: "Medium", detail: "The headline and one table or chart.", caption: "Adds one table or chart. A click opens the full view." },
+	{ value: "large", text: "Large", detail: "Fills the side panel, with tabs.", caption: "Fills the side panel, with tabs. A click opens the full view." },
 ];
 
 /** Where helenite-extras is, from the vault's folder: it is the vault, or the app repository holds it under extras/. */
@@ -78,7 +100,7 @@ const someOf = (list, values) => (Array.isArray(values) ? list.map((o) => o.valu
 
 /** A new form: a plugin, every choice at its default. */
 export function emptyForm() {
-	return { kind: "plugin", name: "", id: "", description: "", template: "app-vite", repo: "", audience: "shareable", scope: "vault", surfaces: [], settings: "", placements: ["tab", "sidebar", "embed"], notes: "" };
+	return { kind: "plugin", name: "", id: "", description: "", template: "app-vite", repo: "", audience: "shareable", scope: "vault", surfaces: [], settings: "", screens: "reactive", widgets: [], widgetShows: "", notes: "" };
 }
 
 /**
@@ -99,8 +121,8 @@ export function project(form = {}) {
 		else if (kind === "app" && TAKEN_APPS.includes(id)) errors.id = `An app with the id ${id} ships with helenite-extras. Pick another.`;
 	}
 	const template = kind === "app" ? among(APP_TEMPLATES, form.template) : kind;
-	const placements = someOf(PLACEMENTS, form.placements ?? emptyForm().placements);
-	if (kind === "app" && !placements.length) errors.placements = "Pick at least one place for the app to show.";
+	const screens = among(SCREENS, form.screens);
+	const widgets = kind === "theme" ? [] : someOf(WIDGET_SIZES, form.widgets);
 	const folder = kind === "app" ? `Apps/${name}` : kind === "theme" ? `.helenite/themes/${name}` : `Projects/${id}`;
 	return {
 		kind, name, id, errors, folder, template,
@@ -112,7 +134,10 @@ export function project(form = {}) {
 		scope: among(SCOPES, form.scope),
 		surfaces: someOf(SURFACES, form.surfaces),
 		settings: clean(form.settings),
-		placements,
+		screens,
+		placements: SCREENS.find((s) => s.value === screens).placements,
+		widgets,
+		widgetShows: widgets.length ? clean(form.widgetShows) : "",
 		notes: oneLine(form.notes),
 		ok: Object.keys(errors).length === 0,
 	};
@@ -124,7 +149,6 @@ export function reachable(p, step) {
 	const at = steps.includes(step) ? step : steps[0];
 	if (steps.indexOf(at) <= steps.indexOf("about")) return at;
 	if (p.errors.name || p.errors.id) return "about";
-	if (at === "make" && p.errors.placements) return "details";
 	return at;
 }
 

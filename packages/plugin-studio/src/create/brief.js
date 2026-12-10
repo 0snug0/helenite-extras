@@ -1,12 +1,18 @@
 // The message an agent session gets from the Create page. For a plugin it is the helenite-plugin-creator skill's brief,
 // filled in from the form, so the agent asks only what is still unclear; for an app it follows helenite-app-frameworks
 // and helenite-apps; for a theme, the theme guide. No DOM, so the tests run it in Node.
-import { AUDIENCES, PLACEMENTS, SCOPES, SURFACES, quote, textOf } from "./model.js";
+import { AUDIENCES, SCOPES, SCREENS, SURFACES, WIDGET_SIZES, quote, textOf } from "./model.js";
 import { finishCommand, rebuildCommand, scaffoldCommand, sourceDir } from "./commands.js";
 
 const NOUN = { plugin: "plugin", app: "vault app", theme: "theme" };
 const GUIDE = { plugin: "docs/dev/plugins.md", app: "docs/dev/vault-apps.md", theme: "docs/dev/themes.md" };
 const fence = (text) => `\`\`\`sh\n${text}\n\`\`\``;
+
+/** The screens choice and what it makes the agent build. */
+const screensRule = (p) => `${textOf(SCREENS, p.screens)}: ${SCREENS.find((s) => s.value === p.screens).rule}`;
+const sizes = (p) => p.widgets.map((w) => textOf(WIDGET_SIZES, w)).join(", ");
+const widgetShows = (p) => p.widgetShows.replace(/\n+/g, "; ") || "propose it";
+const widgetGuide = (p) => `${p.repo}packages/helenite-cc/skills/helenite-plugin-creator/widgets.md`;
 
 /** The plugin-creator brief's rows: known from the form, or left for the agent to decide (marked unclear). */
 function pluginRows(p) {
@@ -17,6 +23,8 @@ function pluginRows(p) {
 		["Scope", textOf(SCOPES, p.scope)],
 		["Account", "None, unless the description names a service"],
 		["Surfaces", surfaces || "unclear: decide from the description"],
+		["Screens", `${screensRule(p)}${p.screens === "desktop" ? ". Set `isDesktopOnly: true` in manifest.json" : ""}`],
+		["Widgets", p.widgets.length ? `${sizes(p)}. Shows: ${widgetShows(p)}. Follow ${widgetGuide(p)}` : "none, unless the description asks for one"],
 		["Settings", p.settings ? p.settings.replace(/\n+/g, "; ") : "propose them yourself (the skill's step 3)"],
 		["Permissions", "declare only what the code uses (`fs:vault`, `net:<host>`, `shell`, `agent:tools`)"],
 		["Form", p.audience === "just-me" ? "a single main.js (plugin_scaffold)" : "a TypeScript project (create-helenite)"],
@@ -24,7 +32,8 @@ function pluginRows(p) {
 }
 
 function pluginSteps(p) {
-	const template = SURFACES.find((s) => s.value === p.surfaces[0])?.template ?? "settings-tab";
+	// A widget is a view of its own, so with nothing else picked the plugin starts from one.
+	const template = SURFACES.find((s) => s.value === p.surfaces[0])?.template ?? (p.widgets.length ? "sidebar-view" : "settings-tab");
 	if (p.audience === "just-me") {
 		return [
 			`If a plugin with the id ${p.id} is already installed, stop and tell me. Never overwrite, move or delete an existing folder.`,
@@ -51,8 +60,8 @@ const SKILLS = {
 };
 
 const PARTS = {
-	plugin: "Draw with the `ui` parts of the `helenite` module before any markup of your own. Every view works with the tab's Back and Forward buttons and follows the panel's width.",
-	"app-vite": "Hold every screen in the route (useRoute) so Back and Forward work, keep the app responsive from wide down to about 300px, and style with the theme's variables.",
+	plugin: "Draw with the `ui` parts of the `helenite` module before any markup of your own. Every view works with the tab's Back and Forward buttons and suits the screens chosen above.",
+	"app-vite": "Hold every screen in the route (useRoute) so Back and Forward work, make it suit the screens chosen above, and style with the theme's variables.",
 	app: "Draw with the parts of ./ui-kit.js before any markup of your own, and keep Back and Forward working.",
 	"app-pages": "Draw with the parts of ./ui-kit.js before any markup of your own, and keep Back and Forward working.",
 	theme: "Style it by overriding variables and the public hel- classes: colours belong in the theme's variables.",
@@ -70,11 +79,19 @@ function finish(p) {
 	return "Tell me to pick it under Settings, Appearance. Check it in light and in dark.";
 }
 
+/** What the form says about an app, under the skills line. */
+function appText(p) {
+	const placement = `\n\nScreens: ${screensRule(p)} (the view's \`placement: [${p.placements.join(", ")}]\`).`;
+	const widget = p.widgets.length ? ` Add a widget in these sizes: ${sizes(p)}. It shows: ${widgetShows(p)}. Follow ${widgetGuide(p)}.` : "";
+	const notes = p.notes ? ` It reads notes from ${p.notes}: narrow vault.read to that.` : "";
+	return `${placement}${widget}${notes}`;
+}
+
 /** The message an agent session gets. */
 export function brief(p) {
 	const head = [`Name: ${p.name}`, p.id && `Id: ${p.id}`, `Folder: ${p.folder}`].filter(Boolean);
 	const rows = p.kind === "plugin" ? `\n\n| Row | Answer |\n| --- | --- |\n${pluginRows(p).map(([k, v]) => `| ${k} | ${v.replace(/\|/g, "\\|")} |`).join("\n")}` : "";
-	const app = p.kind === "app" ? `\n\nIt shows in: ${p.placements.map((v) => textOf(PLACEMENTS, v).toLowerCase()).join(", ")} (the view's placement).${p.notes ? ` It reads notes from ${p.notes}: narrow vault.read to that.` : ""}` : "";
+	const app = p.kind === "app" ? appText(p) : "";
 	const steps = p.kind === "plugin" ? pluginSteps(p) : p.kind === "app" ? appSteps(p) : appSteps({ ...p, source: null });
 	// The author's own files: an app-vite project's source, a single-file plugin's folder, or what create-helenite wrote.
 	const target = p.source ? sourceDir(p) : quote(p.kind === "plugin" && p.audience === "just-me" ? p.installed : p.folder);

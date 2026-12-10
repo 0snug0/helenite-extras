@@ -3,7 +3,7 @@
 // load the result. Once it is filed the step closes out: only what will be made and a line saying so stay. Nothing here
 // writes to the vault.
 import { button, callout, card, disclosure, keyValue, notice, toolbar } from "@helenite/ui-kit";
-import { APP_TEMPLATES, AUDIENCES, KINDS, PLACEMENTS, SCOPES, SURFACES, textOf } from "../../create/model.js";
+import { APP_TEMPLATES, AUDIENCES, KINDS, SCOPES, SCREENS, SURFACES, WIDGET_SIZES, textOf } from "../../create/model.js";
 import { command, openSteps, rebuildCommand } from "../../create/commands.js";
 import { brief, initiativeRequest } from "../../create/brief.js";
 import { h, snippet } from "../../docs/render.js";
@@ -20,9 +20,14 @@ function summary(p) {
 		rows.push({ key: "Adds", value: p.surfaces.map((s) => textOf(SURFACES, s)), empty: "Decided from the description" });
 	}
 	if (p.kind === "app") {
-		rows.push({ key: "Built as", value: textOf(APP_TEMPLATES, p.template) }, { key: "Shows in", value: p.placements.map((v) => textOf(PLACEMENTS, v)) });
-		if (p.notes) rows.push({ key: "Reads", value: p.notes });
+		rows.push({ key: "Built as", value: textOf(APP_TEMPLATES, p.template) });
 	}
+	if (p.kind !== "theme") rows.push({ key: "Screens", value: textOf(SCREENS, p.screens) });
+	if (p.widgets.length) {
+		rows.push({ key: "Widget", value: p.widgets.map((w) => textOf(WIDGET_SIZES, w)) });
+		if (p.widgetShows) rows.push({ key: "Widget shows", value: p.widgetShows.replace(/\n+/g, "; ") });
+	}
+	if (p.kind === "app" && p.notes) rows.push({ key: "Reads", value: p.notes });
 	if (p.description) rows.push({ key: "Does", value: p.description });
 	return rows;
 }
