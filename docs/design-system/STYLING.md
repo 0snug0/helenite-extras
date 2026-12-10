@@ -574,6 +574,24 @@ Defined in `packages/ui-kit/src/ui-kit.css`. Only vault apps use these. The part
 | `hel-cal-dots` | The row of event dots. |
 | `hel-dot` | One event dot. |
 | `hel-cal-more` | The "+n" overflow count. |
+| `hel-preview` | `layoutPreview`: a looping, decorative drawing of a Helenite window. `is-screens` (with `is-reactive`, `is-desktop` or `is-mobile`) is a window that changes width; `is-widget` (with `is-small`, `is-medium` or `is-large`) is a widget and a click that opens the full view. Holds still with reduced motion. |
+| `hel-preview-window` | A screens drawing's window. |
+| `hel-preview-grid` | The blocks inside that window. |
+| `hel-preview-left` | A widget drawing's left side bar. |
+| `hel-preview-main` | Its main area. |
+| `hel-preview-tabs` | The tab bar of the main area. |
+| `hel-preview-lines` | The placeholder text of the main area. |
+| `hel-preview-right` | The right side panel, which holds the widget. |
+| `hel-preview-card` | The widget. Its height is `--hel-preview-card`, set by the size. |
+| `hel-preview-score` | The widget's headline. |
+| `hel-preview-extra` | The lines a medium or large widget adds under the headline. |
+| `hel-preview-tabrow` | A large widget's tabs. |
+| `hel-preview-full` | The full view that opens on the click. |
+| `hel-preview-cursor` | The pointer that does the clicking. |
+| `hel-preview-title` | The title under the drawing in `previewButton`'s popover. |
+| `hel-preview-caption` | The sentence under that title. |
+| `hel-roll` | `rollingExample`: the wrapper around a textarea and its example. |
+| `hel-roll-text` | The example over the empty box, hidden once the box holds text. Its `<span>` is `is-in` while waiting below to slide in and `is-out` while sliding away. |
 
 ## Example
 
