@@ -3520,8 +3520,8 @@ export const GUIDES = [
 									"nothing: up to 100 Lucide names in; `{ name: [[tag, attrs], …] }` out, the shapes of a 24x24 stroked icon, with unknown names left out (the UI kit draws them for you)"
 								],
 								[
-									"`api.ui.copy(text)`",
-									"nothing: the host writes up to 200,000 characters to the clipboard (a frame has none), on a click (at most 10 in 10 seconds). The kit's `copyText(text)` does it and says \"Copied\"; pair it with the `copy` standard action"
+									"`api.ui.copy(text)`, `api.ui.copy({ png })`",
+									"nothing: the host writes the clipboard (a frame has none), on a click (at most 10 in 10 seconds): up to 200,000 characters of text, or a PNG image's bytes (a `Uint8Array` or an `ArrayBuffer`, up to 10 MB), such as `new Uint8Array(await blob.arrayBuffer())` from `canvas.toBlob`. Anything else is refused with `invalid-spec`. An older Helenite takes text only, and copies an image as the text `[object Object]`. The kit's `copyText(text)` copies text and says \"Copied\"; pair it with the `copy` standard action"
 								],
 								[
 									"`api.ui.print({ svg, widthMm? })`",
@@ -3963,7 +3963,7 @@ export const GUIDES = [
 									"`api.ui.print`, `api.ui.saveFile`"
 								],
 								[
-									"Copy text, open a link",
+									"Copy text or a PNG image, open a link",
 									"`api.ui.copy`, any `<a href=\"https://…\">`, `window.open(webLink)` on a click, `api.workspace.openUrl`"
 								],
 								[
