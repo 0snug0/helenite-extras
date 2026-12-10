@@ -3963,6 +3963,10 @@ export const GUIDES = [
 									"`api.ui.print`, `api.ui.saveFile`"
 								],
 								[
+									"Tell the user something while they are in another program",
+									"`api.ui.systemNotification` (the `notifications` permission)"
+								],
+								[
 									"Copy text or a PNG image, open a link",
 									"`api.ui.copy`, any `<a href=\"https://…\">`, `window.open(webLink)` on a click, `api.workspace.openUrl`"
 								],
@@ -3986,7 +3990,7 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "Not there yet: copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices."
+						"text": "Not there yet: showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices."
 					}
 				],
 				"links": [
@@ -4033,6 +4037,11 @@ export const GUIDES = [
 									"`api.ui.readClipboard()`"
 								],
 								[
+									"`notifications`",
+									"send a Mac notification while Helenite is in the background",
+									"`api.ui.systemNotification(title, body)`"
+								],
+								[
 									"`camera`, `microphone`",
 									"use them",
 									"`navigator.mediaDevices.getUserMedia`"
@@ -4071,10 +4080,33 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "`api.permissions.query(name)` answers `\"granted\"`, `\"denied\"` or `\"prompt\"` without asking; `api.permissions.request(name)` asks. Allowing one reloads the view (not for `clipboard`, `popups` and `folders`), so ask early or keep what the user typed in `api.store`. Never available: Helenite's own window, Node, and another app's data."
+						"text": "`api.permissions.query(name)` answers `\"granted\"`, `\"denied\"` or `\"prompt\"` without asking; `api.permissions.request(name)` asks. Allowing one reloads the view (not for `clipboard`, `notifications`, `popups` and `folders`), so ask early or keep what the user typed in `api.store`. Never available: Helenite's own window, Node, and another app's data."
+					},
+					{
+						"heading": "Notifications",
+						"level": 4
+					},
+					{
+						"code": "await api.permissions.request(\"notifications\"); // on a click, while the user is looking\nconst sent = await api.ui.systemNotification(\"Water the ferns\", \"Last watered 6 days ago.\");\nif (!sent) api.ui.notice(\"Water the ferns\"); // Helenite is in front, so nothing was shown",
+						"lang": "js"
+					},
+					{
+						"list": [
+							"The first line is always `<App name>: <title>`. `title` is 1 to 80 characters; `body` is optional, up to 200, and may run over several lines. The icon is Helenite's.",
+							"It resolves `true` when shown and `false` while a Helenite window has focus. At most 5 a minute per app.",
+							"Clicking it brings Helenite forward, shows the vault and opens the app.",
+							"Only an open app view can send one, not a job or a service. If macOS has notifications turned off for Helenite, nothing appears and the app cannot tell.",
+							"Errors (`err.code`): `denied`, `invalid-spec`, `notification-rate`, `unavailable`."
+						]
 					}
 				],
-				"links": []
+				"links": [
+					{
+						"kind": "section",
+						"id": "notices",
+						"title": "Notices"
+					}
+				]
 			},
 			{
 				"id": "running-code-the-app-builds",
@@ -7263,6 +7295,23 @@ export const EXAMPLES = [
 				"kind": "section",
 				"id": "buttons",
 				"title": "Buttons"
+			}
+		]
+	},
+	{
+		"id": "vault-apps-opt-in-permissions-notifications",
+		"title": "Notifications",
+		"kind": "app",
+		"lang": "js",
+		"code": "await api.permissions.request(\"notifications\"); // on a click, while the user is looking\nconst sent = await api.ui.systemNotification(\"Water the ferns\", \"Last watered 6 days ago.\");\nif (!sent) api.ui.notice(\"Water the ferns\"); // Helenite is in front, so nothing was shown",
+		"guide": "vault-apps",
+		"guideTitle": "Vault apps",
+		"section": "opt-in-permissions",
+		"links": [
+			{
+				"kind": "section",
+				"id": "notices",
+				"title": "Notices"
 			}
 		]
 	},

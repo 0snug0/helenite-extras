@@ -306,13 +306,14 @@ The policy is built in `packages/apps-runtime/src/host/frame.ts`. Background job
 | Drop or paste a file | the `drop` and `paste` events |
 | Confirm, prompt, form, menu | `api.ui.modal`, `api.ui.menu`, or the UI kit's `confirm` / `prompt` / `choose` / `form` |
 | Print, save a file | `api.ui.print`, `api.ui.saveFile` |
+| Tell the user something while they are in another program | `api.ui.systemNotification` (the `notifications` permission) |
 | Copy text or a PNG image, open a link | `api.ui.copy`, any `<a href="https://…">`, `window.open(webLink)` on a click, `api.workspace.openUrl` |
 | Images, PDFs and other binary files in the vault | `api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs |
 | Images, PDFs and other binary downloads | `api.net.fetch({ url, as: "bytes" })` resolves a `Uint8Array`, up to 10 MB |
 | Storage | `api.store` |
 | Crypto, canvas, Web Audio | as on any web page |
 
-Not there yet: copying an image, system notifications, showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices.
+Not there yet: showing a file in Finder, the app's own font files and web workers, the user's location, and USB, serial, Bluetooth and HID devices.
 
 ### Opt-in permissions
 
@@ -326,6 +327,7 @@ permissions: [camera, microphone]
 |---|---|---|
 | `network` | connect to any website (saved secrets stay out of reach) | `fetch` and WebSocket over `https:` / `wss:` |
 | `clipboard` | read the clipboard | `api.ui.readClipboard()` |
+| `notifications` | send a Mac notification while Helenite is in the background | `api.ui.systemNotification(title, body)` |
 | `camera`, `microphone` | use them | `navigator.mediaDevices.getUserMedia` |
 | `screen` | record the screen the user picks, every time | `navigator.mediaDevices.getDisplayMedia` |
 | `fullscreen` | go full screen | `el.requestFullscreen()` |
@@ -334,7 +336,21 @@ permissions: [camera, microphone]
 | `eval` | run code it builds from text | `eval`, `new Function` |
 | `folders` | open a folder outside the vault that the user picks | `api.files.pickFolder()`, then `list`, `read`, `write` |
 
-`api.permissions.query(name)` answers `"granted"`, `"denied"` or `"prompt"` without asking; `api.permissions.request(name)` asks. Allowing one reloads the view (not for `clipboard`, `popups` and `folders`), so ask early or keep what the user typed in `api.store`. Never available: Helenite's own window, Node, and another app's data.
+`api.permissions.query(name)` answers `"granted"`, `"denied"` or `"prompt"` without asking; `api.permissions.request(name)` asks. Allowing one reloads the view (not for `clipboard`, `notifications`, `popups` and `folders`), so ask early or keep what the user typed in `api.store`. Never available: Helenite's own window, Node, and another app's data.
+
+#### Notifications
+
+```js
+await api.permissions.request("notifications"); // on a click, while the user is looking
+const sent = await api.ui.systemNotification("Water the ferns", "Last watered 6 days ago.");
+if (!sent) api.ui.notice("Water the ferns"); // Helenite is in front, so nothing was shown
+```
+
+- The first line is always `<App name>: <title>`. `title` is 1 to 80 characters; `body` is optional, up to 200, and may run over several lines. The icon is Helenite's.
+- It resolves `true` when shown and `false` while a Helenite window has focus. At most 5 a minute per app.
+- Clicking it brings Helenite forward, shows the vault and opens the app.
+- Only an open app view can send one, not a job or a service. If macOS has notifications turned off for Helenite, nothing appears and the app cannot tell.
+- Errors (`err.code`): `denied`, `invalid-spec`, `notification-rate`, `unavailable`.
 
 ### Running code the app builds
 
