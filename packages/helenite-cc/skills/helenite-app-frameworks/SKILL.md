@@ -41,7 +41,11 @@ Every app root `.app` is a size container (`container-type: inline-size`), so la
 
 When a narrow panel needs different parts, not only a restyle (a list instead of a table, a stack instead of two columns), draw for the width: `const [ref, format] = useFormat()` on the element whose width counts (`"narrow"` under 480px, `"medium"`, `"wide"` from 760px, or your own `useFormat({ list: 0, board: 640 })`); vanilla uses `const layout = watchFormat(el, draw); draw(layout.format)` (it calls back on changes only, so draw the first format yourself, and `layout.stop()` in the cleanup). Both come from `./helenite/`. Every screen must be usable from wide down to about 300px: check it before reporting.
 
-When a side panel should show a different design, not only a narrower one, branch on the pane: `watchPane(root, render)` from the UI kit gives `compact` (true in a side panel or under 400px), and `api.view.placement` follows a moved tab. Declare the panes in the view's `placement`, and see `docs/dev/panes.md` for what compact keeps.
+A side panel shows the whole app, rearranged, with nothing taken away. When narrow needs a different layout there, branch on the pane: `watchPane(root, render)` from the UI kit gives `compact` (true in a side panel or under 400px), and `api.view.placement` follows a moved tab. Declare `placement: [tab, sidebar, embed]` unless the user asked for desktop only (`[tab]`) or mobile only (`[tab, sidebar]`, one centred column), and see `docs/dev/panes.md`.
+
+## Widgets
+
+A cut-down view is only ever a widget: a second, small view designed size by size (small, medium, large) for a side panel or a note, which opens the full app on a click. When you propose an app's sections and one holds a value worth a glance (a score, a count, the next event), propose widget sizes with it. Rules and recipe: [widgets.md](../helenite-plugin-creator/widgets.md).
 
 ## The layout
 

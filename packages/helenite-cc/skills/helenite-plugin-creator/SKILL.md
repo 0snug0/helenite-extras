@@ -1,6 +1,6 @@
 ---
 name: helenite-plugin-creator
-description: Turn a one-line plugin idea into a built Helenite plugin. Drafts a brief from the prompt, asks a short wizard only for what is unclear (who it is for, scope, surfaces, settings), designs the settings page from the design system, then builds and checks it. Use when the user asks to create, make or build a plugin, including Obsidian-style ones like a dataviewjs-like query plugin.
+description: Turn a one-line plugin idea into a built Helenite plugin. Drafts a brief from the prompt, asks a short wizard only for what is unclear (who it is for, scope, surfaces, screens, widgets, settings), designs the settings page from the design system, then builds and checks it. Use when the user asks to create, make or build a plugin, including Obsidian-style ones like a dataviewjs-like query plugin.
 ---
 
 # Creating a Helenite plugin
@@ -17,7 +17,9 @@ From the prompt, the `[Helenite]` context line and `helenite_context`, fill in e
 | Kind | Plugin; or something lighter: an Apps launcher entry (`apps_add_entry`) for "quick access to X", a vault app for sandboxed UI in one vault (`helenite-apps`) |
 | Scope | **This vault** (`<vault>/.helenite/plugins/<id>/`, `plugin_scaffold` scope `vault`), **Home** (all vaults, scope `global`), or **Home with per-vault settings** (scope `global`) |
 | Account | None, uses an existing account (`app.accounts.call`), or adds an account type (`accounts.js`, see `catalog/plugins/sample-letterboxd-account/README.md`) |
-| Surfaces | Code block (`registerMarkdownCodeBlockProcessor`), post processor (inline syntax), sidebar view, command, ribbon icon, status bar item, settings tab, modal |
+| Surfaces | Code block (`registerMarkdownCodeBlockProcessor`), post processor (inline syntax), view, command, ribbon icon, status bar item, settings tab, modal |
+| Screens | **Reactive** (recommended and the default: the whole plugin at any width, side bar included), **Desktop only** (760px and wider, a tab only, `isDesktopOnly: true`) or **Mobile only** (one column designed for a phone, centred on wider screens) |
+| Widgets | None, or the sizes (Small, Medium, Large), what each shows, its options and what a click opens. See [widgets.md](widgets.md) |
 | Settings | Grouped list of settings with type and default (step 3) |
 | Permissions | `fs:vault`, `net:<host>`, `shell`, `agent:tools`, or none |
 | Form | Single `main.js` or a TypeScript project |
@@ -26,6 +28,8 @@ Defaults that are usually **known**, so do not ask:
 - No external service mentioned → Account: none. A query/render/editor plugin (dataviewjs-like, kanban, calendar) never needs the accounts feature.
 - Tied to this vault's notes, folders or apps → Scope: this vault. A generic capability → Home.
 - Rendering a fenced block → Surface: code block, plus a settings tab if it has options.
+- Screens → Reactive, unless the user says otherwise. Pick Desktop only only if they are sure.
+- Widgets → none, unless asked. When the idea is a value worth a glance (a score, a count, the next event, a status), mark it **unclear** and propose one.
 - Settings: always propose them yourself from what the plugin does and what similar Obsidian plugins expose. The user edits; they do not write the list.
 
 Record the brief in the session note: `summary_update_section {section: 'Plan'}`.
@@ -44,6 +48,10 @@ If **every** row is known, skip to step 3 and say what you assumed in one line. 
 | Settings | defaults hard-wired where nobody would change them | every option the user could reasonably want, each with a description; a reset row |
 | Obsidian | Helenite only, `import { ui } from 'helenite'` | ask in the wizard whether it should also run in Obsidian; if yes, guard `require('helenite')` in a `try` |
 | Done means | it renders and `plugin_logs` is clean | plus a test, a README (install, settings, syntax), version bumped, `docs/dev/publishing.md` checklist |
+
+**Screens** is asked only when the idea suggests it is not meant for every width: one choice, Reactive recommended, and say that Desktop only is hard to use in the side bar or on a phone.
+
+**Widgets**, when unclear, is one step: a `multi` choice of sizes (Small: just the headline; Medium: the headline and one table or chart; Large: fills the side panel, with tabs), an `info` field proposing what each shows, and a `text` field for changes. Picking no size means no widget.
 
 Example wizard for "make a dataviewjs-like plugin" where audience and settings depth are unclear but scope and account are known:
 
@@ -70,7 +78,9 @@ Write the answers into the brief (`summary_update_section {section: 'Decisions'}
 
 ## 3. Design the settings page
 
-Every view is responsive: its layout follows the panel's width as it is resized (`ui.responsive`, `ui.columnGrid`; "Responsive (required)" in `helenite-plugins`), so say in the brief what it shows narrow and wide. For a sidebar view, or any view the user may drag to a side panel, plan both designs (full and compact) as `helenite-plugins` describes under "A design per pane".
+Every view is **reactive** by default: the whole of it works at any width, from a wide tab down to a side bar of about 300px, rearranged with nothing taken away (`ui.responsive`, `ui.watchPane`; "Responsive (required)" in `helenite-plugins`). Say in the brief how it rearranges narrow and wide. Only a Desktop only or Mobile only plugin designs for one width.
+
+A cut-down view is only ever a **widget**. For each widget size, plan what it shows, its empty state and what a click opens, and draw it as a mockup ([widgets.md](widgets.md)).
 
 Turn the settings list into a page plan before writing code, using the mapping in [settings-ui.md](settings-ui.md). The plan is a short outline: sections, each row with its part, key, type and default. For more than about eight settings, or for lists of records, push detail into `ui.settings.subpageRow` pages rather than one long page. Show the outline in the session note (`Plan`); do not ask for approval unless the user wanted to review it.
 

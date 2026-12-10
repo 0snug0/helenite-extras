@@ -1,13 +1,23 @@
 # Designing for panes
 
-A view can be opened in, or dragged to, any pane: the main area, a popout window, the left or right side panel, or the bottom dock. A design that works at 1200px is usually wrong at 300px. So ask which pane the view is in, and draw the design that fits it.
+A view can be opened in, or dragged to, any pane: the main area, a popout window, the left or right side panel, or the bottom dock. A layout that works at 1200px is usually wrong at 300px.
+
+**Build reactive by default:** the whole view works at any width. In a side panel it rearranges, but nothing is taken away. A cut-down view is only ever a [widget](#widgets).
+
+| Screens | What to build |
+| --- | --- |
+| **Reactive** (default) | Every screen and action works from about 300px wide up. Opens in a tab, the side panel or a note |
+| **Desktop only** (only when you are sure) | Designed for 760px and wider. Opens in a tab only; a plugin sets `isDesktopOnly: true` |
+| **Mobile only** | One column designed for a phone, centred on wider screens. Opens in a tab or the side panel |
+
+Helenite has no phone app today, so "phone" means the layout is ready for one.
 
 | `region` | Where | Room | Draw |
 | --- | --- | --- | --- |
-| `main` | A tab, a split, a popout window | Wide, unless split narrow | The full design |
-| `sidebar` (`side`: `left` or `right`) | A side panel | About 300px wide, tall | The compact design |
-| `bottom` | The bottom dock | Wide, short | The full design, scrolling |
-| `embed` | A vault app inside a note | The note's width, the app's own height | Something small and self-contained |
+| `main` | A tab, a split, a popout window | Wide, unless split narrow | The wide layout |
+| `sidebar` (`side`: `left` or `right`) | A side panel | About 300px wide, tall | The whole view, rearranged |
+| `bottom` | The bottom dock | Wide, short | The wide layout, scrolling |
+| `embed` | A vault app inside a note | The note's width, the app's own height | The layout that fits, or a widget |
 
 ## Responsive layouts
 
@@ -79,24 +89,25 @@ The callback runs only when `region`, `side` or `compact` changes, not on every 
 
 ## Patterns
 
-**One view, two designs.** Register one view type and switch inside it. A second "sidebar" view type leaves the wrong design in place when someone drags the tab.
+**One view, two layouts.** Register one view type and switch inside it. A second "sidebar" view type leaves the wrong layout in place when someone drags the tab.
 
 **Keep the data outside the design.** Both designs draw from the same state in your plugin. Switching is then one redraw, and nothing is lost. Keep what the user did to the view (groups closed, "show more") on the view, or in `app.saveLocalStorage`.
 
-**Compact keeps the essentials; the rest is one step away.** Every feature stays reachable, but not all of it is on screen:
+**Rearrange, never remove.** Every feature stays in the narrow layout, even when it takes a click to reach:
 
-| In the full design | In the compact design |
+| In the wide layout | In the narrow layout |
 | --- | --- |
-| A toolbar of buttons and toggles | The one primary action (`ui.button`, "New ticket"), and `ui.moreButton` for the rest |
+| A toolbar of buttons and toggles | The one primary action (`ui.button`, "New ticket"), and `ui.moreButton` with all the rest |
 | A board, or a grid of cards | `ui.listRow` in a `ui.listGroup` per column, with the count in the group's head |
-| A table with several columns | One line per row: the name, one `meta`, a badge only when it matters |
+| A table with several columns | One line per row: the name, one `meta`, a badge only when it matters. The opened row shows the other columns |
 | Buttons on each card | A click that opens the editor (`ui.dialog`), and the row's `menu`, with a `more-horizontal` row action that opens it too (a right-click alone is easy to miss, and a keyboard cannot do it) |
 | A long column | The first ten rows, then "Show more" |
-| Statistics, filters, history | Leave them out, and offer "Open full view" in the ⋯ menu |
+| A side bar of filters | A filter button that opens them (`ui.popover` or `ui.dialog`) |
+| Statistics, history | A `ui.disclosure` under the list, or a screen of their own |
 
-Keep what the user must not miss: an error, or why something is not running, belongs in both designs (`ui.callout`).
+An error, or why something is not running, stays on screen in both (`ui.callout`).
 
-A view's `contentEl` has no padding of its own, so put `hel-page` on the compact design's container (`el.toggleClass('hel-page', compact)`) to keep it off the panel's edges.
+A view's `contentEl` has no padding of its own, so put `hel-page` on the narrow layout's container (`el.toggleClass('hel-page', compact)`) to keep it off the panel's edges.
 
 **Offer the side panel.** Dragging the tab works, but a command and a pane-menu item say that it can be done:
 
@@ -118,11 +129,27 @@ For a menu item, override `onPaneMenu(menu, source)` on the view, add the item, 
 
 **"Open" means the full view.** When both can be open, the ribbon icon and the plain "Open" command should find or make a leaf outside the side panels, and leave a side panel's view where it is. `getLeavesOfType` also returns the side panel's leaf, so filter it out by `getRoot()`.
 
-The core Work queue plugin does all of this: a board in the main area, and in a side panel a "New ticket" button over a list of tickets grouped by status (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`).
+The core Work queue plugin shows the switching: a board in the main area, and in a side panel a "New ticket" button over a list of tickets grouped by status (`plugins/core-work-queue` in the app: `view.ts`, `compact.ts`, `panes.ts`). Its side panel leaves parts of the board out, which is a widget's job, so copy the mechanics and not the cuts.
+
+## Widgets
+
+A widget is a small view designed size by size, for a side panel or a note, that opens the full view on a click. Sizes are Small (about 300 × 160px, one thing at a glance), Medium (about 300 × 280px, plus one table or chart) and Large (the whole side panel, with tabs). It is built from what Helenite has today:
+
+| You want | Vault app | Plugin |
+| --- | --- | --- |
+| A widget in the side panel | A second view in `app.md` (`id: widget`, `placement: [sidebar, embed]`) | A second view type opened in the right sidebar, with a command to add it |
+| A sized widget in a note | The `helenite-app <id>` fence with `view: widget`, `size:`, `height:` | A code block, with the size and options in its body |
+| A "dashboard" for now | A note with several of these, stacked | The same |
+| Click through | `api.workspace.openApp(<own id>, { params })` | Find or make the main-area leaf and set its state |
+| Options (which team) | Fence params in a note; `api.store` for the side panel | Block body in a note; view state in the side panel |
+
+**Not possible yet** (each needs new support in the Helenite app): a dashboard the user arranges, with sized widgets in a grid; a way to declare widgets, their sizes and options; an "Add widget" list; a host-drawn form for options; and per-widget options for a side-panel app view (its params are dropped after load, and `api.store` is shared by every copy).
+
+The rules for designing one and the recipes are in the agent skill's [widgets.md](../../packages/helenite-cc/skills/helenite-plugin-creator/widgets.md).
 
 ## Vault apps
 
-An app's frame is told its placement, not the side: `paneContext` and `watchPane` from `ui-kit.js` give the same `Pane`, with `side: null`. List the panes your app is designed for in the manifest (`placement: [tab, sidebar]`, see [vault-apps.md](./vault-apps.md)).
+An app's frame is told its placement, not the side: `paneContext` and `watchPane` from `ui-kit.js` give the same `Pane`, with `side: null`. A reactive app lists them all in the manifest (`placement: [tab, sidebar, embed]`, see [vault-apps.md](./vault-apps.md)).
 
 ```js
 import { paneContext, watchPane } from "./ui-kit.js";
