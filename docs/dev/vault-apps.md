@@ -349,7 +349,9 @@ permissions: [camera, microphone]
 | `clipboard` | read the clipboard | `api.ui.readClipboard()` |
 | `notifications` | send a Mac notification while Helenite is in the background | `api.ui.systemNotification(title, body)` |
 | `camera`, `microphone` | use them | `navigator.mediaDevices.getUserMedia` |
+| `location` | know where this Mac is (macOS asks too) | `navigator.geolocation` |
 | `screen` | record the screen the user picks, every time | `navigator.mediaDevices.getDisplayMedia` |
+| `devices` | connect to a USB, serial, Bluetooth or HID device the user picks from a list; the pick lasts until Helenite quits | `navigator.usb.requestDevice`, `navigator.serial.requestPort`, `navigator.bluetooth.requestDevice`, `navigator.hid.requestDevice` |
 | `fullscreen` | go full screen | `el.requestFullscreen()` |
 | `popups` | open web pages without a click | `window.open` |
 | `storage` | keep data in browser storage, separate for each app | `localStorage`, IndexedDB |
