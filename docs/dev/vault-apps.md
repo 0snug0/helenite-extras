@@ -215,7 +215,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.data.list(contract)`, `api.data.act(contract, action, record)` | the contract in `data` |
 | `api.ui.modal(spec)`, `api.ui.menu(spec)`, `api.ui.notice(text, { kind?, timeoutMs? })` | nothing: drawn by the host (see the UI kit below, which builds these specs) |
 | `api.ui.icons(names)` | nothing: up to 100 Lucide names in; `{ name: [[tag, attrs], …] }` out, the shapes of a 24x24 stroked icon, with unknown names left out (the UI kit draws them for you) |
-| `api.ui.copy(text)` | nothing: the host writes up to 200,000 characters to the clipboard (a frame has none), on a click (at most 10 in 10 seconds). The kit's `copyText(text)` does it and says "Copied"; pair it with the `copy` standard action |
+| `api.ui.copy(text)`, `api.ui.copy({ png })` | nothing: the host writes the clipboard (a frame has none), on a click (at most 10 in 10 seconds): up to 200,000 characters of text, or a PNG image's bytes (a `Uint8Array` or an `ArrayBuffer`, up to 10 MB), such as `new Uint8Array(await blob.arrayBuffer())` from `canvas.toBlob`. Anything else is refused with `invalid-spec`. An older Helenite takes text only, and copies an image as the text `[object Object]`. The kit's `copyText(text)` copies text and says "Copied"; pair it with the `copy` standard action |
 | `api.ui.print({ svg, widthMm? })` | nothing: the user confirms in the system print dialog. The SVG (up to 1 MB, with its `xmlns`) is drawn as an image, so no script in it runs, centred on a blank page, `widthMm` wide (default 100). Resolves `true` once the dialog has closed, `false` if cancelled. |
 | `api.ui.saveFile({ name, data, encoding })` | nothing: the system save dialog, with `name` (a file name, no folders) filled in; the host writes `data` (`encoding` is `"utf8"` or `"base64"`, up to 10 MB) where the user chose. Resolves `{ saved }`; the app never learns the path. A frame cannot print or download by itself, and `api.vault.write` takes text only, so this is how an app hands out a PNG. One dialog at a time per app (`dialog-open`), at most 5 in 10 seconds (`dialog-rate`); a bad argument is refused with `invalid-spec`. An older Helenite has neither call: check that `api.ui.saveFile` exists before showing a button. |
 | `api.ui.overlay(on)` | nothing: lifts the frame over the whole window, below a host strip (see below) |
@@ -306,7 +306,7 @@ The policy is built in `packages/apps-runtime/src/host/frame.ts`. Background job
 | Drop or paste a file | the `drop` and `paste` events |
 | Confirm, prompt, form, menu | `api.ui.modal`, `api.ui.menu`, or the UI kit's `confirm` / `prompt` / `choose` / `form` |
 | Print, save a file | `api.ui.print`, `api.ui.saveFile` |
-| Copy text, open a link | `api.ui.copy`, any `<a href="https://…">`, `window.open(webLink)` on a click, `api.workspace.openUrl` |
+| Copy text or a PNG image, open a link | `api.ui.copy`, any `<a href="https://…">`, `window.open(webLink)` on a click, `api.workspace.openUrl` |
 | Images, PDFs and other binary files in the vault | `api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs |
 | Images, PDFs and other binary downloads | `api.net.fetch({ url, as: "bytes" })` resolves a `Uint8Array`, up to 10 MB |
 | Storage | `api.store` |
