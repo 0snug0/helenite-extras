@@ -1,11 +1,11 @@
 ---
 name: helenite-idea
-description: Use first when someone describes something they want in Helenite, such as "I want to create a sports app in Helenite" or "I want to track my movies", or asks to make a new app, plugin or theme. Turns the one line into a recommended kind with its reason, one short wizard and drawings to approve, then hands over to build it. Nothing is built before the user approves.
+description: Use first when someone describes something they want in Helenite, such as "I want to create a sports app in Helenite" or "I want to track my movies", or asks to make a new app, plugin or theme. Turns the one line into a recommended kind with its reason, one short wizard and drawings to approve, then hands over to file a work queue initiative (default) or build it. Nothing is built before the user approves.
 ---
 
 # From a one-line idea to something built
 
-The user says what they want in a line. You work out what to make, recommend it, ask only what is still open, draw it, and build what they approve. It works for any idea. The user need not know what a plugin or a vault app is.
+The user says what they want in a line. You work out what to make, recommend it, ask only what is still open, draw it, and file a ticket or build what they approve. It works for any idea. The user need not know what a plugin or a vault app is.
 
 **Build nothing until the user approves the drawings.** No scaffolding, no `plugin_scaffold`, no files besides the design note.
 
@@ -39,7 +39,7 @@ The user always gets the final pick: the wizard asks **What to make** even when 
 
 ## 4. One wizard
 
-Call `mcp__helenite__wizard` once, with at most these four steps, in this order. Skip anything the request already answers. In every choice, put your recommendation first with `recommended: true` and say why in its `description`. The `context` holds your statement from step 1 and the recommendation with its reason (the wizard opens as its own tab).
+Call `mcp__helenite__wizard` once, with at most these five steps, in this order. Skip anything the request already answers. In every choice, put your recommendation first with `recommended: true` and say why in its `description`. The `context` holds your statement from step 1 and the recommendation with its reason (the wizard opens as its own tab).
 
 | Step | Ask | Options |
 | --- | --- | --- |
@@ -47,8 +47,9 @@ Call `mcp__helenite__wizard` once, with at most these four steps, in this order.
 | What it does | A `choice` with `multi: true` | Three to five features you propose, in plain words; recommend the ones a first version needs |
 | What screens is it for? | A `choice`, then a second `choice` "Add a widget?" with `multi: true` | Reactive (recommended: the whole thing at any width, side bar and phone too), Desktop only, Mobile only; widget Small, Medium, Large ([widgets.md](../helenite-plugin-creator/widgets.md)). Picking no size means no widget |
 | Where the information comes from | A `choice` | Your notes, A web service (name it, and say whether it needs a key), Typed by hand |
+| How to build it | A `choice` | Work queue initiative (recommended: file an initiative ticket with tasks from the approved design), Build here now (quick create in this chat) |
 
-Add one `text` field, "Anything else?", on the last step. A theme is only asked the first two steps.
+Add one `text` field, "Anything else?", on the last step. A theme skips the Screens and Information steps.
 
 ```json
 {
@@ -78,7 +79,11 @@ Add one `text` field, "Anything else?", on the last step. A theme is only asked 
       { "type": "choice", "id": "source", "label": "Where does the information come from?", "options": [
         { "label": "Your notes", "description": "One note per film. No key needed.", "recommended": true },
         { "label": "A web service", "description": "Posters and details from a film database. Needs a free key." },
-        { "label": "Typed by hand", "description": "You add films in the app." } ] },
+        { "label": "Typed by hand", "description": "You add films in the app." } ] } ] },
+    { "id": "build", "title": "How to build it", "fields": [
+      { "type": "choice", "id": "build", "label": "How should this be built?", "options": [
+        { "label": "Work queue initiative", "description": "File an initiative ticket with tasks from the approved design.", "recommended": true },
+        { "label": "Build here now", "description": "Build it directly in this chat session." } ] },
       { "type": "text", "id": "more", "label": "Anything else?", "multiline": true } ] }
   ]
 }
@@ -108,7 +113,20 @@ In a queue session there is nobody to answer a wizard: take your recommendations
 
 ## 7. Hand over
 
-The approved note is the design: build what it draws, and do not ask its questions again.
+The approved note is the design. What happens next depends on **How to build it**:
+
+### Work queue initiative (default)
+
+Do not build it in this chat session. File it in the work queue as an initiative with tasks:
+
+1. Create the initiative with `mcp__helenite__queue_add` (`kind: "initiative"`, `requested: true`), summarizing the goal and referencing `Designs/<Name>.md`.
+2. Attach the approved design note with `mcp__helenite__queue_update` (`docs: ["Designs/<Name>.md"]`).
+3. Create child tasks with `mcp__helenite__queue_add` (`parent: <initiative-id>`, `requested: true`) for the parts in the design note (for example: scaffolding and data model, views/screens, widgets and checks).
+4. Tell the user the initiative id and task ids, and stop.
+
+### Build here now
+
+Build what the approved note draws, and do not ask its questions again:
 
 | Kind | Next |
 | --- | --- |
