@@ -11,12 +11,12 @@ import { h, snippet } from "../../docs/render.js";
 
 const SENDS = {
 	queue: {
-		text: "Work Queue", icon: "plus", message: initiativeRequest,
+		text: "Work Queue", icon: "plus", variant: "primary", message: initiativeRequest,
 		title: "Add it to your work queue. It is designed and built in the background.",
 		done: "Filed in the work queue. Follow it on the board.", notice: "Filed in the work queue",
 	},
 	quick: {
-		text: "Quick Create", icon: "zap", variant: "primary", message: brief,
+		text: "Quick Create", icon: "zap", message: brief,
 		title: "Start now in a chat. Your agent asks a few questions, shows drawings, then builds.",
 		done: "Sent to your agent. Follow it in the chat.", notice: "Sent to your agent",
 	},

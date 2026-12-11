@@ -140,14 +140,14 @@ ${numbered.join("\n")}`;
 export function brief(p) {
 	if (p.kind === "idea") return briefTask(p);
 	return `Before you scaffold, build, install, reload or write anything, ask me one question with the wizard tool (mcp__helenite__wizard) and wait for my answer: "How should this ${NOUN[p.kind]} go ahead?"
+- Add to queue (recommended): file the brief as an initiative in the work queue, and build nothing.
 - Quick start: build it now, following the brief's steps in order.
-- Add to queue: write the brief as one ticket in the work queue, and build nothing.
 
 Then do only the path I choose. Nothing from the other path runs.
 
-Quick start: do every step of the brief below, in order.
+Add to queue: call queue_add once, with kind: "initiative", the title "${initiativeTitle(p)}" and the brief between <brief> and </brief> (without those tags), word for word, as its body. Then reply with the new initiative's id and stop. Do not scaffold, write, build, install, reload or check anything.
 
-Add to queue: call queue_add once, with the title "${initiativeTitle(p)}" and the brief between <brief> and </brief> (without those tags), word for word, as its body. Then reply with the new ticket's id and stop. Do not scaffold, write, build, install, reload or check anything.
+Quick start: do every step of the brief below, in order.
 
 <brief>
 ${briefTask(p)}

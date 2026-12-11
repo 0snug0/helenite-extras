@@ -224,16 +224,16 @@ test('the brief asks quick start or add to queue before any scaffold, build or w
     const question = text.indexOf(`"How should this ${noun} go ahead?"`);
     assert.ok(question >= 0, `${kind}: the question is asked`);
     assert.match(text, /ask me one question with the wizard tool/, kind);
+    assert.match(text, /- Add to queue \(recommended\): file the brief as an initiative in the work queue, and build nothing\./, kind);
     assert.match(text, /- Quick start: build it now/, kind);
-    assert.match(text, /- Add to queue: write the brief as one ticket in the work queue, and build nothing\./, kind);
     // Nothing that scaffolds, writes or builds comes before the question.
     assert.ok(question < text.indexOf('\n1. '), `${kind}: the question comes before the first step (the scaffold)`);
     assert.ok(question < text.indexOf('<brief>'), `${kind}: the question comes before the brief`);
     // Quick start runs the brief's steps as they are today.
     assert.ok(text.includes(`<brief>\n${briefTask(p)}\n</brief>`), `${kind}: quick start has the same steps`);
     assert.match(text, /Quick start: do every step of the brief below, in order\./, kind);
-    // Add to queue files the brief as a ticket and stops there.
-    assert.match(text, /Add to queue: call queue_add once, with the title "Make the .*Reading list"/, kind);
+    // Add to queue files the brief as an initiative and stops there.
+    assert.match(text, /Add to queue: call queue_add once, with kind: "initiative", the title "Make the .*Reading list"/, kind);
     assert.match(text, /Do not scaffold, write, build, install, reload or check anything\./, kind);
   }
   // An idea keeps its own flow: no choice, helenite-idea asks first.
