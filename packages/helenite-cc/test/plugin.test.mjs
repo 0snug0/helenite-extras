@@ -74,6 +74,22 @@ test('idea skill recommends a kind, asks a wizard, draws mockups and waits for a
   }
 });
 
+test('idea skill hands an approved design to the work queue as an initiative with tasks', () => {
+  const md = readFileSync(join(root, 'skills/helenite-idea/SKILL.md'), 'utf8');
+  const queue = md.split('### Work queue initiative (default)')[1].split('### Build here now')[0];
+  assert.match(queue, /`kind: "initiative"`/);
+  assert.match(queue, /\*\*Approved decisions\*\*[\s\S]*\*\*Rules every task follows\*\*/);
+  assert.match(queue, /`parent: <initiative id>`, `priority: 3`/);
+  assert.match(queue, /a `model`, `blockers`/);
+  for (const table of ['Vault app task', 'Plugin task', 'Theme task']) {
+    assert.match(queue, new RegExp(`\\| ${table} \\| Blocked by \\|[\\s\\S]*?\\| Final check:[^\\n]*\\| every other task \\|`), table);
+  }
+  assert.match(queue, /Leave it all in Backlog/);
+  assert.match(queue, /`Initiative: <id>`/);
+  assert.match(queue, /`section: "Changes"`/);
+  assert.match(queue, /no app, plugin or theme files/);
+});
+
 test('apps skill covers multi-page apps, read-only deep links and the app-pages template', () => {
   const md = readFileSync(join(root, 'skills/helenite-apps/SKILL.md'), 'utf8');
   assert.match(md, /## Multi-page apps/);

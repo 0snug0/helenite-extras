@@ -1,6 +1,6 @@
 ---
 name: helenite-idea
-description: Use first when someone describes something they want in Helenite, such as "I want to create a sports app in Helenite" or "I want to track my movies", or asks to make a new app, plugin or theme. Turns the one line into a recommended kind with its reason, one short wizard and drawings to approve, then hands over to file a work queue initiative (default) or build it. Nothing is built before the user approves.
+description: Use first when someone describes something they want in Helenite, such as "I want to create a sports app in Helenite" or "I want to track my movies", or asks to make a new app, plugin or theme. Turns the one line into a recommended kind with its reason, one short wizard and drawings to approve, then turns the approved design into a work queue initiative with tasks (default) or builds it. Nothing is built before the user approves.
 ---
 
 # From a one-line idea to something built
@@ -47,7 +47,7 @@ Call `mcp__helenite__wizard` once, with at most these five steps, in this order.
 | What it does | A `choice` with `multi: true` | Three to five features you propose, in plain words; recommend the ones a first version needs |
 | What screens is it for? | A `choice`, then a second `choice` "Add a widget?" with `multi: true` | Reactive (recommended: the whole thing at any width, side bar and phone too), Desktop only, Mobile only; widget Small, Medium, Large ([widgets.md](../helenite-plugin-creator/widgets.md)). Picking no size means no widget |
 | Where the information comes from | A `choice` | Your notes, A web service (name it, and say whether it needs a key), Typed by hand |
-| How to build it | A `choice` | Work queue initiative (recommended: file an initiative ticket with tasks from the approved design), Build here now (quick create in this chat) |
+| How to build it | A `choice` | Work queue initiative (recommended: an initiative with one task per piece of work), Build here now (quick create in this chat) |
 
 Add one `text` field, "Anything else?", on the last step. A theme skips the Screens and Information steps.
 
@@ -82,7 +82,7 @@ Add one `text` field, "Anything else?", on the last step. A theme skips the Scre
         { "label": "Typed by hand", "description": "You add films in the app." } ] } ] },
     { "id": "build", "title": "How to build it", "fields": [
       { "type": "choice", "id": "build", "label": "How should this be built?", "options": [
-        { "label": "Work queue initiative", "description": "File an initiative ticket with tasks from the approved design.", "recommended": true },
+        { "label": "Work queue initiative", "description": "File an initiative with one task per piece of work, to start when you like.", "recommended": true },
         { "label": "Build here now", "description": "Build it directly in this chat session." } ] },
       { "type": "text", "id": "more", "label": "Anything else?", "multiline": true } ] }
   ]
@@ -113,16 +113,64 @@ In a queue session there is nobody to answer a wizard: take your recommendations
 
 ## 7. Hand over
 
-The approved note is the design. What happens next depends on **How to build it**:
+The approved note is the design. What happens next depends on **How to build it**. If that question was not asked or answered, take the work queue.
 
 ### Work queue initiative (default)
 
-Do not build it in this chat session. File it in the work queue as an initiative with tasks:
+Turn the design into one initiative with one task per piece of work. The only file you edit is the design note: no scaffolding, no `plugin_scaffold`, no app, plugin or theme files.
 
-1. Create the initiative with `mcp__helenite__queue_add` (`kind: "initiative"`, `requested: true`), summarizing the goal and referencing `Designs/<Name>.md`.
-2. Attach the approved design note with `mcp__helenite__queue_update` (`docs: ["Designs/<Name>.md"]`).
-3. Create child tasks with `mcp__helenite__queue_add` (`parent: <initiative-id>`, `requested: true`) for the parts in the design note (for example: scaffolding and data model, views/screens, widgets and checks).
-4. Tell the user the initiative id and task ids, and stop.
+**1. The initiative.** `mcp__helenite__queue_add` with `kind: "initiative"`, `priority: 3`, `requested: true` and this body:
+
+```markdown
+**Design:** `Designs/<Name>.md` (approved). Build what it draws; do not ask its questions again.
+
+**Approved decisions**
+- <one line each: the kind, features, screens, widget sizes, data sources, anything else the user said>
+
+**Rules every task follows**
+- Read the design note first, and load `helenite-build-workflow`.
+- Build only this task's part. If the design does not settle something, ask; do not redesign.
+- Controls come from the design system, colours and spacing from theme variables.
+- Every screen works with the tab's Back and Forward buttons.
+```
+
+Then attach the note: `mcp__helenite__queue_update` with `docs: ["Designs/<Name>.md"]`.
+
+**2. The tasks.** One `mcp__helenite__queue_add` each, with `parent: <initiative id>`, `priority: 3`, `requested: true`, a `model`, `blockers`, and a body that names the part of the design it builds and how to tell it is done. `model` is `sonnet` for routine work and `opus` for risky work: a web service or key, writing to or migrating the user's notes, anything hard to undo.
+
+Add them in the order below, so each blocker has an id before a task names it. "One per" means one ticket each: two screens are two tasks, two widget sizes are two tasks.
+
+| Vault app task | Blocked by |
+| --- | --- |
+| Scaffold the app (`helenite-app-frameworks`), build it and open it | nothing |
+| One per data source or reference set the app reads, including the note format it uses | the scaffold |
+| One per screen in the design | the scaffold, and the data it shows |
+| One per widget size in the design | the screen whose data it shows |
+| One per "create entry" control (an add button and its form) | its screen |
+| Final check: design check, Back and Forward walk, screenshots in light and dark, `plugin_logs` empty | every other task |
+
+| Plugin task | Blocked by |
+| --- | --- |
+| Scaffold the plugin (`helenite-plugin-creator`), build it and load it | nothing |
+| One per data source it reads | the scaffold |
+| One per view, code block, command or status bar item in the design | the scaffold, and the data it shows |
+| One per widget size in the design | the view whose data it shows |
+| The settings tab, if it has settings | the scaffold |
+| Final check: design check, Back and Forward walk, screenshots in light and dark, `plugin_logs` empty | every other task |
+
+| Theme task | Blocked by |
+| --- | --- |
+| Scaffold the theme (the [theme guide](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/themes.md)) with its colour variables, light and dark | nothing |
+| One per part the design restyles beyond colours (type, side bars, tabs) | the scaffold |
+| Final check: design check, screenshots in light and dark | every other task |
+
+Leave out a row the design has nothing for.
+
+**3. Leave it all in Backlog.** The user starts tickets. Never move one to another status, and never work one in this session.
+
+**4. Record the id.** Add a line `Initiative: <id>` under the design note's title, and add the initiative and task ids to the session note with `mcp__helenite__summary_update_section` (`section: "Changes"`, `mode: "append"`). In a git vault, commit the design note alone, so each task's worktree has it.
+
+Tell the user the initiative id and task ids, and stop. In a queue session, then close your own ticket with `queue_close`, outcome done.
 
 ### Build here now
 
