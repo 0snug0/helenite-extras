@@ -19,6 +19,9 @@ for (const rel of CODE_RULES) {
   mkdirSync(join(vendorDir, rel, '..'), { recursive: true });
   copyFileSync(join(extrasRoot, rel), join(vendorDir, rel));
 }
+// The vault ignore catalog, read by --adopt.
+mkdirSync(join(vendorDir, 'rules'), { recursive: true });
+copyFileSync(join(extrasRoot, 'rules/vault-gitignore.json'), join(vendorDir, 'rules/vault-gitignore.json'));
 // The design-system check, bundled, so a vault without helenite-extras can run it: vendor/scripts/design-check.mjs.
 writeFileSync(join(vendorDir, 'scripts/design-check.mjs'), await designCheckBundle());
 console.log(`wrote ${vendorDir}/helenite.d.ts, ui-kit.js, pages-router.js, pages-shell.js, helenite.css, packages.json, scripts/design-check.mjs and ${CODE_RULES.join(', ')}`);

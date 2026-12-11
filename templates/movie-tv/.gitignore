@@ -4,3 +4,20 @@ __pycache__/
 .DS_Store
 .trash/
 99_Internal/Data/movie-recs-draft.json
+
+# >>> helenite-managed >>>
+# Kept up to date by Helenite: edit outside this block, not inside it.
+.helenite/
+.obsidian/
+/Chats/
+.env.*
+*.log
+.emit-*
+.omc/
+.claude/worktrees/
+.claude/settings.local.json
+.superpowers/
+.gemini/
+.codex/
+.scratch/
+# <<< helenite-managed <<<

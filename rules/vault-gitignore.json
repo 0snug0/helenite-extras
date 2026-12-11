@@ -1,0 +1,17 @@
+{
+  "$comment": "The one list of paths a vault keeps out of git: Helenite's own state, local and OS files, and the scratch folders agents leave. ensureGitignore (scripts/vault-gitignore.mjs, and the desktop app's copy) writes it into a managed block of .gitignore at createVault, vault open and harness launch; create-helenite, the templates' .gitignore and rules/code-rules.json read or are checked against it. Each agent entry is a harness id, matching the ignorePaths the harness declares in @helenite/harnesses: add a harness's paths here when it is added there.",
+  "version": 1,
+  "groups": {
+    "helenite": [".helenite/", ".obsidian/", ".trash/", "/Chats/"],
+    "local": [".DS_Store", ".env", ".env.*", "*.log", ".emit-*"]
+  },
+  "agents": {
+    "omc": [".omc/"],
+    "claude": [".claude/worktrees/", ".claude/settings.local.json"],
+    "superpowers": [".superpowers/"],
+    "gemini": [".gemini/"],
+    "codex": [".codex/"],
+    "shared": [".scratch/"]
+  },
+  "knownFolders": [".git", ".github", ".gitignore", ".gitattributes"]
+}

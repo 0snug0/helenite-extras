@@ -1,0 +1,19 @@
+# >>> helenite-managed >>>
+# Kept up to date by Helenite: edit outside this block, not inside it.
+.helenite/
+.obsidian/
+.trash/
+/Chats/
+.DS_Store
+.env
+.env.*
+*.log
+.emit-*
+.omc/
+.claude/worktrees/
+.claude/settings.local.json
+.superpowers/
+.gemini/
+.codex/
+.scratch/
+# <<< helenite-managed <<<
