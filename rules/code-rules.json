@@ -27,7 +27,10 @@
     ".git",
     ".claude",
     ".omc",
-    ".helenite"
+    ".helenite",
+    ".superpowers",
+    ".gemini",
+    ".codex"
   ],
   "exemptFilePattern": "\\.(test|spec|d)\\.[cm]?[jt]sx?$|\\.min\\.(js|css)$",
   "generated": {

@@ -3,11 +3,14 @@
 // (<vault>/Apps/<Name>/ with src/, package.json and a git-ignored build/). The old project is only read, never changed.
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import { codeRulesFile } from './assets.mjs';
 
 // Left in the app folder without being in the way: the manifest (replaced), the old built copies (deleted), a build/ and the rest.
 const ALLOWED = new Set(['app.md', 'view.js', 'view.css', '.omc', '.DS_Store', 'build']);
 // Never copied, at any depth; and only at the project's root.
-const SKIP_ANYWHERE = new Set(['node_modules', '.git', '.omc', '.superpowers', '__pycache__', '.DS_Store']);
+// The agent folders come from the vault ignore catalog (rules/vault-gitignore.json), the one list.
+const agentFolders = Object.values(JSON.parse(readFileSync(codeRulesFile('rules/vault-gitignore.json'), 'utf8')).agents).flat().map((p) => p.split('/')[0]).filter((p) => p.startsWith('.'));
+const SKIP_ANYWHERE = new Set(['node_modules', '.git', '__pycache__', '.DS_Store', ...agentFolders]);
 const SKIP_AT_ROOT = new Set(['helenite.json', 'view.js', 'view.css', 'build']);
 const IGNORED = ['node_modules/', 'build/'];
 
@@ -69,7 +72,7 @@ export function adopt(projectArg, { dryRun = false } = {}) {
     if (/appDir|helenite\.json/.test(text)) warnings.push('vite.config.mjs does not match the known shape: it was copied as it is. Point build.outDir at build/ in the app folder (join(here, "build")).');
   }
 
-  say(`copy ${list.length} file${list.length === 1 ? '' : 's'} (not node_modules, .git, helenite.json, the built view.js/view.css, build/, .omc, .superpowers, __pycache__)`);
+  say(`copy ${list.length} file${list.length === 1 ? '' : 's'} (not node_modules, .git, helenite.json, the built view.js/view.css, build/, agent folders such as .omc and .superpowers, __pycache__)`);
   say('app.md replaces the one in the app folder');
   for (const n of stale) say(`delete the old built ${n} in the app folder`);
   if (rewrite) say('rewrite vite.config.mjs: it builds into build/ now and no longer copies app.md');
