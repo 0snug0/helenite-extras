@@ -74,3 +74,16 @@ export function globalToSave(edited: Settings, global: Settings, vaultFile: unkn
   for (const k of OVERRIDE_KEYS) if (k in o) (out as unknown as Record<string, unknown>)[k] = global[k];
   return out;
 }
+
+/** The vault file's content with `key` set to `value` (or removed when `value` is undefined). Other keys are kept. */
+export function withOverride(vaultFile: unknown, key: keyof VaultOverride, value: VaultOverride[keyof VaultOverride] | undefined): Record<string, unknown> {
+  const base = (vaultFile !== null && typeof vaultFile === 'object' && !Array.isArray(vaultFile) ? { ...(vaultFile as Record<string, unknown>) } : {}) as Record<string, unknown>;
+  if (value === undefined) delete base[key];
+  else base[key] = value;
+  return base;
+}
+
+/** Whether this vault's file overrides `key`. */
+export function isOverridden(vaultFile: unknown, key: keyof VaultOverride): boolean {
+  return key in parseOverride(vaultFile);
+}

@@ -12,3 +12,13 @@ export async function readVaultFile(app: App): Promise<unknown> {
     return null;
   }
 }
+
+/** Writes the per-vault override file; an empty object removes it so the vault falls back to the global defaults. */
+export async function writeVaultFile(app: App, data: Record<string, unknown>): Promise<void> {
+  const path = overridePath(app.vault.configDir);
+  if (Object.keys(data).length === 0) {
+    if (await app.vault.adapter.exists(path)) await app.vault.adapter.remove(path);
+    return;
+  }
+  await app.vault.adapter.write(path, JSON.stringify(data, null, 2));
+}

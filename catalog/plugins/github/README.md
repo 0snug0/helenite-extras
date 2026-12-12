@@ -21,10 +21,20 @@ Copy `dist/` into `<vault>/.helenite/plugins/github/` (or Home's plugins folder)
 
 ## Settings
 
-- **Repository folder**: the git repository. Empty uses this vault's folder.
-- **GitHub CLI**: the `gh` command or its full path.
-- **Pull requests to show**: open, closed, merged or all; **Pull request limit** and **Commit limit** (1 to 100).
-- **Show the branch and its pull request** in the status bar.
+The plugin installs globally. Its defaults live in the plugin's `data.json`; a vault can override four of them in `<configDir>/github.json`, and the vault's value wins.
+
+- **Repository folder**: the git repository. Empty uses this vault's folder. Overridable.
+- **Pull requests to show**: open, closed, merged or all. Overridable.
+- **Pull request limit** and **Commit limit** (1 to 100). Overridable.
+- **GitHub CLI**: the `gh` command or its full path. Global only. Auth is `gh auth login`; no token is stored.
+- **Show the branch and its pull request** in the status bar. Global only.
+
+Each overridable row says whether it is "Override for this vault." or "Global default." An editing row changes the override when there is one, otherwise the global default. The pin icon overrides the row in this vault with its current value; the reset icon removes the override. Removing the last one deletes `github.json`.
+
+## Widgets
+
+- The `github-widget` view (command "Add the GitHub widget to the side panel") shows small, medium or large by its height.
+- A `github-widget` code block in a note takes `size:`, `repo:` and `state:` lines. A click opens the full view.
 
 ## Develop
 
@@ -36,4 +46,4 @@ npm run typecheck
 npm run check:size
 ```
 
-Source is in `src/`: `parse.ts` (pure parsing, tested), `gh.ts` (runs `gh` and `git`), `nav.ts` (view state, `openGithub`), `store.ts` (shared cache), `view/` (the view, toolbar), `screens/` (lists, item detail), `settings-tab.ts`, `main.ts`.
+Source is in `src/`: `parse.ts` (pure parsing, tested), `gh.ts` (runs `gh` and `git`), `nav.ts` (view state, `openGithub`), `store.ts` (shared cache), `view/` (the view, toolbar), `screens/` (lists, item detail), `widget/` (side-panel widget and note block), `settings.ts` and `settings-files.ts` (global defaults and the per-vault file), `settings-tab.ts`, `main.ts`.

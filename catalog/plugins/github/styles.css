@@ -200,6 +200,7 @@
   flex-direction: column;
 }
 
+/* hel-ignore restyle: the flex chain needs min-height 0 so the rows scroll inside the side panel, not the card */
 .github-widget-pane .github-widget.is-large .hel-card-body {
   display: flex;
   flex-direction: column;

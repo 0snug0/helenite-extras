@@ -1,8 +1,8 @@
 // github: a more integrated GitHub view for Helenite. Start with README.md.
 import { Plugin, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
-import { globalToSave, mergeSettings, withDefaults, type Settings } from './settings';
-import { readVaultFile } from './settings-files';
+import { globalToSave, isOverridden, mergeSettings, withDefaults, withOverride, type Settings, type VaultOverride } from './settings';
+import { readVaultFile, writeVaultFile } from './settings-files';
 import { store } from './store';
 import { GithubView } from './view/github-view';
 import { VIEW_GITHUB, openGithub, openInSidebar } from './nav';
@@ -54,6 +54,31 @@ export default class GithubPlugin extends Plugin {
     const next = globalToSave(this.settings, withDefaults(this.saved), this.vaultFile);
     this.saved = next;
     await this.saveData(next);
+  }
+
+  /** The saved global defaults (what the settings fall back to without a vault override). */
+  globalSettings(): Settings {
+    return withDefaults(this.saved);
+  }
+
+  /** Whether this vault's `github.json` overrides `key`. */
+  isOverridden(key: keyof VaultOverride): boolean {
+    return isOverridden(this.vaultFile, key);
+  }
+
+  /** Sets one overridable setting where it lives now: in the vault file when overridden, else in the global defaults. */
+  async setValue<K extends keyof VaultOverride>(key: K, value: Settings[K]): Promise<void> {
+    this.settings[key] = value;
+    if (this.isOverridden(key)) await this.writeOverride(key, value);
+    else await this.save();
+  }
+
+  /** Overrides `key` in this vault with `value`, or with `undefined` removes the override (back to the global default). */
+  async writeOverride<K extends keyof VaultOverride>(key: K, value: Settings[K] | undefined): Promise<void> {
+    this.vaultFile = withOverride(this.vaultFile, key, value);
+    await writeVaultFile(this.app, this.vaultFile as Record<string, unknown>);
+    this.settings = mergeSettings(this.saved, this.vaultFile);
+    store.invalidate();
   }
 
   /** Shows the widget in the right side panel, reusing one that is already there. */

@@ -108,3 +108,15 @@ describe('vault settings', () => {
     expect(globalToSave(edited, global, { repoPath: '/v' })).toMatchObject({ repoPath: '/g', ghPath: 'gh2', prLimit: 10 });
   });
 });
+
+import { isOverridden, withOverride } from '../src/settings';
+import { describe as d2, expect as e2, it as i2 } from 'vitest';
+d2('override helpers', () => {
+  i2('sets, keeps other keys and removes', () => {
+    const a = withOverride({ prLimit: 5 }, 'repoPath', '/x');
+    e2(a).toEqual({ prLimit: 5, repoPath: '/x' });
+    e2(isOverridden(a, 'repoPath')).toBe(true);
+    e2(withOverride(a, 'repoPath', undefined)).toEqual({ prLimit: 5 });
+    e2(isOverridden(null, 'prLimit')).toBe(false);
+  });
+});
