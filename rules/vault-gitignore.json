@@ -11,7 +11,7 @@
     "superpowers": [".superpowers/"],
     "gemini": [".gemini/"],
     "codex": [".codex/"],
-    "shared": [".scratch/"]
+    "shared": [".scratch/", ".agents/"]
   },
   "knownFolders": [".git", ".github", ".gitignore", ".gitattributes"]
 }

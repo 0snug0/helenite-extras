@@ -67,3 +67,10 @@ test('rules/code-rules.json exempts every agent and Helenite folder in the catal
     for (const f of folders) assert.ok(exemptDirs.includes(f), `${rel} lacks ${f}`);
   }
 });
+
+test('.agents/ is in the catalog, written to an empty file, and never reported as unignored afterwards', () => {
+  assert.ok(catalogPaths(catalog).includes('.agents/'));
+  const r = ensureGitignore('', catalog);
+  assert.deepEqual(r.added.slice().sort(), catalogPaths(catalog).slice().sort());
+  assert.deepEqual(unknownDotFolders(['.agents'], r.text, catalog), []);
+});

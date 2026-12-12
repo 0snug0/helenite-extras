@@ -20,4 +20,5 @@ __pycache__/
 .gemini/
 .codex/
 .scratch/
+.agents/
 # <<< helenite-managed <<<
