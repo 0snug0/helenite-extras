@@ -8,6 +8,8 @@ import { GithubView } from './view/github-view';
 import { VIEW_GITHUB, openGithub, openInSidebar } from './nav';
 import { GithubSettingTab } from './settings-tab';
 import { ghContext } from './context';
+import { GithubWidgetView, VIEW_WIDGET } from './widget/view';
+import { renderBlock } from './widget/block';
 
 export default class GithubPlugin extends Plugin {
   /** The settings in use: global defaults with this vault's `github.json` on top. */
@@ -20,6 +22,9 @@ export default class GithubPlugin extends Plugin {
   async onload(): Promise<void> {
     await this.loadSettings();
     this.registerView(VIEW_GITHUB, (leaf: WorkspaceLeaf) => new GithubView(leaf, this));
+    this.registerView(VIEW_WIDGET, (leaf: WorkspaceLeaf) => new GithubWidgetView(leaf, this));
+    this.registerMarkdownCodeBlockProcessor('github-widget', (source, el, ctx) => renderBlock(this, source, el, ctx));
+    this.addCommand({ id: 'add-widget', name: 'Add the GitHub widget to the side panel', callback: () => void this.addWidget() });
     // The ribbon opens the full view; in a side panel the same view just draws compact.
     this.addRibbonIcon('git-pull-request', 'GitHub', () => void openGithub(this.app, { screen: 'pulls' }));
     this.addCommand({ id: 'open', name: 'Open the GitHub view', callback: () => void openGithub(this.app, { screen: 'pulls' }) });
@@ -49,6 +54,15 @@ export default class GithubPlugin extends Plugin {
     const next = globalToSave(this.settings, withDefaults(this.saved), this.vaultFile);
     this.saved = next;
     await this.saveData(next);
+  }
+
+  /** Shows the widget in the right side panel, reusing one that is already there. */
+  async addWidget(): Promise<void> {
+    const existing = this.app.workspace.getLeavesOfType(VIEW_WIDGET)[0];
+    const leaf = existing ?? this.app.workspace.getRightLeaf(false);
+    if (!leaf) return;
+    await leaf.setViewState({ type: VIEW_WIDGET, active: true });
+    await this.app.workspace.revealLeaf(leaf);
   }
 
   /** Reloads every open GitHub view. */
