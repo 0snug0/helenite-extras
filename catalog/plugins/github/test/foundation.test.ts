@@ -44,7 +44,7 @@ describe('openGithub', () => {
 });
 
 describe('GithubStore', () => {
-  const ctx = { cwd: '/repo', ghPath: 'gh' };
+  const ctx = { app: {} as never, cwd: '/repo', account: '', repo: '' };
   function source(overrides: Partial<Source> = {}): Source {
     return {
       listPulls: vi.fn(async () => []), getPull: vi.fn(), currentPull: vi.fn(async () => null),
@@ -95,8 +95,8 @@ describe('GithubStore', () => {
 
 describe('vault settings', () => {
   it('lets the vault file win and ignores bad values', () => {
-    const s = mergeSettings({ repoPath: '/g', prLimit: 10, showStatusBar: false }, { repoPath: '/v', prState: 'merged', prLimit: 500, commitLimit: 'x', ghPath: 'evil' });
-    expect(s).toMatchObject({ repoPath: '/v', prState: 'merged', prLimit: 100, commitLimit: 30, ghPath: 'gh', showStatusBar: false });
+    const s = mergeSettings({ repoPath: '/g', prLimit: 10, showStatusBar: false }, { repoPath: '/v', prState: 'merged', prLimit: 500, commitLimit: 'x', accountLabel: 'evil' });
+    expect(s).toMatchObject({ repoPath: '/v', prState: 'merged', prLimit: 100, commitLimit: 30, accountLabel: '', showStatusBar: false });
   });
   it('uses the global settings without a vault file', () => {
     expect(mergeSettings(null, null)).toEqual(DEFAULT_SETTINGS);
@@ -104,8 +104,8 @@ describe('vault settings', () => {
   });
   it('keeps overridden values out of data.json', () => {
     const global = withDefaults({ repoPath: '/g', prLimit: 10 });
-    const edited = { ...mergeSettings({ repoPath: '/g', prLimit: 10 }, { repoPath: '/v' }), ghPath: 'gh2', repoPath: '/v' };
-    expect(globalToSave(edited, global, { repoPath: '/v' })).toMatchObject({ repoPath: '/g', ghPath: 'gh2', prLimit: 10 });
+    const edited = { ...mergeSettings({ repoPath: '/g', prLimit: 10 }, { repoPath: '/v' }), accountLabel: 'gh2', repoPath: '/v' };
+    expect(globalToSave(edited, global, { repoPath: '/v' })).toMatchObject({ repoPath: '/g', accountLabel: 'gh2', prLimit: 10 });
   });
 });
 

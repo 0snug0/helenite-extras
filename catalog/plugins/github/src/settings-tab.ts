@@ -44,11 +44,20 @@ export class GithubSettingTab extends PluginSettingTab {
       'Empty uses this vault’s folder.',
     );
     new Setting(repo)
-      .setName('GitHub CLI')
-      .setDesc('The command for gh, signed in with "gh auth login". No token is stored.')
+      .setName('GitHub repository')
+      .setDesc('owner/name of the pull requests. Empty uses this folder’s origin remote.')
       .addText((t) =>
-        t.setPlaceholder('gh').setValue(s.ghPath).onChange(async (v) => {
-          s.ghPath = v.trim() || 'gh';
+        t.setPlaceholder('owner/name').setValue(s.repo).onChange(async (v) => {
+          s.repo = v.trim();
+          await p.save();
+        }),
+      );
+    new Setting(repo)
+      .setName('GitHub account')
+      .setDesc('The account label from Settings, Accounts, turned on for this vault. Empty uses the only one available. No token is stored here.')
+      .addText((t) =>
+        t.setPlaceholder('Personal').setValue(s.accountLabel).onChange(async (v) => {
+          s.accountLabel = v.trim();
           await p.save();
         }),
       );
