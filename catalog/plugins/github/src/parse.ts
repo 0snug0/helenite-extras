@@ -1,4 +1,4 @@
-// Turns the output of `gh` and `git` into plain objects. No Obsidian or Helenite imports, so the tests run under Node.
+// Turns GitHub API results (`app.accounts.git`) and `git` output into plain objects. No Obsidian or Helenite imports, so the tests run under Node.
 
 export type PrState = 'open' | 'closed' | 'merged' | 'all';
 
@@ -48,50 +48,63 @@ export interface CommitDetail {
 /** The field separator git's `--format` output uses (ASCII unit separator, never in a commit message in practice). */
 export const SEP = '\x1f';
 
-function list(raw: unknown, what: string): any[] {
-  if (!Array.isArray(raw)) throw new Error(`${what} did not return a list.`);
-  return raw;
+/** The slice of `app.accounts.git` results the plugin reads (see Helenite's GitApi). */
+export interface ApiPrSummary {
+  number: number;
+  state: string;
+  draft: boolean;
+  author: string;
+  base: string;
+  updatedAt: string;
+  url: string;
+  untrusted: { title: string; head: string };
 }
 
-function toPullSummary(r: any): PullSummary {
+export interface ApiPr extends ApiPrSummary {
+  checks?: { checks?: { state: string; untrusted: { name: string } }[] };
+  untrusted: ApiPrSummary['untrusted'] & {
+    body?: string;
+    comments?: { author: string; createdAt: string; untrusted: { body: string } }[];
+    files?: { path: string; additions?: number; deletions?: number }[];
+  };
+}
+
+export function toPullSummary(r: ApiPrSummary): PullSummary {
   return {
     number: Number(r.number),
-    title: String(r.title ?? ''),
-    state: String(r.state ?? ''),
-    isDraft: Boolean(r.isDraft),
-    author: String(r.author?.login ?? ''),
+    title: String(r.untrusted?.title ?? ''),
+    state: String(r.state ?? '').toUpperCase(),
+    isDraft: Boolean(r.draft),
+    author: String(r.author ?? ''),
     updatedAt: String(r.updatedAt ?? ''),
-    headRefName: String(r.headRefName ?? ''),
+    headRefName: String(r.untrusted?.head ?? ''),
     url: String(r.url ?? ''),
   };
 }
 
-export function parsePulls(json: string): PullSummary[] {
-  return list(JSON.parse(json), 'gh pr list').map(toPullSummary);
-}
-
-export function parsePull(json: string): PullDetail {
-  const r = JSON.parse(json);
+export function toPullDetail(r: ApiPr): PullDetail {
+  const files = r.untrusted?.files ?? [];
+  const comments = r.untrusted?.comments ?? [];
   return {
     ...toPullSummary(r),
-    body: String(r.body ?? ''),
-    baseRefName: String(r.baseRefName ?? ''),
-    createdAt: String(r.createdAt ?? ''),
-    additions: Number(r.additions ?? 0),
-    deletions: Number(r.deletions ?? 0),
-    changedFiles: Number(r.changedFiles ?? 0),
-    reviewDecision: String(r.reviewDecision ?? ''),
-    labels: list(r.labels ?? [], 'labels').map((l) => String(l.name)),
-    comments: list(r.comments ?? [], 'comments').map((c) => ({
-      author: String(c.author?.login ?? ''),
-      createdAt: String(c.createdAt ?? ''),
-      body: String(c.body ?? ''),
-    })),
-    checks: list(r.statusCheckRollup ?? [], 'statusCheckRollup').map((c) => ({
-      name: String(c.name ?? c.context ?? ''),
-      conclusion: String(c.conclusion || c.state || c.status || ''),
-    })),
+    body: String(r.untrusted?.body ?? ''),
+    baseRefName: String(r.base ?? ''),
+    // The API's pull request has no creation time: the last update stands in for it.
+    createdAt: String(r.updatedAt ?? ''),
+    additions: files.reduce((n, f) => n + Number(f.additions ?? 0), 0),
+    deletions: files.reduce((n, f) => n + Number(f.deletions ?? 0), 0),
+    changedFiles: files.length,
+    reviewDecision: '',
+    labels: [],
+    comments: comments.map((c) => ({ author: String(c.author ?? ''), createdAt: String(c.createdAt ?? ''), body: String(c.untrusted?.body ?? '') })),
+    checks: (r.checks?.checks ?? []).map((c) => ({ name: String(c.untrusted?.name ?? ''), conclusion: String(c.state ?? '') })),
   };
+}
+
+/** `owner/repo` out of a git remote URL (https, ssh or scp style), or null when it is not a GitHub remote. */
+export function repoFromRemote(url: string): string | null {
+  const m = /github\.com[:/]+([^/\s]+)\/([^/\s]+?)(?:\.git)?\/?$/.exec(url.trim());
+  return m ? `${m[1]}/${m[2]}` : null;
 }
 
 /** Output of `git log --pretty=format:%H SEP %h SEP %an SEP %aI SEP %s`, one commit per line. */

@@ -130,7 +130,7 @@ export default class GithubPlugin extends Plugin {
       el.title = 'Open the pull request of this branch';
     } catch {
       el.setText('GitHub');
-      el.title = 'Not a git repository, or gh is not set up. Check the GitHub settings.';
+      el.title = 'Not a git repository. Check the GitHub settings.';
     }
   }
 }
