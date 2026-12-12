@@ -139,7 +139,7 @@
       "id": "github",
       "name": "GitHub",
       "kind": "plugin",
-      "description": "A GitHub view: a sidebar with the repository's pull requests and commits, and their details in the main pane, with Back and Forward. Uses the GitHub CLI (gh) you are already signed in to.",
+      "description": "One GitHub view of the repository's pull requests and commits that works in the main area or a side panel, with Back and Forward, a side-panel widget and a note code block. Settings are global with per-vault overrides. Uses the GitHub CLI (gh) you are already signed in to.",
       "author": "0snug0",
       "path": "catalog/plugins/github/dist",
       "files": [
