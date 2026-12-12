@@ -22,6 +22,7 @@ After writing a design, spec or plan doc, ask for approval with `mcp__helenite__
 - `review.doc` (vault path), optional `review.summary`, and `review.sections` (1-12): `heading` (unique), `summary`, optional `concept` (a short explanation of a pattern the user may not know), optional `options` (2-4 of `label`, `description`, `recommended`). Add `options` only for a real alternative, and mark exactly one `recommended`.
 - Result: `{ answers: { <heading>: <label | "Looks good" | "Change: <text>" | "Other: <text>"> }, approved }`; `approved` is true when every section is `Looks good` or its recommended option. Or `{ cancelled: true }`.
 - After edits, re-ask with only the changed sections.
+- In a work-queue ticket session the approval can also be answered from the Claude mobile app. The host turns on Remote Control for the session and shows a countdown badge on the card; after `approvalMobileFallbackSeconds` (default 300) with no answer it pushes the question, options and a PNG of each `mockup` block in the doc (max 4, so draw screens as `mockup` blocks). The first answer wins, desktop or mobile, and the result has the same shape. Chats are unchanged.
 
 ```
 mcp__helenite__ask({ review: { doc: "Docs/design.md", summary: "Storage and naming.", sections: [
