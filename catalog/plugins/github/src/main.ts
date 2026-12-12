@@ -1,20 +1,24 @@
 // github: a more integrated GitHub view for Helenite. Start with README.md.
 import { Plugin, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
-import { withDefaults, type Settings } from './settings';
+import { globalToSave, mergeSettings, withDefaults, type Settings } from './settings';
+import { readVaultFile } from './settings-files';
+import { store } from './store';
 import { GithubSidebarView, VIEW_SIDEBAR } from './sidebar-view';
 import { GithubDetailView, VIEW_DETAIL, openDetail } from './detail-view';
 import { GithubSettingTab } from './settings-tab';
 import { ghContext } from './context';
-import { currentBranch, currentPull } from './gh';
 
 export default class GithubPlugin extends Plugin {
+  /** The settings in use: global defaults with this vault's `github.json` on top. */
   declare settings: Settings;
+  private saved: unknown = null;
+  private vaultFile: unknown = null;
   private statusEl: HTMLElement | null = null;
   private timer: number | null = null;
 
   async onload(): Promise<void> {
-    this.settings = withDefaults(await this.loadData());
+    await this.loadSettings();
     this.registerView(VIEW_SIDEBAR, (leaf: WorkspaceLeaf) => new GithubSidebarView(leaf, this));
     this.registerView(VIEW_DETAIL, (leaf: WorkspaceLeaf) => new GithubDetailView(leaf, this));
     this.addRibbonIcon('git-pull-request', 'GitHub', () => void this.openSidebar());
@@ -34,8 +38,18 @@ export default class GithubPlugin extends Plugin {
     this.statusEl?.remove();
   }
 
+  /** Reads data.json and the vault file again. */
+  async loadSettings(): Promise<void> {
+    this.saved = await this.loadData();
+    this.vaultFile = await readVaultFile(this.app);
+    this.settings = mergeSettings(this.saved, this.vaultFile);
+  }
+
+  /** Saves to data.json; a setting this vault overrides keeps its global value there. */
   async save(): Promise<void> {
-    await this.saveData(this.settings);
+    const next = globalToSave(this.settings, withDefaults(this.saved), this.vaultFile);
+    this.saved = next;
+    await this.saveData(next);
   }
 
   async openSidebar(): Promise<void> {
@@ -47,6 +61,8 @@ export default class GithubPlugin extends Plugin {
 
   /** Reloads every open sidebar. */
   async refresh(): Promise<void> {
+    await this.loadSettings();
+    store.invalidate();
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_SIDEBAR)) {
       await (leaf.view as unknown as { reload?: () => Promise<void> }).reload?.();
     }
@@ -60,7 +76,7 @@ export default class GithubPlugin extends Plugin {
 
   async openCurrentPull(): Promise<void> {
     try {
-      const pr = await currentPull(ghContext(this.app, this.settings));
+      const pr = await store.currentPull(ghContext(this.app, this.settings), { force: true });
       if (!pr) return void ui.notice('This branch has no pull request.');
       await openDetail(this.app, { kind: 'pull', number: pr.number });
     } catch (e) {
@@ -79,8 +95,8 @@ export default class GithubPlugin extends Plugin {
     el.show();
     try {
       const ctx = ghContext(this.app, this.settings);
-      const branch = await currentBranch(ctx);
-      const pr = await currentPull(ctx).catch(() => null);
+      const branch = await store.currentBranch(ctx);
+      const pr = await store.currentPull(ctx).catch(() => null);
       el.setText(pr ? `${branch} · PR #${pr.number}` : branch);
       el.title = 'Open the pull request of this branch';
     } catch {
