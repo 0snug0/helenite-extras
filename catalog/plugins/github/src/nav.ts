@@ -30,6 +30,11 @@ interface Splits {
   rightSplit?: Root;
 }
 
+/** True when the leaf sits in a side panel. */
+export function isInSidePanel(app: App, leaf: WorkspaceLeaf): boolean {
+  return !isMain(app, leaf);
+}
+
 /** True when the leaf sits in the main area, not in a side panel. */
 function isMain(app: App, leaf: WorkspaceLeaf): boolean {
   const { leftSplit, rightSplit } = app.workspace as unknown as Splits;
@@ -45,5 +50,16 @@ export async function openGithub(app: App, state: GithubState): Promise<Workspac
   const leaf = app.workspace.getLeavesOfType(VIEW_GITHUB).find((l) => isMain(app, l)) ?? app.workspace.getLeaf('tab');
   await leaf.setViewState({ type: VIEW_GITHUB, state: { ...parseState(state) }, active: true });
   app.workspace.revealLeaf(leaf);
+  return leaf;
+}
+
+/** Shows the GitHub view in the right side panel, where it draws compact. Moves `from` there, or reuses a panel leaf. */
+export async function openInSidebar(app: App, from?: WorkspaceLeaf): Promise<WorkspaceLeaf | null> {
+  const state = parseState(from ? (from.view as unknown as { getState(): unknown }).getState() : { screen: 'pulls' });
+  const leaf = app.workspace.getRightLeaf(false);
+  if (!leaf) return null;
+  await leaf.setViewState({ type: VIEW_GITHUB, state: { ...state }, active: true });
+  app.workspace.revealLeaf(leaf);
+  if (from) from.detach();
   return leaf;
 }

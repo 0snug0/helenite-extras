@@ -1,6 +1,6 @@
 # github
 
-A GitHub view for Helenite. The sidebar lists this repository's pull requests and commits. Clicking one opens its details in the main pane, where Back and Forward move between items.
+A GitHub view for Helenite: one `github` view that lists this repository's pull requests and commits and opens each item. The screen is the view's state, so Back and Forward walk list, pull request and commit. It works at any width: in a side panel, or under 400px, it draws compact (short tab labels, one line per row, Facts and Checks folded away, extra buttons behind a menu).
 
 ## Install
 
@@ -13,9 +13,10 @@ Copy `dist/` into `<vault>/.helenite/plugins/github/` (or Home's plugins folder)
 
 ## Use
 
-- Ribbon icon, or "Open the GitHub sidebar": the sidebar with **Pull requests** and **Commits** tabs.
+- Ribbon icon, or "Open the GitHub view": the full view with **Pull requests** and **Commits** tabs.
+- "Open in right sidebar", or the tab's menu: the same view in the side panel.
 - "Open a pull request by number", "Open the pull request of this branch".
-- "Refresh the GitHub sidebar".
+- "Refresh the GitHub view".
 - The status bar shows the current branch and its pull request; click it to open that pull request.
 
 ## Settings
@@ -35,4 +36,4 @@ npm run typecheck
 npm run check:size
 ```
 
-Source is in `src/`: `parse.ts` (pure parsing, tested), `gh.ts` (runs `gh` and `git`), `sidebar-view.ts`, `detail-view.ts`, `settings-tab.ts`, `main.ts`.
+Source is in `src/`: `parse.ts` (pure parsing, tested), `gh.ts` (runs `gh` and `git`), `nav.ts` (view state, `openGithub`), `store.ts` (shared cache), `view/` (the view, toolbar), `screens/` (lists, item detail), `settings-tab.ts`, `main.ts`.

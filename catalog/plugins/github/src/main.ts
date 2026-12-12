@@ -4,8 +4,8 @@ import { ui } from 'helenite';
 import { globalToSave, mergeSettings, withDefaults, type Settings } from './settings';
 import { readVaultFile } from './settings-files';
 import { store } from './store';
-import { GithubSidebarView, VIEW_SIDEBAR } from './sidebar-view';
-import { GithubDetailView, VIEW_DETAIL, openDetail } from './detail-view';
+import { GithubView } from './view/github-view';
+import { VIEW_GITHUB, openGithub, openInSidebar } from './nav';
 import { GithubSettingTab } from './settings-tab';
 import { ghContext } from './context';
 
@@ -19,13 +19,12 @@ export default class GithubPlugin extends Plugin {
 
   async onload(): Promise<void> {
     await this.loadSettings();
-    this.registerView(VIEW_SIDEBAR, (leaf: WorkspaceLeaf) => new GithubSidebarView(leaf, this));
-    this.registerView(VIEW_DETAIL, (leaf: WorkspaceLeaf) => new GithubDetailView(leaf, this));
-    this.addRibbonIcon('git-pull-request', 'GitHub', () => void this.openSidebar());
-    this.addCommand({ id: 'open-sidebar', name: 'Open the GitHub sidebar', callback: () => void this.openSidebar() });
-    this.addCommand({ id: 'refresh', name: 'Refresh the GitHub sidebar', callback: () => void this.refresh() });
-    this.addCommand({ id: 'open-pull', name: 'Open a pull request by number', callback: () => void this.openPullByNumber() });
-    this.addCommand({ id: 'current-pull', name: 'Open the pull request of this branch', callback: () => void this.openCurrentPull() });
+    this.registerView(VIEW_GITHUB, (leaf: WorkspaceLeaf) => new GithubView(leaf, this));
+    // The ribbon opens the full view; in a side panel the same view just draws compact.
+    this.addRibbonIcon('git-pull-request', 'GitHub', () => void openGithub(this.app, { screen: 'pulls' }));
+    this.addCommand({ id: 'open', name: 'Open the GitHub view', callback: () => void openGithub(this.app, { screen: 'pulls' }) });
+    this.addCommand({ id: 'open-sidebar', name: 'Open in right sidebar', callback: () => void openInSidebar(this.app) });
+    this.addCommand({ id: 'refresh', name: 'Refresh the GitHub view', callback: () => void this.refresh() });
     this.addSettingTab(new GithubSettingTab(this.app, this));
     this.statusEl = this.addStatusBarItem();
     this.statusEl.addClass('github-status');
@@ -52,33 +51,24 @@ export default class GithubPlugin extends Plugin {
     await this.saveData(next);
   }
 
-  async openSidebar(): Promise<void> {
-    const leaf = this.app.workspace.getRightLeaf(false);
-    if (!leaf) return;
-    await leaf.setViewState({ type: VIEW_SIDEBAR, active: true });
-    this.app.workspace.revealLeaf(leaf);
-  }
-
-  /** Reloads every open sidebar. */
+  /** Reloads every open GitHub view. */
   async refresh(): Promise<void> {
     await this.loadSettings();
     store.invalidate();
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_SIDEBAR)) {
-      await (leaf.view as unknown as { reload?: () => Promise<void> }).reload?.();
-    }
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_GITHUB)) await (leaf.view as GithubView).load();
   }
 
   async openPullByNumber(): Promise<void> {
     const raw = await ui.prompt(this.app, { title: 'Open a pull request', label: 'Pull request number', placeholder: '42', action: 'Open' });
     const number = Number.parseInt(String(raw ?? '').replace(/^#/, ''), 10);
-    if (Number.isFinite(number)) await openDetail(this.app, { kind: 'pull', number });
+    if (Number.isFinite(number)) await openGithub(this.app, { screen: 'pull', number });
   }
 
   async openCurrentPull(): Promise<void> {
     try {
       const pr = await store.currentPull(ghContext(this.app, this.settings), { force: true });
       if (!pr) return void ui.notice('This branch has no pull request.');
-      await openDetail(this.app, { kind: 'pull', number: pr.number });
+      await openGithub(this.app, { screen: 'pull', number: pr.number });
     } catch (e) {
       ui.notice((e as Error).message, { kind: 'error' });
     }

@@ -1,8 +1,8 @@
 // The two columns of the detail view: the side rail (facts, checks, files) and the main content (description, comments).
 import { ui } from 'helenite';
-import type { Markdown } from './markdown';
-import type { CommitDetail, PullDetail } from './parse';
-import { ago, checkTone } from './context';
+import type { Markdown } from '../markdown';
+import type { CommitDetail, PullDetail } from '../parse';
+import { ago, checkTone } from '../context';
 
 export function renderPullBody(side: HTMLElement, main: HTMLElement, pr: PullDetail, md: Markdown): void {
   ui.keyValue(side, [

@@ -3,8 +3,8 @@
  * Colours, type and spacing come from the design-system parts and Obsidian's variables; only the layout is here.
  */
 
-/* The detail view fills its tab. The header stays put; the two columns below scroll on their own. */
-.github-detail {
+/* The view fills its tab. The toolbar stays put; the body below scrolls (lists) or splits in columns (items). */
+.github-view {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -96,4 +96,46 @@
 .github-md img,
 .github-md table {
   max-width: 100%;
+}
+
+.github-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.github-body.is-scroll {
+  display: block;
+  overflow-y: auto;
+}
+
+.github-toolbar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-3);
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.github-toolbar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.github-toolbar-gap {
+  flex: 1 1 auto;
+}
+
+/* Narrow: one column that scrolls as a whole. */
+.github-split.is-compact {
+  flex-direction: column;
+}
+
+.github-split.is-compact .github-main {
+  flex: 1 1 auto;
+  max-height: none;
+  overflow-y: auto;
 }
