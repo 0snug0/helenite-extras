@@ -39,7 +39,7 @@ function drawHead(el: HTMLElement, item: Item): void {
   if (item.kind === 'pull') {
     const pr = item.data;
     head.createEl('h2', { cls: 'github-title', text: pr.title });
-    head.createDiv({ cls: 'github-meta', text: `${pr.author} · opened ${ago(pr.createdAt)} · ${pr.headRefName} → ${pr.baseRefName}` });
+    head.createDiv({ cls: 'github-meta', text: `${pr.author} · updated ${ago(pr.updatedAt)} · ${pr.headRefName} → ${pr.baseRefName}` });
   } else {
     const c = item.data;
     head.createEl('h2', { cls: 'github-title', text: c.subject });

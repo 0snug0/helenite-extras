@@ -6,8 +6,6 @@ import { ago, checkTone } from '../context';
 
 export function renderPullBody(side: HTMLElement, main: HTMLElement, pr: PullDetail, md: Markdown): void {
   ui.keyValue(side, [
-    { key: 'Review', value: pr.reviewDecision || 'None' },
-    { key: 'Labels', value: pr.labels },
     { key: 'Changes', value: `+${pr.additions} −${pr.deletions}` },
     { key: 'Files', value: `${pr.changedFiles}` },
     { key: 'Updated', value: ago(pr.updatedAt) },

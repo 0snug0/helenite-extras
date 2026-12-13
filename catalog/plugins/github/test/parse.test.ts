@@ -1,34 +1,56 @@
 import { describe, expect, it } from 'vitest';
-import { parseCommitDetail, parseCommits, parsePull, parsePulls, SEP } from '../src/parse';
+import { parseCommitDetail, parseCommits, repoFromRemote, SEP, toPullDetail, toPullSummary } from '../src/parse';
+import { withBinPaths } from '../src/git';
 import { withDefaults, DEFAULT_SETTINGS } from '../src/settings';
 
-describe('parsePulls', () => {
-  it('reads the list of gh pr list --json', () => {
-    const json = JSON.stringify([
-      { number: 7, title: 'Fix login', state: 'OPEN', isDraft: true, author: { login: 'ann' }, updatedAt: '2026-12-01T10:00:00Z', headRefName: 'fix/login', url: 'https://github.com/o/r/pull/7' },
-    ]);
-    expect(parsePulls(json)).toEqual([
-      { number: 7, title: 'Fix login', state: 'OPEN', isDraft: true, author: 'ann', updatedAt: '2026-12-01T10:00:00Z', headRefName: 'fix/login', url: 'https://github.com/o/r/pull/7' },
-    ]);
-  });
+const apiPr = {
+  number: 7, state: 'open', draft: true, author: 'ann', base: 'main', updatedAt: '2026-12-01T10:00:00Z', url: 'https://github.com/o/r/pull/7',
+  untrusted: { title: 'Fix login', head: 'fix/login' },
+};
 
-  it('refuses output that is not a list', () => {
-    expect(() => parsePulls('{}')).toThrow(/did not return a list/);
+describe('toPullSummary', () => {
+  it('maps the API pull request to the list row', () => {
+    expect(toPullSummary(apiPr)).toEqual({
+      number: 7, title: 'Fix login', state: 'OPEN', isDraft: true, author: 'ann', updatedAt: '2026-12-01T10:00:00Z', headRefName: 'fix/login', url: 'https://github.com/o/r/pull/7',
+    });
   });
 });
 
-describe('parsePull', () => {
-  it('reads checks, comments and labels, with missing fields as empty', () => {
-    const pr = parsePull(JSON.stringify({
-      number: 3, title: 'T', state: 'MERGED', isDraft: false, author: { login: 'bo' },
-      labels: [{ name: 'bug' }], comments: [{ author: { login: 'cy' }, createdAt: 'x', body: 'hi' }],
-      statusCheckRollup: [{ name: 'build', conclusion: 'FAILURE' }, { context: 'lint', state: 'PENDING' }],
-    }));
-    expect(pr.labels).toEqual(['bug']);
+describe('toPullDetail', () => {
+  it('reads checks, comments and file totals, with missing fields as empty', () => {
+    const pr = toPullDetail({
+      ...apiPr, state: 'merged',
+      checks: { checks: [{ state: 'failure', untrusted: { name: 'build' } }, { state: 'pending', untrusted: { name: 'lint' } }] },
+      untrusted: {
+        ...apiPr.untrusted,
+        comments: [{ author: 'cy', createdAt: 'x', untrusted: { body: 'hi' } }],
+        files: [{ path: 'a', additions: 3, deletions: 1 }, { path: 'b', additions: 2 }],
+      },
+    });
+    expect(pr.state).toBe('MERGED');
+    expect(pr.baseRefName).toBe('main');
     expect(pr.comments).toEqual([{ author: 'cy', createdAt: 'x', body: 'hi' }]);
-    expect(pr.checks).toEqual([{ name: 'build', conclusion: 'FAILURE' }, { name: 'lint', conclusion: 'PENDING' }]);
+    expect(pr.checks).toEqual([{ name: 'build', conclusion: 'failure' }, { name: 'lint', conclusion: 'pending' }]);
+    expect([pr.additions, pr.deletions, pr.changedFiles]).toEqual([5, 1, 2]);
     expect(pr.body).toBe('');
-    expect(pr.additions).toBe(0);
+  });
+});
+
+describe('repoFromRemote', () => {
+  it.each([
+    ['https://github.com/0snug0/helenite-extras.git', '0snug0/helenite-extras'],
+    ['git@github.com:0snug0/helenite-extras.git', '0snug0/helenite-extras'],
+    ['https://x-token@github.com/o/r', 'o/r'],
+    ['ssh://git@github.com/o/r.git', 'o/r'],
+  ])('reads %s', (url, repo) => expect(repoFromRemote(url)).toBe(repo));
+
+  it('is null for another host', () => expect(repoFromRemote('https://gitlab.com/o/r.git')).toBeNull());
+});
+
+describe('withBinPaths', () => {
+  it('appends the Homebrew folders once', () => {
+    expect(withBinPaths('/usr/bin:/bin')).toBe('/usr/bin:/bin:/opt/homebrew/bin:/usr/local/bin');
+    expect(withBinPaths(undefined)).toBe('/opt/homebrew/bin:/usr/local/bin:/usr/bin');
   });
 });
 

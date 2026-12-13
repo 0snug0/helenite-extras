@@ -2,10 +2,10 @@ import type { App } from 'obsidian';
 import type { Settings } from './settings';
 import type { GhContext } from './gh';
 
-/** Where `gh` and git run: the repository folder from the settings, or this vault's folder. */
+/** Where git runs (the repository folder, or this vault's folder), and which account and repository the pull requests come from. */
 export function ghContext(app: App, s: Settings): GhContext {
   const adapter = app.vault.adapter as { getBasePath?: () => string };
-  return { cwd: s.repoPath.trim() || adapter.getBasePath?.() || '.', ghPath: s.ghPath.trim() || 'gh' };
+  return { app, cwd: s.repoPath.trim() || adapter.getBasePath?.() || '.', account: s.accountLabel.trim(), repo: s.repo.trim() };
 }
 
 export function ago(iso: string): string {

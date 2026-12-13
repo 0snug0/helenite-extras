@@ -11,3 +11,9 @@ A queue of tasks, each with a status, a log and the branch it was built on. You 
 **Where it lives**
 
 - `core-work-queue`
+
+**Design approvals on your phone**
+
+- A ticket session that asks for a design approval is switched to Claude Remote Control, and the approval tab shows a countdown badge.
+- With no answer after `approvalMobileFallbackSeconds` (default 300), the host pushes the question, the options and an image of each `mockup` block in the doc (up to 4) to the Claude mobile app, once.
+- Answer on the desktop or the phone: the first answer wins and the session carries on. Chats are unchanged.

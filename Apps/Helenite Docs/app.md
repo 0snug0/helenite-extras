@@ -18,7 +18,7 @@ views:
 
 A guide to Helenite's features for people who have not used it yet and people who have.
 
-- **Write**: the markdown workspace, vaults and Home, files, properties and boards, import.
+- **Write**: the markdown workspace, vaults, files, properties and boards, import.
 - **Agents**: the chat over Claude Code, the AI Harness, session notes, interactive questions, the IDE and MCP bridge, reusable agents, subagents and the inbox.
 - **Plan and ship**: the Work Queue, interactive design docs, the web browser, the Git manager, accounts, usage and local models.
 - **Build apps**: micro-apps, connectors, the design system, `create-helenite`, publishing at a `name.helenite.app` address, and the build loop.

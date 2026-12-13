@@ -1,4 +1,4 @@
-// One cache over gh.ts for the view, the widgets and the status bar. Keyed by repository folder,
+// One cache over the GitHub account and git calls (gh.ts) for the view, the widgets and the status bar. Keyed by repository folder,
 // de-duplicates calls in flight and tells subscribers when data changes.
 import * as gh from './gh';
 import type { GhContext } from './gh';
@@ -78,7 +78,7 @@ export class GithubStore {
   }
 
   private keyOf(c: GhContext, key: string): string {
-    return `${c.cwd}\n${key}`;
+    return `${c.cwd}\n${c.account}|${c.repo}\n${key}`;
   }
 
   private load<T>(c: GhContext, key: string, fetch: () => Promise<T>, o?: FetchOptions): Promise<T> {

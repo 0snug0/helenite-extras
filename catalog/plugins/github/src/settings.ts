@@ -4,8 +4,10 @@ import type { PrState } from './parse';
 export interface Settings {
   /** The git repository's folder. Empty means this vault's folder. */
   repoPath: string;
-  /** The GitHub CLI command (`gh`, or a full path). It must be signed in with `gh auth login`. */
-  ghPath: string;
+  /** The GitHub account to use, as labelled in Settings, Accounts. Empty uses the only one this vault may use. */
+  accountLabel: string;
+  /** `owner/repo` of the pull requests. Empty reads it from the repository's origin remote. */
+  repo: string;
   prState: PrState;
   prLimit: number;
   commitLimit: number;
@@ -14,7 +16,8 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   repoPath: '',
-  ghPath: 'gh',
+  accountLabel: '',
+  repo: '',
   prState: 'open',
   prLimit: 30,
   commitLimit: 30,
@@ -33,7 +36,8 @@ export function withDefaults(saved: unknown): Settings {
   const s = (saved !== null && typeof saved === 'object' ? saved : {}) as Partial<Settings>;
   return {
     repoPath: typeof s.repoPath === 'string' ? s.repoPath : DEFAULT_SETTINGS.repoPath,
-    ghPath: typeof s.ghPath === 'string' && s.ghPath.trim() ? s.ghPath : DEFAULT_SETTINGS.ghPath,
+    accountLabel: typeof s.accountLabel === 'string' ? s.accountLabel.trim() : DEFAULT_SETTINGS.accountLabel,
+    repo: typeof s.repo === 'string' ? s.repo.trim() : DEFAULT_SETTINGS.repo,
     prState: PR_STATES.includes(s.prState as PrState) ? (s.prState as PrState) : DEFAULT_SETTINGS.prState,
     prLimit: clamp(s.prLimit, DEFAULT_SETTINGS.prLimit),
     commitLimit: clamp(s.commitLimit, DEFAULT_SETTINGS.commitLimit),

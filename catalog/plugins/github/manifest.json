@@ -3,7 +3,7 @@
   "name": "github",
   "version": "0.1.0",
   "minAppVersion": "1.4.0",
-  "description": "One view of this repository's pull requests and commits, with each item's details, that works in the main area or a side panel. Includes a side-panel widget and a note code block. Settings are global with per-vault overrides. Uses the GitHub CLI (gh) you are already signed in to.",
+  "description": "One view of this repository's pull requests and commits, with each item's details, that works in the main area or a side panel. Includes a side-panel widget and a note code block. Settings are global with per-vault overrides. Reads GitHub through the GitHub account connected in Helenite; git supplies the commit history.",
   "author": "0snug0",
   "isDesktopOnly": false,
   "helenite": "^0.1.0",
