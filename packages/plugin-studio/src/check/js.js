@@ -64,7 +64,8 @@ export function lex(source, { jsx = false } = {}) {
 	};
 	const regexEnd = () => {
 		let inClass = false;
-		for (let j = i + 1; j < source.length; j++) {
+		// No expression is this long; unbounded, a long line of `/[` takes forever.
+		for (let j = i + 1, stop = Math.min(source.length, i + 5000); j < stop; j++) {
 			const c = source[j];
 			if (c === "\\") j++;
 			else if (c === "\n") return -1;

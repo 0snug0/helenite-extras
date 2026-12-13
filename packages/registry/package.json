@@ -12,5 +12,8 @@
       "default": "./src/index.js"
     },
     "./fixture": "./fixtures/index.json"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
   }
 }

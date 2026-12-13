@@ -105,3 +105,34 @@ export function isHttpsUrl(value: unknown): boolean;
 export function validateEntry(entry: unknown, id?: string): string[];
 export function validateMaintainer(json: unknown): string[];
 export function toCatalog(entries: RegistryEntry[]): { version: 1; entries: CatalogEntry[] };
+
+/** What scripts/registry/ read of one item, for scanItem. */
+export interface ScanFile {
+  name: string;
+  size: number;
+  /** null when not read (too big). */
+  text: string | null;
+  sha256?: string;
+}
+
+export interface ScanItem {
+  files: ScanFile[];
+  license?: string | null;
+  released?: string | null;
+  changelog?: Change[];
+  tests?: boolean;
+  /** Whether there is source to read, so minified code can be compared with it. */
+  hasSource?: boolean;
+  dependencies?: Health['dependencies'];
+  /** Findings the reader made, such as a repository with no release. */
+  problems?: Finding[];
+  /** Nothing could be read: only `problems` is reported about the files. */
+  unreadable?: boolean;
+}
+
+export const MAX_FILE_BYTES: number;
+export const WARN_BYTES: number;
+export function scanItem(input: { entry: RegistryEntry; item: ScanItem; maintainer: Maintainer; communityIds: Set<string>; now?: Date }): IndexEntry;
+
+export const LOCKFILES: string[];
+export function lockedPackages(name: string, text: string, importer?: string): { name: string; version: string }[];

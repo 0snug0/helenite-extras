@@ -2,7 +2,7 @@
 export const KINDS = ['plugin', 'theme', 'app', 'design-system'];
 export const ROOTS = ['catalog/', 'templates/'];
 export const ID = /^[a-z0-9][a-z0-9-]*$/;
-const REPO = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const REPO = /^(?!\.\.?\/)[A-Za-z0-9_.-]+\/(?!\.\.?$)[A-Za-z0-9_.-]+$/;
 
 /** A relative path inside the repository: no leading slash or drive, no empty, `.` or `..` segment, no backslash. */
 export function safeRelative(p) {
