@@ -27,13 +27,13 @@ Publishing puts a vault or an app at a web address, for anyone or only the peopl
 4. Check **What is uploaded** (**Show files** lists them). The eye button previews it in your browser, from your computer.
 5. **Publish**.
 
-Each publication has its own address. **Publish changes** uploads a new version; the old one stays live until the new one is whole, and if the upload fails. Changes to your notes are not uploaded until you publish again.
+Each publication has its own address. **Publish changes** uploads a new version; the old one stays live until the new one is fully uploaded, and stays live if the upload fails. Changes to your notes are not uploaded until you publish again.
 
 The `...` menu has **Open as me**, **Who can see it**, **Deployments** (the last 10 versions, to roll back to) and **Stop publishing**, which deletes the site and its files from Helenite.
 
 ### Sites
 
-A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app.
+A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the vault. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app.
 
 ## What is uploaded
 
