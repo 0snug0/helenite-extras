@@ -1,7 +1,7 @@
 import type { ButtonVariant } from "./button";
 
 export type ActionId =
-  | "back" | "close" | "reset" | "useDefault" | "editInHome" | "configure" | "turnOff" | "delete" | "open"
+  | "back" | "close" | "reset" | "useDefault" | "editInSettings" | "configure" | "turnOff" | "delete" | "open"
   | "remove" | "add" | "moveUp" | "moveDown" | "reconnect" | "copy";
 
 /**
@@ -13,7 +13,7 @@ export const STANDARD_ACTIONS: Record<ActionId, { icon: string; label: string; v
   close: { icon: "x", label: "Close", variant: "icon" },
   reset: { icon: "rotate-ccw", label: "Reset", variant: "link" },
   useDefault: { icon: "undo-2", label: "Use Default", variant: "link" },
-  editInHome: { icon: "home", label: "Edit in Home", variant: "link" },
+  editInSettings: { icon: "arrow-up-right", label: "Edit in Settings", variant: "icon" },
   configure: { icon: "settings", label: "Configure", variant: "icon" },
   turnOff: { icon: "power", label: "Turn off", variant: "icon" },
   delete: { icon: "trash-2", label: "Delete", variant: "danger" },

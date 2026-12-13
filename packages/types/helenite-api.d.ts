@@ -228,7 +228,7 @@ declare global {
     /** The error text to show, or null when the vault can be created. */
     validateVault(v: import('@helenite/harnesses').NewVault): Promise<string | null>;
     /** Creates and opens the vault, then launches the default harness in it. */
-    createVault(v: import('@helenite/harnesses').NewVault): Promise<{ id: string; name: string; root: string; isHome: boolean }[]>;
+    createVault(v: import('@helenite/harnesses').NewVault): Promise<{ id: string; name: string; root: string }[]>;
     /** Clones a template repo into staging. Resolves `{ error }` rather than rejecting. */
     stageTemplate(url: string): Promise<{ token: string; manifest: HeleniteTemplateManifest } | { error: string }>;
     /** Drops a staged template and its files. */

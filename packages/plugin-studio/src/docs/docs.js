@@ -2798,9 +2798,9 @@ export const GUIDES = [
 									"Dropping an override so the default applies"
 								],
 								[
-									"`editInHome`",
-									"Link: Edit in Home",
-									"Sending the user to where a Home setting lives"
+									"`editInSettings`",
+									"Icon: arrow-up-right",
+									"Sending the user to where a setting under You is changed"
 								],
 								[
 									"`configure`",

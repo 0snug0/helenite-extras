@@ -1,19 +1,20 @@
 // Settings → Secrets: lists secret *names*, shows set / not set, lets the user type a value (written straight to the
 // keychain) or remove it. Values are never displayed or read back. Mountable by Session I or the lead:
 // `app.setting.addCoreSettingTab(createSecretsSettingTab(deps))`.
-// - Home: one row per secret (name, owner, set or not) with its Vaults policy; Home-only secrets say "Home only".
-// - A vault: "From Home" (shared secrets the policy lets it use, read-only) and "This vault" (its own, editable).
+// - Under You: one row per secret (name, owner, set or not) with its Vaults policy; unshared secrets say "Not shared".
+// - In a project: "Shared with this project" (secrets the policy lets it use, read-only) and "This vault" (its own,
+//   editable).
 import { PluginSettingTab, Setting, type App, type Plugin } from 'obsidian';
 import { ui, type VaultScope } from 'helenite';
 import type { SecretEntry, SecretVaultsPolicy } from '../main/connector-host';
 import type { SecretAccess } from '../main/secrets';
 
 export interface SecretsPolicyAccess {
-  /** The vaults a policy can name (Home excluded). */
+  /** The vaults a policy can name. */
   vaults(): { uuid: string; name: string }[];
   /** Writes one shared secret's policy (`key` is `<scope>/<name>`); null resets it to "Allow all". */
   set(key: string, policy: SecretVaultsPolicy | null): void;
-  /** Home's policy file exists but can't be read: every vault is denied until a policy is written. */
+  /** The policy file exists but can't be read: every vault is denied until a policy is written. */
   unreadable?(): boolean;
 }
 
@@ -25,9 +26,9 @@ export interface SecretsTabDeps {
   backend?: string;
   /** Current entries (re-read on every render so newly installed apps show up). */
   entries(): SecretEntry[];
-  /** Home's window: the full list with Vaults policies. Otherwise the vault view. */
-  isHome?: boolean;
-  /** Home only: reads the vault list and writes policies. */
+  /** Under You: the full list with Vaults policies. Otherwise the project view. */
+  canManage?: boolean;
+  /** With `canManage`: reads the vault list and writes policies. */
   policy?: SecretsPolicyAccess;
 }
 
@@ -44,20 +45,20 @@ export function createSecretsSettingTab(deps: SecretsTabDeps): PluginSettingTab 
     const note = deps.backend === 'unavailable' ? 'The system keychain is unavailable, so secrets cannot be saved right now.' : 'Stored in the system keychain. Helenite never shows a saved value again.';
     const top = ui.settings.section(containerEl, 'Secrets', { desc: note });
     const entries = deps.entries();
-    if (deps.isHome) renderHome(this, top, entries);
+    if (deps.canManage) renderManage(this, top, entries);
     else renderVault(this, entries);
   };
 
   const rerender = (t: PluginSettingTab) => t.display();
 
-  function renderHome(t: PluginSettingTab, el: HTMLElement, entries: SecretEntry[]) {
+  function renderManage(t: PluginSettingTab, el: HTMLElement, entries: SecretEntry[]) {
     if (deps.policy?.unreadable?.()) {
       ui.callout(el, { tone: 'warning', text: "The vault access file can't be read. Change any secret's Vaults setting to rewrite it." }).el.dataset.unreadable = '';
     }
     if (!entries.length) ui.emptyState(el, 'No app or connector declares a secret yet.', { variant: 'inline' });
     for (const e of entries) {
       const row = secretRow(el, e, `${e.name} · ${e.owner}${e.required ? ' · required' : ''} · ${setState(e)}`);
-      if (e.class !== 'shared') ui.badge(row.controlEl, 'Home only');
+      if (e.class !== 'shared') ui.badge(row.controlEl, 'Not shared');
       renderValue(t, row, e);
       if (e.class === 'shared') renderPolicy(t, el, e);
     }
@@ -93,9 +94,9 @@ export function createSecretsSettingTab(deps: SecretsTabDeps): PluginSettingTab 
   function renderVault(t: PluginSettingTab, entries: SecretEntry[]) {
     const shared = entries.filter((e) => e.class === 'shared');
     const own = entries.filter((e) => e.class !== 'shared' && e.class !== 'home');
-    const fromHome = ui.settings.section(t.containerEl, 'From Home', { desc: 'Shared by Home. Change them in Home’s Settings → Secrets.' });
-    if (!shared.length) ui.emptyState(fromHome, 'Nothing from Home.', { variant: 'inline' });
-    for (const e of shared) secretRow(fromHome, e, `${e.name} · ${e.owner} · ${setState(e)}`);
+    const fromYou = ui.settings.section(t.containerEl, 'Shared with this project', { desc: 'Change them in Settings, under You.' });
+    if (!shared.length) ui.emptyState(fromYou, 'Nothing shared with this project.', { variant: 'inline' });
+    for (const e of shared) secretRow(fromYou, e, `${e.name} · ${e.owner} · ${setState(e)}`);
     const mine = ui.settings.section(t.containerEl, 'This vault');
     if (!own.length) ui.emptyState(mine, 'No app or connector in this vault declares a secret yet.', { variant: 'inline' });
     const byOwner = new Map<string, SecretEntry[]>();
