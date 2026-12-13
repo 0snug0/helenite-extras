@@ -1,0 +1,13 @@
+{
+  "id": "letterboxd-account",
+  "name": "Letterboxd account (sample)",
+  "kind": "plugin",
+  "description": "Sample plugin with an account type (a Letterboxd account that vaults can be granted) and a vault feature that uses it.",
+  "author": "Helenite",
+  "path": "catalog/plugins/sample-letterboxd-account/dist",
+  "files": [
+    "accounts.js",
+    "main.js",
+    "manifest.json"
+  ]
+}

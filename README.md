@@ -53,11 +53,17 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | `templates/work-home` | A work vault template with sample notes; its `Apps/Home` is a catalog app with five pages (Today, Follow-ups, Inbox, Customers, Review), built with Vite and Preact from `setup/home-app`, and a request contract for actions a vault plugin runs ([its README](templates/work-home/README.md)) |
 | `Apps/Design System` | A vault app showing every `@helenite/ui-kit` part and the theme's tokens, built with Vite and Preact from `packages/design-system-app`. `scripts/design-system-app.mjs` regenerates its demos (a test fails while they are stale; see [its README](<Apps/Design System/README.md>)) |
 | `Apps/Plugin Studio` | A vault app with the guides and examples from `docs/`, a form in steps that makes a new plugin, app or theme (with your agent, or a command to copy), and a design-system check of a project, linked to the Design System app. Open this repository as a vault to use it. The folder is a build: the source is `packages/plugin-studio` (Preact and `@helenite/ui-kit`, built by Vite; [its README](packages/plugin-studio/README.md)), and `scripts/plugin-studio-docs.mjs` regenerates its `src/docs/docs.js` and `src/check/data.js` (a test fails while they are stale). The check also runs as `node scripts/design-check.mjs <folder>` ([Check a project](docs/dev/design-system.md#check-a-project)) |
-| `catalog.json` | What the plugin browser lists |
+| `registry/` | One file per catalog entry, and the maintainer's `maintainer.json` |
+| `packages/registry` | The registry's rules and the types of the Hub's `index.json` |
+| `catalog.json` | What the plugin browser lists, generated from `registry/` |
 
 ## The catalog
 
-`catalog.json` is `{ "version": 1, "entries": [...] }`. Each entry has:
+Each item is one file, `registry/<id>.json`. `catalog.json` is generated from those files: never edit it by hand.
+
+To add or change an entry, edit its file, run `node scripts/registry.mjs generate`, commit both and open a pull request. `node --test test/` fails while `catalog.json` is stale or an entry file is bad.
+
+An entry file has:
 
 | Field | |
 | --- | --- |
@@ -66,8 +72,15 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | `kind` | `plugin`, `theme`, `app` or `design-system` |
 | `path` and `files` | An item in this repository: a folder under `catalog/` or `templates/` and the files in it to install (relative, no `..`) |
 | `repo` | Or an item in another GitHub repository (`owner/name`): installed as an Obsidian-style release (plugin) or theme repository |
+| `categories` | Optional: a list of category names |
+| `screenshots` | Optional: a list of `https` links |
+| `deprecated` | Optional: `true` retires the entry, leaving it out of `catalog.json` |
 
-Exactly one of `path` and `repo`. The app reads `catalog.json` at the latest release tag and drops any entry that breaks these rules (`scripts/catalog.mjs` is the reference; `node --test test/` checks the real file). The browser shows extras and Obsidian side by side and the extras entry wins on the same id. Design systems are not installed from the browser yet (they are used through `create-helenite --design-system`).
+Exactly one of `path` and `repo`; any other field is an error (`packages/registry` is the reference).
+
+`catalog.json` is `{ "version": 1, "entries": [...] }`, ordered by id, with each entry's `id`, `name`, `kind`, `description`, `author` and `path` with `files`, or `repo`. `registry/maintainer.json` holds the versions the maintainer has reviewed (`verified`) and the plugin ids allowed to match an Obsidian plugin's (`allowShadow`); it is owned in `.github/CODEOWNERS`.
+
+The app reads `catalog.json` at the latest release tag and drops any entry that breaks its rules (`scripts/catalog.mjs`). The browser shows extras and Obsidian side by side and the extras entry wins on the same id. Design systems are not installed from the browser yet (they are used through `create-helenite --design-system`).
 
 The apps in `Apps/` are not catalog entries: they come with a clone of this repository (built by `pnpm install` or `pnpm build`) and with each release artifact. In a clone, each app folder's `package.json` builds it from `packages/`, so an app that will not start for want of its `view.js` is fixed with the Reload button on its tab. The release artifact leaves that file out. The catalog's in-repository paths stay `catalog/` and `templates/`.
 

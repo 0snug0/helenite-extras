@@ -1,0 +1,12 @@
+{
+  "id": "helenite-homepage",
+  "name": "Homepage",
+  "kind": "plugin",
+  "description": "Opens a chosen note when Helenite starts and, if you like, in every new empty tab.",
+  "author": "Helenite",
+  "path": "catalog/plugins/helenite-homepage/dist",
+  "files": [
+    "main.js",
+    "manifest.json"
+  ]
+}
