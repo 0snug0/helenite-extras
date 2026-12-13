@@ -29,7 +29,7 @@ Vite is already the build tool underneath Astro and SvelteKit. What those framew
 `npm run build:web` runs `vite build`, then `scripts/build-web.mjs`. That script mounts the built `view.js` in jsdom with the web shim's `api` (`src/web/web.js`) for each page, and writes `web/` in the project, never in the vault:
 
 - `index.html` for each page (`/`, `/pricing/`, ...), holding the page already drawn, so it reads without script and can be indexed. Buttons that go to a page (`data-href`) are written as plain links.
-- `view.js` and `view.css` (the files the vault gets), and `web.js`, which mounts the app live over the drawn page. The route follows the address bar through `history`, `openUrl` opens a link, `store` is `localStorage`, and there are no notes.
+- `view.js` and `view.css` (the files the vault gets), and `web.js`, which mounts the app live over the drawn page. The route follows the address bar through `history`, `openUrl` opens a link, `store` is `localStorage`, and there are no notes, unless a `data.json` note copy sits beside it (a hosted vault app): `vault.read`, `vault.list` and `notes.query` then answer from it, and writes are refused.
 - `helenite.css`: the design system, the base theme's variables, the menu and a page base. Light or dark follows the visitor's system (`prefers-color-scheme`), in this file only, so the app's own CSS still uses theme variables alone.
 - Lucide icons beyond ui-kit's own set come from the `lucide` package at build time and are embedded in each page.
 
