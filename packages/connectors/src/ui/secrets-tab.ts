@@ -66,7 +66,7 @@ export function createSecretsSettingTab(deps: SecretsTabDeps): PluginSettingTab 
 
   /** A secret's row; it carries `data-secret="<scope>/<name>"`. */
   function secretRow(el: HTMLElement, e: SecretEntry, desc: string): Setting {
-    const row = new Setting(el).setName(e.label).setDesc(desc);
+    const row = new Setting(el).setName(e.label).setDesc(desc).setClass('is-wrapping'); // the value box drops under a long name
     row.settingEl.dataset.secret = `${e.scope}/${e.name}`;
     return row;
   }
