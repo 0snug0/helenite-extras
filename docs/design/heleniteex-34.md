@@ -1,6 +1,6 @@
 # HELENITEEX-34: publish sites and apps online
 
-Publish a site or vault app from Helenite to `name-user.helenite.app` (or your domain), public or invite-only, and it stays up while your computer is off. **You need to approve the decisions and answer the domain question.**
+Publish a site or vault app from Helenite to `name-user.helenite.app` (or your domain), public or invite-only, and it stays up while your computer is off. **Approved.** Published sites go on `helenite.app`; this replaces the ticket's `app.helenite.com`.
 
 ## Decisions to lock
 
@@ -8,7 +8,7 @@ Publish a site or vault app from Helenite to `name-user.helenite.app` (or your d
 |---|---|---|
 | 1 | Where to build | **Extend the relay and Settings → Publishing Helenite already has.** No second publishing system. |
 | 2 | Address | `$name-$user.<root>`, name defaults to the vault's name. One host per publication, so each is its own browser origin. |
-| 3 | Root domain | One setting in code. Recommended `helenite.app` (see the domain question). |
+| 3 | Root domain | `helenite.app` (your choice). One setting in code. |
 | 4 | Usernames | No hyphens any more, so the last hyphen always splits name from user and nobody can take a host ending in your name. |
 | 5 | What goes online (your privacy) | The app's files, plus a read-only copy of the notes its `vault.read` names. The form lists them first. Helenite's storage can read them (encrypted at rest, not end to end). |
 | 6 | What a hosted app can do | Read the copy; keep `store` in the visitor's browser. No note writes, secrets, `net.fetch` or agents. |
@@ -50,7 +50,7 @@ Publish a site or vault app from Helenite to `name-user.helenite.app` (or your d
 
 | Risk | Handling |
 |---|---|
-| `*.app.helenite.com` is two levels deep: Cloudflare's free certificate does not cover it (about $10 a month extra). helenite.com is also a live jewelry shop's site. | Domain question below. |
+| `*.app.helenite.com` is two levels deep: Cloudflare's free certificate does not cover it (about $10 a month extra). helenite.com is also a live jewelry shop's site. | Settled: sites go on `helenite.app`, one level deep, so the free certificate covers them. |
 | `helenite.app`, which the relay assumes, does not appear to be registered. | You buy it before launch. |
 | Public hosting invites phishing. | An owner blocklist that takes a host down at once, a report link, the root on the Public Suffix List. |
 | Private notes uploaded by accident. | Only declared `vault.read` paths, listed before publishing; config folders and dotfiles never. |
