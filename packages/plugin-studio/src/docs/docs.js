@@ -725,8 +725,12 @@ export const GUIDES = [
 									"`ui.popover`"
 								],
 								[
-									"A table of contents beside a long page, or ticks beside a narrow one",
-									"`ui.toc`"
+									"A table of contents beside a long page, or ticks beside a narrow one; a sidebar of pages in groups that fold",
+									"`ui.toc` (`group: true` for a group row)"
+								],
+								[
+									"Where a page sits among its parents, on one line",
+									"`ui.breadcrumbs`"
 								],
 								[
 									"Comments and replies, with event lines between them",
@@ -931,6 +935,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "toc",
 						"title": "Table of contents"
+					},
+					{
+						"kind": "section",
+						"id": "breadcrumbs",
+						"title": "Breadcrumbs"
 					},
 					{
 						"kind": "section",
@@ -2084,6 +2093,13 @@ export const GUIDES = [
 					},
 					{
 						"text": "Each entry is `{ id, text, level }` (`level` 1 is the default; 2 sits under it, and so on). `active` marks the entry the reader is at, with a bar on the rail in the panel and a longer, darker tick; `setActive(id)` moves it and scrolls a long list to keep it in view. `onSelect(id)` runs when an entry is chosen; scrolling the page is yours. Other options: `title` (\"Contents\"; also its accessible name), `collapsed` (starts folded), `empty` (the line shown with no entries) and `onCollapse` (with it, the head asks and waits for your `setCollapsed`, as `ui.disclosure`'s `onToggle` does). The handle has `el`, `setItems`, `setActive`, `setVariant` and `setCollapsed`."
+					},
+					{
+						"text": "An entry with `group: true` is a group row: it has a chevron and folds the deeper entries that follow it, up to the next entry at its own level or above. Choosing it folds or unfolds (so do the left and right arrow keys) and does not call `onSelect`. `collapsedGroups` lists the ids of the groups that start folded, and `onGroupToggle(id, collapsed)` runs after the reader folds or unfolds one, so you can keep the state; `setCollapsedGroups(ids)` sets it later. The group holding the active entry is always open. The `ticks` variant folds nothing: its list shows every entry and a group row is a plain label."
+					},
+					{
+						"code": "ui.toc(el, {\n  items: [{ id: 'sessions', text: 'Sessions', group: true }, { id: 'chat', text: 'Chat', level: 2 }, { id: 'voice', text: 'Voice' }],\n  active: 'chat',\n  collapsedGroups: saved,\n  onGroupToggle: (id, collapsed) => save(id, collapsed),\n});",
+						"lang": "ts"
 					}
 				],
 				"links": [
@@ -2106,6 +2122,27 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "disclosure",
 						"title": "Disclosure cards"
+					}
+				]
+			},
+			{
+				"id": "ui-breadcrumbs",
+				"title": "ui.breadcrumbs",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const trail = ui.breadcrumbs(el, {\n  items: [{ id: 'agents', text: 'Agents' }, { id: 'sessions', text: 'Sessions' }, { id: 'reusable', text: 'Reusable agents' }],\n  onSelect: (id) => open(id),\n});",
+						"lang": "ts"
+					},
+					{
+						"text": "Where a page sits, on one line: the steps from the top down with a chevron between them. The last item is the current page: normal text, `aria-current=\"page\"`, not a button. The earlier ones are buttons that call `onSelect(id)` (plain text without it). When the line is short the earlier steps shrink to an ellipsis first and the current page is cut last; every step has its whole text as its `title`, so the tooltip shows it. `label` is the accessible name (\"Breadcrumbs\"). The handle has `el` and `setItems(items)`; an empty trail is hidden. Opening the page is yours: report it to the tab's history so Back returns."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "breadcrumbs",
+						"title": "Breadcrumbs"
 					}
 				]
 			},
@@ -6738,6 +6775,76 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-toc-ui-toc-2",
+		"title": "ui.toc",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.toc(el, {\n  items: [{ id: 'sessions', text: 'Sessions', group: true }, { id: 'chat', text: 'Chat', level: 2 }, { id: 'voice', text: 'Voice' }],\n  active: 'chat',\n  collapsedGroups: saved,\n  onGroupToggle: (id, collapsed) => save(id, collapsed),\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-toc",
+		"links": [
+			{
+				"kind": "section",
+				"id": "toc",
+				"title": "Table of contents"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-toc-ui-toc-2-app",
+		"title": "ui.toc",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { toc } from \"./ui-kit.js\";\n\ntoc(el, {\n  items: [{ id: 'sessions', text: 'Sessions', group: true }, { id: 'chat', text: 'Chat', level: 2 }, { id: 'voice', text: 'Voice' }],\n  active: 'chat',\n  collapsedGroups: saved,\n  onGroupToggle: (id, collapsed) => save(id, collapsed),\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-toc",
+		"links": [
+			{
+				"kind": "section",
+				"id": "toc",
+				"title": "Table of contents"
+			}
+		],
+		"derived": true
+	},
+	{
+		"id": "parts-ui-breadcrumbs-ui-breadcrumbs",
+		"title": "ui.breadcrumbs",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const trail = ui.breadcrumbs(el, {\n  items: [{ id: 'agents', text: 'Agents' }, { id: 'sessions', text: 'Sessions' }, { id: 'reusable', text: 'Reusable agents' }],\n  onSelect: (id) => open(id),\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-breadcrumbs",
+		"links": [
+			{
+				"kind": "section",
+				"id": "breadcrumbs",
+				"title": "Breadcrumbs"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-breadcrumbs-ui-breadcrumbs-app",
+		"title": "ui.breadcrumbs",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { breadcrumbs } from \"./ui-kit.js\";\n\nconst trail = breadcrumbs(el, {\n  items: [{ id: 'agents', text: 'Agents' }, { id: 'sessions', text: 'Sessions' }, { id: 'reusable', text: 'Reusable agents' }],\n  onSelect: (id) => open(id),\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-breadcrumbs",
+		"links": [
+			{
+				"kind": "section",
+				"id": "breadcrumbs",
+				"title": "Breadcrumbs"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-disclosure-ui-disclosure",
 		"title": "ui.disclosure",
 		"kind": "plugin",
@@ -7682,6 +7789,8 @@ export const DS_SECTIONS = {
 	"frame-dialog": "Frame dialog",
 	"popovers": "Popovers",
 	"toc": "Table of contents",
+	"toc-groups": "Contents with groups",
+	"breadcrumbs": "Breadcrumbs",
 	"check-lists": "Check lists",
 	"choice-lists": "Choice lists",
 	"list-rows": "List rows and groups",

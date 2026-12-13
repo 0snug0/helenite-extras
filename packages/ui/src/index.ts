@@ -32,6 +32,8 @@ export type { CalloutOptions, CalloutHandle, CalloutTone } from "./callout";
 export { popover } from "./popover";
 export { toc } from "./toc";
 export type { TocItem, TocVariant, TocOptions, TocHandle } from "./toc";
+export { breadcrumbs } from "./breadcrumbs";
+export type { BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle } from "./breadcrumbs";
 export type { PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle } from "./popover";
 export { card } from "./card";
 export type { CardOptions, CardHandle, CardTone } from "./card";

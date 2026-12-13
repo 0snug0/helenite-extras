@@ -45,7 +45,8 @@ Open Settings, **Design system** in Home. It draws every part, live in the curre
 | Cards moved between columns (a kanban board) | `ui.board` |
 | A banner or inline message | `ui.callout` |
 | A small panel at a button or a caret, without blocking the page | `ui.popover` |
-| A table of contents beside a long page, or ticks beside a narrow one | `ui.toc` |
+| A table of contents beside a long page, or ticks beside a narrow one; a sidebar of pages in groups that fold | `ui.toc` (`group: true` for a group row) |
+| Where a page sits among its parents, on one line | `ui.breadcrumbs` |
 | Comments and replies, with event lines between them | `ui.thread`, a `ui.card` per comment; `ui.threadText` for its text |
 | A boxed group | `ui.card` (`ui.settings.card` on a settings page) |
 | A box whose head opens it (an accordion step, extra details) | `ui.disclosure` |
