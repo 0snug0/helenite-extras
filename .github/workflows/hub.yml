@@ -1,0 +1,62 @@
+# Publishes the Community Hub to GitHub Pages: the website (the same app as Apps/Community Hub) and index.json, on every
+# push to main and nightly, so releases of items in other repositories are picked up. The scan downloads their release
+# files and screenshots and reads them: it never installs, builds or runs them. Pages is switched on once by hand:
+# Settings, Pages, Source: GitHub Actions.
+name: Hub
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # each item's last release date
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4 # the version comes from package.json's packageManager
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:release
+      - name: Scan the registry
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/registry.mjs index --out "$RUNNER_TEMP/index.json"
+      - name: Export the website
+        run: node packages/community-hub/scripts/build-web.mjs --index "$RUNNER_TEMP/index.json"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: packages/community-hub/dist/web
+
+  deploy:
+    name: deploy to Pages
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

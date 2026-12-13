@@ -1,0 +1,24 @@
+{
+  "name": "@helenite/community-hub",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Source of the Community Hub vault app and website. Vite builds it into Apps/Community Hub; build:web exports the same app as a static website in dist/web/.",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "watch": "vite build --watch",
+    "build:web": "vite build && node scripts/build-web.mjs",
+    "test": "vitest run",
+    "check:size": "node ../../scripts/check-file-size.mjs src scripts"
+  },
+  "dependencies": {
+    "@helenite/registry": "workspace:*",
+    "@helenite/ui-kit": "workspace:*",
+    "preact": "^10.29.0"
+  },
+  "devDependencies": {
+    "happy-dom": "^20.0.0",
+    "lucide": "^1.0.0",
+    "vite": "^8.0.0"
+  }
+}

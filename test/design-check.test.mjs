@@ -336,7 +336,7 @@ test('script: bad usage exits 2', (t) => {
 
 /** What must stay clean. The built apps are not listed: their files are marked as generated, so their sources are. */
 const CLEAN = [
-  'packages/plugin-studio', 'packages/design-system-app', 'templates/movie-tv', 'templates/work-home/setup/home-app',
+  'packages/community-hub', 'packages/plugin-studio', 'packages/design-system-app', 'templates/movie-tv', 'templates/work-home/setup/home-app',
   ...['catalog/plugins', 'packages/create-helenite/templates'].flatMap((dir) => readdirSync(join(root, dir)).filter((n) => !n.startsWith('.')).map((n) => `${dir}/${n}`)),
 ];
 
