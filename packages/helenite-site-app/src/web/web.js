@@ -1,6 +1,7 @@
 // The web shim: runs the app's own view.js on a plain web page, with an `api` backed by the browser instead of
-// Helenite. The route follows the address bar (history), `openUrl` opens a link, `store` is localStorage, and there are
-// no notes. scripts/build-web.mjs draws each page with it at build time; in the browser it mounts the app live over
+// Helenite. The route follows the address bar (history), `openUrl` opens a link and `store` is localStorage. Notes are a
+// read-only copy from `data.json` beside this file, when the page is published with one (a hosted vault app); without it
+// there are no notes. scripts/build-web.mjs draws each page with it at build time; in the browser it mounts the app live over
 // the drawn page. create-helenite copies it into app-docs and app-site projects; it is not part of the vault app.
 
 /** A page's address under the site's root: "index" is "", "guides/start" is "guides/start/". */
@@ -8,20 +9,90 @@ export const pathOfPage = (page) => (page === "index" ? "" : `${page.replace(/\/
 
 const CHECK = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="svg-icon" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 
+/** A glob over vault paths as the desktop reads one (`**`, `*`, `?`, `{a,b}`, `[abc]`). */
+function globToRegExp(glob) {
+	let out = "";
+	let braces = 0;
+	for (let i = 0; i < glob.length; i++) {
+		const c = glob[i];
+		if (c === "*" && glob[i + 1] === "*" && (i === 0 || glob[i - 1] === "/") && (i + 2 === glob.length || glob[i + 2] === "/")) {
+			if (i + 2 === glob.length) { out += ".*"; i += 1; } else { out += "(?:[^/]*/)*"; i += 2; }
+		} else if (c === "*") out += "[^/]*";
+		else if (c === "?") out += "[^/]";
+		else if (c === "{") { braces++; out += "(?:"; }
+		else if (c === "}" && braces) { braces--; out += ")"; }
+		else if (c === "," && braces) out += "|";
+		else if (c === "[" && glob.indexOf("]", i + 2) > i) { const end = glob.indexOf("]", i + 2); out += `[${glob.slice(i + 1, end).replace(/^!/, "^").replace(/\\/g, "\\\\")}]`; i = end; }
+		else out += c.replace(/[.+^$()|[\]{}\\]/, "\\$&");
+	}
+	return new RegExp(`^${out}$`);
+}
+
+/** The note copy in `data.json`, or null when the page has none (a missing file, or a server's fallback page). */
+async function noteCopy(win, url) {
+	try {
+		const res = await win.fetch(url);
+		const data = res.ok ? await res.json() : null;
+		return data && Array.isArray(data.notes) ? new Map(data.notes.map((n) => [n.path, n])) : null;
+	} catch {
+		return null;
+	}
+}
+
+/** `api.vault` and `api.notes` over the note copy: reads answer from it, writes are refused. */
+function notesApi(win, base) {
+	let loading = null;
+	const notes = () => (loading ??= noteCopy(win, `${base}data.json`));
+	const refuse = async () => {
+		const readOnly = await notes();
+		throw Object.assign(new Error(readOnly ? "This copy of the notes is read-only." : "There are no notes on the web."), { code: "denied" });
+	};
+	const sorted = async () => [...((await notes())?.values() ?? [])].sort((a, b) => (a.path < b.path ? -1 : 1));
+	return {
+		vault: {
+			async read(path, opts) {
+				const all = await notes();
+				if (!all) throw new Error("There are no notes on the web.");
+				const note = all.get(String(path).replace(/^\.\//, ""));
+				if (opts?.version === true) return note ? { text: note.text, version: note.version } : { text: null, version: null };
+				if (!note) throw Object.assign(new Error(`${path} is not in this published copy.`), { code: "denied" });
+				return note.text;
+			},
+			async list(glob) {
+				const re = globToRegExp(String(glob));
+				return (await sorted()).map((n) => n.path).filter((p) => re.test(p));
+			},
+			write: refuse,
+			writeBytes: refuse,
+		},
+		notes: {
+			async query({ from, where } = {}) {
+				const re = globToRegExp(from ?? "**/*.md");
+				return (await sorted())
+					.filter((n) => n.path.endsWith(".md") && re.test(n.path) && Object.entries(where ?? {}).every(([k, v]) => n.frontmatter?.[k] === v))
+					.map((n) => ({ path: n.path, basename: n.path.split("/").pop().replace(/\.md$/, ""), frontmatter: structuredClone(n.frontmatter ?? {}), mtime: n.mtime }));
+			},
+			update: refuse,
+		},
+	};
+}
+
 /**
- * The capability api a web page gives the app. `config` is `{ id, pages: [{ page }] }`; `base` the site root's path
- * ("/" or "/docs/"); `icons(names)` answers the kit's icon requests (Lucide shapes by name).
+ * The capability api a web page gives the app. `config` is `{ id, pages: [{ page }], settings? }` (no pages for a vault
+ * app, which names its own); `base` the site root's path ("/" or "/docs/"); `icons(names)` answers the kit's icon
+ * requests (Lucide shapes by name).
  */
 export function webApi({ win = window, config, base = "/", icons = async () => ({}) }) {
 	const doc = win.document;
 	const pageOfPath = (pathname) => {
 		const rel = decodeURI(pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\/+/, "")).replace(/index\.html$/, "");
 		const found = config.pages.find((p) => pathOfPage(p.page) === rel || pathOfPage(p.page) === `${rel}/`);
-		return found ? found.page : rel.replace(/\/+$/, "") || "index";
+		return found ? found.page : rel.replace(/\/+$/, "") || (config.pages.length ? "index" : undefined);
 	};
 	const routeOf = () => {
 		const params = Object.fromEntries(new URLSearchParams(win.location.search));
-		return { ...params, page: pageOfPath(win.location.pathname) };
+		const page = pageOfPath(win.location.pathname);
+		return page ? { ...params, page } : params;
 	};
 	const urlOf = (params) => {
 		const { page, ...rest } = params ?? {};
@@ -30,7 +101,12 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 	};
 	const key = (k) => `helenite:${config.id}:${k}`;
 	let menuOpen = null;
+	const unavailable = async () => { throw Object.assign(new Error("This is not available on the web."), { code: "unavailable" }); };
 	return {
+		...notesApi(win, base),
+		settings: Object.freeze({ ...config.settings }),
+		net: { fetch: unavailable },
+		secrets: { status: async () => ({}), prompt: unavailable, import: unavailable },
 		view: {
 			params: routeOf(),
 			placement: "tab",
@@ -44,6 +120,7 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 				win.addEventListener("popstate", on);
 				return () => win.removeEventListener("popstate", on);
 			},
+			onPlacement: () => () => {},
 		},
 		workspace: {
 			openUrl: (url) => { win.open(url, "_blank", "noopener"); },
@@ -56,8 +133,6 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 			delete: async (k) => { win.localStorage.removeItem(key(k)); },
 			all: async () => Object.fromEntries(Object.keys(win.localStorage).filter((k) => k.startsWith(key(""))).map((k) => [k.slice(key("").length), JSON.parse(win.localStorage.getItem(k))])),
 		},
-		notes: { query: async () => [], update: async () => { throw new Error("There are no notes on the web."); } },
-		vault: { read: async () => { throw new Error("There are no notes on the web."); }, list: async () => [] },
 		ui: {
 			icons,
 			modal: async () => ({ action: null, values: {} }),
@@ -122,7 +197,7 @@ async function start() {
 	const base = new URL(".", import.meta.url).pathname;
 	const shapes = config.icons ?? {};
 	const icons = async (names) => Object.fromEntries(names.filter((n) => shapes[n]).map((n) => [n, shapes[n]]));
-	const { default: mount } = await import(new URL("view.js", import.meta.url).href);
+	const { default: mount } = await import(new URL(config.entry ?? "view.js", import.meta.url).href);
 	const api = webApi({ config, base, icons });
 	root.replaceChildren();
 	mount(root, api);
