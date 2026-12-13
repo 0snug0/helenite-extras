@@ -10,7 +10,7 @@ import * as changelog from "site:changelog";
 import { render } from "preact";
 import mount from "../src/main.jsx";
 import { extra } from "../src/extra/sections.jsx";
-import { entriesIn } from "../vite.changelog.mjs";
+import { asUpdates, entriesIn } from "../vite.changelog.mjs";
 import Fixture from "./fixtures/changelog.mdx";
 
 const flush = async (n = 8) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
@@ -194,6 +194,20 @@ describe("Helenite Site", () => {
 		expect(root.querySelector(".hel-hero-lead").textContent).toBe("What changed, newest first.");
 		if (!changelog.entries) expect(root.querySelector(".hsite-page .hel-empty").textContent).toBe("Nothing to report yet.");
 		else expect(root.querySelectorAll(".hsite-changelog .hel-card").length).toBe(changelog.entries);
+	});
+
+	it("reads a changelog written as ## sections as one entry per section", () => {
+		const source = '---\ntitle: "Changelog"\n---\n\nIntro.\n\n## 13 December 2026\n\n- One, see [Create](/build/create) and [the web](https://example.com).\n\n```md\n## not an entry\n```\n\n## 1 December 2026\n\nOpened.\n';
+		expect(entriesIn(source)).toBe(2);
+		const out = asUpdates(source);
+		expect(out.startsWith('---\ntitle: "Changelog"\n---\n')).toBe(true);
+		expect(out).not.toContain("Intro.");
+		expect(out).toContain('<Update label="13 December 2026">\n\n- One, see Create and [the web](https://example.com).\n\n```md\n## not an entry\n```\n\n</Update>');
+		expect(out).toContain('<Update label="1 December 2026">\n\nOpened.\n\n</Update>');
+		expect(entriesIn(out)).toBe(2);
+		const updates = '<Update label="x">\n\n## inside\n\n</Update>\n';
+		expect(asUpdates(updates)).toBe(updates);
+		expect(entriesIn(updates)).toBe(1);
 	});
 
 	it("Changelog draws one card per entry of the docs' changelog", async () => {
