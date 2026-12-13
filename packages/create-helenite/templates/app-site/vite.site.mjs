@@ -39,7 +39,10 @@ export function siteOf(config, warn = () => {}) {
 	for (const p of Array.isArray(config.pages) ? config.pages : []) {
 		if (p && typeof p === "object" && p.page == null && typeof p.href === "string") {
 			if (typeof p.title !== "string" || !p.title) { warn(`site.json: the link to ${p.href} needs a "title"`); continue; }
-			tabs.push({ title: p.title, href: p.href, web: typeof p.web === "string" ? p.web : "" });
+			// "web" is an address under the site's root ("/docs/"); anything else is left out.
+			const web = typeof p.web === "string" && /^\/(?!\/)/.test(p.web) ? p.web : "";
+			if (p.web != null && !web) warn(`site.json: "web" of ${p.title} must be a path of the site, such as "/docs/"`);
+			tabs.push({ title: p.title, href: p.href, web });
 			continue;
 		}
 		const page = typeof p === "string" ? p : p?.page;

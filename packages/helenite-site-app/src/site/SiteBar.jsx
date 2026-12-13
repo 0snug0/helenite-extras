@@ -13,6 +13,11 @@ export function SiteBar({ site, tabs: items, tools = NO_TOOLS, active, narrow, o
 	useLayoutEffect(() => strip.current?.setValue(active ?? ""), [active]);
 	const current = useRef(active);
 	current.current = active;
+	// The bar is drawn once per layout; its buttons call the latest `open` and `follow` (they carry the route).
+	const act = useRef({ open, follow });
+	act.current = { open, follow };
+	open = (name) => act.current.open(name);
+	follow = (href) => act.current.follow(href);
 	return (
 		<Part draw={(el) => {
 			const bar = toolbar(el, { sticky: true, label: "Site" });
@@ -54,7 +59,7 @@ export function SiteBar({ site, tabs: items, tools = NO_TOOLS, active, narrow, o
 				menu.el.setAttribute("aria-haspopup", "menu");
 				return { cleanup: () => { strip.current = null; } };
 			}
-			if (items.length > 1) {
+			if (items.length > 1 || items.some((t) => t.href)) {
 				// A link is a tab that never stays chosen: it opens its target and the strip shows the page again.
 				const idOf = (t, i) => t.page ?? `link:${i}`;
 				const pick = (id) => {

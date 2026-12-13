@@ -24,7 +24,7 @@ function Hero({ title, lead, action, href, secondary, secondaryHref }) {
 			const h = hero(el, { title: title ?? "", lead });
 			if (action && href) linkButton(h.actions, { text: action, href, variant: "primary" }, site);
 			if (secondary && secondaryHref) linkButton(h.actions, { text: secondary, href: secondaryHref }, site);
-		}} deps={[title, lead, action, href, secondary, secondaryHref]} />
+		}} deps={[title, lead, action, href, secondary, secondaryHref, site]} />
 	);
 }
 
@@ -62,7 +62,7 @@ function Cta({ title, action, href, children }) {
 			c.el.classList.add("hsite-cta");
 			if (action && href) linkButton(c.footer, { text: action, href, variant: "primary" }, site);
 			return c.body;
-		}} deps={[title, action, href]}>
+		}} deps={[title, action, href, site]}>
 			{children}
 		</Part>
 	);

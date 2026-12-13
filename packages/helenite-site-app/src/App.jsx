@@ -14,6 +14,8 @@ export default function App() {
 	const [route, go] = useRoute({});
 	const [ref, format] = useFormat();
 	const look = route.look === "b" ? "b" : "";
+	// Only the site's own keys go on from page to page (on the web the route also holds the address's other parameters).
+	const own = useMemo(() => ({ ...(route.page ? { page: route.page } : {}), ...(look ? { look } : {}) }), [route.page, look]);
 	// Look A is the default and has no key in the route; B adds `look=b`. A step of its own, so Back returns to A.
 	const tools = useMemo(() => [{
 		icon: "columns-2", label: "Compare layout", pressed: look === "b",
@@ -24,7 +26,7 @@ export default function App() {
 	useEffect(() => installTooltips(document), []);
 	return (
 		<div ref={ref}>
-			<Site api={api} data={data} route={route} go={go} format={format} components={extra} tools={tools} look={look} />
+			<Site api={api} data={data} route={own} go={go} format={format} components={extra} tools={tools} look={look} />
 		</div>
 	);
 }

@@ -169,6 +169,17 @@ describe("Helenite Site", () => {
 		expect(root.querySelector(".hsite").className).toBe("hsite");
 	});
 
+	it("keeps look B when a button in the page opens another page", async () => {
+		const { tab } = await open();
+		await click(root.querySelector('.hsite-bar button[aria-label="Compare layout"]'));
+		await click(buttonNamed("Get Helenite", root.querySelector(".hel-card.is-attention")));
+		expect(tab.current).toEqual({ page: "download", look: "b" });
+		await click(buttonNamed("See what it does"));
+		expect(tab.current).toEqual({ page: "features", look: "b" });
+		await click(root.querySelector(".hsite-bar > .mod-cta"));
+		expect(tab.current).toEqual({ page: "download", look: "b" });
+	});
+
 	it("opens look B from a deep link, and ignores a look it does not have", async () => {
 		await open({ params: { look: "b" } });
 		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");

@@ -10,6 +10,8 @@ import { SiteBar } from "./SiteBar.jsx";
 import { useScrollPerPage } from "./scroll.js";
 import "./site.css";
 
+const pageTabs = (pages) => pages.map((p) => ({ title: p.title, page: p.page }));
+
 /**
  * `data` is the `site:pages` module ({ site, pages }); `route` and `go` come from useRoute, `format` from useFormat
  * ("narrow" under 480px, "medium", "wide" from 760px). The app may add to it: `components` are sections of its own
@@ -18,7 +20,7 @@ import "./site.css";
  */
 export default function Site({ api, data, route, go, format, components: extra, tools, look }) {
 	const { site, pages } = data;
-	const bar = site.tabs ?? pages.map((p) => ({ title: p.title, page: p.page }));
+	const bar = useMemo(() => site.tabs ?? pageTabs(pages), [site, pages]);
 	const { page } = resolvePage(route, pages);
 	// Whatever else the route holds (the app's own keys, such as a look) stays when the page changes.
 	const open = (name) => go({ ...route, page: name });
