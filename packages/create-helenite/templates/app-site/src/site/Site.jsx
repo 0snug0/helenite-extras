@@ -12,12 +12,16 @@ import "./site.css";
 
 /**
  * `data` is the `site:pages` module ({ site, pages }); `route` and `go` come from useRoute, `format` from useFormat
- * ("narrow" under 480px, "medium", "wide" from 760px).
+ * ("narrow" under 480px, "medium", "wide" from 760px). The app may add to it: `components` are sections of its own
+ * (name them in vite.site.mjs's `components` too), `tools` icon buttons in the bar (`{ icon, label, pressed, onClick }`),
+ * and `look` a variant of the layout, set as the class `is-look-<look>` for the app's CSS.
  */
-export default function Site({ api, data, route, go, format }) {
+export default function Site({ api, data, route, go, format, components: extra, tools, look }) {
 	const { site, pages } = data;
-	const { page, unknown } = resolvePage(route, pages);
-	const open = (name) => go({ page: name });
+	const bar = site.tabs ?? pages.map((p) => ({ title: p.title, page: p.page }));
+	const { page } = resolvePage(route, pages);
+	// Whatever else the route holds (the app's own keys, such as a look) stays when the page changes.
+	const open = (name) => go({ ...route, page: name });
 	const follow = (href) => {
 		const to = linkTarget(href);
 		if (!to) return;
@@ -26,11 +30,15 @@ export default function Site({ api, data, route, go, format }) {
 		else if (to.kind === "url") api.workspace?.openUrl?.(to.url);
 	};
 	// `href` is a link's address for the web export, which turns buttons into plain links that work without script.
+	// A page keeps its anchor ("/features#agents"); an app is the web address its link in site.json names, if any.
 	const hrefOf = (href) => {
 		const to = linkTarget(href);
-		return to?.kind === "page" ? pathOfPage(to.page) : to?.kind === "url" ? to.url : null;
+		if (to?.kind === "page") return `${pathOfPage(to.page)}${/#.*$/.exec(href)?.[0] ?? ""}`;
+		if (to?.kind === "app") return bar.find((t) => t.href && linkTarget(t.href)?.id === to.id)?.web || null;
+		return to?.kind === "url" ? to.url : null;
 	};
-	const ctx = useMemo(() => ({ follow, hrefOf }), [page?.page]); // eslint-disable-line react-hooks/exhaustive-deps
+	const ctx = useMemo(() => ({ follow, hrefOf }), [page?.page, route]); // eslint-disable-line react-hooks/exhaustive-deps
+	const all = useMemo(() => ({ ...components, ...extra }), [extra]);
 	const ref = useRef(null);
 	useScrollPerPage(ref, page?.page ?? "");
 
@@ -39,10 +47,10 @@ export default function Site({ api, data, route, go, format }) {
 	}
 	return (
 		<SiteContext.Provider value={ctx}>
-			<div class="hsite" ref={ref}>
-				<SiteBar site={site} pages={pages} active={page?.page ?? null} narrow={format === "narrow"} open={open} follow={follow} hrefOf={hrefOf} />
+			<div class={look ? `hsite is-look-${look}` : "hsite"} ref={ref}>
+				<SiteBar site={site} tabs={bar} tools={tools} active={page?.page ?? null} narrow={format === "narrow"} open={open} follow={follow} hrefOf={hrefOf} />
 				<main class="hsite-body">
-					{page ? <Page key={page.page} page={page} /> : <Missing home={pages[0]} open={open} />}
+					{page ? <Page key={page.page} page={page} components={all} /> : <Missing home={pages[0]} open={open} />}
 					{site.footer && <footer class="hsite-foot">{site.name ? `${site.name}. ` : ""}{site.footer}</footer>}
 				</main>
 			</div>
@@ -51,7 +59,7 @@ export default function Site({ api, data, route, go, format }) {
 }
 
 /** One page: its sections, with plain Markdown between them drawn as prose. */
-function Page({ page }) {
+function Page({ page, components }) {
 	const { Content } = page;
 	return <article class="hsite-page"><Content components={components} /></article>;
 }

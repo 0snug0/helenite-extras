@@ -23,7 +23,9 @@ async function pagesOf() {
 		const pages = site.pages.filter((p) => existsSync(join(content, `${p.page}.mdx`))).map((p) => ({ ...p, description: frontmatter(readFileSync(join(content, `${p.page}.mdx`), "utf8"))[0].description ?? "" }));
 		const favicon = site.favicon && existsSync(join(content, site.favicon)) ? join(content, site.favicon) : "";
 		if (site.favicon && !favicon) console.warn(`build:web: favicon ${site.favicon} not found in content/`);
-		return { id, name: site.name, file: "content/site.json", pages, favicon };
+		// A link in the bar to a Helenite app that names its web address ("web": "/docs/"): where `openApp` goes on the web.
+		const apps = Object.fromEntries((site.tabs ?? []).map((t) => [/^helenite:\/\/app\/([a-z][a-z0-9-]*)/.exec(t.href ?? "")?.[1], String(t.web ?? "").replace(/^\/+/, "")]).filter(([app, web]) => app && web));
+		return { id, name: site.name, file: "content/site.json", pages, favicon, apps };
 	}
 	if (existsSync(join(content, "docs.json"))) {
 		const { frontmatter, navigationOf, pagesOf: listed } = await import(pathToFileURL(join(project, "vite.docs.mjs")).href);
@@ -112,7 +114,7 @@ async function main() {
 	if (icon) copyFileSync(site.favicon, join(out, icon));
 	for (const { page, path, rel, html } of drawn) {
 		const title = site.name && site.name !== page.title ? `${page.title} · ${site.name}` : page.title;
-		const data = JSON.stringify({ id: site.id, pages: site.pages.map((p) => ({ page: p.page })), icons }).replace(/</g, "\\u003c");
+		const data = JSON.stringify({ id: site.id, pages: site.pages.map((p) => ({ page: p.page })), ...(Object.keys(site.apps ?? {}).length ? { apps: site.apps } : {}), icons }).replace(/</g, "\\u003c");
 		const doc = `<!doctype html>
 <html lang="en">
 <head>

@@ -90,8 +90,8 @@ function notesApi(win, base) {
 }
 
 /**
- * The capability api a web page gives the app. `config` is `{ id, pages: [{ page }], settings? }` (no pages for a vault
- * app, which names its own); `base` the site root's path ("/" or "/docs/"); `icons(names)` answers the kit's icon
+ * The capability api a web page gives the app. `config` is `{ id, pages: [{ page }], settings?, apps? }` (no pages for a
+ * vault app, which names its own; `apps` maps a Helenite app's id to its address under the site's root, for `openApp`); `base` the site root's path ("/" or "/docs/"); `icons(names)` answers the kit's icon
  * requests (Lucide shapes by name).
  */
 export function webApi({ win = window, config, base = "/", icons = async () => ({}) }) {
@@ -138,7 +138,7 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		},
 		workspace: {
 			openUrl: (url) => { win.open(url, "_blank", "noopener"); },
-			openApp: () => {},
+			openApp: (id) => { const to = config.apps?.[id]; if (typeof to === "string") win.location.assign(`${base}${to}`); },
 			openNote: () => {},
 		},
 		store: {

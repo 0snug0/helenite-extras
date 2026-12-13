@@ -174,6 +174,9 @@ importers:
 
   packages/helenite-site-app:
     dependencies:
+      '@helenite/demos':
+        specifier: workspace:*
+        version: link:../demos
       '@helenite/ui-kit':
         specifier: workspace:*
         version: link:../ui-kit

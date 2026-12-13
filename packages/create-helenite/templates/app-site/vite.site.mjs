@@ -6,7 +6,9 @@
 //   plugins: [site({ content: "content" })]
 //
 // site.json: { "name", "logo", "logoDark", "favicon", "pages": [{ "page": "index", "title": "Home" }, ...],
-// "action": { "text", "href" }, "footer" }. `logo` is an image in content/ drawn before the name (`logoDark` instead of
+// "action": { "text", "href" }, "footer" }. A page with "tab": false is not in the bar (the bar's button, or a link in
+// a page, opens it). An entry with "href" and no "page" is a link in the bar: { "title": "Docs", "href":
+// "helenite://app/my-docs", "web": "/docs/" } opens that app in Helenite and, on the web, the address in "web". `logo` is an image in content/ drawn before the name (`logoDark` instead of
 // it in dark mode), built into view.js; `favicon` is the web export's tab icon. A page's file is content/<page>.mdx; its
 // route is `{ page }`, and on the web its address is /<page>/ ("index" is /).
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -27,18 +29,26 @@ export const LOGO_LIMIT = 100 * 1024;
 const imageIn = (v) => (typeof v === "string" && !/^(?:[a-z]+:|\/\/)/i.test(v) && IMAGES[extname(v).toLowerCase()] ? v.replace(/^\/+/, "") : "");
 
 /**
- * site.json as the renderer reads it: `{ name, logo, logoDark, favicon, footer, action, pages: [{ page, title }] }`, bad
- * entries left out. `logo`, `logoDark` and `favicon` are image paths in content/, or "" when not set.
+ * site.json as the renderer reads it: `{ name, logo, logoDark, favicon, footer, action, pages: [{ page, title }], tabs }`,
+ * bad entries left out. `tabs` is the bar, in order: `{ title, page }` for a page and `{ title, href, web }` for a link. `logo`, `logoDark` and `favicon` are image paths in content/, or "" when not set.
  */
 export function siteOf(config, warn = () => {}) {
 	const seen = new Set();
 	const pages = [];
+	const tabs = [];
 	for (const p of Array.isArray(config.pages) ? config.pages : []) {
+		if (p && typeof p === "object" && p.page == null && typeof p.href === "string") {
+			if (typeof p.title !== "string" || !p.title) { warn(`site.json: the link to ${p.href} needs a "title"`); continue; }
+			tabs.push({ title: p.title, href: p.href, web: typeof p.web === "string" ? p.web : "" });
+			continue;
+		}
 		const page = typeof p === "string" ? p : p?.page;
 		if (typeof page !== "string" || !PAGE.test(page)) { warn(`site.json: "${page}" is not a page name (lowercase letters, digits, hyphens and slashes)`); continue; }
 		if (seen.has(page)) { warn(`site.json lists ${page} twice`); continue; }
 		seen.add(page);
-		pages.push({ page, title: (typeof p === "object" && p.title) || page.split("/").pop() });
+		const title = (typeof p === "object" && p.title) || page.split("/").pop();
+		pages.push({ page, title });
+		if (typeof p !== "object" || p.tab !== false) tabs.push({ title, page });
 	}
 	const action = config.action && typeof config.action.text === "string" && typeof config.action.href === "string" ? { text: config.action.text, href: config.action.href } : null;
 	const images = {};
@@ -46,13 +56,14 @@ export function siteOf(config, warn = () => {}) {
 		images[key] = imageIn(config[key]);
 		if (config[key] != null && !images[key]) warn(`site.json: ${key} "${config[key]}" is not an image in content/ (.svg, .png, .webp or .jpg)`);
 	}
-	return { name: typeof config.name === "string" ? config.name : "", ...images, footer: typeof config.footer === "string" ? config.footer : "", action, pages };
+	return { name: typeof config.name === "string" ? config.name : "", ...images, footer: typeof config.footer === "string" ? config.footer : "", action, pages, tabs };
 }
 
 /** Every page name in site.json order. */
 export const pagesOf = (site) => site.pages.map((p) => p.page);
 
-export default function site({ content = "content", unsupported = "src/site/unsupported.jsx" } = {}) {
+/** `components`: the names of sections the app adds to the renderer's own (`<Site components={...}>`). */
+export default function site({ content = "content", unsupported = "src/site/unsupported.jsx", components = [] } = {}) {
 	let root = process.cwd();
 	let dir = "";
 	const load = {
@@ -73,10 +84,12 @@ export default function site({ content = "content", unsupported = "src/site/unsu
 			const config = siteOf(JSON.parse(readFileSync(file, "utf8")), (m) => this.warn(m));
 			const lines = [];
 			const pages = [];
+			const missing = new Set();
 			config.pages.forEach(({ page, title }, i) => {
 				const found = [`${page}.mdx`, `${page}.md`].map((f) => join(dir, f)).find((f) => existsSync(f));
 				if (!found) {
 					this.warn(`site.json lists ${page}, but there is no ${page}.mdx`);
+					missing.add(page);
 					return;
 				}
 				const [fm] = frontmatter(readFileSync(found, "utf8"));
@@ -94,10 +107,11 @@ export default function site({ content = "content", unsupported = "src/site/unsu
 				return `data:${IMAGES[extname(path).toLowerCase()]};base64,${readFileSync(path).toString("base64")}`;
 			};
 			const { name, footer, action } = config;
+			const tabs = config.tabs.filter((t) => !missing.has(t.page));
 			const logo = inline(config.logo);
 			const logoDark = logo ? inline(config.logoDark) : "";
-			return `${lines.join("\n")}\nexport const site = ${JSON.stringify({ name, logo, logoDark, footer, action })};\nexport const pages = [${pages.join(",\n")}];\n`;
+			return `${lines.join("\n")}\nexport const site = ${JSON.stringify({ name, logo, logoDark, footer, action, tabs })};\nexport const pages = [${pages.join(",\n")}];\n`;
 		},
 	};
-	return [load, ...mdxPages({ content, supported: SUPPORTED, unsupported, kind: "site" })];
+	return [load, ...mdxPages({ content, supported: new Set([...SUPPORTED, ...components]), unsupported, kind: "site" })];
 }

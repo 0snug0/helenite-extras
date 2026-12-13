@@ -9,7 +9,7 @@ import { Part } from "./Part.jsx";
 export const SiteContext = createContext({ follow: () => {}, hrefOf: () => null });
 
 /** A button that follows `href`; `data-href` lets the web export draw it as a plain link. */
-function linkButton(parent, { text, href, variant, icon }, { follow, hrefOf }) {
+export function linkButton(parent, { text, href, variant, icon }, { follow, hrefOf }) {
 	const b = button(parent, { text, variant, icon, onClick: () => follow(href) });
 	const to = hrefOf(href);
 	if (to) b.el.dataset.href = to;
