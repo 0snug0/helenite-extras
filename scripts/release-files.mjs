@@ -49,7 +49,8 @@ export function builtFiles(root) {
  */
 export function shippedFiles(root) {
   const files = [
-    ...tracked(root, ['catalog.json', 'README.md', 'Apps', 'templates', 'packages/helenite-cc']).filter((f) => !f.startsWith('packages/helenite-cc/test/')),
+    // An app's package.json builds it from packages/, which the artifact leaves out: shipped, Reload would run it and fail.
+    ...tracked(root, ['catalog.json', 'README.md', 'Apps', 'templates', 'packages/helenite-cc']).filter((f) => !f.startsWith('packages/helenite-cc/test/') && !/^Apps\/[^/]+\/package\.json$/.test(f)),
     ...tracked(root, ['bin.mjs', 'adopt.mjs', 'assets.mjs', 'package.json', 'README.md', 'templates'].map((f) => `packages/create-helenite/${f}`)),
     ...builtFiles(root),
     ...walk(root, 'packages/base-theme/dist'),

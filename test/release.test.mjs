@@ -51,6 +51,8 @@ test('the release carries the catalog, the built apps, the agent plugin and the 
     assert.ok(files.has(f), f);
   }
   assert.ok(![...files].some((f) => f.startsWith('packages/helenite-cc/test/') || f.includes('node_modules/')));
+  // It would run a build from packages/, which the artifact leaves out.
+  assert.ok(![...files].some((f) => /^Apps\/[^/]+\/package\.json$/.test(f)));
   assert.deepEqual(catalogGaps(root, [...files]), []);
 });
 
