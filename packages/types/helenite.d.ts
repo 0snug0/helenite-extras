@@ -2690,6 +2690,10 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/notice' {
       }[];
       /** Runs when the notice itself is clicked (which also hides it). */
       onClick?: () => void;
+      /** Hover text for the whole notice, for when `text` summarises something longer. */
+      title?: string;
+      /** `bottom` shows it centred over the bottom of the window, wrapping at 520 px; the default is the top-right stack. */
+      placement?: 'top' | 'bottom';
   }
   export interface NoticeHandle {
       hide(): void;
