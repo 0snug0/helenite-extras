@@ -1,0 +1,27 @@
+{
+  "name": "@helenite/demos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Helenite's product demos: scripted, looping animations drawn from design-system parts, shared by the docs and the site, and a recorder that saves them as videos.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./demos.css": "./src/demos.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "record": "node scripts/record.mjs",
+    "check:size": "node ../../scripts/check-file-size.mjs src test scripts"
+  },
+  "dependencies": {
+    "@helenite/ui-kit": "workspace:*",
+    "preact": "^10.29.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "happy-dom": "^20.0.0",
+    "lucide": "^1.0.0",
+    "playwright": "^1.50.0"
+  }
+}

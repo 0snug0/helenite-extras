@@ -1,0 +1,77 @@
+# @helenite/demos
+
+Helenite's product demos: short, scripted animations of the app, drawn from design-system parts and theme variables. The docs and the site show the same ones. They are not screen recordings: there are no images or video files in the package, so a demo follows light and dark and fits the width it is given.
+
+```jsx
+import { Demo } from "@helenite/demos";
+
+<Demo name="agent" />
+```
+
+| Name | Shows |
+| --- | --- |
+| `write` | Writing a note: text, a task list, a link, tags |
+| `agent` | An agent session: a request, a question to answer, the work done |
+| `queue` | The work queue: a ticket filed, picked up, checked and merged |
+| `build` | Building an app from notes, then opening it as a tab |
+
+The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
+
+## What a demo does
+
+- Plays its steps in a loop.
+- Stops while it is off screen or its tab is hidden, and goes on when it is seen again.
+- Has an icon-only play/pause button, with a tooltip.
+- Under `prefers-reduced-motion` shows its last frame, paused. Play still works.
+- Below 480px of its own width (a container query) the side column goes. The queue is a board where there is room and a grouped list where there is not.
+
+| Prop | Default | |
+| --- | --- | --- |
+| `name` | | `write`, `agent`, `queue` or `build` |
+| `loop` | `true` | Start again after the last step |
+| `autoplay` | `true` | Start playing when shown |
+| `controls` | `true` | The play/pause button |
+| `onEnd` | | Called when a demo that does not loop has shown its last step |
+
+The window's height is `--product-demo-height` (300px).
+
+## How a demo is written
+
+A demo is data, in `src/demos/<name>.js`: a list of timed steps. Each step changes the frame the one before it left.
+
+```js
+{ ms: 1600, caption: "An agent picks it up", set: { reading: { lane: "doing" } } }
+```
+
+| Key | |
+| --- | --- |
+| `ms` | How long the step shows |
+| `caption` | The line in the foot; stays until a later step changes it |
+| `head`, `rail` | The line above the content, and the side column (`{ items, active }`) |
+| `add` | Items to add: `{ id, kind, … }` |
+| `set` | Changes to items, by id |
+| `remove` | Ids to take away |
+
+`src/frame.js` works out the frame at a step, `src/scene.js` draws each item kind with a design-system part (`chat`, `card`, `button`, `board`, `listRow`, `codeBlock`, `checkList`, `chip`), and `src/player.js` is the timer. `typeIn(item)` makes the steps that write a line a few words at a time.
+
+Sample content is made up. Use no real names and nothing from a real vault.
+
+## Videos
+
+```sh
+pnpm --filter @helenite/demos record
+```
+
+writes `out/<name>-light.webm` and `out/<name>-dark.webm` for each demo (8 files, 1280 by 720), then opens each one to see that it plays. It is run by hand, never in CI, and `out/` is not committed.
+
+- `-- --only agent,queue` records some of them.
+- `-- --page` only writes `out/index.html`: all four demos, wide and narrow, to look at in a browser while changing one.
+
+It needs a browser: Playwright's Chromium (`pnpm --filter @helenite/demos exec playwright install chromium`), or failing that the Chrome installed on the machine.
+
+## Checks
+
+```sh
+pnpm --filter @helenite/demos test
+node scripts/design-check.mjs packages/demos
+```

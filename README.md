@@ -45,6 +45,7 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 | Path | What |
 | --- | --- |
 | `packages/ui`, `ui-kit`, `base-theme`, `types` | The design system: the `helenite` module's parts, the vault-app kit, the CSS, the plugin types |
+| `packages/demos` | The product demos the docs and the site show: scripted, looping animations drawn from design-system parts (`<Demo name="write\|agent\|queue\|build" />`), and a recorder that saves them as videos ([its README](packages/demos/README.md)) |
 | `packages/create-helenite`, `connectors` | The SDK: the scaffolder and the connector SDK with the first-party connectors |
 | `packages/helenite-cc` | The Claude Code plugin with Helenite's skills |
 | `docs/dev`, `docs/design-system` | The developer guide and the design-system reference |

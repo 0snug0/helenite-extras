@@ -1,0 +1,8 @@
+// The demos by name. Each is data only (see frame.js); sample content is made up and names nobody.
+import agent from "./agent.js";
+import build from "./build.js";
+import queue from "./queue.js";
+import write from "./write.js";
+
+export const DEMOS = { write, agent, queue, build };
+export const DEMO_NAMES = Object.keys(DEMOS);
