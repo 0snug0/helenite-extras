@@ -24,6 +24,19 @@ async function get(fetch, url, headers) {
   throw REFUSED.includes(res.status) && !rateLimited(res) ? new Refused(message) : new Error(message);
 }
 
+/**
+ * A signal the Hub shows beside the checks: an answer or null ("not checked"). Unlike the release files, a rate limit
+ * or an outage here must not stop the index.
+ */
+async function signal(fetch, url, headers, read) {
+  try {
+    const res = await fetch(url, { headers });
+    return res.ok ? (read(await res.json()) ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function readRepo(entry, options) {
   try {
     return await readRelease(entry, options);
@@ -71,9 +84,16 @@ async function readRelease(entry, { fetch, token }) {
       problems.push({ level: 'warn', rule: 'bad-lockfile', message: `${lock} could not be read, so dependencies were not checked.`, file: lock });
     }
   }
+  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'helenite-registry', ...auth };
+  // Issues only: a repository's own open_issues_count counts pull requests too.
+  const issues = `${API}/search/issues?q=${encodeURIComponent(`repo:${entry.repo} is:issue is:open`)}&per_page=1`;
+  const openIssues = repo.has_issues === false ? null : await signal(fetch, issues, headers, (found) => (Number.isInteger(found.total_count) ? found.total_count : null));
+  const lastCommit = await signal(fetch, `${API}/repos/${entry.repo}/commits?per_page=1`, headers, (commits) => commits[0]?.commit?.committer?.date);
   return {
     files,
     problems,
+    openIssues,
+    lastCommit,
     license: repo.license?.spdx_id ?? repo.license?.name ?? null,
     released: latest.published_at ?? null,
     changelog: releases.map((r) => ({ version: r.tag_name.replace(/^v/, ''), date: r.published_at ?? null, notes: String(r.body ?? '').slice(0, 2000) })),

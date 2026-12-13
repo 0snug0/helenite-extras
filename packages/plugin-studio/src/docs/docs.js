@@ -5185,17 +5185,112 @@ export const GUIDES = [
 						"text": "In Plugin Studio, open **Publish** and pick the project. It runs the checks, says whether the item is listed, and takes the repository, author, category and screenshot links. **Submit** hands your agent the pull request (it asks you first); **Command** copies the same as a command."
 					},
 					{
-						"text": "Without Plugin Studio, from the project's parent folder:"
+						"text": "Without Plugin Studio, from the project's folder:"
+					},
+					{
+						"code": "npm run submit -- --category Productivity",
+						"lang": "bash"
+					},
+					{
+						"text": "Every project made by create-helenite has that script (a plugin, a theme and every app template). It is named `submit`, not `publish`, because npm runs a `publish` script by itself. It is the same as, from anywhere:"
 					},
 					{
 						"code": "npx -y create-helenite@latest --submit my-plugin --category Productivity",
 						"lang": "bash"
 					},
 					{
-						"text": "It prints the findings, the entry file and a GitHub link that opens a pull request with it. A failed check prints no link. `--repo owner/name` and `--author` default to the folder's `origin` remote, and `--screenshot <https link>` may be given more than once."
+						"text": "It prints the findings, then the entry file. A failed check stops there. `--repo owner/name` and `--author` default to the folder's `origin` remote, and `--screenshot <https link>` may be given more than once."
+					},
+					{
+						"text": "What comes next depends on the [GitHub CLI](https://cli.github.com) (`gh`):"
+					},
+					{
+						"list": [
+							"**With `gh` installed and signed in**, it asks `Open the pull request … with gh? [y/N]`. On a yes it forks helenite-extras to your account, makes the branch `registry-<id>` there, writes `registry/<id>.json` on it and opens the pull request, then prints its link. Nothing is cloned. `--yes` answers the question for you, for a script. Run again, it moves the same branch, so an open pull request is updated instead of a second one opened.",
+							"**Without `gh`, on a no, or where there is no terminal to ask at**, it prints a GitHub link that opens the pull request with the file filled in, as before.",
+							"If `gh` refuses a step (not signed in, no access), it says why, prints the link and exits with 1."
+						]
 					},
 					{
 						"text": "The categories are Productivity, Writing, Media, Developer tools, Appearance and Integrations. The pull request runs the same checks."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "what-the-hub-shows",
+				"title": "What the Hub shows",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "An entry's screen has two cards. The scan works out every row from the release's files and from GitHub: none of it is typed into the entry file, there is no score, and installs are not shown because nothing counts them. A row the scan could not work out says \"Not checked\"."
+					},
+					{
+						"table": {
+							"head": [
+								"Security",
+								"From"
+							],
+							"rows": [
+								[
+									"Asks for",
+									"The permissions the manifest declares, and what the code uses that it did not declare."
+								],
+								[
+									"Network and secrets",
+									"The hosts and secret names declared, and network use found in the code."
+								],
+								[
+									"Checks",
+									"The findings, listed under the row when there are any."
+								],
+								[
+									"Vulnerable dependencies",
+									"The lockfile's packages against osv.dev. Not checked without a lockfile."
+								],
+								[
+									"Built from source here",
+									"Yes for an item in helenite-extras, whose files CI builds. Not checked for another repository's release."
+								],
+								[
+									"Reviewed version",
+									"The version that was scanned."
+								]
+							]
+						}
+					},
+					{
+						"table": {
+							"head": [
+								"Health",
+								"From"
+							],
+							"rows": [
+								[
+									"Works with Helenite",
+									"The manifest's [`helenite` range](./plugins.md#the-helenite-range) against the current Helenite. Without a range it says \"Every version\"."
+								],
+								[
+									"Last release",
+									"The latest GitHub release."
+								],
+								[
+									"Open issues",
+									"The repository's open issues, pull requests not counted. Not checked for an item in helenite-extras."
+								],
+								[
+									"Last commit",
+									"The newest commit: of the repository, or of the item's folder in helenite-extras."
+								],
+								[
+									"License, Size",
+									"The repository's license and the release files' size."
+								]
+							]
+						}
+					},
+					{
+						"text": "Open issues and last commit are asked of GitHub by the nightly scan. When GitHub does not answer (its rate limit, an outage), the row says \"Not checked\" until the next scan."
 					}
 				],
 				"links": []
@@ -5206,7 +5301,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A new version needs no pull request: publish a GitHub release and the Hub picks it up overnight. To change the listing itself (author, category, screenshots, repository), use **Edit listing** in Publish, or run the command again with only the flags you are changing. It starts from the listed file, so the rest stays. Open the edit link it prints and replace the file's text."
+						"text": "A new version needs no pull request: publish a GitHub release and the Hub picks it up overnight. To change the listing itself (author, category, screenshots, repository), use **Edit listing** in Publish, or run the command again with only the flags you are changing. It starts from the listed file, so the rest stays. With `gh` it opens the pull request that replaces the file; otherwise open the edit link it prints and replace the file's text."
 					}
 				],
 				"links": []

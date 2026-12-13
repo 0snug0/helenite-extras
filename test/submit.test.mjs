@@ -1,5 +1,6 @@
-// create-helenite --submit: what it prints for a good folder, a failing one and a listed entry, with GitHub and the Hub
-// stood in for, from the checkout and from a packed copy.
+// create-helenite --submit: what it prints for a good folder, a failing one and a listed entry, and the pull request
+// it opens with `gh`, with GitHub, the Hub and gh stood in for (test/fake-gh.mjs), from the checkout and from a packed
+// copy. No test reaches GitHub: every run names its gh, the stand-in or none.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -8,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { submit } from '../packages/create-helenite/submit.mjs';
+import { fakeGh } from './fake-gh.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const tool = join(root, 'packages/create-helenite');
@@ -39,9 +41,10 @@ function fetcher({ listed = null, assets = ['manifest.json', 'main.js'], ids = [
   };
 }
 
-async function run(path, given = {}, options = {}) {
+/** `io` is submit's own: `gh` (none unless given), `yes` and `ask`. */
+async function run(path, given = {}, options = {}, io = {}) {
   const lines = [];
-  const code = await submit(path, given, { fetch: fetcher(options), log: (l) => lines.push(l), token: null });
+  const code = await submit(path, given, { fetch: fetcher(options), log: (l) => lines.push(l), token: null, gh: null, wait: 0, ...io });
   return { code, out: lines.join('\n') };
 }
 const GIVEN = { repo: 'sam/demo', category: 'Writing' };
@@ -118,6 +121,94 @@ test('an item of helenite-extras is listed by its folder, under catalog/ or temp
   assert.deepEqual(valueOf(out), { id: 'demo', name: 'Demo', kind: 'plugin', description: 'D', author: 'Helenite', categories: ['Media'], path: 'catalog/plugins/demo/dist', files: ['main.js', 'manifest.json'] });
 });
 
+const step = (call) => call.slice(0, call[1] === '-X' ? 3 : 2).join(' ');
+const sent = (call) => JSON.parse(Buffer.from(call.find((a) => a.startsWith('content=')).slice(8), 'base64').toString('utf8'));
+
+test('with gh and a yes, it forks, branches, writes the entry file and opens the pull request', async (t) => {
+  const { path } = project(t, PLUGIN);
+  const gh = fakeGh(t);
+  const asked = [];
+  const { code, out } = await run(path, GIVEN, {}, { gh: gh.path, ask: async (q) => asked.push(q) > 0 });
+  assert.equal(code, 0, out);
+  assert.match(asked[0], /Open the pull request on 0snug0\/helenite-extras with gh.*\[y\/N\] $/);
+  assert.match(out, /The pull request is open:\nhttps:\/\/github\.com\/0snug0\/helenite-extras\/pull\/1$/);
+  assert.doesNotMatch(out, /new\/main|edit\/main/);
+  const calls = gh.calls();
+  assert.deepEqual(calls.map(step), ['api user', 'repo fork', 'api repos/0snug0/helenite-extras/git/ref/heads/main', 'api repos/sam/helenite-extras/git/refs', 'api repos/sam/helenite-extras/contents/registry/demo.json?ref=registry-demo', 'api -X PUT', 'pr create']);
+  assert.deepEqual(calls[1], ['repo', 'fork', '0snug0/helenite-extras', '--clone=false']);
+  assert.deepEqual(calls[3].slice(2), ['-f', 'ref=refs/heads/registry-demo', '-f', 'sha=abc123']);
+  assert.deepEqual(sent(calls[5]), { id: 'demo', name: 'Demo', kind: 'plugin', description: 'D', author: 'sam', categories: ['Writing'], repo: 'sam/demo' });
+  assert.ok(!calls[5].some((a) => a.startsWith('sha=')), 'a new file names no earlier one');
+  assert.deepEqual(calls[6].slice(2, 10), ['--repo', '0snug0/helenite-extras', '--base', 'main', '--head', 'sam:registry-demo', '--title', 'Add Demo (demo) in the registry']);
+});
+
+test('a no, or no terminal to ask at, opens nothing and prints the link as before', async (t) => {
+  const { path } = project(t, PLUGIN);
+  const gh = fakeGh(t);
+  const declined = await run(path, GIVEN, {}, { gh: gh.path, ask: async () => false });
+  assert.equal(declined.code, 0);
+  assert.match(declined.out, /new\/main\?filename=registry\/demo\.json/);
+  // The question's own default: this test has no terminal, so it is not asked and the answer is no.
+  const unasked = await run(path, GIVEN, {}, { gh: gh.path });
+  assert.match(unasked.out, /new\/main\?filename=registry\/demo\.json/);
+  assert.deepEqual(gh.calls(), []);
+});
+
+test('--yes skips the question; a failed check or being offline never reaches gh', async (t) => {
+  const { path } = project(t, PLUGIN);
+  const gh = fakeGh(t);
+  const never = async () => assert.fail('asked');
+  assert.equal((await run(path, GIVEN, {}, { gh: gh.path, yes: true, ask: never })).code, 0);
+  assert.equal(gh.calls().length, 7);
+  const other = fakeGh(t);
+  const bad = project(t, { ...PLUGIN, 'main.js': "const k = 'AKIAABCDEFGHIJKLMNOP';" });
+  assert.equal((await run(bad.path, GIVEN, {}, { gh: other.path, yes: true })).code, 1);
+  const offline = await run(path, GIVEN, { offline: true }, { gh: other.path, yes: true });
+  assert.match(offline.out, /new\/main/);
+  assert.deepEqual(other.calls(), []);
+});
+
+test('a listed entry replaces its file on a branch that is moved, and an open pull request is named', async (t) => {
+  const { path } = project(t, PLUGIN);
+  const listed = { id: 'demo', name: 'Demo', kind: 'plugin', description: 'D', author: 'Sam', repo: 'sam/demo', categories: ['Writing'] };
+  const gh = fakeGh(t, { branch: true, listed: true, open: true });
+  const { code, out } = await run(path, { author: 'Sam B' }, { listed }, { gh: gh.path, yes: true });
+  assert.equal(code, 0, out);
+  assert.match(out, /The pull request is open:\nhttps:\/\/github\.com\/0snug0\/helenite-extras\/pull\/7$/);
+  const calls = gh.calls();
+  assert.deepEqual(calls.map(step), ['api user', 'repo fork', 'api repos/0snug0/helenite-extras/git/ref/heads/main', 'api repos/sam/helenite-extras/git/refs', 'api -X PATCH', 'api repos/sam/helenite-extras/contents/registry/demo.json?ref=registry-demo', 'api -X PUT', 'pr create']);
+  assert.deepEqual(calls[4].slice(3), ['repos/sam/helenite-extras/git/refs/heads/registry-demo', '-f', 'sha=abc123', '-F', 'force=true']);
+  assert.ok(calls[6].includes('sha=filesha'), 'the listed file is replaced, not added beside');
+  assert.equal(sent(calls[6]).author, 'Sam B');
+  assert.ok(calls[7].includes('Update Demo (demo) in the registry'));
+});
+
+test('the registry\'s own maintainer branches the repository itself, with no fork', async (t) => {
+  const { path } = project(t, PLUGIN);
+  const gh = fakeGh(t, { login: '0snug0' });
+  assert.equal((await run(path, GIVEN, {}, { gh: gh.path, yes: true })).code, 0);
+  const calls = gh.calls();
+  assert.ok(!calls.some((c) => c[0] === 'repo'));
+  assert.equal(calls[2][1], 'repos/0snug0/helenite-extras/git/refs');
+  assert.equal(calls.at(-1)[calls.at(-1).indexOf('--head') + 1], 'registry-demo');
+});
+
+test('when gh refuses, it says why, prints the link and exits 1', async (t) => {
+  const { path } = project(t, PLUGIN);
+  const signedOut = fakeGh(t, { fail: 'user' });
+  const first = await run(path, GIVEN, {}, { gh: signedOut.path, yes: true });
+  assert.equal(first.code, 1);
+  assert.match(first.out, /gh could not open the pull request: HTTP 403: user was refused/);
+  assert.match(first.out, /new\/main\?filename=registry\/demo\.json/);
+  assert.equal(signedOut.calls().length, 1, 'nothing is tried after the first refusal');
+  // A fork that is not ready is waited for, a few times.
+  const slow = fakeGh(t, { fail: 'git/refs' });
+  const second = await run(path, GIVEN, {}, { gh: slow.path, yes: true });
+  assert.equal(second.code, 1);
+  assert.equal(slow.calls().filter((c) => c[1].endsWith('git/refs')).length, 6);
+  assert.ok(!slow.calls().some((c) => c[0] === 'pr'));
+});
+
 test('the command line refuses a folder with nothing to list and unknown flags', (t) => {
   const { path } = project(t, { 'notes.md': '# x' });
   const bin = join(tool, 'bin.mjs');
@@ -127,6 +218,10 @@ test('the command line refuses a folder with nothing to list and unknown flags',
   const flag = spawnSync(process.execPath, [bin, '--submit', path, '--template', 'app'], { encoding: 'utf8' });
   assert.equal(flag.status, 1);
   assert.match(flag.stderr, /unknown option --template/);
+  // --yes is the submit command's own flag: it gets as far as the folder.
+  const yes = spawnSync(process.execPath, [bin, '--submit', path, '--yes'], { encoding: 'utf8' });
+  assert.match(yes.stderr, /has nothing to list/);
+  assert.match(spawnSync(process.execPath, [bin, '--help'], { encoding: 'utf8' }).stdout, /--submit <dir>.*\[--yes\]/);
 });
 
 test('a packed copy, away from this checkout, checks the same', { skip: !existsSync(join(root, 'node_modules')) && 'run pnpm install' }, async (t) => {
@@ -137,6 +232,6 @@ test('a packed copy, away from this checkout, checks the same', { skip: !existsS
   const packed = await import(pathToFileURL(join(away, 'create-helenite/submit.mjs')).href);
   const { path } = project(t, PLUGIN);
   const lines = [];
-  assert.equal(await packed.submit(path, GIVEN, { fetch: fetcher(), log: (l) => lines.push(l), token: null }), 0, lines.join('\n'));
+  assert.equal(await packed.submit(path, GIVEN, { fetch: fetcher(), log: (l) => lines.push(l), token: null, gh: null }), 0, lines.join('\n'));
   assert.equal(valueOf(lines.join('\n')).repo, 'sam/demo');
 });

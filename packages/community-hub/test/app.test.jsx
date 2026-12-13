@@ -59,6 +59,11 @@ const names = () => [...root.querySelectorAll(".ch-list .hel-list-row-title")].m
 const list = () => root.querySelector(".ch-list");
 const entry = () => root.querySelector(".ch-entry");
 const cardTitles = () => [...entry().querySelectorAll(".hel-card-title")].map((e) => e.textContent);
+/** A card's rows: each key and what it says. */
+const rows = (title) => {
+	const card = [...entry().querySelectorAll(".hel-card")].find((c) => c.querySelector(".hel-card-title").textContent === title);
+	return Object.fromEntries([...card.querySelectorAll(".hel-kv-row")].map((r) => [r.querySelector(".hel-kv-key").textContent, r.querySelector(".hel-kv-value").textContent]));
+};
 const click = async (el) => { el.click(); await flush(); };
 const choose = async (label, value) => {
 	const select = root.querySelector(`select[aria-label="${label}"]`);
@@ -124,11 +129,21 @@ describe("Community Hub", () => {
 		expect([...root.querySelectorAll("button")].some((b) => /back/i.test(`${b.textContent} ${b.getAttribute("aria-label")}`))).toBe(false);
 	});
 
-	it("shows what an entry can do, its checks, health and versions", async () => {
+	it("groups an entry's signals into Security and Health, then its versions", async () => {
 		const tab = await open({ params: { page: "entry", id: "media" } });
-		expect(cardTitles()).toEqual(["What it can do", "Checks", "Health", "Versions"]);
-		expect(entry().querySelector("table").textContent).toContain("Reads notes50_Personal/**Declared");
+		expect(cardTitles()).toEqual(["Security", "Health", "Versions"]);
+		expect(rows("Security")).toEqual({
+			"Asks for": "Reads notes (50_Personal/**)",
+			"Network and secrets": "Network: api.themoviedb.org, localhost:7878Secrets: RADARR_API_KEY",
+			Checks: "1 warning",
+			"Vulnerable dependencies": "None",
+			"Built from source here": "Yes",
+			"Reviewed version": "0.4.0",
+		});
+		expect(Object.keys(rows("Health"))).toEqual(["Works with Helenite", "Last release", "Open issues", "Last commit", "License", "Size"]);
+		expect(rows("Health")).toMatchObject({ "Works with Helenite": "Every version", "Open issues": "Not checked", Size: "212 KB" });
 		expect(entry().textContent).toContain("No license file");
+		expect(entry().textContent).not.toMatch(/score|installs/i);
 		expect(entry().textContent).toContain("search “Media”");
 		await click(entry().querySelector('[aria-label="Open the source"]'));
 		await click(entry().querySelector('[aria-label="Copy link"]'));
@@ -138,8 +153,27 @@ describe("Community Hub", () => {
 
 	it("leaves out a card with nothing in it and warns about full access", async () => {
 		await open({ params: { page: "entry", id: "helenite-kanban" } });
-		expect(cardTitles()).toEqual(["Checks", "Health"]);
+		expect(cardTitles()).toEqual(["Security", "Health"]);
 		expect(entry().textContent).toContain("Full access:");
+		expect(rows("Security")["Asks for"]).toBe("Full access");
+		expect(rows("Health")["Works with Helenite"]).toBe("0.1 and later: current");
+	});
+
+	it("says what the current Helenite is when the range leaves it out, and names what is vulnerable or undeclared", async () => {
+		await open({ params: { page: "entry", id: "reading-tracker" } });
+		expect(rows("Health")).toMatchObject({ "Works with Helenite": "1.0 and later, below 2.0: not the current 0.1.0", "Open issues": "7" });
+		expect(rows("Security")).toMatchObject({ "Network and secrets": "Network: found in the code, not declared", "Vulnerable dependencies": "left-pad@1.0.0", "Built from source here": "Not checked" });
+	});
+
+	it("says Not checked for every signal an entry lacks", async () => {
+		await open({ params: { page: "entry", id: "quiet-theme" } });
+		expect(rows("Security")).toEqual({ "Asks for": "Nothing", "Network and secrets": "None declared, none found", Checks: "Passed", "Vulnerable dependencies": "Not checked", "Built from source here": "Not checked", "Reviewed version": "Not checked" });
+		expect(rows("Health")).toMatchObject({ "Works with Helenite": "Every version", "Last release": "Not checked", "Open issues": "Not checked", "Last commit": "Not checked", License: "None" });
+		// An index from before the signals, or an entry with no health at all, draws the same rows.
+		const bare = { ...fixture.entries[0], health: undefined };
+		cleanup(); root.remove();
+		await open({ params: { page: "entry", id: bare.id }, index: { ...fixture, entries: [bare] } });
+		expect(rows("Health")).toMatchObject({ "Works with Helenite": "Not checked", Size: "Not checked" });
 	});
 
 	it("tells how to copy an app from another repository by hand", async () => {

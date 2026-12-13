@@ -46,20 +46,25 @@ const github = {
   '/manifest.json': manifest('demo'),
   '/main.js': 'module.exports = {};',
   '/querybatch': { results: [{ vulns: [{ id: 'GHSA-1' }] }, {}] },
+  'is%3Aopen&per_page=1': { total_count: 4 },
+  '/repos/a/demo/commits?per_page=1': [{ commit: { committer: { date: '2026-12-10T00:00:00Z' } } }],
 };
 const demo = { id: 'demo', repo: 'a/demo' };
 const now = new Date('2026-12-12T00:00:00Z');
 
+const signals = { helenite: { range: null, current: '0.1.0', supported: true }, openIssues: 4, lastCommit: '2026-12-10T00:00:00Z', builtFromSource: null };
+
 test('a repo entry is read from its latest release, and nothing but GETs and osv.dev is asked', async (t) => {
   const { fetch, asked } = fakeFetch(github);
-  const result = await check(repository(t, [demo]), [], { fetch, token: 'token', now });
+  const result = await check(repository(t, [demo]), [], { fetch, token: 'token', now, heleniteVersion: '0.1.0' });
   assert.equal(result.failed, false, report(result));
   const [entry] = result.index.entries;
   assert.equal(entry.version, '1.0.0');
   assert.equal(entry.license, 'MIT');
   assert.deepEqual(entry.changelog, [{ version: '1.0.0', date: '2026-12-01T00:00:00Z', notes: 'First.' }]);
-  assert.deepEqual(entry.health, { sizeBytes: manifest('demo').length + 20, dependencies: { total: 2, vulnerable: ['bad@1.0.0'] }, lastRelease: '2026-12-01T00:00:00Z', tests: true });
+  assert.deepEqual(entry.health, { sizeBytes: manifest('demo').length + 20, dependencies: { total: 2, vulnerable: ['bad@1.0.0'] }, lastRelease: '2026-12-01T00:00:00Z', tests: true, ...signals });
   assert.deepEqual(entry.findings.map((f) => f.rule), ['vulnerable-dependency']);
+  assert.ok(asked.some((a) => a.url === 'https://api.github.com/search/issues?q=repo%3Aa%2Fdemo%20is%3Aissue%20is%3Aopen&per_page=1'), 'issues are counted without pull requests');
   assert.deepEqual(asked.filter((a) => a.options.method === 'POST').map((a) => a.url), ['https://api.osv.dev/v1/querybatch']);
   assert.ok(asked.filter((a) => a.url.startsWith('https://dl.')).every((a) => !a.options.headers.authorization), 'the token is not sent to downloads');
 });
@@ -69,6 +74,23 @@ test('osv.dev not answering means dependencies were not checked', async (t) => {
   const result = await check(repository(t, [demo]), [], { fetch, now });
   assert.equal(result.index.entries[0].health.dependencies, null);
   assert.equal(result.failed, false);
+});
+
+test('a signal GitHub does not answer is not checked, and the scan goes on', async (t) => {
+  const root = repository(t, [demo]);
+  const health = async (routes) => (await check(root, [], { fetch: fakeFetch(routes).fetch, now, heleniteVersion: '0.1.0' })).index.entries[0].health;
+  // A rate limit on the search and an outage on the commits: neither stops the index, unlike the release files.
+  const missed = await health({ ...github, 'is%3Aopen&per_page=1': 403, '/repos/a/demo/commits?per_page=1': 502 });
+  assert.equal(missed.openIssues, null);
+  assert.equal(missed.lastCommit, null);
+  assert.equal(missed.lastRelease, '2026-12-01T00:00:00Z');
+  // A repository with issues switched off has none to count.
+  assert.equal((await health({ ...github, '/repos/a/demo': { has_issues: false } })).openIssues, null);
+  // The range comes from the release's manifest, never from the entry file.
+  const ranged = { ...github, '/manifest.json': JSON.stringify({ id: 'demo', name: 'demo', version: '1.0.0', permissions: [], helenite: '^0.2.0' }) };
+  assert.deepEqual((await health(ranged)).helenite, { range: '^0.2.0', current: '0.1.0', supported: false });
+  const typed = repository(t, [{ ...demo, health: { openIssues: 0 } }]);
+  assert.equal((await check(typed, [], { fetch: fakeFetch(github).fetch, now })).failed, true, 'an entry file cannot carry a signal');
 });
 
 test('no repository, no release and an oversized asset fail; a rate limit throws', async (t) => {
@@ -105,6 +127,11 @@ test('a path entry is read from the folder, with its lockfile and license; a lin
   assert.equal(entry.license, 'LICENSE');
   assert.equal(entry.health.tests, true);
   assert.deepEqual(entry.health.dependencies, { total: 2, vulnerable: [] });
+  // Built here from its source; this repository's issues are not the item's; the folder is not a git checkout.
+  assert.equal(entry.health.builtFromSource, true);
+  assert.equal(entry.health.openIssues, null);
+  assert.equal(entry.health.lastCommit, null);
+  assert.equal(entry.health.helenite.current, null, 'no types to read the current version from');
   rmSync(join(root, 'catalog/plugins/demo/dist/main.js'));
   symlinkSync('/etc/hosts', join(root, 'catalog/plugins/demo/dist/main.js'));
   assert.ok((await check(root, ['demo'], { fetch, now })).index.entries[0].findings.some((f) => f.rule === 'not-a-file'));
