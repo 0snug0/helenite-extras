@@ -101,6 +101,13 @@ describe("Community Hub", () => {
 		expect(root.querySelector("input[type=search]")).toBeTruthy();
 	});
 
+	it("leaves a retired entry and its category out of the list and filters", async () => {
+		const retired = { ...fixture.entries[1], id: "old", name: "Old", categories: ["Gone"], deprecated: true };
+		await open({ index: { ...fixture, entries: [fixture.entries[0], retired] } });
+		expect(names()).toEqual(["Kanban"]);
+		expect(root.querySelector('select[aria-label="Category"]').textContent).not.toContain("Gone");
+	});
+
 	it("walks the list and an entry with the tab's Back and Forward, keeping the filters", async () => {
 		const tab = await open();
 		await choose("Badge", "official");

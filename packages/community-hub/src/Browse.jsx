@@ -32,9 +32,7 @@ function filters(el, entries, value, change) {
 	});
 }
 
-function rows(el, entries, value, open) {
-	// A retired entry is not offered; its own screen still says so to whoever follows a link.
-	const listed = entries.filter((e) => !e.deprecated);
+function rows(el, listed, value, open) {
 	const found = listed.filter((e) => matches(e, value));
 	if (!found.length) return void emptyState(el, listed.length ? "No matching entries." : "Nothing is listed yet.");
 	for (const e of found) {
@@ -49,7 +47,8 @@ function rows(el, entries, value, open) {
 }
 
 export default function Browse({ data, value, change, retry, open }) {
-	const entries = data.entries ?? [];
+	// A retired entry is not offered, nor are its categories; its own screen still says so to whoever follows a link.
+	const entries = (data.entries ?? []).filter((e) => !e.deprecated);
 	return (
 		<div class="ch-screen hel-page is-readable">
 			<Kit draw={(el) => filters(el, entries, value, change)} deps={[data.entries]} />
