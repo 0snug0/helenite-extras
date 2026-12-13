@@ -277,12 +277,12 @@ With no project: the same empty state as Check, with **Create a project**.
 
 ## Re-review: HELENITEEX-38 against what was built
 
-Approve the fixes below before the Publish tab is built. HELENITEEX-35, 36 and 37 are built; HELENITEEX-38's design (`docs/design/heleniteex-38.md`) was approved before they existed. **Every fix goes into HELENITEEX-38.** No task is added or blocked, and the decisions locked above still hold. 38 was labelled "adds"; fixes 2 to 4 also change code that 35 and 37 built, and two lines of its approved screen.
+You approved the fixes below; the Publish tab is built with them. HELENITEEX-35, 36 and 37 are built; HELENITEEX-38's design (`docs/design/heleniteex-38.md`) was approved before they existed. **Every fix goes into HELENITEEX-38.** No task is added or blocked, and the decisions locked above still hold. 38 was labelled "adds"; fixes 2 to 4 also change code that 35 and 37 built, and two lines of its approved screen.
 
 | # | Conflict | Fix in HELENITEEX-38 |
 | --- | --- | --- |
 | 1 | The Hub's build (37) replaces screenshot links in `index.json` with its own copies. **Edit listing** would submit the copies, and the originals would be lost | The build also keeps the original links (`screenshotSources`); Edit listing uses those |
-| 2 | 38 expects a list of categories. None exists, and none of the seven entries has one, so the Hub's category filter is empty | Your choice (second question). Recommended: a fixed list in `packages/registry`, checked like other fields, and categories set on the seven entries |
+| 2 | 38 expects a list of categories. None exists, and none of the seven entries has one, so the Hub's category filter is empty | **Your choice: fixed list** (Productivity, Writing, Media, Developer tools, Appearance, Integrations) in `packages/registry`, checked like other fields, and set on the seven entries |
 | 3 | 38 draws "Retired: replaced by Library." An entry can only say retired yes or no | Say what the Hub says: "Retired: its author no longer offers it." No new field |
 | 4 | The Hub and Publish would word the same finding differently ("Failed" or "Fail", different titles) | Move the Hub's words into `packages/registry`; both use them. Publish says "Failed" |
 | 5 | Publish cannot read Obsidian's plugin list, so it can say "Ready to submit" and the pull request check then fails on a taken id | The Hub's build publishes `community-ids.json` beside `index.json` (no new permission). An id already listed is not flagged. Unread means "not checked" |
