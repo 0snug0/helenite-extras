@@ -28,6 +28,16 @@ function globToRegExp(glob) {
 	return new RegExp(`^${out}$`);
 }
 
+/** A vault path as the desktop reads it: `./`, `a/../b` and backslashes resolved. */
+function normalize(path) {
+	const out = [];
+	for (const part of String(path).replace(/\\/g, "/").split("/")) {
+		if (part === "..") out.pop();
+		else if (part && part !== ".") out.push(part);
+	}
+	return out.join("/");
+}
+
 /** The note copy in `data.json`, or null when the page has none (a missing file, or a server's fallback page). */
 async function noteCopy(win, url) {
 	try {
@@ -53,7 +63,7 @@ function notesApi(win, base) {
 			async read(path, opts) {
 				const all = await notes();
 				if (!all) throw new Error("There are no notes on the web.");
-				const note = all.get(String(path).replace(/^\.\//, ""));
+				const note = all.get(normalize(path));
 				if (opts?.version === true) return note ? { text: note.text, version: note.version } : { text: null, version: null };
 				if (!note) throw Object.assign(new Error(`${path} is not in this published copy.`), { code: "denied" });
 				return note.text;
@@ -62,6 +72,8 @@ function notesApi(win, base) {
 				const re = globToRegExp(String(glob));
 				return (await sorted()).map((n) => n.path).filter((p) => re.test(p));
 			},
+			// The copy holds note text only, so there are no bytes to give.
+			readBytes: async () => { throw Object.assign(new Error("Files are not in this published copy."), { code: "unavailable" }); },
 			write: refuse,
 			writeBytes: refuse,
 		},
@@ -84,8 +96,10 @@ function notesApi(win, base) {
  */
 export function webApi({ win = window, config, base = "/", icons = async () => ({}) }) {
 	const doc = win.document;
+	// An address typed by hand may not decode ("%ZZ"); it is then taken as it is.
+	const decoded = (s) => { try { return decodeURI(s); } catch { return s; } };
 	const pageOfPath = (pathname) => {
-		const rel = decodeURI(pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\/+/, "")).replace(/index\.html$/, "");
+		const rel = decoded(pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\/+/, "")).replace(/index\.html$/, "");
 		const found = config.pages.find((p) => pathOfPage(p.page) === rel || pathOfPage(p.page) === `${rel}/`);
 		return found ? found.page : rel.replace(/\/+$/, "") || (config.pages.length ? "index" : undefined);
 	};

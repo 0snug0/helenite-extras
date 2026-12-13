@@ -35,7 +35,8 @@ test("vault.list and notes.query answer from data.json", async () => {
 
 test("vault.read gives the text, and the version when asked", async () => {
 	const { vault } = api(DATA);
-	assert.equal(await vault.read("./Books/a.md"), "# Books/a.md\n");
+	for (const path of ["./Books/a.md", "Books/old/../a.md", "Books\\a.md"]) assert.equal(await vault.read(path), "# Books/a.md\n");
+	await assert.rejects(() => vault.readBytes("Books/a.md"), { code: "unavailable" });
 	assert.deepEqual(await vault.read("Books/a.md", { version: true }), { text: "# Books/a.md\n", version: "0123456789abcdef" });
 	assert.deepEqual(await vault.read("Private/x.md", { version: true }), { text: null, version: null });
 	await assert.rejects(() => vault.read("Private/x.md"), /not in this published copy/);
@@ -68,6 +69,7 @@ test("data.json is fetched once, from the site's root, and only when notes are r
 test("a vault app's address carries no page at its root", () => {
 	assert.deepEqual(api(DATA).view.params, {});
 	assert.deepEqual(api(DATA, { path: "/shelf/" }).view.params, { page: "shelf" });
+	assert.deepEqual(api(DATA, { path: "/%ZZ" }).view.params, { page: "%ZZ" });
 	assert.deepEqual(webApi({ win: fakeWin(), config: { id: "s", pages: [{ page: "index" }] } }).view.params, { page: "index" });
 });
 
