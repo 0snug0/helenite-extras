@@ -1,17 +1,71 @@
 ---
 title: "Publishing and addresses"
-description: "Open a vault or an app at a web address, for the people you invite."
+description: "Open a vault or an app at a web address, served by your computer or by Helenite."
 ---
 
-Publishing puts a vault or an app at a web address such as name.helenite.app. Your computer connects out to helenite.app, so there is no tunnel to set up, and visitors sign in with an invite link or Google before they see anything.
+Publishing puts a vault or an app at a web address, for anyone or only the people you invite. It is in **Settings → Publishing**, where you first claim a username (lowercase letters and digits, no hyphens).
 
 <Note>
-  Readable while your computer is off (Cloud) is planned and not available yet.
+  `helenite.app` is not switched on yet, so no address below works until it is.
 </Note>
 
-- A free name.helenite.app address
-- Invite links or Google sign-in
-- Cloud: planned
+## Two ways to serve
+
+| | This computer | Helenite (hosted) |
+|---|---|---|
+| What you can publish | A vault or folder, or an app | An app or a site |
+| Address | `username.helenite.app/name` | `name-username.helenite.app` |
+| While your computer is off | Offline | Still up |
+| Where your content is | Only on your computer; visits pass through | A copy is stored by Helenite |
+| Visitors can write | If you let them edit | No |
+
+## Publish a hosted app or site
+
+1. **Publish an app**, then **Served from: Helenite**.
+2. Pick the **Name**. It starts as the vault's name. The address is shown as you type.
+3. Pick **Who can see it**: Anyone, Everyone I invited, Chosen people, or Only me.
+4. Check **What is uploaded** (**Show files** lists them). The eye button previews it in your browser, from your computer.
+5. **Publish**.
+
+Each publication has its own address. **Publish changes** uploads a new version; the old one stays live until the new one is whole, and if the upload fails. Changes to your notes are not uploaded until you publish again.
+
+The `...` menu has **Open as me**, **Who can see it**, **Deployments** (the last 10 versions, to roll back to) and **Stop publishing**, which deletes the site and its files from Helenite.
+
+### Sites
+
+A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app.
+
+## What is uploaded
+
+- The app's own files.
+- A read-only copy of the Markdown notes its `vault.read` permission names, with their properties. Other files it reads (`.json`, `.csv`, images in the vault) are not copied.
+- The app's saved settings.
+
+Config folders, dot files and files that look like secrets are never uploaded. The copy is encrypted where it is stored, but not end to end: Helenite's servers can read it. Do not publish an app that reads notes you would not put on a server.
+
+## What a hosted app can do
+
+It reads the copy and keeps `store` in the visitor's browser. It cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. Apps with a backend cannot be hosted.
+
+## Who can see it
+
+A site that is not for **Anyone** asks visitors to sign in: with an invite link you send them (it signs in one browser, once, and expires after 14 days) or with Google. A sign-in lasts 30 days. Removing a person signs them out. **Open as me** always lets you in.
+
+A custom domain (on the plan) can serve a hosted site instead of your apps: pick it under **Domain → Serves**.
+
+## Limits
+
+| | Free | Plan |
+|---|---|---|
+| Hosted sites | 1 | 10 |
+| Size of the live files, all sites together | 100 MB | 1 GB |
+| Visits (requests) a month | 100,000 | 1,000,000 |
+| People invited | 5 | 1,000 |
+| Custom domains | No | Yes |
+
+One file is at most 25 MB, and a site has at most 10,000 files. Past the month's requests, visitors see that the site is over its limit. If a plan lapses, what is published stays up within the Free limit on requests.
+
+A site used for phishing or malware is taken down. Every page Helenite writes itself has a **Report this address** link.
 
 **Where it lives**
 

@@ -135,7 +135,7 @@ describe("Helenite Docs", () => {
 
 	it("draws callouts and the Where it lives list on a feature page", async () => {
 		await open({ params: { page: "build/publish" } });
-		expect(root.querySelector(".hdocs-page .hel-callout").textContent).toMatch(/planned/);
+		expect(root.querySelector(".hdocs-page .hel-callout").textContent).toMatch(/not switched on/);
 		expect(root.textContent).toContain("Where it lives");
 		expect(root.textContent).toContain("core-publish");
 	});
