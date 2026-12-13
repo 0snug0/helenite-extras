@@ -15,7 +15,7 @@ To write a plugin, an app or a theme, clone this repository and open the folder 
 git clone https://github.com/0snug0/helenite-extras.git
 ```
 
-Build its apps once (`pnpm install`, then `pnpm build`: built files are not in git), then in Helenite choose **Open folder as vault**, pick the clone and open [Start here](<Start here.md>). Its apps:
+Run `pnpm install`, which builds its apps (built files are not in git), then in Helenite choose **Open folder as vault**, pick the clone and open [Start here](<Start here.md>). Its apps:
 
 - **Design System**: every design-system part live, with code you can edit and run, and the theme's tokens.
 - **Plugin Studio**: the guides and examples from `docs/`, a form for a new project and a design-system check of your projects, linked to the Design System app.
@@ -69,7 +69,7 @@ Every vitest config sets `globalSetup` to `scripts/vitest-cleanup.mjs` (a test c
 
 Exactly one of `path` and `repo`. The app reads `catalog.json` at the latest release tag and drops any entry that breaks these rules (`scripts/catalog.mjs` is the reference; `node --test test/` checks the real file). The browser shows extras and Obsidian side by side and the extras entry wins on the same id. Design systems are not installed from the browser yet (they are used through `create-helenite --design-system`).
 
-The apps in `Apps/` are not catalog entries: they come with a clone of this repository (built with `pnpm build`) and with each release artifact. The catalog's in-repository paths stay `catalog/` and `templates/`.
+The apps in `Apps/` are not catalog entries: they come with a clone of this repository (built by `pnpm install` or `pnpm build`) and with each release artifact. In a clone, each app folder's `package.json` builds it from `packages/`, so an app that will not start for want of its `view.js` is fixed with the Reload button on its tab. The release artifact leaves that file out. The catalog's in-repository paths stay `catalog/` and `templates/`.
 
 ## Releasing
 
