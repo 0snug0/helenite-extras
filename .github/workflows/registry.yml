@@ -1,0 +1,48 @@
+# Checks the entries a pull request adds or changes in registry/. It downloads other repositories' release files and
+# reads them: it never installs, builds or runs them. The build step builds this repository's own items, so their `path`
+# entries can be read; like ci.yml, that runs this repository's code as the pull request has it. The token can only read,
+# and a fork's pull request gets no secrets.
+name: Registry
+
+on:
+  pull_request:
+    paths:
+      - 'registry/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: registry check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the changed entries, and each item's last release date
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4 # the version comes from package.json's packageManager
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm build:release
+      - name: Check the changed entries
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          changed=$(git diff --name-only --diff-filter=d "$BASE...HEAD" -- registry)
+          if [ -z "$changed" ]; then
+            echo "No entry was added or changed."
+          elif echo "$changed" | grep -qx 'registry/maintainer.json'; then
+            node scripts/registry.mjs check
+          else
+            node scripts/registry.mjs check $(echo "$changed" | sed -n 's|^registry/\([a-z0-9][a-z0-9-]*\)\.json$|\1|p')
+          fi

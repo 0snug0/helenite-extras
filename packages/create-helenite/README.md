@@ -34,3 +34,7 @@ Guide: [docs/dev](../../docs/dev/README.md). Tests: `plugins/core-build/test/cre
 ## Adding a CSS framework or design system
 
 A layer is a folder under `templates/app-vite/styles/<name>/` (CSS framework) or `templates/app-vite/design-systems/<name>/`, or any folder passed by path (`--design-system ./my-ds`). It holds `layer.json` (`{ name, description, frameworks?, cssImports? }`), `files/` (copied over the project; its `package.json` dependencies merge in), and optionally `frameworks/<adapter>/` (copied for that adapter only, so a design system can ship its components per framework and a starter `App`). `cssImports` (paths under `src/`) become `@import` lines at the top of `src/style.css`. A style layer may replace `vite.style.mjs` (`{ plugins, css }`, merged into the Vite config). Layers apply in order: base, adapter, style, design system. Put design-system CSS in `@layer components` so utilities and the app's own CSS win. Adding a layer needs no change to the scaffolder; add a row to `COMBOS` in `plugins/core-build/test/app-vite.test.ts` to cover it.
+
+## Submit to the Community Hub
+
+`create-helenite --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]` runs the registry's checks on a project and prints its entry file and the GitHub link that adds it. See [Publishing](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/publishing.md).

@@ -1,0 +1,18 @@
+/* Community Hub's layout, bundled into view.css. The look comes from the design-system parts (@helenite/ui-kit) and the
+   design system's hel-page class. Only theme variables. */
+
+@import "@helenite/ui-kit/ui-kit.css";
+
+/* The app root is a size container, so layouts answer the width of the tab, sidebar or embed, not the window. */
+.ch-app { container-type: inline-size; container-name: app; min-height: 100%; }
+.ch-list[hidden] { display: none; }
+
+/* An entry: its name takes the room it needs and wraps; the two buttons stay together at the end of the row. */
+.ch-name { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); }
+.ch-actions { display: inline-flex; gap: var(--size-4-1); }
+.ch-about { margin: 0 0 var(--size-4-3); overflow-wrap: anywhere; }
+.ch-entry .hel-contents > :is(.ch-shots, .callout) { margin-block: 0 var(--size-4-3); }
+.ch-shots { display: flex; gap: var(--size-4-2); overflow-x: auto; }
+.ch-shot { flex: none; height: calc(var(--size-4-12) * 3); max-width: 100%; object-fit: contain; border-radius: var(--radius-m); background: var(--background-modifier-hover); }
+/* Globs and host lists have no spaces to break at. */
+.ch-entry td.ch-detail { overflow-wrap: anywhere; }

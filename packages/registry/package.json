@@ -1,0 +1,23 @@
+{
+  "name": "@helenite/registry",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The registry's rules: entry files, the catalog.json they make, and the types of the published index.json. Plain ES modules with no Node or DOM calls.",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./words": {
+      "types": "./src/words.d.ts",
+      "default": "./src/words.js"
+    },
+    "./fixture": "./fixtures/index.json"
+  },
+  "dependencies": {
+    "yaml": "^2.9.1"
+  }
+}

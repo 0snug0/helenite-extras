@@ -29,6 +29,16 @@ export function tabs<T extends string>(parent: HTMLElement, o: TabsOptions<T>): 
   const buttons = new Map<T, HTMLButtonElement>();
   const badges = new Map<T, HTMLSpanElement>();
 
+  // In a narrow toolbar the strip scrolls sideways: bring the chosen tab into it, without scrolling the page.
+  const reveal = (): void => {
+    const b = buttons.get(current);
+    if (!b || el.scrollWidth <= el.clientWidth) return;
+    const strip = el.getBoundingClientRect();
+    const tab = b.getBoundingClientRect();
+    if (tab.right > strip.right) el.scrollLeft += tab.right - strip.right;
+    else if (tab.left < strip.left) el.scrollLeft -= strip.left - tab.left;
+  };
+
   const paint = (): void => {
     // With no tab chosen (a `value` that is not a tab id), the first tab is the one Tab reaches.
     const focusable = buttons.has(current) ? current : o.tabs[0]?.id;
@@ -38,6 +48,7 @@ export function tabs<T extends string>(parent: HTMLElement, o: TabsOptions<T>): 
       b.setAttribute("aria-selected", String(on));
       b.tabIndex = id === focusable ? 0 : -1;
     }
+    reveal();
   };
   const setBadge = (id: T, n: number): void => {
     const b = buttons.get(id);
@@ -84,6 +95,9 @@ export function tabs<T extends string>(parent: HTMLElement, o: TabsOptions<T>): 
   });
   paint();
   parent.appendChild(el);
+  // Sizes are known once it is laid out, and change with the pane.
+  const view = doc.defaultView;
+  if (view?.ResizeObserver) new view.ResizeObserver(reveal).observe(el);
   return {
     el,
     setValue(id) {

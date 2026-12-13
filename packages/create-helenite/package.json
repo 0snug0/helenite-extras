@@ -1,7 +1,7 @@
 {
   "name": "create-helenite",
   "version": "0.1.0",
-  "description": "Scaffolds a Helenite plugin, theme, vault app, multi-page vault app, docs site or website: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site.",
+  "description": "Scaffolds a Helenite plugin, theme, vault app, multi-page vault app, docs site or website (--template), and submits one to the Community Hub (--submit <dir>): node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site.",
   "type": "module",
   "bin": {
     "create-helenite": "bin.mjs"
@@ -9,6 +9,7 @@
   "files": [
     "bin.mjs",
     "adopt.mjs",
+    "submit.mjs",
     "assets.mjs",
     "vendor.mjs",
     "templates",

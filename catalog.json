@@ -2,6 +2,19 @@
   "version": 1,
   "entries": [
     {
+      "id": "github",
+      "name": "GitHub",
+      "kind": "plugin",
+      "description": "One GitHub view of the repository's pull requests and commits that works in the main area or a side panel, with Back and Forward, a side-panel widget and a note code block. Settings are global with per-vault overrides. Uses the GitHub CLI (gh) you are already signed in to.",
+      "author": "0snug0",
+      "path": "catalog/plugins/github/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "helenite-homepage",
       "name": "Homepage",
       "kind": "plugin",
@@ -26,15 +39,16 @@
       ]
     },
     {
-      "id": "sample-design-system",
-      "name": "Design system (sample)",
-      "kind": "plugin",
-      "description": "Sample plugin that shows every part of Helenite's design system with no stylesheet of its own: a tab of live parts, a settings tab, and a ribbon icon that opens a form.",
+      "id": "home",
+      "name": "Work Home",
+      "kind": "app",
+      "description": "A work vault's home page: today's schedule with Prep, follow-up drafts and duplicate meetings, email to triage, customers met this week or month, and the weekly review. Every folder and field is a setting; actions go through a request file a vault plugin serves.",
       "author": "Helenite",
-      "path": "catalog/plugins/sample-design-system/dist",
+      "path": "templates/work-home/Apps/Home",
       "files": [
-        "main.js",
-        "manifest.json"
+        "app.md",
+        "view.css",
+        "view.js"
       ]
     },
     {
@@ -123,29 +137,15 @@
       ]
     },
     {
-      "id": "home",
-      "name": "Work Home",
-      "kind": "app",
-      "description": "A work vault's home page: today's schedule with Prep, follow-up drafts and duplicate meetings, email to triage, customers met this week or month, and the weekly review. Every folder and field is a setting; actions go through a request file a vault plugin serves.",
-      "author": "Helenite",
-      "path": "templates/work-home/Apps/Home",
-      "files": [
-        "app.md",
-        "view.css",
-        "view.js"
-      ]
-    },
-    {
-      "id": "github",
-      "name": "GitHub",
+      "id": "sample-design-system",
+      "name": "Design system (sample)",
       "kind": "plugin",
-      "description": "One GitHub view of the repository's pull requests and commits that works in the main area or a side panel, with Back and Forward, a side-panel widget and a note code block. Settings are global with per-vault overrides. Uses the GitHub CLI (gh) you are already signed in to.",
-      "author": "0snug0",
-      "path": "catalog/plugins/github/dist",
+      "description": "Sample plugin that shows every part of Helenite's design system with no stylesheet of its own: a tab of live parts, a settings tab, and a ribbon icon that opens a form.",
+      "author": "Helenite",
+      "path": "catalog/plugins/sample-design-system/dist",
       "files": [
         "main.js",
-        "manifest.json",
-        "styles.css"
+        "manifest.json"
       ]
     }
   ]

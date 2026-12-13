@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "generated": "2026-12-12T00:00:00Z",
+  "entries": [
+    {
+      "id": "helenite-kanban",
+      "name": "Kanban",
+      "kind": "plugin",
+      "description": "Markdown-backed Kanban boards.",
+      "author": "Helenite",
+      "path": "catalog/plugins/helenite-kanban/dist",
+      "categories": [
+        "Productivity"
+      ],
+      "version": "1.2.0",
+      "released": "2026-12-09T12:00:00Z",
+      "license": "MIT",
+      "minHelenite": "1.4.0",
+      "badge": "official",
+      "capabilities": [
+        {
+          "id": "full-access",
+          "detail": "No declared permissions",
+          "source": "declared"
+        }
+      ],
+      "health": {
+        "sizeBytes": 91022,
+        "dependencies": null,
+        "lastRelease": "2026-12-09T12:00:00Z",
+        "tests": true
+      },
+      "findings": [
+        {
+          "level": "warn",
+          "rule": "no-permissions",
+          "message": "A plugin without declared permissions has full access.",
+          "file": "manifest.json"
+        }
+      ],
+      "changelog": [],
+      "files": {
+        "main.js": "a6583fa9fe4b91c91abccfd889cbf55420e4e8a37ec1f02d4b4b7d4795f41a15",
+        "manifest.json": "dda3dabee0df2e2e12bf52d600b355f22f7f0e37e6528f5ab13c965f56d6edea"
+      }
+    },
+    {
+      "id": "media",
+      "name": "Media",
+      "kind": "app",
+      "description": "Movies, TV and downloads in one app.",
+      "author": "Helenite",
+      "path": "templates/movie-tv/Apps/Media",
+      "categories": [
+        "Media"
+      ],
+      "screenshots": [
+        "https://example.com/media-home.png",
+        "https://example.com/media-tv.png"
+      ],
+      "version": "0.4.0",
+      "released": "2026-12-09T12:00:00Z",
+      "license": null,
+      "minHelenite": "1.4.0",
+      "badge": "official",
+      "capabilities": [
+        {
+          "id": "network",
+          "detail": "api.themoviedb.org, localhost:7878",
+          "source": "declared"
+        },
+        {
+          "id": "secrets",
+          "detail": "RADARR_API_KEY",
+          "source": "declared"
+        },
+        {
+          "id": "vault",
+          "detail": "50_Personal/**",
+          "source": "declared"
+        }
+      ],
+      "health": {
+        "sizeBytes": 217088,
+        "dependencies": {
+          "total": 3,
+          "vulnerable": []
+        },
+        "lastRelease": "2026-12-09T12:00:00Z",
+        "tests": true
+      },
+      "findings": [
+        {
+          "level": "warn",
+          "rule": "no-license",
+          "message": "The repository has no license.",
+          "file": null
+        }
+      ],
+      "changelog": [
+        {
+          "version": "0.4.0",
+          "date": "2026-12-09T12:00:00Z",
+          "notes": "Availability refresh runs on a schedule."
+        }
+      ],
+      "files": {
+        "app.md": "23d276915da10f06034de966f4f7182fa353da47e3c6183c04239d507d7478df",
+        "view.css": "27234655078decb27ec2831b589c8d5e5c6f0097ad1343ee3f1c9f8045a35045",
+        "view.js": "21c7f277dba02b16357f0407c5c41fdd854fd54144b2bc125157fe0c06c76f51"
+      }
+    },
+    {
+      "id": "reading-tracker",
+      "name": "Reading Tracker with a very long name that has to be cut",
+      "kind": "app",
+      "description": "Track books from your notes.",
+      "author": "Sam Reader",
+      "repo": "example/reading-tracker",
+      "categories": [
+        "Productivity"
+      ],
+      "version": "2.0.1",
+      "released": "2026-12-09T12:00:00Z",
+      "license": "MIT",
+      "minHelenite": "1.4.0",
+      "badge": "community",
+      "capabilities": [
+        {
+          "id": "vault",
+          "detail": "Books/**",
+          "source": "declared"
+        },
+        {
+          "id": "network",
+          "detail": "covers.openlibrary.org",
+          "source": "detected"
+        }
+      ],
+      "health": {
+        "sizeBytes": 2411724,
+        "dependencies": {
+          "total": 12,
+          "vulnerable": [
+            "left-pad@1.0.0"
+          ]
+        },
+        "lastRelease": "2025-10-01T00:00:00Z",
+        "tests": false
+      },
+      "findings": [
+        {
+          "level": "warn",
+          "rule": "undeclared-network",
+          "message": "Uses the network without declaring it.",
+          "file": "view.js"
+        }
+      ],
+      "changelog": [],
+      "files": {
+        "app.md": "32d9fda2f5cf6a5eb578ea82ef051fef615610a37cdd4b95548e5b966f1a8fe4",
+        "view.js": "574c39244d48144220bc9fb4e9abad6322fc3e87ee1f21e5fb00cb7b13fb5fcf"
+      }
+    },
+    {
+      "id": "quiet-theme",
+      "name": "Quiet",
+      "kind": "theme",
+      "description": "A low-contrast theme.",
+      "author": "Lee Painter",
+      "repo": "example/quiet-theme",
+      "version": null,
+      "released": null,
+      "license": null,
+      "minHelenite": null,
+      "badge": "verified",
+      "capabilities": [],
+      "health": {
+        "sizeBytes": 8120,
+        "dependencies": null,
+        "lastRelease": null,
+        "tests": false
+      },
+      "findings": [],
+      "changelog": [],
+      "files": {
+        "manifest.json": "ae96684084089d9953775239df67ddf97f44ce27e61f9ae9821edf02fc10f557",
+        "theme.css": "5563373a7644caa560ded6df6596efc43be1ec1bff9dd152dd81cddf8f2f2c0d"
+      }
+    }
+  ]
+}

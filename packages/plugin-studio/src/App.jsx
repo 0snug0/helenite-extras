@@ -1,8 +1,9 @@
 // Plugin Studio: guides and examples for building plugins, vault apps and themes with the design system, a form that
-// makes a new one, and a design-system check of a project, linked to the Design System app.
-// Four pages behind the nav tabs. The screen is the route (`page` plus the page's own keys), so the tab's Back and
+// makes a new one, a design-system check of a project (linked to the Design System app) and its listing on the
+// Community Hub.
+// Five pages behind the nav tabs. The screen is the route (`page` plus the page's own keys), so the tab's Back and
 // Forward buttons walk the pages, a guide's sections, the kinds of example, the Create form's steps and the checked
-// project, and a note can link to any of them (```helenite-app plugin-studio page=create kind=app```).
+// or published project, and a note can link to any of them (```helenite-app plugin-studio page=create kind=app```).
 import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { setBridge, tabs, toolbar } from "@helenite/ui-kit";
 import { useApi, useRoute } from "./helenite/index.jsx";
@@ -11,6 +12,7 @@ import Guides from "./pages/Guides.jsx";
 import Examples from "./pages/Examples.jsx";
 import Create from "./pages/Create.jsx";
 import Check from "./pages/Check.jsx";
+import Publish from "./pages/Publish.jsx";
 
 // "guides" is where an unknown page id lands, so it comes first.
 const PAGES = [
@@ -18,6 +20,7 @@ const PAGES = [
 	{ id: "examples", text: "Examples", Page: Examples },
 	{ id: "create", text: "Create", Page: Create },
 	{ id: "check", text: "Check", Page: Check },
+	{ id: "publish", text: "Publish", Page: Publish },
 ];
 const known = (id) => PAGES.find((p) => p.id === id)?.id ?? null;
 

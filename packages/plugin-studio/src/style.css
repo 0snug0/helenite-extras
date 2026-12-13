@@ -8,3 +8,5 @@
 .ps-page[hidden] { display: none; }
 /* The Work Queue button's plus is drawn thin, as a "+" before its words. */
 .ps-queue svg { stroke-width: var(--icon-stroke, 1.75px); }
+/* The project picker gives way, so Check again stays beside it in a narrow pane. */
+.ps-page .hel-toolbar > .hel-select:has(~ .hel-toolbar-end) { flex: 1 1 8em; min-width: 0; max-width: max-content; }

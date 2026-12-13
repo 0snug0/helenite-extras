@@ -2,11 +2,13 @@
 // works away from a helenite-extras checkout (or extras/ in the app).
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { CODE_RULES, designCheckBundle, extrasRoot, heleniteTypes, pagesShell, uiKitBundle, vendorDir, webStyles } from './assets.mjs';
+import { CODE_RULES, designCheckBundle, extrasRoot, heleniteTypes, pagesShell, registryBundle, uiKitBundle, vendorDir, webStyles } from './assets.mjs';
 import { releaseVersion } from '../../scripts/release-files.mjs';
 
 mkdirSync(vendorDir, { recursive: true });
 writeFileSync(join(vendorDir, 'helenite.d.ts'), heleniteTypes());
+// The registry's checks, for --submit (submit.mjs).
+writeFileSync(join(vendorDir, 'registry.mjs'), await registryBundle());
 writeFileSync(join(vendorDir, 'ui-kit.js'), await uiKitBundle());
 const shell = pagesShell();
 writeFileSync(join(vendorDir, 'pages-router.js'), shell['router.js']);
@@ -24,4 +26,4 @@ mkdirSync(join(vendorDir, 'rules'), { recursive: true });
 copyFileSync(join(extrasRoot, 'rules/vault-gitignore.json'), join(vendorDir, 'rules/vault-gitignore.json'));
 // The design-system check, bundled, so a vault without helenite-extras can run it: vendor/scripts/design-check.mjs.
 writeFileSync(join(vendorDir, 'scripts/design-check.mjs'), await designCheckBundle());
-console.log(`wrote ${vendorDir}/helenite.d.ts, ui-kit.js, pages-router.js, pages-shell.js, helenite.css, packages.json, scripts/design-check.mjs and ${CODE_RULES.join(', ')}`);
+console.log(`wrote ${vendorDir}/helenite.d.ts, ui-kit.js, pages-router.js, pages-shell.js, registry.mjs, helenite.css, packages.json, scripts/design-check.mjs and ${CODE_RULES.join(', ')}`);

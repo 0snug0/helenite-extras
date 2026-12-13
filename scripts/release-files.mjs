@@ -51,7 +51,7 @@ export function shippedFiles(root) {
   const files = [
     // An app's package.json builds it from packages/, which the artifact leaves out: shipped, Reload would run it and fail.
     ...tracked(root, ['catalog.json', 'README.md', 'Apps', 'templates', 'packages/helenite-cc']).filter((f) => !f.startsWith('packages/helenite-cc/test/') && !/^Apps\/[^/]+\/package\.json$/.test(f)),
-    ...tracked(root, ['bin.mjs', 'adopt.mjs', 'assets.mjs', 'package.json', 'README.md', 'templates'].map((f) => `packages/create-helenite/${f}`)),
+    ...tracked(root, ['bin.mjs', 'adopt.mjs', 'submit.mjs', 'assets.mjs', 'package.json', 'README.md', 'templates'].map((f) => `packages/create-helenite/${f}`)),
     ...builtFiles(root),
     ...walk(root, 'packages/base-theme/dist'),
     ...walk(root, 'packages/create-helenite/vendor'),
