@@ -1,0 +1,14 @@
+---
+// The product demos (packages/demos) are Preact parts drawn with Helenite's design system, which this build does not
+// load. A placeholder names the demo that the Helenite Docs app plays here.
+interface Props {
+  name?: string;
+}
+
+const { name } = Astro.props;
+---
+
+<div class="mint-demo" role="note">
+  <strong>Demo{name ? `: ${name}` : ''}</strong>
+  <span>The Helenite Docs app plays an animated demo here. This comparison build does not.</span>
+</div>
