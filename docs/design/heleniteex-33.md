@@ -274,3 +274,45 @@ With no project: the same empty state as Check, with **Create a project**.
 37 and 38 run in parallel.
 
 **Checking the whole thing:** `pnpm build && pnpm typecheck && pnpm test && pnpm check:size`; `node scripts/registry.mjs index` lists all seven entries; the Hub and Publish screens screenshotted at normal and narrow width, light and dark, empty and long text.
+
+## Re-review: HELENITEEX-38 against what was built
+
+Approve the fixes below before the Publish tab is built. HELENITEEX-35, 36 and 37 are built; HELENITEEX-38's design (`docs/design/heleniteex-38.md`) was approved before they existed. **Every fix goes into HELENITEEX-38.** No task is added or blocked, and the decisions locked above still hold. 38 was labelled "adds"; fixes 2 to 4 also change code that 35 and 37 built, and two lines of its approved screen.
+
+| # | Conflict | Fix in HELENITEEX-38 |
+| --- | --- | --- |
+| 1 | The Hub's build (37) replaces screenshot links in `index.json` with its own copies. **Edit listing** would submit the copies, and the originals would be lost | The build also keeps the original links (`screenshotSources`); Edit listing uses those |
+| 2 | 38 expects a list of categories. None exists, and none of the seven entries has one, so the Hub's category filter is empty | Your choice (second question). Recommended: a fixed list in `packages/registry`, checked like other fields, and categories set on the seven entries |
+| 3 | 38 draws "Retired: replaced by Library." An entry can only say retired yes or no | Say what the Hub says: "Retired: its author no longer offers it." No new field |
+| 4 | The Hub and Publish would word the same finding differently ("Failed" or "Fail", different titles) | Move the Hub's words into `packages/registry`; both use them. Publish says "Failed" |
+| 5 | Publish cannot read Obsidian's plugin list, so it can say "Ready to submit" and the pull request check then fails on a taken id | The Hub's build publishes `community-ids.json` beside `index.json` (no new permission). An id already listed is not flagged. Unread means "not checked" |
+| 6 | The check reads release files; 38 does not say which project files Publish reads, so the two can disagree (test files, unbuilt code) | One `releaseFiles` rule in `packages/registry`, used by Publish and the command. No built file: "Build the project first" |
+| 7 | An entry in another repository fails the check with no GitHub release, which Publish never looks at | `--submit` looks for the latest release and its files, and fails with what is missing |
+| 8 | The scanner fails an entry with no repository or author, so an empty form would read "1 check to fix" | Publish leaves the form's own fields out of the findings and marks them on the form |
+| 9 | The registry only takes in-repo paths under `catalog/` and `templates/` | Only those are listed by folder; other projects in helenite-extras get the repository box |
+| 10 | Editing from `index.json` alone drops fields the form has no box for (file list, extra categories, `deprecated`) | `--submit` starts from the listed entry file on GitHub and changes only what was given |
+| 11 | 38 writes "View on the Hub" as `?id=` | Use the Hub's address, `?page=entry&id=<id>` |
+
+The two lines that change on the Publish screen (retired wording, category choices), at normal and narrow width:
+
+```mockup
+title: Publish, normal width: retired, and the category list
+width: 640
+<div class="hel-page">
+  <div class="hel-callout is-warning"><span class="hel-callout-text">Retired: its author no longer offers it.</span></div>
+  <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Listing</div></div><div class="hel-card-body">
+    <div class="hel-field is-fill"><label class="hel-field-label">Category</label><div class="hel-field-control"><select class="hel-select dropdown"><option>Choose a category</option><option>Productivity</option><option>Writing</option><option>Media</option><option>Developer tools</option><option>Appearance</option><option>Integrations</option></select></div></div>
+  </div></div>
+</div>
+```
+
+```mockup
+title: The same, narrow
+width: 340
+<div class="hel-page">
+  <div class="hel-callout is-warning"><span class="hel-callout-text">Retired: its author no longer offers it.</span></div>
+  <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Listing</div></div><div class="hel-card-body">
+    <div class="hel-field is-fill"><label class="hel-field-label">Category</label><div class="hel-field-control"><select class="hel-select dropdown"><option>Developer tools</option></select></div></div>
+  </div></div>
+</div>
+```
