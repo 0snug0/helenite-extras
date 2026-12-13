@@ -1,0 +1,85 @@
+---
+title: "Plugin Studio"
+description: "An app with the guides, a form that starts a new plugin, app or theme, a design check and the page that lists your project."
+---
+
+Plugin Studio is a Helenite app for people who build plugins, apps and themes. It holds the developer guides, makes a new project from a form, checks a project against the design system and submits it to the community library.
+
+## Open it
+
+Plugin Studio comes with the `helenite-extras` repository, next to the Design System and Community Hub apps.
+
+<Steps>
+  <Step title="Clone the repository">
+
+    ```bash
+    git clone https://github.com/0snug0/helenite-extras.git
+    cd helenite-extras
+    pnpm install
+    ```
+
+    `pnpm install` also builds the apps. Built files are not in git.
+
+  </Step>
+  <Step title="Open the folder as a vault">
+
+    In Helenite, choose **Open folder as vault…** and pick the clone.
+
+  </Step>
+  <Step title="Open the app">
+
+    Run **Apps: Open app…** from the command palette and pick **Plugin Studio**, or follow [helenite://app/plugin-studio](helenite://app/plugin-studio). Helenite asks you to allow the app the first time.
+
+  </Step>
+</Steps>
+
+The app asks for three things: to read manifests and code files in the vault (for Check and Publish), to reach `https://0snug0.github.io` (the library's list, for Publish) and to message your agent (for Create and Publish). It writes nothing in the vault.
+
+## The pages
+
+Five tabs run across the top. Every page, guide, form step and checked project is a screen of its own, so the tab's Back and Forward buttons walk them.
+
+| Page | What it does |
+|---|---|
+| **Guides** | The developer guide and the design-system reference, one card per section. Pick a **Guide** and a **Section** from the two menus. |
+| **Examples** | Every snippet from the guides that uses a design-system part or token, for **Plugins**, **Vault apps** or **Themes**, each with a copy button and **Read in guide**. |
+| **Create** | A form, in steps, that starts a new plugin, app or theme. |
+| **Check** | The design check: where a project drifts from the design system, line by line. |
+| **Publish** | Where a project's listing stands in the community library, and the form that submits it. |
+
+## Create
+
+The form has up to four steps: **Kind**, **Name**, **Details** and **Make**.
+
+1. Pick what to make: **Not sure yet**, **Plugin**, **Vault app** or **Theme**. With **Not sure yet** you only describe the idea, and your agent recommends the kind and draws it for you to approve.
+2. Give the **Name**, the **Id** (left empty, it comes from the name) and a **Description**. A theme has no id.
+3. For a plugin, answer **Who is it for?** (**Shareable** or **Just me**), **Where does it run?** (**This vault** or **Home (every vault)**), **What it adds**, the screens it is for and its settings. For an app, pick **How it is built** (**Vite and Preact**, **One screen** or **Several pages**) and the **Notes it reads**.
+4. On the last step, **Quick Create** hands the brief to your agent to start now in a chat, and **Work Queue** files it as an initiative that is designed and built in the background.
+
+The last step also shows the same work as a command under **In a terminal**, for when you have no agent. It runs `create-helenite` from the vault's folder and needs Node 22 or later and npm. A plugin project goes to `Projects/<id>` with its build in `.helenite/plugins/<id>`, an app to `Apps/<Name>`, and a theme to `.helenite/themes/<Name>`. The scaffolder never writes into a folder that holds anything.
+
+## Check
+
+Pick a **Project** from the menu. The page lists each file with findings in a table of **Line**, **Finding** and **Use instead**, and each row has a button that opens the part or token in the Design System app. **Check again** runs it after you change the code.
+
+It looks for projects in `Apps/`, `Projects/`, `catalog/plugins/` and `templates/`. Themes installed under `.helenite/` are not listed, because no app may read that folder: check one with the command under **From a terminal**.
+
+To keep a finding where the code is right, write `hel-ignore <rule>: reason` in a comment on its line or the line above. Ignored findings are listed apart, with their reason. The rules are on [Developer tools](/community/tools#design-check).
+
+## Publish
+
+Pick a **Project**. The page runs the library's checks on the files a release would hold and shows one status line: **Not listed**, **Listed** with the listed version and author, or **Retired**.
+
+- Not listed: failed checks are under **Checks**. Fill in **GitHub repository**, **Author**, **Category** and **Screenshot links** on the **Listing** card. **Submit** hands your agent the pull request, and the agent asks you before it opens it. **Command** copies the `create-helenite --submit` command instead.
+- Listed: **View on the Hub** opens the entry, and **Edit listing** changes the author, category, screenshots or repository.
+
+The whole path is on [Publish and update](/community/publish).
+
+<CardGroup cols={2}>
+  <Card title="Plugins" href="/build/plugins">
+    Write a plugin by hand.
+  </Card>
+  <Card title="Design System" href="/build/design-system">
+    The parts and tokens the check points at.
+  </Card>
+</CardGroup>

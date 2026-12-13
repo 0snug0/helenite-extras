@@ -1,0 +1,82 @@
+---
+title: "Other chat providers"
+description: "Chat with an API key, an ACP agent or any OpenAI-compatible model, without the claude CLI."
+---
+
+Chat providers are an optional second way to talk to a model. They answer in Helenite's own chat view instead of a terminal, so they work on a computer without the `claude` command. Use one when you have an API key, another tool's agent, or a model running locally.
+
+## The providers
+
+| Provider | What it talks to | Needs |
+|---|---|---|
+| **Claude API** | Claude, with your own API key | A key saved in Secrets as `ANTHROPIC_API_KEY` |
+| **ACP agent** | Another tool's command-line agent, driven through its chat protocol | The tool installed and signed in with its own login |
+| **Any model (Lite)** | Any OpenAI-compatible endpoint | A base URL, a model name, and a key if the endpoint needs one |
+
+ACP presets: Codex, Gemini CLI and OpenCode, or a command of your own.
+
+Lite presets:
+
+| Preset | Endpoint | Key |
+|---|---|---|
+| OpenAI | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
+| OpenRouter | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| Ollama (local) | `http://localhost:11434/v1` | None |
+| LM Studio (local) | `http://localhost:1234/v1` | None |
+| Custom endpoint | Your **Base URL** | Optional **Key name** |
+
+For models that run on your Mac, see [Local models and speech](/ship/local).
+
+## Set one up
+
+<Steps>
+  <Step title="Open the settings">
+    Go to **Settings → Claude & harnesses** and open **Chat providers (optional)**.
+  </Step>
+  <Step title="Fill in a provider">
+
+    Each provider is a card that shows **Ready**, **Not set up** or **Not in use**.
+
+    - Claude API: the model, and the name of the key.
+    - ACP agent: pick a preset and choose **Use for ACP chats**, or enter a command of your own.
+    - Lite: pick a preset or enter a **Base URL**, then the model.
+
+  </Step>
+  <Step title="Save the key">
+    A card holds only the key's name. Type the key's value in **Settings → Secrets**.
+  </Step>
+  <Step title="Choose the default">
+    Set **Default chat provider**: what a new chat uses. **Chat folder** is where the chats' session notes are saved, `Chats` by default.
+  </Step>
+</Steps>
+
+## Chat
+
+| Command | What it does |
+|---|---|
+| **Chat: Open chat view** | Opens the chat view. |
+| **Chat: New chat with default provider** | Starts a chat with the default provider. |
+
+In the view, pick a **Chat provider** and choose **New chat**. Type in the box and send with Cmd+Enter. The view links to the chat's session note.
+
+## Compared with a Claude Code session
+
+| | Claude Code session | Provider chat |
+|---|---|---|
+| Needs the `claude` command | Yes | No |
+| Where it runs | A terminal process in the Harness pane, with a chat over it | Helenite's own chat view |
+| Switch to a terminal | Yes | No |
+| Session note | Yes | Yes |
+| Questions and permission requests as cards | Yes | Yes |
+| Resume from the Sessions list | Yes | No. It opens the chat's note. |
+| Remote Control, worktrees, cloud | Yes | No |
+
+A provider chat shows in the **Sessions** list labelled **Chat** with its provider.
+
+What a provider chat can do depends on the provider:
+
+- **Claude API** runs with your key only. It does not read your Claude Code settings or login.
+- **ACP agent** uses the other tool's own login and tools.
+- **Lite** has a small set of tools of its own: read a file, list a folder, write a file (you approve each write), ask you a question, present a plan for approval, and read and update the session note.
+
+Related: [Chat over Claude Code](/agents/chat) · [AI Harness](/agents/harness) · [Local models and speech](/ship/local)

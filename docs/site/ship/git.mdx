@@ -1,13 +1,74 @@
 ---
-title: "Git manager"
-description: "Branches, changes and commits without leaving the app."
+title: "Pull requests and issues"
+description: "Follow the pull requests, issues and repositories of your GitHub and GitLab accounts."
 ---
 
-See what changed, stage it, commit it and switch branches.
+Git Manager is a sidebar view that lists the pull requests, issues and repositories of the GitHub and GitLab accounts you connected. Use it to see what is open and whether its checks pass without leaving Helenite. It is not a git client: it does not stage, commit or switch branches. Sessions do that work in their own worktrees.
 
-- Changes and commits
-- Branches
+<Note>
+Git Manager is an optional plugin. It is not part of the packaged app: it is built from Helenite's source and enabled under **Settings → Plugins**. The agent tools further down need no plugin.
+</Note>
 
-**Where it lives**
+It reads through your connected accounts, so it never holds a token. Connect a GitHub or GitLab account first: see [Accounts](/ship/accounts).
 
-- `git-manager`
+## What the view shows
+
+Open it from the **Git manager** icon in the ribbon, or run **Git Manager: Open the pull request list**. It opens in the right sidebar. Pick an **Account** and a **Repository** at the top, then one of three tabs.
+
+| Tab | Lists | Filters |
+| --- | --- | --- |
+| **Pull requests** | Title, number, author, branches, last update, a **Draft**, **Merged** or **Closed** tag, and for each open one its checks: **Passing**, **Failing**, **Running**, **No CI** or **CI unknown** | **Open** / **Closed** / **All**, **Drafts**, **Mine**, **To review**, and a text filter on title, number or author |
+| **Issues** | Title, number, author, last update and labels | **Open** / **Closed** / **All**, **Mine**, label buttons, and a text filter |
+| **Repos** | **Recent** repositories first, then **All repositories**, with a **Private** tag and the description | **Search repositories** |
+
+- Click a pull request or an issue to open it in the browser. Click a repository to choose it and see its pull requests.
+- On GitLab, pull requests are merge requests.
+- **To review** shows open pull requests by other people that are not drafts. GitHub and GitLab do not say who was asked to review.
+- The status bar shows the default repository's count, such as "repo: 2 to review · 1 failing". Click it to open the view.
+- **Refresh** in the header, or **Git Manager: Refresh**, reads everything again.
+
+## Create an issue or a pull request
+
+Both commands work on the **Default repository** set in the plugin's settings.
+
+- **Git Manager: New issue** asks for a **Title**, a **Description** and **Labels**, then creates the issue.
+- **Git Manager: New pull request** asks for a **Title**, the **Branch** to merge from (it must already be pushed), the branch to merge **Into** (the repository's default when empty) and a **Description**. **Draft** is ticked by default.
+
+Nothing else in the view writes to a repository. There is no commenting, reviewing or merging in the view.
+
+## Settings
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| **Default account** | Choose automatically | Used when nothing names an account |
+| **Default repository** | None | `owner/name`, for the status bar and the create commands |
+| **Show in the status bar** | On | The count for the default repository |
+| **Refresh interval** | Every 5 minutes | **Only when I ask** up to **Every hour** |
+| **Refresh when the window gains focus** | On | Only lists older than the interval |
+| **Show drafts** / **Show closed** | On / Off | Starting filters |
+| **Only mine** / **Only review requested** | Off / Off | Starting filters |
+| **Items per list** | 20 | 5 to 100, newest first |
+| **Relative dates** | On | "3 hours ago" instead of the date |
+
+The view's own filters start from these settings and are not saved.
+
+## What agents can do
+
+A session in a project that may use a GitHub or GitLab account gets git tools that match what the account's token allows.
+
+| Access | Tools | Does |
+| --- | --- | --- |
+| Code | `git_repos`, `git_tree`, `git_file` | Lists repositories, lists a folder, reads a text file (up to 1 MB) |
+| Code, read and write | `git_branch_create`, `git_commit_file` | Creates a branch, commits one file to it |
+| Issues | `git_issues`, `git_issue` | Lists issues, reads one with its comments |
+| Issues, read and write | `git_issue_create`, `git_issue_comment`, `git_issue_update` | Opens, comments on, edits or closes an issue |
+| Pull requests | `git_prs`, `git_pr` | Lists pull requests, reads one with its comments, changed files, checks and diff |
+| Pull requests, read and write | `git_pr_create`, `git_pr_comment` | Opens a pull request (as a draft unless told otherwise), comments on one |
+
+There is no tool that merges, approves, deletes or force-pushes. A commit is refused on the default branch, on protected branches and for CI workflow files. Text other people wrote (titles, descriptions, comments) reaches the agent marked as untrusted data.
+
+Terminals do not get the account's token: they use your own `git` and `gh` or `glab` login.
+
+## Related
+
+[Accounts](/ship/accounts) · [Testing and merging](/ship/testing) · [IDE and MCP bridge](/agents/ide)

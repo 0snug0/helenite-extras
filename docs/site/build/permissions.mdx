@@ -1,0 +1,92 @@
+---
+title: "Permissions and data"
+description: "What an app declares, what you approve and where its data is kept."
+---
+
+An app can reach only what its manifest declares and you approved. There are two kinds of permission: what the app lists in its manifest, which you approve once when it first opens, and a short list of opt-in permissions such as the camera, which you are asked about the first time the app uses one.
+
+## What a manifest declares
+
+| In `app.md` | The approval says | Grants |
+|---|---|---|
+| `vault.read` | **Read notes in** | Reading the files that match these globs, with `api.vault.read`, `api.vault.list` and `api.notes.query` |
+| `vault.write` | **Change notes in** | Writing the files that match, with `api.vault.write` and `api.notes.update` |
+| `net` | **Connect to** | Requests to exactly these origins, with `api.net.fetch` |
+| `secrets` | **Use these keychain secrets (it never sees their values)** | Having a secret filled into a request to the hosts it is bound to |
+| `connectors` | **Use these connectors** | Calling a connector's methods. See [Connectors](/build/connectors) |
+| `data` | **Read and act on these data contracts** | `api.data.list` and `api.data.act` for these kinds of data |
+| `agent: true` | **Use your agent (send it messages, draft text)** | `api.agent.ask` and `api.agent.complete` |
+| `inbox` | **Add items to your inbox, of these kinds** | Putting its own items in your inbox with `api.inbox` |
+| `code: true` | **Run code it builds while it runs** | Importing a module the app wrote while running, for a live editor or a playground |
+| `jobs` | **Run in the background** | See [Jobs](/build/jobs) |
+| `uses`, `provides` | **Uses files from**, **Uses code from**, **Can ask … to**, **Can open**, **Shares with other apps** | Links to other apps in the vault |
+
+These need no permission: the app's own `store`, its settings, and the dialogs, menus and notices Helenite draws for it.
+
+Some files are never readable or writable by an app, whatever its globs say: the vault's config folder, `.git`, `.env` files, and `.pem`, `.key` and credentials files.
+
+The exact form of each key is in the [App manifest](/reference/manifest) reference.
+
+## The approval
+
+The first time an app opens, Helenite shows **Allow** followed by the app's name, its description, and one row for each thing it asks for. Choose **Allow** or **Don't allow**. **Don't allow** has the focus, so pressing Enter grants nothing.
+
+- If you do not allow it, the app stays closed and shows "was not granted its permissions" with a **Review permissions…** button, which asks again.
+- When an app's permissions change, Helenite asks again. The title says the app "wants new permissions", and the new items are marked.
+- Approvals are kept on your computer, not in the vault. Someone who receives the app's folder is asked for themselves.
+
+An agent that builds or tests an app never answers this for you.
+
+## Opt-in permissions
+
+An app lists what it may ask for:
+
+```yaml app.md
+permissions: [camera, microphone]
+```
+
+Listing one grants nothing. The first time the app uses it, Helenite asks, for example "Allow My App to use your camera?", with **Block**, **Allow for this app**, **Allow once** and **Always allow**.
+
+| Permission | Name in settings | The app can |
+|---|---|---|
+| `network` | Any website | Connect to any website. Saved secrets stay out of reach. |
+| `clipboard` | Read the clipboard | Read your clipboard |
+| `notifications` | Notifications | Send a Mac notification while Helenite is in the background |
+| `camera`, `microphone` | Camera, Microphone | Use them |
+| `location` | Location | Know where this Mac is. macOS may ask too. |
+| `screen` | Screen recording | Record the screen you pick |
+| `devices` | USB and other devices | Connect to a USB, serial, Bluetooth or HID device you pick from a list |
+| `fullscreen` | Full screen | Go full screen |
+| `popups` | Open pages without a click | Open web pages without a click |
+| `storage` | Browser storage | Keep data in browser storage on this Mac |
+| `eval` | Run code built from text | Run code it builds from text |
+| `folders` | Folders outside the vault | Open a folder outside the vault that you pick |
+
+Allowing `network`, `camera`, `microphone`, `location`, `screen`, `devices`, `fullscreen`, `storage` or `eval` reloads the app. An app embedded in a note never asks.
+
+An app checks without asking with `api.permissions.query(name)`, which answers `"granted"`, `"denied"` or `"prompt"`, and asks with `api.permissions.request(name)`.
+
+## Review or change a permission
+
+- **For one app**: in the Apps panel, open the app's menu and pick **App info**. Under **Permissions**, set each one to **Same as all apps**, **Allow** or **Block**.
+- **For every app**: open **Settings → Apps**. Under **Permissions for all apps**, set each one to **Ask**, **Always allow** or **Block**.
+
+**App info** also shows the app's version, folder and stack, the apps it needs and the apps that use it.
+
+## Where an app's data lives
+
+| Data | Where | Notes |
+|---|---|---|
+| `api.store` | `.helenite/apps/<id>/store.json` in the vault | The app's own key and value store. One app cannot read another's. |
+| Settings | `.helenite/apps/<id>/settings.json` in the vault | Saved values. Without one, the `default` in the manifest applies. The app reads them from `api.settings`. |
+| Secrets | The system keychain | Set in **Settings → Secrets**, or in a dialog Helenite draws when the app calls `api.secrets.prompt(name)`. |
+| Approvals | Your computer, outside the vault | Not shared with the vault. |
+| Notes | The vault | Read and written only inside the app's `vault` globs. |
+
+The store and settings are keyed by the app's id.
+
+## What a published copy can do
+
+A copy of an app that Helenite hosts reads a read-only copy of the notes its `vault.read` names, and keeps `store` in the visitor's browser. It cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. An app served from your own computer runs with the permissions you gave it there. See [Publishing and addresses](/build/publish).
+
+Related: [Micro-apps](/build/apps), [Connectors](/build/connectors), [App API](/reference/api).

@@ -3,14 +3,76 @@ title: "Local models and speech"
 description: "Run a local language model and use Apple speech on your Mac."
 ---
 
-A local model runs on your machine. On a Mac, Apple's on-device models and speech recognition are available to the app.
+A local model runs on your computer, so it costs no tokens and sends nothing away. Helenite uses local models in three places: a small helper model for background decisions, local models as a chat or session model, and Apple's on-device speech recognition for dictation.
 
-- Local LLM
-- Apple on-device models
-- Apple speech
+## Where local models are used
 
-**Where it lives**
+| Use | Model | Set up in |
+| --- | --- | --- |
+| Helper model: quick either-or decisions in the background | KEV, a small decision model, through Ollama | **Settings → Claude & harnesses → Local model** |
+| Chat without a harness | Any model served by Ollama or LM Studio | The chat's provider list: see [Other chat providers](/agents/providers) |
+| A coding session on a local model | Models OpenCode offers from Ollama or LM Studio | The New session composer: see [AI Harness](/agents/harness) |
+| Dictation | Apple's on-device speech recogniser | See [Voice](/agents/voice) |
 
-- `packages/local-llm`
-- `packages/local-llm-apple`
-- `packages/local-speech-apple`
+## The helper model
+
+The helper model answers small questions so they do not cost agent tokens. It only picks one of the answers it is given: it never writes text and never chats with you. Specs, ticket drafts and anything else you read are written by Claude.
+
+It is asked, for example:
+
+- by the Work Queue's triage, whether a ticket is clear or needs a spec, a design or a missing detail
+- in a design review card, which sections are "Worth a look" and which are "Likely fine"
+- when a vault from Obsidian is opened, which of its plugins only change looks
+
+Every question has a rule-based fallback, which answers whenever the model is off, missing, slow, unsure or not allowed to run. Nothing depends on the model being there.
+
+### Set it up
+
+<Steps>
+<Step title="Install Ollama and the model">
+Install [Ollama](https://ollama.com), then run:
+
+```bash
+ollama pull kev:4b-q8_0
+```
+
+The download is 4.5 GB. Settings offers **Copy command** for the same line under **Recommended models**.
+
+</Step>
+<Step title="Turn it on">
+Open **Settings → Claude & harnesses** under **You**, find **Local model**, and turn on **Use a helper model**. It is off until you turn it on. The setup wizard's last step offers the same switch. **↻ Check again** looks for the model again.
+</Step>
+<Step title="Choose when it may run">
+**Only run it** takes **Any time**, **Only when plugged in**, or **When plugged in, or battery above** a percentage. The default is plugged in, or battery above 50%.
+</Step>
+</Steps>
+
+The page says what it found, such as "Found Ollama · kev:4b-q8_0", or "Ollama is running, without KEV." when the runtime is there but the model is not. A project's own Claude & harnesses page shows the choice read-only.
+
+Each decision may take up to 20 seconds before the fallback answers. A decision the model is less than 60% sure of also goes to the fallback. Every call, with its prompt and answer, is in the **Local model log**: see [Usage and logs](/ship/usage).
+
+## Local models for chat and sessions
+
+- **Chat.** The chat's provider list has **Any model (Lite)**, which talks to a model served by Ollama or LM Studio on this computer, with no key. It is a chat with file tools, not a coding agent. See [Other chat providers](/agents/providers).
+- **Sessions.** The New session composer starts command-line harnesses. OpenCode can run a local model: with OpenCode picked and Ollama or LM Studio found, the composer offers **Add to OpenCode**, and local models then show in its Model list marked "Local". See [AI Harness](/agents/harness).
+
+## Apple on-device model and speech
+
+Both use helpers bundled with the app. They need no download from Helenite and send nothing off your Mac.
+
+| Feature | Needs |
+| --- | --- |
+| Apple Intelligence model | macOS 26 or later, an Apple silicon Mac that supports Apple Intelligence, Apple Intelligence turned on in System Settings, and the model finished downloading |
+| Dictation | macOS 26 or later, and microphone access for Helenite in System Settings → Privacy & Security → Microphone. macOS downloads a language's model once, the first time it is used. |
+
+Settings lists Apple's model as "Built into this Mac · no download" when it is available. Helenite does not ask it decisions: only KEV is. It is available to plugins that ask a local model to write a short text.
+
+For dictation and spoken replies, see [Voice](/agents/voice).
+
+## For plugin developers
+
+A plugin can ask the helper model through `window.helenite.localLlm.decide`, with 2 to 12 options and a fallback. Treat a model answer as a guess: show it as a hint, or use it to choose between things that are all safe. The developer reference is [docs/dev/local-llm.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/local-llm.md).
+
+## Related
+
+[Usage and logs](/ship/usage) · [Voice](/agents/voice) · [Other chat providers](/agents/providers)

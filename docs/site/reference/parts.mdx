@@ -1,0 +1,218 @@
+---
+title: "Design-system parts"
+description: "Every ui part, what it is for, how to import it, and the token families behind it."
+---
+
+The design system is one set of parts for plugins and apps: buttons, tables, form controls, lists, dialogs. Each part follows the active theme, light or dark, and handles focus and the keyboard. Use a part instead of building a control by hand.
+
+To see every part live next to the code that draws it, [open Design System](helenite://app/design-system). The guide is [Design System](/build/design-system).
+
+## Import
+
+<Tabs>
+  <Tab title="Plugin">
+
+Helenite provides the `helenite` module at run time. Mark it external in your bundler, like `obsidian`.
+
+```ts
+import { ui } from 'helenite';
+
+ui.button(el, { text: 'Save', variant: 'primary', onClick: save });
+```
+
+Types come from the package `@helenite/types`.
+
+  </Tab>
+  <Tab title="App">
+
+An app imports the same parts by name from `@helenite/ui-kit`. Call `setBridge(api)` first: dialogs, menus and notices are drawn by Helenite through the app's `api`.
+
+```js
+import { button, confirm, setBridge } from '@helenite/ui-kit';
+
+export default async function mount(root, api) {
+  setBridge(api);
+  button(root, { text: 'Save', variant: 'primary', onClick: save });
+}
+```
+
+An app with no build step imports the bundled copy instead: `./ui-kit.js`.
+
+  </Tab>
+</Tabs>
+
+A part that draws into the page is `name(parent, options)` and returns a handle. In the tables below a part is written `ui.name`: in an app, drop the `ui.` prefix.
+
+## Buttons and actions
+
+| Part | For |
+| --- | --- |
+| `ui.button` | A button: text, icon or both. |
+| `ui.splitButton` | A button with an arrow joined to it that opens a menu of the other ways of doing the same thing. |
+| `ui.action` | A button with a fixed icon, label and look for a common job, from `ui.STANDARD_ACTIONS`: `back`, `close`, `reset`, `useDefault`, `editInHome`, `configure`, `turnOff`, `delete`, `open`, `remove`, `add`, `moveUp`, `moveDown`, `reconnect`, `copy`. `delete` and `remove` ask first. |
+| `ui.moreButton` | An icon button that opens a menu. |
+| `ui.menuButton` | A text button with a chevron that opens a menu. |
+| `ui.menu` | A context menu at a point. |
+
+## Form controls
+
+| Part | For |
+| --- | --- |
+| `ui.field` | A label, a slot for one control, an optional hint and an error line. |
+| `ui.textInput` | One line of text. |
+| `ui.searchInput` | A search box. |
+| `ui.toggle` | An on/off switch. |
+| `ui.dropdown` | One choice from many. |
+| `ui.slider` | A number in a range. |
+| `ui.segmented` | One choice from a few, side by side. |
+| `ui.checkList` | Several on/off choices. |
+| `ui.choiceList` | Rows with details, picked inline: one or several. |
+| `ui.pickerGrid` | One icon or colour from a grid. |
+| `ui.composer` | A message box with a send action, attachments and slash commands. |
+| `ui.markdownField` | A markdown editor in a form. Plugins only. |
+
+## Layout and navigation
+
+| Part | For |
+| --- | --- |
+| `ui.tabs` | Tabs, each with its own panel. |
+| `ui.toolbar` | A row of controls. |
+| `ui.paneHeader` | The row of icon buttons at the top of a pane. |
+| `ui.densityAction` | The one line or two lines toggle for a pane header. |
+| `ui.sectionHeading` | A page, section or part title, with room for buttons. |
+| `ui.hero` | The opening section of a page: a title, a lead and an action row. |
+| `ui.card` | A boxed group. |
+| `ui.disclosure` | A box whose head opens it. |
+| `ui.columnGrid` | Blocks side by side that re-wrap as the pane narrows. |
+| `ui.masterDetail` | A list and the item it opens: side by side when wide, one pane when narrow. |
+| `ui.responsive` | A block that changes its layout to fit its own width. |
+| `ui.watchFormat` | The same width formats on your own element: `narrow`, `medium` (from 480px), `wide` (from 760px). |
+| `ui.paneContext`, `ui.watchPane` | Which pane the view is in (side panel, main area, bottom dock, a note), once or as it changes. |
+| `ui.toc` | A table of contents beside a long page, or ticks beside a narrow one. |
+| `ui.omnibox` | An address bar with grouped results. |
+
+## Lists, tables and data
+
+| Part | For |
+| --- | --- |
+| `ui.table` | A list of records, with sorting, groups and an actions column. |
+| `ui.listRow`, `ui.listGroup` | Rows in a sidebar pane, and a titled group of them. |
+| `ui.keyValue` | A list of labels and values. |
+| `ui.board` | Cards moved between columns. |
+| `ui.monthGrid` | Things on the days of a month. |
+| `ui.mediaGrid`, `ui.mediaCard`, `ui.artwork` | Things with a poster or cover, and the picture alone. |
+| `ui.figures` | Small figures with icons. |
+| `ui.rating` | A read-only star rating. |
+| `ui.statTiles` | A row of headline numbers. |
+| `ui.meter` | How full something is: on one line, stacked or as a bare bar. |
+| `ui.barChart` | Amounts compared across days, weeks or other buckets. |
+| `ui.codeBlock` | A block of code. |
+
+## Status and feedback
+
+| Part | For |
+| --- | --- |
+| `ui.emptyState` | Nothing to show. |
+| `ui.loadingState`, `ui.loadingLine` | A wait. A loading line shows only after 200 ms. |
+| `ui.errorState` | Something failed, with a retry. |
+| `ui.badge` | A short status label. |
+| `ui.statusDot`, `ui.statusText` | A coloured dot, and a dot with text. |
+| `ui.countBadge` | A number on a tab or row. |
+| `ui.chip` | A small tag. |
+| `ui.avatar` | A person or an agent, as initials or an icon in a circle. |
+| `ui.swatch` | What a CSS value looks like: a colour, radius, shadow, length or font. |
+| `ui.callout` | A banner or inline message. |
+| `ui.notice` | A short message that something happened. |
+| `ui.popover` | A small panel at a button or a caret, without blocking the page. |
+
+Hover text is not a part you draw. Give an element a `title`, or an icon button an `aria-label`, and Helenite shows it as its tooltip. In an app, `showTooltip` from `@helenite/ui-kit` puts a label at a place of your own.
+
+## Conversation
+
+| Part | For |
+| --- | --- |
+| `ui.chat` | A conversation as chat: bubbles on two sides, system lines, dividers and folds. |
+| `ui.thread`, `ui.threadText` | Comments and replies with event lines between them, and the text of one. |
+
+## Dialogs
+
+Each returns a promise. A plugin passes `app` first. An app leaves it out, and Helenite draws the dialog over the whole window, labelled with the app's name.
+
+| Part | For | Resolves |
+| --- | --- | --- |
+| `ui.confirm` | A yes or no question. `danger: true` when it destroys something. | `true` or `false` |
+| `ui.prompt` | One line of text. | the text, or `null` |
+| `ui.choose` | One of several named options. | the value, or `null` |
+| `ui.form` | Several values. | the values by field id, or `null` |
+| `ui.dialog` | Your own modal content. Plugins only. | |
+
+## Settings pages
+
+Plugins only: these build on the Settings window.
+
+| Part | For |
+| --- | --- |
+| `ui.settings.section` | A heading and a container for rows. |
+| `ui.settings.row` | One setting row. |
+| `ui.settings.summaryRow` | A row that shows a value and opens something. |
+| `ui.settings.subpageRow`, `ui.settings.openSubpage` | A drill-in page. |
+| `ui.settings.card` | A bordered card with an icon, name and status line. |
+| `ui.settings.vaultScope` | The row that says which vaults may use something. |
+| `ui.settings.scopeBar` | A two-way **Editing:** switch with the fixed labels **Home** and **Vault Defaults**. Settings draws its own **You** and **This project** switch above every page, so a settings page does not need this part. |
+| `ui.settings.tip` | A hint beside a setting's name. |
+
+## Only in the app kit
+
+| Part | For |
+| --- | --- |
+| `setBridge(api)` | Connects the kit to the app's `api`. Dialogs, menus and notices throw without it. |
+| `cardGrid`, `posterRow`, `picker`, `calendarStrip` | The kit's own parts. They need the kit's stylesheet, `ui-kit.css`. |
+| `frameDialog` | A large dialog drawn in the app's frame, for content a host dialog cannot show. |
+| `copyText(text)` | Copies text and says "Copied". |
+| `promptSecret(name)` | Asks for a secret in Helenite's own dialog. |
+| `openUrl(url)` | Opens a web link. |
+| `renderIcon(el, name)` | Draws a Lucide icon. |
+
+## Tokens
+
+Parts take colours, sizes and spacing from the theme's CSS variables. Use the same variables in your own CSS, never a hard-coded value.
+
+| Family | Variables | Examples |
+| --- | --- | --- |
+| Text colour | `--text-*` | `--text-normal`, `--text-muted`, `--text-faint`, `--text-accent`, `--text-error`, `--text-success`, `--text-warning`, `--text-on-accent` |
+| Background | `--background-*` | `--background-primary`, `--background-secondary`, `--background-modifier-border`, `--background-modifier-hover` |
+| Accent and controls | `--interactive-*` | `--interactive-accent`, `--interactive-accent-hover`, `--interactive-normal`, `--interactive-hover` |
+| Named colours | `--color-*` | `--color-red`, `--color-orange`, `--color-yellow`, `--color-green`, `--color-cyan`, `--color-blue`, `--color-purple`, `--color-pink` |
+| Spacing | `--size-2-*`, `--size-4-*` | `--size-2-1` (2px), `--size-4-1` (4px), `--size-4-2` (8px), `--size-4-3` (12px), `--size-4-4` (16px), `--size-4-6` (24px), `--size-4-8` (32px) |
+| Radius | `--radius-*` | `--radius-xs` (2px), `--radius-s` (4px), `--radius-m` (6px), `--radius-l` (10px), `--radius-xl` (16px) |
+| Font family | `--font-*` | `--font-interface`, `--font-text`, `--font-monospace` |
+| Font size | `--font-ui-*` | `--font-ui-smaller` (12px), `--font-ui-small` (13px), `--font-ui-medium` (15px), `--font-ui-large` (20px) |
+| Font weight | `--font-*` | `--font-normal` (400), `--font-medium` (500), `--font-semibold` (600), `--font-bold` (700) |
+| Shadow | `--shadow-*` | `--shadow-s`, `--shadow-l` |
+
+The pixel values are the base theme's. A theme may change them.
+
+Where the theme has no variable for something, the design system adds one named `--hel-*`:
+
+| Variable | Default | Used by |
+| --- | --- | --- |
+| `--hel-control-radius` | 6px | Buttons, inputs, selects, tables |
+| `--hel-card-radius` | 10px | Cards |
+| `--hel-dialog-radius` | 12px | Dialogs and modals |
+| `--hel-badge-radius` | 4px | Badges |
+| `--hel-chip-radius` | 6px | Chips |
+| `--hel-ring` | a 1px ring | Controls, in place of a border |
+| `--hel-ring-card` | a faint ring and a soft shadow | Cards |
+| `--hel-ring-overlay` | a faint ring and a deeper shadow | Menus, modals, popovers |
+| `--hel-ring-focus` | a 1px accent ring and a 4px halo | A focused control |
+
+The `--hel-*` variables are declared on `body`, not `:root`. Override them on `body` or below. Every part's root element has a `hel-<part>` class, with variants and states as `is-<name>`.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Design System" href="/build/design-system">The guide, and the check that finds hand-built controls.</Card>
+  <Card title="Themes" href="/build/themes">Set the variables the parts read.</Card>
+  <Card title="Plugins" href="/build/plugins">Use the parts from the helenite module.</Card>
+  <Card title="Command line" href="/reference/cli">Run the design check from a terminal.</Card>
+</CardGroup>

@@ -8,18 +8,36 @@
   "navigation": {
     "tabs": [
       {
+        "tab": "Start",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["start/quickstart", "start/install", "start/first-run"]
+          },
+          {
+            "group": "Make it yours",
+            "pages": ["start/plugins-and-themes", "start/templates"]
+          },
+          {
+            "group": "What is new",
+            "pages": ["start/changelog"]
+          }
+        ]
+      },
+      {
         "tab": "Write",
         "groups": [
           {
-            "group": "Write",
-            "pages": [
-              "write/index",
-              "write/markdown",
-              "write/vaults",
-              "write/files",
-              "write/properties",
-              "write/import"
-            ]
+            "group": "Notes",
+            "pages": ["write/index", "write/markdown", "write/properties", "write/data-files"]
+          },
+          {
+            "group": "The workspace",
+            "pages": ["write/vaults", "write/files", "write/windows", "write/homepage"]
+          },
+          {
+            "group": "Bring your notes",
+            "pages": ["write/import"]
           }
         ]
       },
@@ -27,17 +45,20 @@
         "tab": "Agents",
         "groups": [
           {
-            "group": "Agents",
-            "pages": [
-              "agents/index",
-              "agents/chat",
-              "agents/harness",
-              "agents/session-notes",
-              "agents/ask",
-              "agents/ide",
-              "agents/reusable",
-              "agents/subagents"
-            ]
+            "group": "Sessions",
+            "pages": ["agents/index", "agents/chat", "agents/harness", "agents/ide", "agents/providers"]
+          },
+          {
+            "group": "In the note",
+            "pages": ["agents/session-notes", "agents/ask", "agents/voice"]
+          },
+          {
+            "group": "Agents that work for you",
+            "pages": ["agents/reusable", "agents/subagents", "agents/skills"]
+          },
+          {
+            "group": "Beyond the desk",
+            "pages": ["agents/away"]
           }
         ]
       },
@@ -46,17 +67,25 @@
         "short": "Ship",
         "groups": [
           {
-            "group": "Plan and ship",
+            "group": "The queue",
             "pages": [
               "ship/index",
               "ship/queue",
-              "ship/docs",
-              "ship/browser",
-              "ship/git",
-              "ship/accounts",
-              "ship/usage",
-              "ship/local"
+              "ship/initiatives",
+              {
+                "group": "Landing work",
+                "pages": ["ship/testing", "ship/review"]
+              },
+              "ship/projects"
             ]
+          },
+          {
+            "group": "Tools beside your notes",
+            "pages": ["ship/docs", "ship/browser", "ship/git", "ship/accounts"]
+          },
+          {
+            "group": "Models and cost",
+            "pages": ["ship/usage", "ship/local"]
           }
         ]
       },
@@ -65,16 +94,39 @@
         "short": "Build",
         "groups": [
           {
-            "group": "Build apps",
+            "group": "Apps",
             "pages": [
               "build/index",
+              "build/vibe",
               "build/apps",
-              "build/connectors",
-              "build/design-system",
               "build/create",
-              "build/publish",
-              "build/vibe"
+              {
+                "group": "Inside an app",
+                "pages": ["build/connectors", "build/permissions", "build/jobs", "build/design-system"]
+              },
+              "build/publish"
             ]
+          },
+          {
+            "group": "Plugins and themes",
+            "pages": ["build/plugin-studio", "build/plugins", "build/themes"]
+          },
+          {
+            "group": "Community",
+            "pages": ["build/community-hub", "community/browse", "community/signals", "community/publish", "community/tools"]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Apps",
+            "pages": ["reference/manifest", "reference/api", "reference/parts"]
+          },
+          {
+            "group": "The app",
+            "pages": ["reference/cli", "reference/shortcuts"]
           }
         ]
       }

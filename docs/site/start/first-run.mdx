@@ -1,0 +1,148 @@
+---
+title: "First run and vaults"
+description: "The setup wizard, the four ways to start a vault, and what Helenite adds to a vault folder."
+---
+
+The first time Helenite opens, it walks you through setup. After that you make or open vaults, each of which is a folder on your computer.
+
+## Your settings and this vault's
+
+Settings opens in its own window (`Cmd+,`). A switch at the top of its sidebar has two sides:
+
+| Side | What it changes | Where it is saved |
+| --- | --- | --- |
+| **You** | Your settings. Every vault follows them unless it sets its own. | `~/.helenite/config.json` |
+| **This project** | Only the vault the window belongs to. | `.helenite/config.json` in the vault folder |
+
+Under **This project**, each row says where its value comes from: "From your settings" or "Changed for this project". A changed row has a **Use your value** button that goes back to yours.
+
+Some pages are yours alone and show only under **You**, such as **Setup**. The plugins and themes you install are kept in `~/.helenite` too, once for every vault. See [Vaults](/write/vaults).
+
+## The setup wizard
+
+Setup opens each time Helenite starts until you finish it. The steps are listed on the left: **Continue** moves on and **Back** returns to the step before. Your answers are saved after each step. If you quit before the end, setup starts again at the first step with your answers kept.
+
+<Frame caption="Setup, step 1: pick the default harness from the agent CLIs found on this computer.">
+  ![The Setup screen on step 1, Default harness. Five steps are listed on the left. Under Found on this computer, Claude Code is selected, and Codex, Antigravity, OpenCode and Gemini CLI each show a Found badge. Plain shell shows Always. Below are Browse all harnesses, Add a custom harness command and Scan again, with Continue at the bottom right.](/images/setup.webp)
+</Frame>
+
+<Steps>
+<Step title="Default harness">
+
+Helenite looks for agent CLIs on your `PATH` and lists them under **Found on this computer**, each with a **Found** badge. **Plain shell** is always there, with an **Always** badge. Pick the one the Harness pane opens by default.
+
+- **Browse all harnesses** lists the ones that are not installed, each with **How to install ↗**.
+- **+ Add a custom harness command** adds a command-line harness Helenite does not know, by **Name** and **Command**.
+- **↻ Scan again** looks again after you install one.
+
+</Step>
+<Step title="Harness policy">
+
+Switch each harness on or off for all vaults. A vault can only launch harnesses you allow here. The plain shell is always allowed.
+
+Under **When a new harness is installed or added later**, choose **Allow in all projects** or **Ask me in Settings first**.
+
+</Step>
+<Step title="Your settings">
+
+These are defaults for every vault, and each vault can set its own. Set **Appearance** to **System**, **Dark** or **Light**, and set **Where new projects are created**. The default is a `Helenite` folder in your home folder.
+
+</Step>
+<Step title="Local model">
+
+Optional. Helenite can ask a small model on this computer for background choices, such as sorting plugins when a vault opens. It only picks answers: it never writes or chats with you. See [Local models and speech](/ship/local).
+
+</Step>
+<Step title="Agent tools">
+
+Helenite checks that agent sessions will get its tools, and shows a fix for anything in the way. Choose **Finish**.
+
+</Step>
+</Steps>
+
+**Setup complete** then lists what was configured: the default harness, the agents allowed, where new vaults go, the local model and the state of the agent tools. Choose **Done** to close it.
+
+To change any of it later, open Settings, choose **You**, open **Setup** and choose **Run setup again**. Harnesses you leave alone keep the vaults they have.
+
+## Agent tools
+
+Agents work with your vaults through the Helenite MCP server. Helenite connects it to each session it starts, so there is nothing to register. The **Agent tools** step, and **Check agent tools** on the same **Setup** page of Settings, show one row per thing the tools depend on.
+
+| Row | What it checks |
+| --- | --- |
+| **Coding agent** | The default harness is installed and is one that gets Helenite's tools: Claude Code, Codex, Antigravity or OpenCode. A plain shell does not get them. |
+| **Helenite MCP server** | The server is running and answers a tool call. |
+| **Node.js** | Shown for Claude Code. Claude Code needs Node.js to send its questions and session notes to Helenite. |
+| **Managed MCP policy** | Shown for Claude Code when your organization restricts MCP servers. It says whether Helenite's server is allowed. |
+| **Required plugins** | The plugins behind questions, tickets and the terminal are on. |
+| **Your folders** | The `Chats` folder (session notes) and the `Queue` folder (tickets) exist. |
+
+Each row shows **Ready**, **Check** or **Needs a fix**. A row that needs a fix has a button for it, such as **How to install ↗**, **Reconnect**, **Turn on** or **Create folders**. **Show the config** shows what Helenite writes when a session starts, and **See the tools** lists the tools, with a search box.
+
+More in [IDE and MCP bridge](/agents/ide).
+
+## Create or open a vault
+
+When no vault is open, Helenite shows **Open a folder**, with an **Open folder** button and a **New folder** button. The folder you pick opens as a vault.
+
+From inside a vault, click the plus button on the vault rail (**New vault**), or run **New vault** from the command palette. Under **Start from**, pick one and choose **Continue**:
+
+<Frame caption="New vault: the four ways to start one.">
+  ![The New vault dialog. Under Start from are four options, each with a one-line description: Blank vault, From a template, Open a vault and Convert an Obsidian vault. Cancel and Continue are at the bottom right.](/images/new-vault.webp)
+</Frame>
+
+| Option | What it does | You give it |
+| --- | --- | --- |
+| **Blank vault** | Makes a new, empty folder. | A **Name** and a **Location**. The folder is named after the vault, in lower case with hyphens. |
+| **From a template** | Fetches someone's vault template by git link and makes a new folder from it. | A **Template link**, then a name and location. See [Templates](/start/templates). |
+| **Open a vault** | Opens a Helenite vault or any folder on this computer. Nothing in the folder is changed apart from the `.helenite` folder Helenite adds when there is none. | A **Folder**. |
+| **Convert an Obsidian vault** | Sets up an existing Obsidian vault in place. Obsidian can still open it. | The **Obsidian vault** folder. See [Import](/write/import). |
+
+Fill in what the option asks for, then choose **Create vault**, **Open vault** or **Convert vault**. The vault opens and becomes the current one.
+
+### Advanced
+
+A closed **Advanced** section holds what the new vault lets agents do.
+
+| Switch | Shown for | On | Off |
+| --- | --- | --- | --- |
+| **Add finished apps for me** | Blank vaults. On by default. | When an agent finishes an app, it shows up in this vault. | Helenite asks you first. |
+| **Let agents start without asking** | Every option. On by default for a blank vault, off for the others. | Agents can work in the folder right away. In a blank vault, agents also start on your tickets by themselves. | You click **Trust folder** before the first agent starts. |
+
+### What Helenite refuses
+
+- Your home folder: "Your home folder can't be a vault."
+- A folder inside `~/.helenite`: "That folder is where Helenite keeps your settings."
+- For a blank or template vault, a folder that already exists and is not empty.
+- A location that is not a full path: "Use a full folder path, like ~/Helenite."
+
+Opening a folder that is already a vault switches to it.
+
+<Note>
+**From a template** and **Convert an Obsidian vault** finish their setup in an agent session. With no agent harness allowed, the dialog says "Setup needs an agent harness such as Claude Code. The vault will be created with a note explaining how to finish."
+</Note>
+
+## What Helenite adds to a vault folder
+
+Your notes stay plain markdown files. Helenite adds these beside them:
+
+| In the folder | What it is | When |
+| --- | --- | --- |
+| `.helenite/` | The vault's config folder: the settings you changed for this vault (`.helenite/config.json`) and the plugins only this vault has (`.helenite/plugins/`). | When the vault is created or first opened. |
+| `.gitignore` | A block that starts with `# >>> helenite-managed >>>`. It lists Helenite's own files (such as `.helenite/` and `/Chats/`), local files (such as `.DS_Store` and `.env`) and the folders agents leave behind. Lines outside the block are never changed. | When a blank or template vault is created. After that, when a vault that is a git repository or already has a `.gitignore` opens, or an agent session starts in it. |
+| A git repository | `git init` and one empty commit named "Initial commit", so branches and worktrees work. A folder that is already a repository, or sits inside one, is left alone. Skipped when Git is not installed. | When the vault opens. |
+| `Chats/` | Session notes, one per agent session. The folder is set by **Chat folder** in settings. | When a session with a note starts. |
+| `Apps/` | Vault apps, one folder per app. | When you build or install an app. |
+| `.agents/skills/` | Helenite's skills for agents, copied in at each session launch. The folder ignores itself in git. | When an agent session starts. |
+
+To stop Helenite updating the `.gitignore` block, open Settings → **General** under **This project** and switch off **Keep Helenite and agent files out of git**. The block stays as it is.
+
+A vault made with **Open a vault** starts without a session note: its first Harness pane tab is a plain one. A converted Obsidian vault keeps its `.obsidian` folder unchanged.
+
+## Switch vaults
+
+Run **Switch vault** (`Cmd+Shift+O`) and pick a vault, or choose **Open folder as vault…** at the end of the list. **Open vault in new window** opens one beside the current window. See [Vaults](/write/vaults) and [Windows and pop-outs](/write/windows).
+
+## Related
+
+[Quickstart](/start/quickstart) · [Install](/start/install) · [AI Harness](/agents/harness) · [Templates](/start/templates)

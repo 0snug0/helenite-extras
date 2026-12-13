@@ -3,15 +3,99 @@ title: "Chat over Claude Code"
 description: "A chat view over Claude Code's own terminal session. Switch to the terminal and back at any time."
 ---
 
-Claude Code runs in a real terminal, and Helenite draws a chat over that same session. Tool calls read as plain lines, a changed file is one card, and a question the agent asks is a card you answer in place. Switch to the terminal for a slash command and come back; it is one session.
+Claude Code runs its own terminal UI, and Helenite draws a chat over that same process. You read messages, tool calls and questions as cards, type in a message box, and switch to the terminal when you need it. Switching ends nothing: it is one session.
 
-- Chat and terminal share one live session
-- Questions and changed files as cards
-- Paste a screenshot; usage shows as rings; Stop ends a turn
-- Codex, Gemini CLI and OpenCode get the same chat
+<Note>
+The chat needs the `claude` command-line tool on this computer. See [Without Claude Code](#without-claude-code) for what happens when it is missing.
+</Note>
 
-**Where it lives**
+## Start a session
 
-- `core-terminal`
-- `core-chats`
-- `core-ask-widgets`
+A **New session** tab sits in the Harness pane. The command **Terminal: New agent session…** (Cmd+Shift+N) focuses it, and so does the pane's **+** button.
+
+<Steps>
+  <Step title="Write the prompt">
+
+    Type in the box (**Describe a task or ask a question**). Enter starts the session and Shift+Enter adds a line. An empty box starts a session with no prompt. Type `/` to list the skills the session can call.
+
+  </Step>
+  <Step title="Pick the options">
+
+    The row under the box has the harness menu and, for Claude Code, **Model**, **Effort** and **Permissions**. In a git repository a **Worktree** switch makes Claude work on its own branch in `.claude/worktrees`, leaving your checkout untouched.
+
+  </Step>
+  <Step title="Open Advanced if you need it">
+
+    **Advanced** holds **Account** (when the harness has more than one login), **Runs on** and **Remote Control**. See [Away from the desk](/agents/away).
+
+  </Step>
+</Steps>
+
+The prompt is saved as you type, so a restart or a closed tab does not lose it. It clears once a session starts. The rings at the end of the row show your plan's usage.
+
+## The chat view
+
+| Part | What it does |
+|---|---|
+| Message box | **Message Claude Code… (/ for commands)**. Enter sends. |
+| **Stop** | Takes the send button's place while a turn runs and the box is empty. Esc stops a turn too. |
+| Queued prompts | A message sent while a turn runs is queued (**Queued: sent when this turn ends**). **Send now** sends it at once. |
+| **Model**, **Effort**, **Mode** | Under the box. Changes apply from the next message. |
+| **Find in chat** | In the tab header, or Cmd+F. |
+| **Open session note** | Opens the session's note. See [Session notes](/agents/session-notes). |
+| **Show details** | A side panel with the session's agent, ticket, pull request, last activity and files touched. |
+
+The modes are **Ask permissions**, **Accept edits**, **Plan mode**, **Auto** and **Bypass permissions**. Effort runs from **Low** to **Max**.
+
+Usage rings under the box show how full the context window is and your plan's session and weekly limits. Right-click the rings to choose which ones show.
+
+## Switch between chat and terminal
+
+In a Claude Code chat, **Terminal** in the tab header shows the same session as a terminal. In the terminal, **GUI** takes you back. A running turn carries on through the switch.
+
+Some slash commands open a dialog in Claude Code's terminal UI, such as `/model`, `/config`, `/permissions`, `/resume`, `/mcp` and `/login`. The chat's `/` menu marks them **Opens the terminal**, and offers the terminal when you send one.
+
+When Claude Code waits on something the chat cannot draw, the status line reads **Claude is waiting for an answer in the terminal**.
+
+## Drafts
+
+Text you typed and did not send follows the session. Switch from the chat to the terminal, or resume the session later, and the draft is in the box again. A tab with unsent text shows an **Unsent draft** mark.
+
+## Questions and permissions
+
+A question from the agent is a card in the chat. Answer it there, or type your answer in the box. See [Interactive questions](/agents/ask).
+
+A permission request is a card with **Allow** and **Deny**. The arrow beside each holds more answers: **Allow for this session**, **Always allow in this vault** and **Deny and stop**. You can add a message to Claude when you deny.
+
+## Images and context
+
+- Paste or drop an image (PNG, JPEG, GIF or WebP) into the box. It shows inline as a thumbnail, and a click opens it full size.
+- Right-click almost anywhere in the app and choose **Start a session about this**. A **Context** card is attached under the box with the page, the element, any selected text and a screenshot. Its **×** removes it.
+- Select text in a note and choose **Ask agent** (Cmd+L). Your question goes to the session with the selection.
+
+## Find and resume sessions
+
+The **Sessions** view (ribbon icon, or the command **Open sessions**) lists every session with its status: **Working**, **Needs input**, **Idle** or **Ended**. **Group by** sorts the list by date, status, worktree or model.
+
+On a session, **Resume** brings it back in the Harness pane, **Open note** opens its note, and **Archive** hides it. A chat whose session has ended tells you to open it in the terminal to resume it.
+
+## Settings
+
+In **Settings → Claude & harnesses**, under **New sessions**:
+
+| Setting | Default | Effect |
+|---|---|---|
+| **Open sessions as a chat** | On | New sessions open as a chat. Off: they open in the terminal. |
+| **Agent and queue sessions as a chat** | On | Sessions an agent or the work queue starts open as a chat too. |
+| **Usage** | All shown | Which limits the rings show. |
+
+Sessions started with Remote Control open in the terminal.
+
+## Without Claude Code
+
+- The harness menu lists **Claude Code (not installed)** greyed out, with **How to install Claude Code ↗**.
+- The setup check reports that Claude Code was not found on this computer and offers **How to install ↗** and **Check again**. It also checks for Node.js, which Claude Code needs to send its questions and session notes to Helenite.
+- Other installed harnesses still work. See [AI Harness](/agents/harness).
+- To chat without the `claude` command at all, use a [chat provider](/agents/providers).
+
+Related: [AI Harness](/agents/harness) · [Session notes](/agents/session-notes) · [Work Queue](/ship/queue)

@@ -1,0 +1,47 @@
+---
+title: "Install"
+description: "What Helenite needs, how it is updated and where it keeps your data."
+---
+
+Helenite is a desktop app for Mac. This page lists what it needs on your computer and where it stores things, so you know what to back up and what an update leaves alone.
+
+<Note>
+Helenite is for Mac and is not public yet. There is no public download link.
+</Note>
+
+## Requirements
+
+| What | Needed for | Notes |
+| --- | --- | --- |
+| A Mac | The app | Builds are made for Apple silicon and for Intel. |
+| An agent CLI | Agent sessions | Claude Code, Codex, Antigravity, OpenCode or Gemini CLI. Helenite finds them on your login shell's `PATH`. Without one, the Harness pane still opens a plain shell. |
+| Node.js | Claude Code sessions | Claude Code needs it to send its questions and session notes to Helenite. |
+| Git | Vault templates, and a repository in each vault | Without Git a vault still opens. Creating a vault from a template shows "Git isn't installed. Install it to use templates." |
+
+Helenite checks the agent CLI, Node.js and the rest for you. Open Settings, choose **You**, open **Setup** and choose **Check agent tools**. Each row shows **Ready**, **Check** or **Needs a fix**, with a button that fixes it or opens the install page. See [First run and vaults](/start/first-run#agent-tools).
+
+<Tip>
+If you install Node.js while Helenite is open, quit Helenite and open it again. After installing an agent CLI, choose **Check again**.
+</Tip>
+
+## Updating
+
+Helenite does not update itself, and there is no update check inside the app. A new version is a new copy of the app that replaces the old one. Your vaults, your settings and app data live outside the app, so replacing it leaves them in place.
+
+Community plugins are updated separately, from the **Updates** tab of the plugin browser. See [Plugins and themes](/start/plugins-and-themes#update-a-plugin).
+
+## Where your data is kept
+
+| Location | What is there |
+| --- | --- |
+| `~/.helenite` | Your settings, which every vault follows unless it sets its own. `config.json` holds them, with the harness policy. The plugins and themes you install for every vault are in `plugins` and `themes`. Setup progress is kept here too. |
+| `~/Helenite` | The default folder new vaults are created in. Change it in setup under **Where new projects are created**. |
+| Each vault folder | Your notes and files, plus a `.helenite` config folder with the settings you changed for that vault (`config.json`) and its own plugins. |
+| `~/Library/Application Support/Helenite` | App data: the list of known vaults, the last window positions and background service files. |
+| macOS Keychain | Secrets, under the item "Helenite Safe Storage". |
+
+A vault is a plain folder. Back it up, sync it or put it under version control like any other folder. What Helenite adds to it is listed in [First run and vaults](/start/first-run#what-helenite-adds-to-a-vault-folder).
+
+## Related
+
+[Quickstart](/start/quickstart) · [First run and vaults](/start/first-run) · [Vaults](/write/vaults) · [Changelog](/start/changelog)

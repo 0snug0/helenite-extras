@@ -1,0 +1,109 @@
+---
+title: "Browse and install"
+description: "Find a plugin, app or theme, read its entry, then install, update or remove it."
+---
+
+You look an item up in the Community Hub, which shows what it asks for and how it is kept, and you install it from the **Community plugins and themes** window in Helenite.
+
+## Browse the Hub
+
+Open the [Community Hub](/build/community-hub) app or the website at [0snug0.github.io/helenite-extras](https://0snug0.github.io/helenite-extras/). Both show the same list.
+
+| Filter | What it does |
+|---|---|
+| **Search the Hub** | Matches the name, description, author, id and categories. Every word you type must match. |
+| Kind | **All**, **Plugins**, **Apps** or **Themes** |
+| **Category** | Productivity, Writing, Media, Developer tools, Appearance or Integrations |
+| **Badge** | **Official**, **Verified** or **Community** |
+
+Each row shows the name, the description, the version, the badge and a few chips: the kind, the first things the item asks for, and a count of warnings when the checks found any. A plugin that declares no permissions shows a **Full access** chip.
+
+Retired items are not in the list.
+
+## Read an entry
+
+Click a row. The entry is a screen of its own, so the tab's Back button returns to the list with your filters and scroll position kept.
+
+| Part | What it shows |
+|---|---|
+| Heading | The name and badge. **Open the source** goes to the item's repository, and **Copy link** copies the entry's web address. |
+| Description | What it does, and who it is by |
+| Warnings | **Full access** for a plugin without declared permissions. **Retired** when its author no longer offers it. |
+| How to install | One line that says where to find it in Helenite, or that it is copied by hand |
+| Screenshots | The author's screenshots, when the entry has any |
+| **Security** | What it asks for, the network and secrets it uses, the checks, vulnerable dependencies, whether it was built from source in the library's repository, and the reviewed version |
+| **Health** | The Helenite versions it works with, the last release, open issues, the last commit, the license and the size |
+| **Versions** | The releases, newest first, with their notes. Shown for items released from their own repository. |
+
+A row the scan could not work out says **Not checked**. Every row is explained on [Security and health signals](/community/signals).
+
+## Install
+
+In Helenite, click the **Community plugins** icon in the left rail, or run **Browse community plugins and themes** from the command palette. The **Community plugins and themes** window has four tabs: **Plugins**, **Themes**, **Apps** and **Updates**.
+
+The Plugins and Themes tabs list the library beside Obsidian's community lists. Where both have the same plugin id or theme name, the library's entry is the one shown. The Plugins and Themes tabs show at most 60 rows, so use the filter box to narrow them. A row shows:
+
+| On the row | Means |
+|---|---|
+| **Official**, **Verified** or **Community** | The library's badge, for an item the library has scanned |
+| **Helenite extras** or **Obsidian** | Where the item is listed, when the library has no scan of it |
+| A chip such as "2 warnings" | What the library's checks found. Hover it for the list. |
+| **Works**, **Partly works**, **Known issues**, **Native version** or **Untested** | A plugin's compatibility with Helenite |
+| **Not checked yet** or **Failed checks**, in place of **Install** | An item from its author's own repository that the library has not scanned, or that failed a check. It cannot be installed. |
+| **Installed** | You already have it |
+
+When the library's scan results cannot be loaded, the window says **Badges and warnings could not be loaded.** with **Try again**.
+
+<Tabs>
+  <Tab title="A plugin">
+
+    1. On **Plugins**, find the plugin and click **Install**.
+    2. Read the **Install NAME?** window. It warns that a community plugin is full-trust code, and names the source repository and the compatibility status. For an item the library has scanned it also shows the version and badge, what the plugin asks for under **Asks for**, and each finding under **Warnings**. The last line says **Installs to: every project (yours)**. Click **Install plugin**.
+    3. Helenite downloads `main.js`, `manifest.json` and `styles.css` (when there is one). For a plugin from Obsidian's list they come from the repository's latest GitHub release. For a library item in its author's repository they come from the release the library scanned, and each file must match the scan. For an item that lives in the library's repository they come from that repository's latest release. Helenite refuses a file that does not match the SHA-256 GitHub published, and a manifest whose id is not the listed one.
+    4. Click **Turn on in this project**. A plugin that declares permissions shows them in an **Allow NAME?** window. One that declares none shows **Enable NAME?** with **Enable anyway**. To turn it on for every vault, use **Settings**, **Plugins**, under **You**.
+
+  </Tab>
+  <Tab title="A theme">
+
+    1. On **Themes**, find the theme and click **Install**, then **Install theme**.
+    2. Helenite downloads `theme.css` and `manifest.json` into your themes folder, `~/.helenite/themes`, in a folder named after the theme.
+    3. Choose it under **Settings**, **Appearance**, **Themes**: under **You** for every vault, or under **This project** for this vault.
+
+    A theme is CSS. It cannot run code, but it can restyle or hide parts of the interface and load remote images or fonts.
+
+  </Tab>
+  <Tab title="An app">
+
+    1. On **Apps**, find the app and click **Install**, then **Install app**.
+    2. Helenite downloads the app's files into this vault's `Apps` folder, in a folder named after the app's id.
+    3. Open it from the Apps list. The first time, the app shows what it asks for and you decide.
+
+    The Apps tab lists the apps that live in the library's own repository. For an app in another repository, the Hub's entry says Helenite cannot install it yet: download the files of its latest release on GitHub and copy them into a new folder under your vault's `Apps` folder.
+
+  </Tab>
+</Tabs>
+
+<Note>
+  Plugins and themes are installed once, in your folder (`~/.helenite`), for every vault. An app is installed into the vault you are in.
+</Note>
+
+## Update
+
+- **Plugins from a GitHub repository.** The **Updates** tab compares each installed plugin with its repository's latest release and lists the newer ones as `installed → latest`. A library item from its author's repository is compared with the version the library scanned, and updates to that version only.
+- **Where you update.** What you installed runs in every vault, so it is updated under **You**. In a vault's window the Updates tab marks each row **Installed** and says **These are installed for every project, so they are updated under You in Settings.** Click **Update under You**: it opens **Settings**, **Plugins** under **You**, where the plugin's row has an **Update to VERSION** button. An update replaces the plugin's files and leaves its saved data alone.
+- **Items that live in the library's repository, and themes.** There is no update check for these.
+- **Apps.** There is no update check. Click **Install** again to replace the app's files with the current ones.
+
+## Remove
+
+Helenite has no uninstall button for these. Turn a plugin off in **Settings**, **Plugins**, then delete the item's folder:
+
+| Kind | Folder |
+|---|---|
+| Plugin | `~/.helenite/plugins/<id>/` |
+| Theme | `~/.helenite/themes/<Theme name>/` |
+| App | `<vault>/Apps/<id>/` |
+
+Pick another theme under **Settings**, **Appearance** before you delete the one in use.
+
+Related: [Community Hub](/build/community-hub), [Security and health signals](/community/signals), [Plugins and themes](/start/plugins-and-themes).

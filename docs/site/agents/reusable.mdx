@@ -1,15 +1,137 @@
 ---
 title: "Reusable agents"
-description: "Save an agent, run it on a schedule, and catch up on missed runs."
+description: "Save an agent with what starts it and what it may do."
 ---
 
-An agent is a saved brief with what it runs on, what starts it and what it may do. Scheduled runs that were missed while the computer slept run when it wakes.
+A reusable agent is a saved brief: what it is for, what it runs on, what starts it and what it may do. You run it with a click, or let a trigger start it. Each agent is one markdown note in `~/.helenite/Agents/`, outside any vault, and the note's name is the agent's name. Every vault shares the same agents.
 
-- Saved agents
-- Scheduled and catch-up runs
-- Permissions per agent
+## The Agent manager
 
-**Where it lives**
+Open it from the ribbon (**Agent manager**) or the command of the same name. It opens in a tab called **Agents**, with the agents in a list and each one's last run under its name: **Never run** until it has one. Click an agent to see its settings and its runs. A **Needs you** list appears for runs that wait on you. **Agent manager: Add widget to left sidebar** (or right) keeps a small version in a sidebar.
 
-- `core-agents`
-- `packages/agents`
+<Frame caption="The Agent manager in a new vault, with the two built-in agents.">
+  ![The Agents tab with the This project and All projects switch, a New agent button at the top right, and a list holding Queue manager and Queue worker, each marked Never run](/images/agent-manager.webp)
+</Frame>
+
+The switch at the top picks which agents are listed:
+
+| Choice | Lists |
+|---|---|
+| **This project** | The agents that run in this vault, and those with no vault set. |
+| **All projects** | Every agent, each with the vault it runs in, or **No project**. |
+
+Helenite ships two agents: **Queue manager** and **Queue worker**, which the [Work Queue](/ship/queue) uses. **Reset to default** restores one you changed.
+
+### Shared agents
+
+A change to an agent reaches every vault, so a vault's window changes only the agents whose **Vault** is that vault. Any other agent it can run, and it can make a copy of a Claude Code agent for that vault. To change a shared agent, open **Settings**, **Agents** under **You**, then **Open Agent manager**. **Restore built-in agents**, which brings back a built-in agent you deleted, is in the list's menu there.
+
+## Create an agent
+
+<Steps>
+  <Step title="Start a new agent">
+    Click **New agent** (the plus at the top right of the Agent manager). A wizard opens.
+  </Step>
+  <Step title="Purpose">
+    Give it a **Name** and a **Purpose**.
+  </Step>
+  <Step title="Runs on">
+    Choose **Claude Code** with a **Model**, **Effort** and **Permission mode**, or **Local model**, which only decides between options and does not run tools. Set a **Vault** if its sessions should always run in one vault. Without one, **Run now** starts where you press it, and a schedule waits until you pick a vault.
+  </Step>
+  <Step title="When">
+    Add triggers, and choose whether a triggered run asks first or starts without asking.
+  </Step>
+  <Step title="Limits">
+    Set what it may do, when, and how often.
+  </Step>
+  <Step title="Instructions">
+    Tell it how to work. Markdown works here. Instructions are advice: nothing holds the agent to them, unlike the limits.
+  </Step>
+  <Step title="Review">
+    Check the summary and the note that will be written, then **Save agent**.
+  </Step>
+</Steps>
+
+**Run now** starts a session of the agent at any time. A local model agent has no vault and is shared by every vault, so it is changed under **You** in **Settings**. See [Local models and speech](/ship/local).
+
+## Triggers
+
+An agent with no triggers starts only when you run it. An agent can have up to 20.
+
+| In the manager | In the note | Fields |
+|---|---|---|
+| **Ticket status** | `queue.status` | `to`: `backlog`, `ready`, `preparing`, `eng-ready`, `doing`, `testing`, `review`, `done` or `dropped` |
+| **Session ends** | `session.end` | `agent`: the id of the agent to watch |
+| **Helenite starts** | `app.start` | None |
+| **File in its project** | `vault.file` | `glob` (such as `Inbox/**`) and `event`: `create`, `modify`, `delete` or `rename` |
+| **On schedule** | `schedule` | One or more of `at` (`09:30`), `every` (`6h`) and `cron` (`0 9 * * 1-5`) |
+
+Every trigger has a `cooldown`, 5 minutes by default and 30 seconds at least. Events inside the cooldown are dropped. Durations are a number and a unit: `s`, `m`, `h` or `d`.
+
+**Helenite starts** and **File in its project** fire only for an agent with a **Vault** set: the file is one in that vault.
+
+### Missed runs
+
+A schedule that fell due while Helenite was closed is logged as missed. With **Catch up when Helenite opens** on, which is the default, Helenite starts one run when it opens and tells it the times it missed. Turn it off, or set `catchUp: false` in the note, and the missed run is only logged.
+
+## What an agent may do
+
+| Setting | What it limits |
+|---|---|
+| **Permission mode** | **Ask each time**, **Accept edits**, **Plan only**, **Auto** or **Bypass permissions**. |
+| **Actions** | The Helenite features it may use, such as `queue.list` or `queue.update`. |
+| **Tools always allowed**, **Tools never allowed** | Tool rules such as `Read`, `Bash(npm test:*)` or `Bash(rm:*)`. |
+| **Browser** | **Use the built-in browser**, which is signed in as you. Only you can give this. |
+| **May start** | Other agents it may start. Helenite refuses any other. |
+| **Sessions at once** | How many of its sessions run at one time, across every vault. |
+| **Hours** | When it may start work, in local time. Empty means any time. |
+| **Triggered starts an hour** | A cap on triggered starts, 10 by default and 60 at most. Reaching it pauses the triggers. |
+| **Autonomy** | **Asks first**: a triggered run waits for your click. **Starts without asking**: it starts on its own. |
+| **Remote Control** | Follow its sessions from the Claude app. See [Away from the desk](/agents/away). |
+
+**Pause all triggers** stops every agent's triggers at once, in every vault. It is in **Settings**, **Agents** under **You**.
+
+## The agent note
+
+The settings are the properties at the top of the note. The body is the instructions.
+
+```markdown Agents/Docs helper.md
+---
+helenite: agent
+id: docs-helper
+purpose: Keeps the docs in step with the code.
+runsOn: claude
+model: opus
+effort: medium
+permissionMode: acceptEdits
+may:
+  - queue.list
+  - queue.get
+tools:
+  allow:
+    - Bash(npm test:*)
+  deny:
+    - Bash(rm:*)
+limits:
+  atOnce: 1
+  hours: "09:00-18:00"
+  perHour: 10
+triggers:
+  - on: schedule
+    at: "09:30"
+  - on: vault.file
+    glob: "Inbox/**"
+    event: create
+    cooldown: 10m
+autonomy: ask
+---
+Keep changes small.
+```
+
+The `id` is lowercase letters, digits and dashes. A note Helenite cannot read is listed in the manager with the reason and is never run. **Settings → Agents** shows a read-only summary of every agent.
+
+## Propose an agent from chat
+
+Ask a session to design an agent for you. It interviews you, then proposes one with the `agents_propose` tool. Nothing is created: the proposal appears in the Agent manager under **Needs you**, where you review it and save it. A proposed agent always arrives set to ask first.
+
+Related: [Subagents and inbox](/agents/subagents) · [Skills and /ticket](/agents/skills) · [Work Queue](/ship/queue)

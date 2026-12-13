@@ -1,0 +1,52 @@
+---
+title: "Data files"
+description: "Open JSON, YAML, TOML, XML and INI files as a tree, with the source beside it."
+---
+
+A vault often holds more than notes: a config file, an export, an app's settings. Helenite opens these as a formatted, collapsible tree, so you can read and change them without leaving the vault.
+
+## What opens as a data file
+
+| Format | File extensions | Edit in the tree |
+| --- | --- | --- |
+| JSON | `json`, `jsonc`, `json5`, `geojson`, `webmanifest`, `ipynb` | Yes |
+| YAML | `yaml`, `yml` | Yes |
+| TOML | `toml` | No, read-only |
+| XML | `xml`, `plist`, `xsd`, `xsl`, `xslt`, `rss`, `atom`, `kml`, `gpx`, `csproj`, `resx` | No, read-only |
+| INI | `ini`, `cfg`, `conf`, `properties`, `editorconfig` | No, read-only |
+
+Click one of these files in the file explorer and it opens in a tab like a note does.
+
+TOML, XML and INI are read-only in the tree so their comments and layout stay exactly as written. Edit them in **Source**.
+
+## Formatted and Source
+
+Each data file has two views. Switch with the **Formatted** and **Source** buttons at the top, the code button in the tab header, or the command **Data files: Switch between formatted and source**.
+
+<Frame caption="A JSON file in the Formatted view.">
+  ![Data/seedlings.json open in the Formatted view, with the buttons Formatted, Source, Expand all and Collapse all above a tree with the keys bed, sown and watered and a seedlings list of three items](/images/data-file.webp)
+</Frame>
+
+| View | What it does |
+| --- | --- |
+| **Formatted** | The file as a tree. Click a row to open or close it. The top two levels start open. **Expand all** and **Collapse all** act on the whole tree. |
+| **Source** | The raw text in an editor. A line under it names the format and shows **Valid**, or the first parse error. |
+
+A file that does not parse opens in **Source**. In **Formatted** it shows the error and a **Fix in Source** button.
+
+Long lists are drawn 200 entries at a time. A **Show more** row loads the next 200.
+
+## Edit in the tree
+
+For JSON and YAML:
+
+- Click a value to edit it. Press Enter to keep the change or Esc to drop it. A value keeps its type: a number stays a number.
+- Hover a row and click **+** to add a key to an object or an item to a list. Typing `true`, `false`, `null` or a number gives that type. Anything else is text.
+- Hover a row and click **×** to delete it.
+- Click a key to copy its path, such as `servers[0].port`.
+
+Changes are written to the file as you make them. The rest of the file, comments and indentation included, is left as it was.
+
+## Related
+
+[Files and search](/write/files) · [Properties and boards](/write/properties)

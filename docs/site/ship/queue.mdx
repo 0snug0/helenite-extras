@@ -3,17 +3,133 @@ title: "Work Queue"
 description: "Tickets that agents pick up, with a log you can read."
 ---
 
-A queue of tasks, each with a status, a log and the branch it was built on. You can comment on a ticket and an agent carries on from there.
+The Work Queue is one list of tickets for every project. While it runs, it starts an agent session on each waiting ticket, a few at a time, and each session works on its own branch. You read what happened in the ticket's log, answer its questions, and comment to steer it.
 
-- Tickets with a readable log
-- Agents work a ticket on its own branch
+Open it from the **Work queue** icon in the ribbon, or run **Work queue: Open board**.
 
-**Where it lives**
+## The board
 
-- `core-work-queue`
+<Frame caption="The board of a sample vault: two parked tickets, three waiting, one that needs an answer and one done.">
+  ![The Work Queue board with the lanes Backlog, Up next, Working and Done. Each card shows a priority, a title, a ticket id and its status. One card in Up next is marked Needs you.](/images/queue.webp)
+</Frame>
 
-**Design approvals on your phone**
+The board has four lanes. **Dropped** and archived tickets show only when you turn on **Show dropped** or **Show archived**.
 
-- A ticket session that asks for a design approval is switched to Claude Remote Control, and the approval tab shows a countdown badge.
-- With no answer after `approvalMobileFallbackSeconds` (default 300), the host pushes the question, the options and an image of each `mockup` block in the doc (up to 4) to the Claude mobile app, once.
-- Answer on the desktop or the phone: the first answer wins and the session carries on. Chats are unchanged.
+| Lane | Holds |
+| --- | --- |
+| **Backlog** | Parked tickets. The queue does not start them. |
+| **Up next** | Tickets waiting their turn: **Ready**, **Preparing** and **Engineering Ready**. |
+| **Working** | Tickets with a session: **Running** and **Testing**. |
+| **Done** | Finished tickets. |
+
+Each card shows its status:
+
+| Status | Meaning |
+| --- | --- |
+| **Backlog** | Parked until you move it to **Up next**. |
+| **Ready** | Waiting. The queue checks whether it needs a spec or a design before it is built. |
+| **Preparing** | A design session is writing the spec or the design. |
+| **Engineering Ready** | Prepared, waiting for a free session. |
+| **Running** | A work session is building it. |
+| **Testing** | Submitted to the [Testing lane](/ship/testing). |
+| **Needs you** | The session asked a question, was blocked, or ran out of retries. |
+| **Done** / **Dropped** | Finished, or will not be done. |
+
+You can drag a card between lanes, with two limits: only the queue moves a ticket into **Working** (use **Start now** in the card's menu to run one at once), and a ticket in **Working** can only go to **Done** or **Dropped**.
+
+The header has **Start queue**, **Pause queue (finish running tasks)** and **Stop queue and all running tasks**, a **This project** / **All projects** switch, **Review queue**, **Projects**, **Queue settings**, **Configure board** (sort and group each lane) and **New ticket**, which is always last.
+
+## Create a ticket
+
+<Steps>
+<Step title="Open New ticket">
+Click **New ticket** on the board, or run **Work queue: New ticket**.
+</Step>
+<Step title="Describe the work">
+Type what you want in **Add a ticket**. The first line becomes the title. The drafter (its model and effort are shown under the box) reads the code and turns your text into a ticket. A long prompt can be split into several tickets.
+</Step>
+<Step title="Or fill it in yourself">
+Under **Advanced** you set the **Title**, **Description**, **Status** (**Ready (start soon)** or **Backlog**), **Priority**, whether it is an [initiative](/ship/initiatives), and **Offer to** to hand it to another project.
+</Step>
+</Steps>
+
+From a Claude Code session, type `/ticket` followed by the work: Helenite drafts and files the ticket without opening the dialog. `/ticket` alone opens **New ticket**. `/ticket update <id>` changes a ticket and `/ticket ask <id>` asks about one. See [Skills and /ticket](/agents/skills).
+
+In the [built-in browser](/ship/browser), right-click a page and choose **Create a ticket** to file one about that page.
+
+## Priorities and blockers
+
+Priorities run from P0 to P5. P0 is the most urgent, P3 is normal and the default, P5 is an idea for someday.
+
+- The queue takes tickets in this order: ones you asked to **Start now**, then P0, then tickets paused for load, then the rest by priority.
+- A P0 ticket skips preparing and is built straight away.
+- A waiting P3 or P4 ticket is taken one level more urgent after a while, never above P2 (setting **Raise waiting tickets**, default every week).
+- **Blocked by** in a ticket's details takes ticket ids. The queue starts the ticket only once they are done.
+
+## When a ticket starts
+
+The queue starts a session as the **Worker agent** (default `queue-worker`), in its own git worktree named after the ticket (for example `media-12-fix-the-player`), on a branch named `worktree-` plus that name. The ticket moves to **Running** and records the session, the agent, the branch and later the pull request.
+
+- The model and effort are the worker agent's, unless the ticket sets its own harness, model and effort in its details.
+- A project that is not a git repository gets no sessions: the card says so.
+- Before building, a **Ready** ticket is triaged. If it needs a spec, a design or a missing detail, a design session writes it into the ticket first. Each ticket follows a **Track**:
+
+| Track | Stages |
+| --- | --- |
+| **Quick fix** | Build, Test, Ship |
+| **Feature** (default) | Triage, Spec, Build, Test, Ship |
+| **Design first** | Triage, Spec, Design review, Build, Test, Ship |
+| **UI tweak** | Build, Test, Ship |
+| **Investigate** | Triage, Research, Report (no pull request) |
+| **Docs** | Write, Review, Ship |
+
+How the work lands is covered in [Testing and merging](/ship/testing).
+
+## The log, comments and questions
+
+A ticket is a markdown note with a description and a `## Log` section. The ticket page shows the log as **Activity**: what the queue did, the session's notes and summaries, and your comments.
+
+- Type in the box under **Activity** and press **Send** (Cmd+Enter). An open session is told; otherwise a new one starts. Your comment is kept in the log as a line starting `You:`, which a new session carries on from.
+- When a session needs you, the ticket moves to **Needs you** and shows each question numbered, with options and a box for your own answer. **Send answers** answers them all at once. **Respond later** leaves it waiting.
+- Tickets that need you also appear in the agent inbox under **Tickets that need you**. See [Subagents and inbox](/agents/subagents).
+- Documents a session attaches (a design, a plan, a report) open rendered under **Documents**. See [Review](/ship/review).
+
+A session finishes its ticket with one of these outcomes:
+
+| Outcome | Result |
+| --- | --- |
+| done | The ticket moves to **Done** with a summary and the pull request link. |
+| dropped | The ticket moves to **Dropped**. |
+| needs-user | The ticket moves to **Needs you** with its questions. |
+| prepared | Design sessions only: the spec is written and the ticket moves to **Engineering Ready**. |
+
+**Archive** hides a done or dropped ticket from the board. The nightly review archives tickets closed 7 days ago that no agent has read since.
+
+## Settings
+
+Open **Queue settings** on the board, or **Settings → Work queue**. Settings under **You** apply to every project. A project can set its own value, or keep **Default**.
+
+| Setting | Default | Does |
+| --- | --- | --- |
+| **Queue running** | Off | Starts sessions on Ready tickets by itself. The first time, Helenite asks you to confirm. |
+| **Sessions at once per repository** | Auto (fit this computer) | Auto, or 1 to 5. |
+| **Worker agent** / **Manager agent** | `queue-worker` / `queue-manager` | Who works tickets and who reviews the queue. See [Reusable agents](/agents/reusable). |
+| **Nightly review** | 23:00 | When the manager agent reviews the queue. Empty for none. |
+| **Review after a finished ticket** | On | Runs a review each time a ticket is done. |
+| **Open the session note when a ticket starts** | Off | Shows the session note beside the terminal. |
+| **Tickets kept Engineering Ready** | 3 | How many tickets are prepared ahead. Off skips preparing. |
+| **Design sessions** | On | Starts a session to write a spec or design where one is needed. |
+| **Raise waiting tickets** | Every week | See priorities above. |
+| **When this computer is overloaded** | Start nothing new and pause sessions | Also **Carry on** or **Start nothing new**. |
+| **Keep the seat of a ticket that asks you** | 5 minutes | How long a ticket in Needs you keeps its session slot. |
+| **Remote Control** | Off | Starts work sessions with Remote Control, named by ticket. |
+
+The same page holds **Local merge**, **App install** and **Testing lane**: see [Testing and merging](/ship/testing).
+
+## Design approvals away from the desk
+
+A ticket session that asks you to approve a design turns on Remote Control for that session, so you can answer from the Claude app as well as on the desktop. The first answer wins and the session carries on. Chats are unchanged. See [Away from the desk](/agents/away).
+
+## Related
+
+[Initiatives](/ship/initiatives) · [Testing and merging](/ship/testing) · [Review](/ship/review) · [Projects](/ship/projects)

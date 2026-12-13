@@ -1,0 +1,116 @@
+---
+title: "Themes"
+description: "A theme is one stylesheet over the base theme's variables, for light and dark."
+---
+
+A theme is a folder with `theme.css` and `manifest.json`. Its CSS loads after Helenite's base theme, so it changes the look by setting variables and, where a variable cannot do it, by restyling the design-system parts' public classes.
+
+Helenite loads Obsidian themes and CSS snippets. A theme written for Obsidian works, and a theme written for Helenite also works in Obsidian.
+
+## Start a theme
+
+```bash
+npx -y create-helenite@latest my-theme --template theme --name "My Theme"
+```
+
+The template writes `manifest.json` (`name`, `version`, `description`, `author`) and a `theme.css` that sets Obsidian's variables for light and dark, sets Helenite's `--hel-*` variables and lists the public classes. Plugin Studio's **Create** page makes the same project from a form.
+
+## Where themes and snippets live
+
+| What | Where |
+|---|---|
+| A theme | `<folder>/themes/<Theme name>/theme.css`, with `manifest.json` beside it |
+| A snippet | `<folder>/snippets/<name>.css` |
+
+`<folder>` is `~/.helenite` for yours, which every vault can use, and `<vault>/.helenite` for one vault. When Helenite loads the chosen theme, it looks in the vault's folder first, then in yours.
+
+Pick the theme under **Themes** in **Settings**, **Appearance**. The list has the vault's own themes and yours. The switch at the top of the Settings sidebar picks whether you choose for every vault (**You**) or for this vault (**This project**). **CSS snippets** shows under **This project** and lists the snippets in the vault's own folder.
+
+<Note>
+  Helenite does not reload a theme when you save `theme.css`. Pick another theme and then this one again, or restart.
+</Note>
+
+## Light and dark
+
+The body has the class `theme-light` or `theme-dark`, from **Base color scheme** in **Settings**, **Appearance** (**Light**, **Dark** or **Adapt to system**). Put each scheme's colours under its class:
+
+```css theme.css
+.theme-light {
+  --accent-h: 262;
+  --accent-s: 60%;
+  --accent-l: 55%;
+  --background-primary: #fdfcff;
+  --background-secondary: #f4f1fa;
+  --text-normal: #2a2433;
+}
+
+.theme-dark {
+  --accent-h: 262;
+  --accent-s: 70%;
+  --accent-l: 70%;
+  --background-primary: #1b1822;
+  --background-secondary: #15131b;
+  --text-normal: #e6e1ef;
+}
+```
+
+## The variables that matter
+
+Change variables before classes.
+
+| Variables | What they set |
+|---|---|
+| `--accent-h`, `--accent-s`, `--accent-l` | The accent colour that buttons, links and toggles derive from |
+| `--background-primary`, `--background-secondary` | The main and the secondary background |
+| `--text-normal`, `--text-muted` | Text colours |
+| `--interactive-accent`, `--text-on-accent` | Filled controls and the text on them |
+| `--radius-s` and the other `--radius-*`, `--size-*` | Corner radii and the spacing scale |
+| `--hel-*` | Helenite's own, only where Obsidian has no variable. Each defaults to an Obsidian variable. |
+
+The design-system parts use Obsidian's documented variables, so a theme's Obsidian variables already restyle them.
+
+```css theme.css
+body {
+  --hel-segment-active-bg: var(--interactive-accent);
+  --hel-segment-active-fg: var(--text-on-accent);
+}
+```
+
+<Warning>
+  Declare `--hel-*` variables on `body`, `.theme-light` or `.theme-dark`, never on `:root`. The colours they refer to are defined on `body`, so on `:root` they resolve to nothing.
+</Warning>
+
+## Public classes
+
+Every part's root element has a `hel-<part>` class, with `is-<variant>` and `is-<state>` classes. Where Obsidian has a class for the same thing (`mod-cta`, `callout`, `dropdown`, `setting-item`), the part carries it too, so styles written for Obsidian keep applying.
+
+```css theme.css
+.hel-badge { border-radius: 0; }
+.hel-button.is-link { text-decoration: underline; }
+```
+
+Select by the `hel-` class. `.mod-cta` alone matches every Obsidian button, not only Helenite's.
+
+## The order styles load in
+
+Later wins at the same specificity:
+
+1. Helenite's base theme, with the design-system parts' CSS
+2. Plugins' `styles.css`
+3. The theme
+4. Enabled snippets
+
+A micro-app with `theme: inherit` (the default) loads the theme and the enabled snippets in its frame after its own CSS. With `theme: isolate` it gets the variables only. A theme that loads a web font works in Helenite's window but not inside apps, whose frames block network fonts.
+
+## Check it
+
+- Open **Settings**, choose **You**, then **Design system**. It draws every part in the current theme. Switch **Base color scheme** to see both schemes.
+- Run the [design check](/community/tools#design-check) on the theme's folder. A theme is checked for four things: unknown `hel-` names, a `--hel-*` variable on `:root`, a literal colour in a `.hel-*` rule, and `.mod-cta` or `.mod-warning` styled without a `hel-` class.
+
+## Obsidian themes
+
+The in-app browser lists Obsidian's community themes beside the library's own. An Obsidian theme has an **Obsidian** badge. Installing one downloads `theme.css` and `manifest.json` from the theme's repository. See [Browse and install](/community/browse).
+
+To use a Helenite theme in Obsidian, copy its folder to `<vault>/.obsidian/themes/<Theme name>/`.
+
+Related: [Design System](/build/design-system), [Plugins and themes](/start/plugins-and-themes), [Publish and update](/community/publish).

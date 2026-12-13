@@ -1,14 +1,82 @@
 ---
 title: "Import"
-description: "Bring in an Obsidian vault as it is."
+description: "Convert an Obsidian vault in place, and see exactly what is copied and what is left alone."
 ---
 
-Point the importer at an existing vault. Notes, attachments and settings come across, and plugins and themes are picked up by the compatibility layer.
+You can bring an Obsidian vault into Helenite without moving or rewriting it. Helenite sets the vault up where it is, copies the settings it can use into its own folder, and leaves Obsidian's folder untouched, so Obsidian can still open the same vault.
 
-- Obsidian vaults
-- Nothing rewritten in your notes
+## Convert an Obsidian vault
 
-**Where it lives**
+<Steps>
+  <Step title="Open New vault">
 
-- `core-importer`
-- `packages/importer`
+    Click **New vault** (the plus) on the rail and choose **Convert an Obsidian vault**.
+
+  </Step>
+  <Step title="Pick the vault">
+
+    Type the folder's path under **Obsidian vault** or click **Choose…**. Helenite scans it and lists what it found.
+
+  </Step>
+  <Step title="Read the scan">
+
+    | Line | Meaning |
+    | --- | --- |
+    | **Will be turned on** | Plugins that are enabled in Obsidian and on Helenite's expected-to-work list, plus the vault's theme. |
+    | **Need a Helenite version** | The other enabled plugins. They are not copied. |
+    | **Can become Helenite apps or jobs** | Counts of DataviewJS views, environment files and scheduled jobs that the importer can convert later. |
+
+  </Step>
+  <Step title="Convert">
+
+    Click **Convert vault**. Helenite opens the vault and, if an agent harness such as Claude Code is set up, starts a session that walks you through what was found. Without one, the vault gets a note explaining how to finish.
+
+  </Step>
+</Steps>
+
+A folder with no `.obsidian` folder is refused with "That folder isn't an Obsidian vault." A folder that already has a `.helenite` folder is refused with "That folder is already a Helenite vault."
+
+## What happens to what
+
+| Item | What Helenite does |
+| --- | --- |
+| Notes and attachments | Left where they are. Nothing is copied or rewritten: Helenite reads the same files. |
+| The `.obsidian` folder | Never written to. |
+| General, appearance and hotkey settings (`app.json`, `appearance.json`, `hotkeys.json`) | Copied into `.helenite`. |
+| Enabled plugins on the expected-to-work list | Copied into `.helenite`, with their settings, and turned on. |
+| The selected theme | Copied into `.helenite`. |
+| Other enabled plugins | Not copied and not run. |
+| Plugins that are installed but disabled, and themes that are not selected | Not copied. |
+| Tab and pane layout, CSS snippets and Obsidian's core plugin settings | Not copied. The vault starts with Helenite's layout. |
+
+The expected-to-work list is short: it includes Dataview, Tasks, Templater and a few others. [Markdown first](/write/markdown#obsidian-plugins-and-themes) has the full list and what "works" means.
+
+<Note>
+Only settings are copied, and only once. After the conversion, a change you make in Obsidian's settings does not reach Helenite, and the other way round.
+</Note>
+
+If you only want to read and edit the notes, you do not need to convert at all. Choose **Open a vault** in **New vault** and pick the folder.
+
+## Turn DataviewJS views into apps
+
+A second step converts the parts of a vault that run code. Open the command palette and run **Import Obsidian vault as Helenite vault**.
+
+Helenite reads the notes, then shows a review with everything ticked. Untick what you do not want and click **Import**.
+
+| Found in the vault | Becomes | The original |
+| --- | --- | --- |
+| A folder that a note calls with `dv.view` | An app in `Apps/`. Parts that could not be converted are listed in the app's `app.md` as items to port by hand. | Not changed. |
+| A launchd job on this Mac that mentions the vault | A job in the app it belongs to, or in an **Imported jobs** app. | Not changed. The launchd job keeps running. |
+| Keys in a `.env` file at the top of the vault | Secrets in the macOS keychain, and plain settings in the app's settings. Helenite asks which keys to move in **Move keys to the keychain?** and never shows their values. | Not changed or deleted. |
+
+What the import does not do:
+
+- It does not edit your notes. Notes that still call `dv.view` are listed in the report, with the `helenite-app` block to paste in if you want the app instead.
+- It does not overwrite anything. A file that already exists in `Apps/` is skipped and listed.
+- It does not remove keys from `.env`. Delete them yourself once the apps run.
+
+When it finishes, a report is saved to `.helenite/import-report.md`. It lists the apps written, what was rewritten and what still needs work, the keys that were moved, and anything skipped.
+
+## Related
+
+[Vaults](/write/vaults) · [Markdown first](/write/markdown) · [Micro-apps](/build/apps) · [Jobs](/build/jobs)

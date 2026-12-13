@@ -1,0 +1,58 @@
+---
+title: "Community Hub"
+description: "The community library of plugins, apps and themes, and what it shows about each one."
+---
+
+The community library lists plugins, apps and themes made for Helenite. The Community Hub shows what each one asks for, what the automated checks found and how it is kept, before you install it.
+
+## How the library works
+
+- **The registry is public.** Each item is one file, `registry/<id>.json`, in the [helenite-extras repository](https://github.com/0snug0/helenite-extras). It holds the name, kind, description, author, categories and screenshot links.
+- **Entries point at the author's own releases.** An entry names the author's GitHub repository. The library reads that repository's latest release and hosts none of the code. Items that live in helenite-extras itself are listed by folder.
+- **Changes come by pull request.** An author adds or edits the entry file in a pull request. An automated check scans the changed entries, and the maintainer reviews the pull request.
+- **A scan works out the signals.** On every merge and every night, a scan downloads each item's release files, reads them and writes the list the Hub shows. It never installs, builds or runs an item's code.
+- **Helenite installs from the catalogue.** `catalog.json`, generated from the registry files, is what the in-app browser reads, at the tag of the library's latest release. The browser also reads the scan's results, so its rows show the same badge and warnings, and an item from its author's repository installs at the scanned version only. A retired entry is left out of the catalogue.
+
+## Where you see it
+
+| Place | What it is for |
+|---|---|
+| The Community Hub app, [helenite://app/community-hub](helenite://app/community-hub) | Search the library and read an entry's **Security** and **Health** cards. |
+| The website, [0snug0.github.io/helenite-extras](https://0snug0.github.io/helenite-extras/) | The same app, exported as a site. A link to an entry opens that entry. |
+| **Community plugins and themes** in Helenite | Install and update. It lists the library beside Obsidian's community plugins and themes. |
+
+The Hub app comes with the helenite-extras repository, like [Plugin Studio](/build/plugin-studio#open-it). It reads no note, writes nothing and holds no secret: it only reaches `https://0snug0.github.io`.
+
+## Badges
+
+| Badge | Means |
+|---|---|
+| **Official** | Lives in the Helenite repository |
+| **Verified** | The maintainer reviewed this exact version |
+| **Community** | Passed the automated checks |
+
+There is no score. A capability marked as found in the code is what the scan could see, never a statement that the item is safe.
+
+## Kinds
+
+| Kind | Installed from Helenite |
+|---|---|
+| Plugin | Yes |
+| Theme | Yes |
+| App | Yes, when it lives in the helenite-extras repository. An app in another repository is copied by hand. |
+| Design system | No. It is used through `create-helenite --design-system`. |
+
+<CardGroup cols={2}>
+  <Card title="Browse and install" href="/community/browse">
+    Find an item, read its entry, install, update and remove it.
+  </Card>
+  <Card title="Security and health signals" href="/community/signals">
+    Every row on an entry: what it means and how it is worked out.
+  </Card>
+  <Card title="Publish and update" href="/community/publish">
+    From a project to a listed entry, and how a new version reaches it.
+  </Card>
+  <Card title="Developer tools" href="/community/tools">
+    The commands that check a project before you submit it.
+  </Card>
+</CardGroup>

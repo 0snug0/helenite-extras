@@ -1,0 +1,62 @@
+---
+title: "Review"
+description: "Where Helenite stops for your approval, and what it reviews for you."
+---
+
+Review happens at three points: the manager agent reviews the queue, you approve a design before it is built, and a session checks its own UI work on screen. The code itself is checked by tests and pull request checks: see [Testing and merging](/ship/testing).
+
+## Queue review
+
+The **Manager agent** (default `queue-manager`) looks over open tickets. It runs at the **Nightly review** time (default 23:00), after each finished ticket when **Review after a finished ticket** is on, and when you click **Review queue** on the board or run **Work queue: Review queue**. The button shows how long ago the last review ran.
+
+Each action runs only if the manager agent is allowed it:
+
+| Action | What it does |
+| --- | --- |
+| Flag stale tickets | Marks a ticket "Maybe no longer needed" when a recent commit or finished ticket clearly did the same work. The card offers **Keep** and **Drop**. |
+| Change priorities | Moves a ticket's priority, and logs from and to. |
+| Suggest a model | Suggests a model for a ticket that has none. |
+| Group tickets into initiatives | Adds tickets that look like one piece of work to an [initiative](/ship/initiatives), at most five a review. |
+| Archive finished tickets | Archives tickets closed at least 7 days ago that no agent has read since. |
+
+The review never closes, deletes or reorders a ticket, and never changes a status. Each change is written to the ticket's log with the agent's name. A ticket marked **Locked** keeps its priority.
+
+## Design approval on a ticket
+
+A ticket on the **Design first** track, and every [initiative](/ship/initiatives), stops for your approval before anything is built.
+
+<Steps>
+<Step title="The design session writes a doc">
+It draws the screens as `mockup` blocks and lists the decisions. See [Interactive design docs](/ship/docs).
+</Step>
+<Step title="The ticket moves to Needs you">
+The doc is attached under **Documents** and opens rendered, before its branch is merged. The question is "Approve this design?", with **Approve** and **Change it**.
+</Step>
+<Step title="Answer or comment">
+Choose an option, or type what to change. To comment on one part, select a passage in the doc and choose **Comment on this passage**: an open session is told.
+</Step>
+<Step title="The build follows the doc">
+After you approve, the ticket moves to **Engineering Ready**. The work session builds exactly that design, and stops to ask you if it must depart from it.
+</Step>
+</Steps>
+
+Tasks that join an initiative after its design was approved get a change review, and may put the initiative on hold: see [Initiatives](/ship/initiatives).
+
+## Section-by-section review in a session
+
+In a chat or terminal session, an agent asks for approval of a doc with a review card instead of prose. The card names the document and lists up to 12 sections, each with a short summary.
+
+- Answer each section with **Looks good**, one of its options (one is marked recommended), or your own change.
+- The doc counts as approved when every section is **Looks good** or its recommended option.
+- After it edits the doc, the agent asks again about the changed sections only.
+- With the [local helper model](/ship/local) on, sections get a "Worth a look" or "Likely fine" hint. Hints never change an answer.
+
+See [Interactive questions](/agents/ask).
+
+## UI check
+
+A ticket that changes what you see ends with the session looking at every screen it changed: normal and narrow width, light and dark theme, the empty state and long text. It records what it checked in the ticket log, in a note starting "UI check:".
+
+## Related
+
+[Work Queue](/ship/queue) · [Interactive design docs](/ship/docs) · [Away from the desk](/agents/away)

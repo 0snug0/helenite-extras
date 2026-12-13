@@ -1,0 +1,116 @@
+---
+title: "Publish and update"
+description: "List a plugin, app or theme in the community library, publish new versions and retire it."
+---
+
+A listing is one file, `registry/<id>.json`, in the [helenite-extras repository](https://github.com/0snug0/helenite-extras), added by pull request. Your code stays in your own repository: the library reads its latest GitHub release.
+
+## Before you submit
+
+<Steps>
+  <Step title="Build the project">
+
+    The checks read the built files, so run the build first. A project with source and nothing built fails with **Not built**.
+
+  </Step>
+  <Step title="Publish a GitHub release with the files attached">
+
+    | Kind | Files the release needs |
+    |---|---|
+    | Plugin | `manifest.json` and `main.js`, plus `styles.css` when you have one |
+    | Theme | `manifest.json` and `theme.css` |
+    | App | `app.md`, `view.js` and `view.css` |
+
+    Drafts and pre-releases are not read. A release holds at most 100 files and 100 MB, and one file at most 25 MB.
+
+  </Step>
+  <Step title="Add a license, a description and honest permissions">
+
+    Add a license file to the repository. Give the manifest a `description`: a listing requires one. In a plugin, declare `permissions` for what the code uses, so the entry does not show **Full access**.
+
+  </Step>
+</Steps>
+
+<Note>
+  Helenite installs a listed plugin or theme from the release the library scanned, not from a newer one, and refuses a file that has changed since the scan. Do not replace the files of a release after you publish it: publish a new release instead.
+</Note>
+
+## Submit from the command line
+
+Every project made by `create-helenite` has a `submit` script. From the project's folder:
+
+```bash
+npm run submit -- --category Productivity
+```
+
+It is the same as this, from anywhere:
+
+```bash
+npx -y create-helenite@latest --submit my-plugin --category Productivity
+```
+
+| Flag | What it sets |
+|---|---|
+| `--category` | One of Productivity, Writing, Media, Developer tools, Appearance, Integrations. Required for a new listing. |
+| `--repo owner/name` | Your GitHub repository. Defaults to the folder's `origin` remote. |
+| `--author "Name"` | The author shown on the Hub. Defaults to the owner of the repository. |
+| `--screenshot` | An `https` link. May be given more than once. |
+| `--yes` | Opens the pull request without asking, for a script. |
+
+What the command does, in order:
+
+1. Reads the folder and works out the entry: its id, name, kind and description come from your manifest.
+2. Looks up whether the id is listed already, and whether a plugin's id is the id of an Obsidian community plugin.
+3. Runs the library's checks on the files a release would hold, and checks that your repository's latest release has the files above.
+4. Prints the findings. A failed check stops it there: fix it and run the command again.
+5. Prints the entry file, `registry/<id>.json`.
+6. Opens the pull request, or tells you how to (below).
+
+Up to step 5 the command only reads. What comes next depends on the [GitHub CLI](https://cli.github.com) (`gh`):
+
+- **With `gh` installed and signed in**, it asks before it opens anything: "Open the pull request on 0snug0/helenite-extras with gh, from your GitHub account? [y/N]". On a yes it forks the repository to your account, makes the branch `registry-<id>` there, writes the entry file on it and opens the pull request, then prints its link. Nothing is cloned. Run again, it moves the same branch, so an open pull request is updated instead of a second one opened.
+- **Without `gh`, on a no, or where there is no terminal to ask at**, it prints a GitHub link that opens the pull request with the file filled in.
+- **If `gh` refuses a step**, such as when you are not signed in, it says why, prints the link and exits with 1.
+
+## Submit from Plugin Studio
+
+Open [Plugin Studio](/build/plugin-studio), go to **Publish** and pick the project. The page runs the same checks, shows whether the item is listed, and takes the **GitHub repository**, **Author**, **Category** and **Screenshot links**.
+
+- **Submit** hands the work to your agent. The agent runs the command, fixes failed checks and asks you before it opens the pull request.
+- **Command** copies the `create-helenite --submit` command with your values.
+
+**Submit** is off while a check fails.
+
+## The pull request
+
+A check named **Registry** runs on every pull request that touches `registry/`. It scans the entries the pull request adds or changes with the same rules as the command, and fails on any failed finding. It downloads your release files and reads them. It never installs, builds or runs them.
+
+The maintainer then reviews the pull request and merges it. After the merge the Hub is rebuilt and your entry shows with the **Community** badge. **Verified** is given by the maintainer for one exact version, in a file only the maintainer may change.
+
+The findings and what each means are on [Security and health signals](/community/signals#checks).
+
+## Publish a new version
+
+A new version needs no pull request. Publish a GitHub release with the files attached, and the Hub picks it up in the nightly scan.
+
+- Bump `version` in the manifest. For a plugin, the full-access warning comes back once per version for a plugin without `permissions`.
+- Set a plugin's `helenite` range to the versions you tested.
+- A **Verified** entry returns to **Community** until the maintainer reviews the new version.
+
+Plugin Studio's **Publish** page says when your folder is newer than the listing: "Publish a GitHub release and the Hub picks it up overnight."
+
+## Change the listing
+
+To change the author, category, screenshots or repository, use **Edit listing** on Plugin Studio's **Publish** page, or run the command again with only the flags you are changing. It starts from the listed file, so the rest stays. With `gh` it opens the pull request that replaces the file. Otherwise, open the edit link it prints and replace the file's text.
+
+`--screenshot ''` removes a listing's screenshots.
+
+## Retire an entry
+
+Open a pull request that adds `"deprecated": true` to `registry/<id>.json`. The item leaves the Hub's list and the in-app browser. Its own page stays for anyone who follows a link, and says **Retired: its author no longer offers it.**
+
+## Share without listing
+
+You can share the built folder instead: a plugin's `dist/`, a theme's folder, or an app's folder. The person installing it copies it into a plugins, themes or `Apps` folder. See [Plugins](/build/plugins#where-a-plugin-lives) and [Themes](/build/themes#where-themes-and-snippets-live) for the folders.
+
+Related: [Developer tools](/community/tools), [Community Hub](/build/community-hub), [create-helenite](/build/create).

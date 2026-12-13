@@ -3,34 +3,39 @@ title: "Overview"
 description: "A markdown workspace that keeps your notes as plain files."
 ---
 
-## Why Helenite
+Helenite opens a folder of markdown notes as a vault, the way Obsidian does. Your notes stay plain files on your computer, and the same window holds the terminals, agent sessions and small apps you build from those notes.
 
-You build an app with Claude Code, and then you have to ask where it runs and whether it is still up. Helenite gives each app one address, and the app stays in the folder Claude Code works in.
+This tab covers the note-taking side: the editor, vaults, files, windows and bringing an Obsidian vault across. For building apps from notes, start at [The build loop](/build/vibe).
 
-Like Obsidian: a vault of markdown notes you open on your computer, with Obsidian plugins and themes running in it.
-
-Like VS Code: a workspace for working on code with an AI agent, with terminals, git and agent panes beside your notes, and a chat view over Claude Code's terminal.
-
-Scaffold an app with create-helenite, change it by chat with Claude Code, and see it in an app tab and at its address.
-
-Read more: [The build loop](/build/vibe) and [Addresses](/build/publish).
+<Frame caption="A note open in the editor, with the Files panel on the left.">
+  ![A note called Welcome open in the editor, with the Files panel on the left showing the folders Daily, Data, Projects, Reading and Templates](/images/editor.webp)
+</Frame>
 
 ## Write
 
 <CardGroup cols={2}>
   <Card title="Markdown first" href="/write/markdown">
-    A Live Preview editor over plain markdown files. Obsidian plugins and themes keep working.
-  </Card>
-  <Card title="Vaults" href="/write/vaults">
-    Switch vaults instantly. Each keeps its own layout, shortcuts and plugin settings.
-  </Card>
-  <Card title="Files and search" href="/write/files">
-    A file explorer, a command palette, latest files and hotkeys for moving around quickly.
+    Live Preview, Source mode and reading view over plain markdown files, and how far Obsidian plugins and themes work.
   </Card>
   <Card title="Properties and boards" href="/write/properties">
-    Edit a note's properties in a form, and turn notes into a Kanban board.
+    Edit a note's properties as typed fields, and keep a Kanban board in a single note.
+  </Card>
+  <Card title="Data files" href="/write/data-files">
+    Open JSON, YAML, TOML, XML and INI files as a tree, with the source beside it.
+  </Card>
+  <Card title="Vaults" href="/write/vaults">
+    Add, switch, pin and remove vaults, and see what is set per vault.
+  </Card>
+  <Card title="Files and search" href="/write/files">
+    The file explorer, the address bar, the quick switcher, the command palette, latest files and hotkeys.
+  </Card>
+  <Card title="Windows and pop-outs" href="/write/windows">
+    Tabs, splits, sidebars, pop-out windows and Back and Forward in every tab.
+  </Card>
+  <Card title="Homepage" href="/write/homepage">
+    Choose what a new tab shows, and open a note of your choice when Helenite starts.
   </Card>
   <Card title="Import" href="/write/import">
-    Bring in an Obsidian vault as it is.
+    Convert an Obsidian vault in place. See exactly what is copied and what is left alone.
   </Card>
 </CardGroup>

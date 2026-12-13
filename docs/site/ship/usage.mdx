@@ -1,14 +1,68 @@
 ---
 title: "Usage and logs"
-description: "See what your agents and models used, and what they said."
+description: "See your plan limits and token use, and what the local model was asked."
 ---
 
-Usage shows tokens and cost over time. The LLM log keeps each request so you can inspect what was sent.
+Two views show what your models did. **Usage** shows your Claude Code plan limits and the tokens used on this computer, with history and cost. The **Local model log** shows every question put to the local helper model and what answered it.
 
-- Usage over time
-- A log of model requests
+## Usage
 
-**Where it lives**
+Run **Usage: Show**. The view has two tabs.
 
-- `core-usage`
-- `core-llm-log`
+### Now
+
+- **Claude Code**: your plan's limits, as Claude Code reports them. **Session** and **Weekly** show how much is used and when each resets, with a weekly limit per model where the plan has one. Helenite asks the Claude Code signed in on this computer while the view is open.
+- **Tokens used on this computer**: tokens and calls for **Today**, **7 days** and **30 days**, split into **Claude Code** and **Local models**. A `~` marks an estimate, for a model that counts no tokens.
+- An account whose plugin reports usage adds its own card.
+
+If Claude Code is not signed in with a Claude subscription, the card says there are no plan limits to show: run `/login` in a Claude Code session.
+
+### History
+
+Pick a **Period**: **Days**, **Weeks** or **Months**.
+
+| Part | Shows |
+| --- | --- |
+| **This month** | **Cost (API rates)** with a projection for the month, **Tokens**, **Local model tokens** (no API cost) and **Calls** |
+| Bar chart | Cost per period |
+| **Who called** | **You**, **Agents**, **Subagents**, **Plugins** or **System** |
+| **Models**, **Callers**, **Providers** | The same calls grouped each way |
+
+Cost is what the calls would cost at standard API prices. It is not your bill: a subscription plan is not charged per token. A model with no known price is counted as a call on an unpriced model.
+
+### Where the numbers come from
+
+| Source | What is counted |
+| --- | --- |
+| Claude Code transcripts | Every reply in every Claude Code session on this computer: input, output and cached tokens, by model. Past sessions are imported the first time, and new ones as they happen. |
+| The local model log | Calls a local model answered. Their tokens count and their cost is zero. |
+| Plugins | Calls a plugin records itself. |
+
+Each call is kept once, in monthly files in the project's configuration folder, so importing again never counts a call twice. **Usage: Refresh** reads everything again.
+
+## Local model log
+
+Run **Local model log: Show**.
+
+The log records calls to the local helper model only: the small either-or decisions Helenite and agents hand to a model on this computer, such as the queue's triage. It does not record what you send to Claude Code or any cloud model. For those, read the session's chat or its note: see [Session notes](/agents/session-notes).
+
+Each entry shows:
+
+| Field | Meaning |
+| --- | --- |
+| **Asked** | The question, or the task for a writing call |
+| **Answer** | The option chosen, marked **Model answered** or **Fallback answered** |
+| **Caller** | Which agent, plugin or part of the app asked |
+| **Model** and **Took** | The model and how long it took |
+| **Options**, **Guidance**, **Prompt sent** | What the model was given |
+| **Around this call** | What the same caller asked just before and after |
+
+A fallback answer means a fixed rule answered instead, with the reason: the model is off, not installed, too slow, not sure enough, or not allowed to run on battery.
+
+Filter by **Caller** and **Answered by**, or use **Search calls**. The header line counts the calls, the fallbacks and the average time.
+
+The log is one file in the app's data on this Mac, shared by every project. It keeps the latest 2,000 calls, and the view shows the newest 500. Long prompts are cut to 4,000 characters. Nothing in it leaves your computer.
+
+## Related
+
+[Local models and speech](/ship/local) · [Chat over Claude Code](/agents/chat) · [Work Queue](/ship/queue)

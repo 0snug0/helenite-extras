@@ -1,0 +1,103 @@
+---
+title: "Templates"
+description: "Vault templates that start a whole vault, and create-helenite templates that start a project."
+---
+
+Helenite uses the word template for two things. A vault template is a git repository that a new vault starts from. A `create-helenite` template is a scaffold for a plugin, an app or a theme you are going to write.
+
+## Vault templates
+
+A vault template gives you someone's folders, notes and apps, plus a setup file that an agent follows to fit the vault to you.
+
+<Steps>
+<Step title="Open New vault">
+
+Click the plus button on the vault rail (**New vault**), pick **From a template** and choose **Continue**.
+
+</Step>
+<Step title="Get the template">
+
+Paste the repository's git link into **Template link** and choose **Get template**. The link must be an https or ssh git link. Helenite shows the template's name and description, and a **Setup will ask about** list of what it needs from you.
+
+</Step>
+<Step title="Name it and create it">
+
+Set the **Name** and **Location**, then choose **Create vault**. The template's files become the new vault folder and the vault opens.
+
+</Step>
+<Step title="Finish setup with the agent">
+
+A session starts in the new vault and follows the template's setup file. It asks you the questions the template listed.
+
+</Step>
+</Steps>
+
+<Note>
+Templates need Git, and setup needs an agent harness such as Claude Code. Without Git you see "Git isn't installed. Install it to use templates." Without a harness the vault is still created, with a note explaining how to finish.
+</Note>
+
+### What a template may contain
+
+Helenite checks a template before it shows it, and refuses one that could run code when the vault opens.
+
+- The repository must have a `helenite-template.json` file at its root. Without it: "That repo isn't a Helenite template (no helenite-template.json)."
+- A `.helenite` folder in the template may hold settings files only: `app.json`, `appearance.json`, `hotkeys.json` and `data.json`. Anything else is refused. When the vault is created, the settings in `app.json`, `appearance.json` and `hotkeys.json` are moved into the vault's `.helenite/config.json`, keeping only what differs from your own settings.
+- Git hooks and submodules in the repository are not used when it is fetched.
+- The new vault keeps the template's repository as a git remote named `template`.
+- The new vault's `.gitignore` gets Helenite's managed block, which keeps Helenite and agent files out of git. See [First run and vaults](/start/first-run#what-helenite-adds-to-a-vault-folder).
+
+If the setup needs data from an outside service, the agent writes it as a vault connector, and you review the connector's code before it runs. See [Connectors](/build/connectors).
+
+### The template file
+
+`helenite-template.json` describes the template:
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `name` | Yes | The name shown in New vault, and the default vault name. |
+| `setup` | Yes | The path of the setup file the agent follows. It must be a file inside the template. |
+| `description` | No | One line shown under the name. |
+| `version` | No | The template's version. |
+| `asks` | No | A list of things setup will ask about, shown before you create the vault. |
+| `data` | No | Data schema names, each with the path of a schema file inside the template. |
+
+```json helenite-template.json
+{
+  "name": "Work Home",
+  "description": "A work vault with one Home app.",
+  "version": "0.1.0",
+  "setup": "setup/SETUP.md",
+  "data": {},
+  "asks": ["Which field on a meeting note names the customer account?"]
+}
+```
+
+Two templates are kept in the [helenite-extras repository](https://github.com/0snug0/helenite-extras/tree/main/templates) as examples: **Movies & TV** (`templates/movie-tv`) and **Work Home** (`templates/work-home`).
+
+## Note templates
+
+Helenite has no built-in template feature for single notes. The Templater community plugin is on the list of Obsidian plugins that load in Helenite. Install it from the plugin browser: see [Plugins and themes](/start/plugins-and-themes).
+
+## Project templates
+
+`create-helenite` scaffolds a project from a template you name with `--template`:
+
+| Template | What you get |
+| --- | --- |
+| `plugin` | A plugin project: a manifest, TypeScript source with a command, a rail icon and a settings tab, a test and a build script. |
+| `theme` | A `manifest.json` and a `theme.css` with variables for light and dark. |
+| `app` | A vault app in plain files: `app.md`, `view.js` and `view.css`. |
+| `app-pages` | A vault app with several pages and a router. |
+| `app-vite` | A vault app written with a framework and built by Vite. Preact by default, or `--framework vanilla`. |
+| `app-docs` | A docs site: pages in Mintlify's format, drawn with the design system's parts. |
+| `app-site` | A website, such as a landing page, written as `.mdx` pages. |
+
+```sh
+npx create-helenite my-app --template app-vite --name "My app"
+```
+
+It refuses a folder that is not empty. `--list` shows what exists. See [create-helenite](/build/create) for every option.
+
+## Related
+
+[First run and vaults](/start/first-run) · [Import](/write/import) · [Micro-apps](/build/apps) · [Plugin Studio](/build/plugin-studio)

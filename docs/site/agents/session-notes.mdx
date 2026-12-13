@@ -1,15 +1,55 @@
 ---
 title: "Session notes"
-description: "Every session is a live markdown note in Chats/."
+description: "Every session has a living note in Chats/."
 ---
 
-The conversation is written into a note as it happens, so you can search it, link to it and keep it with the rest of the vault.
+Each agent session has a markdown note at `Chats/<session id>.md`. It is not a transcript. It is a short living spec of the session: what it is for, how you will know it is done, the choices made, the plan and what changed. You can search it, link to it and edit it like any note.
 
-- Live markdown transcript
-- Stored in the vault's Chats folder
-- Kept in sync with the session
+## What is in the note
 
-**Where it lives**
+| Section | Holds |
+|---|---|
+| **Goal** | What the session is for. It starts as your first prompt, quoted. |
+| **Done when** | How you will know it is finished. |
+| **Decisions** | Each choice, with its reason. |
+| **Plan** | The steps, updated as they finish. |
+| **Open questions** | Questions the agent asked you, and their answers. |
+| **Changes** | Files and pull requests as they land. |
+| **Notes** | Anything else, including messages from Helenite about the session. |
 
-- `core-chats`
-- `core-session-sync`
+The properties at the top record the session id, title, harness, creation time and status.
+
+## Who writes it
+
+- **Helenite** creates the note when the session starts, keeps its status current, and appends a line to **Changes** each time the agent edits a file: the time, the tool and the path.
+- **The agent** keeps the sections current with two tools: `summary_read` reads the note or one section, and `summary_update_section` replaces or appends to a section. It cannot edit the file directly: Helenite refuses and points it at the tool.
+- **Open questions** belongs to Helenite's question widgets. The agent can only append to it.
+- **You** can edit any part of it.
+
+## Your edits go to the agent
+
+When you change a session note, Helenite sends the agent what you changed, as a diff.
+
+<Steps>
+  <Step title="Edit the note">
+    Type in any section. A countdown appears in the status bar: **Sending edits in 2.5s · ⌘↵ now**.
+  </Step>
+  <Step title="Finish editing">
+    The edit is sent when you stop typing for 2.5 seconds, leave the editor, switch tabs, or run **Send note edits to the agent now** (Cmd+Enter).
+  </Step>
+  <Step title="The agent reads it">
+    The diff is delivered only while the session is idle. If the agent is working, it waits and goes out when the turn ends. Several edits made meanwhile arrive as one message.
+  </Step>
+</Steps>
+
+Answers you give in a question widget are left out of the diff. They reach the agent as answers.
+
+## Find a session's note
+
+- In a session's tab header, **Open session note**.
+- In the **Sessions** view, **Open note** or **Open note in new tab** on any session.
+- In the **Sub-agents** view, **Open session note** on a sub-agent's card.
+
+**Archive** in the Sessions view hides a session from the list without deleting its note. **Show archived** brings archived sessions back into view.
+
+Related: [Chat over Claude Code](/agents/chat) · [Interactive questions](/agents/ask) · [IDE and MCP bridge](/agents/ide)

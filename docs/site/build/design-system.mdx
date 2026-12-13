@@ -3,15 +3,116 @@ title: "Design System"
 description: "One set of parts and tokens for plugins, apps and themes."
 ---
 
-The parts in @helenite/ui-kit give every plugin and app the same buttons, cards and lists, and follow the active theme, light or dark.
+The design system is a set of parts (buttons, tables, form controls, dialogs) and the theme's CSS variables. Build from them and your plugin or app looks right in every theme, light or dark, and handles focus, keyboard and screen readers without extra work.
 
-- Parts and design tokens
-- Light and dark from the theme
-- A check that finds hand-built controls
+## Parts
+
+Every part is a function that takes a parent element and options, and returns a handle.
+
+<Tabs>
+  <Tab title="Plugin">
+
+```ts
+import { ui } from "helenite";
+
+ui.button(el, { text: "Save", variant: "primary", onClick: save });
+```
+
+  </Tab>
+  <Tab title="App">
+
+```js
+import { button, setBridge } from "@helenite/ui-kit";
+
+export default async function mount(root, api) {
+  setBridge(api);
+  button(root, { text: "Save", variant: "primary", onClick: save });
+}
+```
+
+  </Tab>
+</Tabs>
+
+A plugin gets the parts from the `helenite` module as `ui.*`. An app gets the same functions, with the same signatures, from `@helenite/ui-kit`. A frame cannot resolve package names, so a Vite app's build bundles the kit, and an app with no build imports the bundled copy, `./ui-kit.js`.
+
+In an app, dialogs, menus and notices (`confirm`, `prompt`, `choose`, `form`, `menu`, `notice`) are drawn by Helenite over the whole window. Call `setBridge(api)` first, or they throw. Helenite labels every app dialog with the app's icon, name and id.
+
+| You want | Use |
+|---|---|
+| A button | `button` |
+| One choice from a few, or from many | `segmented`, `dropdown` |
+| A labelled input | `field` with `textInput`, `toggle`, `dropdown` or `slider` |
+| A list of records | `table` |
+| Nothing to show, loading, failed | `emptyState`, `loadingState`, `errorState` |
+| A status | `badge`, `statusDot`, `statusText` |
+| A layout that changes with the panel's width | `responsive`, `columnGrid` |
+| Ask yes or no | `confirm`, with `danger: true` when it destroys something |
+
+Every part, with its options, is in the [Design-system parts](/reference/parts) reference. If a part is missing, add it to the design system instead of building your own.
+
+## Tokens
+
+Take colours, sizes and spacing from the theme's CSS variables, never from literal values.
+
+| For | Variables |
+|---|---|
+| Colours | `--text-*`, `--background-*`, `--color-*` |
+| Spacing | `--size-*` |
+| Corners | `--radius-*` |
+| Type | `--font-interface`, `--font-text`, `--font-monospace`, `--font-ui-*` |
+| Shadows | `--shadow-*` |
+
+An app's frame loads your theme and snippets unless its manifest says `theme: isolate`. Lay out from the app's own width with `responsive` or a container query, never from the window's width: a panel can be resized without the window changing.
+
+## The Design System app
+
+The Design System app has two pages:
+
+- **Components**: every part live, each above the code that draws it. Edit the code and press **Run** to redraw the preview. **Reset** brings the original back.
+- **Tokens**: the CSS variables of the current theme, read live and grouped into colours, spacing and sizes, radius, typography and shadows.
+
+The app runs code you edit, so Helenite asks you to allow **Run code it builds while it runs** when it first opens.
 
 [Open Design System](helenite://app/design-system)
 
-**Where it lives**
+## Rules for an author
 
-- `@helenite/ui-kit`
-- `@helenite/base-theme`
+- **Prefer an icon to a word.** A common action is an icon-only Lucide button with a tooltip: `plus` for new or add, `pencil` for edit, `play` for run, `pause`, `square` for stop, `arrow-up-right` to open the full view. No emoji.
+- **New goes last.** The New or add button is the last button at the top right of a view, panel or widget.
+- **Headline numbers stay on one line.** If they cannot, show one per line, label then value.
+- **Hover text is always readable.** Give an element a `title`, or an icon button an `aria-label`, and Helenite shows it as its own tooltip. For a label at a place of your own, call `showTooltip` from `@helenite/ui-kit`. Never draw a tooltip yourself.
+- **No Back button.** Report each screen with `api.view.page` and let the tab's Back and Forward walk it. See [Micro-apps](/build/apps).
+- **Small files.** Keep every hand-written source file under 500 lines, and edit sources, never a built `main.js` or `view.js`.
+
+## Check a project
+
+The design check reads a project's CSS and code and says where it drifts from the design system, and what to use instead. Run it on Plugin Studio's **Check** page, or from a terminal in a `helenite-extras` checkout:
+
+```bash
+node scripts/design-check.mjs <folder> [--json] [--kind plugin|app|theme|code]
+```
+
+It exits with 0 when it finds nothing and 1 with findings.
+
+| Rule | Finds |
+|---|---|
+| `colour` | A literal colour where a theme variable belongs |
+| `spacing`, `radius`, `font` | A literal value that equals a token |
+| `control` | A button, input, table or dialog built by hand, or `alert`, `confirm` and `prompt` |
+| `window-width` | A `@media` query on the window's width |
+| `restyle` | A rule that changes the look of a design-system part |
+| `unknown` | A `hel-` class or `--hel-` variable that does not exist |
+| `tooltip` | A tooltip drawn by hand |
+
+A theme is checked with its own shorter set of rules: see [Themes](/build/themes).
+
+Where the code is right, keep the finding with a comment that says why, on its line or alone on the line above:
+
+```css
+/* hel-ignore colour: the brand's own green */
+.stars { --hel-rating-color: #00c030; }
+```
+
+In code the comment is `// hel-ignore <rule>: reason`. A comment with no reason ignores nothing.
+
+Related: [Design-system parts](/reference/parts), [Plugin Studio](/build/plugin-studio), [Themes](/build/themes).
