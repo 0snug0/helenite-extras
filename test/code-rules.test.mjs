@@ -41,7 +41,7 @@ test('create-helenite copied away from this checkout (as the app packages it) st
     execFileSync(process.execPath, [join(src, 'vendor.mjs')], { stdio: 'pipe' });
     // The app stages these into helenite-cc/tools/create-helenite, with no rules/ or scripts/ above it.
     const tool = join(tmp, 'helenite-cc/tools/create-helenite');
-    for (const f of ['bin.mjs', 'adopt.mjs', 'assets.mjs', 'package.json', 'templates', 'vendor']) cpSync(join(src, f), join(tool, f), { recursive: true });
+    for (const f of ['bin.mjs', 'adopt.mjs', 'submit.mjs', 'assets.mjs', 'package.json', 'templates', 'vendor']) cpSync(join(src, f), join(tool, f), { recursive: true });
     const dest = join(tmp, 'probe');
     execFileSync(process.execPath, [join(tool, 'bin.mjs'), dest, '--template', 'app-vite', '--name', 'Probe'], { stdio: 'pipe' });
     // The staged copy asks for the packages vendor.mjs saved the version of: the version this release publishes.

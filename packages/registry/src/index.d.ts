@@ -83,6 +83,8 @@ export type IndexEntry = Pick<RegistryEntry, 'id' | 'name' | 'kind' | 'descripti
   findings: Finding[];
   /** Newest first. */
   changelog: Change[];
+  /** The entry's own screenshot links, when the Hub's build copied them and `screenshots` points at the copies. */
+  screenshotSources?: string[];
   /** sha256 (hex) of each scanned file, by its name. */
   files: Record<string, string>;
 };
@@ -98,6 +100,8 @@ export interface RegistryIndex {
 export const KINDS: Kind[];
 export const ROOTS: string[];
 export const ID: RegExp;
+export const CATEGORIES: string[];
+export * from './words.js';
 export function safeRelative(p: unknown): boolean;
 export function entryProblem(entry: unknown): string | null;
 export function catalogFields(entry: CatalogEntry): CatalogEntry;
@@ -136,3 +140,45 @@ export function scanItem(input: { entry: RegistryEntry; item: ScanItem; maintain
 
 export const LOCKFILES: string[];
 export function lockedPackages(name: string, text: string, importer?: string): { name: string; version: string }[];
+
+export type ProjectKind = 'plugin' | 'app' | 'theme' | 'code';
+export interface Release {
+  files: { name: string; path: string }[];
+  /** The folder they were built into, '' for the project's own. */
+  root: string;
+  /** False when there is source and nothing built from it. */
+  built: boolean;
+}
+export interface Manifest {
+  id?: string;
+  name?: string;
+  version?: string;
+  description?: string;
+  author?: string;
+}
+export interface Project {
+  kind: ProjectKind;
+  release: Release;
+  manifest: Manifest;
+  files: ScanFile[];
+  license: string | null;
+  tests: boolean;
+  hasSource: boolean;
+}
+export interface ListingValues {
+  repo?: string;
+  author?: string;
+  category?: string;
+  screenshots?: string[];
+}
+export function projectKind(paths: string[]): ProjectKind;
+export function releaseFiles(paths: string[], kind: ProjectKind): Release;
+export function readProject(input: { paths: string[]; read: (path: string) => Promise<string>; license?: string | null }): Promise<Project>;
+export function manifestOf(kind: ProjectKind, text: string | null): Manifest;
+export function themeId(name: string): string;
+export function listedByFolder(folder: string): boolean;
+export function formErrors(values: ListingValues, options?: { inRepo?: boolean }): Partial<Record<keyof ListingValues, string>>;
+export function buildEntry(input: { project: Project; folder: string; values?: ListingValues; inRepo?: string | null }): RegistryEntry;
+export function mergeEntry(listed: RegistryEntry, changes?: ListingValues): RegistryEntry;
+export function scanProject(input: { project: Project; entry: RegistryEntry; communityIds?: Set<string> }): IndexEntry;
+export function compareVersions(a: string, b: string): -1 | 0 | 1;

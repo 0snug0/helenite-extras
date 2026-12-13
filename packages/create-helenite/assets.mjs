@@ -72,6 +72,24 @@ export async function uiKitBundle() {
   return `// @helenite/ui-kit ${version}, bundled by create-helenite for an app with no build step. Do not edit; to update it, scaffold a new app and copy its ui-kit.js (or move the app to --template app-vite, which depends on the package).\n${out.outputFiles[0].text}`;
 }
 
+/** packages/registry as one module, for `--submit` in a copy of create-helenite that has no checkout beside it. */
+export async function registryBundle() {
+  if (!inRepo) return vendored('registry.mjs');
+  const { build } = await import('esbuild');
+  const out = await build({
+    entryPoints: [join(repoRoot, 'packages/registry/src/index.js')],
+    absWorkingDir: repoRoot,
+    bundle: true,
+    format: 'esm',
+    // The yaml package's browser build is ES modules, so the bundle needs no require().
+    platform: 'browser',
+    target: 'node22',
+    write: false,
+    logLevel: 'warning',
+  });
+  return `// packages/registry from helenite-extras, bundled by create-helenite for --submit. Do not edit.\n${out.outputFiles[0].text}`;
+}
+
 /**
  * `scripts/design-check.mjs` with Plugin Studio's check module as one script that needs nothing beside it, so a copy of
  * create-helenite away from this repository (the one Helenite ships) can check a project against the design system.

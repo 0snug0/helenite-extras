@@ -4,6 +4,7 @@
   "kind": "plugin",
   "description": "Sample plugin that shows every part of Helenite's design system with no stylesheet of its own: a tab of live parts, a settings tab, and a ribbon icon that opens a form.",
   "author": "Helenite",
+  "categories": ["Developer tools"],
   "path": "catalog/plugins/sample-design-system/dist",
   "files": [
     "main.js",

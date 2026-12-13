@@ -1,6 +1,6 @@
 {
   "name": "@helenite/plugin-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Source of the Plugin Studio vault app. Vite builds it into Apps/Plugin Studio (view.js, view.css, app.md).",
   "type": "module",
@@ -11,6 +11,7 @@
     "check:size": "node ../../scripts/check-file-size.mjs src"
   },
   "dependencies": {
+    "@helenite/registry": "workspace:*",
     "@helenite/ui-kit": "workspace:*",
     "preact": "^10.29.0"
   },

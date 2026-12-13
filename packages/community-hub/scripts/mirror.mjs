@@ -47,6 +47,8 @@ export async function mirrorScreenshots(index, out, { fetch = globalThis.fetch, 
 				urls.push(url);
 			}
 		}
+		// The originals stay: an edit of the listing must not submit the site's copies.
+		entry.screenshotSources = entry.screenshots;
 		entry.screenshots = urls;
 	}
 	return index;

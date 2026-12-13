@@ -177,6 +177,9 @@ importers:
 
   packages/plugin-studio:
     dependencies:
+      '@helenite/registry':
+        specifier: workspace:*
+        version: link:../registry
       '@helenite/ui-kit':
         specifier: workspace:*
         version: link:../ui-kit

@@ -1,19 +1,6 @@
-// How an entry's facts read: capabilities, findings, sizes and dates.
-const CAPABILITIES = { "full-access": "Full access", network: "Network", shell: "Shell", files: "Files", eval: "Runs code", secrets: "Secrets", vault: "Reads notes", connectors: "Connectors", agent: "Agent" };
-// The most telling first: a row shows only the first few.
-const ORDER = Object.keys(CAPABILITIES);
-const capitalize = (id) => id.charAt(0).toUpperCase() + id.slice(1).replace(/-/g, " ");
-
-export const capabilityName = (c) => {
-	if (c.id === "vault" && /(^|; )write: /.test(c.detail)) return c.detail.startsWith("read: ") ? "Reads and writes notes" : "Writes notes";
-	// A plugin names no notes: its permission is the whole vault.
-	if (c.id === "vault" && !c.detail) return "Vault files";
-	return CAPABILITIES[c.id] ?? capitalize(c.id);
-};
-/** "read: a" reads as "a" beside "Reads notes"; with writing too, both words stay. */
-export const capabilityDetail = (c) => (c.id === "vault" && !c.detail.includes("; ") ? c.detail.replace(/^(read|write): /, "") : c.detail);
-
-export const sortCapabilities = (list) => [...list].sort((a, b) => (ORDER.indexOf(a.id) + 1 || 99) - (ORDER.indexOf(b.id) + 1 || 99));
+// How an entry's facts read: capabilities, sizes and dates. The words for capabilities and findings are the registry's.
+import { capabilityDetail, capabilityName, ruleName, sortCapabilities } from "@helenite/registry/words";
+export { capabilityDetail, capabilityName, ruleName, sortCapabilities };
 
 /** A row's chips: the kind, up to what fits of what it asks for, then how many warnings (the full-access chip says its own). */
 export function chipsOf(entry, kinds) {
@@ -28,14 +15,6 @@ export function chipsOf(entry, kinds) {
 		...(warnings ? [{ text: `${warnings} ${warnings === 1 ? "warning" : "warnings"}`, tone: "warning" }] : []),
 	];
 }
-
-const RULES = {
-	"bad-entry": "Bad entry", "bad-manifest": "Bad manifest", "bad-lockfile": "Bad lockfile", "file-too-big": "File too big", "id-mismatch": "ID mismatch",
-	"missing-file": "Missing file", "reserved-id": "Reserved ID", secret: "Hard-coded secret", "shadows-community": "Replaces a community plugin",
-	large: "Large download", minified: "Minified code without source", "no-license": "No license file", "no-permissions": "No declared permissions",
-	stale: "No recent release", "undeclared-use": "Undeclared use", "vulnerable-dependency": "Vulnerable dependency", "scan-error": "Scan failed",
-};
-export const ruleName = (rule) => RULES[rule] ?? capitalize(String(rule));
 
 export function sizeText(bytes) {
 	if (bytes < 1024) return `${bytes} B`;

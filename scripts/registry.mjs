@@ -2,7 +2,8 @@
 //
 //   node scripts/registry.mjs generate              writes catalog.json from registry/
 //   node scripts/registry.mjs check [id...]         scans entries (all of them with no id); fails on a `fail` finding
-//   node scripts/registry.mjs index [--out <file>]  writes index.json (to stdout without --out)
+//   node scripts/registry.mjs index [--out <file>]  writes index.json (to stdout without --out) and, with it,
+//                                                   community-ids.json beside it
 //
 // check and index ask GitHub, osv.dev and Obsidian's plugin list (GITHUB_TOKEN raises GitHub's limit). Entries with a
 // `path` are read from this folder, so build them first (`pnpm build:release`). Nothing from another repository is
@@ -12,6 +13,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toCatalog, validateEntry, validateMaintainer } from '../packages/registry/src/index.js';
 import { buildIndex } from './registry/build.mjs';
+import { communityIds } from './registry/lookups.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -93,10 +95,14 @@ async function main([command, ...args]) {
     const registry = readRegistry(root);
     if (!registry.maintainer) registry.errors.push('registry/maintainer.json: is missing or bad');
     if (registry.errors.length) throw new Error(registry.errors.join('\n'));
-    const index = await buildIndex(root, registry, options);
+    const ids = await communityIds(globalThis.fetch);
+    const index = await buildIndex(root, registry, { ...options, communityIds: ids });
     const text = JSON.stringify(index, null, 2) + '\n';
-    if (args.length) writeFileSync(resolve(args[1]), text);
-    else process.stdout.write(text);
+    if (args.length) {
+      writeFileSync(resolve(args[1]), text);
+      // Published beside index.json: Plugin Studio's Publish page flags a taken id from it.
+      writeFileSync(join(dirname(resolve(args[1])), 'community-ids.json'), `${JSON.stringify([...ids].sort())}\n`);
+    } else process.stdout.write(text);
     if (args.length) console.log(`wrote ${args[1]}: ${index.entries.map((e) => e.id).join(', ')}`);
   } else {
     console.error('Usage: node scripts/registry.mjs generate | check [id...] | index [--out <file>]');

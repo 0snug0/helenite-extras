@@ -7,11 +7,11 @@ import { communityIds, dependencyHealth } from './lookups.mjs';
 /**
  * @param {string} root the repository
  * @param {{ entries: object[], maintainer: object }} registry
- * @param {{ fetch?: typeof fetch, token?: string, now?: Date }} [options]
+ * @param {{ fetch?: typeof fetch, token?: string, now?: Date, communityIds?: Set<string> }} [options]
  * @returns {Promise<import('../../packages/registry/src/index.js').RegistryIndex>}
  */
-export async function buildIndex(root, { entries, maintainer }, { fetch = globalThis.fetch, token, now = new Date() } = {}) {
-  const ids = entries.length ? await communityIds(fetch) : new Set();
+export async function buildIndex(root, { entries, maintainer }, { fetch = globalThis.fetch, token, now = new Date(), communityIds: known } = {}) {
+  const ids = known ?? (entries.length ? await communityIds(fetch) : new Set());
   const out = [];
   for (const entry of [...entries].sort((a, b) => (a.id < b.id ? -1 : 1))) {
     const { packages, ...item } = entry.path !== undefined ? readLocal(root, entry) : await readRepo(entry, { fetch, token });

@@ -1,6 +1,6 @@
 // Validation of the registry's own files: registry/<id>.json (written by an item's author) and
 // registry/maintainer.json (written by the maintainer). No Node or DOM calls.
-import { ID, catalogFields, entryProblem, isText } from './rules.js';
+import { CATEGORIES, ID, catalogFields, entryProblem, isText } from './rules.js';
 
 const FIELDS = ['id', 'name', 'kind', 'description', 'author', 'repo', 'path', 'files', 'categories', 'screenshots', 'deprecated'];
 
@@ -22,7 +22,7 @@ export function validateEntry(entry, id) {
   if (entry.id === 'maintainer') errors.push('"maintainer" is not an id: registry/maintainer.json is the maintainer\'s file');
   const unknown = Object.keys(entry).filter((k) => !FIELDS.includes(k));
   if (unknown.length) errors.push(`unknown field: ${unknown.join(', ')}`);
-  if (entry.categories !== undefined && !listOf(entry.categories, isText)) errors.push('categories must be a list of names');
+  if (entry.categories !== undefined && !listOf(entry.categories, (c) => CATEGORIES.includes(c))) errors.push(`categories must be from: ${CATEGORIES.join(', ')}`);
   if (entry.screenshots !== undefined && !listOf(entry.screenshots, isHttpsUrl)) errors.push('screenshots must be a list of https links');
   if (entry.deprecated !== undefined && typeof entry.deprecated !== 'boolean') errors.push('deprecated must be true or false');
   return errors;

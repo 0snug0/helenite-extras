@@ -1,7 +1,7 @@
 // The Community Hub as a static website, in dist/web/: view.js and view.css (the files the vault gets), web.js (the web `api`
 // that mounts them), helenite.css (the design system and base theme, light or dark by the visitor's system) and one
 // index.html; the route is the query string. With `--index <file>`, that index.json goes beside them, its screenshots
-// copied into the site. Run after `vite build`.
+// copied into the site, and the community-ids.json next to it. Run after `vite build`.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -55,5 +55,8 @@ writeFileSync(join(out, "index.html"), `<!doctype html>
 if (indexFile) {
 	const index = await mirrorScreenshots(JSON.parse(readFileSync(resolve(indexFile), "utf8")), out);
 	writeFileSync(join(out, "index.json"), `${JSON.stringify(index)}\n`);
+	// Obsidian's plugin ids, written beside index.json by `registry.mjs index`: the Publish page flags a taken id.
+	const ids = join(dirname(resolve(indexFile)), "community-ids.json");
+	if (existsSync(ids)) copyFileSync(ids, join(out, "community-ids.json"));
 }
 console.log(`build:web: wrote ${out}`);

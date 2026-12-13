@@ -1,6 +1,8 @@
 // The Hub's data: index.json from the registry's site, and the words and links drawn from an entry. Author text is only
 // ever returned as text, and a link is only kept when it is https.
-export const HUB = "https://0snug0.github.io/helenite-extras/";
+import { HUB_URL, hubEntryUrl } from "@helenite/registry/words";
+
+export const HUB = HUB_URL;
 const SOURCE = "https://github.com/0snug0/helenite-extras/tree/main/";
 
 export const KINDS = { plugin: "Plugin", app: "App", theme: "Theme", "design-system": "Design system" };
@@ -28,7 +30,7 @@ export async function load(api) {
 	return entriesOf(res.json ?? JSON.parse(res.text));
 }
 
-export const linkTo = (entry) => `${HUB}?page=entry&id=${encodeURIComponent(entry.id)}`;
+export const linkTo = (entry) => hubEntryUrl(entry.id);
 
 /** Where the item's code and README are. A built folder (dist) is not in git, so its source is the folder above. */
 export function sourceOf(entry) {

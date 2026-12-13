@@ -4,6 +4,7 @@
   "kind": "app",
   "description": "Home, Movies, TV and Settings in one app: a dashboard, watchlist downloads through Radarr, Sonarr, SABnzbd and Plex, and a settings page for the services and keys.",
   "author": "Helenite",
+  "categories": ["Media"],
   "path": "templates/movie-tv/Apps/Media",
   "files": [
     "app.md",

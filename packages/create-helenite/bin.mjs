@@ -5,6 +5,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, s
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { adopt } from './adopt.mjs';
+import { submit } from './submit.mjs';
 import { claudeMd, CODE_RULES, codeRulesFile, DEFAULT_PACKAGES_SOURCE, heleniteTypes, heleniteVersion, localPackages, packagesVersion, pagesShell, uiKitBundle, webStyles } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -33,10 +34,37 @@ function findLayer(kind, value, framework) {
 }
 // The vault app id rule (apps-runtime's APP_ID), used for every template: lowercase letters, digits and hyphens.
 const ID = /^[a-z][a-z0-9-]{1,40}$/;
+// --submit <dir>: its own flags, none of the scaffolding ones.
+function parseSubmit(argv) {
+  const out = { dir: null, given: {} };
+  for (let i = 0; i < argv.length; i++) {
+    const m = /^--(submit|repo|category|author|screenshot)(?:=(.*))?$/s.exec(argv[i]);
+    if (!m) {
+      if (argv[i] === '-h' || argv[i] === '--help') return null;
+      if (argv[i].startsWith('-') || out.dir) fail(`${argv[i].startsWith('-') ? `unknown option ${argv[i]}` : 'one directory only'}.\n${USAGE}`);
+      out.dir = argv[i];
+      continue;
+    }
+    const value = m[2] ?? (argv[i + 1]?.startsWith('--') ? undefined : argv[++i]);
+    if (m[1] === 'submit') {
+      if (value) out.dir = value;
+    } else if (m[1] === 'screenshot') {
+      // An empty link removes a listed entry's screenshots.
+      if (value === undefined) fail(`--screenshot needs a value.\n${USAGE}`);
+      out.given.screenshots = [...(out.given.screenshots ?? []), ...(value ? [value] : [])];
+    } else {
+      if (!value) fail(`--${m[1]} needs a value.\n${USAGE}`);
+      out.given[m[1]] = value;
+    }
+  }
+  if (!out.dir) fail(`--submit needs the project's folder.\n${USAGE}`);
+  return out;
+}
+
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run]\nCreate an app in the vault\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]…\nCreate an app in the vault\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -119,7 +147,16 @@ function files(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : [join(dir, e.name)]));
 }
 
-const args = parseArgs(process.argv.slice(2));
+const argv = process.argv.slice(2);
+const submitting = argv.some((a) => a === '--submit' || a.startsWith('--submit=')) ? parseSubmit(argv) : null;
+if (submitting) {
+  try {
+    process.exit(await submit(submitting.dir, submitting.given));
+  } catch (e) {
+    fail(e.message);
+  }
+}
+const args = parseArgs(argv);
 if (args.adopt) {
   try {
     console.log(adopt(args.adopt, { dryRun: args.dryRun }).join('\n'));

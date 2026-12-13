@@ -4,6 +4,7 @@
   "kind": "plugin",
   "description": "Markdown-backed Kanban boards. A note with kanban-plugin: board in its frontmatter opens as lists of cards, saved in the same format as the Obsidian Kanban plugin.",
   "author": "Helenite",
+  "categories": ["Productivity"],
   "path": "catalog/plugins/helenite-kanban/dist",
   "files": [
     "main.js",

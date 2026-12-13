@@ -11,6 +11,10 @@
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
     },
+    "./words": {
+      "types": "./src/words.d.ts",
+      "default": "./src/words.js"
+    },
     "./fixture": "./fixtures/index.json"
   },
   "dependencies": {

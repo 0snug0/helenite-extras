@@ -40,6 +40,8 @@ describe("screenshot mirror", () => {
 		const fetch = async (url) => new Response(url.endsWith(".png") ? png : "<svg/>");
 		await mirrorScreenshots(index, out, { fetch, warn: () => {} });
 		expect(index.entries[0].screenshots).toEqual([`${HUB}screenshots/media/1.png`, "https://a.example/2.svg"]);
+		// Editing a listing starts from the author's links, not the site's copies.
+		expect(index.entries[0].screenshotSources).toEqual(["https://a.example/1.png", "https://a.example/2.svg"]);
 		expect(new Uint8Array(readFileSync(join(out, "screenshots/media/1.png")))).toEqual(png);
 		rmSync(out, { recursive: true, force: true });
 	});

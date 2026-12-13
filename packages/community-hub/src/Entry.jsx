@@ -1,5 +1,6 @@
 // One entry's screen. A card with nothing in it is left out.
 import { badge, button, callout, card, copyText, emptyState, errorState, keyValue, listRow, loadingState, openUrl, table, toolbar } from "@helenite/ui-kit";
+import { LEVELS } from "@helenite/registry/words";
 import { BADGES, installText, linkTo, screenshotsOf, sourceOf } from "./data.js";
 import { agoText, capabilityDetail, capabilityName, dayText, dependencyText, ruleName, sizeText, sortCapabilities } from "./format.js";
 import { Kit } from "./kit.jsx";
@@ -53,8 +54,7 @@ function cards(el, e) {
 		const body = card(el, { title: "Checks" }).body;
 		for (const f of e.findings) {
 			const text = f.file ? `${f.message} (${f.file})` : f.message;
-			const fail = f.level === "fail";
-			listRow(body, { title: ruleName(f.rule), sub: text, status: { text: fail ? "Failed" : "Warning", tone: fail ? "danger" : "warning" } }).title = text;
+			listRow(body, { title: ruleName(f.rule), sub: text, status: LEVELS[f.level] ?? LEVELS.warn }).title = text;
 		}
 	}
 	const health = e.health;

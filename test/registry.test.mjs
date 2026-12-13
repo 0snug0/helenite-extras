@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { entryProblem, toCatalog, validateEntry, validateMaintainer } from '../packages/registry/src/index.js';
+import { entryProblem, toCatalog, validateEntry, validateMaintainer, CATEGORIES, compareVersions, releaseFiles } from '../packages/registry/src/index.js';
 import { catalogText, readRegistry } from '../scripts/registry.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -85,4 +85,26 @@ test('the fixture index.json has every field the Hub and Plugin Studio read', ()
     for (const c of e.changelog) assert.ok(c.version && c.notes && 'date' in c, e.id);
     for (const hash of Object.values(e.files)) assert.match(hash, /^[0-9a-f]{64}$/, e.id);
   }
+});
+
+test('categories are from the fixed list', () => {
+  const entry = { id: 'demo', name: 'Demo', kind: 'plugin', description: 'D', author: 'A', repo: 'a/demo' };
+  assert.deepEqual(validateEntry({ ...entry, categories: CATEGORIES }), []);
+  assert.match(validateEntry({ ...entry, categories: ['Games'] })[0], /categories must be from: Productivity/);
+});
+
+test('release files: a build folder, the root, or nothing built yet', () => {
+  const names = (paths, kind) => releaseFiles(paths, kind).files.map((f) => f.path);
+  assert.deepEqual(names(['manifest.json', 'src/a.ts', 'dist/main.js', 'dist/manifest.json', 'build.mjs'], 'plugin'), ['dist/main.js', 'dist/manifest.json']);
+  assert.deepEqual(names(['manifest.json', 'main.js', 'styles.css', 'esbuild.config.mjs', 'x.test.js'], 'plugin'), ['main.js', 'manifest.json', 'styles.css']);
+  assert.equal(releaseFiles(['manifest.json', 'src/main.ts'], 'plugin').built, false);
+  assert.deepEqual(names(['app.md', 'src/App.jsx', 'vite.config.mjs', 'build/view.js', 'build/view.css'], 'app'), ['app.md', 'build/view.css', 'build/view.js']);
+  assert.deepEqual(names(['app.md', 'view.js', 'core/a.js', 'tests/a.test.js', 'README.md', 'node_modules/x/i.js'], 'app'), ['app.md', 'core/a.js', 'view.js']);
+  assert.equal(releaseFiles(['app.md', 'src/App.jsx'], 'app').built, false);
+});
+
+test('versions compare as numbers, a pre-release before its release', () => {
+  assert.equal(compareVersions('2.10.0', '2.9.0'), 1);
+  assert.equal(compareVersions('1.0.0', '1.0.0'), 0);
+  assert.equal(compareVersions('1.0.0-beta.2', '1.0.0'), -1);
 });

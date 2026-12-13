@@ -1,6 +1,8 @@
 // The rules an item's description follows, in registry/<id>.json and in catalog.json. No Node or DOM calls.
 export const KINDS = ['plugin', 'theme', 'app', 'design-system'];
 export const ROOTS = ['catalog/', 'templates/'];
+/** What `categories` may hold. */
+export const CATEGORIES = ['Productivity', 'Writing', 'Media', 'Developer tools', 'Appearance', 'Integrations'];
 export const ID = /^[a-z0-9][a-z0-9-]*$/;
 const REPO = /^(?!\.\.?\/)[A-Za-z0-9_.-]+\/(?!\.\.?$)[A-Za-z0-9_.-]+$/;
 
