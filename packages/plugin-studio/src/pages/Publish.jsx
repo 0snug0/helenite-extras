@@ -87,29 +87,7 @@ export default function Publish({ api, params, go, open, store }) {
 		button(t, { variant: "icon", icon: "refresh-cw", label: "Check again", onClick: () => setTick((n) => n + 1) }).el.classList.add("hel-toolbar-end");
 	};
 
-	const top = (page) => {
-		if (state.status === "loading") return void loadingState(page, "Checking…");
-		if (state.status === "error") return void errorState(page, `The project could not be checked: ${state.error}`, () => setTick((n) => n + 1), { retryLabel: "Retry" });
-		if (state.status === "none") {
-			emptyState(page, "No project to publish yet. Create looks after new ones: plugins in Projects/, apps in Apps/.");
-			button(toolbar(page, { label: "No projects" }), { text: "Create a project", icon: "plus", variant: "primary", onClick: () => open("create") });
-			return;
-		}
-		if (!state.project) return void callout(page, { tone: "info", text: "This folder has nothing to list: it needs an app.md or a manifest.json." });
-		callout(page, { ...statusLine(status, { listed: seen.listed, version: state.project.manifest.version, findings: seen.result.findings }), live: true });
-		if (!listedView) return void drawChecks(page, seen.result.findings);
-		const actions = toolbar(page, { label: "Listing" });
-		button(actions, { text: "View on the Hub", icon: "arrow-up-right", onClick: () => openUrl(hubEntryUrl(seen.listed.id)) }).el.classList.add("hel-toolbar-end");
-		button(actions, { text: "Edit listing", icon: "pencil", onClick: () => go({ project: slug, edit: "1" }) });
-	};
-
-	// The form is drawn apart from the status, so the Hub answering does not redraw what is being typed.
-	const showForm = Boolean(seen) && !listedView;
-	const facts = showForm ? factsOf({ project: state.project, entry: seen.entry, result: seen.result, checkedIds: state.project.kind !== "plugin" || !hub || Boolean(hub.ids) || isListed(status) }) : null;
-	const failed = showForm && seen.result.findings.some((f) => f.level === "fail");
-
 	const form = (page) => {
-		if (!showForm) return;
 		const { project, selected, values } = state;
 		const key = editing ? "edit" : "new";
 		const before = editing ? fieldsOf(project, seen.listed) : null;
@@ -122,15 +100,37 @@ export default function Publish({ api, params, go, open, store }) {
 			store?.set(`listing:${selected.slug}${editing ? ":edit" : ""}`, values[key]);
 			changed();
 		};
+		const checkedIds = project.kind !== "plugin" || !hub || Boolean(hub.ids) || isListed(status);
+		const facts = factsOf({ project, entry: seen.entry, result: seen.result, checkedIds });
 		const check = drawListing(page, { facts, fields, inRepo, onChange });
-		changed = drawSend(page, { api, state: send.current, check, fields, target, disabled: failed });
+		const disabled = seen.result.findings.some((f) => f.level === "fail");
+		changed = drawSend(page, { api, state: send.current, check, fields, target, disabled });
+	};
+
+	// One drawing, so the page spaces its cards. What is typed is kept in `values`, so a redraw brings it back.
+	const body = (page) => {
+		if (state.status === "loading") return void loadingState(page, "Checking…");
+		if (state.status === "error") return void errorState(page, `The project could not be checked: ${state.error}`, () => setTick((n) => n + 1), { retryLabel: "Retry" });
+		if (state.status === "none") {
+			emptyState(page, "No project to publish yet. Create looks after new ones: plugins in Projects/, apps in Apps/.");
+			button(toolbar(page, { label: "No projects" }), { text: "Create a project", icon: "plus", variant: "primary", onClick: () => open("create") });
+			return;
+		}
+		if (!state.project) return void callout(page, { tone: "info", text: "This folder has nothing to list: it needs an app.md or a manifest.json." });
+		callout(page, { ...statusLine(status, { listed: seen.listed, version: state.project.manifest.version, findings: seen.result.findings }), live: true });
+		if (!listedView) {
+			drawChecks(page, seen.result.findings);
+			return void form(page);
+		}
+		const actions = toolbar(page, { label: "Listing" });
+		button(actions, { text: "View on the Hub", icon: "arrow-up-right", onClick: () => openUrl(hubEntryUrl(seen.listed.id)) }).el.classList.add("hel-toolbar-end");
+		button(actions, { text: "Edit listing", icon: "pencil", onClick: () => go({ project: slug, edit: "1" }) });
 	};
 
 	return (
 		<div class="hel-page is-readable">
 			<Kit draw={bar} deps={[state.list, slug]} />
-			<Kit draw={top} deps={[state, hub, edit]} />
-			<Kit draw={form} deps={[showForm, editing, slug, JSON.stringify(facts), failed]} />
+			<Kit draw={body} deps={[state, hub, edit]} />
 		</div>
 	);
 }
