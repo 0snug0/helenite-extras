@@ -21,8 +21,8 @@ ui.segmented(el, {
   onChange: (v) => {},
 });
 } },
-{ id: "actions", title: "Standard actions", row: true, code: "for (const id of ['back', 'close', 'reset', 'useDefault', 'editInHome', 'configure', 'turnOff', 'delete', 'open', 'remove', 'add', 'moveUp', 'moveDown', 'reconnect', 'copy']) {\n  // delete and remove ask first in a host confirm, naming the subject (\"Delete Example? This cannot be undone.\")\n  ui.action(el, id, { onClick: () => ui.notice(id), subject: 'Example' });\n}\nui.action(el, 'reset', { onClick: () => {}, variant: 'icon', label: 'Reset hotkey' }); // any action as an icon button", run: (ui, el) => {
-for (const id of ['back', 'close', 'reset', 'useDefault', 'editInHome', 'configure', 'turnOff', 'delete', 'open', 'remove', 'add', 'moveUp', 'moveDown', 'reconnect', 'copy']) {
+{ id: "actions", title: "Standard actions", row: true, code: "for (const id of ['back', 'close', 'reset', 'useDefault', 'editInSettings', 'configure', 'turnOff', 'delete', 'open', 'remove', 'add', 'moveUp', 'moveDown', 'reconnect', 'copy']) {\n  // delete and remove ask first in a host confirm, naming the subject (\"Delete Example? This cannot be undone.\")\n  ui.action(el, id, { onClick: () => ui.notice(id), subject: 'Example' });\n}\nui.action(el, 'reset', { onClick: () => {}, variant: 'icon', label: 'Reset hotkey' }); // any action as an icon button", run: (ui, el) => {
+for (const id of ['back', 'close', 'reset', 'useDefault', 'editInSettings', 'configure', 'turnOff', 'delete', 'open', 'remove', 'add', 'moveUp', 'moveDown', 'reconnect', 'copy']) {
   // delete and remove ask first in a host confirm, naming the subject ("Delete Example? This cannot be undone.")
   ui.action(el, id, { onClick: () => ui.notice(id), subject: 'Example' });
 }

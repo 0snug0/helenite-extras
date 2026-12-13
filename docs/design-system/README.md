@@ -745,7 +745,7 @@ ui.action(cell, 'delete', { app, subject: 'Notes', onClick: remove }); // asks t
 | `close` | Icon: x | Closing a panel |
 | `reset` | Link: Reset | Putting a setting back to how it started |
 | `useDefault` | Link: Use Default | Dropping an override so the default applies |
-| `editInHome` | Link: Edit in Home | Sending the user to where a Home setting lives |
+| `editInSettings` | Icon: arrow-up-right | Sending the user to where a setting under You is changed |
 | `configure` | Icon: settings | Opening a thing's options |
 | `turnOff` | Icon: power | Disabling a thing without deleting it |
 | `delete` | Danger: Delete | Removing a thing for good |
