@@ -36,8 +36,13 @@ function findLayer(kind, value, framework) {
 const ID = /^[a-z][a-z0-9-]{1,40}$/;
 // --submit <dir>: its own flags, none of the scaffolding ones.
 function parseSubmit(argv) {
-  const out = { dir: null, given: {} };
+  const out = { dir: null, given: {}, yes: false };
   for (let i = 0; i < argv.length; i++) {
+    // --yes: open the pull request with gh without asking.
+    if (argv[i] === '--yes' || argv[i] === '-y') {
+      out.yes = true;
+      continue;
+    }
     const m = /^--(submit|repo|category|author|screenshot)(?:=(.*))?$/s.exec(argv[i]);
     if (!m) {
       if (argv[i] === '-h' || argv[i] === '--help') return null;
@@ -64,7 +69,7 @@ function parseSubmit(argv) {
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]…\nCreate an app in the vault\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]… [--yes]\nCreate an app in the vault\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -151,7 +156,7 @@ const argv = process.argv.slice(2);
 const submitting = argv.some((a) => a === '--submit' || a.startsWith('--submit=')) ? parseSubmit(argv) : null;
 if (submitting) {
   try {
-    process.exit(await submit(submitting.dir, submitting.given));
+    process.exit(await submit(submitting.dir, submitting.given, { yes: submitting.yes }));
   } catch (e) {
     fail(e.message);
   }
@@ -288,9 +293,10 @@ for (const [rel, text] of Object.entries(extra)) {
   else cpSync(text.copyFrom, join(dest, rel));
 }
 
-// A project with a package.json gets the code rules (rules/code-rules.json, the one definition, from this checkout or vendor/) and
-// the checker, so `npm run check:size` holds the new project to the same limit as Helenite's own code.
-if (existsSync(join(dest, 'package.json'))) {
+// A project that is built gets the code rules (rules/code-rules.json, the one definition, from this checkout or vendor/) and
+// the checker, so `npm run check:size` holds the new project to the same limit as Helenite's own code. A theme or an app
+// with no build step has a package.json for `npm run submit` alone.
+if (existsSync(join(dest, 'package.json')) && JSON.parse(readFileSync(join(dest, 'package.json'), 'utf8')).scripts?.build) {
   for (const rel of CODE_RULES) {
     mkdirSync(dirname(join(dest, rel)), { recursive: true });
     cpSync(codeRulesFile(rel), join(dest, rel));

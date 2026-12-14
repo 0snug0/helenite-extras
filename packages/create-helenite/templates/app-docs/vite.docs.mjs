@@ -5,14 +5,18 @@
 //   import docs from "./vite.docs.mjs";
 //   plugins: [docs({ content: "content" })]
 //
+// `docs:site` exports `navigation` (docs.json), `pages` (`{ path, title, description, headings, Content }`, the headings
+// being the page's `##` and `###` with their ids) and `index`, what search reads: each page's title, description,
+// headings and plain text (`{ path, title, description, lead, sections: [{ id, text, level, body }] }`).
+//
 // docs.json: Mintlify's `navigation.tabs[].groups[].pages` (or `navigation.groups` / `navigation.pages` without tabs).
 // A tab may add `short`, a name for narrow panes (Mintlify ignores keys it does not know). `colors`, `logo` and `theme`
 // are ignored: the app follows Helenite's theme, light or dark.
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import mdxPages, { componentsUsed, frontmatter, IMAGE_FAIL, IMAGE_WARN } from "./vite.mdx.mjs";
+import mdxPages, { componentsUsed, frontmatter, headingIds, IMAGE_FAIL, IMAGE_WARN, slugOf } from "./vite.mdx.mjs";
 
-export { componentsUsed, frontmatter, IMAGE_FAIL, IMAGE_WARN };
+export { componentsUsed, frontmatter, headingIds, IMAGE_FAIL, IMAGE_WARN, slugOf };
 
 /** The Mintlify components the renderer draws (src/docs/components.jsx). Any other one shows a notice. */
 export const SUPPORTED = new Set([
@@ -22,8 +26,6 @@ export const SUPPORTED = new Set([
 
 const VIRTUAL = "docs:site";
 const RESOLVED = "\0docs:site";
-
-const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
 /** Flattens a Mintlify `pages` list (page paths, or nested `{ group, pages }`) into entries with a level. */
 function entriesOf(pages, level, out) {
@@ -48,7 +50,7 @@ export function navigationOf(config) {
 	const tabs = raw.map((t, i) => {
 		// The tab's id is the folder its first page sits in ("agents/index" -> "agents"), so old links by group still work.
 		const first = t.groups.flatMap((g) => g.entries).find((e) => e.page)?.page ?? "";
-		let id = first.includes("/") ? first.split("/")[0] : slug(t.title) || `tab-${i + 1}`;
+		let id = first.includes("/") ? first.split("/")[0] : slugOf(t.title) || `tab-${i + 1}`;
 		if (used.has(id)) id = `${id}-${i + 1}`;
 		used.add(id);
 		return { id, title: t.title, ...(t.short ? { short: t.short } : {}), groups: t.groups };
@@ -61,9 +63,10 @@ export const pagesOf = (navigation) => [...new Set(navigation.tabs.flatMap((t) =
 
 /**
  * The Vite plugin. `content` is the docs folder (docs.json and the pages), relative to the project. `unsupported` is
- * the module whose `unsupported(name)` draws the notice for a component Helenite does not show.
+ * the module whose `unsupported(name)` draws the notice for a component Helenite does not show. `components` names
+ * the components the app adds to the renderer's own (it hands them to `<Docs components>`), so a page may use them.
  */
-export default function docs({ content = "content", unsupported = "src/docs/unsupported.jsx" } = {}) {
+export default function docs({ content = "content", unsupported = "src/docs/unsupported.jsx", components = [] } = {}) {
 	let root = process.cwd();
 	let dir = "";
 	const site = {
@@ -84,6 +87,7 @@ export default function docs({ content = "content", unsupported = "src/docs/unsu
 			const navigation = navigationOf(JSON.parse(readFileSync(file, "utf8")));
 			const lines = [];
 			const pages = [];
+			const index = [];
 			pagesOf(navigation).forEach((path, i) => {
 				const page = join(dir, `${path}.mdx`);
 				const md = join(dir, `${path}.md`);
@@ -93,11 +97,13 @@ export default function docs({ content = "content", unsupported = "src/docs/unsu
 					return;
 				}
 				const [fm] = frontmatter(readFileSync(found, "utf8"));
-				lines.push(`import P${i} from ${JSON.stringify(found)};`);
-				pages.push(`{ path: ${JSON.stringify(path)}, title: ${JSON.stringify(fm.title || path.split("/").pop())}, description: ${JSON.stringify(fm.description ?? "")}, Content: P${i} }`);
+				const head = `path: ${JSON.stringify(path)}, title: ${JSON.stringify(fm.title || path.split("/").pop())}, description: ${JSON.stringify(fm.description ?? "")}`;
+				lines.push(`import P${i}, { outline as O${i} } from ${JSON.stringify(found)};`);
+				pages.push(`{ ${head}, headings: O${i}.headings.map(({ id, text, level }) => ({ id, text, level })), Content: P${i} }`);
+				index.push(`{ ${head}, lead: O${i}.lead, sections: O${i}.headings }`);
 			});
-			return `${lines.join("\n")}\nexport const navigation = ${JSON.stringify(navigation)};\nexport const pages = [${pages.join(",\n")}];\n`;
+			return `${lines.join("\n")}\nexport const navigation = ${JSON.stringify(navigation)};\nexport const pages = [${pages.join(",\n")}];\nexport const index = [${index.join(",\n")}];\n`;
 		},
 	};
-	return [site, ...mdxPages({ content, supported: SUPPORTED, unsupported, kind: "docs app" })];
+	return [site, ...mdxPages({ content, supported: new Set([...SUPPORTED, ...components]), unsupported, kind: "docs app", outline: true })];
 }

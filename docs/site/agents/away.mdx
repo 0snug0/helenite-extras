@@ -1,0 +1,77 @@
+---
+title: "Away from the desk"
+description: "Follow sessions from the Claude app, start them from your phone, or run them in the cloud."
+---
+
+A session does not need you at the Mac. Claude Code's Remote Control lets you follow and answer a session from the Claude app and claude.ai/code, a Remote Control server lets you start one from there, and a cloud session runs with the Mac switched off.
+
+All three are Claude Code features and need Claude Code signed in with a claude.ai login.
+
+| | Runs on | This Mac must stay on | Helenite's tools |
+|---|---|---|---|
+| Remote Control on a session | This Mac | Yes | Yes |
+| Session started from the phone | This Mac | Yes | Not while it runs. **Resume** it here to get them. |
+| Cloud session | Anthropic's machines | No | Not until you bring it back. |
+
+## Follow a session with Remote Control
+
+Turn it on in any of these places:
+
+- **New session → Advanced → Remote Control**, for one session.
+- **Settings → Claude & harnesses → New sessions → Remote Control**, so the switch starts on.
+- The Work Queue's **Remote Control** setting, for work sessions, named by ticket.
+- **Start with Remote Control** on a [reusable agent](/agents/reusable).
+- **Terminal: Enable Remote Control for this session**, for a session that is already running.
+
+A session started with Remote Control opens in the terminal, not as a chat. Its tab shows a badge: **Remote** when connected, **Remote off** or **Remote failed** otherwise.
+
+To open the session elsewhere, use **Copy Remote Control link**, **Open session on claude.ai** or **Show Remote Control QR code**, and scan the code with your phone.
+
+When Remote Control cannot work, the switch turns itself off and says why: for example it needs a claude.ai login rather than an API key, or your organisation does not allow it.
+
+<Tip>
+For phone notifications, turn on **Push when actions required** in `/config` in Claude Code.
+</Tip>
+
+### Questions on the phone
+
+Helenite's own question cards do not show in the Claude app. A session with Remote Control asks through Claude's question prompt instead, which shows on the phone and in Helenite. The first answer wins. See [Interactive questions](/agents/ask).
+
+## Start sessions from the phone
+
+**Settings → Claude & harnesses → New sessions → Start sessions from the phone** keeps a Remote Control server running for the vault.
+
+<Steps>
+  <Step title="Turn it on">
+    Switch on **Let the Claude app start sessions in this vault**. **Status** shows **Running** once it is up.
+  </Step>
+  <Step title="Start a session">
+    Open the Claude app, tap Code, and pick this vault.
+  </Step>
+  <Step title="Pick it up at the desk">
+    The session shows in **Sessions** with a **Phone** label, and its questions show in Helenite too. Once it ends, **Resume** brings it back with a terminal and Helenite's tools.
+  </Step>
+</Steps>
+
+| Setting | Default | Meaning |
+|---|---|---|
+| **Run in** | Their own worktree | Each session works on its own branch, so sessions do not write over each other or your notes. Outside a git repository they share the vault folder. |
+| **At most** | 4 sessions | Sessions at once. Each is a Claude Code process on this Mac. |
+| **Permission mode** | Ask | How they ask before editing files or running commands. |
+
+The server keeps running when Helenite quits. Changing a setting restarts it, which ends sessions running from the phone.
+
+## Run a session in the cloud
+
+When the vault is a git repository with a GitHub remote, **New session → Advanced → Runs on** offers **Cloud** beside **This Mac**.
+
+- The cloud clones the GitHub repository at your current branch. What is not pushed is not there, and neither are files git ignores, such as session notes. Before it starts, a dialog lists what the clone will miss and offers **Push first**.
+- A cloud session needs a prompt: it starts from the task you describe.
+- It shows in **Sessions** with a **Cloud** label and **Open on claude.ai**.
+- **Resume** brings it back as a new local session in a worktree of its own, on the cloud session's branch. Your own checkout is not switched.
+
+## Hand a session to Claude Desktop
+
+**Terminal: Open this session in Claude Desktop** (also **Open in Claude Desktop** in the Sessions list) moves a session to the Claude desktop app and ends its terminal tab. There it runs without Helenite's tools, questions or session note updates. Resume it in Helenite to bring it back.
+
+Related: [Chat over Claude Code](/agents/chat) · [Work Queue](/ship/queue) · [Reusable agents](/agents/reusable)

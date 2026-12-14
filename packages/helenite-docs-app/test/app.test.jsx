@@ -58,17 +58,20 @@ const click = async (el) => { el.click(); await flush(); };
 describe("Helenite Docs", () => {
 	it("lists the pages of docs.json, in its order, each with a title", () => {
 		expect(site.pages.map((p) => p.path)).toEqual(pagesOf(navigationOf(docsJson)));
-		expect(site.navigation.tabs.map((t) => t.id)).toEqual(["write", "agents", "ship", "build"]);
+		expect(site.navigation.tabs.map((t) => t.id)).toEqual(["start", "write", "agents", "ship", "build", "reference"]);
 		for (const p of site.pages) expect(p.title).toBeTruthy();
 	});
 
-	it("opens on the first page: the overview with Why Helenite and a card per feature", async () => {
+	it("opens on the first page, the quickstart, and a tab's overview has a card per feature", async () => {
 		await open();
+		expect(title()).toBe("Quickstart");
+		expect(activeTab()).toBe("start");
+		expect(root.textContent).toMatch(/The five steps/);
+		expect(root.querySelector(".hel-toc-item.is-active").textContent).toBe("Quickstart");
+		cleanup(); root.remove(); cleanup = null;
+		await open({ params: { page: "ship/index" } });
 		expect(title()).toBe("Overview");
-		expect(activeTab()).toBe("write");
-		expect(root.textContent).toMatch(/Why Helenite/);
-		expect(root.querySelectorAll(".hdocs-page .hel-column-grid .hel-card").length).toBe(5);
-		expect(root.querySelector(".hel-toc-item.is-active").textContent).toBe("Overview");
+		expect(root.querySelectorAll(".hdocs-page .hel-column-grid .hel-card").length).toBe(11);
 	});
 
 	it("walks every page with Next, across tabs, and the last has no Next", async () => {
@@ -92,7 +95,7 @@ describe("Helenite Docs", () => {
 		expect(title()).toBe("Overview");
 		expect(activeTab()).toBe("agents");
 		await tab.back();
-		expect(activeTab()).toBe("write");
+		expect(activeTab()).toBe("start");
 		await tab.forward();
 		await tab.forward();
 		expect(title()).toBe("Reusable agents");
@@ -114,36 +117,97 @@ describe("Helenite Docs", () => {
 		const { tab } = await open({ params: { page: "nope/gone" } });
 		expect(root.querySelector(".hel-empty").textContent).toContain("This page is not in the docs.");
 		await click(buttonNamed("Go to the first page"));
-		expect(tab.current).toEqual({ page: "write/index" });
-		expect(title()).toBe("Overview");
+		expect(tab.current).toEqual({ page: "start/quickstart" });
+		expect(title()).toBe("Quickstart");
 	});
 
 	it("follows links: a link to a page routes, and so does a card's Read more", async () => {
 		const { tab } = await open();
-		await click([...root.querySelectorAll(".hdocs-page a")].find((a) => a.textContent === "The build loop"));
-		expect(tab.current).toEqual({ page: "build/vibe" });
-		await tab.back();
+		await click([...root.querySelectorAll(".hdocs-page a")].find((a) => a.textContent === "Install"));
+		expect(tab.current).toEqual({ page: "start/install" });
+		cleanup(); root.remove(); cleanup = null;
+		const ship = await open({ params: { page: "ship/index" } });
 		await click(root.querySelector(".hdocs-page .hel-column-grid .hel-card button"));
-		expect(tab.current).toEqual({ page: "write/markdown" });
+		expect(ship.tab.current).toEqual({ page: "ship/queue" });
 	});
 
 	it("opens another app from a helenite://app link", async () => {
-		const { tab } = await open({ params: { page: "build/apps" } });
+		const { tab } = await open({ params: { page: "build/vibe" } });
 		await click([...root.querySelectorAll(".hdocs-page a")].find((a) => a.textContent === "Open Plugin Studio"));
 		expect(tab.opened).toEqual(["plugin-studio"]);
 	});
 
-	it("draws callouts and the Where it lives list on a feature page", async () => {
+	it("draws callouts on a feature page, and a screenshot in its frame with its caption", async () => {
 		await open({ params: { page: "build/publish" } });
 		expect(root.querySelector(".hdocs-page .hel-callout").textContent).toMatch(/not switched on/);
-		expect(root.textContent).toContain("Where it lives");
-		expect(root.textContent).toContain("core-publish");
+		cleanup(); root.remove(); cleanup = null;
+		await open({ params: { page: "ship/queue" } });
+		const img = root.querySelector(".hdocs-page img");
+		expect(img.getAttribute("src")).toMatch(/^data:image\/webp/);
+		expect(img.getAttribute("alt")).toMatch(/Work Queue board/);
+		expect(root.textContent).toContain("The board of a sample vault");
+	});
+
+	it("walks heading jumps with Back and Forward, each a step of its own", async () => {
+		const { tab } = await open({ params: { page: "agents/reusable" } });
+		const page = site.pages.find((p) => p.path === "agents/reusable");
+		expect(page.headings.length).toBeGreaterThan(1);
+		expect([...root.querySelectorAll(".hdocs-otp .hel-toc-item")].map((b) => b.textContent)).toEqual(page.headings.map((h) => h.text));
+		for (const h of page.headings) expect(root.querySelector(`.hdocs-page [id="${h.id}"]`).textContent).toBe(h.text);
+		await click(root.querySelectorAll(".hdocs-otp .hel-toc-item")[1]);
+		expect(tab.current).toEqual({ page: "agents/reusable", section: page.headings[1].id });
+		await click(root.querySelector(".hdocs-next"));
+		expect(tab.current.section).toBeUndefined();
+		await tab.back();
+		expect(title()).toBe("Reusable agents");
+		expect(root.querySelector(".hdocs-otp .hel-toc-item.is-active").textContent).toBe(page.headings[1].text);
+		await tab.back();
+		expect(tab.current).toEqual({ page: "agents/reusable" });
+		expect(root.querySelector(".hdocs-otp .hel-toc-item.is-active").textContent).toBe(page.headings[0].text);
+	});
+
+	it("switches to layout B with the Compare layout button, keeps it from page to page, and Back returns to A", async () => {
+		const { tab } = await open({ params: { page: "agents/reusable" } });
+		expect(root.querySelector(".hdocs-app").classList.contains("is-layout-b")).toBe(false);
+		expect(root.querySelector('.hdocs-bar [aria-label="Compare layout"]').getAttribute("aria-pressed")).toBe("false");
+		await click(root.querySelector('[aria-label="Compare layout"]'));
+		expect(tab.current).toEqual({ page: "agents/reusable", layout: "b" });
+		expect(root.querySelector(".hdocs-bar")).toBeNull();
+		expect(root.querySelectorAll(".hel-tab").length).toBe(0);
+		expect(root.querySelector('.hdocs-nav [aria-label="Compare layout"]').getAttribute("aria-pressed")).toBe("true");
+		expect([...root.querySelectorAll(".hdocs-nav .hel-toc-item.is-group")].map((b) => b.textContent).filter((t) => site.navigation.tabs.some((x) => x.title === t))).toEqual(site.navigation.tabs.map((t) => t.title));
+		await click(root.querySelector(".hdocs-next"));
+		expect(tab.current).toEqual({ page: "agents/subagents", layout: "b" });
+		await click(root.querySelector('[aria-label="Compare layout"]'));
+		expect(tab.current).toEqual({ page: "agents/subagents" });
+		expect(root.querySelector(".hdocs-bar")).not.toBeNull();
+		await tab.back();
+		expect(root.querySelector(".hdocs-app").classList.contains("is-layout-b")).toBe(true);
+		await tab.back();
+		await tab.back();
+		expect(tab.current).toEqual({ page: "agents/reusable" });
+		expect(root.querySelector(".hdocs-app").classList.contains("is-layout-b")).toBe(false);
+	});
+
+	it("opens straight in layout B from a link, and finds a page by its words", async () => {
+		const { tab } = await open({ params: { layout: "b" } });
+		expect(root.querySelector(".hdocs-app").classList.contains("is-layout-b")).toBe(true);
+		expect(title()).toBe("Quickstart");
+		expect(site.index.length).toBe(site.pages.length);
+		const box = root.querySelector(".hdocs-find");
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+		const input = box.querySelector("input");
+		input.value = "work queue";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		expect(box.querySelector(".hel-list-row-title").textContent).toBe("Work Queue");
+		await click(box.querySelector(".hel-list-row"));
+		expect(tab.current).toEqual({ page: "ship/queue", layout: "b" });
 	});
 
 	it("draws in a sidebar and an embed", async () => {
 		for (const placement of ["sidebar", "embed"]) {
 			await open({ placement });
-			expect(title()).toBe("Overview");
+			expect(title()).toBe("Quickstart");
 			cleanup(); root.remove(); cleanup = null;
 		}
 	});

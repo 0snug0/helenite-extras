@@ -1,14 +1,102 @@
 ---
 title: "Properties and boards"
-description: "Edit a note's properties in a form, and turn notes into a Kanban board."
+description: "Edit a note's properties as typed fields, and keep a Kanban board in a single note."
 ---
 
-Frontmatter shows as editable properties. The Kanban plugin builds a board whose cards are notes, so moving a card edits the note.
+Properties are the YAML block at the top of a note. Helenite shows them as fields you can edit without touching the YAML. A board is a note in the Kanban format, shown as lists of cards.
 
-- Typed property editor
-- Kanban boards from notes
+## Edit properties
 
-**Where it lives**
+The **Properties** panel opens in the right sidebar and follows the note you are working in. Open it at any time with the command **Properties: Show file properties**.
 
-- `core-properties`
-- `helenite-kanban`
+<Frame caption="The Properties panel beside the note it belongs to.">
+  ![A note called Reading list open in the editor, with the Properties panel in the right sidebar showing the properties type, tags, updated, rating and done, and an Add property row](/images/properties.webp)
+</Frame>
+
+| To | Do this |
+| --- | --- |
+| Add a property | Click **Add property**, type a name and press Enter. |
+| Change a value | Edit the field. The note's YAML is updated. |
+| Rename a property | Edit its name. |
+| Change its type | Click the icon to the left of the name and pick a type. |
+| Reorder | Drag a row onto another. |
+| Remove | Click **Delete property** at the end of the row. |
+
+If the YAML cannot be parsed, the panel shows **Invalid properties** with the error and an **Open as source** button, so you can fix the text by hand.
+
+## Property types
+
+| Type | Holds |
+| --- | --- |
+| **Text** | One line of text. A wikilink or a web address is shown as a link. |
+| **List** | Several values, shown as pills. |
+| **Number** | A number. |
+| **Checkbox** | True or false. |
+| **Date** | A date, as `YYYY-MM-DD`. |
+| **Date & time** | A date and time, as `YYYY-MM-DDTHH:MM`. |
+| **Tags** | The note's tags. |
+| **Aliases** | Other names the quick switcher finds the note by. |
+
+Helenite guesses a type from the value. When you pick one yourself, the choice is saved for that property name across the vault, and the value is converted where it can be: a comma-separated text becomes a list, for example.
+
+## Properties inside the note
+
+By default the block is hidden in reading view and collapsed to a one-line **Properties (n)** bar in Live Preview. Source mode always shows the raw YAML. Change this in **Settings**, **Properties**:
+
+| Setting | Options | Default |
+| --- | --- | --- |
+| **Properties in reading view** | **Hidden**, **Collapsed**, **Shown** | **Hidden** |
+| **Properties in Live Preview** | **Hidden**, **Collapsed**, **Shown** | **Collapsed** |
+
+To override the setting for one note, add this property to it:
+
+```yaml
+helenite.frontmatter: shown
+```
+
+## Kanban boards
+
+Boards come from the **Kanban** plugin, which is not built in. Install it from **Community plugins and themes**, where it is listed under **Helenite extras**. It reads and writes the same note format as the Obsidian Kanban plugin, so a board made in either app opens in the other.
+
+A board is one note. Each list is a heading and each card is a checklist item under it. Moving a card moves that line within the note.
+
+```markdown Roadmap.md
+---
+
+kanban-plugin: board
+
+---
+
+## To do
+
+- [ ] Write the brief
+
+## Done
+
+**Complete**
+- [x] Pick a name
+```
+
+<Steps>
+  <Step title="Create a board">
+
+    Click **New board** on the rail, run the **New board** command, or right-click a folder in the file explorer and choose **New board**. The note starts with the lists To do, Doing and Done.
+
+  </Step>
+  <Step title="Add lists and cards">
+
+    Use **Add list** above the board and **Add a card** under a list. Drag a card to another list or another place in its list.
+
+  </Step>
+  <Step title="Use the menus">
+
+    A list's menu has **Rename list**, **Set card limit**, **Mark cards in this list as done**, **Archive done cards**, **Move list left**, **Move list right** and **Delete list**. A card's menu has **Edit card**, **Move card to list**, **Move to top**, **Move to bottom**, **Archive card** and **Delete card**. Archived cards come back from **Archived cards**.
+
+  </Step>
+</Steps>
+
+A board note opens as a board. To see its markdown, click **Open as markdown** in the tab header or run **Switch between board and markdown**.
+
+## Related
+
+[Markdown first](/write/markdown) · [Plugins and themes](/start/plugins-and-themes) · [Data files](/write/data-files)

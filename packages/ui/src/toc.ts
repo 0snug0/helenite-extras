@@ -7,6 +7,11 @@ export interface TocItem {
   id: string;
   text: string;
   level?: number;
+  /**
+   * A group row: it shows a chevron and folds the deeper entries that follow it, up to the next entry at its own level
+   * or above. Choosing it folds or unfolds; it does not call `onSelect`.
+   */
+  group?: boolean;
 }
 
 /**
@@ -27,6 +32,10 @@ export interface TocOptions {
   /** What the list says when `items` is empty. Default "No entries". */
   empty?: string;
   onSelect?: (id: string) => void;
+  /** The ids of the groups that start folded. A group holding the active entry is open whatever this says. */
+  collapsedGroups?: string[];
+  /** Called after a group row is folded or unfolded by the reader, so you can keep the state (and hand it back as `collapsedGroups`). */
+  onGroupToggle?: (id: string, collapsed: boolean) => void;
   /**
    * Called when the head is clicked with the state asked for. With it, nothing changes until you call `setCollapsed`;
    * without it, the head folds and unfolds the panel itself.
@@ -44,6 +53,7 @@ export interface TocHandle {
   setActive(id: string | null): void;
   setVariant(variant: TocVariant): void;
   setCollapsed(collapsed: boolean): void;
+  setCollapsedGroups(ids: string[]): void;
 }
 
 let lists = 0;
@@ -66,6 +76,7 @@ export function toc(parent: HTMLElement, o: TocOptions): TocHandle {
   let active = o.active ?? null;
   let variant: TocVariant = o.variant ?? "panel";
   let collapsed = o.collapsed ?? false;
+  let folded = new Set(o.collapsedGroups ?? []);
 
   const drawHead = (): void => {
     head.replaceChildren();
@@ -94,16 +105,79 @@ export function toc(parent: HTMLElement, o: TocOptions): TocHandle {
     for (const item of items) {
       const depth = String(level(item) - 1);
       const row = make(make(list, "li", []), "button", ["hel-toc-item"]);
+      if (item.group) {
+        row.classList.add("is-group");
+        renderIcon(make(row, "span", ["hel-toc-group-chevron"]), "chevron-down");
+      }
       make(row, "span", ["hel-toc-text"], item.text);
       row.setAttribute("type", "button");
       row.dataset.id = item.id;
       row.style.setProperty("--hel-toc-depth", depth);
-      row.addEventListener("click", () => o.onSelect?.(item.id));
+      if (item.group) {
+        row.addEventListener("click", () => toggleGroup(item.id));
+        row.addEventListener("keydown", (e) => {
+          const open = row.getAttribute("aria-expanded") === "true";
+          if ((e.key === "ArrowLeft" && open) || (e.key === "ArrowRight" && !open)) {
+            e.preventDefault();
+            toggleGroup(item.id);
+          }
+        });
+      } else {
+        row.addEventListener("click", () => o.onSelect?.(item.id));
+      }
       const tick = make(ticks, "span", ["hel-toc-tick"]);
       tick.dataset.id = item.id;
       tick.style.setProperty("--hel-toc-depth", depth);
     }
+    fold();
     mark(true);
+  };
+
+  /** The groups above each entry, nearest last: a group holds the deeper entries after it, up to the next at its level or above. */
+  const groupsOver = (): string[][] => {
+    const open: TocItem[] = [];
+    return items.map((item) => {
+      while (open.length && level(open[open.length - 1]) >= level(item)) open.pop();
+      const over = open.map((g) => g.id);
+      if (item.group) open.push(item);
+      return over;
+    });
+  };
+
+  /** The groups the active entry sits under, which stay open whatever was asked. */
+  const heldOpen = (over: string[][]): Set<string> => {
+    const at = items.findIndex((item) => item.id === active);
+    return new Set(at < 0 ? [] : over[at]);
+  };
+
+  /**
+   * Hides the entries under a folded group and says on each group row whether it is open. The ticks' list folds
+   * nothing: its group rows are plain labels.
+   */
+  const fold = (): void => {
+    const over = groupsOver();
+    const held = heldOpen(over);
+    const shut = (id: string): boolean => variant === "panel" && folded.has(id) && !held.has(id);
+    const rows = list.querySelectorAll<HTMLButtonElement>(".hel-toc-item");
+    items.forEach((item, i) => {
+      const row = rows[i];
+      if (!row) return;
+      (row.parentElement as HTMLElement).hidden = over[i].some(shut);
+      if (!item.group) return;
+      row.disabled = variant !== "panel";
+      if (variant === "panel") row.setAttribute("aria-expanded", String(!shut(item.id)));
+      else row.removeAttribute("aria-expanded");
+    });
+  };
+
+  /** A group row was chosen: fold or unfold it and say so. One that holds the active entry stays open. */
+  const toggleGroup = (id: string): void => {
+    if (variant !== "panel" || heldOpen(groupsOver()).has(id)) return;
+    const next = !folded.has(id);
+    if (next) folded.add(id);
+    else folded.delete(id);
+    fold();
+    o.onGroupToggle?.(id, next);
   };
 
   /** Marks the active entry and its tick; with `reveal`, scrolls a list that scrolls so the entry is in it. */
@@ -143,6 +217,7 @@ export function toc(parent: HTMLElement, o: TocOptions): TocHandle {
       if (focused) head.querySelector<HTMLElement>("button")?.focus();
     }
     setCollapsed(collapsed);
+    fold();
   };
 
   setVariant(variant);
@@ -155,9 +230,14 @@ export function toc(parent: HTMLElement, o: TocOptions): TocHandle {
     },
     setActive: (id) => {
       active = id;
+      fold();
       mark(true);
     },
     setVariant,
     setCollapsed,
+    setCollapsedGroups: (ids) => {
+      folded = new Set(ids);
+      fold();
+    },
   };
 }

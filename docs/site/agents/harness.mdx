@@ -3,13 +3,63 @@ title: "AI Harness"
 description: "Terminal sessions for several agent CLIs in one pane."
 ---
 
-A pane hosts real terminal sessions, so any command-line agent works. A pty host keeps sessions running while you move around the app.
+A harness is a command-line program Helenite can start in its Harness pane: a coding agent or a plain shell. Each one runs as a real terminal process, so you keep the tool you already use and its own login.
 
-- Several CLIs side by side
-- Real terminals, with a chat view over the same session
+## Supported harnesses
 
-**Where it lives**
+| Harness | Command | Notes |
+|---|---|---|
+| Shell | Your `$SHELL`, else `/bin/zsh` | Always available. No agent features. |
+| Claude Code | `claude` | Chat and terminal over one process, worktrees, Remote Control. |
+| Codex | `codex` | Chat view, Helenite's tools. |
+| Antigravity | `agy` | Chat view, Helenite's tools. |
+| OpenCode | `opencode` | Chat view, Helenite's tools. |
+| Gemini CLI | `gemini` | Chat view, Helenite's tools. |
 
-- `core-terminal`
-- `packages/pty-host`
-- `packages/harnesses`
+Helenite looks for each command on this computer. One that is missing is listed as **(not installed)** in the harness menu, with a link to its install page.
+
+## Launch options
+
+The New session composer shows the options the chosen harness supports.
+
+| Harness | Model | Effort | Permissions |
+|---|---|---|---|
+| Claude Code | Yes | Low to Max | Ask permissions, Accept edits, Plan mode, Auto, Bypass permissions |
+| Codex | From its own catalogue | Minimal to Max | Read only, Ask when needed, Never ask, Bypass permissions |
+| Antigravity | From its own list | Low to Max | Accept edits, Auto, Plan mode, Bypass permissions |
+| OpenCode | From its own list | No | Ask permissions, Plan mode, Auto approve |
+| Gemini CLI | Yes | No | Ask permissions, Accept edits, Plan mode, Bypass permissions |
+
+Your last choices are remembered per harness. A harness with more than one login also gets an **Account** choice under **Advanced**; **CLI login** uses the tool's own.
+
+## The Harness pane
+
+- The pane's **+** opens a new chat session. Cmd+T does the same while the pane is focused.
+- Right-click the **+** for **New chat session**, **New terminal**, and one entry for each non-agent harness.
+- Terminals and work queue tickets keep running when Helenite quits. Their tabs reattach when you open it again.
+
+| Command | Shortcut |
+|---|---|
+| **Terminal: New agent session…** | Cmd+Shift+N |
+| **Terminal: New agent session (no dialog)** | |
+| **Terminal: New shell** | |
+| **Terminal: Focus** | Ctrl+` |
+| **Terminal: Find** | |
+
+## Settings
+
+**Settings → Claude & harnesses**, under **You**, has everything in one page.
+
+| Setting | What it does |
+|---|---|
+| **Default harness and model** | The harness a new session starts with, and its model. |
+| **When a new harness is installed** | **Allow in all vaults** or **Ask me first**. |
+| **Allow Bypass permissions** | Per harness. Off: no session or agent of it skips approvals, in any vault. |
+| **+ Add a custom harness command** | Adds a command of your own. It runs in a terminal and is allowed in all vaults until you change it. |
+| **Ask before opening links** | On: a dialog shows a link's real address before it opens. |
+| **Background sessions** | Lists what runs in the background and stops it. They serve every vault. |
+| **Font size**, **Scrollback lines**, **GPU rendering (WebGL)** | Terminal display. Scrollback and WebGL apply to new terminals. |
+
+Each harness has a card, where you choose which vaults may use it.
+
+Related: [Chat over Claude Code](/agents/chat) · [IDE and MCP bridge](/agents/ide) · [Accounts](/ship/accounts) · [Usage and logs](/ship/usage)

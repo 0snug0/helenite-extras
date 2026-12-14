@@ -40,6 +40,56 @@ export function componentsUsed(source) {
 	return [...new Set([...text.matchAll(/<([A-Z][A-Za-z0-9]*)[\s/>]/g)].map((m) => m[1]))];
 }
 
+/** A heading's id from its text: lower case, accents dropped, words joined by "-", at most 60 characters. */
+export const slugOf = (text) => String(text).toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60).replace(/-+$/, "");
+
+/** The ids of a page's headings, in order and each once on the page: a repeat gets "-2", "-3"; one with no letters is "section". */
+export function headingIds(texts) {
+	const used = new Set();
+	return texts.map((text) => {
+		const base = slugOf(text) || "section";
+		let id = base;
+		for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+		used.add(id);
+		return id;
+	});
+}
+
+/** The most text kept for one section of a page in its outline (the search index is built into view.js). */
+const SECTION_TEXT = 4000;
+
+/**
+ * A remark step that reads a page's outline into `store` (by file path): each top-level `##` and `###` gets an id (set
+ * on the element, so a link can land on it) and the words under it; the words before the first one are the `lead`.
+ * Code fences are left out; a component's `title` and `caption` count as words.
+ */
+function remarkOutline(store) {
+	const textOf = (node) => (node.type === "text" || node.type === "inlineCode" ? node.value : (node.children ?? []).map(textOf).join(""));
+	const words = (node, out) => {
+		if (node.type === "code" || node.type === "mdxjsEsm" || node.type === "mdxFlowExpression" || node.type === "mdxTextExpression") return;
+		if (node.type === "text" || node.type === "inlineCode") out.push(node.value);
+		for (const a of node.attributes ?? []) if ((a.name === "title" || a.name === "caption") && typeof a.value === "string") out.push(a.value);
+		for (const child of node.children ?? []) words(child, out);
+	};
+	const squash = (list) => list.join(" ").replace(/\s+/g, " ").trim().slice(0, SECTION_TEXT);
+	return (tree, file) => {
+		const heads = tree.children.filter((n) => n.type === "heading" && (n.depth === 2 || n.depth === 3));
+		const ids = headingIds(heads.map(textOf));
+		const lead = [];
+		const sections = [];
+		for (const node of tree.children) {
+			const i = heads.indexOf(node);
+			if (i < 0) {
+				words(node, sections.length ? sections[sections.length - 1].words : lead);
+				continue;
+			}
+			node.data = { ...node.data, hProperties: { ...node.data?.hProperties, id: ids[i] } };
+			sections.push({ id: ids[i], text: textOf(node).replace(/\s+/g, " ").trim(), level: node.depth, words: [] });
+		}
+		store.set(file.path, { lead: squash(lead), headings: sections.map(({ words: w, ...h }) => ({ ...h, body: squash(w) })) });
+	};
+}
+
 /** A remark step that keeps a code fence's meta (```js app.js -> "app.js") for the renderer's code block title. */
 function remarkCodeMeta() {
 	const walk = (node) => {
@@ -52,12 +102,15 @@ function remarkCodeMeta() {
 /**
  * The Vite plugins that compile the pages. `content` is the pages' folder (relative to the project, or absolute);
  * `supported` the component names the renderer draws; `unsupported` the module whose `unsupported(name)` draws the
- * notice for any other; `kind` names the app in messages ("docs app", "site").
+ * notice for any other; `kind` names the app in messages ("docs app", "site"). With `outline`, each page also exports
+ * `outline` (`{ lead, headings: [{ id, text, level, body }] }`) and its `##` and `###` headings carry those ids.
  */
-export default function mdxPages({ content = "content", supported = new Set(), unsupported, kind = "app" } = {}) {
+export default function mdxPages({ content = "content", supported = new Set(), unsupported, kind = "app", outline = false } = {}) {
 	let root = process.cwd();
 	let dir = "";
-	const mdxPlugin = mdx({ jsxImportSource: "preact", remarkPlugins: [remarkGfm, remarkCodeMeta], development: false });
+	const outlines = new Map();
+	const mdxPlugin = mdx({ jsxImportSource: "preact", remarkPlugins: [remarkGfm, remarkCodeMeta, ...(outline ? [[remarkOutline, outlines]] : [])], development: false });
+	const compile = typeof mdxPlugin.transform === "function" ? mdxPlugin.transform : mdxPlugin.transform?.handler;
 
 	/** Inlines a local image as a data: URL, warning over IMAGE_WARN and failing over IMAGE_FAIL. */
 	const inline = (ctx, src, file) => {
@@ -99,5 +152,15 @@ export default function mdxPages({ content = "content", supported = new Set(), u
 			return { code: text, map: null };
 		},
 	};
-	return [pre, { ...mdxPlugin, enforce: "pre" }];
+	// The compiled page, with its outline added as an export once the remark step above has read it.
+	const compiled = {
+		...mdxPlugin,
+		enforce: "pre",
+		async transform(code, id, ...rest) {
+			const out = await compile.call(this, code, id, ...rest);
+			const found = outline && out ? outlines.get(id) ?? outlines.get(id.split("?")[0]) : null;
+			return found ? { ...out, code: `${out.code}\nexport const outline = ${JSON.stringify(found)};\n` } : out;
+		},
+	};
+	return [pre, compiled];
 }

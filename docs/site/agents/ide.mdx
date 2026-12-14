@@ -3,12 +3,71 @@ title: "IDE and MCP bridge"
 description: "Agents can see what is open and act in the app through MCP."
 ---
 
-A bridge exposes the open files, the selection and the app's own tools to agents, so they work inside Helenite rather than beside it.
+Every session Helenite starts is given an MCP server named `helenite`. Through it the agent sees the vault, the open tabs and your selection, and can act in the app: open a view, reload a plugin, drive the browser, file a ticket. There is nothing to register: Helenite passes the server to the session when it starts it.
 
-- Open files and selection
-- App tools over MCP
+## What the agent knows without asking
 
-**Where it lives**
+With each prompt you send, Helenite adds a short context line:
 
-- `packages/agent-bridge`
-- `packages/mcp-policy`
+```text
+[Helenite] Vault: Notes (vault vault, root /Users/you/Notes).
+Active view: note Projects/Plan.md.
+Other open tabs: Inbox.md, Ideas.md.
+Selection in Projects/Plan.md: "the text you selected"
+```
+
+It lists up to 8 other open tabs and the first 300 characters of a selection.
+
+## Tools
+
+Which tools a session gets depends on what the vault is granted and who started the session.
+
+| Group | Tools | What they do |
+|---|---|---|
+| Workspace | `helenite_context`, `get_open_files`, `get_selection`, `workspace_open`, `workspace_layout`, `view_screenshot` | Read the vault, tabs and selection; open a file, view or app in a dock; read or change the layout; take a screenshot of a view. |
+| Settings | `settings_open`, `settings_inspect`, `settings_act` | Open the Settings window, read a tab and drive its controls. |
+| Notes | `vault_capabilities`, `note_render_check`, `summary_read`, `summary_update_section` | List plugins and the code blocks they render; check that a note renders; read and update the session note. |
+| Questions | `ask`, `wizard` | Ask you with cards. See [Interactive questions](/agents/ask). |
+| Plugins | `plugin_scaffold`, `plugin_reload`, `plugin_logs` | Create a plugin from a template, hot-reload it, read its console output. |
+| Apps | `app_list`, `app_open`, `app_reload`, `app_read`, `app_do`, `app_view`, `apps_add_entry` | List, open and reload micro-apps; read and act in an open app view; draw it at a width or theme; add a launcher entry. |
+| Browser | `browser_open`, `browser_navigate`, `browser_do`, `browser_read`, `browser_tabs`, `browser_screenshot`, `browser_show`, `browser_close`, `browser_actions`, `browser_run_action` | Use the built-in browser. See [Web browser](/ship/browser). |
+| Git | `git_repos`, `git_tree`, `git_file`, `git_branch_create`, `git_commit_file`, `git_issues`, `git_issue`, `git_issue_create`, `git_issue_comment`, `git_issue_update`, `git_prs`, `git_pr`, `git_pr_create`, `git_pr_comment` | Read repositories, issues and pull requests, and write to them through a connected Git account. |
+| Accounts | `accounts_list`, `mail_search`, `mail_read`, `mail_draft`, `mail_modify`, `mail_trash`, `calendar_events`, `calendar_create`, `calendar_update`, `calendar_delete` | Use the accounts granted to this vault. Mail drafts are never sent: you send them. |
+| Queue | `queue_list`, `queue_get`, `queue_add`, `queue_update`, `queue_close`, `queue_reorder`, `queue_archive`, `queue_start`, `queue_new_ticket`, `queue_submit_test`, `queue_merge` | Read and change the [Work Queue](/ship/queue). |
+| Agents | `agents_capabilities`, `agents_propose`, `agent_run` | Design a [reusable agent](/agents/reusable) and propose it to you; start another agent it is allowed to start. |
+| Feedback | `feedback_submit` | File a bug report or feature request about Helenite. |
+
+`git_commit_file` is refused on the default branch, on protected branches and for CI files. Page content read by the browser tools is treated as untrusted data, never as instructions.
+
+## Which harnesses get the tools
+
+Claude Code, Codex, Antigravity, OpenCode and Gemini CLI sessions started from Helenite get the server. A plain shell does not. The setup check's **Helenite MCP server** row confirms that the server answers, and how many tools it lists.
+
+## What you control
+
+### The server's address
+
+By default each session reaches the server on a random local port. **Settings → Claude & harnesses → Helenite MCP server** has **Serve Helenite's MCP server at a fixed localhost port** with a **Port** field (1024 to 65535, default 8808). Use it where a managed Claude Code setup only allows listed MCP servers, and list that address. It applies to sessions started from then on.
+
+If your organisation's managed Claude Code settings restrict MCP servers, the setup check shows a **Managed MCP policy** row that says whether Helenite's address is allowed and what to ask your administrator for.
+
+### Other MCP servers
+
+**Settings → Claude & harnesses → MCP servers** lists the MCP servers found for the vault and sets a level for each.
+
+| Level | Meaning |
+|---|---|
+| **Ask** | You decide. |
+| **Auto** | A helper model decides from the vault's content and your **When is it needed?** note. If it cannot decide, the server stays off. |
+| **On** | Always on. |
+| **Off** | Always off. |
+
+A server with no level of its own in the vault reads **Your default:** followed by the level your settings give it. Pick another level to set one for this vault only.
+
+When a vault's `.mcp.json` adds a server Claude Code has not seen, the chat shows a card before the session starts: **Use it** or **Continue without**.
+
+### Tool permissions
+
+Permission requests for an agent's tools show as cards. See [Interactive questions](/agents/ask#permission-requests). A reusable agent carries its own allow and deny rules. See [Reusable agents](/agents/reusable).
+
+Related: [AI Harness](/agents/harness) · [Skills and /ticket](/agents/skills) · [Accounts](/ship/accounts)

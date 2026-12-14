@@ -1,18 +1,92 @@
 ---
 title: "Files and search"
-description: "A file explorer, a command palette, latest files and hotkeys for moving around quickly."
+description: "The file explorer, the address bar, the quick switcher, the command palette, latest files and hotkeys."
 ---
 
-Open any note with the command palette, jump back to what you touched last, and move through folders in the file explorer.
+There are two ways to get to a note: browse to it in the file explorer, or type part of its name. This page covers both, plus the command palette and how to change a keyboard shortcut.
 
-- File explorer
-- Command palette
-- Latest files
-- Configurable hotkeys
+## File explorer
 
-**Where it lives**
+The **Files** panel sits in the left sidebar and shows the vault's folders as a tree. If you closed it, run **Files: Show file explorer**.
 
-- `core-file-explorer`
-- `core-command-palette`
-- `core-latest-files`
-- `core-hotkeys`
+| To | Do this |
+| --- | --- |
+| Open a file | Click it. `⌘`-click or middle-click opens it in a new tab. |
+| Create a note | **New note** at the top of the panel, or `⌘N`. The name is ready to type over. |
+| Create a folder | **New folder** at the top of the panel. |
+| Rename | Right-click, then **Rename…**. |
+| Move | Drag the file or folder onto another folder, or onto empty space to move it to the top of the vault. |
+| Delete | Right-click, then **Delete**. Helenite asks first. |
+| Sort | **Change sort order**: by file name, modified time or created time, in either direction. |
+| Find the open note in the tree | **Reveal active file**. |
+| Close every folder | **Collapse all**. |
+
+Right-clicking a folder also offers **New note** and **New folder** inside it. Plugins can add their own items to this menu.
+
+A deleted file goes to the system trash unless you change **Settings**, **General**, **Deleted files** to **Move to vault .trash folder** or **Permanently delete**.
+
+Files and folders whose names start with a dot are not shown.
+
+## Address bar and quick switcher
+
+Every tab in the main area has an address bar, like a browser's. Press `⌘L` and type. Results come grouped: bookmarks, open tabs, notes, apps, commands, web and vaults.
+
+| Shortcut | Opens the bar on | Command |
+| --- | --- | --- |
+| `⌘L` | Everything | **Focus the address bar** |
+| `⌘O` | Notes only | **Open quick switcher** |
+| `⌘P`, or type `>` | Commands only | **Open command palette** |
+| `⌘⇧O` | Vaults only | **Switch vault** |
+
+Notes match on their name and on their aliases. If nothing has the exact name you typed, the last row offers to create a note with that name.
+
+| Key | Where the pick opens |
+| --- | --- |
+| Enter | This tab |
+| `⌘↵` | A new tab |
+| `⌘⌥↵` | A split to the right |
+
+<Note>
+Helenite has no built-in search across the text of every note. The address bar and the quick switcher match names and aliases. For full-text search, install a search plugin: see [Plugins and themes](/start/plugins-and-themes).
+</Note>
+
+## Command palette
+
+Press `⌘P` to list every command, from Helenite and from your plugins. The address bar shows a **Commands** chip. Type to filter. Commands you used recently come first, and a command's shortcut is shown beside it.
+
+<Frame caption="The command palette, filtered by the word new.">
+  ![The address bar with a Commands chip and the word new typed, above a list of commands such as New tab, New vault and Create new note, with shortcuts at the right](/images/command-palette.webp)
+</Frame>
+
+## Latest files
+
+The **Latest files** panel lists recent files in two tabs: **Opened** and **Modified**. Open it with the command **Latest files: Show**.
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Number of files** | How many files each tab lists. | 30 |
+| **Excluded paths** | Paths to leave out, one per line. `Chats/` leaves out a folder, and `*` is a wildcard. | None |
+
+## Hotkeys
+
+Change any shortcut in **Settings**, **Hotkeys**. Under **You** a binding applies to every vault. Under **This project** it applies to this vault only: see [Vaults](/write/vaults).
+
+<Steps>
+  <Step title="Find the command">
+    Type in **Filter commands…**. The list matches on a command's name.
+  </Step>
+  <Step title="Set the key">
+    Click **Customize this hotkey** (the plus) to add a binding, or click an existing one to change it. Press the keys when you see **Press hotkey…**. Esc cancels.
+  </Step>
+  <Step title="Undo it">
+    Click the **×** on a binding to delete it. To drop a change, click **Reset to built-in** under **You**, or **Use your value** under **This project**.
+  </Step>
+</Steps>
+
+If the key you pick already belongs to another command, it moves to the new one and Helenite tells you which command lost it.
+
+The default shortcuts are listed in [Shortcuts and settings](/reference/shortcuts).
+
+## Related
+
+[Windows and pop-outs](/write/windows) · [Vaults](/write/vaults) · [Data files](/write/data-files)

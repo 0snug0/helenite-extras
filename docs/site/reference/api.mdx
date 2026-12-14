@@ -1,0 +1,173 @@
+---
+title: "App API"
+description: "The api object an app's view receives: every call, what it needs and what it does."
+---
+
+Helenite loads a view's `entry` as an ES module and calls its default export with `root` (the element to draw into) and `api`. Every call on `api` is a message to the host, checked against the app's [manifest](/reference/manifest) and what you approved. A refused call rejects with an error that has a `code`.
+
+```js view.js
+export default async function mount(root, api) {
+  const notes = await api.notes.query({ from: "Books/**/*.md" });
+  root.textContent = `${notes.length} books`;
+  return () => { /* runs when the view closes */ };
+}
+```
+
+A background job gets the same `api`: its module is `export default async function run(api, { log, job })`, where `job` is the job's id. Calls marked **view only** are refused in a job.
+
+## App, view and settings
+
+These are values, and need nothing in the manifest.
+
+| Member | Meaning |
+| --- | --- |
+| `api.version` | The API version, `1`. |
+| `api.app` | `{ id, name, version }` from the manifest. |
+| `api.settings` | A frozen object: each key of the manifest's `settings`, with its saved value or its default. |
+| `api.view.id` | The id of the view. |
+| `api.view.placement` | `tab`, `embed`, `sidebar` or `dock` (`job` in a job). It follows the view when its tab moves to another pane. |
+| `api.view.onPlacement(cb)` | Calls `cb(placement)` after the view moved. Returns an unsubscribe. |
+| `api.view.params` | The params the view was opened with: a frozen map of strings, `{}` when there are none. |
+| `api.view.onNavigate(cb)` | Calls `cb(params)` when the host hands the open view new params, and on Back and Forward. Returns an unsubscribe. |
+| `api.view.page(params, { replace })` | Reports the screen the app shows, so the tab's Back and Forward walk the app's screens. `replace: true` updates the current entry (use it for the screen shown on load). |
+| `api.log(...args)` | Logs a line. |
+
+<Note>
+Every app must report its screens with `api.view.page` and draw what `api.view.onNavigate` hands back. Never draw a Back button inside an app.
+</Note>
+
+## Vault and notes
+
+| Call | Needs | Meaning |
+| --- | --- | --- |
+| `api.vault.read(path)` | `vault.read` | Resolves the file's text. |
+| `api.vault.read(path, { version: true })` | `vault.read` | Resolves `{ text, version }`. Both are `null` when the file is missing. |
+| `api.vault.write(path, text, { ifVersion })` | `vault.write` | Writes text. With `ifVersion`, only if the file is still at that version (`null`: only if it does not exist). A stale version rejects with `conflict`. |
+| `api.vault.readBytes(path)` | `vault.read` | Resolves a `Uint8Array`, up to 10 MB (`too-large`). |
+| `api.vault.writeBytes(path, data, { ifVersion })` | `vault.write` | Writes a `Uint8Array` or `ArrayBuffer`, up to 10 MB. |
+| `api.vault.list(glob)` | `vault.read` | Resolves the paths that match, among those the app may read. |
+| `api.notes.query({ from, where })` | `vault.read` | Resolves `[{ path, basename, frontmatter, mtime }]`. `from` is a glob, `where` a map of frontmatter values. |
+| `api.notes.update(path, patch)` | `vault.write` | Patches a note's frontmatter (`null` deletes a key). Resolves the new frontmatter. |
+
+A file another app provides (see `provides.files` in the manifest) is readable by the apps that use it. A write to one is checked against its rule (`denied`) and its schema (`invalid`). A `shared` file needs `ifVersion` (`version-required`).
+
+## Storage
+
+The app's own JSON store. It needs nothing in the manifest.
+
+| Call | Meaning |
+| --- | --- |
+| `api.store.get(key)` | Resolves the value, or `null`. |
+| `api.store.set(key, value)` | Saves a value. |
+| `api.store.delete(key)` | Removes a key. |
+| `api.store.all()` | Resolves every key and value. |
+
+## Network and secrets
+
+| Call | Needs | Meaning |
+| --- | --- | --- |
+| `api.net.fetch(url)` or `api.net.fetch({ url, method, headers, body, timeout, throw })` | the origin in `net` | Runs the request outside the app's frame, so CORS does not apply. Resolves `{ status, headers, text, json }`. A status of 400 or more rejects unless `throw: false`. `timeout` is in milliseconds: 30000 by default, 120000 at most. |
+| `api.net.fetch({ url, as: "bytes" })` | the origin in `net` | Resolves the body as a `Uint8Array`, up to 10 MB (`too-large`). A status of 400 or more always rejects. |
+| `api.secrets.status()` | a declared secret | Resolves a map of each secret's name to whether it is set. |
+| `api.secrets.prompt(name)` | a declared secret | Opens Helenite's own dialog to type the value. Resolves `true` when saved. |
+| `api.secrets.import(name)` | a secret with `from` | Fills the secret from the keychain item its `from` names. Resolves `true` when saved. |
+
+Write `{{secret:NAME}}` in the url, a header or a string body, and Helenite fills in the value, only for that secret's `hosts`. An app has no way to read a secret's value.
+
+## Workspace
+
+| Call | Needs | Meaning |
+| --- | --- | --- |
+| `api.workspace.openNote(path)` | `vault.read` | Opens a note. |
+| `api.workspace.openUrl(url)` | nothing | Opens an `http` or `https` link. |
+| `api.workspace.reveal(path)` | `vault.read`, a click, view only | Shows the file or folder in Finder. `not-found` when nothing is there. |
+| `api.workspace.openApp(id, { params })` | the id in `uses.opens`, or the app's own id | Opens an app, or moves an open one to `params`. |
+| `api.workspace.openInbox()` | `inbox` | Opens the Inbox cut down to this app's items. |
+
+## Interface
+
+Drawn by Helenite, outside the app's frame. These need nothing in the manifest.
+
+| Call | Meaning |
+| --- | --- |
+| `api.ui.modal(spec)` | Draws a modal over the window, labelled with the app's name. `spec` is `{ title, body, fields, actions, width }`. Resolves `{ action, values }`. One at a time (`modal-open`), at most 5 in 10 seconds (`modal-rate`). |
+| `api.ui.menu({ items, at })` | Opens a menu at a point in the frame. Resolves the chosen item's id, or `null`. |
+| `api.ui.notice(text, { kind, timeoutMs })` | Shows a notice. `kind` is `info`, `success` or `error`. `api.notify` is the same call. |
+| `api.ui.icons(names)` | Resolves the shapes of up to 100 Lucide icons. |
+| `api.ui.copy(text)` or `api.ui.copy({ png })` | Writes the clipboard on a click: up to 200,000 characters of text, or a PNG's bytes up to 10 MB. At most 10 in 10 seconds (`copy-rate`). |
+| `api.ui.print({ svg, widthMm })` | Opens the system print dialog for an SVG, up to 1 MB, `widthMm` wide (default 100). Resolves `false` if cancelled. |
+| `api.ui.saveFile({ name, data, encoding })` | Opens the system save dialog and writes `data` (up to 10 MB, `encoding` is `utf8` or `base64`) where you choose. Resolves `{ saved }`. |
+| `api.ui.overlay(on)` | Lifts the app's frame over the whole window, below a strip that names the app. Prefer `api.ui.modal`. |
+
+Most apps do not call `api.ui.modal` and `api.ui.menu` by hand: `confirm`, `prompt`, `choose`, `form` and `menu` from `@helenite/ui-kit` build the specs. See [Design-system parts](/reference/parts).
+
+## Opt-in permissions
+
+An app lists these under `permissions` in its manifest. You are asked the first time the app uses one. They work in an open view only, never in a job, and an app embedded in a note never asks.
+
+| Call | Needs | Meaning |
+| --- | --- | --- |
+| `api.permissions.query(name)` | nothing | Resolves `granted`, `denied` or `prompt` without asking. |
+| `api.permissions.request(name)` | the name in `permissions` | Asks you when the answer is `prompt`. |
+| `api.ui.readClipboard()` | `clipboard` | Resolves the clipboard's text. |
+| `api.ui.systemNotification(title, body)` | `notifications` | Shows a Mac notification titled with the app's name. `title` is 1 to 80 characters, `body` up to 200. At most 5 a minute. Resolves `false` while Helenite is in front. |
+| `api.files.pickFolder()` | `folders` | Lets you pick a folder outside the vault. Resolves `{ id, name }`, or `null`. |
+| `api.files.list(folder, path)` | `folders` | Resolves `[{ name, folder, size }]` for a picked folder's id. |
+| `api.files.read(folder, path)` | `folders` | Resolves a `Uint8Array`, up to 10 MB. Hidden files are out of reach. |
+| `api.files.write(folder, path, data)` | `folders` | Writes a string, `Uint8Array` or `ArrayBuffer`. |
+
+The other permissions unlock web platform features in the frame instead of an `api` call: `network` (`fetch` and WebSocket over `https:` and `wss:`), `camera` and `microphone` (`getUserMedia`), `location`, `screen`, `devices`, `fullscreen`, `popups`, `storage` (`localStorage`, IndexedDB) and `eval`.
+
+## Agent and inbox
+
+| Call | Needs | Meaning |
+| --- | --- | --- |
+| `api.agent.ask(text)` | `agent: true` | Pastes the text into your agent session. Resolves `true` when it was handed over. |
+| `api.agent.complete(prompt, { model, effort })` | `agent: true` | A one-shot model call through the Claude Code signed in on this computer: no tools, no saved session. Resolves the reply text. `model` is `sonnet` (default), `opus`, `haiku` or `fable`. `effort` is `low`, `medium`, `high`, `xhigh` or `max`. At most two at once per app (`busy`). |
+| `api.inbox.set(items)` | `inbox` | Replaces the app's own inbox items: `[{ id, kind, title, sub, tone, toneLabel, tag, created, params }]`. A kind the manifest does not declare is refused. |
+| `api.inbox.list()` | `inbox` | Resolves the app's own items, and the questions of sessions it started. |
+| `api.inbox.open(id)` | `inbox` | Opens one item. |
+| `api.inbox.onChange(cb)` | `inbox` | Calls `cb()` whenever the inbox changes. Returns an unsubscribe. |
+
+Opening one of the app's items in the Inbox comes back through `api.view.onNavigate` with the item's `params`.
+
+## Connectors, data and browser actions
+
+| Call | Needs | Meaning |
+| --- | --- | --- |
+| `api.connectors.<id>.<method>(...args)` | the id in `connectors` | Calls a method of a connector. `unavailable` when the connector is not installed. |
+| `api.data.list(contract)` | the contract in `data` | Resolves the contract's records. |
+| `api.data.act(contract, action, record, ...args)` | the contract in `data` | Runs an action on a record. |
+| `api.data.contracts()` | nothing | Resolves the contracts the app declared. |
+| `api.browser.run(action, inputs)` | the action in `browser` | Runs a saved browser action. Resolves `{ status, message, outputs }`. `status` is `done`, `already`, `needs-user` or `failed`. |
+
+## Calls between apps
+
+| Call | Needs | Meaning |
+| --- | --- | --- |
+| `api.apps.call(app, name, args)` | `<app>.<name>` in `uses.calls` | Sends a request to another app's service and resolves its answer. JSON, 1 MB each way and 30 seconds at most. |
+| `api.calls.handle(name, fn)` | a name in the app's own `provides.calls` | Only in the app's service. `fn(args, { caller })` answers the call. |
+
+A call rejects with one of these codes: `not-granted`, `not-installed`, `invalid-args`, `invalid-result`, `timeout` or `failed`.
+
+## Hooks in a Vite app
+
+An app made with `create-helenite --template app-vite` gets a small layer over `api` in `src/helenite`.
+
+| Preact | Vanilla | Meaning |
+| --- | --- | --- |
+| `defineApp(Component)` | `defineApp(fn)` | Wraps the app as the view's default export. |
+| `useApi()` | | The `api` object. |
+| `useRoute(defaults)` | `watchRoute(defaults, cb)`, `go(params)` | The screen the app shows. Changes go through `api.view.page`, so Back and Forward work. |
+| `useNotes({ from, where, filter, sort, limit })` | `watchNotes(spec, cb)` | Notes from `api.notes.query`. The hook returns `{ notes, loading, error, refresh }`. |
+| `useNote(path)` | | One note: `{ note, body, loading, error, update(patch) }`. |
+| `useFormat()` | `watchFormat` | The layout that fits the element's width: `narrow`, `medium` (from 480px) or `wide` (from 760px). |
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="App manifest" href="/reference/manifest">The fields that unlock these calls.</Card>
+  <Card title="Micro-apps" href="/build/apps">What an app is and where it runs.</Card>
+  <Card title="Permissions and data" href="/build/permissions">What an app may reach.</Card>
+  <Card title="Design-system parts" href="/reference/parts">The parts an app draws with.</Card>
+</CardGroup>

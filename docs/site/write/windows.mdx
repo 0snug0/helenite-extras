@@ -1,0 +1,80 @@
+---
+title: "Windows and pop-outs"
+description: "Tabs, splits, sidebars, pop-out windows and Back and Forward in every tab."
+---
+
+Helenite's window is built from panes you arrange yourself. Notes, apps, terminals and plugin views all open as tabs, and a tab can go in the main area, a sidebar, the bottom pane or a window of its own.
+
+## The parts of the window
+
+| Part | Where | What goes there |
+| --- | --- | --- |
+| Rail | The strip on the far left | Vault circles, plugin icons and your own shortcuts. |
+| Left and right sidebars | Either side of the main area | Panels such as **Files** and **Properties**. |
+| Main area | The centre | Notes, apps and other tabs, split any way you like. |
+| Harness pane | The bottom | Terminals and agent sessions. |
+
+Show or hide a part with the toggle buttons in the window's corners, or with a shortcut:
+
+| Command | Shortcut |
+| --- | --- |
+| **Toggle left sidebar** | `⌘⌥[` |
+| **Toggle right sidebar** | `⌘⌥]` |
+| **Toggle Harness pane** | `⌘J` |
+
+With the left sidebar hidden, rest the pointer on the left edge of the main area and the sidebar slides out over it. It slides back when the pointer leaves.
+
+Right-click the Harness pane's toggle to choose how wide the pane is: **Between sidebars**, **Extend under left sidebar**, **Extend under right sidebar** or **Full width**.
+
+## Tabs
+
+| To | Do this |
+| --- | --- |
+| Open a new tab | `⌘T`, or the **New tab** button at the end of the tab bar. |
+| Close the tab | `⌘W`, or middle-click it. |
+| Reopen the last closed tab | `⌘⇧T`. |
+| Go to the next or previous tab | `⌃Tab` and `⌃⇧Tab`. |
+| Go to a tab by position | `⌘1` to `⌘8`. `⌘9` goes to the last tab. |
+| Pin a tab | Right-click it, then **Pin**. A pinned tab is not closed by `⌘W`, and a file you pick from the address bar opens in another tab instead of replacing it. |
+
+## Splits
+
+Press `⌘\` for **Split right** or `⌘⇧\` for **Split down**. Move between panes with `⌘⌥` and an arrow key.
+
+You can also drag a tab:
+
+| Drop it on | Result |
+| --- | --- |
+| A tab bar | The tab moves there, at the place you drop it. |
+| The middle of a pane | The tab joins that pane's tabs. |
+| An edge of a pane | The pane splits and the tab takes that side. |
+| A sidebar | The tab becomes a panel there. Sidebar panels stack above and below each other. |
+| The rail | A shortcut to that tab. Click it to open the tab again. Drag it off the rail to remove it. |
+
+Right-click a rail shortcut for **Open**, **Open in new tab**, **Customize icon…** and **Remove from rail**.
+
+## Pop-out windows
+
+Right-click a tab and choose **Move to new window**, or run **Move current tab to new window**. The tab moves to a window of its own, with its cursor and any unsaved text intact.
+
+- To bring it back, right-click the tab and choose **Move back to main window**.
+- A pop-out window closes when its last tab leaves.
+- Pop-out windows are part of the vault's layout. They are saved with their size and position and come back when the vault opens again.
+
+A whole vault can have its own window too, so two vaults sit side by side: choose **File**, **Open Vault in New Window…**. A window shows one vault at a time. **Close Window** is `⌘⇧W`, and closing the last window quits Helenite.
+
+## Back, Forward and the address bar
+
+Each tab in the main area has its own history. **Back** and **Forward** in the tab header step through the notes and screens you visited in that tab. The shortcuts are `⌘[` and `⌘]`.
+
+Right-click **Back** or **Forward**, or press and hold it, to list up to 15 steps and jump straight to one.
+
+Next to them are **Reload** and the address bar, which shows where the tab is and opens anything by name. See [Files and search](/write/files#address-bar-and-quick-switcher).
+
+## Layouts are saved per vault
+
+Helenite saves the layout as you change it: which sidebars are open, every split and tab, pinned tabs, rail shortcuts and pop-out windows. Each vault has its own, so rearranging one vault never changes another, and a vault comes back the way you left it after a restart.
+
+## Related
+
+[Vaults](/write/vaults) · [Files and search](/write/files) · [Homepage](/write/homepage) · [Shortcuts and settings](/reference/shortcuts)

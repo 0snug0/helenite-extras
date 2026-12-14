@@ -1,0 +1,68 @@
+---
+title: "Homepage"
+description: "Choose what a new tab shows, and open a note of your choice when Helenite starts."
+---
+
+There are two ways to give a vault a starting point. The new tab page is built in and holds buttons for the things you open most. The Homepage plugin goes further and opens a note of your choice when Helenite starts.
+
+## The new tab page
+
+An empty tab shows the title **No file is open** and a short list of actions: **Create new note**, **Open a file** and **Start a new chat**. Change it in **Settings**, **New tab**. The page is saved per vault.
+
+| Setting | What it does |
+| --- | --- |
+| **Style** | **List** shows the actions as a column. **Search (like a browser home page)** shows a search box with round shortcuts under it. |
+| **Show the logo** | Shows or hides the Helenite logo. |
+| **Show the title** | Shows or hides the title. |
+| **Title** | Your own title. Leave it empty for the default. |
+
+Under **Buttons**, each built-in action has a switch. An action whose plugin is off is not shown.
+
+### Add your own buttons
+
+<Steps>
+  <Step title="Add a command or a link">
+
+    Click **Add a command** and pick any command, or click **Add a link** and enter a web address or a note name.
+
+  </Step>
+  <Step title="Name it and give it an icon">
+
+    Set the **Label** and, if you like, an **Icon**: the name of a Lucide icon, such as `star`.
+
+  </Step>
+  <Step title="Order the buttons">
+
+    Use **Move up** and **Move down** on a row. Click a row to edit the button, or **Delete** to remove it.
+
+  </Step>
+</Steps>
+
+A link to a note opens that note. A web address opens where your browser settings send links.
+
+## Open a note at startup
+
+The **Homepage** plugin is not built in. Install it from **Community plugins and themes**, where it is listed under **Helenite extras**. See [Plugins and themes](/start/plugins-and-themes).
+
+Once it is on, set it up in **Settings**, **Homepage**:
+
+| Setting | Options | Default |
+| --- | --- | --- |
+| **Open** | **A note**, or **A random note** for a different one each time. | **A note** |
+| **Note** | The note's name or path. Suggestions appear as you type. | `Home` |
+| **Create the note if it is missing** | Off shows an error instead. | On |
+| **When Helenite starts** | Opens the homepage at startup. | On |
+| **In new empty tabs** | A new tab shows the homepage instead of the new tab page. | Off |
+| **Tabs** | **Replace all open tabs**, **Replace the current tab**, or **Keep tabs, open a new one**. Pinned tabs always stay. | **Replace all open tabs** |
+| **If it is already open** | **Switch to it**, **Switch to it and reload it**, or **Open it again**. | **Switch to it** |
+| **View** | **Default**, **Reading** or **Editing**. | **Default** |
+
+To go to the homepage at any time, click **Open homepage** on the rail or run the **Open homepage** command.
+
+<Note>
+The homepage is a note. To land on an app instead, add a link or a command for it to the new tab page, or drag the app's tab onto the rail as a shortcut.
+</Note>
+
+## Related
+
+[Windows and pop-outs](/write/windows) · [Vaults](/write/vaults) · [Files and search](/write/files)

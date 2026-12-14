@@ -3,12 +3,84 @@ title: "Web browser"
 description: "A built-in browser that blocks ads and cookie banners."
 ---
 
-Open pages beside your notes. Ads and cookie prompts are blocked, and agents can read and drive the same pages.
+Helenite has a web browser in its tabs, so a page sits beside your notes and sessions. It blocks ads and hides most cookie prompts, keeps you signed in across every project, and lets an agent read or drive a page when you allow it.
 
-- Ad and cookie blocking
-- Usable by agents
+## Browse
 
-**Where it lives**
+Click the **Browser** globe in the ribbon, or run **Browser: New tab**. **Browser: Open address…** asks for an address first.
 
-- `core-web-browser`
-- `packages/web-browser`
+- The tab's header is the address bar. Type an address, or words to search for. The **Search engine** setting picks DuckDuckGo (the default), Google, Bing, Brave or Kagi.
+- The tab's Back and Forward walk the pages you visited.
+- A new tab shows your bookmarks and recent pages, unless you set a **Home page**.
+- Inside a page, Cmd+L goes to the address bar, Cmd+F finds in the page, Cmd+R reloads, and Cmd+[ and Cmd+] go back and forward.
+
+The tab's menu has **Bookmark this page…**, **Bookmarks…**, **Find in page**, **Zoom in**, **Zoom out**, **Run browser action…**, **Save page as a note**, **Copy address**, **Open in default browser**, **Developer tools** and **Browser settings**. **Save page as a note** writes the page into the **Clip folder** (default `Clippings`).
+
+Right-click a page for the same commands, with two more at the top: **Open a session** starts an agent session about the page, and **Create a ticket** files a [Work Queue](/ship/queue) ticket about it. Selected text goes along.
+
+### Where links open
+
+**Settings → Browser → Open web links in** says where web links go: **Helenite** (the default) or the **Default browser**.
+
+| Click | Opens the link |
+| --- | --- |
+| Click | Where the setting says |
+| Cmd+click | In a new Helenite browser tab, whatever the setting |
+| Cmd+Shift+click | In a browser tab in a new Helenite window |
+
+A plain click on a link in a dialog or in Settings uses the default browser.
+
+## Ad and cookie-banner blocking
+
+uBlock Origin is built in. It blocks ads and trackers on every page, in tabs and in hidden pages alike, and its filter lists update themselves.
+
+- Cookie prompts: uBlock's cookie notice lists are turned on for you, once. They mostly hide prompts. On some sites they click one of the prompt's buttons for you, sometimes reject and sometimes accept, and they do not catch every site.
+- To change the lists, open **Settings → Browser → Extensions** under **You** and press **Options** beside uBlock Origin. What you turn off stays off.
+- uBlock Origin can be turned off there, not removed.
+
+The same page adds other unpacked Chrome extensions (**From a folder…** or **From Chrome…**) and your own **User scripts and styles**. Chromium here supports part of the extension API, so some extensions do not work. There is no Web Store.
+
+## Sign-ins
+
+Every tab, project and hidden page shares one browser profile, so you sign in to a site once.
+
+- **Import sign-ins** copies cookies from Chrome, Safari, Firefox and other browsers on this Mac, for the sites you tick. Nothing is copied before you choose sites.
+- **Fill passwords from** picks a browser whose saved passwords this project may use (off by default). A key in the address bar offers the accounts saved for the site you are on. Helenite reads one password only when you pick it. **Fill history** lists the last 200 fills, never the password.
+- **Clear browsing data…** deletes cookies, cache and site storage and signs you out of every site.
+- Bookmarks and history are kept per project. History holds the last 500 pages.
+
+Camera, microphone, location and notification requests from a page are refused. A site that wants to reach an app on this computer, such as Okta Verify, asks first: **Allow** or **Block**.
+
+## What agents can do
+
+Agents cannot use the browser until you turn on **Settings → Browser → Agents can use the browser** for the project. It is off by default. A session started from a Helenite agent also needs that agent's own browser permission, **Use the built-in browser**, in the Agent manager: see [Reusable agents](/agents/reusable).
+
+With it on, a session can open pages in a hidden window or in a tab you can watch, read a page's text (the first 20,000 characters, never password fields), take a screenshot, and list your open tabs.
+
+| In a tab you opened | Helenite |
+| --- | --- |
+| Read it, take a screenshot, bring it to the front | Does it |
+| Wait, scroll or extract | Does it |
+| Click, type, select, press a key or go to an address | Asks you first |
+| Close it | Refuses |
+
+The question offers **Allow** (that one call), **Allow for this session** and **Always allow in this vault**, which cover that site only. What you always allow is listed in **Settings → Agents** under **Always allowed**.
+
+Helenite never answers a "prove you are a person" check. With **Show a hidden page on a browser check** on (the default), the page appears so you can pass it and the task carries on.
+
+## Saved actions
+
+An action is a saved list of steps (go to a page, click, type, wait, extract) that runs in a hidden window, signed in as you. None ship with Helenite. Each project keeps its own as JSON files, created with **New action…** in **Settings → Browser → Actions**.
+
+- Run one with **Browser: Run action…** or **Run browser action…** in a tab's menu.
+- An action works only on the sites it names: a step on any other address fails.
+- Agent sessions cannot edit action files.
+- A vault app can run actions it names in its manifest, after you allow them. See [Permissions and data](/build/permissions).
+
+## Turn it off
+
+**Settings → Browser → Browser in this vault** turns the browser off for one project: no tabs, commands or link handling, and no agent access. Other projects are unchanged.
+
+## Related
+
+[Work Queue](/ship/queue) · [Reusable agents](/agents/reusable) · [Shortcuts and settings](/reference/shortcuts)

@@ -3,12 +3,103 @@ title: "Interactive design docs"
 description: "Documents with wireframe, concept and mockup blocks."
 ---
 
-A design doc can sketch a screen, demo a behavior or show the real look of a screen right in the note, instead of describing it in prose.
+A design doc is a markdown note that shows a screen instead of describing it. Three code-block languages draw in the note: `wireframe` sketches a layout, `concept` runs a small demo, and `mockup` shows a screen with the app's own styles. Agents write these docs when they ask you to approve a design, and you can write them yourself.
 
-- wireframe blocks
-- concept blocks
-- mockup blocks that use the app's own styles
+## Which block to use
 
-**Where it lives**
+| You need to show | Use |
+| --- | --- |
+| Where things go: a layout, or a few screens in sequence | `wireframe` |
+| How a Helenite screen will look: spacing, controls, a popover or menu | `mockup` |
+| A behaviour you have to try to judge: filtering, a drag, a calculation | `concept` |
 
-- `core-docs`
+## wireframe
+
+A grey-box sketch written as an outline. Indentation nests, the first word of a line is the element, the rest is its text. A line that is not understood is drawn as plain text, so a wireframe cannot break.
+
+````markdown
+```wireframe
+device mobile
+screen Inbox
+  header Mail | [Compose -> New message]
+  list
+    Alice: Lunch tomorrow? -> New message
+    Bob: Q3 report
+  note Swipe left archives
+screen New message
+  header New message | [Cancel -> Inbox]
+  input To
+  textarea Message
+  [*Send -> Inbox]
+```
+````
+
+- Start with an optional `device mobile`, `device tablet` or `device desktop` (the default), then `screen <name>` for each screen.
+- Containers: `row`, `col`, `card`, `sidebar`, `main`, `header`, `footer`, `modal`, `tabs` with `tab` children, `list` and `table`.
+- Elements: `title`, `text`, `button`, `link`, `input`, `textarea`, `select`, `checkbox`, `radio`, `toggle`, `image`, `avatar`, `badge`, `divider`, `nav` and `note`.
+- `[Label]` is a button inside a line. In `header`, `footer` and `row`, ` | ` separates the left and right sides.
+- `*` before a label marks it primary, active or checked.
+- `-> Screen name` makes a button, link, tab or list item click through to that screen. A name that matches no screen is listed as a warning under the wireframe.
+
+## concept
+
+A small working demo in HTML, CSS and JavaScript, for behaviour a still picture cannot show.
+
+````markdown
+```concept
+title: Filter as you type
+height: 220
+<input id="q" placeholder="Filter…">
+<ul id="list"><li>Alpha</li><li>Beta</li><li>Gamma</li></ul>
+<script>
+  q.oninput = () => {
+    for (const li of list.children) li.hidden = !li.textContent.toLowerCase().includes(q.value.toLowerCase());
+  };
+</script>
+```
+````
+
+- Optional `title:` and `height:` lines come first (height in pixels, 80 to 1200). Without a height the box fits its content.
+- It runs in a locked-down frame with no network. Inline everything: no CDN scripts, web fonts, remote images or `fetch`. It cannot read the vault, call Helenite or navigate.
+- Put code in `<script>` blocks. Inline handlers such as `onclick="…"` and `eval` do not run. At most 30 scripts.
+- The theme's CSS variables are available, and `button`, `input` and body text are already styled, so a demo matches light and dark themes.
+
+## mockup
+
+HTML of a Helenite screen as it will be built. The block's document carries the app's own stylesheets: the theme and its tokens, the design-system parts (`hel-*` classes) and every loaded plugin's CSS. Written with the classes the build will use, a mockup looks like the build in either theme.
+
+````markdown
+```mockup
+title: Toolbar with a primary action
+width: 560
+<div class="hel-toolbar">
+  <select class="hel-select dropdown"><option>Opus</option></select>
+  <button class="hel-button">Medium</button>
+  <button class="hel-button mod-cta">Start</button>
+</div>
+```
+````
+
+- Optional `title:`, `height:` (80 to 1200) and `width:` (240 to 1600) lines come first. The width is the pane width the screen is drawn at.
+- It runs in the same locked-down frame as `concept`, with the same rules for scripts and network.
+- Use layout properties and `var(--…)` tokens only, never hand-picked colours or sizes.
+- Show and hide parts with the `hidden` attribute.
+
+Draw a design at normal width and again narrow. See [Design System](/build/design-system) and [Design-system parts](/reference/parts).
+
+## Getting a doc approved
+
+A doc can be approved in two places.
+
+- **On a ticket.** A design session attaches the doc to its ticket, which moves to **Needs you** with "Approve this design?". The doc opens rendered under **Documents**, blocks included. Select a passage and choose **Comment on this passage** to comment on one part.
+- **In a session.** The agent shows a review card with up to 12 sections of the doc. You answer each with **Looks good**, one of its options, or your own change. The doc is approved when every section is **Looks good** or its recommended option, and the agent asks again only about sections it changed.
+
+Both are described in [Review](/ship/review).
+
+<Tip>
+The blocks are drawn by the **Docs blocks** core plugin. If they show as plain code, that plugin is turned off.
+</Tip>
+
+## Related
+
+[Review](/ship/review) · [Initiatives](/ship/initiatives) · [Interactive questions](/agents/ask) · [The build loop](/build/vibe)

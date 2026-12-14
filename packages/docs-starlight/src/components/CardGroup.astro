@@ -1,0 +1,10 @@
+---
+// Mintlify's CardGroup. Starlight's grid is two columns when wide and one when narrow, so `cols` is accepted and unused.
+import { CardGrid } from '@astrojs/starlight/components';
+
+interface Props {
+  cols?: number;
+}
+---
+
+<CardGrid><slot /></CardGrid>

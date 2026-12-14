@@ -3,18 +3,136 @@ title: "Micro-apps"
 description: "Small apps that run in a sandbox and read your notes."
 ---
 
-An app is a folder with a manifest and a script. It runs in a sandboxed frame with no network and no direct access to your files; it asks for what it needs and you approve it.
+An app is a folder of plain files in your vault: a manifest, a script and a stylesheet. Helenite runs it in a sandboxed frame and hands it an `api` limited to what the manifest declares and you approved. Use an app for a dashboard or a tool built from your notes that is safe to share.
 
-The same app opens in a tab, in the sidebar or embedded in a note.
+## The folder
 
-- Sandboxed, with approved permissions
-- Tab, sidebar or embed
-- Back and Forward work in every app
+```text
+<vault>/Apps/My App/
+  app.md       the manifest (frontmatter) and the app's own notes (body)
+  view.js      export default async function mount(root, api)
+  view.css     the view's CSS
+```
 
-[Open Plugin Studio](helenite://app/plugin-studio)
+Helenite loads every folder under `Apps` that has an `app.md`, and watches it: adding an app or saving one of its files reloads it in open views. The command **Apps: Rescan apps** rescans by hand. A manifest with an error is reported for that folder, and the other apps still load.
 
-**Where it lives**
+A minimal manifest:
 
-- `core-app-host`
-- `core-apps`
-- `packages/apps-runtime`
+```yaml app.md
+---
+helenite-app: 1
+id: my-app
+name: My App
+version: 0.1.0
+description: What it does.
+views:
+  - id: main
+    title: My App
+    icon: app-window
+    entry: view.js
+    style: view.css
+    placement: [tab, embed, sidebar]
+vault: { read: ["Projects/**"] }
+---
+```
+
+The `id` is 2 to 41 lowercase letters, digits and hyphens, starting with a letter. Every key is in the [App manifest](/reference/manifest) reference.
+
+The view is an ES module. Helenite calls its default export with the element to draw into and the `api`, and runs the function it returns when the view closes:
+
+```js view.js
+export default async function mount(root, api) {
+  const notes = await api.notes.query({ from: "Projects" });
+  root.textContent = `${notes.length} notes`;
+  return () => {};
+}
+```
+
+An app with a `package.json` that has a `build` script keeps its source in `src/` and is served from `build/` in the same folder. See [create-helenite](/build/create).
+
+## The sandbox
+
+Each view runs in a frame with no Node, no access to Helenite's own page and no network of its own: `fetch`, XHR and WebSockets are blocked. Scripts load only from the app's own folder. Everything else goes through `api`, and every call is checked against the manifest.
+
+| Instead of | Use |
+|---|---|
+| `fetch` | `api.net.fetch`, for the origins listed in `net` |
+| `localStorage` | `api.store` |
+| `alert`, `confirm`, `prompt` | the `@helenite/ui-kit` dialogs, drawn by Helenite |
+| `print`, a download link | `api.ui.print`, `api.ui.saveFile` |
+
+A blocked call shows you a notice that says so. The full list of calls is in the [App API](/reference/api) reference, and what each one needs is in [Permissions and data](/build/permissions).
+
+## Where an app opens
+
+A view's `placement` lists where it may open: `tab`, `sidebar`, `dock` or `embed`. The default is `tab`.
+
+- **In a tab or a side panel**: run **Apps: Open app…**, or click the app in the Apps panel. Hold Cmd while you click, or pick **Open in split** from its menu, to open it beside the current tab.
+- **In a note**: add a code block whose language is `helenite-app`, followed by the app's id.
+
+````md
+```helenite-app my-app
+```
+````
+
+In the block's body, `view: <view id>` picks one of several views and `height: 400` sets the embed's height.
+
+An app that is not approved yet shows "was not granted its permissions" with a **Review permissions…** button.
+
+## Reading notes
+
+| Call | Returns |
+|---|---|
+| `api.notes.query({ from, where })` | The notes that match, each with `path`, `basename`, `frontmatter` and `mtime` |
+| `api.vault.read(path)`, `api.vault.list(glob)` | A file's text, and the paths that match a glob |
+| `api.notes.update(path, patch)` | Patches a note's properties. `null` deletes a key |
+| `api.vault.write(path, text)` | Writes a file |
+| `api.workspace.openNote(path)` | Opens the note in Helenite |
+
+Reads need a matching `vault.read` glob in the manifest, and writes a matching `vault.write` glob. An app built with `--template app-vite` reads notes through `useNotes` and `useNote` instead of calling these by hand.
+
+## Pages, Back and Forward
+
+Helenite only knows the screens an app reports. Report each one, and the Back and Forward buttons at the top of the tab walk them:
+
+- `api.view.page(params, { replace: true })` for the screen shown on load.
+- `api.view.page(params)` on every change of screen.
+- `api.view.onNavigate(cb)` to draw the screen that Back, Forward or a link asks for. It returns a function that unsubscribes.
+
+Never draw a Back button inside an app. An opened item, a detail screen or a wizard step is a route of its own, so the tab's Back returns to the list. The design check fails an app that draws one.
+
+## Links to a page
+
+A view opens with string params, and the app decides what they mean. The usual one is `page`.
+
+- **From a note**: put them after the id, or as lines in the block's body.
+
+  ````md
+  ```helenite-app media page=tv id=abc
+  ```
+  ````
+
+- **From an app**: `api.workspace.openApp("media", { params: { page: "tv" } })`. An app may open itself and the apps its manifest lists under `uses.opens`.
+- **From a page of a docs site or website app** (the `app-docs` and `app-site` templates): a link to `helenite://app/<id>` opens that app.
+
+The app reads them from `api.view.params` when it mounts, and from `api.view.onNavigate` when it is already open. A view takes at most 10 params. A key is a letter followed by up to 40 letters, digits, `_` or `-`. A value is 1 to 200 letters, digits or `_ . : / -`. Anything else is dropped.
+
+<Warning>
+  Treat params as read-only input. A link may open a page or highlight an item. It must never change a service or the vault.
+</Warning>
+
+## The Apps panel
+
+**Apps: Show apps** opens the Apps panel in the left sidebar. It lists every installed app, then your own entries. An app's menu has **App info**, **Change icon…**, **Edit with agent** and **Open in split**.
+
+The header has three buttons:
+
+| Button | Does |
+|---|---|
+| **New app** | Asks for a description and starts an agent session that builds the app |
+| **Add current tab** | Pins the open note or view as an entry |
+| **New entry** | Adds an entry you fill in: **Title**, **Icon** and **Target** |
+
+A target is a note path, `app:<id>`, `view:<type>` or a web address. Installed apps are listed without an entry. An entry's menu has **Edit**, **Open in split** and **Remove**, and you can drag entries to reorder them.
+
+Related: [The build loop](/build/vibe), [Design System](/build/design-system), [Publishing and addresses](/build/publish).

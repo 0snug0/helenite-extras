@@ -1,0 +1,45 @@
+---
+title: "Voice"
+description: "Dictate a prompt and have it read back, on this Mac."
+---
+
+The New session composer has two voice buttons: **Dictate** turns speech into text in the prompt, and **Read aloud** reads the prompt back. Both run on this computer. Nothing you say or write is sent anywhere.
+
+## Where the buttons are
+
+Open the **New session** tab in the Harness pane. The two icon buttons sit inside the prompt box, beside the send button. A line under the box says what is happening.
+
+The buttons are in the New session composer only, not in a running chat's message box.
+
+## Dictate
+
+<Steps>
+  <Step title="Place the caret">
+    Click in the prompt where the words should go. Dictated text is inserted at the caret, with spaces added around it.
+  </Step>
+  <Step title="Press Dictate">
+    The line under the box reads **Getting ready…**, then **Listening…** with the words heard so far.
+  </Step>
+  <Step title="Stop">
+    Press the button again (**Stop dictating**) or Esc. Starting the session also finishes the dictation first, so the last words are in the prompt.
+  </Step>
+</Steps>
+
+Dictation stops by itself when you switch to another tab or another vault takes the window, so the microphone is never left open on a tab you are not looking at.
+
+| Detail | Value |
+|---|---|
+| Recogniser | Apple's on-device speech recognition |
+| Requires | macOS 26 or later |
+| Language | The app's language, such as `en-US` |
+| First use of a language | macOS downloads its speech model once: **Downloading the speech model (once per language)…** |
+
+When dictation cannot work on this Mac, the button is disabled and its tooltip says why, for example that the language is not supported.
+
+## Read aloud
+
+Press **Read aloud** to hear the prompt. Press it again (**Stop reading**) to stop. It uses the voices installed on this computer and no others, so the text never leaves it.
+
+With an empty prompt it says **There is nothing to read yet.** With no voice installed it says so.
+
+Related: [Chat over Claude Code](/agents/chat) · [Local models and speech](/ship/local)

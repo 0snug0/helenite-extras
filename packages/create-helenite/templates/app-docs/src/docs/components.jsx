@@ -100,11 +100,14 @@ function Frame({ caption, children }) {
 	);
 }
 
-/** Every link in a page: another page changes the route, `http(s)` opens in the browser, `helenite://app/<id>` an app. */
+/**
+ * Every link in a page: another page changes the route, `#heading` jumps to a heading of this one (a step of the
+ * route too), `http(s)` opens in the browser, `helenite://app/<id>` an app.
+ */
 function A({ href, children, ...rest }) {
 	const { follow } = useContext(DocsContext);
 	const onClick = (e) => {
-		if (!href || href.startsWith("#")) return;
+		if (!href) return;
 		e.preventDefault();
 		follow(href);
 	};

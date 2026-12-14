@@ -1,0 +1,48 @@
+---
+title: "Projects"
+description: "Each vault is a project with its own tickets, sessions and settings."
+---
+
+A project is a vault: a folder you opened in Helenite. When that folder is a git repository, the Work Queue can start sessions in it. The **Projects** view lets you read another project's sessions and files without leaving the window you are in.
+
+## How a project relates to the rest
+
+| Thing | Relation to the project |
+| --- | --- |
+| Vault | The project's folder. Its notes, apps and plugins live there. See [Vaults](/write/vaults). |
+| Repository | A project that is a git repository gets queue sessions, each in its own worktree. One that is not gets none. A ticket can also name another repository listed under **Local merge**. |
+| Tickets | The Work Queue is one list for every project. A ticket's id starts with its project's key, taken from the project's name in capitals (the project "Media" files `MEDIA-1`). The board shows **This project** or **All projects**. |
+| Settings | In **Settings**, **You** holds what every project follows. **This project** holds a project's own values, which win for that project. |
+| Accounts | Each account lists the projects that may use it. See [Accounts](/ship/accounts). |
+
+A ticket can be offered to another project with **Offer to**. That project accepts or declines it.
+
+## Browse another project
+
+Open **Projects** from the ribbon, from the board's header, or run **Projects: Browse sessions and files**.
+
+<Steps>
+<Step title="Pick a project">
+The list shows every other project with its folder. With no other vault it says so: open a folder as a vault and it shows here.
+</Step>
+<Step title="Pick a session or the files">
+**Sessions** lists the project's sessions, newest first, each with its agent, worktree and model, and a status: **Working**, **Needs input**, **Idle** or **Ended**. **Search sessions** filters the list. **Files** browses the project's folder.
+</Step>
+<Step title="Read the session">
+A session has three tabs: **Chat** (what you and the agent said, with tool calls folded), **Session note**, and **Files**, which lists **Changed by this session** first. Files are read from the session's worktree while it exists.
+</Step>
+</Steps>
+
+Everything here is read-only. A running session's chat and note refresh as they grow. Each screen is a step in the tab's history, so Back and Forward walk them.
+
+To act on what you see, use the button at the top right: **Open** the project, or **Continue in** it to carry on that session in its own window.
+
+On the board under **All projects**, a ticket of another project offers **View chat** and **View files** in its card menu, which open the same view.
+
+## Switch projects
+
+Run **Switch vault** to change the project this window shows, or **Open vault in new window** to keep both open. In the vault list, **Open folder as vault…** adds a new project. See [First run and vaults](/start/first-run).
+
+## Related
+
+[Work Queue](/ship/queue) · [Vaults](/write/vaults) · [Windows and pop-outs](/write/windows)

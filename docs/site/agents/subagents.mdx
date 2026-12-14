@@ -1,14 +1,52 @@
 ---
 title: "Subagents and inbox"
-description: "Agents hand work to subagents, and results land in one inbox."
+description: "Watch the sub-agents a session spawns, and answer everything that waits on you from one inbox."
 ---
 
-Work an agent delegates shows as its own run. The Agent Inbox collects what needs you: questions, results and failures.
+Two views keep you on top of background work. **Sub-agents** shows what each sub-agent your agent spawned is doing. The **Agent inbox** collects everything that waits on you, from every session.
 
-- Subagent runs
-- One inbox for everything waiting on you
+## Sub-agents
 
-**Where it lives**
+Open the view from the ribbon (**Sub-agents**) or the command **Open sub-agents**. Until an agent spawns one, it reads **No sub-agents yet**.
 
-- `core-subagents`
-- `core-agent-inbox`
+Each sub-agent is a card:
+
+- A dot shows **Running** or **Finished**.
+- A running card shows what it is doing now. A finished one shows the start of its result.
+- Open a card for its **Prompt** (with **Copy prompt**) and its activity: the text it wrote, the tools it called and the result.
+- **Open session note** jumps to the note of the session that spawned it.
+
+**Clear finished** removes finished cards from the list.
+
+## Agent inbox
+
+Open it from the ribbon (**Agent inbox**) or the command **Open agent inbox**. The ribbon icon carries a badge while something waits.
+
+What waits is grouped by where it came from, always in this order:
+
+| Group | Source |
+|---|---|
+| **Chats** | Sessions you started. |
+| **Tickets** | Work queue sessions. |
+| **Agents** | Reusable agents. |
+| **Apps** | Apps. |
+
+Each item is marked **Asks you** or **Asks permission**. Its menu has **Go to chat**. When nothing waits, the inbox reads **Nothing is waiting on you.**
+
+## Answer without leaving your work
+
+- **Answer next pending question** (Cmd+Shift+A) opens the oldest question.
+- With **Open questions in a dialog** on, the question shows over the app in a dialog titled **Answer pending questions**. **Submit & next** answers and moves to the next one, **Snooze** puts it off, and Esc closes the dialog. A question you close stays in the inbox.
+- While Helenite is not focused, a system notification says **Claude needs your input**, with the vault and session.
+
+## Settings
+
+**Settings → Agent inbox**:
+
+| Setting | Effect |
+|---|---|
+| **Notify when Helenite is not focused** | A native notification when Claude needs your input. |
+| **Open questions in a dialog** | Show a waiting question over the app. Off: go to it in its chat or tab. |
+| **Shown in the inbox** | One switch for each feature that adds items to the inbox, such as tickets that need you. Agent questions always show. |
+
+Related: [Interactive questions](/agents/ask) · [Reusable agents](/agents/reusable) · [Work Queue](/ship/queue)

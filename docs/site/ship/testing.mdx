@@ -1,0 +1,89 @@
+---
+title: "Testing and merging"
+description: "How a finished ticket is tested and lands on the main branch."
+---
+
+A work session ends by landing its branch. There are three ways, and each project uses one: the session merges its own pull request, Helenite lands the branch through **Local merge**, or the **Testing lane** tests several tickets together and merges the ones that pass.
+
+## Which way a project uses
+
+| Project setup | What the session does | Who merges |
+| --- | --- | --- |
+| Nothing set (default), repository has a remote | Pushes, opens a pull request, waits for its checks, merges with a squash | The session |
+| **Local merge** on, repository has a remote | Commits and hands over the branch | GitHub, through a pull request Helenite opens with auto-merge on |
+| **Local merge** on, repository has no remote | Commits and hands over the branch | Helenite, into the main branch of the project's checkout |
+| **Testing lane** on (a test command is set) | Pushes, opens a pull request and submits it | The lane, after the batch passes |
+| No remote and Local merge off | Commits, then asks you | You: turn on Local merge, or merge the branch yourself |
+
+All three are set in **Settings → Work queue**, under **You**. A project's own window shows them read-only.
+
+## Local merge
+
+Turn on **Merge finished ticket branches** for a project under **Local merge**. Helenite asks you to confirm, because code an agent wrote then reaches the main branch without you reviewing it first. **Other repositories** lists repositories outside your projects, by absolute path.
+
+With a remote:
+
+- Helenite pushes the branch, opens a pull request into the **Main branch** and turns on auto-merge with the **Merge method** you chose (**Squash**, **Merge commit** or **Rebase**).
+- GitHub runs the checks the repository requires. Helenite runs none.
+- The ticket stays in **Running** with the pull request link and is marked done when GitHub merges it.
+- If the pull request is closed, loses auto-merge, conflicts with its base, waits on a review or has a failed check, the ticket moves to **Needs you** and says which.
+
+Without a remote:
+
+- Helenite merges the branch only when it merges cleanly, touches no uncommitted file in the project's checkout, and passes the optional **Check command** (run on the merged result, for up to 30 minutes).
+- It refuses, and says why, when the checkout is on another branch, a merge or rebase is unfinished there, the merge changes files outside the project's folder, or it changes agent session settings.
+- **Rebuild apps**: when the branch and the main branch both changed an app with a build step, Helenite builds it from the merged source instead of refusing over its built files.
+- When the merge changed an app or plugin of the project, the session checks it live before it closes the ticket.
+
+A conflict is the session's to fix: it merges the main branch into its own branch, resolves it, commits and hands the branch over again.
+
+<Note>
+Auto-merge needs "Allow auto-merge" turned on in the repository's GitHub settings, and the `gh` command installed and signed in.
+</Note>
+
+## The Testing lane
+
+The Testing lane runs a project's whole test suite on several ticket branches at once, so sessions only run the tests for what they changed. It is on for a project once you give it a **Test command** under **Testing lane**.
+
+| Setting | Does |
+| --- | --- |
+| **Test command** | Runs the whole suite. Empty turns the lane off for the project. |
+| **Setup command** | Runs before the tests in a fresh checkout. Optional. |
+| **After-merge command** | Runs on main after a batch lands, such as a build. Optional. |
+| **Restart command** | Runs when you press **Restart to update**. Optional. |
+| **Time limit per run** | Minutes, from 1 to 360. |
+| **Merge on pass** | Lands a passing batch without asking. Off, it waits for **Merge batch**. |
+| **Keep-both files** | Files where both sides of a conflict are kept. |
+| **Main branch** | The branch batches land on. |
+| **Runs at once** | Test runs at the same time, across every project. |
+
+How a ticket goes through it:
+
+<Steps>
+<Step title="Submit">
+The session pushes its branch, opens a pull request and submits it with `queue_submit_test`. The ticket moves to **Testing**. You can also choose **Submit for testing** in a card's menu.
+</Step>
+<Step title="Batch">
+The lane picks waiting tickets whose pull request checks are green, most urgent first, up to 10 in a batch, and tests them together on the main branch.
+</Step>
+<Step title="Pass">
+A passing batch lands on main and each ticket is marked done. With **Merge on pass** off, the batch waits for **Merge batch** or **Discard**.
+</Step>
+<Step title="Fail">
+The lane narrows down which ticket broke the run and sends it back to its session with the reason: a test failed, it conflicts with main, or its pull request checks failed. The session fixes it and submits again. A ticket sent back a third time moves to **Needs you**.
+</Step>
+</Steps>
+
+On the board you can **Pause testing** and **Resume testing**, open a batch to **Show output**, and **Cancel run**. Moving a ticket out of **Testing** withdraws it from the lane.
+
+## Installing a rebuilt app
+
+**App install** is for projects whose work is Helenite itself. Turned on for a project, a session that packaged a new build hands it to Helenite with `queue_install_app` instead of replacing the app itself. Helenite installs a build only when it is this app, signed by the same team as the running app, with a valid signature. It keeps the old app beside the new one as `Helenite.app.bak`, puts it back if the new one does not start, and relaunches. The queue marks the ticket done once the new app is running.
+
+<Warning>
+With App install on, code an agent wrote runs as Helenite, with your data, without asking you first.
+</Warning>
+
+## Related
+
+[Work Queue](/ship/queue) · [Initiatives](/ship/initiatives) · [Review](/ship/review) · [Pull requests and issues](/ship/git)

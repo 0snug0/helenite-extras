@@ -1,0 +1,55 @@
+---
+title: "Skills and /ticket"
+description: "The skills every session gets, and the /ticket command."
+---
+
+Helenite ships a Claude Code plugin that teaches an agent it is running inside Helenite: how the workspace is laid out, how to write notes that render, how to ask you things, and how to build apps and plugins the right way. Every session Helenite starts gets it, along with the `/ticket` command.
+
+## How the plugin is installed
+
+There is nothing to install or register. The plugin is part of the app, and Helenite hands it to each Claude Code session when it starts the session. It updates when the app updates.
+
+A session you start yourself in a terminal outside Helenite does not get it.
+
+For Codex, Antigravity and Gemini CLI, which read skills from disk, Helenite copies the same skills into the vault's `.agents/skills` folder when it starts a session. It refreshes only the copies it made, leaves a folder of yours with the same name alone, and keeps the copies out of git.
+
+If parts of the plugin are missing, the setup check shows an **Agent plugin** row that says so.
+
+## Skills
+
+An agent loads a skill when the task calls for it. You can also name one in your prompt, or type `/` in the New session box to pick one.
+
+| Skill | Used for |
+|---|---|
+| `helenite-idea` | The first step for anything new. Turns one line, such as "I want to track my movies", into a recommended kind, a short wizard and drawings to approve. Nothing is built before you approve. |
+| `helenite-build-workflow` | The default workflow and UI checklist for building or changing an app, plugin or theme. |
+| `helenite-app-frameworks` | Creating and building a vault app with a framework once its design is settled. |
+| `helenite-apps` | Reference for vault apps: the package format, manifest, sandbox, connectors, jobs, pages and deep links. |
+| `helenite-plugin-creator` | Turning a one-line plugin idea into a built plugin, with a short wizard for what is unclear. |
+| `helenite-plugins` | Reference for writing, changing and debugging plugin code. |
+| `helenite-docs` | Writing a document you will read and approve, with wireframe, concept and mockup blocks. |
+| `helenite-content` | Working syntax for rich notes: callouts, Mermaid, embeds, properties, Canvas, Dataview, Tasks, Kanban and more. |
+| `helenite-notes` | Session notes, question widgets and property conventions. |
+| `helenite-layout` | The workspace and dock layout, and the tools to inspect and change it. |
+| `helenite-agents` | Designing a reusable agent with you and proposing it for your approval. |
+| `ticket` | The `/ticket` command. |
+
+## /ticket
+
+`/ticket` works with the [Work Queue](/ship/queue) from any Claude Code session, in the New session box or a chat's message box.
+
+| You type | What happens |
+|---|---|
+| `/ticket` | Opens the **New ticket** dialog. |
+| `/ticket <text>` | Drafts a ticket from the text and files it, without opening the dialog. |
+| `/ticket update <id> <what to change>` | Changes a ticket: title, description, priority (0 to 5), model and more. New detail is added below the existing description. |
+| `/ticket ask <id> <question>` | Answers a question about a ticket from its status, description and log. Read only. |
+| `/ticket status <id>` | Says where the ticket is, what happened last and what it waits on. |
+
+Notes:
+
+- In the New session box, `/ticket` files the ticket and starts no session. In a chat it sends no turn. The ticket is drafted with the harness and model you have selected.
+- Instead of an id you can give a few words. One clear match is used. With several, the agent asks you to pick.
+- A session that an agent started cannot create tickets this way. It parks work with the queue's own tools instead.
+
+Related: [IDE and MCP bridge](/agents/ide) · [Work Queue](/ship/queue) · [The build loop](/build/vibe) · [Reusable agents](/agents/reusable)

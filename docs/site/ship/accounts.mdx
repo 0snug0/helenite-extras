@@ -3,25 +3,56 @@ title: "Accounts"
 description: "Connect GitHub, GitLab, Google, Apple, AWS, GCP and mail."
 ---
 
-Accounts are set up once and shared with the plugins and agents you allow, so a tool can use a connection without handling the secret.
+An account is a sign-in you set up once in Helenite and then share with the projects you choose. Plugins, apps and agents in those projects use the connection without ever handling the secret.
 
-- GitHub, GitLab, Google, Apple
-- AWS, GCP and IMAP mail
+## Account types
 
-**Where it lives**
+Add one with **Settings → Accounts → Add account**.
 
-- `core-account-github`
-- `core-account-gitlab`
-- `core-account-google`
-- `core-account-apple`
-- `core-account-aws`
-- `core-account-gcp`
-- `core-account-imap`
-- `packages/accounts`
+| Type | You give | What it provides |
+| --- | --- | --- |
+| **GitHub** | A fine-grained personal access token | Code, issues and pull requests of the repositories you chose for the token. See [Pull requests and issues](/ship/git). |
+| **GitLab** | A personal access token, and the server address when self-hosted | Code, issues and merge requests |
+| **Google** | A sign-in through your own OAuth client (below) | Gmail and Google Calendar |
+| **iCloud** | Your Apple ID email and an app-specific password | Mail and Calendar |
+| **AWS** | A profile from `~/.aws` | That identity for the `aws` CLI and SDKs, in the projects you choose |
+| **GCP** | A `gcloud` sign-in | That identity for `gcloud`, in the projects you choose |
+| **Other (IMAP)** | Email, password, IMAP host and port, and an optional CalDAV URL | Mail, and Calendar when you give the CalDAV URL |
+
+Notes on each:
+
+- **GitHub and GitLab.** In the form, tick the **Permissions** the token should have: read, or read and write, for contents, issues and pull requests. The form tells you which permissions to give the token and links to the page that creates it. Give it only those, and an expiry date. The account card shows when the token expires, and **Replace token** swaps it. Terminals do not get this token: they use your own `git` and `gh` or `glab` login.
+- **Google.** Choose **Mail**, **Calendar** or both. With **Allow changes** off, Helenite can read mail, create drafts and read the calendar. On, it can also label, archive and trash mail, and create, edit and delete events.
+- **iCloud.** Use an app-specific password, not your Apple ID password. Create one at appleid.apple.com under Sign-In and Security.
+- **AWS and GCP.** **Move and enforce** takes the profile out of `~/.aws` so only the projects you choose can use it, and saves a backup next to the original. **Add without enforcing** leaves it usable by any project. These two types are added under **You** only, because they change command-line configuration for the whole computer.
+
+## Which projects may use an account
+
+Accounts are managed in **Settings**, under **You**. Each account card has a list of projects: **All vaults**, which includes ones you create later, or the ones you tick.
+
+- A project that may use an account has full access to it: everything its credential can do.
+- A project's own **Settings → Accounts** lists what it may use. **Remove from this vault** takes the project off an account. **Connect your own account** adds one that only this project may use.
+- **Remove** on an account deletes its stored sign-in, and every project loses access.
+
+## How secrets are stored
+
+Tokens, passwords and OAuth sign-ins stay in the app's main process, encrypted in the app's data and unlocked through your macOS keychain. They are never written into a vault, and a token is never shown again after you paste it. The list of accounts and which projects may use each is a separate file that holds no credentials.
+
+Plugins, apps and agents call Helenite, and Helenite makes the request with the credential. They receive the result, not the secret.
+
+## When something asks to use an account
+
+A project can declare that it needs an account, for example a vault app that reads a calendar. When no account is shared with that project yet, Helenite shows a sheet on the app window: "*Project* asks to use *account*. This gives it full access to the account."
+
+- Choose **Use …** to share that account with the project, or **Not now**.
+- The sheet belongs to the app itself and shows only while that project is the one on screen, so a plugin or app cannot answer it for you.
+- With no account of the right kind connected, the sheet tells you to connect one in **Settings → Accounts**.
+
+Agent sessions in a project get tools for the accounts shared with it, and only for the services those accounts hold: mail (search, read, draft, label, archive, move to Trash), calendar (read, create, change, delete) and git. There is no tool that sends mail or merges code. A mail draft is saved to your Drafts folder for you to send.
 
 ## Set up a Google OAuth client
 
-A Google account signs in through your own Google OAuth client. You create it once, in Google Cloud Console, and every Google account you add uses it. Helenite asks for it on the **Connect Google** page (Settings → Accounts → Add account → Google), and only in Home.
+A Google account signs in through your own Google OAuth client. You create it once, in Google Cloud Console, and every Google account you add uses it. Helenite asks for it on the **Connect Google** page: **Settings**, under **You**, then **Accounts → Add account → Google**. The client can only be saved there, not from a project's own Accounts page.
 
 <Steps>
 <Step title="Create a Google Cloud project">
@@ -52,4 +83,10 @@ Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) and the **Clie
 While the consent screen is in **Testing**, Google signs you out every 7 days, and only the test users you listed can sign in. Work (Workspace) accounts may be blocked by your admin.
 </Warning>
 
+Changing the client later (**OAuth client…** on a Google account) signs out every Google account: each one then needs **Reconnect**.
+
 If a connector reports "set up your Google OAuth client in Settings → Accounts → Add account → Google first", no client is saved yet: follow the steps above.
+
+## Related
+
+[Pull requests and issues](/ship/git) · [Connectors](/build/connectors) · [Permissions and data](/build/permissions)

@@ -2,15 +2,42 @@
    Theme variables only, so light and dark follow Helenite. */
 .hdocs-app { container-type: inline-size; container-name: app; min-height: 100%; color: var(--text-normal); }
 
-/* Wide: the contents in a 220px column that stays put and scrolls on its own; the page beside it. */
+/* The bar: one line. The name and the tabs give way before the search box does. */
+.hdocs-bar { flex-wrap: nowrap; margin-bottom: 0; padding-inline: var(--size-4-3); }
+.hdocs-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); }
+.hdocs-app.is-wide .hdocs-bar > .hdocs-find { flex: 0 1 220px; }
+.hdocs-bar > .hel-button { flex: none; }
+/* The result list is wider than a 220px box: it grows towards the page, from the bar's end or the sidebar's start. */
+.hdocs-app.is-wide .hdocs-find > .hel-omnibox-list.hel-popover { min-width: min(320px, calc(100cqw - 2 * var(--size-4-3))); }
+.hdocs-app.is-wide .hdocs-bar > .hdocs-find > .hel-omnibox-list.hel-popover { left: auto; }
+.hdocs-app.is-wide .hdocs-nav > .hel-contents > .hdocs-find > .hel-omnibox-list.hel-popover { right: auto; }
+
+/* Wide: the contents in a 220px column that stays put and scrolls on its own; the page beside it; "On this page" at
+   the far side, a 180px panel or a column of ticks. */
+.hdocs-layout { padding-top: var(--size-4-3); }
 .hdocs-app.is-wide .hdocs-layout { display: flex; gap: var(--size-4-4); align-items: flex-start; }
-.hdocs-app.is-wide .hdocs-nav {
-	flex: 0 0 220px; position: sticky; top: var(--hdocs-top, 0px);
-	max-height: calc(100vh - var(--hdocs-top, 0px) - var(--size-4-3)); overflow: auto;
+.hdocs-app.is-wide :is(.hdocs-nav, .hdocs-otp) {
+	position: sticky; top: calc(var(--hdocs-top, 0px) + var(--size-4-3));
+	max-height: calc(100vh - var(--hdocs-top, 0px) - 2 * var(--size-4-3));
 }
+.hdocs-app.is-wide .hdocs-nav { flex: 0 0 220px; display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; z-index: 2; }
+/* The list scrolls, not the column: the search box's results (layout B) open over the page, outside the column. */
+.hdocs-app.is-wide .hdocs-nav-list { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.hdocs-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); min-height: var(--input-height); }
+.hdocs-otp.is-panel { flex: 0 0 180px; min-width: 0; overflow: auto; }
+.hdocs-otp.is-ticks { flex: none; }
+/* The ticks sit at the pane's far edge, so their list opens towards the page. */
+.hdocs-otp.is-ticks .hel-toc.is-ticks > .hel-toc-panel { inset-inline: auto 0; }
 .hdocs-page { flex: 1 1 auto; min-width: 0; max-width: var(--hel-page-readable-width); }
+.hdocs-app.is-wide .hdocs-page { margin-inline: auto; }
 .hdocs-app.is-folded .hdocs-page { margin-inline: auto; }
-.hdocs-app.is-folded .hdocs-nav { max-width: var(--hel-page-readable-width); margin: 0 auto var(--size-4-3); }
+.hdocs-app.is-folded .hdocs-layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--size-4-3); }
+.hdocs-app.is-folded :is(.hdocs-nav, .hdocs-otp.is-fold) { flex: 0 0 100%; min-width: 0; }
+.hdocs-app.is-folded .hdocs-page { flex: 1 1 0; }
+.hdocs-app.is-folded .hdocs-otp.is-ticks { position: sticky; top: calc(var(--hdocs-top, 0px) + var(--size-4-3)); }
+.hdocs-crumbs { margin-bottom: var(--size-4-2); }
+/* A heading a link lands on stops under the sticky bar. */
+.hdocs-page :is(h2, h3)[id] { scroll-margin-top: calc(var(--hdocs-top, 0px) + var(--size-4-3)); }
 
 .hdocs-desc { color: var(--text-muted); margin-top: 0; }
 .hdocs-muted { color: var(--text-muted); }
@@ -35,6 +62,7 @@
 .hdocs-step > p { margin-block: var(--size-4-1) 0; }
 .hdocs-step-title { display: block; }
 .hdocs-frame { display: grid; justify-items: center; }
+.hdocs-demo { margin-block: var(--size-4-3); }
 .hel-card.is-prose .hel-callout, .hel-card.is-prose .hel-code-frame, .hel-card.is-prose > .hel-card-body > .hel-contents > .hel-column-grid { margin-block: var(--size-4-3); }
 
 /* Previous and Next: one line each, Next at the end of the row; stacked where the pane is narrow. */

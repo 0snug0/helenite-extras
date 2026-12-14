@@ -1,0 +1,105 @@
+---
+title: "Plugins and themes"
+description: "Turn core plugins on and off, install community plugins and themes, and change the look."
+---
+
+Most of Helenite's features are core plugins you can switch on and off. You can add community plugins and themes on top, including ones written for Obsidian. This page covers the user side: where the switches are, how installing works and what you are asked to trust.
+
+## Where plugins and themes live
+
+Plugins and themes are installed once, in the `plugins` and `themes` folders of `~/.helenite`, and every vault can use them. A vault then decides for itself whether each plugin is on.
+
+Open Settings with `Cmd+,`. The switch at the top of its sidebar has two sides, **You** and **This project**, and the same pages show under both:
+
+| Settings page | Under **You** | Under **This project** |
+| --- | --- | --- |
+| **Plugins** | A **Built in** section for core plugins and a **Community** section, with one switch per plugin: your on or off, which every vault follows unless it has its own. An **In every project** row opens a list of every community plugin in every vault, with **Turn off everywhere**. | The same two sections with the on or off this vault uses. Each row says "From your settings" or "Changed for this project", and a plugin only this vault has says "Lives in this project". |
+| **Appearance** | Your look, for every vault. | This vault's own value, or yours. |
+
+Under **This project**, a changed row has a **Use your value** button that goes back to your setting. A plugin that cannot be turned off shows **Always on**.
+
+## Browse and install
+
+Click the **Community plugins** icon in the left rail, or run **Browse community plugins and themes**. The browser has four tabs: **Plugins**, **Themes**, **Apps** and **Updates**.
+
+<Steps>
+<Step title="Find it">
+
+Type in the filter box. Each row has a badge. An item the Helenite registry has checked shows **Official**, **Verified** or **Community**, and a warnings chip when the checks found any. Any other item shows where it comes from: **Helenite extras** (Helenite's own catalog) or **Obsidian** (Obsidian's community list). A plugin also shows a compatibility badge. See [Security and health signals](/community/signals).
+
+</Step>
+<Step title="Install it">
+
+Choose **Install**. Helenite shows a warning that says what this kind of item can do, its source on GitHub and where it installs to. For an item the registry has checked, it also shows the version, what the item asks for and each warning. Choose **Install plugin**, **Install theme** or **Install app** to go on.
+
+A catalog item that lives in another repository installs at the version the registry scanned. Until it is scanned, or if it failed, the row shows "Not checked yet" or "Failed checks" in place of **Install**.
+
+</Step>
+<Step title="Turn it on">
+
+A plugin is installed off. Choose **Turn on in this project** in a vault window, or **Turn on for you** under **You**. A plugin you installed runs only after you turn it on in Settings: if Helenite says "Turn (plugin) on in Settings first.", open Settings → **Plugins** and switch it on there. For a theme, pick it under Settings → **Appearance**. An app is opened from the Apps list.
+
+</Step>
+</Steps>
+
+Plugins and themes install for every vault: the warning says "every project (yours)". Apps install to the current vault's `Apps` folder. In a vault window, a plugin or theme you already have shows **Installed** instead of **Install**.
+
+The [Community Hub](/community/browse) is the other place to browse and install.
+
+## Compatibility with Obsidian plugins
+
+Helenite runs Obsidian community plugins and themes on a best-effort basis: many load and work, and some do not. The badge in the browser says what is known.
+
+| Badge | Meaning |
+| --- | --- |
+| **Works** | The compatibility list has it as working. |
+| **Partly works** | The list has it as working in part. |
+| **Known issues** | Listed with known problems in Helenite. |
+| **Native version** | Helenite has its own version of this plugin. |
+| **Untested** | It is not on the list. |
+
+## What you are asked to trust
+
+| Kind | What it can do | What Helenite asks |
+| --- | --- | --- |
+| Obsidian community plugin | Full access: every file in the vault, the network and programs on your computer. Helenite cannot sandbox it. | "Enable (name)?" with a warning. Choose **Enable anyway** to turn it on. |
+| Helenite plugin that declares permissions | What it declares, such as "Read and write files in this vault" or "Connect to (host)". | "Allow (name)?" with the list. It asks again when the list changes. |
+| Theme | CSS only. It cannot run code, but it can restyle or hide parts of the interface and load remote images or fonts. | The install warning only. |
+| Vault app | Runs in a sandboxed frame and asks for what it needs. | Opening it shows what it asks for, and you decide. See [Permissions and data](/build/permissions). |
+
+<Warning>
+Only install plugins from authors you trust. A community plugin runs with your permissions.
+</Warning>
+
+## Update a plugin
+
+Open the browser's **Updates** tab. It checks GitHub for newer releases of the plugins you installed and lists each as its installed version and the latest one. When nothing is newer it says "Everything installed here is up to date."
+
+The plugins are installed for every vault, so they are updated in Settings. Choose **Update under You**, which opens Settings → **Plugins** under **You**. There, a plugin with a newer release has an **Update to (version)** button.
+
+For a catalog item that lives in another repository, an update is offered only for a version the registry has scanned and passed.
+
+## Themes and appearance
+
+Settings → **Appearance** has three settings under **You** and under **This project**, and lists CSS snippets under **This project**:
+
+<Frame caption="Settings, Appearance, under This project: each row says whether the value is yours or changed for this vault.">
+  ![The Settings window on the Appearance page. At the top of the sidebar a switch reads You and This project, with This project selected. The sidebar lists Options (General, Appearance, Plugins, Hotkeys, New tab) and Core plugins. The page shows Base color scheme set to Light and marked Changed for this project, Themes set to None (built-in) and Font size set to 16, both marked From your settings, then a CSS snippets heading with No snippets.](/images/settings-appearance.webp)
+</Frame>
+
+| Setting | Options |
+| --- | --- |
+| **Base color scheme** | **Adapt to system**, **Dark** or **Light**. |
+| **Themes** | **None (built-in)**, or a theme you installed. |
+| **Font size** | 12 to 24. |
+| **CSS snippets** | Under **This project** only: a switch for each `.css` file in the vault's `.helenite/snippets` folder, or "No snippets". |
+
+Set a value under **You** to give every vault the same look, then change it under **This project** in a vault where you want something else. The row then says "Changed for this project".
+
+## Add a plugin by hand
+
+Put the plugin's folder in `~/.helenite/plugins/` to offer it to every vault, or in a vault's `.helenite/plugins/` for that vault only. Then switch it on under Settings → **Plugins**, in the **Community** section.
+
+## Related
+
+[Plugins](/build/plugins) · [Themes](/build/themes) · [Browse and install](/community/browse) · [Security and health signals](/community/signals)

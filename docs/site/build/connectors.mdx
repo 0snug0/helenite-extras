@@ -3,11 +3,94 @@ title: "Connectors"
 description: "Let an app use a service without ever seeing the secret."
 ---
 
-A connector describes a service. The app asks to call it and Helenite adds the credential, so the key never reaches the app.
+A connector describes one service: its addresses, where the key goes in a request, and when to retry. An app calls the connector's methods, and Helenite adds the key on the way out. The key is never readable by the app, so an app you did not write can use your services without holding your credentials.
 
-- Secrets stay outside apps
-- Described once, used by many apps
+## How a secret stays out of the app
 
-**Where it lives**
+An app never has a secret's value. It names the secret with a placeholder, and Helenite fills it in:
 
-- `extras/packages/connectors`
+```js
+await api.net.fetch({
+  url: "https://api.example.com/items",
+  headers: { Authorization: "Bearer {{secret:EXAMPLE_TOKEN}}" },
+});
+```
+
+- The request runs in Helenite, not in the app's frame.
+- A secret is bound to the hosts its manifest entry lists. Helenite refuses to send it anywhere else.
+- If the service echoes the value back, the response the app gets shows `[secret]` in its place.
+- `api.secrets.status()` says which secrets are set. Nothing returns a value.
+
+A connector does the same thing for you: it builds the address and places the key, so the app's code has no placeholders at all.
+
+## Declare a connector
+
+List the connector under `connectors`, and declare its hosts and secrets like any other:
+
+```yaml app.md
+connectors: [tmdb]
+net: ["https://api.themoviedb.org", "https://image.tmdb.org"]
+secrets:
+  - { name: TMDB_TOKEN, label: TMDB read access token, hosts: ["https://api.themoviedb.org"] }
+```
+
+Then call it:
+
+```js
+const results = await api.connectors.tmdb.searchMovie("Heat", 1995);
+```
+
+A call to a connector the manifest does not list is refused. A failed request rejects with the HTTP status. Reads are retried twice on a network error, a 429 or a 5xx. Writes are not retried.
+
+## What you are asked
+
+When the app first opens, the approval lists **Use these connectors**, **Connect to** with each origin, and **Use these keychain secrets (it never sees their values)** with the hosts each one is bound to. See [Permissions and data](/build/permissions).
+
+Set a secret's value in one of two places:
+
+- **Settings → Secrets**. Each secret has a box and a **Save** button, then **Replace** once it is set. Values are stored in the system keychain, and Helenite never shows a saved value again.
+- A dialog the app asks for with `api.secrets.prompt(name)`. Helenite draws it, so the app cannot read what you type.
+
+## Built-in connectors
+
+| Id | Service | Secret | Setting |
+|---|---|---|---|
+| `tmdb` | The Movie Database | `TMDB_TOKEN` | None |
+| `radarr` | Radarr, a movie collection manager | `RADARR_API_KEY` | `RADARR_URL`, default `http://localhost:7878` |
+| `sonarr` | Sonarr, a TV series manager | `SONARR_API_KEY` | `SONARR_URL`, default `http://localhost:8989` |
+| `sabnzbd` | SABnzbd, a Usenet downloader | `SABNZBD_API_KEY` | `SABNZBD_URL`, default `http://localhost:8080` |
+| `plex` | A Plex Media Server library | `PLEX_TOKEN` | `PLEX_URL`, default `http://localhost:32400` |
+| `letterboxd` | Public Letterboxd pages and RSS | None | `LETTERBOXD_USER` |
+| `calendar` | Read-only events from the calendar accounts granted to the vault | None | None |
+| `google-calendar` | Read-only events from the Google accounts granted to the vault | Signed in through **Settings → Accounts** | None |
+
+A connector's settings are read from the app's settings, with these defaults. The two calendar connectors use the accounts you connected: see [Accounts](/ship/accounts).
+
+## Write a connector for your vault
+
+A vault can carry its own connectors. Each one is a folder under `Connectors`, named after its id, with two files: `connector.json` and `connector.js`.
+
+```json Connectors/my-service/connector.json
+{
+  "id": "my-service",
+  "name": "My Service",
+  "description": "What it reads.",
+  "hosts": ["https://api.example.com"],
+  "settings": {},
+  "secrets": [{ "name": "MY_SERVICE_TOKEN", "label": "My Service token", "required": true, "host": "https://api.example.com" }],
+  "provides": { "watchlist": { "list": "listWatchlist" } }
+}
+```
+
+| Key | Rule |
+|---|---|
+| `id` | Lowercase letters, digits and hyphens. It must match the folder's name and may not be a built-in id. |
+| `hosts` | Bare origins, such as `https://api.example.com`. |
+| `settings` | Each with a `default` (text, a number or true/false) and a `label`. |
+| `hostSettings` | Names of settings that hold a service's address, for a service you run yourself. |
+| `secrets` | Each with a `name` in UPPER_SNAKE, a `label`, `required`, and a `host` from `hosts` or a `hostSetting`. |
+| `provides` | The kinds of data it answers, each with a `list` method and optional `actions`. |
+
+A vault connector answers a kind of data, not an app directly. Bind it in **Settings → Data sources**: under the kind of data, pick it in **Add a connector** and click **Add**. Connectors answer in the order listed, and a vault connector has a **Review** button. Its code runs in a hidden sandboxed window whose only way out is a request to its own hosts.
+
+Related: [Permissions and data](/build/permissions), [App API](/reference/api), [Accounts](/ship/accounts).

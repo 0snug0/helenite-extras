@@ -1,0 +1,61 @@
+---
+title: "Initiatives"
+description: "A goal that owns tasks, designed once and landed in one pull request."
+---
+
+An initiative is a ticket that holds a goal instead of work. Its tasks are ordinary tickets that name it as their initiative. The initiative is never started itself: its tasks run in parallel, each in its own session, and land together in one pull request. Use one when a piece of work is too large for a single session.
+
+## Create an initiative
+
+<Steps>
+<Step title="Add the goal">
+In **New ticket**, open **Advanced** and tick **Initiative**. Write the goal as the description.
+</Step>
+<Step title="Move it to Up next">
+A design session reads the code and writes one design doc for the whole initiative, in three parts: an engineering review, a design with a mockup of every screen that changes, and the split into tasks. It creates the tasks and sets which task waits on which.
+</Step>
+<Step title="Approve the design">
+The initiative moves to **Needs you** with the doc attached and the question "Approve this design?". No task is prepared or started before you approve.
+</Step>
+</Steps>
+
+You can also group existing tickets: in a ticket's details, set **Initiative** to make it a task, or use **Add a task** on the initiative's page. The manager agent's [review](/ship/review) may group open tickets that look like one piece of work.
+
+An initiative cannot belong to another initiative, and its tasks are worked in its own project.
+
+## How tasks run and land
+
+- Tasks start as any ticket does, as many at once as the queue allows, and wait on their **Blocked by** tickets.
+- Every task branch starts from the initiative's branch, `initiative/<ID>`, which holds the work of the tasks that landed before it.
+- A finished task is merged into the initiative's branch, not into the main branch, and opens no pull request of its own.
+- When the last open task lands, one pull request goes from the initiative's branch to the main branch. Its description lists every task.
+- The initiative is done when every task is finished and at least one is done. A dropped task is left out of the count.
+
+When a task finishes, the next Backlog task of the initiative that nothing blocks moves to **Up next**.
+
+## The initiative card
+
+The card shows an **Initiative** chip, how many tasks are done (for example "2 of 5 tasks done") and one line of state:
+
+| Line | Meaning |
+| --- | --- |
+| **Design not started: move it to Up next** | It is still in Backlog. |
+| **Engineering review and design running** | The design session is at work. |
+| **Design waits for your approval** | Open it and answer. |
+| **Running: …** | The named tasks have sessions. |
+| **On hold: … changes its design** | A task's design change waits for you. |
+| **Re-reviewing: … joined or changed** | New or changed tasks are being checked against the others. |
+| **Landed** | Every task is finished. |
+
+The card sits where you put it until one of its tasks is running, then in **Working** until its pull request is merged. Open it to see its **Tasks**.
+
+## Changes after approval
+
+A task that joins after the design was approved gets a change review first. Its design session says whether the task **adds** to the design or **changes** it, and asks you to approve.
+
+- A change that alters a design another task builds on, or changes the split, puts the whole initiative on hold. No other task is prepared or started, and the pull request is not opened, until you approve or drop that task. Running sessions carry on.
+- When tasks join or have a design of their own approved, the initiative is re-reviewed: a design session checks the new tasks against the others, writes a "Re-review" section in the design doc, and asks "Approve this re-review?".
+
+## Related
+
+[Work Queue](/ship/queue) · [Review](/ship/review) · [Testing and merging](/ship/testing) · [Interactive design docs](/ship/docs)

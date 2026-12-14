@@ -20,6 +20,8 @@ A website made by create-helenite (`--template app-site`). The pages are in `con
 
 - Sections: `<Hero title lead action href secondary secondaryHref>`, `<Features>` of `<Feature icon title>`, `<Faq>` of `<Question title>`, `<Cta title action href>`, and `Note`, `Info`, `Tip`, `Warning`, `Check`, `Danger`. Plain Markdown between them is drawn as prose. Any other component shows "<Name> is not shown in Helenite" and the build warns.
 - Links: `/pricing` opens a page, `https://...` opens in the browser, `helenite://app/<id>` opens an app.
+- The bar: every page in `site.json` is a tab, in order. `"tab": false` keeps a page out of the bar (the bar's button, or a link in a page, opens it). An entry with `"href"` and no `"page"` is a link among the tabs: `{ "title": "Docs", "href": "helenite://app/my-docs", "web": "/docs/" }` opens that app in Helenite and, in the web export, the address in `"web"`.
+- Sections of your own: pass them to the renderer (`<Site components={{ Pricing }} />` in `src/App.jsx`) and name them in `vite.adapter.mjs` (`site({ components: ["Pricing"] })`). `tools` adds icon buttons to the bar and `look` a layout variant (the class `is-look-<look>`).
 - Images are built into `view.js`: the build warns over 300 KB and fails over 2 MB.
 - A logo: `"logo": "mark.svg"` in `site.json` (an image in `content/`, at most 100 KB) is drawn before the name in the bar; `"logoDark"` is shown instead in a dark theme, and on the web when the visitor's system is dark. `"favicon"` is the tab icon of the web export.
 - Each page is a screen of its own, so the tab's Back and Forward buttons walk them, and a note can embed one (`page=pricing`).

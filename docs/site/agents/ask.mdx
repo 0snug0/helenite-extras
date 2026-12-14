@@ -1,13 +1,69 @@
 ---
 title: "Interactive questions"
-description: "Agents ask you with widgets in the note, not with walls of text."
+description: "Agents ask you with cards you answer in place, not with walls of text."
 ---
 
-When an agent needs a decision it draws a choice, a form or a review of a document in the session note, and your answer goes back to it.
+When an agent needs a decision, it asks with a card: a set of choices, a multi-step form, a review of a document, or a permission request. You answer with a click, and the answer goes straight back to the agent, which was waiting for it.
 
-- Choices and forms in the note
-- Document review with comments
+## Kinds of question
 
-**Where it lives**
+| Kind | What you see |
+|---|---|
+| Choice | One or more multiple-choice questions, each with 2 to 6 options. An option can carry a description and a preview, and one can be marked as recommended. Some questions accept several answers or a typed **Other**. |
+| Wizard | A form in steps. Fields are a choice, a text box, a yes or no, or a line of information. |
+| Review | A design document, section by section. See below. |
+| Permission | A tool the agent wants to use, with **Allow** and **Deny**. |
 
-- `core-ask-widgets`
+Each card can say why the agent is asking. **Decline this question** sends the agent a refusal instead of an answer.
+
+## Review a document
+
+An agent can ask you to approve a design document one section at a time.
+
+<Steps>
+  <Step title="Read each section">
+    The document's own text sits inside each section of the card, with a short summary and a list of the sections down the side. **Open the full doc** opens the note itself.
+  </Step>
+  <Step title="Decide">
+    Choose **Approve** or **Revise** for the section, or pick one of the options the agent offers. **Feedback (for Revise)** tells the agent what to change.
+  </Step>
+  <Step title="Finish">
+    **Approve all** accepts every remaining section. The agent receives your answer for each heading and whether the whole document is approved.
+  </Step>
+</Steps>
+
+Sections can be marked **Likely fine** or **Worth a look**, and **Hide likely fine** leaves only the ones that need attention.
+
+## Where questions show
+
+- In a chat session, the card is drawn inline in the chat. You can also type your answer in the message box.
+- For other sessions, the question opens as its own focused tab and closes once answered.
+- With **Open questions in a dialog** on, a waiting question shows over the app, with **Snooze** and **Submit & next**.
+- **Answer next pending question** (Cmd+Shift+A) jumps to the oldest one.
+- Everything waiting is also in the [Agent inbox](/agents/subagents).
+
+In a note, **Focus the pending question in this note** moves focus to the card.
+
+## Where answers go
+
+Your answer is returned to the agent as the result of its question. Helenite also records the question and its outcome under **Open questions** in the [session note](/agents/session-notes).
+
+A card that is no longer waiting says why: **Answered in terminal**, **Timed out** or **Declined**.
+
+## Permission requests
+
+| Answer | Effect |
+|---|---|
+| **Allow** | This one use. |
+| **Allow for this session** | The rest of the session. |
+| **Always allow in this vault** | From now on, in this vault. |
+| **Deny** | Refuses, with an optional message to Claude. |
+| **Deny and stop** | Refuses and ends the turn. |
+
+The extra answers are behind the arrow beside **Allow** and **Deny**.
+
+## Sessions followed from the phone
+
+A session with Remote Control on asks through Claude's own question prompt instead, because Helenite's cards do not show in the Claude app. The question appears on the phone and in Helenite, and the first answer wins. See [Away from the desk](/agents/away).
+
+Related: [Session notes](/agents/session-notes) · [Subagents and inbox](/agents/subagents) · [Interactive design docs](/ship/docs)

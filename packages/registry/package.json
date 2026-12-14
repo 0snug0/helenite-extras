@@ -15,6 +15,7 @@
       "types": "./src/words.d.ts",
       "default": "./src/words.js"
     },
+    "./range": "./src/range.js",
     "./fixture": "./fixtures/index.json"
   },
   "dependencies": {

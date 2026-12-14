@@ -1,8 +1,9 @@
-// One entry's screen. A card with nothing in it is left out.
-import { badge, button, callout, card, copyText, emptyState, errorState, keyValue, listRow, loadingState, openUrl, table, toolbar } from "@helenite/ui-kit";
+// One entry's screen: what it may do (Security) and how it is kept (Health), a row per signal. A signal the scan could
+// not work out says "Not checked". There is no score, and no install count.
+import { badge, button, callout, card, copyText, emptyState, errorState, keyValue, listRow, loadingState, openUrl, toolbar } from "@helenite/ui-kit";
 import { LEVELS } from "@helenite/registry/words";
 import { BADGES, installText, linkTo, screenshotsOf, sourceOf } from "./data.js";
-import { agoText, capabilityDetail, capabilityName, dayText, dependencyText, ruleName, sizeText, sortCapabilities } from "./format.js";
+import { NOT_CHECKED, agoText, asksText, checksText, dayText, dependencyText, heleniteText, networkText, ruleName, sizeText } from "./format.js";
 import { Kit } from "./kit.jsx";
 
 const add = (parent, tag, cls, text) => {
@@ -38,36 +39,37 @@ function screenshots(el, e, api) {
 	});
 }
 
-function cards(el, e) {
-	const caps = sortCapabilities(e.capabilities).filter((c) => c.id !== "full-access");
-	if (caps.length) {
-		table(card(el, { title: "What it can do" }).body, {
-			columns: [
-				{ key: "asks", title: "Asks for", cell: capabilityName },
-				{ key: "detail", title: "Detail", className: "ch-detail", cell: capabilityDetail },
-				{ key: "found", title: "Found", fit: true, cell: (c) => (c.source === "detected" ? "Detected" : "Declared") },
-			],
-			rows: caps,
-		});
+function security(el, e) {
+	const facts = e.health ?? {};
+	const body = card(el, { title: "Security" }).body;
+	keyValue(body, [
+		{ key: "Asks for", value: asksText(e.capabilities) },
+		{ key: "Network and secrets", value: networkText(e.capabilities) },
+		{ key: "Checks", value: checksText(e.findings) },
+		{ key: "Vulnerable dependencies", value: dependencyText(facts.dependencies) },
+		{ key: "Built from source here", value: facts.builtFromSource === true ? "Yes" : NOT_CHECKED },
+		{ key: "Reviewed version", value: e.version ?? NOT_CHECKED },
+	]);
+	// What the checks found, under the count.
+	for (const f of e.findings) {
+		const text = f.file ? `${f.message} (${f.file})` : f.message;
+		listRow(body, { title: ruleName(f.rule), sub: text, status: LEVELS[f.level] ?? LEVELS.warn }).title = text;
 	}
-	if (e.findings.length) {
-		const body = card(el, { title: "Checks" }).body;
-		for (const f of e.findings) {
-			const text = f.file ? `${f.message} (${f.file})` : f.message;
-			listRow(body, { title: ruleName(f.rule), sub: text, status: LEVELS[f.level] ?? LEVELS.warn }).title = text;
-		}
-	}
-	const health = e.health;
-	if (health) {
-		const facts = [
-			["Scanned version", e.version],
-			["Size", health.sizeBytes ? sizeText(health.sizeBytes) : null],
-			["Dependencies", dependencyText(health.dependencies)],
-			["Last release", agoText(health.lastRelease)],
-			["License", e.license ?? "None"],
-		];
-		keyValue(card(el, { title: "Health" }).body, facts.filter(([, v]) => v).map(([key, value]) => ({ key, value: String(value) })));
-	}
+}
+
+function upkeep(el, e) {
+	const facts = e.health ?? {};
+	keyValue(card(el, { title: "Health" }).body, [
+		{ key: "Works with Helenite", value: heleniteText(facts.helenite) },
+		{ key: "Last release", value: agoText(facts.lastRelease) ?? NOT_CHECKED },
+		{ key: "Open issues", value: Number.isInteger(facts.openIssues) ? String(facts.openIssues) : NOT_CHECKED },
+		{ key: "Last commit", value: agoText(facts.lastCommit) ?? NOT_CHECKED },
+		{ key: "License", value: e.license ?? "None" },
+		{ key: "Size", value: facts.sizeBytes ? sizeText(facts.sizeBytes) : NOT_CHECKED },
+	]);
+}
+
+function versions(el, e) {
 	if (e.changelog.length) {
 		const body = card(el, { title: "Versions" }).body;
 		for (const c of e.changelog) {
@@ -85,7 +87,9 @@ export function drawEntry(el, e, api) {
 	}
 	if (!e.deprecated) callout(el, { text: installText(e) });
 	screenshots(el, e, api);
-	cards(el, e);
+	security(el, e);
+	upkeep(el, e);
+	versions(el, e);
 }
 
 export default function Entry({ data, id, api, retry }) {

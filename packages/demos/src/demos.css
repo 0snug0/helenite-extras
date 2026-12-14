@@ -1,0 +1,40 @@
+/* The demo player: a small window (a side column and a body) over a foot with the caption and the play/pause button.
+   Colours, sizes and spacing are the theme's variables, so it follows light and dark. Its own width decides the
+   layout (a container query), so it fits a wide page and a narrow pane alike. */
+.product-demo { container-type: inline-size; display: flex; flex-direction: column; margin: 0; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-l); overflow: hidden; background: var(--background-primary); color: var(--text-normal); font-size: var(--font-ui-medium); text-align: start; }
+.product-demo-win { display: flex; flex: 1 1 auto; height: var(--product-demo-height, 300px); min-height: 0; }
+.product-demo-rail { flex: 0 0 120px; display: grid; align-content: start; gap: var(--size-2-3); padding: var(--size-4-2); overflow: hidden; background: var(--background-secondary); color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.product-demo-rail-title { color: var(--text-faint); font-weight: var(--font-semibold); }
+.product-demo-rail-item { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.product-demo-rail-item.is-active { color: var(--text-normal); font-weight: var(--font-semibold); }
+.product-demo-body { flex: 1 1 0; display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; padding: var(--size-4-3); overflow: hidden; }
+.product-demo-body > * { flex: none; }
+.product-demo-body > .hel-board { flex: 1 1 0; --hel-board-gap: var(--size-4-2); --hel-board-lane-width: calc((100% - (var(--product-demo-lanes, 3) - 1) * var(--size-4-2)) / var(--product-demo-lanes, 3)); }
+.product-demo-head { display: flex; align-items: center; gap: var(--size-4-1); color: var(--text-muted); font-size: var(--font-ui-small); }
+.product-demo-head-icon { display: inline-flex; flex: none; }
+.product-demo-head-icon .svg-icon { width: var(--icon-s); height: var(--icon-s); }
+.product-demo-head-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.product-demo-heading { font-size: var(--font-ui-large); font-weight: var(--font-semibold); }
+.product-demo-link { color: var(--text-accent); text-decoration: underline; }
+.product-demo-chips, .product-demo-choices { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }
+.product-demo-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); border-top: 1px solid var(--background-modifier-border); padding: var(--size-2-2) var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.product-demo-caption { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* Under 480px the side column goes, as in a narrow pane of the app. */
+@container (width < 480px) {
+	.product-demo-rail { display: none; }
+	.product-demo-body { padding: var(--size-4-2); }
+}
+
+/* What a step added or changed comes in; the line being typed has a caret. */
+.product-demo-in { animation: product-demo-in 320ms ease-out both; }
+.product-demo-typing::after { content: ""; display: inline-block; width: 1px; height: 1em; margin-inline-start: 1px; vertical-align: text-bottom; background: currentColor; animation: product-demo-caret 1s steps(1) infinite; }
+@keyframes product-demo-in {
+	from { opacity: 0; transform: translateY(6px); }
+}
+@keyframes product-demo-caret {
+	50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.product-demo-in, .product-demo-typing::after { animation: none; }
+}

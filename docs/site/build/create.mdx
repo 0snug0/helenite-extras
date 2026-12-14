@@ -3,12 +3,103 @@ title: "create-helenite"
 description: "A command that scaffolds a plugin, app or theme."
 ---
 
-Run it to start a Vite and Preact app, a plugin project or a theme with the right files and checks already in place. `--template app-docs` starts a docs site: pages written in Mintlify's format (`docs.json` and `.mdx`), drawn with Helenite's design-system parts.
+`create-helenite` writes a new project with the right files, build and checks already in place: a plugin, a theme, a vault app, a docs site or a website. It also submits a finished project to the Community Hub.
 
-- Plugins, apps and themes
-- Vite and Preact for apps
-- Docs sites from Mintlify-format pages
+## Run it
 
-**Where it lives**
+```bash
+npx create-helenite@latest <dir> --template <template> [--name "My thing"] [--id my-thing] [--description "What it does"]
+```
 
-- `packages/create-helenite`
+Create an app in the vault's `Apps` folder, so Helenite loads it from where it is built:
+
+```bash
+cd "<your vault>/Apps"
+npx create-helenite@latest "My App" --template app-vite --name "My App"
+```
+
+It refuses a folder that is not empty and never overwrites files. When it is done, it prints the next steps for that template.
+
+## Templates
+
+| Template | What you get |
+|---|---|
+| `app` | A vault app with no build step: `app.md`, `view.js`, `view.css` and `ui-kit.js`, a bundled copy of `@helenite/ui-kit`. |
+| `app-pages` | An app with a nav bar and two pages (Home, About) that link to each other, also with no build step. |
+| `app-vite` | An app written in `src/` with Preact and built by Vite. It starts by listing the notes it may read. |
+| `app-docs` | A docs site: pages in Mintlify's format (`docs.json` and `.mdx`) in `content/`, drawn with the design-system parts. |
+| `app-site` | A website: pages of sections (a hero, features, questions, a call to action) written in `.mdx`. |
+| `plugin` | A plugin: a command, a ribbon icon that opens a form and a settings tab, with a test and an esbuild build. |
+| `theme` | A theme: `manifest.json` and `theme.css` with variables for light and dark. |
+
+## Options
+
+| Option | Meaning |
+|---|---|
+| `--template` | One of the templates above. Required. |
+| `--name` | The display name. No slashes or line breaks, and it may not start with a dot. |
+| `--id` | The id. It defaults to the name in lowercase with hyphens, or to the folder's name. A theme has none. |
+| `--description` | One line for the plugin's manifest, the app's `app.md` or the theme's README. |
+| `--framework` | For `app-vite`: `preact` (the default) or `vanilla`. |
+| `--style` | For `app-vite`: a CSS framework, `none` (the default) or `tailwind`. |
+| `--design-system` | For `app-vite`: a component set, `none` (the default) or `modern`. |
+| `--packages` | Where the `@helenite` packages come from: `npm` (the default) or `local`, the copies that ship with create-helenite. |
+| `--packages-version` | The version of the `@helenite` packages to depend on. |
+| `--list` | Prints the frameworks, styles and design systems that exist. |
+| `--help` | Prints the usage. |
+
+`app-docs` and `app-site` are always Preact, and `--style` and `--design-system` are for `app-vite` only.
+
+## What a project contains
+
+An app built with Vite (`app-vite`, `app-docs`, `app-site`):
+
+```text
+My App/
+  app.md             the manifest
+  src/               your source
+  vite.config.mjs    the build
+  package.json       the scripts below
+  CLAUDE.md          loads rules/build-rules.md for an agent
+  rules/             the build rules and the code rules
+  scripts/           the file-size checker
+  .gitignore         node_modules/ and build/
+```
+
+`app-docs` and `app-site` add `content/` for the pages. `app.md` records the stack you chose, and **App info** in the Apps panel shows it.
+
+## Scripts
+
+| Script | Templates | Does |
+|---|---|---|
+| `npm run build` | Vite apps, `plugin` | Builds the project. |
+| `npm run watch` | Vite apps | Rebuilds on every save. |
+| `npm run dev` | `app-docs`, `app-site` | The same as `watch`. |
+| `npm run check:size` | Every project with a build | Fails when a hand-written source file is over 500 lines. |
+| `npm run build:web` | `app-docs`, `app-site` | Builds, then writes the pages as a static website into `web/`. |
+| `npm run mint` | `app-docs` | Previews `content/` in Mintlify. |
+| `npm run typecheck`, `npm test` | `plugin` | Type-checks and runs the tests. |
+| `npm run submit` | All | Runs the Community Hub's checks and prepares the listing. |
+
+## Where the build goes
+
+- **A Vite app** builds into `build/view.js` and `build/view.css` in the app's own folder. Helenite serves the app from there, and reloads the open app when `build/` changes. `build/` and `node_modules/` are git-ignored.
+- **`app` and `app-pages`** have no build: `view.js` is the source.
+- **A plugin** builds into `dist/` (`main.js` and `manifest.json`). See [Plugins](/build/plugins).
+- **`build:web`** writes `web/` in the project. It is git-ignored and is what a hosted site uploads: see [Publishing and addresses](/build/publish).
+
+`npm update @helenite/ui @helenite/ui-kit` takes a newer design system in a Vite app.
+
+## Submit a project
+
+```bash
+npm run submit -- --category Productivity
+```
+
+This is the same as `npx -y create-helenite@latest --submit . --category Productivity`. It takes `--repo owner/name`, `--author`, `--screenshot <https link>` (more than once) and `--yes`. See [Publish and update](/community/publish).
+
+## Move an old project in
+
+`npx create-helenite@latest --adopt <old-project> [--dry-run]` copies a project made with the retired `--app-dir` option into the vault's app folder. It never changes the old project.
+
+Related: [The build loop](/build/vibe), [Micro-apps](/build/apps), [Plugin Studio](/build/plugin-studio).

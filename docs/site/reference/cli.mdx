@@ -1,0 +1,176 @@
+---
+title: "Command line"
+description: "The helenite command, create-helenite, the scripts of a scaffolded project, and the design check."
+---
+
+Four tools run from a terminal: `helenite` lets a harness in your own terminal use Helenite's tools, `create-helenite` makes and submits projects, a scaffolded project has its own `npm` scripts, and the design check reads a project's code.
+
+## helenite
+
+The `helenite` command connects Claude Code or Codex, run in your own terminal, to the Helenite app. You open vaults, apps and settings in the app, not with this command.
+
+<Steps>
+  <Step title="Install the command">
+
+Open **Settings**, choose **You**, then **Claude & harnesses**. On the **Your own terminal** row, click **Install the helenite command**. Helenite writes a small script named `helenite` into `/opt/homebrew/bin` or `/usr/local/bin`, whichever it can write to first, else into `~/.local/bin`. The row then says where it is, and a notice tells you when that folder is not on your `PATH`.
+
+  </Step>
+  <Step title="Connect a harness">
+
+```bash
+helenite connect claude
+```
+
+Use `codex` in place of `claude` for Codex. The command runs the harness's own `mcp add` and adds a server named `helenite` at user level. No token or port is written into the harness's config.
+
+  </Step>
+  <Step title="Start the harness in a vault">
+
+Keep Helenite running, and start the harness inside a folder that is open in Helenite as a vault. The harness then has Helenite's tools for that vault.
+
+  </Step>
+</Steps>
+
+| Command | What it does |
+| --- | --- |
+| `helenite connect claude` | Adds Helenite's tools to Claude Code, for every folder. |
+| `helenite connect codex` | The same for Codex. |
+| `helenite mcp` | The MCP server a connected harness starts. You do not run it yourself. It needs Helenite running, and the current folder inside a vault that is open in Helenite. |
+
+Install the command again from Settings after you move the app. Helenite never replaces a `helenite` file it did not write. To disconnect a harness, run `claude mcp remove --scope user helenite` or `codex mcp remove helenite`.
+
+## create-helenite
+
+`create-helenite` scaffolds a plugin, a theme or an app from a template. Run it with `npx`, or from a checkout of the `helenite-extras` repository.
+
+```bash
+npx create-helenite "Apps/My App" --template app-vite --name "My App"
+```
+
+```bash
+node packages/create-helenite/bin.mjs "Apps/My App" --template app-vite --name "My App"
+```
+
+It never writes into a folder that holds anything. Create an app in the vault's app folder, `<vault>/Apps/<Name>`: Helenite loads it from there.
+
+### Templates
+
+| `--template` | Makes |
+| --- | --- |
+| `plugin` | A plugin: a command, a ribbon icon that opens a form, and a settings tab. Built with esbuild. |
+| `theme` | A theme: `manifest.json` and `theme.css`. |
+| `app` | A starter app with no build step: `app.md`, `view.js`, `view.css` and a bundled `ui-kit.js`. |
+| `app-pages` | A multi-page app with no build step: a nav bar and two pages that link to each other. |
+| `app-vite` | An app built with Vite into `build/view.js` and `build/view.css`. |
+| `app-docs` | A docs site: pages in `content/` (`docs.json` and `.mdx`). |
+| `app-site` | A website: pages of sections in `content/` (`site.json` and `.mdx`). |
+
+### Options
+
+| Option | Value | Default | Meaning |
+| --- | --- | --- | --- |
+| `<dir>` | a path | | The folder to create. Required. |
+| `--template` | a template name | | Which template to use. Required. |
+| `--name` | text | the id in title case | The display name. No slash or line break, and no leading dot. |
+| `--id` | text | the name in lowercase with hyphens, or the folder's name | 2 to 41 lowercase letters, digits and hyphens, starting with a letter. A plugin id may not start with `core-`. A theme has no id. |
+| `--description` | text | a line per template | One line that says what the project is. |
+| `--framework` | `preact` or `vanilla` | `preact` | The framework of a Vite app. `app-docs` and `app-site` are Preact only. |
+| `--style` | `none`, `tailwind` or a folder | `none` | A CSS framework. `app-vite` only. |
+| `--design-system` | `none`, `modern` or a folder | `none` | A component set. `app-vite` only. |
+| `--packages` | `npm` or `local` | `npm` | Where the `@helenite` packages come from: npm by version, or the copies that ship with this `create-helenite`. |
+| `--packages-version` | `X.Y.Z` | the release's version | The version of the `@helenite` packages to depend on. |
+| `--list` | | | Prints the frameworks, styles and design systems, then exits. |
+| `-h`, `--help` | | | Prints the usage, then exits. |
+
+### Move an old project in
+
+| Option | Meaning |
+| --- | --- |
+| `--adopt <old-project-dir>` | Copies the source of a project made with the removed `--app-dir` option into the vault's app folder. |
+| `--dry-run` | With `--adopt`: lists what would happen and writes nothing. |
+
+### Submit to the Community Hub
+
+```bash
+npx create-helenite --submit . --repo owner/name --category "Productivity"
+```
+
+`--submit` runs the registry's checks on a project and prints its entry file and the GitHub link that adds it. With the GitHub CLI (`gh`) installed it asks first, then opens the pull request itself.
+
+| Option | Value | Meaning |
+| --- | --- | --- |
+| `--submit` | a folder | The project to submit. Required. |
+| `--repo` | `owner/name` | The project's GitHub repository. |
+| `--category` | text | The category of the listing. |
+| `--author` | text | The author's name. |
+| `--screenshot` | a link | A screenshot. Repeat it for more. An empty value removes a listed entry's screenshots. |
+| `--yes`, `-y` | | Opens the pull request with `gh` without asking. |
+
+## Scripts in a scaffolded project
+
+Run these in the project's folder, after `npm install` where the project has a build.
+
+| Script | Templates | Does |
+| --- | --- | --- |
+| `npm run build` | `plugin`, `app-vite`, `app-docs`, `app-site` | Builds the project. A plugin writes `dist/main.js` and `dist/manifest.json`. A Vite app writes `build/view.js` and `build/view.css`. |
+| `npm run watch` | `app-vite`, `app-docs`, `app-site` | Rebuilds on every save. Helenite reloads the open app when `build/` changes. |
+| `npm run dev` | `app-docs`, `app-site` | The same as `watch`. |
+| `npm run build:web` | `app-docs`, `app-site` | Builds, then writes the pages as a static website into `web/`, for any static host. |
+| `npm run mint` | `app-docs` | Previews `content/` with Mintlify's own tool (`npx mint dev`). |
+| `npm run typecheck` | `plugin` | Type-checks with `tsc`. |
+| `npm test` | `plugin` | Runs the tests with vitest. |
+| `npm run check:size` | `plugin`, `app-vite`, `app-docs`, `app-site` | Fails when a source file under `src` is over the line limit (500 lines). |
+| `npm run submit` | every template | Runs `create-helenite --submit .` for this project. |
+
+<Tip>
+You do not have to build a Vite app by hand. **Reload** on the app in Helenite installs and builds it.
+</Tip>
+
+## Design check
+
+The design check finds where a plugin, app or theme drifts from the design system, and says what to use instead. Plugin Studio's **Check** page runs it for the projects in the open vault. From a checkout of `helenite-extras`, run it on any folder:
+
+```bash
+node scripts/design-check.mjs <folder>... [--json] [--kind plugin|app|theme|code]
+```
+
+| Argument | Meaning |
+| --- | --- |
+| `<folder>` | A folder to check. Name one or more. |
+| `--json` | Prints the results as JSON. |
+| `--kind` | Checks the folder as a `plugin`, `app`, `theme` or `code`. Left out, the kind comes from the folder's files. |
+
+Each finding is one line: `file:line  rule  reason -> use`. The last line counts the findings, the files checked and the findings ignored.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Nothing found. |
+| `1` | Findings, or a file that could not be checked. |
+| `2` | Bad usage. |
+
+### Rules
+
+| Rule | Finds |
+| --- | --- |
+| `colour` | A literal colour in CSS or code. |
+| `spacing` | A pixel value in padding, margin or gap that equals a `--size-*` token. |
+| `radius` | A pixel radius that equals a `--radius-*` token. |
+| `font` | A literal font family, size or weight that has a token. |
+| `control` | A button, input, select, table or dialog built by hand, and `alert`, `confirm` or `prompt`. |
+| `window-width` | A `@media` query on the window's width, which does not change when a panel is resized. |
+| `restyle` | A rule that changes the look of a `hel-*` class or a bare control element. |
+| `unknown` | A `hel-` class or `--hel-` variable the design system does not have. |
+| `tooltip` | A tooltip drawn by hand. |
+
+A theme is checked only for `unknown`, `root-var` (a `--hel-*` variable declared on `:root`), `part-colour` (a literal colour in a `hel-*` rule) and `obsidian-class` (`.mod-cta` or `.mod-warning` styled without a `hel-` class).
+
+To keep a finding, say why in a comment on its line or on the line above: `/* hel-ignore colour: the brand's own green */` in CSS, `// hel-ignore <rule>: reason` in code. A comment with no reason ignores nothing.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="create-helenite" href="/build/create">Scaffold a project step by step.</Card>
+  <Card title="Publish and update" href="/community/publish">List a project on the Community Hub.</Card>
+  <Card title="Plugin Studio" href="/build/plugin-studio">Create, check and publish inside Helenite.</Card>
+  <Card title="Design-system parts" href="/reference/parts">What the check tells you to use.</Card>
+</CardGroup>

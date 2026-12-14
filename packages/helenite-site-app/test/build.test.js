@@ -1,9 +1,11 @@
 // @vitest-environment node
-// The builds: Vite builds Apps/Helenite Site (not in git: CI builds it into each release), build:web writes the three pages (drawn, readable without
-// script, with the favicon and the logo), and the renderer files copied from create-helenite's app-site template are
-// still the template's, so the site draws pages the way every scaffolded site does.
+// The builds: Vite builds Apps/Helenite Site (not in git: CI builds it into each release), build:web writes the four
+// pages (drawn, readable without script, with the favicon and the logo) and copies the docs and library exports in
+// when they are built, and the renderer files copied from create-helenite's app-site template are still the
+// template's, so the site draws pages the way every scaffolded site does. src/App.jsx is the site's own: it adds the
+// site's sections (src/extra/) and the "Compare layout" button to the template's renderer.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
@@ -23,31 +25,57 @@ describe("Helenite Site builds", () => {
 		expect(read(join(out, "app.md"))).toBe(read(join(here, "app.md")));
 	});
 
-	it("build:web writes Home, Features and Download as drawn pages, with the favicon", () => {
+	it("build:web writes Home, Features, Changelog and Download as drawn pages, with the favicon", () => {
 		execFileSync(process.execPath, ["scripts/build-web.mjs"], { cwd: here, stdio: "pipe" });
 		const web = join(here, "web");
-		expect(readdirSync(web).sort()).toEqual(["download", "favicon.svg", "features", "helenite.css", "index.html", "view.css", "view.js", "web.js"]);
+		expect(readdirSync(web).sort()).toEqual(["changelog", "download", "favicon.svg", "features", "helenite.css", "index.html", "view.css", "view.js", "web.js"]);
 		const home = read(join(web, "index.html"));
 		expect(home).toContain("<title>Home · helenite</title>");
 		expect(home).toContain('<link rel="icon" href="favicon.svg">');
 		expect(home).toContain('<h1 class="hel-hero-title">Your notes, your agents and your apps, in one workspace</h1>');
 		expect(home).toMatch(/<span class="hsite-name"><img class="hsite-logo is-light"[^>]*><img class="hsite-logo is-dark"/);
 		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="features\/">Features<\/a>/);
+		// Library and Docs are plain links to the two exports beside the pages, and the live page opens them the same way.
+		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="library\/">Library<\/a>/);
+		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="docs\/">Docs<\/a>/);
+		expect(home).toContain('"apps":{"community-hub":"library/","helenite-docs":"docs/"}');
 		expect(home).toMatch(/<a class="hel-button[^"]*mod-cta"[^>]*href="download\/">/);
+		expect(home).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="features\/#write">/);
+		expect(home).toContain('aria-label="Compare layout"');
+		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(4);
 		const features = read(join(web, "features/index.html"));
-		expect(features).toContain('<h2 id="agents">Agents</h2>');
+		expect(features).toMatch(/<section [^>]*id="agents"/);
 		expect(features).toContain('<link rel="icon" href="../favicon.svg">');
+		expect(features).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="\.\.\/docs\/">/);
+		const changelog = read(join(web, "changelog/index.html"));
+		expect(changelog).toContain('<h1 class="hel-hero-title">Changelog</h1>');
 		const download = read(join(web, "download/index.html"));
 		expect(download).toContain("Not public yet");
 		expect(download).toMatch(/<a class="hel-button"[^>]*href="\.\.\/features\/">/);
 		expect(read(join(web, "favicon.svg"))).toBe(read(join(here, "content/favicon.svg")));
 	});
 
+	it("copies the docs and library exports into the site's export when they are built, and says which is not", () => {
+		const web = join(base, "web");
+		const docs = join(base, "docs-export");
+		mkdirSync(join(web, "library"), { recursive: true });
+		writeFileSync(join(web, "library/stale.html"), "old");
+		mkdirSync(join(docs, "start"), { recursive: true });
+		writeFileSync(join(docs, "index.html"), "<h1>Docs</h1>");
+		writeFileSync(join(docs, "start/index.html"), "<h1>Start</h1>");
+		const env = { ...process.env, HELENITE_SITE_EXPORTS: JSON.stringify({ docs, library: join(base, "not-built") }) };
+		const out = execFileSync(process.execPath, ["scripts/web-exports.mjs", "--web", web], { cwd: here, env, stdio: ["ignore", "pipe", "pipe"], encoding: "utf8" });
+		expect(out).toContain("copied /docs/ into web/");
+		expect(read(join(web, "docs/index.html"))).toBe("<h1>Docs</h1>");
+		expect(read(join(web, "docs/start/index.html"))).toBe("<h1>Start</h1>");
+		// An export that is not built leaves nothing behind, not even an older copy.
+		expect(existsSync(join(web, "library"))).toBe(false);
+	});
+
 	it("keeps the app-site template's renderer, MDX build and web export unchanged", () => {
 		const same = [
 			["vite.site.mjs", "app-site/vite.site.mjs"],
 			["vite.mdx.mjs", "app-docs/vite.mdx.mjs"],
-			["src/App.jsx", "app-site/src/App.jsx"],
 			["src/site/Site.jsx", "app-site/src/site/Site.jsx"],
 			["src/site/SiteBar.jsx", "app-site/src/site/SiteBar.jsx"],
 			["src/site/sections.jsx", "app-site/src/site/sections.jsx"],
