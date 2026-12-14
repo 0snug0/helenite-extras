@@ -182,6 +182,8 @@ button { font: inherit; font-size: var(--font-ui-small); color: var(--text-norma
 button:where(:hover:not(:disabled)) { background: var(--interactive-hover); }
 button:disabled { opacity: 0.5; cursor: default; }
 input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -1px; }
+/* An icon with no size of its own from its part (a search result's) is the size the app shell gives one. */
+.svg-icon { width: var(--icon-size); height: var(--icon-size); stroke-width: var(--icon-stroke); }
 table { border-collapse: collapse; }
 th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--background-modifier-border); }
 .menu { position: fixed; z-index: 50; }

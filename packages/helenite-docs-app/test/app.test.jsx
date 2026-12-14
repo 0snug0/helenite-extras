@@ -148,6 +148,62 @@ describe("Helenite Docs", () => {
 		expect(root.textContent).toContain("The board of a sample vault");
 	});
 
+	it("walks heading jumps with Back and Forward, each a step of its own", async () => {
+		const { tab } = await open({ params: { page: "agents/reusable" } });
+		const page = site.pages.find((p) => p.path === "agents/reusable");
+		expect(page.headings.length).toBeGreaterThan(1);
+		expect([...root.querySelectorAll(".hdocs-otp .hel-toc-item")].map((b) => b.textContent)).toEqual(page.headings.map((h) => h.text));
+		for (const h of page.headings) expect(root.querySelector(`.hdocs-page [id="${h.id}"]`).textContent).toBe(h.text);
+		await click(root.querySelectorAll(".hdocs-otp .hel-toc-item")[1]);
+		expect(tab.current).toEqual({ page: "agents/reusable", section: page.headings[1].id });
+		await click(root.querySelector(".hdocs-next"));
+		expect(tab.current.section).toBeUndefined();
+		await tab.back();
+		expect(title()).toBe("Reusable agents");
+		expect(root.querySelector(".hdocs-otp .hel-toc-item.is-active").textContent).toBe(page.headings[1].text);
+		await tab.back();
+		expect(tab.current).toEqual({ page: "agents/reusable" });
+		expect(root.querySelector(".hdocs-otp .hel-toc-item.is-active").textContent).toBe(page.headings[0].text);
+	});
+
+	it("switches to layout B with the Compare layout button, keeps it from page to page, and Back returns to A", async () => {
+		const { tab } = await open({ params: { page: "agents/reusable" } });
+		expect(root.querySelector(".hdocs-app").classList.contains("is-layout-b")).toBe(false);
+		expect(root.querySelector('.hdocs-bar [aria-label="Compare layout"]').getAttribute("aria-pressed")).toBe("false");
+		await click(root.querySelector('[aria-label="Compare layout"]'));
+		expect(tab.current).toEqual({ page: "agents/reusable", layout: "b" });
+		expect(root.querySelector(".hdocs-bar")).toBeNull();
+		expect(root.querySelectorAll(".hel-tab").length).toBe(0);
+		expect(root.querySelector('.hdocs-nav [aria-label="Compare layout"]').getAttribute("aria-pressed")).toBe("true");
+		expect([...root.querySelectorAll(".hdocs-nav .hel-toc-item.is-group")].map((b) => b.textContent).filter((t) => site.navigation.tabs.some((x) => x.title === t))).toEqual(site.navigation.tabs.map((t) => t.title));
+		await click(root.querySelector(".hdocs-next"));
+		expect(tab.current).toEqual({ page: "agents/subagents", layout: "b" });
+		await click(root.querySelector('[aria-label="Compare layout"]'));
+		expect(tab.current).toEqual({ page: "agents/subagents" });
+		expect(root.querySelector(".hdocs-bar")).not.toBeNull();
+		await tab.back();
+		expect(root.querySelector(".hdocs-app").classList.contains("is-layout-b")).toBe(true);
+		await tab.back();
+		await tab.back();
+		expect(tab.current).toEqual({ page: "agents/reusable" });
+		expect(root.querySelector(".hdocs-app").classList.contains("is-layout-b")).toBe(false);
+	});
+
+	it("opens straight in layout B from a link, and finds a page by its words", async () => {
+		const { tab } = await open({ params: { layout: "b" } });
+		expect(root.querySelector(".hdocs-app").classList.contains("is-layout-b")).toBe(true);
+		expect(title()).toBe("Quickstart");
+		expect(site.index.length).toBe(site.pages.length);
+		const box = root.querySelector(".hdocs-find");
+		document.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true }));
+		const input = box.querySelector("input");
+		input.value = "work queue";
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		expect(box.querySelector(".hel-list-row-title").textContent).toBe("Work Queue");
+		await click(box.querySelector(".hel-list-row"));
+		expect(tab.current).toEqual({ page: "ship/queue", layout: "b" });
+	});
+
 	it("draws in a sidebar and an embed", async () => {
 		for (const placement of ["sidebar", "embed"]) {
 			await open({ placement });

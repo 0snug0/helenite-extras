@@ -6,8 +6,8 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { componentsUsed, frontmatter, navigationOf, pagesOf } from "../../create-helenite/templates/app-docs/vite.docs.mjs";
-import { linkTarget, resolvePage, tocItems } from "../../create-helenite/templates/app-docs/src/docs/nav.js";
+import { componentsUsed, frontmatter, headingIds, navigationOf, pagesOf, slugOf } from "../../create-helenite/templates/app-docs/vite.docs.mjs";
+import { contentsItems, linkTarget, resolvePage, tocItems, trailOf } from "../../create-helenite/templates/app-docs/src/docs/nav.js";
 
 const here = join(import.meta.dirname, "..");
 // Inside this package, so vite, preact and the MDX build resolve from its node_modules (a user runs npm install).
@@ -31,9 +31,27 @@ describe("app-docs template", () => {
 		const js = readFileSync(join(dir, "build/view.js"), "utf8");
 		expect(js).toContain("Quickstart");
 		expect(js).not.toMatch(/from\s*["'](?:preact|@helenite)/);
+		// The search index (each page's headings and text) and the heading ids are built in.
+		expect(js).toContain("Search docs");
+		expect(js).toContain("write-a-page");
+		expect(js).toMatch(/Each page is an \.mdx file/);
 		expect(readFileSync(join(dir, "build/view.css"), "utf8")).toContain("hdocs-pager");
 		expect(readFileSync(join(dir, "app.md"), "utf8")).toMatch(/^id: docs-x$/m);
 		expect(JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).scripts).toMatchObject({ dev: "vite build --watch", mint: "cd content && npx mint dev" });
+	});
+
+	it("exports the fresh project as a website: each page drawn, with search, breadcrumbs and its headings' ids", () => {
+		const dir = scaffold("web");
+		expect(build(dir).status).toBe(0);
+		const r = spawnSync(process.execPath, ["scripts/build-web.mjs"], { cwd: dir, encoding: "utf8" });
+		expect(r.status, r.stderr + r.stdout).toBe(0);
+		const home = readFileSync(join(dir, "web/index.html"), "utf8");
+		expect(home).toContain('title="Search docs (/)"');
+		expect(home).toContain('class="hel-breadcrumbs hdocs-crumbs"');
+		const quick = readFileSync(join(dir, "web/quickstart/index.html"), "utf8");
+		expect(quick).toMatch(/<h2 id="write-a-page">/);
+		expect(quick).toContain("On this page");
+		expect(quick).not.toContain("Compare layout");
 	});
 
 	it("warns about a component Helenite does not show, and draws a notice for it", () => {
@@ -98,7 +116,8 @@ describe("docs navigation", () => {
 		expect(linkTarget("../api", "guides/a", site)).toEqual({ kind: "page", page: "api/index" });
 		expect(linkTarget("helenite://app/plugin-studio", "x", site)).toEqual({ kind: "app", id: "plugin-studio" });
 		expect(linkTarget("https://mintlify.com", "x", site)).toEqual({ kind: "url", url: "https://mintlify.com" });
-		expect(linkTarget("#top", "x", site)).toEqual({ kind: "anchor" });
+		expect(linkTarget("#top", "x", site)).toEqual({ kind: "anchor", section: "top" });
+		expect(linkTarget("/guides/a#install", "api/index", site)).toEqual({ kind: "page", page: "guides/a", section: "install" });
 	});
 
 	it("reads frontmatter and the components a page uses", () => {
@@ -106,6 +125,27 @@ describe("docs navigation", () => {
 		expect(fm).toEqual({ title: "Hi", description: "A page" });
 		expect(rest.trim()).toBe("Body");
 		expect(componentsUsed("<Note>x</Note>\n```\n<Fake />\n```\n`<Inline>` <Card title=\"a\"/>")).toEqual(["Note", "Card"]);
+	});
+});
+
+describe("Helenite Docs on the web", () => {
+	it("build:web keeps the template's export script, and exports docs/site with a root that leads to the first page", () => {
+		const read = (p) => readFileSync(p, "utf8");
+		expect(read(join(here, "scripts/build-web.mjs")), "scripts/build-web.mjs differs from templates/web: copy it again").toBe(read(join(here, "../create-helenite/templates/web/scripts/build-web.mjs")));
+		execFileSync(process.execPath, [vite, "build"], { cwd: here, env: { ...process.env, NODE_ENV: "production" }, stdio: "pipe" });
+		execFileSync(process.execPath, ["scripts/web-shim.mjs"], { cwd: here, stdio: "pipe" });
+		execFileSync(process.execPath, ["scripts/build-web.mjs"], { cwd: here, stdio: "pipe" });
+		const web = join(here, "web");
+		for (const f of ["index.html", "view.js", "view.css", "web.js", "helenite.css", "start/quickstart/index.html", "agents/reusable/index.html"]) expect(existsSync(join(web, f)), f).toBe(true);
+		expect(read(join(web, "index.html"))).toContain('<meta http-equiv="refresh" content="0; url=start/quickstart/">');
+		const page = read(join(web, "agents/reusable/index.html"));
+		expect(page).toContain("<title>Reusable agents · Helenite Docs</title>");
+		expect(page).toContain('aria-label="Compare layout"');
+		expect(page).toContain('title="Search docs (/)"');
+		expect(page).toMatch(/<a class="hel-tab[^"]*"[^>]*href="\.\.\/\.\.\/write\/">Write<\/a>/);
+		expect(page).toMatch(/<h2 id="[a-z0-9-]+">/);
+		// The icons a narrow pane and an open search box draw are sent with the page.
+		for (const icon of ["menu", "search", "file-text", "columns-2"]) expect(page).toContain(`"${icon}":[`);
 	});
 });
 

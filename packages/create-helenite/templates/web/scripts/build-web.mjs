@@ -11,11 +11,14 @@ import { JSDOM } from "jsdom";
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(project, "web");
 const fail = (message) => { console.error(`build:web: ${message}`); process.exit(1); };
+// helenite.json, when there is one: "appDir" is where the app was built (default build/), "content" the pages' folder
+// (default content/).
+const config = existsSync(join(project, "helenite.json")) ? JSON.parse(readFileSync(join(project, "helenite.json"), "utf8")) : {};
+const content = resolve(project, config.content ?? "content");
 
 /** The app's pages, in order, as `{ page, title, description }`, with the site's name and the app's id. */
 async function pagesOf() {
 	const id = /^id:\s*(\S+)/m.exec(readFileSync(join(project, "app.md"), "utf8"))?.[1] ?? "app";
-	const content = join(project, "content");
 	if (existsSync(join(content, "site.json"))) {
 		const { siteOf } = await import(pathToFileURL(join(project, "vite.site.mjs")).href);
 		const site = siteOf(JSON.parse(readFileSync(join(content, "site.json"), "utf8")));
@@ -77,7 +80,6 @@ const escape = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").rep
 
 async function main() {
 	// The app's build/ folder; a helenite.json with "appDir" (a project from before the source moved into the vault) still wins.
-	const config = existsSync(join(project, "helenite.json")) ? JSON.parse(readFileSync(join(project, "helenite.json"), "utf8")) : {};
 	const built = config.appDir ? resolve(project, config.appDir) : join(project, "build");
 	const view = join(built, "view.js");
 	if (!existsSync(view)) fail(`no ${relative(project, view) || view}: run npm run build first.`);
@@ -85,8 +87,9 @@ async function main() {
 	if (!site.pages.length) fail(`there are no pages to export. Add one to ${site.file}.`);
 	const { pathOfPage, webApi } = await import(pathToFileURL(join(project, "src/web/web.js")).href);
 	const shape = await lucide();
-	// The build draws the wide layout; icons only a narrow pane shows (the bar's "Pages" menu) are added up front.
-	const icons = Object.fromEntries(["menu"].map((n) => [n, shape(n)]));
+	// The build draws the wide layout; icons only a narrow pane or an open control shows (the bar's menu button, an
+	// open search box and its rows) are added up front.
+	const icons = Object.fromEntries(["menu", "search", "file-text", "chevron-down", "chevron-right"].map((n) => [n, shape(n)]));
 	const answer = async (names) => Object.fromEntries(names.map((n) => [n, (icons[n] ??= shape(n))]).filter(([, s]) => s));
 
 	rmSync(out, { recursive: true, force: true });
@@ -133,6 +136,11 @@ ${page.description ? `<meta name="description" content="${escape(page.descriptio
 `;
 		mkdirSync(join(out, path), { recursive: true });
 		writeFileSync(join(out, path, "index.html"), doc);
+	}
+	// No page at the root (docs whose first page is "start/quickstart"): the root sends the visitor to the first page.
+	if (!drawn.some((d) => d.path === "")) {
+		const to = drawn[0];
+		writeFileSync(join(out, "index.html"), `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>${escape(site.name || to.page.title)}</title>\n<meta http-equiv="refresh" content="0; url=${escape(to.path)}">\n<link rel="canonical" href="${escape(to.path)}">\n</head>\n<body>\n<a href="${escape(to.path)}">${escape(to.page.title)}</a>\n</body>\n</html>\n`);
 	}
 	copyFileSync(view, join(out, "view.js"));
 	if (existsSync(join(built, "view.css"))) copyFileSync(join(built, "view.css"), join(out, "view.css"));

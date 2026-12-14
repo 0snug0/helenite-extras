@@ -6,6 +6,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { componentsUsed, frontmatter, navigationOf, pagesOf, SUPPORTED } from "../../create-helenite/templates/app-docs/vite.docs.mjs";
+import { EXTRA } from "../vite.adapter.mjs";
 import { linkTarget } from "../../create-helenite/templates/app-docs/src/docs/nav.js";
 
 const site = join(import.meta.dirname, "../../../docs/site");
@@ -73,8 +74,9 @@ describe("docs/site", () => {
 	});
 
 	it("uses only components the renderer draws", () => {
-		// <Demo> is drawn by the docs renderer once it has the demos (packages/demos).
-		const allowed = new Set([...SUPPORTED, "Demo"]);
+		// The renderer's own, and what Helenite Docs adds to them: <Demo>, the product demos (packages/demos).
+		expect(EXTRA).toEqual(["Demo"]);
+		const allowed = new Set([...SUPPORTED, ...EXTRA]);
 		const unknown = files.flatMap((f) => componentsUsed(frontmatter(read(f))[1]).filter((n) => !allowed.has(n)).map((n) => `${f}: <${n}>`));
 		expect(unknown).toEqual([]);
 	});

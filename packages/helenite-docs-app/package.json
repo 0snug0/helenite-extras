@@ -2,16 +2,18 @@
   "name": "@helenite/helenite-docs-app",
   "version": "0.2.0",
   "private": true,
-  "description": "Source of the Helenite Docs app: the pages in docs/site (Mintlify's docs.json and .mdx), drawn by the app-docs renderer of create-helenite and built by Vite into Apps/Helenite Docs (view.js, view.css, app.md).",
+  "description": "Source of the Helenite Docs app: the pages in docs/site (Mintlify's docs.json and .mdx), drawn by the app-docs renderer of create-helenite and built by Vite into Apps/Helenite Docs (view.js, view.css, app.md), and build:web exports it as a static website in web/.",
   "type": "module",
   "scripts": {
     "build": "vite build",
     "watch": "vite build --watch",
+    "build:web": "vite build && node scripts/web-shim.mjs && node scripts/build-web.mjs",
     "test": "vitest run",
     "mint": "cd ../../docs/site && npx mint dev",
-    "check:size": "node ../../scripts/check-file-size.mjs src test ../create-helenite/templates/app-docs"
+    "check:size": "node ../../scripts/check-file-size.mjs src test scripts ../create-helenite/templates/app-docs"
   },
   "dependencies": {
+    "@helenite/demos": "workspace:*",
     "@helenite/ui": "workspace:*",
     "@helenite/ui-kit": "workspace:*",
     "preact": "^10.29.0"
@@ -19,6 +21,8 @@
   "devDependencies": {
     "@mdx-js/rollup": "^3.1.0",
     "happy-dom": "^20.0.0",
+    "jsdom": "^26.0.0",
+    "lucide": "^1.0.0",
     "remark-gfm": "^4.0.0",
     "vite": "^8.0.0"
   }
