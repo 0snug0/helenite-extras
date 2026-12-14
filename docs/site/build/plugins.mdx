@@ -1,0 +1,151 @@
+---
+title: "Plugins"
+description: "Write a plugin with the Obsidian API, plus Helenite's own module of design-system parts."
+---
+
+A Helenite plugin is an Obsidian plugin. It extends `Plugin` from `obsidian`, has the same lifecycle and ships as the same folder: `manifest.json`, `main.js` and an optional `styles.css`. Helenite adds a second module, `helenite`, with the design-system parts under `ui`.
+
+A plugin runs inside Helenite with the access you allow it. For something sandboxed that is built from notes, write a [micro-app](/build/apps) instead.
+
+## Where a plugin lives
+
+| Folder | Scope |
+|---|---|
+| `~/.helenite/plugins/<id>/` | Yours. Every vault can use the plugin. |
+| `<vault>/.helenite/plugins/<id>/` | One vault. In that vault it wins over a plugin of yours with the same id. |
+
+Turn a plugin on in **Settings**, **Plugins**, in the **Community** section. The switch at the top of the Settings sidebar picks whose on/off you set:
+
+| Switch | What the on/off does |
+|---|---|
+| **You** | Sets the plugin for every vault that has not set its own. **In every project** lists every community plugin in every vault, with **Turn off everywhere**. |
+| **This project** | Sets the plugin for this vault only. A row says **From your settings**, **Changed for this project** or, for a plugin in the vault's own folder, **Lives in this project**. |
+
+Each open vault has its own `app`, so a plugin of yours that is on in three vaults runs three times.
+
+## Start a project
+
+<Tabs>
+  <Tab title="create-helenite">
+
+    ```bash
+    npx -y create-helenite@latest my-plugin --template plugin --name "My Plugin"
+    cd my-plugin
+    npm install
+    npm run build
+    ```
+
+    The template writes `manifest.json`, `src/main.ts`, `src/settings.ts`, a test, `build.mjs` and a `package.json` with `@helenite/types` for the `helenite` module's types. `npm run build` writes `dist/main.js`, `dist/manifest.json` and `dist/styles.css`. `dist/` is the whole plugin. The scaffolder refuses a folder that is not empty and an id that starts with `core-`.
+
+  </Tab>
+  <Tab title="Plugin Studio">
+
+    Open [Plugin Studio](/build/plugin-studio), go to **Create** and pick **Plugin**. The last step hands the brief to your agent or shows the command to run.
+
+  </Tab>
+</Tabs>
+
+## A minimal plugin
+
+This is the template's `src/main.ts`, cut down to a command and a ribbon icon that opens a form:
+
+```ts src/main.ts
+import { Plugin } from 'obsidian';
+import { ui } from 'helenite';
+
+export default class HelenitePlugin extends Plugin {
+  async onload(): Promise<void> {
+    this.addCommand({ id: 'say-hello', name: 'Say hello', callback: () => ui.notice('Hello!') });
+    this.addRibbonIcon('smile', 'Add a greeting', () => void this.addGreeting());
+  }
+
+  async addGreeting(): Promise<void> {
+    const values = await ui.form(this.app, {
+      title: 'Add a greeting',
+      action: 'Add greeting',
+      fields: [{ id: 'text', kind: 'text', label: 'Greeting', placeholder: 'Good morning!' }],
+    });
+    if (values) ui.notice(`Added "${values.text}"`, { kind: 'success' });
+  }
+}
+```
+
+The command shows in the palette as "My Plugin: Say hello". Build controls from the `ui` parts, not by hand: see [Design-system parts](/reference/parts).
+
+<Note>
+  `import { ui } from 'helenite'` makes the plugin Helenite-only. To run in Obsidian too, call `require('helenite')` inside a `try` and fall back to Obsidian's own UI.
+</Note>
+
+## The manifest
+
+```json manifest.json
+{
+  "id": "my-plugin",
+  "name": "My Plugin",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "What it does.",
+  "author": "You",
+  "isDesktopOnly": false,
+  "helenite": "^0.1.0",
+  "permissions": ["fs:vault", "net:api.example.com"]
+}
+```
+
+| Key | What Helenite does with it |
+|---|---|
+| `id` | The folder name and the plugin's id. |
+| `name`, `version`, `description`, `author` | Shown in Settings. Command names are prefixed with `name`. |
+| `helenite` | The Helenite versions the plugin works with: `0.1.0` (exactly), `>=0.1.0` or `^0.1.0`. Outside the range, Helenite does not load the plugin and shows a notice. Without a range it loads on every version. |
+| `permissions` | What the plugin asks for (below). |
+| `minAppVersion`, `isDesktopOnly` | Kept for Obsidian. Helenite does not check them. |
+
+## Permissions
+
+| Permission | The user is asked to allow |
+|---|---|
+| `fs:vault` | Read and write files in this vault |
+| `net:<host>` | Connect to that host. `*.example.com` and `*` are allowed. |
+| `shell` | Run commands on your computer |
+| `agent:tools` | Register and call tools for the AI agent |
+
+- With `permissions`, turning the plugin on shows **Allow My Plugin?** with the list, and asks again when the list changes. An unknown or malformed entry stops the plugin from loading.
+- Without `permissions`, the plugin is treated as an Obsidian community plugin. It runs with full access, and turning it on shows **Enable My Plugin?** with **Enable anyway**, once per version.
+
+<Warning>
+  `permissions` is a declaration the user approves, not a sandbox. Micro-apps are the sandboxed option.
+</Warning>
+
+## Build, reload, read the logs
+
+1. Run `npm run build`, then copy `dist/` into one of the plugin folders above.
+2. Restart Helenite the first time: it reads the plugin folders at startup. Then turn the plugin on.
+3. After that, copy each new build over the old one. Helenite reloads an enabled plugin by itself when its `main.js`, `manifest.json` or `styles.css` changes.
+
+An agent working in Helenite has tools for the same loop: `plugin_scaffold` writes a starter plugin into the vault's plugin folder or into yours (there it stays off until you turn it on in **Settings**, **Plugins**, under **You**), `plugin_reload` loads a new or changed plugin, and `plugin_logs` returns its errors.
+
+## Views, Back and Forward
+
+Every view a plugin registers must work with the Back and Forward buttons at the top of its tab. Helenite records a tab's history from view states, so each screen of the view belongs in `getState` and `setState`, and the view moves by asking its leaf for the new state.
+
+```ts
+class MyView extends ItemView {
+  private page = 'list';
+  getState() { return { page: this.page }; }
+  async setState(state: any, result: ViewStateResult) {
+    this.page = typeof state?.page === 'string' ? state.page : this.page;
+    this.draw();
+    result.history = true;
+    await super.setState(state, result);
+  }
+  private go(page: string) { void this.leaf.setViewState({ type: VIEW, state: { page } }); }
+}
+```
+
+A tab inside the view, an opened item and a wizard step are screens. Filters, sorting and scrolling are not. Never draw a Back button inside the view.
+
+## Before you share it
+
+Run `npm run check:size`, the [design check](/community/tools#design-check) and `npm test`, then follow [Publish and update](/community/publish).
+
+Related: [create-helenite](/build/create), [Design System](/build/design-system), [Themes](/build/themes).

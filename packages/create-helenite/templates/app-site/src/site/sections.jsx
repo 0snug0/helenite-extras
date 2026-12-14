@@ -9,7 +9,7 @@ import { Part } from "./Part.jsx";
 export const SiteContext = createContext({ follow: () => {}, hrefOf: () => null });
 
 /** A button that follows `href`; `data-href` lets the web export draw it as a plain link. */
-function linkButton(parent, { text, href, variant, icon }, { follow, hrefOf }) {
+export function linkButton(parent, { text, href, variant, icon }, { follow, hrefOf }) {
 	const b = button(parent, { text, variant, icon, onClick: () => follow(href) });
 	const to = hrefOf(href);
 	if (to) b.el.dataset.href = to;
@@ -24,7 +24,7 @@ function Hero({ title, lead, action, href, secondary, secondaryHref }) {
 			const h = hero(el, { title: title ?? "", lead });
 			if (action && href) linkButton(h.actions, { text: action, href, variant: "primary" }, site);
 			if (secondary && secondaryHref) linkButton(h.actions, { text: secondary, href: secondaryHref }, site);
-		}} deps={[title, lead, action, href, secondary, secondaryHref]} />
+		}} deps={[title, lead, action, href, secondary, secondaryHref, site]} />
 	);
 }
 
@@ -62,7 +62,7 @@ function Cta({ title, action, href, children }) {
 			c.el.classList.add("hsite-cta");
 			if (action && href) linkButton(c.footer, { text: action, href, variant: "primary" }, site);
 			return c.body;
-		}} deps={[title, action, href]}>
+		}} deps={[title, action, href, site]}>
 			{children}
 		</Part>
 	);

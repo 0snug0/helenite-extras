@@ -37,4 +37,4 @@ A layer is a folder under `templates/app-vite/styles/<name>/` (CSS framework) or
 
 ## Submit to the Community Hub
 
-`create-helenite --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]` runs the registry's checks on a project and prints its entry file and the GitHub link that adds it. See [Publishing](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/publishing.md).
+`create-helenite --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…] [--yes]` runs the registry's checks on a project and prints its entry file and the GitHub link that adds it. With the GitHub CLI (`gh`) it asks first, then opens the pull request itself (`--yes` skips the question). Every template's `package.json` has it as `npm run submit`. See [Publishing](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/publishing.md).

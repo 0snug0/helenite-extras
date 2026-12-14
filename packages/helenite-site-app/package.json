@@ -8,11 +8,12 @@
     "build": "vite build",
     "watch": "vite build --watch",
     "dev": "vite build --watch",
-    "build:web": "vite build && node scripts/build-web.mjs",
+    "build:web": "vite build && node scripts/build-web.mjs && node scripts/web-exports.mjs",
     "test": "vitest run",
     "check:size": "node ../../scripts/check-file-size.mjs src test content scripts"
   },
   "dependencies": {
+    "@helenite/demos": "workspace:*",
     "@helenite/ui-kit": "workspace:*",
     "preact": "^10.29.0"
   },

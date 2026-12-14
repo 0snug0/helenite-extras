@@ -3,7 +3,7 @@ helenite-app: 1
 id: helenite-docs
 name: "Helenite Docs"
 version: 0.2.0
-description: "What Helenite does, in four tabs: a markdown workspace, agents, planning and shipping tools, and sandboxed apps."
+description: "How to use Helenite: a quickstart, the markdown workspace, agents, planning and shipping tools, building apps, and a reference."
 theme: inherit
 # A guide: it reads no note, writes nothing, uses no network or secret.
 views:

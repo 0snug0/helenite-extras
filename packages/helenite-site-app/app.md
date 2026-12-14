@@ -3,7 +3,7 @@ helenite-app: 1
 id: helenite-site
 name: "Helenite Site"
 version: 0.1.0
-description: "Helenite's own website: what it is, what it does and where to get it."
+description: "Helenite's own website: what it is, what it does, what changed and where to get it."
 stack: { framework: preact, style: none, designSystem: none }
 theme: inherit
 # A website: it reads no note, writes nothing, uses no network or secret. Every page is built into view.js.
@@ -17,11 +17,18 @@ views:
 ---
 # Helenite Site
 
-Helenite's own website, in three pages: Home (what Helenite is, its four groups of features and three questions), Features (each group and what is in it) and Download.
+Helenite's own website: Home (the hero with a product demo, three showcases, use cases and a call to action), Features (each group beside its demo, with what is in it), Changelog and Download. The bar's **Library** and **Docs** tabs open the Community Hub and Helenite Docs apps.
 
-It is an `app-site` project (`create-helenite --template app-site`). The pages are in `packages/helenite-site-app/content` of helenite-extras: `site.json` names the site, its logo, its pages and the bar's **Get Helenite** button; each page is an `.mdx` file. Edit them there, never this folder. `pnpm --filter @helenite/helenite-site-app build` writes `view.js`, `view.css` and this `app.md`; `build:web` writes the same pages as a static website into the package's `web/`, for any static host. The app asks for nothing: it reads no note, writes nothing, and uses no network or secret.
+It is an `app-site` project (`create-helenite --template app-site`). The pages are in `packages/helenite-site-app/content` of helenite-extras: `site.json` names the site, its logo, its tabs and the bar's **Get Helenite** button; each page is an `.mdx` file. Edit them there, never this folder. The site's own sections (`<Opening>`, `<Demo>`, `<Showcase>`, `<Changelog>`) are in `src/extra/`, and the demos come from `packages/demos`. The Changelog page shows the entries of the docs' changelog, `docs/site/start/changelog.mdx`, and says "Nothing to report yet." while there are none.
+
+`pnpm --filter @helenite/helenite-site-app build` writes `view.js`, `view.css` and this `app.md`; `build:web` writes the same pages as a static website into the package's `web/`, for any static host, with the docs export under `/docs/` and the library export under `/library/` when those have been built. The app asks for nothing: it reads no note, writes nothing, and uses no network or secret.
+
+Two looks are built for comparison. Look A is the default; the bar's **Compare layout** button (or `look=b` in the route) shows look B, with the hero left-aligned beside its demo and the showcases as alternating bands. Only Home and Features differ.
 
 Each page is a screen of its own, so the tab's Back and Forward buttons walk them, and a note can embed one:
 
 ```helenite-app helenite-site page=features
+```
+
+```helenite-app helenite-site look=b
 ```

@@ -1,16 +1,103 @@
 ---
 title: "Vaults"
-description: "Switch vaults instantly. Each keeps its own layout, shortcuts and plugin settings."
+description: "Add, switch, pin and remove vaults, and see what is set per vault."
 ---
 
-A vault is a folder. Your settings, plugins and themes apply to every vault, and a vault can change its own. Each vault also remembers how you left it: the open tabs and panes, the rail shortcuts, and which plugins are on.
+A vault is a folder on your computer that Helenite manages: its notes, its apps and its own layout. Keep one vault per project or subject and move between them without reloading the app.
 
-- Instant vault switching
-- A saved layout per vault
-- Rail shortcuts per vault
-- Plugin and settings overrides per vault
+Helenite adds a `.helenite` folder to each vault for its settings and layout. Your own settings are kept outside any vault, in `~/.helenite`. Every vault follows them unless it sets its own.
 
-**Where it lives**
+## Switch vaults
 
-- `core-vault-switcher`
-- `core-switcher`
+The rail on the far left shows vaults as circles: the current vault at the top, then the last one you used and the ones you pinned.
+
+| To | Do this |
+| --- | --- |
+| Switch to a vault on the rail | Click its circle. |
+| Find any vault by name | Click the current vault's circle, or press `⌘⇧O` (**Switch vault**). Type a name and press Enter. |
+| Jump by position | **Vault**, **Vault 1** to **Vault 9** in the menu bar, or `⌘⌥1` to `⌘⌥9`. |
+| Reach vaults that are not on the rail | Click the **more vaults** button under the pins. |
+| Open a vault in its own window | `⌘`-click its circle, press `⌘↵` in the vault list, or choose **File**, **Open Vault in New Window…**. |
+
+A vault you leave keeps its tabs, panes and terminals as they were.
+
+## Add a vault
+
+<Steps>
+  <Step title="Open New vault">
+
+    Click **New vault** (the plus) on the rail, or choose **New vault…** from the more-vaults menu.
+
+  </Step>
+  <Step title="Pick how it starts">
+
+    | Choice | What you get |
+    | --- | --- |
+    | **Blank vault** | An empty vault, with a name and a location. |
+    | **From a template** | A copy of someone's vault template, from a git link. See [Templates](/start/templates). |
+    | **Open a vault** | A Helenite vault or any folder already on this computer. |
+    | **Convert an Obsidian vault** | An existing Obsidian vault, set up in place. See [Import](/write/import). |
+
+  </Step>
+  <Step title="Finish">
+
+    Click **Create vault**, **Open vault** or **Convert vault**. Helenite switches to the new vault.
+
+  </Step>
+</Steps>
+
+**Open folder as vault…** at the end of the vault list does the same as **Open a vault** with a folder picker. A plain folder only gains a `.helenite` folder. Its files are not changed.
+
+## Pin, reorder and restyle
+
+- Hover a circle and click the pin to keep that vault on the rail, or right-click it and choose **Pin**. Drag pinned circles to reorder them.
+- Right-click a circle and choose **Customize icon…** to give the vault an icon and a colour. Without one, the circle shows the vault's initials.
+
+## Remove or delete a vault
+
+Both are done in **Settings**, under **You**, on the **Projects** page. It lists every vault Helenite knows, each with two icon buttons. To get there from the rail, right-click a vault's circle and choose **Remove or delete in Settings…**.
+
+A vault that is open cannot be removed or deleted: its buttons are greyed out until you switch away from it or close its window.
+
+| Button | What happens |
+| --- | --- |
+| Remove from Helenite (the list icon) | After you confirm with **Remove**, the vault leaves Helenite's list. The folder and its files stay on disk, and you can open it again later. |
+| Delete (the bin icon) | The folder and everything in it are deleted for good, with the vault's work queue tickets, settings and account access. You type the vault's name, then click **Delete vault**. |
+
+<Warning>
+**Delete vault** cannot be undone. Remove the vault instead if you only want it out of the list.
+</Warning>
+
+## What is per vault
+
+| Thing | Where it is set |
+| --- | --- |
+| Open tabs, splits, sidebars and pop-out windows | Per vault. Each vault keeps its own layout, and changing one never changes another. |
+| Shortcuts on the rail | Per vault. Drag a tab onto the rail to add one, and drag it off to remove it. |
+| What a new tab shows | Per vault, in **Settings**, **New tab**, under **This project**. |
+| General and appearance settings | Yours, unless the vault sets its own. |
+| Plugins on or off | Yours, unless the vault sets its own. Some built-in plugins are fixed at **Always on**. |
+| Hotkeys | Yours, unless the vault sets its own binding for a command. |
+
+### Your settings and this project
+
+**Settings** has a switch at the top of its sidebar: **You** and **This project**.
+
+| Side | What it changes |
+| --- | --- |
+| **You** | Your value, which every vault follows unless it sets its own. |
+| **This project** | Only the vault you opened Settings from. |
+
+Under **This project**, each row says where its value comes from:
+
+| Row says | Meaning |
+| --- | --- |
+| **From your settings** | The vault follows your value. |
+| **Changed for this project** | The vault has its own value. **Use your value** drops it. |
+| **Lives in this project** | A plugin that only this vault has. |
+
+Under **You**, **Plugins**, **In every project** lists every community plugin in every vault.
+
+## Related
+
+[First run and vaults](/start/first-run) · [Windows and pop-outs](/write/windows) · [Import](/write/import) · [Shortcuts and settings](/reference/shortcuts)

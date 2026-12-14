@@ -1,0 +1,80 @@
+---
+title: "Quickstart"
+description: "From a fresh install to a vault, a note, an agent session, a ticket and an app."
+---
+
+This page is the shortest path through Helenite: make a vault, write a note, start an agent, hand it a ticket and build an app. Each step links to the page that covers it in full.
+
+## Before you start
+
+- Helenite is installed and setup is finished. See [Install](/start/install) and [First run and vaults](/start/first-run).
+- An agent CLI such as Claude Code is installed. Steps 3 to 5 need one. Helenite looks for agent CLIs on your `PATH`, and setup lists the ones it finds under **Found on this computer**.
+
+<Note>
+Without an agent CLI you can still do steps 1 and 2. A missing agent shows as "not on PATH" with a **How to install ↗** link in setup. After you install one, choose **↻ Scan again**.
+</Note>
+
+## The five steps
+
+<Steps>
+<Step title="Create a vault">
+
+Click the plus button on the vault rail (**New vault**), or run **New vault** from the command palette (`Cmd+P`).
+
+1. Pick **Blank vault** and choose **Continue**.
+2. Give it a **Name**. Under **Location**, a line such as `Creates /Users/you/Helenite/my-vault` shows the folder that will be made.
+3. Choose **Create vault**.
+
+The new vault opens. To use a folder you already have, pick **Open a vault** instead. More in [First run and vaults](/start/first-run#create-or-open-a-vault).
+
+</Step>
+<Step title="Write a note">
+
+Press `Cmd+N` (**Create new note**) and start typing. A note is a markdown file in the vault folder.
+
+More in [Markdown first](/write/markdown) and [Files and search](/write/files).
+
+</Step>
+<Step title="Start an agent session">
+
+Press `Cmd+Shift+N` (**Terminal: New agent session…**). The New session composer in the Harness pane takes focus. Type a task in **Describe a task or ask a question** and choose **Start session**.
+
+The session runs your default harness in the vault folder. A blank vault lets agents start right away. If you switched off **Let agents start without asking** when you made the vault, you click **Trust folder** before the first session starts.
+
+More in [Chat over Claude Code](/agents/chat) and [AI Harness](/agents/harness).
+
+</Step>
+<Step title="Add a ticket to the Work Queue">
+
+Run **Work queue: New ticket** from the command palette. In **Add a ticket**, describe the work. The first line becomes the title, and a drafter turns your text into a ticket. Press `Cmd+Enter` to add it.
+
+Choose **Advanced** to set the **Status** yourself: **Ready (start soon)** or **Backlog**. Open the board with the **Work queue** icon in the left rail or **Work queue: Open board**.
+
+More in [Work Queue](/ship/queue).
+
+</Step>
+<Step title="Build an app">
+
+Run **Apps: New app from description**. In **New app**, answer **What should your app do?** and choose **Build it**. An agent session starts and builds the app from your notes. When it is done, open it from the Apps panel or with **Apps: Open app…**. If the app's tab says it "is not built yet", choose **Build**.
+
+To write an app yourself, scaffold one with `create-helenite`. See [create-helenite](/build/create) and [The build loop](/build/vibe).
+
+</Step>
+</Steps>
+
+## Where to go next
+
+<CardGroup cols={2}>
+  <Card title="Plugins and themes" href="/start/plugins-and-themes">
+    Turn plugins on and off, install community plugins and change the look.
+  </Card>
+  <Card title="Templates" href="/start/templates">
+    Start a vault from someone's template, or a project from a scaffold.
+  </Card>
+  <Card title="Agents" href="/agents/index">
+    Chat, session notes, questions and reusable agents.
+  </Card>
+  <Card title="Build apps" href="/build/index">
+    Micro-apps, connectors, the design system and publishing.
+  </Card>
+</CardGroup>

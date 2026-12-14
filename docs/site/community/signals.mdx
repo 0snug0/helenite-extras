@@ -1,0 +1,111 @@
+---
+title: "Security and health signals"
+description: "Every row on an entry's Security and Health cards: what it means, how it is worked out and how to improve it."
+---
+
+An entry in the Community Hub has two cards, **Security** and **Health**. Use them to judge what an item can do and whether it is looked after before you install it.
+
+## How the signals are made
+
+- A scan works out every row from the item's release files and from GitHub. Nothing on the cards is typed into the entry file by the author.
+- The scan downloads the files and reads them as text. It never installs, builds or runs them.
+- It runs when a change merges into the library's repository and once every night.
+- A row the scan could not work out says **Not checked**.
+- There is no score, and installs are not shown because nothing counts them.
+
+<Warning>
+  A capability marked "found in the code, not declared" is what the scan could see by reading the code. The scan can be fooled, and it is never a statement that an item is safe.
+</Warning>
+
+## Security
+
+| Row | Values | What it means |
+|---|---|---|
+| **Asks for** | **Nothing**, or a list such as **Full access**, **Shell**, **Files**, **Runs code**, **Vault files**, **Reads notes**, **Writes notes**, **Connectors**, **Agent** | What the manifest declares, each with what it reaches, plus what the code uses without declaring it |
+| **Network and secrets** | **None declared, none found**, or **Network** with its hosts and **Secrets** with their names | The hosts and secret names declared, and network use found in the code |
+| **Checks** | **Passed**, or a count such as "1 failed, 2 warnings" | The findings of the automated checks, listed under the row |
+| **Vulnerable dependencies** | **None**, the packages with a known advisory, or **Not checked** | The lockfile's packages, looked up on osv.dev |
+| **Built from source here** | **Yes** or **Not checked** | Whether the scanned files were built from source in the library's repository |
+| **Reviewed version** | A version, or **Not checked** | The version that was scanned |
+
+### Asks for
+
+For a plugin this comes from `permissions` in `manifest.json`. For an app it comes from `app.md`: its `permissions`, the notes it may read or write, and its connectors. A plugin with no `permissions` shows **Full access**, with a warning at the top of the entry.
+
+The scan also reads the code for use of the network, the shell, the file system, `eval` and the vault's files. Anything it finds that the manifest does not cover is added as "found in the code, not declared", and counts as an **Undeclared use** warning.
+
+To improve it: declare `permissions` in a plugin, and only the ones the code uses. In an app, ask only for the notes and permissions it needs.
+
+### Network and secrets
+
+A plugin's `net:<host>` permissions and an app's `net` hosts and `secrets` names are listed here. An app that asks for the network without naming hosts shows "Any host the user allows". For a theme, the row lists the hosts its stylesheet loads files from.
+
+To improve it: name each host. Do not ask for every host.
+
+### Checks
+
+A failed check keeps an entry out of the library. A warning does not.
+
+| Finding | Level | Raised when |
+|---|---|---|
+| **Bad entry**, **Bad manifest**, **ID mismatch** | Failed | The entry file or the manifest is wrong or incomplete, or their ids differ |
+| **Missing file**, **No release**, **Repository not found** | Failed | A required file is not in the release, or there is no release or repository to read |
+| **File too big** | Failed | A file is over 25 MB |
+| **Hard-coded secret** | Failed | A file holds a key in a provider's own format, such as a GitHub token or a private key |
+| **Reserved ID** | Failed | A plugin's id starts with `core-` |
+| **Replaces a community plugin** | Failed | A plugin's id is the id of an Obsidian community plugin |
+| **No declared permissions** | Warning | A plugin has no `permissions`, so it has full access |
+| **Undeclared use** | Warning | The code uses something the manifest does not declare |
+| **Vulnerable dependency** | Warning | A package in the lockfile has a known vulnerability |
+| **Minified code without source** | Warning | The code is minified and the repository has no source to read |
+| **No license file** | Warning | The repository has no license |
+| **No recent release** | Warning | There was no release in the last 12 months |
+| **Large download** | Warning | The files add up to over 2 MB |
+| **Bad lockfile** | Warning | The lockfile could not be read, so dependencies were not checked |
+
+### Vulnerable dependencies
+
+The scan reads `package-lock.json`, `pnpm-lock.yaml` or `yarn.lock` from the released source and asks osv.dev about each package. The row is **Not checked** when the repository has no lockfile or osv.dev did not answer.
+
+To improve it: commit a lockfile, and update or replace the packages the row names.
+
+### Built from source here
+
+**Yes** means the item lives in the library's own repository, where its files are built by that repository's CI. For an item released from another repository the row says **Not checked**: the scan reads the release files and cannot tell how they were built.
+
+### Reviewed version
+
+The `version` in the manifest of the files the scan read. The **Verified** badge is separate: it shows only while the maintainer's reviewed version is exactly this one, so a new release goes back to **Community** until it is reviewed.
+
+## Health
+
+| Row | Values | What it means |
+|---|---|---|
+| **Works with Helenite** | **Every version**, or a range such as "0.1 and later, below 0.2", followed by "current" or "not the current" version | The manifest's `helenite` range, held against the current Helenite |
+| **Last release** | "3 days ago", "2 months ago", or **Not checked** | When the latest GitHub release was published |
+| **Open issues** | A number, or **Not checked** | The repository's open issues. Pull requests are not counted. |
+| **Last commit** | A time ago, or **Not checked** | The newest commit to the item's source |
+| **License** | The license's name, or **None** | The repository's license |
+| **Size** | Such as "48 KB" or "1.2 MB" | The release files added up |
+
+### Works with Helenite
+
+A plugin's manifest may give a `helenite` range: `0.1.0` (that version only), `>=0.1.0` or `^0.1.0`. The scan compares it with the current Helenite version. Without a range the row says **Every version**, because Helenite loads such a plugin on every version. A range in any other form is shown as "Unreadable range".
+
+To improve it: set the range to the versions you tested, and widen it in a new release after testing on a newer Helenite.
+
+### Last release and last commit
+
+For an item in its own repository these are the latest release that is neither a draft nor a pre-release, and the repository's newest commit. For an item in the library's repository both are the newest commit to the item's folder.
+
+To improve them: publish a release when you fix something. A year without one adds the **No recent release** warning.
+
+### Open issues
+
+The scan asks GitHub for the repository's open issues. The row is **Not checked** for an item in the library's repository (its issues are about the whole repository), for a repository with issues switched off, and when GitHub did not answer. In that last case the next scan fills it in.
+
+### License and size
+
+The license is the one GitHub detects for the repository. Add a license file to clear **None** and the **No license file** warning. The size is the total of the scanned files. Over 2 MB adds the **Large download** warning. A plugin built from the template inlines a source map: turn `sourcemap` off in `build.mjs` for a smaller `main.js`.
+
+Related: [Browse and install](/community/browse), [Publish and update](/community/publish), [Developer tools](/community/tools).

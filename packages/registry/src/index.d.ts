@@ -46,6 +46,24 @@ export interface Health {
   lastRelease: string | null;
   /** Whether the source has tests. */
   tests: boolean;
+  /** The Helenite versions the item says it works with, against the current one. */
+  helenite: HeleniteSignal;
+  /** Open issues of the item's repository, pull requests not counted; null when not checked. */
+  openIssues: number | null;
+  /** ISO 8601: the last commit to the item's source; null when not checked. */
+  lastCommit: string | null;
+  /** true: the scanned files were built from the source in this repository. null: not checked (another repository's release). */
+  builtFromSource: true | null;
+}
+
+/** The scan works these out: none of them is read from the entry file, and null means "not checked". */
+export interface HeleniteSignal {
+  /** The manifest's `helenite` range, such as ^0.1.0; null when it declares none (it loads on every version). */
+  range: string | null;
+  /** The Helenite version the range was held against; null when the scan did not know it. */
+  current: string | null;
+  /** Whether `current` is in `range`; null when the range or the version could not be read. */
+  supported: boolean | null;
 }
 
 export interface Finding {
@@ -128,6 +146,9 @@ export interface ScanItem {
   /** Whether there is source to read, so minified code can be compared with it. */
   hasSource?: boolean;
   dependencies?: Health['dependencies'];
+  /** null or left out: not checked. */
+  openIssues?: number | null;
+  lastCommit?: string | null;
   /** Findings the reader made, such as a repository with no release. */
   problems?: Finding[];
   /** Nothing could be read: only `problems` is reported about the files. */
@@ -136,7 +157,12 @@ export interface ScanItem {
 
 export const MAX_FILE_BYTES: number;
 export const WARN_BYTES: number;
-export function scanItem(input: { entry: RegistryEntry; item: ScanItem; maintainer: Maintainer; communityIds: Set<string>; now?: Date }): IndexEntry;
+export function scanItem(input: { entry: RegistryEntry; item: ScanItem; maintainer: Maintainer; communityIds: Set<string>; now?: Date; heleniteVersion?: string | null }): IndexEntry;
+
+export function parseRange(range: unknown): { form: 'exact' | 'from' | 'caret'; min: number[]; below?: number[] } | null;
+export function rangeOf(manifest: unknown): string | null;
+export function inRange(version: unknown, range: unknown): boolean | null;
+export function heleniteSignal(range: string | null, current: unknown): HeleniteSignal;
 
 export const LOCKFILES: string[];
 export function lockedPackages(name: string, text: string, importer?: string): { name: string; version: string }[];

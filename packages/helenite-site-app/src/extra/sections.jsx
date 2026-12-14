@@ -1,0 +1,69 @@
+// The sections this site adds to the app-site renderer's own (Hero, Features, Faq, Cta): the opening with a product
+// demo, a demo on its own, the "showcase" (text beside a demo) and the changelog. Drawn with design-system parts and
+// `@helenite/demos`; the layout, and look B, are in src/style.css.
+import { useContext } from "preact/hooks";
+import { card, emptyState, hero } from "@helenite/ui-kit";
+import { Demo as ProductDemo } from "@helenite/demos";
+import * as log from "site:changelog";
+import { Part } from "../site/Part.jsx";
+import { SiteContext, components, linkButton } from "../site/sections.jsx";
+
+/** `<Demo name>`: one product demo (`write`, `agent`, `queue` or `build`), playing in a loop. */
+function Demo({ name }) {
+	return <div class="hsite-demo"><ProductDemo name={name} /></div>;
+}
+
+/**
+ * `<Opening demo title lead action href secondary secondaryHref>`: the page's opening, `ui.hero` with a product demo.
+ * Look A centres the hero over the demo; look B puts the hero, left-aligned, beside it.
+ */
+function Opening({ demo, title, lead, action, href, secondary, secondaryHref }) {
+	const site = useContext(SiteContext);
+	return (
+		<section class="hsite-opening">
+			<Part draw={(el) => {
+				const h = hero(el, { title: title ?? "", lead });
+				if (action && href) linkButton(h.actions, { text: action, href, variant: "primary" }, site);
+				if (secondary && secondaryHref) linkButton(h.actions, { text: secondary, href: secondaryHref }, site);
+			}} deps={[title, lead, action, href, secondary, secondaryHref, site]} />
+			{demo && <Demo name={demo} />}
+		</section>
+	);
+}
+
+/**
+ * `<Showcase id title demo action href>`: a heading, the text and one button beside a product demo; in a narrow pane
+ * the demo goes under the text. `id` is the anchor (/features/#agents). In look B every other one is a band.
+ */
+function Showcase({ id, title, demo, action = "Read more", href, children }) {
+	const site = useContext(SiteContext);
+	return (
+		<section class="hsite-showcase" id={id}>
+			<div class="hsite-showcase-text">
+				<h2>{title}</h2>
+				<div class="hsite-text">{children}</div>
+				{href && <Part draw={(el) => { linkButton(el, { text: action, href, icon: "arrow-right" }, site).el.classList.add("hsite-more"); }} deps={[action, href, site]} />}
+			</div>
+			{demo && <Demo name={demo} />}
+		</section>
+	);
+}
+
+/** `<Update label description>`: one changelog entry, a `ui.card` titled with its date. */
+function Update({ label, description, children }) {
+	return (
+		<Part draw={(el) => card(el, { title: label ?? "", prose: true }).body} deps={[label]}>
+			{description && <p class="hsite-text">{description}</p>}
+			{children}
+		</Part>
+	);
+}
+
+/** `<Changelog>`: the docs' changelog (docs/site/start/changelog.mdx), newest first, or a line when it has no entry. */
+function Changelog({ Content = log.Content, entries = log.entries }) {
+	if (!Content || !entries) return <Part draw={(el) => { emptyState(el, "Nothing to report yet."); }} />;
+	// In a card a paragraph is plain prose (the card spaces it), not the page's own.
+	return <div class="hsite-stack hsite-changelog"><Content components={{ ...components, ...extra, p: "p" }} /></div>;
+}
+
+export const extra = { Opening, Demo, Showcase, Changelog, Update };

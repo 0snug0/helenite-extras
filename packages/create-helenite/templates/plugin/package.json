@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "submit": "npx -y create-helenite@latest --submit ."
   },
   "devDependencies": {
     "esbuild": "0.28.2",

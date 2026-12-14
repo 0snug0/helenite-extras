@@ -1,0 +1,105 @@
+---
+title: "Developer tools"
+description: "The commands and pages that check a plugin, app or theme before you list it."
+---
+
+These are the tools an author uses with the community library. Run them before you submit, so the pull request's check finds nothing new.
+
+## At a glance
+
+| Command or page | What it checks | When to run it |
+|---|---|---|
+| `npx -y create-helenite@latest <dir> --template <name>` | Nothing: it starts a project with the right files and scripts | Once, to start |
+| `npm run check:size` | No hand-written source file is over 500 lines | Before each commit |
+| `node scripts/design-check.mjs <folder>` | Where the code drifts from the design system | After changing UI or CSS |
+| Plugin Studio, **Check** | The same design check, in the app | After changing UI or CSS |
+| `npm run submit` | The library's checks, then the entry file and the pull request | When a release is published |
+| Plugin Studio, **Publish** | The same library checks, and where the listing stands | Before and after you submit |
+| `node scripts/registry.mjs check <id>` | A listed entry, as the pull request's check scans it | When a pull request's check fails |
+| `npm run typecheck` | A plugin's code against the `helenite` module's types | Before each commit |
+
+The two `node scripts/...` commands run from a clone of the [helenite-extras repository](https://github.com/0snug0/helenite-extras).
+
+## create-helenite templates
+
+| Template | Makes | Scripts it comes with |
+|---|---|---|
+| `plugin` | A TypeScript plugin project | `build`, `typecheck`, `test`, `check:size`, `submit` |
+| `theme` | `manifest.json` and `theme.css` | `submit` |
+| `app`, `app-pages` | An app with no build step | `submit` |
+| `app-vite`, `app-docs`, `app-site` | An app built by Vite | `build`, `watch`, `check:size`, `submit` |
+
+A project with a build also gets `rules/build-rules.md` and a `CLAUDE.md` that loads it, so an agent building the project follows the same rules as Helenite's own code. More on [create-helenite](/build/create).
+
+## check:size
+
+```bash
+npm run check:size
+```
+
+It fails when a hand-written source file under `src/` is over 500 lines. Generated and built files, tests, type declarations and vendored code are exempt. Split a long file by what it does: a page per file, a component per file.
+
+## Design check
+
+```bash
+node scripts/design-check.mjs <folder>
+```
+
+It reads CSS, JavaScript and TypeScript as text and prints one line per finding: `file:line  rule  reason -> use`. It exits 0 when it finds nothing, 1 with findings and 2 on bad usage. `--json` prints the result as JSON, and `--kind` sets the kind when the folder does not show it.
+
+| Rule | Finds |
+|---|---|
+| `colour` | A hard-coded colour where a theme variable belongs |
+| `spacing`, `radius`, `font` | A px value or font that has a token |
+| `control` | A button, input, select, textarea, table or dialog built by hand, `new Notice()`, or the browser's own `confirm`, `prompt` or `alert` |
+| `window-width` | A media query on the window's width, where a container query belongs |
+| `restyle` | CSS that changes the look of a `.hel-*` class or a bare control |
+| `unknown` | A `hel-` class or `--hel-` variable the design system does not have |
+| `tooltip` | A tooltip drawn by hand |
+| `back` | A Back button drawn inside an app |
+
+A theme is checked for four rules only: `unknown`, `root-var` (a `--hel-*` variable on `:root`), `part-colour` (a literal colour in a `.hel-*` rule) and `obsidian-class` (`.mod-cta` or `.mod-warning` styled without a `hel-` class).
+
+To keep a finding where the code is right, give the reason in a comment on its line or the line above:
+
+```css
+/* hel-ignore colour: the brand's own green */
+.stars { --hel-rating-color: #00c030; }
+```
+
+In code it is `// hel-ignore <rule>: reason`. A comment with no reason ignores nothing and is a finding itself.
+
+The check reads code as text, so it misses what is built at run time, such as an element made by your own helper.
+
+### In Plugin Studio
+
+The **Check** page runs the same rules on the projects in the open vault and links each finding to the part or token to use instead. It cannot read `.helenite/`, so check an installed theme from a terminal. See [Plugin Studio](/build/plugin-studio#check).
+
+## npm run submit
+
+Runs the library's checks on the project, prints the findings and the entry file, and offers to open the pull request with `gh`. A failed check stops it and exits with 1. The steps and flags are on [Publish and update](/community/publish#submit-from-the-command-line).
+
+## The registry check, run locally
+
+The pull request's check is a script you can run yourself in a clone of helenite-extras:
+
+```bash
+node scripts/registry.mjs check my-plugin
+```
+
+| Command | What it does |
+|---|---|
+| `node scripts/registry.mjs check [id...]` | Scans the named entries, or all of them. Prints each entry's findings and exits with 1 on a failed one. |
+| `node scripts/registry.mjs generate` | Writes `catalog.json` from the files in `registry/` |
+
+`check` asks GitHub, osv.dev and Obsidian's plugin list, so it needs the network. Set `GITHUB_TOKEN` to raise GitHub's rate limit. An entry that lives in helenite-extras is read from the clone, so build it first with `pnpm build:release`. Nothing from another repository is installed, built or run.
+
+## Types
+
+`@helenite/types` is the npm package with the types of the `helenite` module. The `plugin` template has it as a dev dependency and loads it in `tsconfig.json` with `"types": ["@helenite/types"]`. To take newer types:
+
+```bash
+npm update @helenite/types
+```
+
+Related: [Publish and update](/community/publish), [Security and health signals](/community/signals), [Design System](/build/design-system).

@@ -1,0 +1,16 @@
+{
+  "name": "@helenite/docs-starlight",
+  "version": "0.2.0",
+  "private": true,
+  "description": "For comparison only: the pages in docs/site drawn by Astro Starlight instead of the app-docs renderer. Web only, not a vault app, not in releases. Its scripts are named compare so the root build and test leave it alone.",
+  "type": "module",
+  "scripts": {
+    "compare": "astro dev",
+    "compare:build": "astro build && node scripts/check-build.mjs",
+    "compare:preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.1"
+  }
+}

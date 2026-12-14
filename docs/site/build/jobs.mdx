@@ -1,0 +1,49 @@
+---
+title: "Jobs"
+description: "Background work an app declares in its manifest."
+---
+
+A job is a script in an app's folder that the app declares in its manifest, with how often it should run. Declaring one is part of what you approve when the app opens.
+
+<Note>
+  This version of Helenite reads a job's declaration and asks you to approve it, but does not start jobs. Nothing runs on the schedule, with the app open or closed. For work that has to happen now, see "Work that runs today" below.
+</Note>
+
+## Declare a job
+
+```yaml app.md
+jobs:
+  - id: refresh-availability
+    entry: jobs/refresh-availability.js
+    every: 30m
+    timeout: 120s
+    description: Checks which films are available.
+```
+
+| Key | Rule |
+|---|---|
+| `id` | 2 to 41 lowercase letters, digits and hyphens, starting with a letter. Unique among the app's jobs. |
+| `entry` | A path inside the app's folder. It may not start with `/` or contain `..`. |
+| `every` | A whole number and a unit: `s`, `m`, `h` or `d`, such as `30s`, `15m`, `2h` or `1d`. Optional. |
+| `timeout` | The same form. The default is `120s`. |
+| `description` | One line that says what the job does. Optional. |
+
+A manifest with a job that breaks one of these rules is not loaded, and the Apps panel reports the error for that app.
+
+## What you approve
+
+The approval for the app has a **Run in the background** row that lists each job by id, with its schedule, for example `refresh-availability every 30m`. Adding a job, removing one or changing its schedule changes the app's permissions, so Helenite asks you again. See [Permissions and data](/build/permissions).
+
+A copy of an app that Helenite hosts never runs jobs, and the `jobs` folder is not uploaded. See [Publishing and addresses](/build/publish).
+
+## Work that runs today
+
+| You want | Use |
+|---|---|
+| Refresh while the app is open | A timer in the view. Stop it in the function your `mount` returns, which runs when the view closes. |
+| Do something for another app when it asks | A service the app provides, which Helenite starts on the first call. See the [App manifest](/reference/manifest) reference. |
+| Run an agent on a schedule | A reusable agent. See [Reusable agents](/agents/reusable). |
+
+Keep the scroll position and what the user typed when a timer redraws the view.
+
+Related: [Micro-apps](/build/apps), [Permissions and data](/build/permissions), [App API](/reference/api).

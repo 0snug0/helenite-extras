@@ -255,6 +255,8 @@ test('wanted and sources: the author’s own sources and the manifests', () => {
   assert.deepEqual(sources(built), ['src/main.tsx', 'src/view.js', 'app.md']);
   assert.deepEqual(sources(['src/main.ts', 'main.js', 'build.mjs']), ['src/main.ts', 'build.mjs']);
   assert.deepEqual(sources(['view.js', 'src/a.js']), ['view.js', 'src/a.js']);
+  // A create-helenite Vite app builds into build/: that output is not the author's either.
+  assert.deepEqual(sources(['app.md', 'src/main.jsx', 'vite.config.mjs', 'build/view.js', 'build/view.css', 'build/extra.js']), ['app.md', 'src/main.jsx', 'build/extra.js']);
 });
 
 test('check: generated files are skipped, results are sorted, every finding links to a real page', () => {

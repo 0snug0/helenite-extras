@@ -1,0 +1,183 @@
+---
+title: "Shortcuts and settings"
+description: "The default keyboard shortcuts, every Settings page, and where settings are stored."
+---
+
+Every shortcut runs a command, and you can change any of them. This page lists the defaults, the pages of the Settings window, and the files your settings are saved in.
+
+## Default shortcuts
+
+The name in the second column is the command's name in the command palette and in **Settings**, **Hotkeys**.
+
+### Tabs and panes
+
+| Shortcut | Command |
+| --- | --- |
+| `Cmd+T` | New tab |
+| `Cmd+W` | Close current tab |
+| `Cmd+Shift+T` | Undo close tab |
+| `Ctrl+Tab` or `Cmd+Shift+]` | Go to next tab |
+| `Ctrl+Shift+Tab` or `Cmd+Shift+[` | Go to previous tab |
+| `Cmd+1` to `Cmd+8` | Go to tab #1 to #8 |
+| `Cmd+9` | Go to last tab |
+| `Cmd+\` | Split right |
+| `Cmd+Shift+\` | Split down |
+| `Cmd+Option+Arrow` | Focus tab group left, right, up or down |
+| `Cmd+Option+[` or `Cmd+Left` | Toggle left sidebar |
+| `Cmd+Option+]` or `Cmd+Right` | Toggle right sidebar |
+| `Cmd+J` or `Cmd+Down` | Toggle Harness pane |
+
+### Files and navigation
+
+| Shortcut | Command |
+| --- | --- |
+| `Cmd+N` | Create new note |
+| `Cmd+O` | Open quick switcher |
+| `Cmd+P` | Open command palette |
+| `Cmd+L` | Focus the address bar |
+| `Cmd+[` | Navigate back |
+| `Cmd+]` | Navigate forward |
+| `Cmd+E` | Toggle reading view |
+| `Cmd+,` | Open settings |
+
+Back and Forward also walk the screens of an app in the active tab.
+
+### Agents and terminal
+
+| Shortcut | Command | When |
+| --- | --- | --- |
+| `Cmd+Shift+N` | Terminal: New agent session… | |
+| ``Ctrl+` `` | Terminal: Focus or open | |
+| `Cmd+L` | Ask agent about selection | Text is selected in a note. Without a selection, `Cmd+L` focuses the address bar. |
+| `Cmd+Enter` | Send note edits to the agent now | The active note has edits that were not sent to the agent yet. |
+| `Cmd+Shift+A` | Answer next pending question | |
+
+### Work queue
+
+These work while the board is the active view.
+
+| Shortcut | Command |
+| --- | --- |
+| `Cmd+F` | Work queue: Search tickets by id or title |
+| `Cmd+Shift+F` | Work queue: Search tickets, descriptions too |
+
+### Vaults and windows
+
+| Shortcut | Action |
+| --- | --- |
+| `Cmd+Shift+O` | Switch vault |
+| `Cmd+Option+1` to `Cmd+Option+9` | Switch to vault 1 to 9 (the **Vault** menu) |
+| `Cmd+Shift+W` | Close Window (the **File** menu) |
+
+The last two are menu items, not commands: they are not listed in **Hotkeys**.
+
+## Change a shortcut
+
+<Frame caption="Hotkeys under This project: each row says where its shortcut comes from.">
+  ![Settings with Hotkeys selected, the You and This project switch above the page list, the Filter commands box, and one row per command with its shortcut or Blank](/images/settings-hotkeys.webp)
+</Frame>
+
+<Steps>
+  <Step title="Open Hotkeys">
+
+Press `Cmd+,` and choose **Hotkeys**. Type in **Filter commands…** to find a command.
+
+  </Step>
+  <Step title="Set the key">
+
+Click a shortcut to replace it, or the plus button (**Customize this hotkey**) to add one. When the row shows **Press hotkey…**, press the keys. Escape cancels.
+
+  </Step>
+  <Step title="Remove or reset">
+
+Click the × on a shortcut to delete it. A command with no shortcut shows **Blank**. A row you changed gets a reset button that drops the change: **Reset to built-in** under **You**, **Use your value** under **This project**.
+
+  </Step>
+</Steps>
+
+The switch at the top of the Settings sidebar picks whose shortcuts you edit. Under **You**, a shortcut applies to every vault that has not set its own. Under **This project**, it applies to this vault only, and each row says **From your settings** or **Changed for this project**.
+
+## Settings pages
+
+Open Settings with `Cmd+,`. Settings is a window of its own. A switch at the top of its sidebar picks what the pages edit:
+
+| Switch | Edits |
+| --- | --- |
+| **You** | Your settings. Every vault follows them unless it sets its own. |
+| **This project** | This vault only. Each row says **From your settings** or **Changed for this project**, and a changed row has a **Use your value** button that goes back to yours. |
+
+The sidebar has two groups, **Options** and **Core plugins**. Some pages show under one side of the switch only.
+
+### Options
+
+| Page | Shows under | Holds |
+| --- | --- | --- |
+| **General** | Both | **Files and links** (where new notes go, link updates, how files are deleted). Under **This project**, also the vault's name and location, and **Git**. Under **You**, also **About** (the version). |
+| **Appearance** | Both | **Base color scheme**, **Themes** and **Font size**. Under **This project**, also **CSS snippets**. |
+| **Plugins** | Both | The **Built in** and **Community** plugins, each with its on/off switch. Under **You**, **In every project** lists every community plugin in every vault. |
+| **Claude & harnesses** | **You** | The default harness, how new sessions open, Remote Control, and the terminal's display (font size, scrollback, GPU rendering). |
+| **Hotkeys** | Both | Every command and its shortcuts. |
+| **New tab** | **This project** | The layout of an empty tab: style, logo, title and buttons. |
+| **Accounts** | **You** | The accounts you connected and which vaults may use them. |
+| **Secrets** | **You** | Stored keys, by name. |
+| **Data sources** | **You** | Connectors that feed data to this vault's notes, with **Add a connector**. |
+| **Design system** | **You** | Every design-system part, live. |
+| **Projects** | **You** | Every vault Helenite knows, with a button to remove it from Helenite and one to delete it. |
+
+### Core plugins
+
+| Page | Shows under | Holds |
+| --- | --- | --- |
+| **Agent inbox** | Both | Notifications when Helenite is not focused, and whether questions open in a dialog. |
+| **Agents** | Both | Your saved agents. |
+| **Apps** | Both | **Permissions for all apps**: ask, always allow or block each opt-in permission. |
+| **Browser** | Both | Where web links open, whether agents can use the browser, sign-ins, bookmarks, history, cookies, extensions, and user scripts and styles. |
+| **Files** | Both | **Show question files** in the file explorer. |
+| **Latest files** | Both | The number of files listed, and excluded paths. |
+| **Properties** | Both | How properties show in Live Preview and in reading view. |
+| **Publishing** | Both | The address, reach, sign-in and people for what you publish. |
+| **Setup** | **You** | **Agent tools**, and **Run setup again**. |
+| **Work queue** | Both | The work queue's options. |
+
+A community plugin's own settings page is not in this window. It opens in the vault's window: on **Plugins**, click the arrow button on the plugin's row (**Plugin settings (opens in the project window)**).
+
+## Where settings are stored
+
+Settings are plain JSON files. Yours are in your folder, `~/.helenite`. A vault keeps only the values it changed, in its own `.helenite` folder.
+
+| What | Where |
+| --- | --- |
+| Your settings | `~/.helenite/config.json` |
+| A vault's own settings | `<vault>/.helenite/config.json` |
+
+`config.json` has one section per kind of setting:
+
+| Section | Holds |
+| --- | --- |
+| `app` | General settings. |
+| `appearance` | Theme, color scheme, font size and enabled snippets. |
+| `hotkeys` | Only the shortcuts you changed. |
+| `plugins` | Which plugins are on or off. |
+| `harness` | The harness policy. |
+
+Other files sit beside it:
+
+| File or folder | Holds |
+| --- | --- |
+| `~/.helenite/plugins/<id>/data.json` | Your settings for one plugin. |
+| `<vault>/.helenite/plugin-settings/<id>.json` | The values a vault changed for that plugin. |
+| `<vault>/.helenite/app-folders.json` | Extra folders to load apps from. |
+| `themes/`, `snippets/`, `plugins/` | Installed themes, CSS snippets and plugins, in `~/.helenite/` or in `<vault>/.helenite/`. |
+
+A vault's value is its own if it has one, else yours, else the built-in. An app's saved settings and its store are in `<vault>/.helenite/apps/<id>/`.
+
+Accounts and secrets are never in these files. Helenite keeps secrets in its own keychain store, and the **Secrets** page shows only their names and whether each is set.
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="First run and vaults" href="/start/first-run">Vaults, and your settings and each vault's.</Card>
+  <Card title="Plugins and themes" href="/start/plugins-and-themes">Install and switch them.</Card>
+  <Card title="Accounts" href="/ship/accounts">Connect an account and grant it to vaults.</Card>
+  <Card title="Files and search" href="/write/files">The quick switcher and the address bar.</Card>
+</CardGroup>

@@ -1,0 +1,191 @@
+---
+title: "App manifest"
+description: "Every field of an app's app.md frontmatter: type, default and meaning."
+---
+
+An app's manifest is the YAML frontmatter of `app.md` in the app's folder (`<vault>/Apps/<Name>/app.md`). It names the app, lists its views and declares everything the app may do. The text below the frontmatter is the app's own documentation.
+
+Helenite asks you to approve an app's permissions the first time it opens, and again whenever a field marked **Asks again** changes.
+
+## Top-level fields
+
+| Field | Type | Required | Default | Meaning | Asks again |
+| --- | --- | --- | --- | --- | --- |
+| `helenite-app` | number | Yes | | Must be `1`. | |
+| `id` | string | Yes | | 2 to 41 lowercase letters, digits and hyphens, starting with a letter (`^[a-z][a-z0-9-]{1,40}$`). | |
+| `name` | string | No | the `id` | Shown to the user. | |
+| `version` | string or number | No | `0.0.0` | Shown to the user. | |
+| `description` | string | No | empty | Shown to the user. | |
+| `views` | list | Yes | | At least one view. See [Views](#views). | |
+| `theme` | `inherit` or `isolate` | No | `inherit` | `inherit` loads the user's theme and CSS snippets in the app. `isolate` loads only the design system's defaults and the theme's variables. | |
+| `trust` | `sandboxed` | No | `sandboxed` | The only supported value. Anything else is an error. | Yes |
+| `net` | list of strings | No | none | Origins the app may fetch from (`https://host` or `https://host:port`, no path), matched exactly. | Yes |
+| `vault` | object | No | none | `read` and `write`: lists of globs of vault paths the app may read and write. | Yes |
+| `secrets` | list | No | none | Keys the app needs. See [Secrets](#secrets). | Yes |
+| `settings` | object | No | none | Values the app reads from `api.settings`. See [Settings](#settings). | |
+| `connectors` | list of strings | No | none | Connector ids the app calls through `api.connectors.<id>`. | Yes |
+| `data` | list of strings | No | none | Data contract ids the app reads through `api.data`. | Yes |
+| `browser` | list of strings | No | none | Saved browser action ids the app may run with `api.browser.run`. | Yes |
+| `agent` | boolean | No | `false` | `true` lets the app message your agent (`api.agent.ask`) and draft text with it (`api.agent.complete`). | Yes |
+| `inbox` | object | No | none | `kinds`: the kinds of item the app may put in your inbox. See [Inbox kinds](#inbox-kinds). | Yes |
+| `code` | boolean | No | `false` | `true` lets the app run code it builds while it runs (`blob:` modules). | Yes |
+| `permissions` | list of strings | No | none | Opt-in permissions the app may ask for. Listing one grants nothing: you are asked on first use. See [Opt-in permissions](#opt-in-permissions). | |
+| `jobs` | list | No | none | Background jobs. See [Jobs](#jobs). | Yes |
+| `agentJobs` | list | No | none | Headless agent runs. See [Agent jobs](#agent-jobs). | Yes |
+| `provides` | object | No | none | Files, code packages and calls the app shares with other apps. See [Links between apps](#links-between-apps). | Yes |
+| `uses` | object | No | none | What the app takes from other apps, and the apps it may open. | Yes |
+| `stack` | object | No | none | `framework`, `style`, `designSystem`: labels that say how the app was built. Shown in the Apps panel only. | |
+
+A manifest that fails a check is reported for that app's folder. The other apps still load.
+
+## Views
+
+Each entry of `views` is one screen of the app.
+
+| Field | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | string | Yes | | Lowercase letters, digits and hyphens, starting with a letter. Unique in the app. |
+| `title` | string | No | the app's `name` | The tab's title. |
+| `icon` | string | No | `app-window` | A Lucide icon name. |
+| `entry` | string | No | `view.js` | The ES module to load, a path inside the app folder. |
+| `style` | string | No | none | A CSS file, a path inside the app folder. |
+| `placement` | list | No | `[tab]` | Where the view may open: any of `tab`, `embed`, `sidebar`, `dock`. |
+
+## Secrets
+
+Each entry is a name, or an object:
+
+| Field | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `name` | string | Yes | | UPPER_SNAKE (`^[A-Z][A-Z0-9_]*$`). Unique in the app. |
+| `label` | string | No | the `name` | Shown in the dialog that asks for the value. |
+| `required` | boolean | No | `false` | Whether the app needs it to work. |
+| `hosts` | list of strings | No | none | Origins from `net`. The only places the value is ever sent. |
+| `from` | object | No | none | `keychain` with `service` and `account`: a macOS keychain item that `api.secrets.import` fills the secret from. |
+
+## Settings
+
+`settings` maps each key to an object:
+
+| Field | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `default` | string, number, boolean or null | `null` | The value until one is saved. |
+| `label` | string | the key | A name for the setting. |
+
+## Inbox kinds
+
+`inbox.kinds` holds at least one kind. Each is an id, or an object:
+
+| Field | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | string | Yes | | Up to 41 lowercase letters, digits and hyphens, starting with a letter. |
+| `label` | string | No | the `id` | Names the kind in the Inbox's settings. |
+| `icon` | string | No | none | A Lucide icon name. |
+
+## Opt-in permissions
+
+`permissions` takes any of these names. The label is what Helenite shows in the app's info window and in Settings.
+
+| Name | Label |
+| --- | --- |
+| `network` | Any website |
+| `clipboard` | Read the clipboard |
+| `notifications` | Notifications |
+| `camera` | Camera |
+| `microphone` | Microphone |
+| `location` | Location |
+| `screen` | Screen recording |
+| `devices` | USB and other devices |
+| `fullscreen` | Full screen |
+| `popups` | Open pages without a click |
+| `storage` | Browser storage |
+| `eval` | Run code built from text |
+| `folders` | Folders outside the vault |
+
+## Jobs
+
+| Field | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | string | Yes | | Same form as an app id. Unique across `jobs` and `agentJobs`. |
+| `entry` | string | Yes | | The job's module, a path inside the app folder. |
+| `every` | duration | No | none (manual only) | How often it runs: a number and `s`, `m`, `h` or `d`, such as `30m`. |
+| `timeout` | duration | No | `120s` | The longest one run may take. |
+| `description` | string | No | empty | What the job does. |
+
+### Agent jobs
+
+| Field | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | string | Yes | | Same form as an app id. |
+| `prompt` | string | Yes | | The prompt file, a path inside the app folder. |
+| `every` | duration | No | none (manual only) | How often it runs. |
+| `timeout` | duration | No | `300s` | The longest one run may take. |
+| `allow` | list of strings | No | none | The tools the run may use. |
+| `schema` | string | No | none | A JSON Schema file inside the app that the output must match. |
+| `description` | string | No | empty | What the run does. |
+
+## Links between apps
+
+Names under `provides` match `^[a-z][a-z0-9-]*$`. A use is written `<app>.<name>`.
+
+| Field | Meaning |
+| --- | --- |
+| `provides.files.<name>` | A vault JSON file the app owns. `path` (vault-relative, ends in `.json`, no glob) and `schema` (a JSON Schema file inside the app) are required. `write` is `owner` (the default: only this app writes), `shared` (this app and the apps that use it) or `outside` (no app writes). |
+| `provides.api.<name>` | A code package in the app's folder. `package` (a folder with a named `package.json`) is required. `net` and `secrets` list the hosts and keys it needs. |
+| `provides.calls.<name>` | A request other apps may send while both run. `description`, `args` and `result` (JSON Schema files inside the app) are required. `callers` limits it to the listed app ids. |
+| `provides.service` | The script that answers the calls. Required when `calls` is declared. |
+| `uses.files`, `uses.api`, `uses.calls` | Lists of other apps' contracts, each `<app>.<name>`. |
+| `uses.opens` | App ids the app may open with `api.workspace.openApp`. An app may always open itself. |
+
+## Example
+
+```yaml app.md
+---
+helenite-app: 1
+id: reading-list
+name: "Reading list"
+version: 0.1.0
+description: "Books from your notes, with covers from a catalogue."
+theme: inherit
+views:
+  - id: main
+    title: "Reading list"
+    icon: book-open
+    entry: view.js
+    style: view.css
+    placement: [tab, sidebar, embed]
+net: ["https://api.example.com"]
+vault:
+  read: ["Books/**"]
+  write: ["Books/**"]
+secrets:
+  - name: CATALOGUE_TOKEN
+    label: "Catalogue token"
+    hosts: ["https://api.example.com"]
+settings:
+  pageSize: { default: 20, label: "Rows per page" }
+agent: true
+inbox:
+  kinds:
+    - { id: overdue, label: "Overdue books", icon: clock }
+permissions: [notifications]
+jobs:
+  - id: refresh
+    entry: jobs/refresh.js
+    every: 6h
+    timeout: 120s
+    description: "Fetch new covers."
+---
+# Reading list
+
+What the app does, for people reading the note.
+```
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="App API" href="/reference/api">The calls each field unlocks.</Card>
+  <Card title="Permissions and data" href="/build/permissions">What you approve, and when you are asked again.</Card>
+  <Card title="Jobs" href="/build/jobs">Run an app's work in the background.</Card>
+  <Card title="Connectors" href="/build/connectors">Reach a service through an account.</Card>
+</CardGroup>

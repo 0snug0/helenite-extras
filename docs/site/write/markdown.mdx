@@ -1,18 +1,68 @@
 ---
 title: "Markdown first"
-description: "A Live Preview editor over plain markdown files. Obsidian plugins and themes keep working."
+description: "A Live Preview editor over plain markdown files, with best-effort support for Obsidian plugins and themes."
 ---
 
-Notes are markdown files in a folder you own. The editor is built on CodeMirror 6 and shows formatting as you type (Live Preview), so there is nothing to export and no lock-in.
+Every note is a markdown file in a folder you own. Helenite reads and writes those files directly, so any other editor can open them and there is nothing to export.
 
-Helenite implements the Obsidian plugin API, so community plugins and themes written for Obsidian load as they are.
+## Three ways to view a note
 
-- Live Preview, Source and Reading views
-- Obsidian-compatible plugins and themes
-- Files stay readable in any other editor
+| View | What you see | How to get there |
+| --- | --- | --- |
+| Live Preview | Formatting is drawn as you type. The markdown syntax shows only on the line your cursor is on. This is the default. | A note opens this way. |
+| Source mode | The raw markdown, with nothing hidden. | The tab's **More options** menu, then **Switch to Source mode**. The same item reads **Switch to Live Preview** to go back. |
+| Reading view | The finished note, not editable. | The book button in the tab header, or `⌘E`. |
 
-**Where it lives**
+The same switches are in the command palette as **Toggle reading view** and **Toggle Source mode (raw markdown)**. Each tab remembers its own view.
 
-- `packages/editor`
-- `packages/obsidian-api`
-- `packages/markdown-render`
+## What renders
+
+Helenite follows Obsidian's flavour of markdown. Reading view renders everything below, and Live Preview draws it as you type, showing the syntax again on the line your cursor is on:
+
+| Syntax | Example |
+| --- | --- |
+| Wikilinks, with an optional heading and label | `[[Note#Heading\|label]]` |
+| Embeds of notes and images | `![[Other note]]`, `![[image.png]]` |
+| Callouts, with an optional fold | `> [!tip] Title` |
+| Task lists with clickable checkboxes | `- [ ] Call back` |
+| Tables | Standard pipe tables |
+| Maths, drawn with KaTeX | `$x^2$` inline, `$$ ... $$` as a block |
+| Footnotes | `Text[^1]` and `[^1]: The note` |
+| Highlights | `==important==` |
+| Comments, hidden when rendered | `%%not shown%%` |
+| Tags | `#project` |
+| Properties | A YAML block at the top of the note. See [Properties and boards](/write/properties). |
+
+Code blocks keep their language. A plugin can take over a code block by its language, which is how Dataview and Tasks queries draw their results inside a note.
+
+<Note>
+Mermaid diagrams are not drawn by Helenite on its own. A `mermaid` code block shows as code unless a plugin you install renders it.
+</Note>
+
+## Obsidian plugins and themes
+
+Helenite has its own implementation of the Obsidian plugin API, so a plugin written for Obsidian can load without changes. Treat this as best effort, not a promise. Helenite measures it against a fixed list of popular plugins:
+
+| Group | Plugins | Result |
+| --- | --- | --- |
+| Expected to work | Dataview, Tasks, Advanced Tables, Templater, Style Settings, Admonition, Recent Files, Tag Wrangler, Linter, Omnisearch | Load in the test run |
+| Expected to work, with errors | Git | Loads, with errors |
+| Lean on Obsidian internals | Kanban, Calendar, QuickAdd, Excalidraw, Homepage, Editing Toolbar, Notebook Navigator, TaskNotes | Load, but parts may not work. Helenite ships its own Kanban and Homepage plugins in their place. |
+
+"Loads" means the plugin starts and registers its commands and views. It does not mean every feature of the plugin was tested.
+
+Obsidian themes are CSS and install the same way as plugins. Browse both from the **Community plugins** icon on the rail, which opens **Community plugins and themes**. Each result is marked **Helenite extras** or **Obsidian** so you can see where it comes from.
+
+<Warning>
+An Obsidian community plugin runs with full trust: once on, it can read and write every file in the vault. Helenite asks you to confirm before turning one on.
+</Warning>
+
+## Files stay plain
+
+- A note is one `.md` file. Its properties are the YAML block at the top.
+- Helenite's own settings for a vault live in a `.helenite` folder inside it. Your notes are not rewritten to suit Helenite.
+- A vault that also has an `.obsidian` folder can still be opened in Obsidian. Helenite does not write there.
+
+## Related
+
+[Properties and boards](/write/properties) · [Files and search](/write/files) · [Plugins and themes](/start/plugins-and-themes) · [Import](/write/import)

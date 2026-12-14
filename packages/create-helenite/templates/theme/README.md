@@ -24,3 +24,7 @@ Open Settings, Design system (in Home). It draws every design-system part live, 
 ## Vault apps
 
 Apps that inherit the theme (`theme: inherit`, the default) load `theme.css` in their frame after their own CSS, so your class overrides reach them, and they get your variables. Apps with `theme: isolate` get the variables only.
+
+## Share it
+
+`npm run submit` runs the Community Hub's checks on this folder and proposes its listing; see `docs/dev/publishing.md` in the helenite-extras repository.

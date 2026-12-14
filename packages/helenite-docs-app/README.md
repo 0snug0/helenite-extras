@@ -11,7 +11,7 @@ pnpm --filter @helenite/helenite-docs-app mint        # optional: preview docs/s
 
 | Path | What |
 | --- | --- |
-| `../../docs/site/` | The words: a tab per group (`write`, `agents`, `ship`, `build`), each with an `index.mdx` overview and a page per feature. A tab's `short` is its name in a narrow pane |
+| `../../docs/site/` | The words: a folder per tab (`start`, `write`, `agents`, `ship`, `build` with `community`, `reference`), a page per feature, and the screenshots in `images/` (WebP, at most 150 KB each). A tab's `short` is its name in a narrow pane. `test/content.test.js` checks the pages, their links and their images |
 | `src/App.jsx` | The route (`{ page: "<docs.json path>" }`) and the width, handed to the renderer |
 | `vite.adapter.mjs` | The docs build (`vite.docs.mjs` of the template) pointed at `docs/site`, shared by the build and the tests |
 

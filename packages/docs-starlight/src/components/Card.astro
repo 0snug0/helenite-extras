@@ -1,0 +1,17 @@
+---
+// Mintlify's Card: with href it is Starlight's LinkCard (the words inside become its description), without it a Card.
+import { Card, LinkCard } from '@astrojs/starlight/components';
+
+interface Props {
+  title: string;
+  href?: string;
+}
+
+const { title, href } = Astro.props;
+const body = (await Astro.slots.render('default')).trim();
+// LinkCard puts its description in a <span>, so a lone paragraph is unwrapped.
+const paragraphs = body.match(/<p>/g)?.length ?? 0;
+const description = paragraphs === 1 ? body.replace(/^<p>([\s\S]*)<\/p>$/, '$1') : body;
+---
+
+{href ? <LinkCard title={title} href={href} description={description || undefined} /> : <Card title={title}><Fragment set:html={body} /></Card>}
