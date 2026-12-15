@@ -44,13 +44,17 @@ The signed copy is in [[Contracts/lease.pdf]].
 
 ## Choose where plugins save attachments
 
-When a plugin asks Helenite where a new attachment should go, the answer comes from the vault's `attachmentFolderPath` value. It is read from `app.json` in the vault's config folder (`.helenite`). There is no control for it in Settings yet, so you set it in the file:
+When a plugin asks Helenite where a new attachment should go, the answer comes from the vault's `attachmentFolderPath` value. It is read from the `app` section of `config.json` in the vault's `.helenite` folder. There is no control for it in Settings yet, so you set it in the file:
 
 ```json
 {
-  "attachmentFolderPath": "./assets"
+  "app": {
+    "attachmentFolderPath": "./assets"
+  }
 }
 ```
+
+The same key in `~/.helenite/config.json` sets it for every vault that has no value of its own.
 
 | Value | Where a new attachment goes |
 | --- | --- |
@@ -61,7 +65,7 @@ When a plugin asks Helenite where a new attachment should go, the answer comes f
 
 Helenite creates the folder if it does not exist. If a file with the same name is already there, the new one gets a number after its name.
 
-A vault you [converted from Obsidian](/write/import) keeps the attachment folder you chose there, because its `app.json` is copied.
+A vault you [converted from Obsidian](/write/import) keeps the attachment folder you chose there, because its `app.json` is read.
 
 ## Attach an image to a prompt
 

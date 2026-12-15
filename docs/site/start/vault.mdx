@@ -3,11 +3,13 @@ title: "Create or open a vault"
 description: "Make a blank vault, open a folder you already have, start from a template, and switch between vaults."
 ---
 
-A vault is a folder on your computer. Helenite reads and writes the files in it and keeps its own settings in a `.helenite` folder inside. You can have as many vaults as you like and switch between them without restarting. This page makes your first one.
+A vault is a folder on your computer. Helenite also calls it a project, and any folder can be one. Helenite reads and writes the files in it and keeps its own settings in a `.helenite` folder inside. You can have as many vaults as you like and switch between them without restarting. This page makes your first one.
 
 ## Open the New vault dialog
 
-Do one of these, from any vault or from Home:
+If no vault is open, Helenite shows **Open a folder**. **Open folder** picks an existing folder and **New folder** makes one, and either opens as a vault straight away.
+
+For more choices, do one of these from any vault:
 
 - In the left rail, open the **…** menu and choose **New vault…**.
 - Run the command **New vault** from the command palette.
@@ -66,16 +68,19 @@ Right-click a vault in the rail to **Pin** or **Unpin** it, choose **Customize i
 
 ## Remove a vault
 
-Removing is done from Home. Switch to Home, right-click the vault in the rail, and choose one of these:
+Removing is done in Settings.
 
-- **Remove from Helenite…** takes the vault off Helenite's list. The folder and its files stay on disk, and you can open it again later.
-- **Delete vault…** deletes it.
+1. Open **Settings** and set the switch at the top to **You**.
+2. Choose **Projects**. Every vault Helenite knows is listed with its folder.
+3. Select one of the two buttons on the vault's row:
+   - **Remove from Helenite** takes the vault off Helenite's list. The folder and its files stay on disk, and you can open it again later.
+   - **Delete** removes the folder and what Helenite keeps about it, for good. Helenite asks you to confirm.
 
-You cannot remove Home, the vault you are in, or a vault that is open in another window.
+The rail's **…** menu has **Remove or delete in Settings…**, which opens the same page. Both buttons are disabled for a vault that is open: close it first.
 
 ## Limits
 
-- A folder that is already a vault cannot be added twice, and a folder inside Home cannot be a vault.
+- A folder that is already a vault cannot be added twice, and a folder inside `~/.helenite`, where Helenite keeps your settings, cannot be a vault.
 - **Blank vault** refuses a folder that is already a Helenite vault. Use **Open a vault** for it.
 - Helenite does not sync vaults between computers.
 

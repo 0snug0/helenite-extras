@@ -22,8 +22,8 @@ Helenite is built to feel familiar if you use Obsidian. A vault is a folder of m
 | In Obsidian | In Helenite |
 |---|---|
 | Settings live in `.obsidian` | A vault's settings live in `.helenite`. Converting a vault copies what Helenite can use and never writes inside `.obsidian`. |
-| Each vault is its own world | A special vault, Home, at `~/.helenite`, holds settings and policy for every vault. A vault overrides only what Home lets it. |
-| A plugin is installed per vault | Most plugins are installed once, in Home, and can be turned on or off per vault. |
+| Each vault is its own world | Settings has two levels: **You**, kept in `~/.helenite` and shared by every vault, and **This project**, kept in the vault and holding only what differs. A project value beats yours. |
+| A plugin is installed per vault | A plugin is installed once, for you, and can be turned on or off per vault. A vault can also hold plugins of its own. |
 | A note opens for editing | A note that has text opens in reading view. Press Cmd+E to edit. A new or empty note opens ready to write. |
 | Switching vaults opens another window | Switching happens in the same window, without a restart. A vault can also have a window of its own. |
 | Community plugins have one on/off switch | By default, each community plugin asks for trust the first time you turn it on. |

@@ -5,7 +5,7 @@ description: "One board of tickets that agents work through, a few at a time."
 
 The Work Queue is one app-wide queue of tickets. Each ticket is a markdown note with a description and a log. While the queue runs, it starts agent sessions on tickets by itself, each on its own branch, and moves each ticket along as the work is prepared, built, tested and merged. Use it when you want work done without watching every session.
 
-The tickets live in the `Queue` folder of Home, the vault that manages your other vaults (see [Vaults](/write/vaults)). Every vault window shows the same queue.
+The tickets live in your Helenite folder (`~/.helenite`), not in any one vault, so every project window reads the same queue. The board shows **This project** by default. Switch to **All projects** at the top of the board to see every project's tickets.
 
 ## Open it
 
@@ -71,7 +71,7 @@ The line under the header shows the computer's load: **CPU** and **Memory** in p
 
 ## Review the queue
 
-**Review queue** asks the manager agent to look over the open tickets. It flags stale ones, suggests a priority or a model, and archives finished tickets nobody has needed for a while. It never closes, deletes or reorders a ticket. The same review runs each night and after a ticket is done.
+**Review queue** asks the manager agent to look over the open tickets of what the board shows: this project, or all projects. It flags stale ones, suggests a priority or a model, and archives finished tickets nobody has needed for a while. It never closes, deletes or reorders a ticket. The same review runs each night and after a ticket is done.
 
 ## Settings
 
@@ -80,7 +80,7 @@ See [Queue settings](/ship/queue-settings).
 ## Limits
 
 - Desktop only. The queue needs the Agents plugin: its worker and manager are [reusable agents](/agents/reusable).
-- There is one queue for the whole app. A window that cannot find Home shows no queue.
+- There is one queue for the whole app. A window that cannot find your Helenite folder shows no queue.
 - Dragging does not reorder a lane that is sorted or grouped in **Configure board**.
 
 ## Related

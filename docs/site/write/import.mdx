@@ -3,7 +3,7 @@ title: "Import"
 description: "Convert an Obsidian vault in place: what Helenite reads from .obsidian, what it leaves behind, and how views, keys and jobs become apps."
 ---
 
-Helenite opens an Obsidian vault where it is. Your notes are not copied, moved or rewritten. Converting adds a `.helenite` folder beside `.obsidian` and copies into it the settings, plugins and theme Helenite can use. Obsidian can still open the same folder afterwards. A second, optional step turns DataviewJS views, `.env` keys and scheduled jobs into Helenite apps.
+Helenite opens an Obsidian vault where it is. Your notes are not copied, moved or rewritten. Converting adds a `.helenite` folder beside `.obsidian` and brings into it the settings, plugins and theme Helenite can use. Obsidian can still open the same folder afterwards. A second, optional step turns DataviewJS views, `.env` keys and scheduled jobs into Helenite apps.
 
 For a short walkthrough, see [Bring your Obsidian vault](/start/import).
 
@@ -26,7 +26,7 @@ The vault opens. If it has an agent harness, the first session is asked to finis
 
 ## What is read from .obsidian
 
-Helenite copies these into `.helenite`. It never writes inside `.obsidian`.
+Helenite reads these and writes the result into `.helenite`. It never writes inside `.obsidian`.
 
 | From `.obsidian` | What you get |
 | --- | --- |
@@ -38,7 +38,7 @@ Helenite copies these into `.helenite`. It never writes inside `.obsidian`.
 
 The works-as-is list is Dataview, Tasks, Advanced Tables, Outliner, Templater, Style Settings, Admonition, Recent Files, Tag Wrangler, Linter, Omnisearch and Git. See [Community plugins](/write/community-plugins) for how each one is measured.
 
-A value that equals your Vault Default is not stored, so the vault follows the Default. See [Settings](/write/settings).
+The three settings files are folded into one file, `.helenite/config.json`. Only values that differ from your own settings are kept, so the vault follows yours for the rest. See [Settings](/write/settings).
 
 ## What is not carried over
 
@@ -62,7 +62,7 @@ Helenite then writes a report to `.helenite/import-report.md`. It lists the note
 
 ## Open the folder without converting
 
-In **New vault**, **Open a vault** opens any folder, an Obsidian vault included. It creates an empty `.helenite` folder and reads nothing from `.obsidian`. Choose this when you only want the notes.
+In **New vault**, **Open a vault** opens any folder, an Obsidian vault included. It creates a `.helenite` folder and reads nothing from `.obsidian`. Choose this when you only want the notes.
 
 ## Settings
 

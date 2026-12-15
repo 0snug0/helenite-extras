@@ -3,25 +3,30 @@ title: "Settings"
 description: "Every tab of the Settings window, in the order the app shows them, and what each setting changes."
 ---
 
-The Settings window holds the options for the app, for each vault and for every plugin that has options. This page lists its tabs in the order of the sidebar, with each setting by its label.
+Settings is a window of its own. It holds your options, the options of the vault you opened it from, and a page for every plugin that has options. Settings calls a vault a project. This page lists its pages in sidebar order.
 
 ## Open it
 
 - Press Cmd+, or run **Open settings** from the [command palette](/write/command-palette).
 - Click the **Settings** button on the left ribbon.
+- With no vault open, click **Settings** on the **Open a folder** screen. This window has only your settings.
 
-The sidebar has three groups: **Options**, **Core plugins** (tabs that built-in plugins add) and **Community plugins** (tabs that installed plugins add). A tab disappears when its plugin is off.
+Each vault has its own Settings window. The sidebar groups pages under **Options**, **Core plugins** and **Community plugins**.
 
-## Home, Vault Defaults and a vault's own value
+## You and This project
 
-Settings opens for the window you are in, and reads differently in Home and in a vault. See [Vaults](/write/vaults).
+A switch at the top of the window chooses whose settings the pages edit. The window opens on **This project**.
 
-- **In Home**, most settings sit in a table with two columns. **Home** is the value Home itself uses. **Vault Defaults** is the value every vault starts from, and shows how many vaults follow it.
-- **In a vault**, each setting offers `Default (value)`, which follows the Vault Default, beside its other choices. Pick another choice to give this vault its own value.
+- **You** edits your own settings. Every vault follows them unless it sets its own value. They are saved in `config.json` in your Helenite folder, `~/.helenite`.
+- **This project** edits this vault only. Each row shows the value in use and where it comes from: **From your settings** or **Changed for this project**. A changed row has a **Use your value** button that drops the vault's own value.
+
+A vault's values are saved in `.helenite/config.json` in the vault, which holds only what differs from yours. The vault's value wins over yours, and yours wins over the built-in one.
+
+Some pages show under one side only. What every vault shares, such as accounts and secrets, is changed under **You**. See [Vaults](/write/vaults).
 
 ## General
 
-**Vault** shows the vault's **Name** and **Location**. **About** shows the **Version**.
+Under **This project**, **Project** shows the vault's **Name** and **Location**. Under **You**, **About** shows the **Version**.
 
 Under **Files and links**:
 
@@ -31,72 +36,67 @@ Under **Files and links**:
 - **Confirm file deletion**: asks before a file is deleted. On by default.
 - **Deleted files**: **Move to system trash** (default), **Move to vault .trash folder** or **Permanently delete**. See [File explorer](/write/files).
 
+Under **This project**, **Git** has one switch, **Keep Helenite and agent files out of git**. While it is on, Helenite keeps a block of rules in the vault's `.gitignore` up to date.
+
 ## Appearance
 
 - **Base color scheme**: **Adapt to system** (default), **Dark** or **Light**.
 - **Themes**: a theme from the themes folder, or **None (built-in)**.
 - **Font size**: the text size, 12 to 24. The default is 16.
-- **CSS snippets**: one switch for each `.css` file in the `snippets` folder.
+- **CSS snippets**: one switch for each `.css` file in the vault's `.helenite/snippets` folder. Shown under **This project** only.
 
 See [Appearance](/write/appearance).
 
-## New tab
+## Plugins
 
-What an empty tab shows. Saved per vault. See [Tabs, splits and sidebars](/write/workspace).
+One switch for each plugin, in two sections: **Built in** and **Community**. Under **You** the switch is your choice for every vault. Under **This project** it is this vault's choice. Under **You**, **In every project** opens a table of every community plugin in every vault. See [Built-in plugins](/write/core-plugins) and [Community plugins](/write/community-plugins).
 
-- **Style**: **List** shows the actions as a column. **Search (like a browser home page)** shows a search box with round shortcuts under it.
-- **Show the logo** and **Show the title**: show or hide each.
-- **Title**: your own title. Empty uses "No file is open".
-- **Buttons**: a switch each for **Create new note**, **Open a file** and **Start a new chat**, then your own. **Add a command** adds a button that runs a command; **Add a link** adds one that opens a web address or a note.
+## Claude and harnesses
 
-## Hotkeys
-
-Lists every command with its hotkey. Type in **Filter commands…** to find one, then set, change or remove its keys. See [Hotkeys](/write/hotkeys).
-
-## Core plugins
-
-Turns built-in plugins on and off. In Home, each plugin has a **Home** column and a **Vaults** column that sets which vaults may use it. In a vault, each has `Default`, **On** and **Off**. See [Built-in plugins](/write/core-plugins).
-
-## Community plugins
-
-The same controls for plugins you installed. In Home: **Installed in Home** and **In every vault**. In a vault: **From Home** and **Only in this vault**. See [Community plugins](/write/community-plugins).
-
-## Across vaults
-
-Two tables that compare vaults side by side. **Plugins** shows where each plugin is on. **Settings** shows each setting's value in Home, in the Vault Defaults and in each vault, and lists only the settings that differ from the Default until you click **Show all settings**. In a vault, click **Show all vaults** to add the others.
-
-## Accounts
-
-In Home: the accounts you connected, the vaults each one may be used in, and **Account types**, where you turn a type on or off. In a vault: the accounts Home granted it. See [Accounts](/ship/accounts).
-
-## Harnesses
-
-The harnesses Helenite knows, then:
+The page is named **Claude & harnesses**. It lists the harnesses Helenite knows, then:
 
 - **Default harness**: what Cmd+T opens in the Harness pane.
-- **Remote Control**: starts new sessions so you can follow and answer them from the Claude app.
-- **Open sessions as a chat**: shows a new agent session as a chat, not a terminal.
-- **Agent and queue sessions as a chat**: the same for sessions an agent or the work queue starts.
-- **Ask before opening links**: shows a link's real address and asks before opening it.
-- **Font size**, **Scrollback lines** and **GPU rendering (WebGL)**: the terminal's display. The last two apply to new terminals.
+- **Remote Control**, **Open sessions as a chat**, **Agent and queue sessions as a chat** and **Ask before opening links**: how new sessions start and show.
+- **Font size**, **Scrollback lines** and **GPU rendering (WebGL)**: the terminal's display.
 
 See [Terminal](/agents/terminal) and [AI Harness](/agents/harness).
 
+## Hotkeys
+
+Lists every command with its hotkey. Type in **Filter commands…** to find one, then set, change or remove its keys. It shows under both **You** and **This project**. See [Hotkeys](/write/hotkeys).
+
+## New tab
+
+What an empty tab shows. Shown under **This project** only. See [Tabs, splits and sidebars](/write/workspace).
+
+- **Style**: **List** or **Search (like a browser home page)**.
+- **Show the logo** and **Show the title**: show or hide each.
+- **Title**: your own title. Empty uses "No file is open".
+- **Buttons**: a switch each for **Create new note**, **Open a file** and **Start a new chat**, then your own. **Add a command** and **Add a link** add more.
+
+## Accounts
+
+Under **You**: the accounts you connected, the vaults each one may be used in, and **Account types**. See [Accounts](/ship/accounts).
+
 ## Secrets
 
-The names of the secrets saved for the vault and its apps, with a way to set or delete each. Values are stored in the system keychain and are never shown again. In Home it also sets which vaults may use a secret. See [Jobs and secrets](/build/app-jobs).
+The names of the secrets saved for the vault and its apps. Set or delete each; values go to the system keychain and are never shown again. Under **You** it also sets which vaults may use a secret. See [Jobs and secrets](/build/app-jobs).
 
 ## Data sources
 
-In a vault only. Sets which connector answers each kind of data the vault's notes ask for, such as calendar events or mail, and in what order. **Add a connector** adds one. See [Connectors](/build/connectors).
+Shown when Settings is open for a vault. Sets which connector answers each kind of data the vault's notes ask for, such as calendar events or mail. See [Connectors](/build/connectors).
 
 ## Design system
 
-In Home only. A page of every interface part Helenite's design system offers. See [Design System](/build/design-system).
+A page of every interface part Helenite's design system offers. See [Design System](/build/design-system).
+
+## Projects
+
+Shown under **You**. Lists every vault Helenite knows, each with a button to remove it from Helenite and one to delete it. Close an open vault first. See [Vaults](/write/vaults).
 
 ## Agent inbox
 
-This and the tabs below are under **Core plugins** in the sidebar.
+This and the pages below are under **Core plugins** in the sidebar. A built-in plugin's page shows under both **You** and **This project** unless it says otherwise.
 
 - **Notify when Helenite is not focused**: a system notification when an agent needs your input.
 - **Open questions in a dialog**: shows a waiting question over the app. Off, you go to it in its chat or tab.
@@ -109,11 +109,11 @@ The list of agents, with **New agent** and **Open Agent manager**. See [Reusable
 
 ## Apps
 
-**Permissions for all apps**: **Ask**, **Always allow** or **Block** for each permission an app can list, such as **Any website**, **Read the clipboard**, **Notifications**, **Camera**, **Microphone** and **Location**. An app's own setting wins over these. See [Micro-apps](/build/apps).
+**Permissions for all apps**: **Ask**, **Always allow** or **Block** for each permission an app can list, such as **Any website**, **Camera** and **Location**. An app's own setting wins. See [Micro-apps](/build/apps).
 
 ## Browser
 
-Sections **This vault**, **Browsing**, **Sign-ins**, **Automation**, **Actions**, **Extensions**, **User scripts and styles** and **Stored data**. See [Browser settings](/ship/browser-settings).
+Sections from **This vault** and **Browsing** to **Extensions** and **Stored data**. Extensions, scripts and stored data are shared, so they change under **You**. See [Browser settings](/ship/browser-settings).
 
 ## Files
 
@@ -139,20 +139,21 @@ Sections **Server**, **Published**, **People** and **Sign-in**. See [Publishing 
 
 ## Setup
 
-In Home only.
+Shown under **You**.
 
-- **Run setup again**: goes through harnesses, the harness policy and Home settings again.
+- **Run setup again**: goes through harnesses, the harness policy and your settings again.
 - **Agent tools**: checks that agent sessions get Helenite's tools. See [Agent tools setup](/agents/setup).
 
 ## Work queue
 
-**Queue running**, **Sessions at once per repository**, **Worker agent**, **Manager agent** and the rest of the queue's options. See [Queue settings](/ship/queue-settings).
+**Queue running**, **Sessions at once per repository**, **Worker agent**, **Manager agent** and the rest of the queue's options. Under **You**, every vault follows them unless it sets its own. See [Queue settings](/ship/queue-settings).
 
 ## Limits
 
-- There is no Editor tab. Options Obsidian keeps there, and some under Files and links such as the attachment folder, have no control in this window. See [Attachments](/write/attachments).
-- Templates and Daily notes have no tab. Their options are files in the vault's config folder. See [Templates and Daily notes](/write/templates).
-- A vault cannot change which plugins Home allows it. A plugin Home blocks reads **Not allowed by Home**.
+- There is no Editor page, and no control for the attachment folder. See [Attachments](/write/attachments).
+- Templates and Daily notes have no page. Their options are files in the vault's `.helenite` folder. See [Templates and Daily notes](/write/templates).
+- Accounts and secrets are never written to a `config.json`.
+- A community plugin's own settings page opens in the vault's window, not in the Settings window.
 
 ## Related
 

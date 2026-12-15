@@ -7,7 +7,7 @@ A hotkey is a key combination that runs a command. Helenite ships with defaults 
 
 ## Open it
 
-Open **Settings** (`Cmd+,`) and choose **Hotkeys**. The page lists every command with its keys. A command with no keys shows **Blank**.
+Open **Settings** (`Cmd+,`) and choose **Hotkeys**. The switch at the top of the Settings window picks whose hotkeys you edit: **You** or **This project**. The page lists every command with its keys. A command with no keys shows **Blank**.
 
 ## Find a command
 
@@ -25,7 +25,7 @@ A command can have several hotkeys. If the keys already belong to another comman
 
 - Click a hotkey chip (**Change hotkey**) and press the new keys.
 - Click the × on a chip (**Delete hotkey**) to remove it.
-- Click **Restore default** to drop your changes for that command.
+- Click the reset button on the row to drop your change for that command. Under **You** it reads **Reset to built-in**. Under **This project** it reads **Use your value**.
 
 ## Default hotkeys
 
@@ -72,9 +72,12 @@ The **Vault** menu also switches to a vault by its place in the list: `Cmd+Optio
 
 ## Use one hotkey in every vault
 
-Your changes in a vault apply to that vault only. They are saved in `hotkeys.json` in the vault's config folder, and only the commands you changed are written there.
+The Hotkeys page shows under both sides of the switch at the top of the Settings window:
 
-In Home, the Hotkeys page is a table with three columns: **Command**, **Home** and **All vaults**. A change under **All vaults** becomes the default for every vault that has not set its own keys for that command. When vaults follow that default, Helenite asks you to confirm first. **Reset to built-in** drops the shared default.
+- **You**: your hotkeys. Every vault follows them unless it sets its own keys for a command. They are saved in the `hotkeys` section of `config.json` in your Helenite folder (`~/.helenite`).
+- **This project**: the keys this vault uses. Each row says where its keys come from: **From your settings** or **Changed for this project**. A change here applies to this vault only.
+
+To use one hotkey everywhere, set it under **You** and leave the command alone under **This project**. If a vault has its own keys for the command, click **Use your value** on that row.
 
 ## Settings
 

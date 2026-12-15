@@ -25,28 +25,31 @@ macOS asks for some permissions only when you first use the feature that needs t
 
 ## Go through setup
 
-The first launch opens **Home**, the vault that holds settings for every other vault, and shows a setup wizard. It has five steps. **Continue** moves on, **Back** returns, and the last step ends with **Finish**.
+The first launch opens a window titled **Open a folder** and shows a setup wizard in it. The wizard has five steps. **Continue** moves on, **Back** returns, and the last step ends with **Finish**.
 
 1. **Default harness.** Helenite lists the agent CLIs it found under **Found on this computer**. Pick the one that opens by default in the Harness pane. **Scan again** looks once more after you install one. **Browse all harnesses** shows the ones that are not installed, with a link to install each. **Add a custom harness command** takes a name and a command of your own. **Plain shell** is always available.
-2. **Harness policy.** Under **Which harnesses can vaults use?**, turn each harness on or off for all vaults. Then choose what happens **When a new harness is installed or added later**: **Allow in all vaults** or **Ask me in Home first**.
-3. **Home settings.** Choose the **Appearance** (**System**, **Dark** or **Light**) and **Where new vaults are created**. The default is a folder named `Helenite` in your home folder.
+2. **Harness policy.** Under **Which harnesses can projects use?**, turn each harness on or off for all projects. Then choose what happens **When a new harness is installed or added later**: **Allow in all projects** or **Ask me in Settings first**.
+3. **Your settings.** These are defaults for every project. Choose the **Appearance** (**System**, **Dark** or **Light**) and **Where new projects are created**. The default is a folder named `Helenite` in your home folder.
 4. **Local model.** Optional. Helenite can use a small model on your computer for background choices, such as sorting plugins when a vault opens. It never writes or chats. If no local model is available, the step says so and you continue.
 5. **Agent tools.** Helenite checks that agent sessions will get its tools. Each row shows **Ready**, **Check** or **Needs a fix**, and a row that needs something has a button for it. **Check again** runs the checks once more.
 
-After **Finish**, the **Setup complete** page lists what was configured: the default harness, the agents allowed, where new vaults go, and anything in agent tools that still needs a look.
+After **Finish**, the **Setup complete** page lists what was configured: the default harness, the agents allowed, where new projects go, and anything in agent tools that still needs a look.
+
+When you close it, the window shows **Open a folder** with three buttons: **Open folder**, **New folder** and **Settings**. Any folder can be a project. Helenite opens on this screen whenever no vault is open.
 
 ## Run setup again
 
-Setup lives in Home. Switch to Home, then do one of these:
+Setup changes what every vault shares, so it is under **You** in Settings.
 
-- Open **Settings**, choose **Setup**, and select **Run setup again**.
-- Run the command **Run setup again** from the command palette.
+1. Open **Settings** (Cmd+,).
+2. Set the switch at the top to **You**.
+3. Choose **Setup**, then select **Run setup again**. The wizard opens over the settings page.
 
-To check only the agent tools, select **Check agent tools** on the same settings page, or run the command **Check agent tools**. The check changes nothing unless you press one of its fix buttons.
+To check only the agent tools, select **Check agent tools** on the same settings page. The check changes nothing unless you press one of its fix buttons.
 
 ## Updates
 
-Helenite does not update itself yet. To update, quit Helenite and replace the app in Applications with a newer copy. Your vaults, Home and settings are not inside the app, so replacing it leaves them alone.
+Helenite does not update itself yet. To update, quit Helenite and replace the app in Applications with a newer copy. Your vaults and your settings are not inside the app, so replacing it leaves them alone.
 
 Terminals and running tickets live in background services that outlast the app. They keep running when you quit, and the next launch reconnects to them. See [Troubleshooting](/help/troubleshooting#a-terminal-or-ticket-keeps-running-after-you-quit) for how to stop them.
 
@@ -54,7 +57,7 @@ Terminals and running tickets live in background services that outlast the app. 
 
 - macOS only. There is no Windows or Linux build.
 - No automatic updates.
-- The setup wizard only opens in Home. In another vault, the two setup commands are not offered.
+- Setup runs only in the first-launch window and in Settings under **You**. The commands **Run setup again** and **Check agent tools** are not offered in a vault's own window.
 
 ## Next step
 

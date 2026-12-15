@@ -23,7 +23,7 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Cause.** The setup wizard hit an error while it was loading. The text after **Setup could not start:** says what.
 
-**Try.** Quit Helenite and open it again. In Home, run the command **Run setup again**.
+**Try.** Quit Helenite and open it again. Then open Settings, switch to **You**, choose **Setup** and select **Run setup again**.
 
 ## Vaults
 
@@ -33,17 +33,17 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Try.** Switch to it with Cmd+Shift+O. If it is not on the list, open the **New vault** dialog and choose **Open a vault**.
 
-### That folder belongs to Home
+### That folder is where Helenite keeps your settings
 
-**Cause.** A vault cannot live inside Home's folder.
+**Cause.** A vault cannot live inside `~/.helenite`, the folder for your own settings, plugins and queue.
 
 **Try.** Pick a location outside `~/.helenite`.
 
 ### Remove from Helenite is greyed out
 
-**Cause.** Only Home can take a vault off the list, and never the vault you are in or one open in another window.
+**Cause.** A vault that is open cannot be removed or deleted. That includes the vault of the window you opened Settings from, and one open in another window.
 
-**Try.** Switch to Home, close the vault's other window, then right-click the vault in the rail.
+**Try.** Close the vault's window, or switch to another vault. Then open Settings, switch to **You** and choose **Projects**.
 
 ## Plugins
 
@@ -91,6 +91,12 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Try.** Nothing, if the app still works. If you built the app, use the app API for that action: see [App API reference](/build/app-api).
 
+### An app says it is not built yet
+
+**Cause.** The app's built entry file is missing. This is normal for an app that has not been built on this computer yet.
+
+**Try.** Select **Build** in the app's tab. If the build fails, see the next entry.
+
 ### An app build fails
 
 **Cause.** Usually a missing install or an old Node. The scaffolded projects need Node 22 or later.
@@ -103,7 +109,7 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Cause.** The harness is not installed, or it is not on the `PATH` Helenite sees.
 
-**Try.** Install it, then in Home run **Check agent tools** and select **Check again**. If you have just installed it, quit Helenite and open it again.
+**Try.** Install it. Then open Settings, switch to **You**, choose **Setup**, select **Check agent tools** and then **Check again**. If you have just installed it, quit Helenite and open it again.
 
 ### Node.js was not found
 
@@ -121,7 +127,7 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Cause.** A plain shell, or a harness without MCP support, does not get the tools. In a company setup, a managed MCP policy for Claude Code may also block Helenite's server.
 
-**Try.** Make Claude Code, Codex, Antigravity or OpenCode the default harness. Run **Check agent tools** and read the **Managed MCP policy** row: it names the address to ask your administrator to allow.
+**Try.** Make Claude Code, Codex, Antigravity or OpenCode the default harness. Run **Check agent tools** (Settings, **You**, **Setup**) and read the **Managed MCP policy** row: it names the address to ask your administrator to allow.
 
 ### Not starting tickets: the folder is not trusted
 
@@ -133,7 +139,7 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Cause.** This is by design. Terminals and tickets run in background services so that quitting does not end your work. The services stop by themselves after 10 minutes with nothing running and no app connected.
 
-**Try.** To stop them now, switch to Home, open Settings, find **Background sessions** and select **Stop background sessions**.
+**Try.** To stop them now, open Settings and find **Background sessions**. They serve every project, so they are stopped under **You**: from **This project**, the **Stop them under You** button takes you there.
 
 ## Publishing
 

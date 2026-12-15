@@ -7,16 +7,12 @@ Most of what Helenite does is built as plugins that ship with the app. The file 
 
 ## Turn a built-in plugin on or off
 
-Open [Settings](/write/settings) and choose **Core plugins**. Plugins are listed by name.
+Open [Settings](/write/settings) and choose **Plugins**. Built-in plugins are listed under **Built in**, each with one switch. Settings calls a vault a project.
 
-**In Home**, each plugin has two columns:
+- Under **You**, the switch is your choice. Every vault follows it unless it sets its own.
+- Under **This project**, the switch is this vault's choice. The row reads **From your settings** while the vault follows you, and **Changed for this project** once you flip it. Click **Use your value** to follow your choice again.
 
-- **Home** turns the plugin on or off in Home itself.
-- **Vaults** sets which vaults may use it: **Allow all**, **Allow all, off by default**, **Only these vaults**, **All except these vaults** or **Not available in vaults**.
-
-**In a vault**, each plugin has three choices: `Default (on)` or `Default (off)`, which follows what Home set, then **On** and **Off** for this vault alone. A plugin Home does not allow here reads **Not allowed by Home**.
-
-Every built-in plugin is on until you turn it off. A plugin marked **Always on** below has no switch.
+Every built-in plugin is on until you turn it off. A plugin that cannot be turned off reads **Always on**. A vault's choices are saved in its `.helenite/config.json`, and yours in `~/.helenite/config.json`.
 
 ## Writing and navigation
 
@@ -45,7 +41,7 @@ Every built-in plugin is on until you turn it off. A plugin marked **Always on**
 | Sessions | The list of session notes, with status and pending questions. | Yes | [Session notes](/agents/session-notes) |
 | Session sync | Sends your edits to a session note to its agent. | Yes | [Session notes](/agents/session-notes) |
 | Chat providers | A chat view for people without the `claude` command: your own API key, ACP agents and other models. | Yes | [Chat providers](/agents/providers) |
-| Agents | Named agents, kept as notes in Home, that other features pick to do their work. | Yes | [Reusable agents](/agents/reusable) |
+| Agents | Named agents, kept as notes in `~/.helenite/Agents`, that other features pick to do their work. | Yes | [Reusable agents](/agents/reusable) |
 | Agent inbox | The banner, badges, notifications and Inbox for questions an agent is waiting on. | Yes | [Inbox](/agents/inbox) |
 | Ask widgets | Draws an agent's question blocks as cards you can answer. | Yes | [Interactive questions](/agents/ask) |
 | Sub-agents | A live view of the sub-agents your agent starts. | Yes | [Subagents](/agents/subagents) |
@@ -58,9 +54,9 @@ Every built-in plugin is on until you turn it off. A plugin marked **Always on**
 | Work queue | One queue of tickets that agents work through, a few at a time. | Yes | [Work Queue](/ship/queue) |
 | Browser | A web browser in your tabs, with extensions, user scripts and saved actions. | Yes | [Web browser](/ship/browser) |
 | Usage | Your Claude Code plan limits, and tokens used by cloud and local models. | Yes | [Usage and logs](/ship/usage) |
-| Accounts | Seven plugins, one per account type, shown as one **Accounts** row. | Per type, in Home | [Accounts](/ship/accounts) |
+| Accounts | Seven plugins, one per account type, shown as one **Accounts** row. | Yes, under **You** | [Accounts](/ship/accounts) |
 
-The account types are **Google account** (Gmail and Calendar), **iCloud account** (Mail and Calendar), **IMAP account** (any mail server, optionally with CalDAV), **GitHub account**, **GitLab account**, **AWS account** and **GCP account**. They have no rows of their own under **Core plugins**. Turn a type on or off on the **Accounts** tab in Home. In a vault the row reads **Managed in Home**.
+The account types are **Google account** (Gmail and Calendar), **iCloud account** (Mail and Calendar), **IMAP account** (any mail server, optionally with CalDAV), **GitHub account**, **GitLab account**, **AWS account** and **GCP account**. They have no rows of their own. Under **You**, the **Accounts** row has one switch for all of them. Under **This project** it reads **From your settings** and shows **On** or **Off**.
 
 ## Building and sharing
 
@@ -75,24 +71,24 @@ Turning off **Community plugins** removes the browser. Plugins that are already 
 
 ## System
 
-These three are part of the app's frame. They are always on and are not listed under **Core plugins**.
+These three are part of the app's frame. They are always on and have no row under **Built in**.
 
 | Plugin | What it does | Page |
 | --- | --- | --- |
-| Settings | The Settings window and its General, Appearance, New tab, Core plugins, Community plugins and Across vaults tabs. | [Settings](/write/settings) |
-| Setup | First-run setup in Home, and the **New vault** dialog. | [Install and first run](/start/install) |
-| Vault switcher | Switches between Home and your vaults. | [Vaults](/write/vaults) |
+| Settings | The Settings window and its General, Appearance, Plugins and New tab pages. | [Settings](/write/settings) |
+| Setup | First-run setup and the **New vault** dialog. | [Install and first run](/start/install) |
+| Vault switcher | Switches between your vaults. | [Vaults](/write/vaults) |
 
-## See a plugin in every vault
+## See community plugins in every vault
 
-**Settings → Across vaults** shows a table with one row per plugin and one column per vault, so you can see where each plugin is on. In a vault it shows this vault first; click **Show all vaults** for the rest.
+Under **You**, the **Plugins** page has a row named **In every project**. It opens a table of every community plugin in every vault, grouped by plugin or by project, with **Turn off everywhere**. There is no such table for built-in plugins. See [Community plugins](/write/community-plugins).
 
 ## Limits
 
 - Command palette, File explorer, Settings, Setup and Vault switcher cannot be turned off.
 - Features that depend on a plugin stop when it is off. With **Terminal** off, the new tab page loses its **Start a new chat** action.
 - Templates and Daily notes are not on this list. They come from the Obsidian compatibility layer, not from a plugin. See [Templates and Daily notes](/write/templates).
-- The Git manager is a Helenite plugin that is installed separately, so it appears under **Community plugins**. See [Git manager](/ship/git).
+- The Git manager is a Helenite plugin that is installed separately, so it appears under **Community** on the **Plugins** page. See [Git manager](/ship/git).
 - Some Obsidian core plugins have no counterpart here: graph view, the backlinks pane, Canvas and Sync.
 
 ## Related

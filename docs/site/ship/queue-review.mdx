@@ -13,9 +13,9 @@ When a work session finishes a ticket, the change still has to be tested, checke
 
 ## Turn on the Testing lane for a project
 
-A project is a vault outside Home whose folder is a git repository. The lane is on for a project once it has a test command.
+A project here is a vault whose folder is a git repository. The lane is on for a project once it has a test command.
 
-1. In Home, open [Queue settings](/ship/queue-settings) and then **Testing lane**.
+1. In **Settings**, under **You**, open **Work queue** and then **Testing lane**. See [Queue settings](/ship/queue-settings).
 2. Under the project's name, fill in **Test command**. An empty command turns the lane off for that project.
 3. The other commands and limits are optional: see [Queue settings](/ship/queue-settings).
 
@@ -51,9 +51,10 @@ See [Interactive design docs](/ship/docs) for how these docs work.
 
 ### Approve from your phone
 
-- A ticket session that asks for a design approval is switched to Claude Remote Control, and the approval tab shows a countdown badge.
-- With no answer after `approvalMobileFallbackSeconds` (default 300), Helenite pushes the question, the options and an image of each `mockup` block in the doc (up to 4) to the Claude mobile app, once.
-- Answer on the desktop or the phone: the first answer wins and the session carries on. Chats are unchanged.
+- A ticket session that asks you to approve a design turns on Remote Control, and the approval shows a badge that counts down: "Sends to your phone in …  unless you answer here".
+- With no answer by then, the question goes once to the Claude mobile app, with a picture of each mockup on screen (at most four). The wait is the setting **Send a design approval to your phone after**, 5 minutes by default.
+- Answer on the phone or on the desktop: the first answer wins and the session carries on. The badge then says when it was sent.
+- If the pictures could not be made, only the text is sent, and the badge says so. Only a ticket's design approval does this: other questions and chats do not.
 
 ## Answer a ticket that needs you
 
@@ -73,7 +74,7 @@ With **Remote Control** on you can also answer from the Claude app: see [The que
 
 ## Limits
 
-- Only Home can change test commands. A project's own window can pause and resume its own testing, and only Home resumes a pause of every project.
+- Test commands are edited only in Settings, under **You**, and only by you: agents cannot set them. A project's own window can pause and resume its own testing. A pause of every project is resumed in Settings, under **You**.
 - The Testing lane needs a git repository. A vault that is not one has no project to test.
 - With a remote, Helenite runs no check command itself: the repository's own required checks decide.
 

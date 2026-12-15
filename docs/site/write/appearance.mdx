@@ -3,11 +3,11 @@ title: "Appearance"
 description: "Light or dark, themes, font size, CSS snippets and a vault's icon and colour."
 ---
 
-Appearance settings change how Helenite looks without touching your notes. You pick a light or dark base, an optional theme on top of it, the text size, and small CSS files of your own. Each vault can follow your defaults or look different from the rest.
+Appearance settings change how Helenite looks without touching your notes. You pick a light or dark base, an optional theme on top of it, the text size, and small CSS files of your own. Each vault can follow your own settings or look different from the rest.
 
 ## Open it
 
-Open **Settings** (`Cmd+,`) and choose **Appearance**.
+Open **Settings** (`Cmd+,`) and choose **Appearance**. The switch at the top of the Settings window picks what you edit: **You**, for every vault, or **This project**, for this vault alone.
 
 ## Switch between light and dark
 
@@ -25,7 +25,7 @@ A theme restyles the whole app. Themes written for Obsidian work.
 2. Open **Settings**, **Appearance**.
 3. Pick it under **Themes**.
 
-Choose **None (built-in)** to go back to the Helenite look. Helenite looks for themes in the vault first and then in Home, so a theme installed in Home is offered in every vault.
+Choose **None (built-in)** to go back to the Helenite look. Helenite looks for themes in the vault first and then in your own Helenite folder, where the plugin browser installs them, so a theme installed there is offered in every vault.
 
 To find and install themes from inside the app, run **Browse community plugins and themes**. See [Community plugins](/write/community-plugins). To write a theme, see [Themes](/build/themes).
 
@@ -38,7 +38,7 @@ Drag **Font size**. It runs from 12 to 24 and starts at 16. The text changes as 
 A snippet is a small `.css` file that changes one thing, such as the width of a note or the colour of a heading.
 
 1. Save the file in `.obsidian/snippets` in your vault, for example `wide-notes.css`.
-2. Open **Settings**, **Appearance**. The file is listed under **CSS snippets** by its name.
+2. Open **Settings**, choose **This project**, then **Appearance**. The file is listed under **CSS snippets** by its name. Snippets are files of one vault, so the list does not show under **You**.
 3. Turn its toggle on.
 
 ```css
@@ -52,9 +52,9 @@ Snippets load after the theme, so a snippet wins over the theme where both set t
 
 ## Follow a default or override it in a vault
 
-In a vault, each setting has a **Default (…)** choice that shows the value it would follow. Leave it there to track your default, or pick a value for this vault alone. **Use default** removes the vault's own value.
+Under **You**, a value you set is the one every vault follows.
 
-In Home, the Appearance page is a table with two columns: **Home**, for Home itself, and **Vault Defaults**, the values that vaults follow. See [Settings](/write/settings).
+Under **This project**, each row says where its value comes from: **From your settings** or **Changed for this project**. Change a row and only this vault changes. Click **Use your value** on the row to go back to your own setting. See [Settings](/write/settings).
 
 ## Give a vault its own icon and colour
 
@@ -79,7 +79,7 @@ The same menu item on a rail shortcut changes that shortcut's icon.
 
 - The Appearance page has no control for font family or accent colour. Set these with a theme or a snippet.
 - There is one theme at a time. Snippets can be combined freely.
-- Home's own circle keeps its house icon and cannot be customised.
+- **CSS snippets** cannot be set once for every vault. Each vault has its own snippets folder and its own toggles.
 - A theme or snippet written for Obsidian may style parts that Helenite draws differently. Check it in both light and dark.
 
 ## Related

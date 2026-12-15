@@ -3,22 +3,25 @@ title: "Queue settings"
 description: "Every Work Queue setting by its label: what it changes and its default."
 ---
 
-The queue's settings decide whether it runs on its own, how many sessions run at once, which agents do the work, and how tickets are prepared, tested and merged. Home sets the values every vault follows. A vault can set its own value for most of them.
+The queue's settings decide whether it runs on its own, how many sessions run at once, which agents do the work, and how tickets are prepared, tested and merged. Your own values apply to every project. A project can set its own value for most of them.
 
 ## Open it
 
 - Open **Settings** and choose **Work queue**.
-- Or click **Queue settings** in the header of the [Work Queue](/ship/queue) board. It opens the same page in a dialog titled **Configure the work queue**.
+- Or click **Queue settings** in the header of the [Work Queue](/ship/queue) board. It opens the Settings window on the **Work queue** page, under **This project**.
 
-## Set a value for one vault
+## Set a value for one project
 
-In Home, a change applies to every vault that has not set its own value. In any other vault, each setting has a **Default (…)** choice that follows Home and shows Home's value. Pick another value to override it for this vault only. In Home, a setting's description lists the vaults that set it separately.
+Settings has a switch at the top: **You** or **This project**.
+
+- Under **You**, a change applies to every project that has not set its own value. A setting's description lists the projects that set it separately.
+- Under **This project**, each setting has a **Default (…)** choice that follows yours and shows your value. Pick another value to override it for this project only.
 
 ## Main settings
 
 | Setting | What it changes | Default |
 | --- | --- | --- |
-| **Queue running** | Start agent sessions on Ready tickets by themselves. Turning it off in Home stops the queue in every vault. | Off |
+| **Queue running** | Start agent sessions on Ready tickets by themselves. Turning it off under **You** stops the queue in every project. | Off |
 | **Sessions at once per repository** | **Auto (fit this computer)** runs as many as fit: a heavy ticket takes more room than a light one, and fewer run while the computer is busy. Or a number from 1 to 5. The worker agent's own limit applies too: the lower one wins. | Auto |
 | **Worker agent** | The agent that work and design sessions run as. Its model, effort and permission mode come from the agent. | `queue-worker` |
 | **Manager agent** | The agent that reviews the queue and judges tickets at triage. | `queue-manager` |
@@ -30,6 +33,7 @@ In Home, a change applies to every vault that has not set its own value. In any 
 | **Raise waiting tickets** | A waiting `P3` or `P4` ticket is taken one level more urgent after this long, never above `P2`. **Never**, **Every 3 days**, **Every week**, **Every 2 weeks** or **Every month**. | Every week |
 | **When this computer is overloaded** | Watches CPU and memory. **Carry on**, **Start nothing new**, or **Start nothing new and pause sessions**. Pausing closes a session and starts its ticket again first once the load drops. A vault's only running session is never paused. | Start nothing new and pause sessions |
 | **Keep the seat of a ticket that asks you** | A ticket waiting on your answer keeps its session slot this long. **No, free it at once**, or 1 to 30 minutes. | 5 minutes |
+| **Send a design approval to your phone after** | A ticket session that asks you to approve a design turns on Remote Control and counts down from when the approval opens. With no answer by then, the question and a picture of each mockup go once to the Claude mobile app. From 30 seconds to 30 minutes. | 5 minutes |
 | **Remote Control** | Start work sessions with Remote Control, named by ticket, so you can answer from the Claude app. See [The queue from another device](/ship/queue-remote). | Off |
 
 The first time you turn on **Queue running**, a **Start the queue** dialog asks you to confirm.
@@ -53,7 +57,7 @@ A sub-page with the choices in a ticket's **Runs on** picker, shared by every va
 
 ## Local merge
 
-Set up in Home. It lets Helenite land finished ticket branches: merged on your computer where a repository has no remote, through a pull request that GitHub merges where it has one. Each vault has:
+Edited only under **You**. It lets Helenite land finished ticket branches: merged on your computer where a repository has no remote, through a pull request that GitHub merges where it has one. Each vault has:
 
 - **Merge finished ticket branches**: the switch. Helenite asks you to confirm before it merges into a repository for the first time.
 - **Merge method**: how GitHub merges the pull request (with a remote).
@@ -65,11 +69,11 @@ Set up in Home. It lets Helenite land finished ticket branches: merged on your c
 
 ## App install
 
-Set up in Home. For each vault, it lets queue sessions hand Helenite a rebuilt copy of the Helenite app, which Helenite checks, installs and relaunches without asking each time. It installs a build only when it is this app with a valid signature from the same team as the running app. This matters only if you build Helenite itself.
+Edited only under **You**. For each vault, it lets queue sessions hand Helenite a rebuilt copy of the Helenite app, which Helenite checks, installs and relaunches without asking each time. It installs a build only when it is this app with a valid signature from the same team as the running app. This matters only if you build Helenite itself.
 
 ## Testing lane
 
-Edited only in Home. Under **All projects**, **Runs at once** sets how many test runs happen at the same time, from 1 to 4. Each project (a vault outside Home that is a git repository) has:
+Edited only under **You**. Under **All projects**, **Runs at once** sets how many test runs happen at the same time, from 1 to 4. Each project (a vault that is a git repository) has:
 
 | Setting | What it does |
 | --- | --- |
@@ -89,9 +93,9 @@ How each lane is sorted and grouped is not on this page. Use **Configure board**
 
 ## Limits
 
-- The settings page needs the Agents plugin and a window that can find Home.
-- **Local merge**, **App install** and **Testing lane** can only be changed in Home.
-- Tracks and presets cannot be set per vault.
+- The settings page needs the Agents plugin and a window that can find your Helenite folder.
+- **Local merge**, **App install** and **Testing lane** can only be changed under **You**. Under **This project** each shows a row that opens it there.
+- Tracks and presets cannot be set per project.
 
 ## Related
 
