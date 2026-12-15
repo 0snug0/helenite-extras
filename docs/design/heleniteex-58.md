@@ -113,4 +113,6 @@ No code has landed yet (no `initiative/HELENITEEX-58` branch exists), so this ch
 
 Tasks stay two, in the same order. 57 is unchanged. 59 gets the fixes above in its body.
 
-**Open choice:** whether, inside a block with nothing selected, right-click shows the Helenite menu (recommended: one behaviour in and out of blocks) or leaves the browser menu.
+**Decided (you):** inside a block with nothing selected, right-click shows the same Helenite menu as outside. The target is what is under the pointer: the word if it is on a word, otherwise the element (a div, section or object). The quote is that word, or that element's visible text capped at 300 characters, prefixed with the block kind and title inside a block. In and out of blocks the behaviour is the same.
+
+Approved. 59's body gets: the conflict fixes above, and this word-or-element target rule (the frame reporter sends the word or element text and rectangle under the pointer on right-click). Decision 3 and 4 above read "element" as "word, else element".
