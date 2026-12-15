@@ -8,15 +8,36 @@
 	flex: 0 0 220px; position: sticky; top: var(--hdocs-top, 0px);
 	max-height: calc(100vh - var(--hdocs-top, 0px) - var(--size-4-3)); overflow: auto;
 }
-.hdocs-page { flex: 1 1 auto; min-width: 0; max-width: var(--hel-page-readable-width); }
-.hdocs-app.is-folded .hdocs-page { margin-inline: auto; }
+.hdocs-nav { display: grid; gap: var(--size-4-2); align-content: start; }
+.hdocs-page, .hdocs-results { flex: 1 1 auto; min-width: 0; max-width: var(--hel-page-readable-width); }
+.hdocs-app.is-folded :is(.hdocs-page, .hdocs-results) { margin-inline: auto; }
 .hdocs-app.is-folded .hdocs-nav { max-width: var(--hel-page-readable-width); margin: 0 auto var(--size-4-3); }
+
+/* From 1040px: "On this page" in a 180px column at the right that stays put, as the contents do at the left. */
+.hdocs-app.is-xwide .hdocs-outline {
+	flex: 0 0 180px; position: sticky; top: var(--hdocs-top, 0px);
+	max-height: calc(100vh - var(--hdocs-top, 0px) - var(--size-4-3)); overflow: auto;
+}
+
+/* The toolbar: the tabs, then the search box at the end of the row. Narrow: an icon there, or the box across the row. */
+.hdocs-app > .hel-contents > .hel-toolbar { flex-wrap: nowrap; }
+.hdocs-app > .hel-contents > .hel-toolbar > .hel-tabs { flex: 0 1 auto; min-width: 0; margin-bottom: 0; }
+.hdocs-search { margin-inline-start: auto; flex: 0 1 220px; min-width: 0; }
+.hdocs-search.is-fill { flex: 1 1 auto; margin-inline-start: 0; }
+.hdocs-search .search-input-container, .hdocs-search .hel-search { width: 100%; }
+.hdocs-search-open { margin-inline-start: auto; flex: none; }
+.hdocs-search-close { flex: none; }
+
+/* Search results and "Linked from": rows of the design system; only the count line and the gaps are ours. */
+.hdocs-count { color: var(--text-muted); font-size: var(--font-ui-small); margin: 0 0 var(--size-4-2); }
+.hdocs-backlinks { margin-top: var(--size-4-4); }
 
 .hdocs-desc { color: var(--text-muted); margin-top: 0; }
 .hdocs-muted { color: var(--text-muted); }
 .hdocs-page img { max-width: 100%; height: auto; }
 .hdocs-page .hel-card-body a { color: var(--link-color, var(--text-accent)); text-decoration: underline; }
 .hdocs-page .hel-card-body :is(h1, h2, h3) { font-size: var(--font-ui-large); margin-block: var(--size-4-4) var(--size-4-2); }
+.hdocs-page .hel-card-body h3 { font-size: var(--font-ui-medium); }
 .hdocs-page .hel-card-body h4 { font-size: var(--font-ui-medium); }
 /* Text handed into a part (a callout, an accordion, a card) starts and ends flush with it. */
 .hdocs-page :is(.hel-callout-text, .hel-disclosure .hel-card-body, .hdocs-tab-panel) > :first-child { margin-top: 0; }

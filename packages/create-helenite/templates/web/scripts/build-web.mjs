@@ -61,9 +61,11 @@ function linksFor(root, rel) {
 		const page = path.replace(/\/?index$/, "");
 		return `${rel}${page && !page.endsWith("/") && !/\.[a-z0-9]+$/i.test(page) ? `${page}/` : page}${rest}` || "./";
 	};
-	for (const b of root.querySelectorAll("button[data-href]")) {
+	// A button, or a row drawn as one (`role="button"`: a search result, a "Linked from" row).
+	for (const b of root.querySelectorAll("[data-href]")) {
+		if (b.tagName === "A") continue;
 		const a = doc.createElement("a");
-		for (const { name, value } of b.attributes) if (name !== "type" && name !== "data-href") a.setAttribute(name, value);
+		for (const { name, value } of b.attributes) if (!["type", "data-href", "role", "tabindex"].includes(name)) a.setAttribute(name, value);
 		a.setAttribute("href", local(b.dataset.href));
 		a.append(...b.childNodes);
 		b.replaceWith(a);

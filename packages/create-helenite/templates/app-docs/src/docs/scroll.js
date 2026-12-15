@@ -25,3 +25,32 @@ export function useScrollPerPage(ref, path) {
 		return () => target.removeEventListener("scroll", save);
 	}, [path]); // eslint-disable-line react-hooks/exhaustive-deps
 }
+
+/** The height of the sticky toolbar at the top of the app, which a heading must clear. */
+const barHeight = (root) => root?.querySelector(".hel-toolbar.is-sticky")?.offsetHeight ?? 0;
+
+/** The element of a heading id inside the page, or null. */
+const headingEl = (root, id) => [...(root?.querySelectorAll(".hdocs-page :is(h2, h3)[id]") ?? [])].find((h) => h.id === id) ?? null;
+
+/** Scrolls so the heading sits just under the sticky toolbar. Returns false when the heading is not drawn (yet). */
+export function scrollToHeading(root, id) {
+	const el = headingEl(root, id);
+	const box = scrollerOf(root);
+	if (!el || !box) return false;
+	const top = box === box.ownerDocument.scrollingElement ? 0 : box.getBoundingClientRect().top;
+	box.scrollTop += el.getBoundingClientRect().top - top - barHeight(root) - 8;
+	return true;
+}
+
+/** Of `ids`, the last heading at or above the line under the toolbar: the one being read. Null above the first. */
+export function headingInView(root, ids) {
+	const box = scrollerOf(root);
+	if (!box) return null;
+	const line = (box === box.ownerDocument.scrollingElement ? 0 : box.getBoundingClientRect().top) + barHeight(root) + 16;
+	let found = null;
+	for (const id of ids) {
+		const el = headingEl(root, id);
+		if (el && el.getBoundingClientRect().top <= line) found = id;
+	}
+	return found;
+}

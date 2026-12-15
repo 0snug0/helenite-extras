@@ -7,12 +7,14 @@
 //
 // docs.json: Mintlify's `navigation.tabs[].groups[].pages` (or `navigation.groups` / `navigation.pages` without tabs).
 // A tab may add `short`, a name for narrow panes (Mintlify ignores keys it does not know). `colors`, `logo` and `theme`
-// are ignored: the app follows Helenite's theme, light or dark.
+// are ignored: the app follows Helenite's theme, light or dark. `redirects` (a moved page) are followed.
+// Each page also carries the build's index (vite.docs-index.mjs): `headings`, `sections` and `linkedFrom`.
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import { fileOf, indexSite, redirectsOf } from "./vite.docs-index.mjs";
 import mdxPages, { componentsUsed, frontmatter, IMAGE_FAIL, IMAGE_WARN } from "./vite.mdx.mjs";
 
-export { componentsUsed, frontmatter, IMAGE_FAIL, IMAGE_WARN };
+export { componentsUsed, frontmatter, IMAGE_FAIL, IMAGE_WARN, indexSite, redirectsOf };
 
 /** The Mintlify components the renderer draws (src/docs/components.jsx). Any other one shows a notice. */
 export const SUPPORTED = new Set([
@@ -81,22 +83,27 @@ export default function docs({ content = "content", unsupported = "src/docs/unsu
 			const file = join(dir, "docs.json");
 			this.addWatchFile(file);
 			if (!existsSync(file)) this.error(`no docs.json in ${relative(root, dir) || "."}`);
-			const navigation = navigationOf(JSON.parse(readFileSync(file, "utf8")));
+			const config = JSON.parse(readFileSync(file, "utf8"));
+			const navigation = navigationOf(config);
+			const redirects = redirectsOf(config);
+			const index = indexSite(dir, pagesOf(navigation), redirects);
+			for (const line of index.broken) this.warn(line);
 			const lines = [];
 			const pages = [];
 			pagesOf(navigation).forEach((path, i) => {
-				const page = join(dir, `${path}.mdx`);
-				const md = join(dir, `${path}.md`);
-				const found = existsSync(page) ? page : existsSync(md) ? md : null;
+				const found = fileOf(dir, path);
 				if (!found) {
 					this.warn(`docs.json lists ${path}, but there is no ${path}.mdx`);
 					return;
 				}
+				// The index is made from the page's text, so a change to it builds this module again.
+				this.addWatchFile(found);
 				const [fm] = frontmatter(readFileSync(found, "utf8"));
+				const { headings, sections, linkedFrom } = index.pages.get(path);
 				lines.push(`import P${i} from ${JSON.stringify(found)};`);
-				pages.push(`{ path: ${JSON.stringify(path)}, title: ${JSON.stringify(fm.title || path.split("/").pop())}, description: ${JSON.stringify(fm.description ?? "")}, Content: P${i} }`);
+				pages.push(`{ path: ${JSON.stringify(path)}, title: ${JSON.stringify(fm.title || path.split("/").pop())}, description: ${JSON.stringify(fm.description ?? "")}, headings: ${JSON.stringify(headings)}, sections: ${JSON.stringify(sections)}, linkedFrom: ${JSON.stringify(linkedFrom)}, Content: P${i} }`);
 			});
-			return `${lines.join("\n")}\nexport const navigation = ${JSON.stringify(navigation)};\nexport const pages = [${pages.join(",\n")}];\n`;
+			return `${lines.join("\n")}\nexport const navigation = ${JSON.stringify(navigation)};\nexport const redirects = ${JSON.stringify(redirects)};\nexport const pages = [${pages.join(",\n")}];\n`;
 		},
 	};
 	return [site, ...mdxPages({ content, supported: SUPPORTED, unsupported, kind: "docs app" })];

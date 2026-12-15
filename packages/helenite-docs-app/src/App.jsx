@@ -6,10 +6,13 @@ import * as site from "docs:site";
 import { useApi, useFormat, useRoute } from "./helenite/index.jsx";
 import Docs from "../../create-helenite/templates/app-docs/src/docs/Docs.jsx";
 
+const FORMATS = { narrow: 0, medium: 480, wide: 760, xwide: 1040 };
+
 export default function App() {
 	const api = useApi();
 	const [route, go] = useRoute({});
-	const [ref, format] = useFormat();
+	// The default formats, and "xwide" from 1040px: room for "On this page" in a column of its own.
+	const [ref, format] = useFormat(FORMATS);
 	return (
 		<div ref={ref}>
 			<Docs api={api} site={site} route={route} go={go} format={format} />
