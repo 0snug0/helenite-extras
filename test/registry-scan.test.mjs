@@ -1,7 +1,7 @@
 // The registry's checks, one rule at a time, on made-up items. No network: see registry-build.test.mjs for the readers.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MAX_FILE_BYTES, lockedPackages, scanItem } from '../packages/registry/src/index.js';
+import { MAX_FILE_BYTES, heleniteSignal, inRange, lockedPackages, rangeOf, scanItem } from '../packages/registry/src/index.js';
 import { detectCode, isMinified } from '../packages/registry/src/detect.js';
 import { findSecrets } from '../packages/registry/src/secrets.js';
 
@@ -27,6 +27,40 @@ test('a clean plugin passes, and its entry carries what was read', () => {
   assert.equal(result.badge, 'community');
   assert.equal(result.health.dependencies, null);
   assert.deepEqual(Object.keys(result.files), ['manifest.json', 'main.js']);
+});
+
+test('the helenite range: the three forms the app reads, against the current version', () => {
+  assert.equal(inRange('0.1.0', '0.1.0'), true);
+  assert.equal(inRange('0.1.1', '0.1.0'), false);
+  assert.equal(inRange('2.0.0', '>=0.9.0'), true);
+  assert.equal(inRange('0.8.9', '>=0.9.0'), false);
+  assert.equal(inRange('1.9.3', '^1.2.0'), true);
+  assert.equal(inRange('2.0.0', '^1.2.0'), false);
+  assert.equal(inRange('0.1.9', '^0.1.0'), true);
+  assert.equal(inRange('0.2.0', '^0.1.0'), false, 'for 0.y.z the minor must match');
+  for (const unreadable of ['~1.2.0', '1.x', '*', '>=1', '', null]) assert.equal(inRange('1.0.0', unreadable), null, String(unreadable));
+  assert.equal(inRange(null, '^1.0.0'), null);
+  assert.equal(rangeOf({ helenite: ' ^0.1.0 ' }), '^0.1.0');
+  assert.equal(rangeOf({ helenite: { version: '>=0.1.0', settings: {} } }), '>=0.1.0');
+  assert.equal(rangeOf({ helenite: { settings: {} } }), null);
+  assert.equal(rangeOf({}), null);
+  assert.deepEqual(heleniteSignal(null, '0.1.0'), { range: null, current: '0.1.0', supported: true });
+  assert.deepEqual(heleniteSignal('~1', '0.1.0'), { range: '~1', current: '0.1.0', supported: null });
+  assert.deepEqual(heleniteSignal('^0.1.0', undefined), { range: '^0.1.0', current: null, supported: null });
+});
+
+test('signals are worked out by the scan: unknown ones are null, and a path entry is built from source', () => {
+  const blank = scan().health;
+  assert.deepEqual([blank.openIssues, blank.lastCommit, blank.builtFromSource], [null, null, null]);
+  assert.deepEqual(blank.helenite, { range: null, current: null, supported: null });
+  const ranged = scanItem({ entry: entry(), item: { files: [manifest({ permissions: [], helenite: '^0.1.0' }), file('main.js', '1;')], license: 'MIT', openIssues: 3, lastCommit: '2026-12-10T00:00:00Z' }, maintainer: { verified: {}, allowShadow: [] }, communityIds: new Set(), now, heleniteVersion: '0.1.4' }).health;
+  assert.deepEqual(ranged.helenite, { range: '^0.1.0', current: '0.1.4', supported: true });
+  assert.deepEqual([ranged.openIssues, ranged.lastCommit], [3, '2026-12-10T00:00:00Z']);
+  assert.equal(scan({ item: { openIssues: -1 } }).health.openIssues, null);
+  const { repo, ...rest } = entry();
+  const local = { ...rest, path: 'catalog/plugins/demo/dist', files: ['manifest.json', 'main.js'] };
+  assert.equal(scan({ entry: local }).health.builtFromSource, true);
+  assert.equal(scan({ entry: local, item: { files: [], unreadable: true } }).health.builtFromSource, null);
 });
 
 test('badges: official for a path entry, verified only for the reviewed version', () => {

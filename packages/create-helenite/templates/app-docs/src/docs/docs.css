@@ -2,31 +2,40 @@
    Theme variables only, so light and dark follow Helenite. */
 .hdocs-app { container-type: inline-size; container-name: app; min-height: 100%; color: var(--text-normal); }
 
-/* Wide: the contents in a 220px column that stays put and scrolls on its own; the page beside it. */
-.hdocs-app.is-wide .hdocs-layout { display: flex; gap: var(--size-4-4); align-items: flex-start; }
-.hdocs-app.is-wide .hdocs-nav {
-	flex: 0 0 220px; position: sticky; top: var(--hdocs-top, 0px);
-	max-height: calc(100vh - var(--hdocs-top, 0px) - var(--size-4-3)); overflow: auto;
-}
-.hdocs-nav { display: grid; gap: var(--size-4-2); align-content: start; }
-.hdocs-page, .hdocs-results { flex: 1 1 auto; min-width: 0; max-width: var(--hel-page-readable-width); }
-.hdocs-app.is-folded :is(.hdocs-page, .hdocs-results) { margin-inline: auto; }
-.hdocs-app.is-folded .hdocs-nav { max-width: var(--hel-page-readable-width); margin: 0 auto var(--size-4-3); }
-
-/* From 1040px: "On this page" in a 180px column at the right that stays put, as the contents do at the left. */
-.hdocs-app.is-xwide .hdocs-outline {
-	flex: 0 0 180px; position: sticky; top: var(--hdocs-top, 0px);
-	max-height: calc(100vh - var(--hdocs-top, 0px) - var(--size-4-3)); overflow: auto;
-}
-
-/* The toolbar: the tabs, then the search box at the end of the row. Narrow: an icon there, or the box across the row. */
-.hdocs-app > .hel-contents > .hel-toolbar { flex-wrap: nowrap; }
-.hdocs-app > .hel-contents > .hel-toolbar > .hel-tabs { flex: 0 1 auto; min-width: 0; margin-bottom: 0; }
-.hdocs-search { margin-inline-start: auto; flex: 0 1 220px; min-width: 0; }
-.hdocs-search.is-fill { flex: 1 1 auto; margin-inline-start: 0; }
+/* The bar: one line. The name and the tabs give way before the search box does. */
+.hdocs-bar { flex-wrap: nowrap; margin-bottom: 0; padding-inline: var(--size-4-3); }
+.hdocs-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); }
+.hdocs-bar > .hel-tabs { flex: 0 1 auto; min-width: 0; margin-bottom: 0; }
+.hdocs-bar > .hdocs-search { flex: 1 1 auto; min-width: 0; }
+.hdocs-app.is-wide .hdocs-bar > .hdocs-search { flex: 0 1 220px; margin-inline-start: auto; }
 .hdocs-search .search-input-container, .hdocs-search .hel-search { width: 100%; }
-.hdocs-search-open { margin-inline-start: auto; flex: none; }
-.hdocs-search-close { flex: none; }
+.hdocs-bar > .hel-button { flex: none; }
+
+/* Wide: the contents in a 220px column that stays put and scrolls on its own; the page beside it; "On this page" at
+   the far side, a 180px panel or a column of ticks. */
+.hdocs-layout { padding-top: var(--size-4-3); }
+.hdocs-app.is-wide .hdocs-layout { display: flex; gap: var(--size-4-4); align-items: flex-start; }
+.hdocs-app.is-wide :is(.hdocs-nav, .hdocs-otp) {
+	position: sticky; top: calc(var(--hdocs-top, 0px) + var(--size-4-3));
+	max-height: calc(100vh - var(--hdocs-top, 0px) - 2 * var(--size-4-3));
+}
+.hdocs-app.is-wide .hdocs-nav { flex: 0 0 220px; display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; z-index: 2; }
+/* The list scrolls, not the column, so layout B's name and search box stay at the top. */
+.hdocs-app.is-wide .hdocs-nav-list { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.hdocs-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); min-height: var(--input-height); }
+.hdocs-otp.is-panel { flex: 0 0 180px; min-width: 0; overflow: auto; }
+.hdocs-otp.is-ticks { flex: none; }
+/* The ticks sit at the pane's far edge, so their list opens towards the page. */
+.hdocs-otp.is-ticks .hel-toc.is-ticks > .hel-toc-panel { inset-inline: auto 0; }
+.hdocs-page, .hdocs-results { flex: 1 1 auto; min-width: 0; max-width: var(--hel-page-readable-width); }
+.hdocs-app :is(.hdocs-page, .hdocs-results) { margin-inline: auto; }
+.hdocs-app.is-folded .hdocs-layout { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--size-4-3); }
+.hdocs-app.is-folded :is(.hdocs-nav, .hdocs-otp.is-fold) { flex: 0 0 100%; min-width: 0; }
+.hdocs-app.is-folded :is(.hdocs-page, .hdocs-results) { flex: 1 1 0; }
+.hdocs-app.is-folded .hdocs-otp.is-ticks { position: sticky; top: calc(var(--hdocs-top, 0px) + var(--size-4-3)); }
+.hdocs-crumbs { margin-bottom: var(--size-4-2); }
+/* A heading a link lands on stops under the sticky bar. */
+.hdocs-page :is(h2, h3)[id] { scroll-margin-top: calc(var(--hdocs-top, 0px) + var(--size-4-3)); }
 
 /* Search results and "Linked from": rows of the design system; only the count line and the gaps are ours. */
 .hdocs-count { color: var(--text-muted); font-size: var(--font-ui-small); margin: 0 0 var(--size-4-2); }
@@ -56,6 +65,7 @@
 .hdocs-step > p { margin-block: var(--size-4-1) 0; }
 .hdocs-step-title { display: block; }
 .hdocs-frame { display: grid; justify-items: center; }
+.hdocs-demo { margin-block: var(--size-4-3); }
 .hel-card.is-prose .hel-callout, .hel-card.is-prose .hel-code-frame, .hel-card.is-prose > .hel-card-body > .hel-contents > .hel-column-grid { margin-block: var(--size-4-3); }
 
 /* Previous and Next: one line each, Next at the end of the row; stacked where the pane is narrow. */

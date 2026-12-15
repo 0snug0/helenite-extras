@@ -6,7 +6,10 @@
   "pages": [
     { "page": "index", "title": "Home" },
     { "page": "features", "title": "Features" },
-    { "page": "download", "title": "Download" }
+    { "title": "Library", "href": "helenite://app/community-hub", "web": "/library/" },
+    { "page": "changelog", "title": "Changelog" },
+    { "title": "Docs", "href": "helenite://app/helenite-docs", "web": "/docs/" },
+    { "page": "download", "title": "Download", "tab": false }
   ],
   "action": { "text": "Get Helenite", "href": "/download" },
   "footer": "This page is itself a Helenite app."

@@ -21,7 +21,8 @@
               "start/link-notes",
               "start/first-agent",
               "start/import",
-              "start/next"
+              "start/next",
+              "start/changelog"
             ]
           },
           {
@@ -196,6 +197,7 @@
               "build/publish",
               "build/publish-access",
               "build/community-hub",
+              "build/community-signals",
               "build/mobile"
             ]
           }

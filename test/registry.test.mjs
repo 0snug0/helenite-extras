@@ -79,7 +79,9 @@ test('the fixture index.json has every field the Hub and Plugin Studio read', ()
   for (const e of index.entries) {
     assert.equal(entryProblem(e.path ? { ...e, files: Object.keys(e.files) } : { ...e, files: undefined }), null, e.id);
     for (const k of ['version', 'released', 'license', 'minHelenite']) assert.ok(e[k] === null || typeof e[k] === 'string', `${e.id} ${k}`);
-    assert.deepEqual(Object.keys(e.health).sort(), ['dependencies', 'lastRelease', 'sizeBytes', 'tests'], e.id);
+    assert.deepEqual(Object.keys(e.health).sort(), ['builtFromSource', 'dependencies', 'helenite', 'lastCommit', 'lastRelease', 'openIssues', 'sizeBytes', 'tests'], e.id);
+    assert.deepEqual(Object.keys(e.health.helenite).sort(), ['current', 'range', 'supported'], e.id);
+    assert.ok(e.health.builtFromSource === (e.path ? true : null), `${e.id}: built from source is yes for this repository's items only`);
     for (const c of e.capabilities) assert.ok(c.id && typeof c.detail === 'string' && ['declared', 'detected'].includes(c.source), e.id);
     for (const f of e.findings) assert.ok(['fail', 'warn'].includes(f.level) && f.rule && f.message && 'file' in f, e.id);
     for (const c of e.changelog) assert.ok(c.version && c.notes && 'date' in c, e.id);

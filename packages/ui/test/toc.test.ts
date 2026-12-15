@@ -115,6 +115,114 @@ describe("toc", () => {
     expect(ticks(t.el)).toHaveLength(0);
   });
 
+  describe("groups", () => {
+    const GROUPED = [
+      { id: "sessions", text: "Sessions", group: true },
+      { id: "chat", text: "Chat", level: 2 },
+      { id: "agents", text: "Reusable agents", level: 2 },
+      { id: "note", text: "In the note", group: true },
+      { id: "questions", text: "Questions", level: 2 },
+      { id: "voice", text: "Voice" },
+    ];
+    const row = (el: HTMLElement, id: string) => el.querySelector<HTMLButtonElement>(`.hel-toc-item[data-id="${id}"]`)!;
+    const shown = (el: HTMLElement) => entries(el).filter((e) => !e.parentElement!.hidden).map((e) => e.dataset.id);
+
+    it("draws a group row with a chevron and aria-expanded, and folds the deeper entries under it", () => {
+      const onSelect = vi.fn(), onGroupToggle = vi.fn();
+      const t = toc(host(), { items: GROUPED, onSelect, onGroupToggle });
+      const group = row(t.el, "sessions");
+      expect(group.classList.contains("is-group")).toBe(true);
+      expect(group.querySelector(".hel-toc-group-chevron")).not.toBeNull();
+      expect(group.getAttribute("aria-expanded")).toBe("true");
+      expect(row(t.el, "chat").hasAttribute("aria-expanded")).toBe(false);
+      group.click();
+      expect(group.getAttribute("aria-expanded")).toBe("false");
+      expect(shown(t.el)).toEqual(["sessions", "note", "questions", "voice"]);
+      expect(onGroupToggle).toHaveBeenCalledWith("sessions", true);
+      expect(onSelect).not.toHaveBeenCalled();
+      group.click();
+      expect(shown(t.el)).toHaveLength(6);
+      expect(onGroupToggle).toHaveBeenLastCalledWith("sessions", false);
+    });
+
+    it("starts with the groups asked for folded, and takes a new set", () => {
+      const t = toc(host(), { items: GROUPED, collapsedGroups: ["note"] });
+      expect(shown(t.el)).toEqual(["sessions", "chat", "agents", "note", "voice"]);
+      expect(row(t.el, "note").getAttribute("aria-expanded")).toBe("false");
+      t.setCollapsedGroups(["sessions"]);
+      expect(shown(t.el)).toEqual(["sessions", "note", "questions", "voice"]);
+      t.setItems(GROUPED.slice(0, 3));
+      expect(shown(t.el)).toEqual(["sessions"]);
+    });
+
+    it("keeps the group holding the active entry open, and does not fold it on a click", () => {
+      const onGroupToggle = vi.fn();
+      const t = toc(host(), { items: GROUPED, active: "agents", collapsedGroups: ["sessions", "note"], onGroupToggle });
+      expect(row(t.el, "sessions").getAttribute("aria-expanded")).toBe("true");
+      expect(shown(t.el)).toEqual(["sessions", "chat", "agents", "note", "voice"]);
+      row(t.el, "sessions").click();
+      expect(row(t.el, "sessions").getAttribute("aria-expanded")).toBe("true");
+      expect(onGroupToggle).not.toHaveBeenCalled();
+      t.setActive("questions");
+      expect(shown(t.el)).toEqual(["sessions", "note", "questions", "voice"]);
+      expect(row(t.el, "questions").getAttribute("aria-current")).toBe("location");
+    });
+
+    it("folds a group inside a group with it, and keeps both open for an active entry", () => {
+      const nested = [
+        { id: "a", text: "A", group: true },
+        { id: "b", text: "B", level: 2, group: true },
+        { id: "c", text: "C", level: 3 },
+        { id: "d", text: "D", level: 2 },
+        { id: "e", text: "E" },
+      ];
+      const t = toc(host(), { items: nested, collapsedGroups: ["b"] });
+      expect(shown(t.el)).toEqual(["a", "b", "d", "e"]);
+      t.setCollapsedGroups(["a"]);
+      expect(shown(t.el)).toEqual(["a", "e"]);
+      t.setCollapsedGroups(["a", "b"]);
+      t.setActive("c");
+      expect(shown(t.el)).toEqual(["a", "b", "c", "d", "e"]);
+    });
+
+    it("opens with the right arrow and folds with the left, as a tree does", () => {
+      const onGroupToggle = vi.fn();
+      const t = toc(host(), { items: GROUPED, onGroupToggle });
+      const group = row(t.el, "note");
+      const key = (k: string) => group.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+      key("ArrowRight"); // already open
+      expect(onGroupToggle).not.toHaveBeenCalled();
+      key("ArrowLeft");
+      expect(group.getAttribute("aria-expanded")).toBe("false");
+      key("ArrowLeft");
+      expect(onGroupToggle).toHaveBeenCalledTimes(1);
+      key("ArrowRight");
+      expect(group.getAttribute("aria-expanded")).toBe("true");
+      expect(group.tagName).toBe("BUTTON"); // Enter and Space are the button's own
+    });
+
+    it("folds nothing in the ticks: every entry is listed and a group row is a plain label", () => {
+      const onGroupToggle = vi.fn();
+      const t = toc(host(), { items: GROUPED, variant: "ticks", collapsedGroups: ["sessions"], onGroupToggle });
+      expect(shown(t.el)).toHaveLength(6);
+      expect(ticks(t.el)).toHaveLength(6);
+      expect(row(t.el, "sessions").hasAttribute("aria-expanded")).toBe(false);
+      expect(row(t.el, "sessions").disabled).toBe(true);
+      row(t.el, "sessions").click();
+      expect(onGroupToggle).not.toHaveBeenCalled();
+      t.setVariant("panel");
+      expect(shown(t.el)).toEqual(["sessions", "note", "questions", "voice"]);
+      expect(row(t.el, "sessions").disabled).toBe(false);
+    });
+
+    it("turns the chevron of a folded group and hides it in the ticks", () => {
+      const css = designSystemCss();
+      expect(css).toContain('.hel-toc-item.is-group[aria-expanded="false"] > .hel-toc-group-chevron svg { transform: rotate(-90deg); }');
+      expect(css).toContain(".hel-toc.is-ticks .hel-toc-group-chevron { display: none; }");
+      expect(css).toContain(".hel-toc-list > li[hidden] { display: none; }");
+    });
+  });
+
   it("is styled with tokens only, shows the ticks' list on hover and focus, and keeps still under reduced motion", () => {
     const css = designSystemCss();
     const rules = css.split("\n").filter((l) => /\.hel-toc/.test(l));

@@ -1,0 +1,7 @@
+# Converted from docs/site by scripts/convert.mjs on every compare and compare:build
+/src/content/docs/
+/src/generated/
+/public/
+# Astro's own
+/.astro/
+/dist/

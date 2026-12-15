@@ -22,6 +22,7 @@ npm install
 npm run build      # dist/main.js, dist/manifest.json, dist/styles.css
 npm run typecheck
 npm test
+npm run submit     # checks it and lists it on the Community Hub (docs/dev/publishing.md)
 ```
 
 ## Install it

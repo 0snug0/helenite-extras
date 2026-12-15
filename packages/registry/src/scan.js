@@ -3,6 +3,7 @@
 import { APP_PERMISSIONS, appCapabilities, capability, frontmatter, pluginCapabilities, remoteStyleHosts } from './capabilities.js';
 import { detectCode, isMinified, stripSourceMap } from './detect.js';
 import { validateEntry } from './entry.js';
+import { heleniteSignal, rangeOf } from './range.js';
 import { isText } from './rules.js';
 import { findSecrets } from './secrets.js';
 
@@ -32,7 +33,7 @@ function parseManifest(file, findings) {
 
 /** The item's manifest: its version, the Helenite it needs and what it declares. */
 function readManifest(entry, byName, findings) {
-  const out = { version: null, minHelenite: null, declared: [], permissions: true };
+  const out = { version: null, minHelenite: null, range: null, declared: [], permissions: true };
   const file = byName.get(entry.kind === 'app' ? 'app.md' : 'manifest.json');
   if (!file || file.text === null) return out;
   let manifest;
@@ -54,6 +55,7 @@ function readManifest(entry, byName, findings) {
   out.version = isText(manifest.version) ? manifest.version : null;
   const min = manifest.minAppVersion ?? manifest.minHelenite;
   out.minHelenite = isText(min) ? min : null;
+  out.range = rangeOf(manifest);
 
   if (entry.kind === 'plugin') {
     const { capabilities, problem } = pluginCapabilities(manifest);
@@ -116,13 +118,15 @@ function mergeCapabilities(entry, manifest, seen, findings) {
  * @param {object} input
  * @param {object} input.entry a registry entry
  * @param {object} input.item what was read of it: `files` ({ name, size, text (null when not read), sha256 }),
- *   `license`, `released`, `changelog`, `tests`, `hasSource`, `dependencies`, and `problems` (findings the reader made)
+ *   `license`, `released`, `changelog`, `tests`, `hasSource`, `dependencies`, `openIssues`, `lastCommit`, and `problems`
+ *   (findings the reader made)
  * @param {object} input.maintainer registry/maintainer.json
  * @param {Set<string>} input.communityIds the Obsidian community plugin ids
  * @param {Date} [input.now]
+ * @param {string | null} [input.heleniteVersion] the current Helenite, which the item's `helenite` range is held against
  * @returns {import('./index.js').IndexEntry}
  */
-export function scanItem({ entry, item, maintainer, communityIds, now = new Date() }) {
+export function scanItem({ entry, item, maintainer, communityIds, now = new Date(), heleniteVersion = null }) {
   const findings = [...(item.problems ?? [])];
   const files = item.files ?? [];
   for (const problem of validateEntry(entry, entry.id)) findings.push(fail('bad-entry', `${problem}.`, `registry/${entry.id}.json`));
@@ -163,7 +167,17 @@ export function scanItem({ entry, item, maintainer, communityIds, now = new Date
     minHelenite: manifest.minHelenite,
     badge,
     capabilities,
-    health: { sizeBytes, dependencies: item.dependencies ?? null, lastRelease: released, tests: Boolean(item.tests) },
+    health: {
+      sizeBytes,
+      dependencies: item.dependencies ?? null,
+      lastRelease: released,
+      tests: Boolean(item.tests),
+      // Signals: each is worked out here or by the reader, and none is read from the entry file. null is "not checked".
+      helenite: heleniteSignal(manifest.range, heleniteVersion),
+      openIssues: Number.isInteger(item.openIssues) && item.openIssues >= 0 ? item.openIssues : null,
+      lastCommit: isText(item.lastCommit) ? item.lastCommit : null,
+      builtFromSource: entry.path !== undefined && !item.unreadable ? true : null,
+    },
     findings,
     changelog: item.changelog ?? [],
     files: Object.fromEntries(files.filter((f) => f.sha256).map((f) => [f.name, f.sha256])),

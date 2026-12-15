@@ -73,11 +73,15 @@ export function readLocal(root, entry) {
     else files.push(scanned(name, stat.size > MAX_FILE_BYTES ? null : readFileSync(at), stat.size));
   }
   const dirs = sourceDirs(root, entry.path);
+  const committed = lastCommit(root, [...dirs, entry.path]);
   return {
     files,
     problems,
     license: license(root, dirs),
-    released: lastCommit(root, [...dirs, entry.path]),
+    released: committed,
+    lastCommit: committed,
+    // This repository's issues are about all of it, not this item: not checked.
+    openIssues: null,
     changelog: [],
     tests: dirs.some((dir) => hasTests(join(root, dir))),
     hasSource: true,

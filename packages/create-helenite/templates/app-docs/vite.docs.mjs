@@ -63,9 +63,10 @@ export const pagesOf = (navigation) => [...new Set(navigation.tabs.flatMap((t) =
 
 /**
  * The Vite plugin. `content` is the docs folder (docs.json and the pages), relative to the project. `unsupported` is
- * the module whose `unsupported(name)` draws the notice for a component Helenite does not show.
+ * the module whose `unsupported(name)` draws the notice for a component Helenite does not show. `components` names
+ * the components the app adds to the renderer's own (it hands them to `<Docs components>`), so a page may use them.
  */
-export default function docs({ content = "content", unsupported = "src/docs/unsupported.jsx" } = {}) {
+export default function docs({ content = "content", unsupported = "src/docs/unsupported.jsx", components = [] } = {}) {
 	let root = process.cwd();
 	let dir = "";
 	const site = {
@@ -106,5 +107,5 @@ export default function docs({ content = "content", unsupported = "src/docs/unsu
 			return `${lines.join("\n")}\nexport const navigation = ${JSON.stringify(navigation)};\nexport const redirects = ${JSON.stringify(redirects)};\nexport const pages = [${pages.join(",\n")}];\n`;
 		},
 	};
-	return [site, ...mdxPages({ content, supported: SUPPORTED, unsupported, kind: "docs app" })];
+	return [site, ...mdxPages({ content, supported: new Set([...SUPPORTED, ...components]), unsupported, kind: "docs app" })];
 }
