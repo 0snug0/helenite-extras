@@ -108,7 +108,7 @@ Jobs have no settings beyond their manifest keys.
 
 ## Limits
 
-- In the app's current source, nothing starts declared jobs on their schedule. The scheduler (interval and timeout handling, one run at a time per job) and a command-line runner exist as code, but they are not connected to the running app. Treat `jobs` and `agentJobs` as a declaration the user approves, and trigger the work from a view until that changes.
+- In the app's current source, nothing starts declared jobs on their schedule. The scheduler (interval and timeout handling, one run at a time per job) exists as code, but the app does not start it. The headless `job` command is wired into the app's binary, but no job runtime is registered for it, so it answers that the app runtime is not available in this build. Treat `jobs` and `agentJobs` as a declaration the user approves, and trigger the work from a view until that changes.
 - The manifest accepts `every` only. Cron expressions and vault-event triggers are not read from `app.md`.
 - A job gets none of the opt-in permissions (camera, any website, folders outside the vault), cannot send a system notification and cannot reveal a file in Finder.
 - An agent job can never use `Bash`.

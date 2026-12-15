@@ -5,7 +5,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { toc } from "@helenite/ui-kit";
 import { Part } from "./Part.jsx";
 import { outlineItems } from "./nav.js";
-import { headingInView, scrollerOf } from "./scroll.js";
+import { headingInView } from "./headings.js";
+import { scrollerOf } from "./scroll.js";
 
 export function Outline({ page, at, column, onSelect }) {
 	const handle = useRef(null);

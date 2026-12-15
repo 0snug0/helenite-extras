@@ -29,10 +29,10 @@ A theme has no id. Its folder's name is what **Settings → Appearance** lists.
 | What | Where |
 |---|---|
 | A theme for one vault | `My vault/.helenite/themes/My Theme/theme.css`, with `manifest.json` beside it |
-| A theme for every vault | `~/.helenite/.obsidian/themes/My Theme/` |
-| A snippet | `snippets/` in the same config folder, one `.css` file each |
+| A theme for every vault | `~/.helenite/themes/My Theme/` |
+| A snippet | `snippets/` beside either `themes` folder, one `.css` file each |
 
-Helenite looks in the vault's folder first, then in the shared one. Then pick the theme in **Settings → Appearance**. The choice is saved in `appearance.json` as `cssTheme` and `enabledCssSnippets`.
+Helenite looks in the vault's folder first, then in yours. Then pick the theme in **Settings → Appearance**. The choice is saved in `appearance.json` as `cssTheme` and `enabledCssSnippets`.
 
 ## Set colours for light and dark
 
@@ -104,7 +104,6 @@ A theme has no settings of its own. **Settings → Appearance** holds the theme 
 ## Limits
 
 - An edit to `appearance.json` applies at once. An edit to `theme.css` does not: pick another theme and back, or restart.
-- **Settings → Appearance** lists only the themes in the window's own config folder.
 - A web font loaded by a theme works in Helenite's window but not inside apps: a frame allows fonts from `data:` and the app's own folder only.
 - An app's page background stays transparent, whatever a theme paints on `html` or `body`.
 

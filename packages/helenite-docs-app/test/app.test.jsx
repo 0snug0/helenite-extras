@@ -88,7 +88,9 @@ describe("Helenite Docs", () => {
 		for (const p of site.pages) {
 			expect(p.headings.length, p.path).toBeGreaterThanOrEqual(3);
 			expect(p.sections.map((s) => s.text).join(" ").split(/\s+/).length, p.path).toBeGreaterThan(150);
-			expect(p.sections.filter((s) => s.id && !s.text).map((s) => s.heading), `${p.path}: empty sections`).toEqual([]);
+			// A heading with nothing under it, unless its own sub-headings follow.
+			const bare = p.headings.filter((x, i) => !p.sections.find((s) => s.id === x.id)?.text && !(p.headings[i + 1]?.level > x.level));
+			expect(bare.map((x) => x.text), `${p.path}: empty sections`).toEqual([]);
 		}
 	});
 

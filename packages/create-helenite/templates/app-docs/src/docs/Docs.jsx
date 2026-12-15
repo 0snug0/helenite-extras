@@ -14,7 +14,8 @@ import { linkTarget, pageOfItem, resolvePage, tabOf, tocItems } from "./nav.js";
 import { Missing, Pager } from "./Pager.jsx";
 import { Results, drawSearchBox } from "./Search.jsx";
 import { decodeQuery, encodeQuery } from "./search.js";
-import { scrollToHeading, useScrollPerPage } from "./scroll.js";
+import { scrollToHeading } from "./headings.js";
+import { useScrollPerPage } from "./scroll.js";
 import "./docs.css";
 
 /**

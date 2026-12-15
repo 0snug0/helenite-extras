@@ -35,7 +35,9 @@ The Hub does not install anything itself. An entry tells you where to go:
 2. Choose **Plugins**, **Themes** or **Apps**.
 3. Search for the item's name and install it.
 
-A plugin then needs turning on under **Settings → Community plugins**. A theme is picked under **Settings → Appearance**. An app asks you to approve its permissions the first time it opens. See [Community plugins](/write/community-plugins) and [Micro-apps](/build/apps#approve-what-an-app-asks-for).
+A row from the registry carries the same badge as the Hub (**Official**, **Verified** or **Community**) and, when the checks found something, a chip that counts the warnings. The install confirmation lists what the item asks for and each warning in words. Helenite installs the release the registry checked, not simply the latest one, and refuses an item marked **Not checked yet** or **Failed checks**. If the registry cannot be read, the browser says "Badges and warnings could not be loaded."
+
+A plugin then needs turning on under **Settings → Plugins**. A theme is picked under **Settings → Appearance**. An app asks you to approve its permissions the first time it opens. See [Community plugins](/write/community-plugins) and [Micro-apps](/build/apps#approve-what-an-app-asks-for).
 
 For an app that lives in its own repository, the entry says Helenite cannot install it yet: download the files of its latest GitHub release and copy them into a new folder under the vault's `Apps` folder.
 
@@ -82,7 +84,7 @@ Open [Plugin Studio](/build/plugin-studio), go to **Publish** and pick the proje
 
 ## Settings
 
-The Community Hub has no settings. Where the plugin browser looks is set by the **Community plugins** built-in plugin. See [Built-in plugins](/write/core-plugins).
+The Community Hub has no settings. The plugin browser is the **Community plugins** built-in plugin. See [Built-in plugins](/write/core-plugins).
 
 ## Limits
 
