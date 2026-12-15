@@ -42,15 +42,27 @@ export function scrollToHeading(root, id) {
 	return true;
 }
 
-/** Of `ids`, the last heading at or above the line under the toolbar: the one being read. Null above the first. */
-export function headingInView(root, ids) {
+/**
+ * Of `ids`, the last heading at or above the line under the toolbar: the one being read. Null above the first. At the
+ * end of the page the last headings cannot reach that line: there `prefer` (the heading the reader jumped to) wins
+ * while it is in view, else the last heading in view.
+ */
+export function headingInView(root, ids, prefer = "") {
 	const box = scrollerOf(root);
 	if (!box) return null;
-	const line = (box === box.ownerDocument.scrollingElement ? 0 : box.getBoundingClientRect().top) + barHeight(root) + 16;
+	const doc = box === box.ownerDocument.scrollingElement;
+	const top = doc ? 0 : box.getBoundingClientRect().top;
+	const line = top + barHeight(root) + 16;
+	const bottom = top + box.clientHeight;
+	const atEnd = box.scrollTop > 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 2;
 	let found = null;
+	const below = [];
 	for (const id of ids) {
-		const el = headingEl(root, id);
-		if (el && el.getBoundingClientRect().top <= line) found = id;
+		const y = headingEl(root, id)?.getBoundingClientRect().top;
+		if (y === undefined) continue;
+		if (y <= line) found = id;
+		else if (y < bottom) below.push(id);
 	}
+	if (atEnd && below.length && found !== prefer) return below.includes(prefer) ? prefer : below.at(-1);
 	return found;
 }

@@ -12,6 +12,8 @@ export function Outline({ page, at, column, onSelect }) {
 	const box = useRef(null);
 	const [folded, setFolded] = useState(true);
 	const items = outlineItems(page);
+	const live = useRef(at);
+	live.current = at;
 
 	// The heading being read: the last one at or above the line under the toolbar.
 	useEffect(() => {
@@ -20,7 +22,7 @@ export function Outline({ page, at, column, onSelect }) {
 		if (!root || !scroller || !items.length) return undefined;
 		const target = scroller === scroller.ownerDocument.scrollingElement ? scroller.ownerDocument : scroller;
 		let queued = false;
-		const mark = () => { queued = false; handle.current?.setActive(headingInView(root, items.map((i) => i.id)) ?? null); };
+		const mark = () => { queued = false; handle.current?.setActive(headingInView(root, items.map((i) => i.id), live.current) ?? null); };
 		const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(mark); } };
 		target.addEventListener("scroll", onScroll, { passive: true });
 		return () => target.removeEventListener("scroll", onScroll);

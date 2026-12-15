@@ -3,6 +3,8 @@ title: "Quickstart"
 description: "Add a page, build, and open it."
 ---
 
+## Add a page
+
 <Steps>
   <Step title="Write the page">
     Add `content/guide.mdx` with a `title` and a `description` in its frontmatter.
@@ -29,10 +31,18 @@ title: "Guide"
 
 </CodeGroup>
 
-<Accordion title="Where do images go?">
-  Put them in `content/images/` and link them as `/images/name.png`. They are built into the app, so keep each one small.
+## Images
+
+Put them in `content/images/` and link them as `/images/name.png`. They are built into the app, so keep each one small.
+
+<Accordion title="How big can an image be?">
+  The build warns over 300 KB and fails over 2 MB.
 </Accordion>
 
+## Links
+
+Link to a page by its path in `docs.json` (`/quickstart`), and to a heading by adding its id (`/quickstart#images`): the heading's text in lower case, with a hyphen for every run of other characters. The build warns about a link to a page or a heading that is not there.
+
 <Tip>
-  Back to the [overview](/index).
+  Back to the [overview](/index), or to [how to link to a heading](/index#link-to-a-heading).
 </Tip>

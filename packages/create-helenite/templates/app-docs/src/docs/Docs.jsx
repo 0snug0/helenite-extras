@@ -96,7 +96,7 @@ export default function Docs({ api, site, route, go, format }) {
 							{page && !q && !xwide && <Outline key={page.path} page={page} at={at} column={false} onSelect={(id) => openAt(page.path, id)} />}
 						</div>
 					)}
-					{q ? <Results site={site} q={q} openAt={openAt} /> : (
+					{q ? <Results site={site} q={q} openAt={(path, id) => { setBoxOpen(false); openAt(path, id); }} /> : (
 						<article class="hdocs-page">
 							{page ? <Page key={page.path} page={page} /> : <Missing first={site.pages[0]} open={open} unknown={unknown} />}
 							{page && <Pager site={site} path={page.path} open={open} />}
