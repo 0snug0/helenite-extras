@@ -1,0 +1,88 @@
+---
+title: "Terminal"
+description: "A real terminal in the Harness pane, for a shell or an agent's own terminal UI, that keeps running when you close the app."
+---
+
+The terminal is a real pseudo-terminal drawn with xterm.js, in a tab of the Harness pane. Use it for a plain shell in your vault's folder, or to see an agent's own terminal UI instead of the chat. The processes run under a background terminal daemon, not under the window, so a terminal keeps running while you move around the app and after Helenite quits.
+
+## Open it
+
+- Press `` Ctrl+` `` (the command **Terminal: Focus**). It focuses the terminal, or opens one if none is open.
+- Run **Terminal: New shell** from the [command palette](/write/command-palette) for a shell tab.
+- Right-click **+** in the Harness pane and choose **New terminal**.
+- From a Claude Code chat, click **Terminal** in the tab header to see the same session in the terminal. See [Chat over Claude Code](/agents/chat).
+
+## Run a shell
+
+**Terminal: New shell** starts your login shell (`$SHELL`, else `/bin/zsh`) in the vault's folder. A shell is not an agent session: it has no session note and gets none of Helenite's tools.
+
+To have agent sessions open in the terminal instead of the chat, turn off **Open sessions as a chat**. **Terminal: New agent session (no dialog)** starts a session of the default harness without the New session box.
+
+## Find text and clear the screen
+
+- Click **Find in terminal** in the tab header, or run **Terminal: Find**. Type in the **Find in terminal** box.
+- Open the tab's menu and choose **Clear** to empty the screen.
+
+## Use the tab's menu
+
+The tab's menu has:
+
+| Item | What it does |
+| --- | --- |
+| **Find in terminal** | Opens the find box. |
+| **Clear** | Clears the screen. |
+| **Open session note** | Opens the session's note. Shown for an agent session. |
+| **GUI** | Shows the same Claude Code session as a chat. |
+| **Enable Remote Control** | Lets you follow a Claude Code session from the Claude app and claude.ai/code. Once it is on, the menu has **Copy Remote Control link**, **Open session on claude.ai** and **Show Remote Control QR code**. |
+| **Open in Claude Desktop** | Moves a Claude Code session to the Claude desktop app. The tab ends, and the session's note is marked so you can resume it here later. |
+| **Kill process** | Ends the process in the tab. |
+
+The tab header of an agent session also has **GUI**, **Find in terminal** and **Open session note** as buttons.
+
+## Keep sessions running in the background
+
+Terminals and work queue tickets keep running when Helenite quits. To see or stop them:
+
+1. Open **Settings** and switch to **You**.
+2. Open **Claude & harnesses** and scroll to **Background sessions**.
+3. Click **Stop** beside a row, or **Stop all** under **Stop everything**.
+
+With nothing running, the section says "Nothing is running in the background". From a vault's own settings the rows are read-only, with a button that takes you to **You**.
+
+## Start sessions from the phone
+
+**Start sessions from the phone** keeps `claude remote-control` running for this vault, so the Claude app can start Claude Code sessions here while your Mac is on.
+
+1. In **Settings**, under **Claude & harnesses**, open **Start sessions from the phone**.
+2. Turn on **Let the Claude app start sessions in this vault**. **Status** shows the server's state.
+3. Set **Run in** (**Their own worktree** or **The vault folder**), **At most** (1, 2, 4, 8 or 16 sessions at once) and **Permission mode** (**Ask (default)**, **Accept edits**, **Plan** or **Auto**).
+
+The defaults are off, their own worktree, 4 sessions and Ask. Outside a git repository, sessions share the vault folder.
+
+## Settings
+
+Under **Terminal display** in **Claude & harnesses**:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Font size** | Terminal text size, from 9 to 24. | 13 |
+| **Scrollback lines** | Lines kept above the screen, at least 100. Applies to new terminals. | 5000 |
+| **GPU rendering (WebGL)** | Draws with the GPU. Applies to new terminals. | On |
+
+**Ask before opening links**, under **New sessions**, shows the real address of a link a program prints and asks before it opens. It is off by default: links open at once.
+
+## Limits
+
+- The **GUI** switch is for Claude Code sessions only.
+- **Open in Claude Desktop** refuses while Claude is still working: stop it or wait.
+- Remote Control and starting sessions from the phone need Claude Code with a claude.ai login.
+- Scrollback and GPU rendering changes do not reach terminals that are already open.
+- Helenite is packaged for macOS.
+
+## Related
+
+- [Chat over Claude Code](/agents/chat)
+- [AI Harness](/agents/harness)
+- [Session notes](/agents/session-notes)
+- [The queue from another device](/ship/queue-remote)
+- [Hotkeys](/write/hotkeys)

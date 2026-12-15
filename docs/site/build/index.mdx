@@ -1,25 +1,64 @@
 ---
 title: "Overview"
-description: "Turn your notes into small apps, and share how they look and work."
+description: "Build small apps, plugins and themes for Helenite, check them against the design system, and share them."
 ---
 
-<CardGroup cols={2}>
-  <Card title="Micro-apps" href="/build/apps">
-    Small apps that run in a sandbox and read your notes.
-  </Card>
-  <Card title="Connectors" href="/build/connectors">
-    Let an app use a service without ever seeing the secret.
-  </Card>
-  <Card title="Design System" href="/build/design-system">
-    One set of parts and tokens for plugins, apps and themes.
-  </Card>
-  <Card title="create-helenite" href="/build/create">
-    A command that scaffolds a plugin, app or theme.
-  </Card>
-  <Card title="Publishing and addresses" href="/build/publish">
-    Open a vault or an app at a web address, for the people you invite.
-  </Card>
-  <Card title="The build loop" href="/build/vibe">
-    Scaffold an app, change it by chat with Claude Code, and see it at its address.
-  </Card>
-</CardGroup>
+Helenite is also a place to build. A vault can hold small apps made from your notes, and Helenite runs Obsidian-compatible plugins and themes. This tab covers how to make each one, the rules that keep them looking like the rest of the app, and how to share what you made.
+
+Everything here needs Node and npm on your computer, except installing things other people built. Most pages assume you work with an agent in a terminal pane; every step also works by hand.
+
+## Pick what to build
+
+| You want | Build | Why |
+|---|---|---|
+| A dashboard, tracker or tool made from notes in one vault | A [micro-app](/build/apps) | It runs in a sandbox, asks for each permission and is safe to share |
+| A change to the editor, a new view, a command, or anything that needs the Obsidian API | A [plugin](/build/plugins) | It runs with the full plugin API |
+| A different look | A [theme](/build/themes) | It is CSS only: variables for light and dark |
+
+Not sure? Describe the idea in a chat, or keep **Not sure yet** on the Create page of [Plugin Studio](/build/plugin-studio). Your agent recommends one and says why.
+
+## Apps
+
+- [The build loop](/build/vibe): from an idea to a running app, with an agent doing the edits.
+- [create-helenite](/build/create): the command that scaffolds every kind of project, and its templates and flags.
+- [Micro-apps](/build/apps): what an app is, how to open, embed and approve one.
+- [App manifest reference](/build/app-manifest): every key of `app.md`.
+- [App API reference](/build/app-api): every call on the `api` object an app receives.
+- [Connectors](/build/connectors): ready-made clients for services such as Radarr, Plex and TMDB.
+- [Jobs and secrets](/build/app-jobs): background code an app declares, and keys it uses without seeing them.
+
+## Plugins and themes
+
+- [Plugins](/build/plugins): scaffold, build, install and turn on a plugin.
+- [Plugin API reference](/build/plugin-api): the `helenite` module and the manifest's `helenite` keys.
+- [Themes](/build/themes): the theme folder, Obsidian's variables and the `--hel-*` ones, light and dark.
+- [Plugin Studio](/build/plugin-studio): guides, examples, a form that starts a project, the check and the publish form, in one app.
+- [Design System](/build/design-system): the parts and tokens every plugin and app is built from.
+- [Design check](/build/design-check): the checker that finds hand-built controls and hard-coded values.
+
+## Share
+
+- [Publishing and addresses](/build/publish): put a vault or an app at a web address.
+- [Access and domains](/build/publish-access): who can sign in, invite links, Google sign-in and your own domain.
+- [Community Hub](/build/community-hub): the list of plugins, apps and themes, and how to add yours.
+- [Published apps on a phone](/build/mobile): what a published app does in a phone's browser.
+
+## The rules every project follows
+
+A project made with create-helenite gets `rules/build-rules.md` and a `CLAUDE.md` that loads it, so an agent building it follows the same rules as Helenite's own code:
+
+- Build controls from the design system's parts, never by hand.
+- Take colours, sizes and spacing from the theme's CSS variables.
+- Prefer an icon button with a tooltip to a word. No emoji.
+- Report every screen to the tab's history so Back and Forward work. Never draw a Back button.
+- Keep each hand-written source file under 500 lines (`npm run check:size`).
+- Run the [design check](/build/design-check) before you call it done.
+
+The long form is the [app build workflow](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/app-build-workflow.md) and the [code rules](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/code-rules.md).
+
+## Related
+
+- [Start an agent session](/start/first-agent)
+- [Community plugins](/write/community-plugins)
+- [Work Queue](/ship/queue)
+- [Interactive design docs](/ship/docs)

@@ -3,11 +3,15 @@ title: "Publishing and addresses"
 description: "Open a vault or an app at a web address, served by your computer or by Helenite."
 ---
 
-Publishing puts a vault or an app at a web address, for anyone or only the people you invite. It is in **Settings → Publishing**, where you first claim a username (lowercase letters and digits, no hyphens).
+Publishing puts a vault, a folder of notes or an app at a web address, for anyone or only the people you invite. You choose where it is served from: your own computer while Helenite is open, or Helenite's servers, which keep a copy up when your computer is off. Who may open it is on [Access and domains](/build/publish-access).
 
 <Note>
-  `helenite.app` is not switched on yet, so no address below works until it is.
+  `helenite.app` is not switched on yet, so no `helenite.app` address below works until it is. Publishing to this computer or your local network does not need it.
 </Note>
+
+## Open it
+
+Open **Settings → Publishing**, or run the command **Publishing: Open publishing settings**.
 
 ## Two ways to serve
 
@@ -18,6 +22,33 @@ Publishing puts a vault or an app at a web address, for anyone or only the peopl
 | While your computer is off | Offline | Still up |
 | Where your content is | Only on your computer; visits pass through | A copy is stored by Helenite |
 | Visitors can write | If you let them edit | No |
+
+## Turn the server on and pick its reach
+
+1. Switch **Server** on. It serves what you publish from this computer, while Helenite is open.
+2. Pick a **Reach**:
+
+| Reach | Who can open the address |
+|---|---|
+| **This computer** | Only browsers on this computer |
+| **Local network** | Devices on the same network, at this computer's address |
+| **Helenite address** | Anyone you allow, through `helenite.app`. Your computer connects out, so it needs no tunnel |
+| **Internet** | Anyone you allow, through a Cloudflare quick tunnel (when `cloudflared` is installed) or your own address |
+
+3. For **Helenite address**, choose **Claim username** on the **Account** row first. A username is lowercase letters and digits, with no hyphens.
+4. For **Internet**, set **Tunnel** to **Cloudflare quick tunnel** or **My own address**, and type the **Public address** for the second.
+5. **Address** shows where you are served. **Copy** copies it.
+
+## Publish a vault or an app from this computer
+
+1. Under **Published**, choose **Publish this vault** or **Publish an app**.
+2. Give it a **Title**, which visitors see.
+3. For a vault, pick **Folders** to publish only those, or none for the whole vault. Settings folders and `Apps` are never published.
+4. For an app, pick the **App**. It runs for visitors with the permissions you gave it on this computer.
+5. Set **Visitors can** to **View** or **Edit**. Edit lets them change notes through the app and use its network access, with your saved keys.
+6. Pick **Who can see it** and choose **Publish**.
+
+Each published row has buttons for **Who can see it**, **Copy link**, **Open as me** and **Stop publishing**.
 
 ## Publish a hosted app or site
 
@@ -33,7 +64,7 @@ The `...` menu has **Open as me**, **Who can see it**, **Deployments** (the last
 
 ### Sites
 
-A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the vault. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app.
+A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the vault. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app. See [create-helenite](/build/create#export-a-docs-site-or-website-as-static-pages).
 
 ## What is uploaded
 
@@ -45,13 +76,11 @@ Config folders, dot files and files that look like secrets are never uploaded. T
 
 ## What a hosted app can do
 
-It reads the copy and keeps `store` in the visitor's browser. It cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. Apps with a backend cannot be hosted.
+It reads the copy and keeps `store` in the visitor's browser. It cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. Apps with a backend cannot be hosted. See [Published apps on a phone](/build/mobile).
 
-## Who can see it
+## Settings
 
-A site that is not for **Anyone** asks visitors to sign in: with an invite link you send them (it signs in one browser, once, and expires after 14 days) or with Google. A sign-in lasts 30 days. Removing a person signs them out. **Open as me** always lets you in.
-
-A custom domain (on the plan) can serve a hosted site instead of your apps: pick it under **Domain → Serves**.
+Everything on this page is in **Settings → Publishing**: **Server**, **Account**, **Reach**, **Tunnel**, **Public address** and **Address**, then the **Published** list. **People**, **Sign-in** and **Sign everyone out** are on [Access and domains](/build/publish-access).
 
 ## Limits
 
@@ -65,7 +94,17 @@ A custom domain (on the plan) can serve a hosted site instead of your apps: pick
 
 One file is at most 25 MB, and a site has at most 10,000 files. Past the month's requests, visitors see that the site is over its limit. If a plan lapses, what is published stays up within the Free limit on requests.
 
+What is served from this computer is offline whenever Helenite is closed or the computer sleeps.
+
 A site used for phishing or malware is taken down. Every page Helenite writes itself has a **Report this address** link.
+
+## Related
+
+- [Access and domains](/build/publish-access)
+- [Published apps on a phone](/build/mobile)
+- [The queue from another device](/ship/queue-remote)
+- [Micro-apps](/build/apps)
+- [Community Hub](/build/community-hub)
 
 **Where it lives**
 

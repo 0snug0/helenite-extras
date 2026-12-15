@@ -1,14 +1,80 @@
 ---
 title: "Interactive design docs"
-description: "Documents with wireframe, concept and mockup blocks."
+description: "Design docs that show a screen with wireframe, concept and mockup blocks, and that you approve section by section."
 ---
 
-A design doc can sketch a screen, demo a behavior or show the real look of a screen right in the note, instead of describing it in prose.
+A design doc in Helenite is a markdown note an agent writes before it builds something. Instead of describing a screen in prose, the doc can draw it: a grey-box wireframe for layout, a small working demo for behaviour, or a mockup drawn with the app's own styles. You read the doc in Helenite and approve it one section at a time, and the build is held to what you approved.
 
-- wireframe blocks
-- concept blocks
-- mockup blocks that use the app's own styles
+## Open it
 
-**Where it lives**
+A design doc is an ordinary note. Open it like any other file, and the blocks draw themselves where the note is rendered.
 
-- `core-docs`
+- The blocks come from the built-in **Docs blocks** plugin. If they show as plain code, turn the plugin on under [Built-in plugins](/write/core-plugins).
+- A doc attached to a ticket opens from the ticket's **Documents** list in the [Work Queue](/ship/queue).
+
+## Ask an agent for a design doc
+
+In an agent session, ask for a design before the work, for example "write a design doc for the export dialog, with a mockup at normal and narrow width". Agents in Helenite load the `helenite-docs` skill, which tells them how to shape the doc:
+
+1. A title and one line saying what you are asked to decide.
+2. Why: the problem.
+3. What changes for you, with a visual where seeing is faster than reading.
+4. Decisions, one short section each.
+5. What is not being done, and anything still open.
+
+In the queue this happens by itself: a ticket on the **Design first** track gets a design session that writes the doc and asks you. See [Initiatives and tracks](/ship/queue-initiatives).
+
+## Read the blocks
+
+| Block | Shows | Use it for |
+| --- | --- | --- |
+| `wireframe` | A grey-box sketch of one or more screens | Where things go, and a click-through of a few screens |
+| `concept` | A small working demo in a sandboxed frame | Behaviour you have to try: filtering, a drag, a calculation |
+| `mockup` | The screen as it will be built, in the app's own styles | How a Helenite screen will look, in light and dark |
+
+A wireframe with several screens is clickable: a button or row that leads somewhere takes you to that screen. A concept or mockup has a **Restart** button in its header that loads it again from the start.
+
+The full syntax of each block is in [Wireframe, concept and mockup blocks](/ship/doc-blocks). You can write the blocks yourself in any note.
+
+## Approve a doc section by section
+
+When the agent wants your approval it opens a review card instead of asking in prose.
+
+1. The card lists the doc's sections down the side. Click one to jump to it. **Open the full doc** opens the note in a split beside the card.
+2. Each section shows the doc's own text, a short summary, and sometimes a collapsed **The idea** note.
+3. Decide each section. A section with choices has two to four options, with the agent's pick filled in. A section with no choices offers **Looks good**. You can type your own answer instead of picking one.
+4. Click **Submit** to send your answers. **Approve all** accepts every section as filled in. **Decline** closes the card without approving.
+
+The agent gets back only the sections you changed or commented on, and revises the doc from them.
+
+If the local model is on, it may mark sections **Worth a look** or **Likely fine** to help you skim. These are hints only: they never answer a section. See [Local models and speech](/agents/local).
+
+## Review a doc on a ticket
+
+A ticket's doc may exist only on its session's branch, where the vault cannot open it. The ticket shows it anyway.
+
+1. Open the ticket and click the doc under **Documents**. It opens beside the question, or click **Open in a tab**.
+2. Select a passage and click **Comment on this** to comment on that passage. The comment is added to the ticket and an open session is told.
+3. Answer the ticket's approval question. See [Test, review and merge](/ship/queue-review#approve-a-design).
+
+**Reload** in the doc's tab reads the file again after the session changed it.
+
+## Settings
+
+This feature has no settings of its own. You can turn the **Docs blocks** plugin on or off.
+
+## Limits
+
+- A review has at most 12 sections.
+- Concept and mockup blocks run in a locked-down frame with no network: no remote scripts, fonts or images, and no access to your vault.
+- In a ticket's doc, only the blocks that draw a picture run. Other plugins' code blocks and inline queries stay text.
+- A doc tab opened from a ticket is read-only.
+- Desktop only.
+
+## Related
+
+- [Wireframe, concept and mockup blocks](/ship/doc-blocks)
+- [Interactive questions](/agents/ask)
+- [Special code blocks](/write/blocks)
+- [Design System](/build/design-system)
+- [The build loop](/build/vibe)

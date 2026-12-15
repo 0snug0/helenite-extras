@@ -1,0 +1,94 @@
+---
+title: "Attachments"
+description: "Images and other files beside your notes: where they live, how to add them and how to show them in a note."
+---
+
+An attachment is any file in the vault that is not a note: an image, a PDF, a recording, a spreadsheet. Helenite keeps attachments as ordinary files in the vault folder, lists them in the file explorer and can show images inside a note. Attachment handling is thinner than in Obsidian today, so read the limits before you rely on it.
+
+## Open it
+
+Attachments have no pane of their own. They appear in the [file explorer](/write/files) with their extension as a tag beside the name, such as `png` or `pdf`.
+
+## Add a file to the vault
+
+1. In Finder, copy or move the file into the vault folder, or into any folder inside it.
+2. Go back to Helenite. The file appears in the file explorer.
+
+To move an attachment to another folder, drag it in the file explorer. To rename it, right-click it and choose **Rename…**. Links to the file are rewritten when **Automatically update internal links** is on.
+
+## Show an image in a note
+
+Write an embed: an exclamation mark in front of a wikilink to the image.
+
+```markdown
+![[Diagrams/architecture.png]]
+```
+
+In Live Preview the line is replaced by the picture. These image types are shown: `png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`, `bmp` and `avif`.
+
+A standard markdown image also works, with a path in the vault or a web address:
+
+```markdown
+![Architecture](Diagrams/architecture.png)
+```
+
+See [Embeds](/write/embeds) for the full syntax, and for embedding notes and apps.
+
+## Link to a file without showing it
+
+Leave out the exclamation mark to make an ordinary link to the attachment:
+
+```markdown
+The signed copy is in [[Contracts/lease.pdf]].
+```
+
+## Choose where plugins save attachments
+
+When a plugin asks Helenite where a new attachment should go, the answer comes from the vault's `attachmentFolderPath` value. It is read from the `app` section of `config.json` in the vault's `.helenite` folder. There is no control for it in Settings yet, so you set it in the file:
+
+```json
+{
+  "app": {
+    "attachmentFolderPath": "./assets"
+  }
+}
+```
+
+The same key in `~/.helenite/config.json` sets it for every vault that has no value of its own.
+
+| Value | Where a new attachment goes |
+| --- | --- |
+| `/` | The vault folder. This is the default. |
+| `./` | The same folder as the note. |
+| `./assets` | A folder named `assets` beside the note. |
+| `Files/Attachments` | That folder in the vault. |
+
+Helenite creates the folder if it does not exist. If a file with the same name is already there, the new one gets a number after its name.
+
+A vault you [converted from Obsidian](/write/import) keeps the attachment folder you chose there, because its `app.json` is read.
+
+## Attach an image to a prompt
+
+Pasting or dropping an image works in the chat box, the New session box and the New ticket box. Those images go to the agent with your message. They are saved in a temporary folder on this computer, not in the vault. See [Chat over Claude Code](/agents/chat).
+
+## Settings
+
+Attachments have no tab in Settings. `attachmentFolderPath`, described above, is the one value, and its default is `/`.
+
+Two settings under **Settings → General** apply to attachments as they do to notes: **Automatically update internal links** and **Deleted files**.
+
+## Limits
+
+- Pasting or dropping an image into a note does not save it to the vault. Helenite passes the paste to plugins and otherwise leaves it to the editor. Copy the file into the vault first, then embed it.
+- Dragging a file from Finder onto the file explorer does not import it.
+- Only notes and [data files](/write/data-files) have a viewer. Opening an image, a PDF, an audio file or a video from the file explorer shows an empty tab.
+- Only images are drawn inside a note. An embed of a PDF, an audio file or a video is not played or paged: in Live Preview it shows a line saying the file could not be found, even though the file is there.
+- There is no command to list attachments that no note links to.
+
+## Related
+
+- [Embeds](/write/embeds)
+- [File explorer](/write/files)
+- [Links](/write/links)
+- [Data files](/write/data-files)
+- [Coming from Obsidian](/help/obsidian)

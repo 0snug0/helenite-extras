@@ -1,0 +1,81 @@
+---
+title: "Chat providers"
+description: "Chat with a model through an API key, another tool's chat protocol or a local model, without the Claude CLI."
+---
+
+Chat providers are an optional second way to talk to a model. They answer in Helenite's own Chat view instead of a terminal, so they work on a Mac without the `claude` CLI. There are three: **Claude API** uses your own Anthropic API key, **ACP agent** drives another tool's CLI through its chat protocol, and **Any model (Lite)** talks to any OpenAI-compatible endpoint, including a local one. Most people do not need them: a normal session through a [harness](/agents/harness) does more.
+
+## Open it
+
+- Run **Chat: Open chat view** from the [command palette](/write/command-palette). The view opens in the right sidebar.
+- Run **Chat: New chat with default provider** to open it and start a chat at once.
+
+## Start a chat
+
+1. In the Chat view, pick a provider from the **Chat provider** menu.
+2. Click **New chat**.
+3. Type in the **Message…** box and press `Cmd+Enter` to send.
+
+Click **Stop** to interrupt a reply. **Open session note** opens the note the chat is saved to. A chat's note lands in the chat folder (`Chats` by default) and shows in the Sessions list as "Chat" with the provider's name.
+
+## Set up Claude API
+
+1. In **Settings**, switch to **You** and open **Claude & harnesses**.
+2. Open the closed group **Chat providers (optional)** and find the **Claude API** card.
+3. Store your key in **Settings**, **Secrets**, under the name `ANTHROPIC_API_KEY`. The card shows **Key: ANTHROPIC_API_KEY** with "set" or "not set", and **Edit in Secrets** takes you there.
+4. Change **Model** if you want another one. The default is `claude-opus-5-5`.
+
+This provider runs the Claude Agent SDK with your key. It never offers a claude.ai login: without a key it refuses to start.
+
+## Set up an ACP agent
+
+An ACP agent is another tool's CLI that speaks the Agent Client Protocol. Its login stays with that tool. Helenite has one card per preset:
+
+| Card | Command it runs |
+| --- | --- |
+| **Codex (ACP)** | `npx -y @zed-industries/codex-acp` |
+| **Gemini CLI (ACP)** | `gemini --experimental-acp` |
+| **OpenCode (ACP)** | `opencode acp` |
+| **Custom ACP agent** | A command of your own |
+
+Only one is in use at a time; Gemini CLI is the default. On another card, click **Use** beside **Use for ACP chats** to switch. Edit **Command** and **Arguments** on the card in use.
+
+## Set up any model (Lite)
+
+1. On the **Any model (Lite)** card, pick a **Preset** from the table below. The default is **Ollama (local)**.
+2. Type the **Model** id, for example the name of a model you pulled in Ollama.
+3. For a preset with a key, store the key in **Secrets** under that name.
+
+| Preset | Endpoint | Key name |
+| --- | --- | --- |
+| **OpenAI** | `https://api.openai.com/v1` | `OPENAI_API_KEY` |
+| **OpenRouter** | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` |
+| **Ollama (local)** | `http://localhost:11434/v1` | none |
+| **LM Studio (local)** | `http://localhost:1234/v1` | none |
+| **Custom endpoint** | Your **Base URL** | Your **Key name**, or empty |
+
+You never type a key on this page. The card only shows the key's name and whether it is set.
+
+## Settings
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Default chat provider** | What a new chat uses. | Claude API |
+| **Chat folder** | Where chat session notes are saved. | `Chats` |
+
+Under **You**, each provider card also has the same vault choice as a harness: **Allow all**, **Only these vaults** or **Not available in vaults**. A card reads **Ready**, **Off**, **Not set up** or **Not in use**. A vault's own page shows the cards read-only.
+
+## Limits
+
+- A chat in the Chat view cannot be resumed as a Claude Code session. Start a new chat.
+- Lite is a chat, not a coding agent: it can read, list and write vault files and ask you questions, but it has no shell, no edit tool and no MCP tools.
+- The ACP presets run commands that must already be installed and signed in. The Codex preset uses `npx`, so it needs Node.js.
+- The Chat view is a separate, simpler view than the session chat in the Harness pane. It has no terminal behind it to switch to.
+
+## Related
+
+- [AI Harness](/agents/harness)
+- [Chat over Claude Code](/agents/chat)
+- [Local models and speech](/agents/local)
+- [Session notes](/agents/session-notes)
+- [Settings](/write/settings)

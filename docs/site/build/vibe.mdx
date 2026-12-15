@@ -1,15 +1,90 @@
 ---
 title: "The build loop"
-description: "Scaffold an app, change it by chat with Claude Code, and see it at its address."
+description: "From an idea to a running app: scaffold it, let an agent change it, watch it reload, check it and publish it."
 ---
 
-Start an app with create-helenite in your vault. Ask Claude Code, in a terminal pane beside it, to change it. The app reloads in its tab as it is rebuilt, and once published it is at the same address every time.
+The build loop is the way most things get built in Helenite: you describe what you want, an agent writes the code in the vault, the app reloads in its tab, and you say what to change. This page walks the loop once for a micro-app. A plugin or a theme follows the same steps with a different template.
 
-This guide is built the same way: its pages are written in Mintlify's format and drawn by Helenite, in an app tab and at its published address.
+You need Node 22 or later with npm, and an agent session. See [Start an agent session](/start/first-agent).
 
-- create-helenite scaffolds the app
-- Claude Code works in the same folder
-- A sandboxed app tab and a web address
+## Open it
+
+There are three ways in. All of them end with the same project folder.
+
+- Run the command **Apps: New app from description** from the command palette, or click **New app** at the top of the Apps pane.
+- Open [Plugin Studio](/build/plugin-studio) and use its **Create** page.
+- Run [create-helenite](/build/create) yourself in a terminal.
+
+## Start from an idea
+
+1. Open a chat and say what you want, for example "I want to track my movies".
+2. The agent recommends a plugin, an app or a theme and says why, then asks a few questions.
+3. It draws the screens in a note with mockup blocks, one at normal width and one narrow. See [Wireframe, concept and mockup blocks](/ship/doc-blocks).
+4. Approve the design. Nothing is built before you do.
+
+Plugin Studio's Create page does the same from a form. Its last step has two buttons: **Quick Create** hands the brief to your agent session now, and **+ Work Queue** files it as an initiative that is built in the background. See [Work Queue](/ship/queue).
+
+## Scaffold the project
+
+An app lives in the vault's `Apps` folder, in a folder named after it.
+
+```sh
+cd "My vault/Apps"
+npx create-helenite "Movies" --template app-vite --name "Movies"
+cd Movies
+npm install
+npm run build
+```
+
+`npm run build` writes `build/view.js` and `build/view.css`. If you skip it, the app's tab says it is not built yet and offers **Build**. Helenite finds the folder because it holds an `app.md`.
+
+## Open the app and approve it
+
+1. Run **Apps: Open app…** and pick the app.
+2. Helenite lists what the app asks for: the notes it reads and writes, the hosts it calls, its secrets. Choose **Allow**.
+3. The app opens in a tab.
+
+Put a terminal pane beside the tab so you can see both. See [Tabs, splits and sidebars](/write/workspace) and [Terminal](/agents/terminal).
+
+## Change it by chat
+
+1. In the project folder, run `npm run watch`. It rebuilds on every save.
+2. Ask the agent for a change. It edits files under `src/`, never the built `view.js`.
+3. Helenite reloads the open app when `build/` changes. Look at the result and ask for the next change.
+
+Without `watch`, run **Apps: Build and reload apps**, or use **Reload** in the app's tab header: Helenite installs and builds an app that has a build step. **Apps: Rescan apps** looks for new app folders. To hand an existing app to your agent, run **Apps: Edit app with agent**.
+
+## Check it before you call it done
+
+1. Run the [design check](/build/design-check) on the project and fix what it finds.
+2. Look at each screen you changed at normal and narrow width, in light and dark, with nothing to show and with long text.
+3. Walk the screens with the tab's Back and Forward buttons.
+4. Run `npm run check:size`: no hand-written file is over 500 lines.
+
+An agent does the same with the `view_screenshot` and `plugin_logs` tools and reports which checklist rows it verified. The checklist is in the [app build workflow](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/app-build-workflow.md#ui-checklist).
+
+## Share it
+
+- Put it at a web address: [Publishing and addresses](/build/publish).
+- List it for other people: [Community Hub](/build/community-hub).
+
+## Settings
+
+The loop has no settings of its own. What an app may do is set by its manifest and your approval. See [Micro-apps](/build/apps#settings).
+
+## Limits
+
+- Helenite only loads an app from `Apps` in the vault, or from a folder listed in `app-folders.json`. A project scaffolded elsewhere does not appear.
+- A new plugin folder is found only at startup. After that, an enabled plugin reloads when its built files change.
+- An agent builds and tests in the vault. If it works in a git worktree, the change shows only after it is merged.
+
+## Related
+
+- [create-helenite](/build/create)
+- [Micro-apps](/build/apps)
+- [Design System](/build/design-system)
+- [Chat over Claude Code](/agents/chat)
+- [Interactive design docs](/ship/docs)
 
 **Where it lives**
 

@@ -1,0 +1,97 @@
+---
+title: "Hotkeys"
+description: "The default keyboard shortcuts, and how to change, add or remove one."
+---
+
+A hotkey is a key combination that runs a command. Helenite ships with defaults for the commands you use most, and you can bind any command to keys of your own. Hotkeys on this page are for macOS: where it says `Cmd`, the app uses `Ctrl` on other systems.
+
+## Open it
+
+Open **Settings** (`Cmd+,`) and choose **Hotkeys**. The switch at the top of the Settings window picks whose hotkeys you edit: **You** or **This project**. The page lists every command with its keys. A command with no keys shows **Blank**.
+
+## Find a command
+
+Type in **Filter commands…** at the top. The list narrows to commands whose name or id contains what you typed.
+
+## Add a hotkey
+
+1. Find the command.
+2. Click **Customize this hotkey** (the plus in a circle).
+3. When the row shows **Press hotkey…**, press the keys. Press Escape to cancel.
+
+A command can have several hotkeys. If the keys already belong to another command, Helenite moves them to this one and shows a notice that names the command that lost them.
+
+## Change or remove a hotkey
+
+- Click a hotkey chip (**Change hotkey**) and press the new keys.
+- Click the × on a chip (**Delete hotkey**) to remove it.
+- Click the reset button on the row to drop your change for that command. Under **You** it reads **Reset to built-in**. Under **This project** it reads **Use your value**.
+
+## Default hotkeys
+
+### Tabs and panes
+
+| Command | Hotkey |
+| --- | --- |
+| New tab | `Cmd+T` |
+| Close current tab | `Cmd+W` |
+| Undo close tab | `Cmd+Shift+T` |
+| Go to next tab | `Ctrl+Tab`, `Cmd+Shift+]` |
+| Go to previous tab | `Ctrl+Shift+Tab`, `Cmd+Shift+[` |
+| Go to tab #1 … #8 | `Cmd+1` … `Cmd+8` |
+| Go to last tab | `Cmd+9` |
+| Split right | `Cmd+\` |
+| Split down | `Cmd+Shift+\` |
+| Focus tab group left, right, up, down | `Cmd+Option+Arrow` |
+| Navigate back | `Cmd+[` |
+| Navigate forward | `Cmd+]` |
+| Toggle left sidebar | `Cmd+Option+[`, `Cmd+Left` |
+| Toggle right sidebar | `Cmd+Option+]`, `Cmd+Right` |
+| Toggle Harness pane | `Cmd+J`, `Cmd+Down` |
+
+### Finding and opening
+
+| Command | Hotkey |
+| --- | --- |
+| Open quick switcher | `Cmd+O` |
+| Open command palette | `Cmd+P` |
+| Focus the address bar | `Cmd+L` |
+| Create new note | `Cmd+N` |
+| Switch vault | `Cmd+Shift+O` |
+| Open settings | `Cmd+,` |
+| Terminal: Focus or open | ``Ctrl+` `` |
+
+### Notes
+
+| Command | Hotkey |
+| --- | --- |
+| Toggle reading view | `Cmd+E` |
+| Ask agent about selection | `Cmd+L` with text selected |
+
+The **Vault** menu also switches to a vault by its place in the list: `Cmd+Option+1` to `Cmd+Option+9`. `Cmd+Shift+W` closes the window.
+
+## Use one hotkey in every vault
+
+The Hotkeys page shows under both sides of the switch at the top of the Settings window:
+
+- **You**: your hotkeys. Every vault follows them unless it sets its own keys for a command. They are saved in the `hotkeys` section of `config.json` in your Helenite folder (`~/.helenite`).
+- **This project**: the keys this vault uses. Each row says where its keys come from: **From your settings** or **Changed for this project**. A change here applies to this vault only.
+
+To use one hotkey everywhere, set it under **You** and leave the command alone under **This project**. If a vault has its own keys for the command, click **Use your value** on that row.
+
+## Settings
+
+This feature has no settings beyond the hotkeys themselves.
+
+## Limits
+
+- Only commands can have hotkeys. The Hotkeys page lists every command that exists right now, so a plugin's commands appear only while the plugin is on.
+- There are no built-in commands for bold, italic or inserting a link, so `Cmd+B`, `Cmd+I` and `Cmd+K` do nothing unless a plugin adds those commands.
+- Menu items with fixed keys (`Cmd+Option+1` to `9`, `Cmd+Shift+W`) are not commands and cannot be rebound here.
+
+## Related
+
+- [Command palette](/write/command-palette)
+- [Tabs, splits and sidebars](/write/workspace)
+- [Settings](/write/settings)
+- [Vaults](/write/vaults)

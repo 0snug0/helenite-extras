@@ -1,14 +1,80 @@
 ---
 title: "IDE and MCP bridge"
-description: "Agents can see what is open and act in the app through MCP."
+description: "How a session sees your open files and selection, and the tools the Helenite MCP server gives it."
 ---
 
-A bridge exposes the open files, the selection and the app's own tools to agents, so they work inside Helenite rather than beside it.
+An agent session in Helenite is not a CLI running blind beside the app. Two links join it to the workspace. The IDE link lets Claude Code see what you have open and selected, and show you a diff before an edit lands. The Helenite MCP server gives a session tools to act in the app: open a note, ask you a question, file a ticket, drive a vault app or the built-in browser. Helenite connects both to every session it starts, so there is nothing to register.
 
-- Open files and selection
-- App tools over MCP
+## Open it
 
-**Where it lives**
+There is no view to open: the bridge runs in the background whenever a vault is open. To check it:
 
-- `packages/agent-bridge`
-- `packages/mcp-policy`
+- Open **Settings**, switch to **You**, open **Setup** and click **Check agent tools**. See [Agent tools setup](/agents/setup).
+- In that check, **See the tools** lists every tool the server offers, with a search box.
+
+## Let Claude Code see your editor
+
+Helenite acts as Claude Code's IDE. A Claude Code session started in Helenite connects to it on its own. Through this link Claude Code can:
+
+- Read your current selection and the list of open editors.
+- Open a file and select a range of text in it.
+- Open a diff for a proposed change and wait until you accept or reject it.
+- Check whether a file has unsaved changes, and save it.
+
+Only Claude Code uses this link. Other harnesses read the editor through the MCP tools below.
+
+## What the Helenite MCP server offers
+
+The server is named `helenite`. Each session gets its own address on `localhost`, with its own token. These are the groups of tools; a session may get fewer, as the last column says.
+
+| Group | Tools | What they do | When a session gets them |
+| --- | --- | --- | --- |
+| Workspace | `get_open_files`, `get_selection`, `helenite_context`, `workspace_open`, `workspace_layout`, `view_screenshot` | See what is open and selected, open a file, view or app in a dock or split, read or change the layout, take a screenshot of a view. | Always |
+| Notes | `vault_capabilities`, `note_render_check`, `summary_read`, `summary_update_section` | List plugins and the code blocks they render, check that a note renders, read and update the session note. | Always |
+| Questions | `ask`, `wizard` | Ask you with a card. See [Interactive questions](/agents/ask). | Always |
+| Plugins | `plugin_scaffold`, `plugin_reload`, `plugin_logs` | Create a plugin from a template, reload it, read its console output. | Always |
+| Settings | `settings_open`, `settings_inspect`, `settings_act` | Open and drive the Settings window. | Not in a saved agent's session |
+| Apps | `app_list`, `app_open`, `app_reload`, `app_read`, `app_do`, `app_view`, `apps_add_entry` | List, open and reload vault apps, read and act on an open app, add a launcher entry. | Always |
+| Browser | `browser_open`, `browser_navigate`, `browser_do`, `browser_read`, `browser_tabs`, `browser_screenshot`, `browser_show`, `browser_close`, `browser_actions`, `browser_run_action` | Use the built-in browser, signed in as you. | With **Agents can use the browser** on in the vault; a saved agent also needs the browser permission |
+| Queue | `queue_list`, `queue_get`, `queue_add`, `queue_update`, `queue_close`, `queue_archive`, `queue_submit_test`, `queue_merge`, `queue_install_app`, `queue_start`, `queue_new_ticket`, `queue_reorder` | Read and change work queue tickets. | A saved agent gets only the ones its actions allow |
+| Accounts | `accounts_list`, mail tools, calendar tools | Search, read, draft and file mail; list and change calendar events. | Only for services the vault was granted |
+| Git | `git_repos`, `git_tree`, `git_file`, `git_branch_create`, `git_commit_file`, and tools for issues and pull requests | Read repositories, create a branch, commit a file, open and comment on issues and pull requests. | Only for a GitHub or GitLab account the vault was granted |
+| Agents | `agents_capabilities`, `agents_propose`, `agent_run` | Design and propose a saved agent, or start another agent. | `agent_run` only for an agent with **May start** set |
+| Feedback | `feedback_submit` | File a bug report or feature request for Helenite's developers. | Always |
+
+Mail has no tool that sends: an agent saves a draft for you to review. Its trash tool only moves mail to Trash.
+
+## Use a fixed address for the server
+
+By default each vault's server listens on a random local port. A managed Claude Code setup that only allows listed MCP servers needs a fixed one.
+
+1. Open **Settings**, **Claude & harnesses**, and find **Helenite MCP server**.
+2. Turn on **Serve Helenite's MCP server at a fixed localhost port**.
+3. Change **Port** if you need to. It takes 1024 to 65535; the default is 8808.
+
+Sessions then get the tools at `http://localhost:8808/mcp/*`. The change applies to sessions started from then on. If another program already has the port, Helenite warns you when a session starts and gives sessions a random port meanwhile.
+
+## Settings
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Serve Helenite's MCP server at a fixed localhost port** | Uses one address for every vault's sessions. | Off |
+| **Port** | The fixed port. | 8808 |
+| **MCP servers** | For each of your other MCP servers, a level: **Ask**, **Auto**, **On** or **Off**, with a **Default level**. A vault can override yours. | Ask |
+
+## Limits
+
+- The **MCP servers** levels are recorded and shown, but are not yet applied to Claude Code sessions.
+- A session followed with Remote Control cannot use `ask` and `wizard`.
+- The server only answers on this Mac. To use the tools from your own terminal, install the `helenite` command; see [Agent tools setup](/agents/setup).
+- The IDE link returns no language diagnostics: Helenite is not a code editor.
+- The Git tools have no merge, approve, delete or force-push, and never write to a default or protected branch.
+
+## Related
+
+- [Agent tools setup](/agents/setup)
+- [Interactive questions](/agents/ask)
+- [Permissions](/agents/permissions)
+- [Web browser](/ship/browser)
+- [Accounts](/ship/accounts)
+- [Work Queue](/ship/queue)

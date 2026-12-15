@@ -1,0 +1,69 @@
+---
+title: "Start an agent session"
+description: "Open the Harness pane, give an agent a task in your vault, and follow what it does."
+---
+
+An agent session is a command-line agent, such as Claude Code, running in your vault's folder. It can read and change the files there, and through Helenite's tools it can also see what you have open, ask you questions and keep a note of the session. This page starts one.
+
+## Before you start
+
+- Install at least one agent CLI and sign in to it the way its own documentation says. Helenite does not sign in for you.
+- Make sure the harness is allowed. The first-run setup turns on every harness it finds. [Install and first run](/start/install#run-setup-again) shows how to check.
+- Open the vault you want the agent to work in. The session's working folder is the vault's folder.
+
+## Open the Harness pane
+
+The Harness pane sits at the bottom of the window and holds terminals and agent sessions.
+
+- Press Cmd+J, or run the command **Toggle Harness pane**.
+- Or press Cmd+Shift+N (**Terminal: New agent session…**), which opens the pane with a **New session** tab ready.
+
+The **New session** tab asks **What should we work on in** followed by your vault's name.
+
+## Give it a first task
+
+1. Click in the prompt box. Its placeholder reads **Describe a task or ask a question**.
+2. Type something small that is safe to try in a new vault, for example:
+
+   ```text
+   Read the notes in this vault and write a note called Summary.md that lists each note with one line about it.
+   ```
+
+3. Under the box, check which harness will run. It starts as your default harness. For Claude Code you can also pick the model there.
+4. Select **Start session**, the arrow button in the prompt box.
+
+The session takes over the tab. With Claude Code you get a chat view drawn over the agent's own terminal, and you can switch to the terminal and back: it is one session. Other harnesses open in a terminal.
+
+## Follow the session
+
+- **Answer questions.** When the agent needs a decision, it asks in the session and the question waits for you. Press Cmd+Shift+A (**Answer next pending question**) to jump to the next one from anywhere.
+- **Approve what it may do.** The agent's own permission prompts appear in the session. See [Permissions](/agents/permissions).
+- **Read the session note.** A session that supports it keeps a markdown note in the vault's `Chats` folder. Open it like any other note.
+- **Watch the files.** Notes the agent creates or changes show up in the file explorer as it works. Open `Summary.md` when it is done.
+
+## Start another session or a plain shell
+
+- Cmd+T in the Harness pane opens another **New session** tab.
+- The command **Terminal: New agent session (no dialog)** starts the default harness at once, with no prompt.
+- The command **Terminal: New shell** opens a terminal with no agent.
+- Ctrl+` moves focus to the terminal, and opens one if there is none.
+
+Sessions keep running when you switch vaults, and when you quit Helenite. The next launch reconnects to them.
+
+## Limits
+
+- Helenite includes no model and no agent of its own. A session is only as capable as the CLI you installed, and it uses that CLI's account and limits.
+- A plain shell and a harness without MCP support do not get Helenite's tools.
+- If the status bar shows **No agent bridge**, the tools are not reachable. See [Troubleshooting](/help/troubleshooting#no-agent-bridge-in-the-status-bar).
+
+## Next step
+
+[Bring your Obsidian vault](/start/import), or skip to [Where to go next](/start/next).
+
+## Related
+
+- [Chat over Claude Code](/agents/chat)
+- [AI Harness](/agents/harness)
+- [Session notes](/agents/session-notes)
+- [Interactive questions](/agents/ask)
+- [Agent tools setup](/agents/setup)

@@ -1,5 +1,8 @@
 // The docs' navigation as plain functions over `docs:site` (navigation, pages): which page a route names, the contents
 // list of a tab, the page before and after, and where a link inside a page goes. No DOM, so it is tested on its own.
+import { linkTarget, redirected, slugOf } from "./links.mjs";
+
+export { linkTarget, redirected, slugOf };
 
 /** The page a route shows: `{ page }` is a docs.json path; the old `{ page: group, feature }` form maps to `group/feature`. */
 export function resolvePage(route, site) {
@@ -9,10 +12,10 @@ export function resolvePage(route, site) {
 		const first = tab?.groups.flatMap((g) => g.entries).find((e) => e.page && byPath.has(e.page));
 		return first ? byPath.get(first.page) : null;
 	};
-	const page = typeof route.page === "string" ? route.page.replace(/^\/+|\/+$/g, "") : "";
+	const page = redirected(site, typeof route.page === "string" ? route.page.replace(/^\/+|\/+$/g, "") : "");
 	if (!page) return { page: site.pages[0] ?? null, unknown: false };
 	if (route.feature) {
-		const p = byPath.get(`${page}/${route.feature}`);
+		const p = byPath.get(redirected(site, `${page}/${route.feature}`));
 		return p ? { page: p, unknown: false } : { page: null, unknown: true };
 	}
 	const found = byPath.get(page) ?? byPath.get(`${page}/index`) ?? tabFirst(page);
@@ -55,30 +58,11 @@ export function neighbours(site, path) {
 	return { previous: i > 0 ? site.pages[i - 1] : null, next: i >= 0 && i < site.pages.length - 1 ? site.pages[i + 1] : null };
 }
 
-/**
- * Where a link in a page goes: `{ kind: "page", page }` for another page of the docs, `{ kind: "app", id }` for
- * `helenite://app/<id>`, `{ kind: "url", url }` for the web, `{ kind: "anchor" }` for `#...`, or null.
- */
-export function linkTarget(href, from, site) {
-	if (!href) return null;
-	if (href.startsWith("#")) return { kind: "anchor" };
-	const app = /^helenite:\/\/app\/([a-z][a-z0-9-]*)/.exec(href);
-	if (app) return { kind: "app", id: app[1] };
-	if (/^(?:https?:|mailto:)/i.test(href)) return { kind: "url", url: href };
-	if (/^[a-z]+:/i.test(href)) return null;
-	const clean = href.split(/[?#]/)[0].replace(/\.mdx?$/, "");
-	let path;
-	if (clean.startsWith("/")) path = clean.slice(1);
-	else {
-		const parts = from.split("/").slice(0, -1);
-		for (const seg of clean.split("/")) {
-			if (seg === "..") parts.pop();
-			else if (seg && seg !== ".") parts.push(seg);
-		}
-		path = parts.join("/");
-	}
-	path = path.replace(/\/+$/, "");
-	const known = new Set(site.pages.map((p) => p.path));
-	if (!known.has(path) && known.has(`${path}/index`)) path = `${path}/index`;
-	return { kind: "page", page: path };
+/** The headings "On this page" lists, for `ui.toc`: an `h2` at level 1, an `h3` under it. None for a page with fewer than two. */
+export const outlineItems = (page) => ((page?.headings?.length ?? 0) < 2 ? [] : page.headings.map((h) => ({ id: h.id, text: h.text, level: h.level - 1 })));
+
+/** The pages that link to one, as `{ path, title, tab }` in docs.json order. */
+export function backlinks(site, page) {
+	const from = new Set(page?.linkedFrom ?? []);
+	return site.pages.filter((p) => from.has(p.path)).map((p) => ({ path: p.path, title: p.title, tab: tabOf(site, p.path)?.title ?? "" }));
 }

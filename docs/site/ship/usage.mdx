@@ -1,14 +1,72 @@
 ---
 title: "Usage and logs"
-description: "See what your agents and models used, and what they said."
+description: "See your plan limits, the tokens and cost of your model calls, and the log of local model calls."
 ---
 
-Usage shows tokens and cost over time. The LLM log keeps each request so you can inspect what was sent.
+Usage shows how much of your Claude Code plan you have used and how many tokens the models on this computer used, with history and cost. The Local model log shows every question Helenite put to the local model and what it answered. Use them to see what your agents cost and to check why the local model decided what it did.
 
-- Usage over time
-- A log of model requests
+## Open it
 
-**Where it lives**
+- Run **Usage: Show** from the command palette. Usage opens in the right sidebar.
+- Run **Local model log: Show** to open the log, also in the right sidebar.
+- The usage rings under the chat and New session boxes show the same plan limits at a glance.
 
-- `core-usage`
-- `core-llm-log`
+## Check your plan limits
+
+The **Now** tab shows a card per source. The built-in one is **Claude Code**, with your plan's name and its limits:
+
+- **Session**: the plan's 5-hour window.
+- **Weekly**: the plan's weekly window.
+- **Weekly (model name)**: a weekly limit for one model, when your plan has one.
+
+Each shows the percent used and when it resets. If you have switched on paying beyond the plan, the card also shows the extra usage this month.
+
+Helenite asks the Claude Code that is signed in on this computer, the same numbers `/usage` shows there. It reads no credential and calls no model, so asking costs no tokens. If Claude Code is not signed in with a Claude subscription, the card says there are no plan limits and tells you to run `/login` in a Claude Code session.
+
+## See the tokens used on this computer
+
+Below the limits, **Tokens used on this computer** has a small table per model with **Today**, **7 days** and **30 days**, each with **Tokens** and **Calls**. Tokens count input, output and cached tokens. A `~` marks an estimate, for a model that counts no tokens. Local models are listed after cloud models.
+
+Calls come from three places: Claude Code session transcripts, which Helenite imports from disk, the local model's own log, and plugins that record their calls.
+
+## Look at history and cost
+
+1. Click the **History** tab.
+2. Pick a **Period**: **Days**, **Weeks** or **Months**.
+3. Read **This month** for the month's totals, and the **Cost** chart for the cost of each period. Hover a bar for its cost, tokens (with the local share) and calls.
+
+Cost is worked out from the tokens at standard API list prices. It is what the calls would cost on the API, not what your plan charges you.
+
+## Refresh the numbers
+
+Click **Refresh** in the view's header, or run **Usage: Refresh**. Plan limits are only asked for while a Usage view is open. New transcripts are picked up every few minutes.
+
+## Read the local model log
+
+The log lists each call to the local model: what was asked, the answer, who asked, and when.
+
+1. Filter with **Caller** (the feature that asked, or **All callers**) and **Answered by** (**Model and fallback**, **Model** or **Fallback**), or type in **Search calls**.
+2. Click a call to see its prompt, its options, what the model answered, and, when a fallback answered instead, why.
+3. Under it are the calls from the same caller just before and after.
+
+**Refresh** reads the log again. **Clear** empties it. One log holds every project's calls, so **Clear** is disabled in a project's own window.
+
+## Settings
+
+Usage has no settings page of its own. Which limits the usage rings show is set under **Settings → Harnesses → Usage**, with one **Show …** switch per limit (the session window, the weekly window and how full the model's context is). You can also right-click the rings to change it there.
+
+## Limits
+
+- The Local model log covers only the local model. What a cloud model said in a session is in that session's note and transcript: see [Session notes](/agents/session-notes).
+- Plan limits are built in for Claude Code only. Other providers show limits only when their account plugin reports them.
+- Token history covers the calls made on this computer. It is kept per vault.
+- The local model log keeps a limited number of recent calls.
+- Desktop only.
+
+## Related
+
+- [Local models and speech](/agents/local)
+- [Session notes](/agents/session-notes)
+- [Chat providers](/agents/providers)
+- [Logs and feedback](/help/logs)
+- [Accounts](/ship/accounts)

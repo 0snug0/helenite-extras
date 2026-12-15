@@ -1,0 +1,91 @@
+---
+title: "Published apps on a phone"
+description: "What a published app or site does in a phone's browser: what works, what does not, and how to keep it one tap away."
+---
+
+A published app is a web page, so it opens on a phone like any other page. Helenite itself runs on the desktop; a phone sees only what you publish. This page says what a published app can do there, and how to build one that reads well on a small screen. To publish in the first place, see [Publishing and addresses](/build/publish).
+
+<Note>
+  `helenite.app` is not switched on yet, so a phone outside your network cannot reach a `helenite.app` address until it is.
+</Note>
+
+## Open it
+
+1. Publish the app or site. In **Settings → Publishing**, use **Copy link** on its row.
+2. Send the link to the phone and open it in the phone's browser.
+3. Sign in if the publication is not for **Anyone**: open your invite link on the phone, or sign in with Google. See [Access and domains](/build/publish-access).
+
+On the same Wi-Fi, a publication with **Reach** set to **Local network** opens at your computer's address, without a `helenite.app` account. Visitors still sign in.
+
+## How an app runs outside Helenite
+
+In Helenite, an app's view gets its `api` from the app host. On the web, a small script called the web shim gives the same view an `api` backed by the browser instead:
+
+| In Helenite | On the web |
+|---|---|
+| The tab's Back and Forward walk the app's screens | The route follows the address bar, so the browser's Back and Forward do |
+| `api.store` is the app's store in the vault | `api.store` is the browser's `localStorage`, per visitor and per browser |
+| `api.vault.read`, `api.vault.list` and `api.notes.query` read your notes | They read a read-only copy of the notes, when the page was published with one. Without it there are no notes |
+| `api.workspace.openUrl` opens a link | It opens the link in the browser |
+| The theme is yours | Light or dark follows the phone's system setting |
+
+Because each screen is a route, a link to a page inside the app opens that page directly.
+
+## Make an app fit a narrow screen
+
+A phone is a narrow pane. An app that already works in Helenite's sidebar works on a phone.
+
+- Lay out with the design system's `responsive`, `columnGrid` and `masterDetail`, or a container query. Do not use a media query on the window's width.
+- Keep a row of headline numbers on one line, or show one per line.
+- Give every icon button a `title` or an `aria-label`.
+- Report every screen with `api.view.page`. On the web that is what makes the browser's Back button work.
+
+Check it in Helenite first: drag the app into a sidebar and look at it there.
+
+## Export a site that reads without script
+
+A docs site or website made with `create-helenite --template app-docs` or `app-site` has a static export:
+
+```sh
+npm run build:web
+```
+
+It writes `web/` in the project: one `index.html` per page with the page already drawn, so it reads and navigates before any script loads. The pages set a mobile viewport. Any static host can serve the folder, and Helenite can host it. See [create-helenite](/build/create#export-a-docs-site-or-website-as-static-pages).
+
+## Keep it one tap away
+
+A published app is an ordinary web address. Use your phone browser's own "Add to Home Screen" or bookmark feature to keep it at hand. Helenite adds nothing to that: the icon and title are whatever the browser takes from the page.
+
+## Use the iPhone app
+
+The app's source includes a thin iPhone app. It signs in to your `helenite.app` account, lists **Your apps** and **Shared with you**, and opens each one full screen at its normal address, with Back, Forward, Reload and All apps at the bottom.
+
+To sign it in, tap Sign in on the phone, then on the computer open **Settings → Publishing** and use **Sign in a phone** on the **Account** row. Type the **Code** the phone shows. The phone can then see the list of your apps. It still signs in to each app like any visitor.
+
+## Settings
+
+There are no phone settings. The audience and the address are set in **Settings → Publishing**.
+
+## Limits
+
+- A hosted app cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. Writes to the note copy are refused.
+- The note copy is as old as your last **Publish changes**.
+- An app served from this computer is offline when Helenite is closed or the computer sleeps. A hosted one stays up.
+- Helenite ships no web app manifest and no offline cache. A page added to the home screen is a shortcut to the address and needs a connection.
+- There are no push notifications on a phone.
+- The iPhone app is in the source as an Xcode project. This guide cannot confirm that it is available to download.
+- There is no Android app. Use the browser.
+- The static export exists for `app-docs` and `app-site` only. An app that reads notes is not drawn at build time.
+
+## Related
+
+- [Publishing and addresses](/build/publish)
+- [Access and domains](/build/publish-access)
+- [The queue from another device](/ship/queue-remote)
+- [Design System](/build/design-system)
+
+**Where it lives**
+
+- `packages/create-helenite/templates/web`
+- `core-publish`
+- `apps/ios`

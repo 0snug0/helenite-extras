@@ -1,0 +1,70 @@
+---
+title: "Quick switcher and address bar"
+description: "Jump to a note, a tab, an app, a command or a web page, and bookmark the places you return to."
+---
+
+Every tab in the main area has an address bar in its header. It shows where the tab is, such as `Projects / Plan`, and it is also one search box for notes, open tabs, apps, commands, web pages and vaults. The quick switcher is that same box narrowed to notes: the fastest way to open or create a note by name.
+
+## Open it
+
+- **Quick switcher**: press `Cmd+O` (**Open quick switcher**). The address bar opens with a **Notes** chip.
+- **Address bar**: click the location in a tab's header, or press `Cmd+L` (**Focus the address bar**).
+
+When the focused tab has no header, or the focus is in a sidebar, the bar opens floating at the top of the main area.
+
+## Open a note by name
+
+1. Press `Cmd+O`.
+2. Type part of the note's name. Before you type, the list shows your notes with the most recently opened first.
+3. Press Enter to open the note in this tab.
+
+Matching is fuzzy. A note is found by its name first, then by an alias from its `aliases` property (shown as `alias → name`), then by its folder path.
+
+### Open in a new tab or a split
+
+Hold a key as you press Enter or click:
+
+- `Cmd+Enter` opens the pick in a new tab.
+- `Cmd+Option+Enter` opens it in a split to the right.
+
+## Create a note from the switcher
+
+Type a name that no note has. The last row reads **Create “name”**. Choose it to make the note and open it. The note goes where new notes go: see [File explorer](/write/files).
+
+## Search everything from the address bar
+
+Click the address bar and type. Results come in groups, in this order: **Bookmarks**, **Open tabs**, **Notes**, **Apps**, **Commands**, **Web** and **Vaults**. Each group shows its best five matches.
+
+- An open tab is marked **Switch to tab**. Choosing it goes to that tab instead of opening the note twice.
+- Type a web address to get **Go to example.com** as the first row. Any other text ends with **Search the web for “…”**. Both open in the [web browser](/ship/browser).
+- Type `>` to narrow the box to commands. See [Command palette](/write/command-palette).
+
+With the box empty you see your bookmarks, then up to eight recent places.
+
+## Bookmark a place
+
+Click the star in a tab's header (**Bookmark**). The place then appears under **Bookmarks** whenever you open the address bar. Click the star again (**Remove bookmark**) to drop it. You can bookmark notes, apps and other tabs. Web pages are bookmarked the same way but are kept by the browser.
+
+## Reload a tab
+
+The **Reload** button sits after the Back and Forward arrows. A note reads its file again, and an app or a web page reloads.
+
+## Settings
+
+The address bar has no settings of its own. The search engine behind **Search the web for “…”** is set in [Browser settings](/ship/browser-settings). Bookmarks are saved per vault, in `omnibox-bookmarks.json` in the vault's config folder.
+
+## Limits
+
+- The switcher matches names, aliases and paths. It does not search the text inside notes.
+- The row **Search notes for “…”** hands your text to a search plugin. Helenite has no built-in full-text search pane, so without such a plugin the row does nothing.
+- `Cmd+L` focuses the address bar only when no text is selected in a note. With a selection it runs **Ask agent about selection** instead.
+- Tabs in a sidebar or in the Harness pane keep a plain header without a search box.
+- A narrowed list shows at most 50 rows.
+
+## Related
+
+- [Command palette](/write/command-palette)
+- [Tabs, splits and sidebars](/write/workspace)
+- [Latest files](/write/latest-files)
+- [Links](/write/links)
+- [Web browser](/ship/browser)

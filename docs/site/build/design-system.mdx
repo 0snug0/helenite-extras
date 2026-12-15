@@ -1,17 +1,115 @@
 ---
 title: "Design System"
-description: "One set of parts and tokens for plugins, apps and themes."
+description: "The parts and tokens every Helenite plugin, app and theme is built from, and the app that shows them live."
 ---
 
-The parts in @helenite/ui-kit give every plugin and app the same buttons, cards and lists, and follow the active theme, light or dark.
-
-- Parts and design tokens
-- Light and dark from the theme
-- A check that finds hand-built controls
+The design system is one set of parts (buttons, tables, form controls, dialogs, settings rows) and one set of tokens (the theme's CSS variables). Helenite's own screens are built from it, and so is everything you build. Parts look right in every theme, carry Obsidian's classes so theme styles still apply, and handle focus and the keyboard. Use them instead of your own markup.
 
 [Open Design System](helenite://app/design-system)
 
+## Open it
+
+Click the link above, or run **Apps: Open app…** and pick **Design System**. It has two pages:
+
+- **Components**: every part live on one page, each above the code that draws it.
+- **Tokens**: the CSS variables of the current theme (colours, spacing, radius, type, shadows), read live.
+
+Helenite asks you to allow **Run code it builds while it runs**, because the app runs the code you edit.
+
+## Find a part
+
+1. Open **Components**.
+2. Pick an entry in the **Contents** list beside the page. In a narrow pane the list is a column of ticks: hover it to see the whole list.
+3. Open **Code** under the part to see how it is drawn.
+
+## Try a change
+
+1. Edit the code under a part.
+2. Press **Run**, or Cmd+Enter. The preview is drawn with your code. Errors show in the preview.
+3. **Reset** brings the original back.
+
+Edits last while the app is open.
+
+## Use a part in a plugin
+
+Plugins get the parts from the `helenite` module:
+
+```ts
+import { ui } from 'helenite';
+
+ui.table(el, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows });
+```
+
+See [Plugin API reference](/build/plugin-api).
+
+## Use a part in an app
+
+Apps get the same functions, with the same `(parent, options)` signatures, from `@helenite/ui-kit`:
+
+```js
+import { button, setBridge } from "./ui-kit.js";
+
+export default async function mount(root, api) {
+  setBridge(api);
+  button(root, { text: "Refresh", onClick: () => load() });
+}
+```
+
+- An app with no build step imports the bundled `ui-kit.js` that create-helenite writes. An app built with Vite depends on the npm package, and `npm update @helenite/ui @helenite/ui-kit` takes a newer one.
+- Call `setBridge(api)` first. Dialogs and menus (`confirm`, `prompt`, `choose`, `form`, `menu`, `notice`) are drawn by Helenite over the whole window and labelled with the app's name.
+- Every frame loads the design-system stylesheet, so the parts need no CSS from the app.
+
+## Pick the right part
+
+| You want | Use |
+|---|---|
+| A button, or a common action with its icon fixed | `button`, `action` |
+| One choice from a few, or from many | `segmented`, `dropdown` |
+| A labelled input | `field` with `textInput`, `toggle`, `dropdown` or `slider` |
+| A list of records | `table` |
+| Rows in a sidebar pane | `listRow` in a `listGroup` |
+| Nothing to show, loading, failed | `emptyState`, `loadingState`, `errorState` |
+| A status | `badge`, `statusDot`, `statusText`, `countBadge` |
+| A layout that changes with the panel's width | `responsive`, `columnGrid`, `masterDetail` |
+| Yes or no, one line of text, several values | `confirm`, `prompt`, `form` |
+| Tell the user something happened | `notice`, not a dialog |
+
+The full table is in [design-system.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/design-system.md#which-part-for-what).
+
+## Use tokens, not values
+
+Take colours, sizes and spacing from the theme's variables, such as `--text-muted`, `--background-primary`, `--size-4-2` and `--radius-s`. Never hard-code a hex colour or a pixel size that a token covers. The **Tokens** page shows each one's current value.
+
+## Follow the wording rules
+
+- A dialog's title is a verb phrase ("Rename note"), and its button repeats the verb ("Rename"). Never "OK".
+- Deleting always asks first and says it cannot be undone.
+- Sentence case, and name the thing: "Delete Notes", not "Delete".
+- A common action is an icon-only button with a tooltip. Give it a `title` or an `aria-label`. Never draw a tooltip yourself.
+
+## Settings
+
+The design system has no settings. It follows the active theme and **Base color scheme**. See [Appearance](/write/appearance).
+
+## Limits
+
+- If a part is missing, add it to the design system. Do not hand-roll one in a project: the [design check](/build/design-check) flags it.
+- A dialog's `prompt` in an app has no `validate`, because a callback cannot cross from the frame to Helenite.
+- An app cannot style or place a dialog Helenite draws. Only `width: "wide"` changes its size.
+- A frame shows one dialog at a time.
+
+## Related
+
+- [Design check](/build/design-check)
+- [Themes](/build/themes)
+- [Plugin Studio](/build/plugin-studio)
+- [Micro-apps](/build/apps)
+
+The reference with every option is the [design system README](https://github.com/0snug0/helenite-extras/blob/main/docs/design-system/README.md). Every class and variable is in [STYLING.md](https://github.com/0snug0/helenite-extras/blob/main/docs/design-system/STYLING.md).
+
 **Where it lives**
 
+- `@helenite/ui`
 - `@helenite/ui-kit`
 - `@helenite/base-theme`
+- `packages/design-system-app`

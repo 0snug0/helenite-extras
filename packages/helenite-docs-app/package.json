@@ -1,6 +1,6 @@
 {
   "name": "@helenite/helenite-docs-app",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Source of the Helenite Docs app: the pages in docs/site (Mintlify's docs.json and .mdx), drawn by the app-docs renderer of create-helenite and built by Vite into Apps/Helenite Docs (view.js, view.css, app.md).",
   "type": "module",

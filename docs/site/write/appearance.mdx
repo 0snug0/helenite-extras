@@ -1,0 +1,91 @@
+---
+title: "Appearance"
+description: "Light or dark, themes, font size, CSS snippets and a vault's icon and colour."
+---
+
+Appearance settings change how Helenite looks without touching your notes. You pick a light or dark base, an optional theme on top of it, the text size, and small CSS files of your own. Each vault can follow your own settings or look different from the rest.
+
+## Open it
+
+Open **Settings** (`Cmd+,`) and choose **Appearance**. The switch at the top of the Settings window picks what you edit: **You**, for every vault, or **This project**, for this vault alone.
+
+## Switch between light and dark
+
+Set **Base color scheme** to one of:
+
+- **Adapt to system**: follows macOS. This is the built-in default.
+- **Dark**
+- **Light**
+
+## Use a theme
+
+A theme restyles the whole app. Themes written for Obsidian work.
+
+1. Put the theme's folder in the `themes` folder inside the vault's config folder (`.obsidian/themes`).
+2. Open **Settings**, **Appearance**.
+3. Pick it under **Themes**.
+
+Choose **None (built-in)** to go back to the Helenite look. Helenite looks for themes in the vault first and then in your own Helenite folder, where the plugin browser installs them, so a theme installed there is offered in every vault.
+
+To find and install themes from inside the app, run **Browse community plugins and themes**. See [Community plugins](/write/community-plugins). To write a theme, see [Themes](/build/themes).
+
+## Change the text size
+
+Drag **Font size**. It runs from 12 to 24 and starts at 16. The text changes as you drag, and the value is saved when you let go.
+
+## Add a CSS snippet
+
+A snippet is a small `.css` file that changes one thing, such as the width of a note or the colour of a heading.
+
+1. Save the file in `.obsidian/snippets` in your vault, for example `wide-notes.css`.
+2. Open **Settings**, choose **This project**, then **Appearance**. The file is listed under **CSS snippets** by its name. Snippets are files of one vault, so the list does not show under **You**.
+3. Turn its toggle on.
+
+```css
+/* wide-notes.css */
+body {
+  --file-line-width: 900px;
+}
+```
+
+Snippets load after the theme, so a snippet wins over the theme where both set the same thing. Use the theme's CSS variables instead of fixed colours so the snippet works in light and dark.
+
+## Follow a default or override it in a vault
+
+Under **You**, a value you set is the one every vault follows.
+
+Under **This project**, each row says where its value comes from: **From your settings** or **Changed for this project**. Change a row and only this vault changes. Click **Use your value** on the row to go back to your own setting. See [Settings](/write/settings).
+
+## Give a vault its own icon and colour
+
+Each vault is a circle on the rail, drawn with its initials in a colour of its own.
+
+1. Right-click the vault's circle and choose **Customize icon…**.
+2. Pick an **Icon** and a **Colour**, or click **Suggest with AI**.
+3. Click **Save**. **Reset** goes back to the initials.
+
+The same menu item on a rail shortcut changes that shortcut's icon.
+
+## Settings
+
+| Setting | What it changes | Built-in default |
+| --- | --- | --- |
+| Base color scheme | Light or dark | Adapt to system |
+| Themes | The theme drawn over the base | None (built-in) |
+| Font size | Text size in pixels, 12 to 24 | 16 |
+| CSS snippets | One toggle per `.css` file in the snippets folder | Off |
+
+## Limits
+
+- The Appearance page has no control for font family or accent colour. Set these with a theme or a snippet.
+- There is one theme at a time. Snippets can be combined freely.
+- **CSS snippets** cannot be set once for every vault. Each vault has its own snippets folder and its own toggles.
+- A theme or snippet written for Obsidian may style parts that Helenite draws differently. Check it in both light and dark.
+
+## Related
+
+- [Settings](/write/settings)
+- [Community plugins](/write/community-plugins)
+- [Themes](/build/themes)
+- [Vaults](/write/vaults)
+- [Design System](/build/design-system)

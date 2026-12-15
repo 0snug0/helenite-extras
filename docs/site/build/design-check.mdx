@@ -1,0 +1,106 @@
+---
+title: "Design check"
+description: "The checker that finds hand-built controls, hard-coded values and drawn tooltips in a plugin, app or theme."
+---
+
+The design check reads a project's code and says where it drifts from the design system: a colour typed as a hex value, a button built by hand, a tooltip the project draws itself. Each finding names a rule, the line, and what to use instead. Run it before you call a plugin, app or theme done.
+
+## Open it
+
+- In Helenite: open [Plugin Studio](/build/plugin-studio) and go to its **Check** page.
+- In a terminal, from a checkout of [helenite-extras](https://github.com/0snug0/helenite-extras): run `node scripts/design-check.mjs` with a folder.
+
+Both run the same rules.
+
+## Check a project in Plugin Studio
+
+1. Open **Check** and pick a project. It lists the apps in `Apps/` and the projects in `Projects/`.
+2. Read the findings, file by file and line by line.
+3. Use a finding's button to open the part or token in the [Design System](/build/design-system) app.
+
+## Check a folder from a terminal
+
+```sh
+node scripts/design-check.mjs "My vault/Apps/Reading list"
+```
+
+Each line is the file and line, the rule, the reason and what to use:
+
+```
+Apps/Reading list/src/style.css:12  colour  ... -> ...
+1 finding in 1 file; 4 files checked, 0 ignored
+```
+
+| Option | What it does |
+|---|---|
+| More than one folder | Checks each |
+| `--json` | Prints the results as JSON |
+| `--kind` | Says what the folder is: `plugin`, `app`, `theme` or `code`. Without it, the kind comes from the folder's files |
+
+It exits with 0 when it finds nothing, 1 with findings and 2 on bad usage. A terminal run works on any folder, including an installed theme under `.helenite/themes/`, which no app may read.
+
+## Rules for plugins, apps and code
+
+| Rule | Finds | Use instead |
+|---|---|---|
+| `colour` | A hex, `rgb()`, `hsl()` or named colour in CSS or code | A theme variable. `transparent`, `currentColor`, `inherit` and a `var()` fallback are fine |
+| `spacing` | A pixel value in padding, margin or gap that equals a `--size-*` token | That token. 0, 1px and values off the scale are fine |
+| `radius` | A pixel radius that equals a `--radius-*` token | That token |
+| `font` | A literal font family, or a pixel size or numeric weight that has a token | `--font-interface`, `--font-text`, `--font-monospace` and the `--font-ui-*` sizes |
+| `control` | A button, input, select, textarea, table or dialog built by hand, `new Notice()`, `window.confirm`, `prompt` or `alert` | The part |
+| `window-width` | A media query on the window's width, which does not change when a panel is resized | A container query, `responsive` or `columnGrid` |
+| `restyle` | A rule that changes the look of a `hel-` class or of a bare control element | A part's option or a `--hel-*` variable. Layout is yours |
+| `unknown` | A `hel-` class or `--hel-` variable the design system does not have | The closest name. Your own names do not start with `hel-` |
+| `tooltip` | A tooltip drawn by hand: `role="tooltip"`, or a class named like a tip placed with `position: fixed` or `absolute` | A `title` or an icon button's `aria-label`; `showTooltip` from the UI kit; `setTooltip` in a plugin |
+| `back` | A Back button drawn in an app: a button whose text is "Back" or starts "Back to", an icon-only `chevron-left` or `arrow-left` button, or a call to `history.back()` or `router.back()` | Report each screen with `api.view.page` and let the tab's Back and Forward walk it |
+
+## Rules for themes
+
+Setting variables is a theme's job, so a theme is checked only for these:
+
+| Rule | Finds | Use instead |
+|---|---|---|
+| `unknown` | A `hel-` class or `--hel-` variable that does not exist | The closest name |
+| `root-var` | A `--hel-*` variable declared on `:root`, where it resolves to nothing | `body`, `.theme-light` or `.theme-dark` |
+| `part-colour` | A literal colour in a `hel-` rule | A variable set under `.theme-light` and `.theme-dark` |
+| `obsidian-class` | `.mod-cta` or `.mod-warning` styled without a `hel-` class | `.hel-button.mod-cta` |
+
+## Keep a finding
+
+Where the code is right, say why in a comment on the finding's line, or alone on the line above:
+
+```css
+/* hel-ignore colour: the brand's own green */
+.stars { --hel-rating-color: #00c030; }
+```
+
+In code it is `// hel-ignore`, the rule, a colon and the reason. Ignored findings are listed apart with their reason. A comment with no reason, or with a rule that does not exist, ignores nothing and is itself a finding, under the rule `ignore`.
+
+## What it skips
+
+It reads CSS, JavaScript and TypeScript. It skips `node_modules`, `dist`, `vendor`, tests, config files, `ui-kit.js`, `ui-kit.css`, generated files and, beside `src/` and a build config, the built `view.js`, `view.css` and `main.js`. Dot folders and linked folders are not followed.
+
+## Settings
+
+The check has no settings. `hel-ignore` comments are the only way to change what it reports.
+
+## Limits
+
+- It reads code as text, so it misses what is built at run time: an element made by your own helper, or a class name put together from parts.
+- It checks the design system's rules only. It does not run the project, test it or check file sizes: `npm run check:size` does that.
+- Plugin Studio's Check page cannot read the vault's config folder. Use the terminal for an installed theme or plugin.
+- The script ships in the helenite-extras repository, not in a scaffolded project.
+
+## Related
+
+- [Design System](/build/design-system)
+- [Plugin Studio](/build/plugin-studio)
+- [Themes](/build/themes)
+- [The build loop](/build/vibe)
+
+The long form is [Check a project](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/design-system.md#check-a-project).
+
+**Where it lives**
+
+- `scripts/design-check.mjs`
+- `packages/plugin-studio/src/check`

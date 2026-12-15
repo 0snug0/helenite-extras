@@ -1,16 +1,94 @@
 ---
 title: "Vaults"
-description: "Switch vaults instantly. Each keeps its own layout, shortcuts and plugin settings."
+description: "Create, switch, pin, open side by side, remove and delete vaults."
 ---
 
-A vault is a folder. Your settings, plugins and themes apply to every vault, and a vault can change its own. Each vault also remembers how you left it: the open tabs and panes, the rail shortcuts, and which plugins are on.
+A vault is a folder on your computer. Its notes are the markdown files in that folder, and its settings live in a config folder inside it. You can have many vaults, one per project or area of your life. Each one remembers its own open tabs and panes, rail shortcuts, hotkeys and which plugins are on.
 
-- Instant vault switching
-- A saved layout per vault
-- Rail shortcuts per vault
-- Plugin and settings overrides per vault
+## Open it
 
-**Where it lives**
+Vaults live on the rail at the far left of the window:
 
-- `core-vault-switcher`
-- `core-switcher`
+- The circle at the top is the vault you are in.
+- Below it are the vault you used last, your pinned vaults, **New vault** (the plus) and a button for the rest, labelled with how many more there are.
+
+When no vault is open, Helenite shows **Open a folder** with three buttons: **Open folder**, **New folder** and **Settings**. Any folder can be a vault.
+
+You can also press `Cmd+Shift+O` (**Switch vault**), or click the current vault's circle, to list every vault.
+
+## Create a vault
+
+1. Click **New vault** on the rail, or run the command **New vault**.
+2. Under **Start from**, pick one:
+   - **Blank vault**: an empty vault. Give it a **Name** and a **Location**.
+   - **From a template**: paste a git link under **Template link** and click **Get template**.
+   - **Open a vault**: pick a Helenite vault or any folder on this computer.
+   - **Convert an Obsidian vault**: sets up an existing Obsidian vault in place. Obsidian can still open it. See [Bring your Obsidian vault](/start/import).
+3. Click **Continue**.
+
+## Switch to another vault
+
+- Click a vault's circle on the rail.
+- Or press `Cmd+Shift+O`, type part of its name and press Enter. **Open folder as vault…** at the end of the list adds a folder.
+- Or use the **Vault** menu: `Cmd+Option+1` to `Cmd+Option+9` switch to a vault by its place in the list.
+
+The vault opens with the tabs and panes you left in it.
+
+## Open two vaults side by side
+
+A vault can have a window of its own.
+
+- Cmd-click a vault's circle.
+- Or right-click it and choose **Open in new window**.
+- Or choose **File**, **Open Vault in New Window…**.
+- In the **Switch vault** list, `Cmd+Enter` opens the highlighted vault in a new window.
+
+A vault that is already in a window is marked **In a window**. Choosing it goes to that window.
+
+## Pin a vault
+
+Right-click a circle and choose **Pin**, or hover it and click the pin badge. Pinned vaults keep their place on the rail whichever vault you are in. Drag pinned circles to reorder them. Choose **Unpin** to undo.
+
+## Change a vault's icon
+
+Right-click the circle and choose **Customize icon…**. See [Appearance](/write/appearance#give-a-vault-its-own-icon-and-colour).
+
+## Remove or delete a vault
+
+You do both in Settings, not on the rail. Right-click a vault's circle and choose **Remove or delete in Settings…**, or open **Settings**, choose **You**, then **Projects**. The page lists every vault Helenite knows, with two buttons on each row:
+
+- **Remove from Helenite** takes the vault off the list. The folder and its files stay on disk, and you can open it again later.
+- **Delete** permanently deletes the folder and everything in it, with its work queue tickets, settings and account access. You must type the vault's name to confirm. It cannot be undone.
+
+<Warning>
+
+**Delete** removes your notes from the disk, not only from Helenite. If you only want the vault out of the list, use **Remove from Helenite**.
+
+</Warning>
+
+Both buttons are greyed out for a vault that is open. Close it first.
+
+## Settings
+
+A vault has no settings page of its own for switching. What differs per vault:
+
+- **Layout**: open tabs, splits, sidebars and rail shortcuts are saved per vault.
+- **Settings and hotkeys**: each setting in a vault follows your own setting until you change it for that vault under **This project**. See [Settings](/write/settings).
+- **Plugins**: a vault can turn a plugin on or off for itself, and can have plugins that only it has. See [Community plugins](/write/community-plugins).
+
+In **Settings**, under **This project**, **General** shows the vault's **Name** and **Location**. The Settings window calls a vault a project.
+
+## Limits
+
+- One vault shows per window. To see two at once, open one in a new window.
+- There is no command to rename or move a vault from inside the app.
+- Helenite does not sync vaults between computers. Use your own tool, such as git or a synced folder.
+- The packaged app is built for macOS.
+
+## Related
+
+- [Create or open a vault](/start/vault)
+- [Bring your Obsidian vault](/start/import)
+- [Import](/write/import)
+- [Settings](/write/settings)
+- [Tabs, splits and sidebars](/write/workspace)

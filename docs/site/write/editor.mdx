@@ -1,0 +1,82 @@
+---
+title: "Editing modes"
+description: "Live Preview, Source mode and Reading view: what each shows and how to switch."
+---
+
+A note opens in an editor with three modes. **Live Preview** is the default: you type markdown and the formatting is drawn as you go. **Source mode** shows the raw markdown and nothing else. **Reading view** shows the finished note and is not for typing. All three work on the same plain `.md` file.
+
+## Open it
+
+Open any note. The button at the right of the tab's header shows the current state:
+
+- **Current view: editing. Click to read.**
+- **Current view: reading. Click to edit.**
+
+## Switch between editing and reading
+
+- Click that button, or
+- press `Cmd+E` (**Toggle reading view**).
+
+## Switch between Live Preview and Source mode
+
+- Open the tab's **More options** menu and choose **Switch to Source mode** or **Switch to Live Preview**, or
+- run the command **Toggle Source mode (raw markdown)**.
+
+If the note is in Reading view, either one also takes you back to editing. The mode is remembered for each tab.
+
+## What Live Preview draws
+
+Live Preview hides the markdown marks on a line until you put the cursor there. Away from the cursor:
+
+- `**bold**`, `*italic*`, `~~strikethrough~~`, `==highlight==` and `` `code` `` show without their marks.
+- Heading `#` marks and quote `>` marks are hidden.
+- List dashes become bullets, and `- [ ]` becomes a checkbox you can click.
+- Links show their text only. Click a web link to open it.
+- Images, `![[embeds]]`, callouts, `$math$` and horizontal rules are drawn in place.
+- A code fence whose language is one of the [special code blocks](/write/blocks) is drawn as its result.
+- The properties block at the top becomes a form. See [Properties and boards](/write/properties).
+
+Move the cursor into any of these to see and edit the markdown again. A drawn callout or block also has an **Edit this block** button at its corner.
+
+## What Source mode shows
+
+Source mode shows every character of the file, with syntax colouring and nothing hidden or drawn. The properties block shows as raw YAML. Use it to fix markup that Live Preview keeps drawing over. Hold `Cmd` and click a web link to open it.
+
+## What Reading view shows
+
+Reading view draws the whole note: tables, footnotes at the bottom, code blocks with a **Copy** button, and comments left out. You cannot type, but you can:
+
+- tick a task's checkbox, which changes the file;
+- click a link to open the note, or `Cmd`-click to open it in a new tab;
+- click the title of a foldable callout to fold it.
+
+## Save, undo and copy
+
+- Notes save on their own, about two seconds after you stop typing. There is no Save command.
+- Undo and redo work with the usual keys.
+- Right-click in the editor for **Cut**, **Copy** and **Paste**. With text selected the menu also has **Ask agent**: see [Chat over Claude Code](/agents/chat).
+- A file changed on disk by another program, or by an agent, is read in again.
+
+## Settings
+
+The editor has no settings page. Two related settings live elsewhere:
+
+- **Properties in reading view** and **Properties in Live Preview**, under **Settings**, **Properties**, choose whether the properties block is hidden, collapsed or shown.
+- **Font size**, under **Settings**, **Appearance**.
+
+## Limits
+
+- There is no find-in-note panel and no find and replace.
+- There are no commands for bold, italic or inserting a link. Type the markdown.
+- Headings and lists cannot be folded. Foldable callouts can: see [Advanced formatting](/write/formatting#fold-a-callout).
+- Tables are drawn in Reading view only. In Live Preview a table stays as its markdown.
+- In Live Preview and Source mode, clicking a `[[wikilink]]` puts the cursor in it. Open the link from Reading view. See [Links](/write/links).
+- Reading view does not draw `![[embeds]]`. See [Embeds](/write/embeds).
+
+## Related
+
+- [Basic formatting](/write/markdown)
+- [Advanced formatting](/write/formatting)
+- [Properties and boards](/write/properties)
+- [Links](/write/links)
+- [Hotkeys](/write/hotkeys)

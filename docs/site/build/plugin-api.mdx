@@ -1,0 +1,125 @@
+---
+title: "Plugin API reference"
+description: "What Helenite adds to the Obsidian plugin API: the helenite module, its ui parts, the inbox and the manifest keys."
+---
+
+A plugin in Helenite gets the Obsidian API from the `obsidian` module, served by Helenite, and one more module, `helenite`. This page lists what `helenite` exports and the manifest keys Helenite reads. The types are the npm package `@helenite/types`, generated from the running module.
+
+```ts
+import { ui, inbox, version } from 'helenite';
+```
+
+Every option and handle method is in the [design system reference](https://github.com/0snug0/helenite-extras/blob/main/docs/design-system/README.md). Which part to use for what is in [design-system.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/design-system.md).
+
+## Module exports
+
+| Export | What it is |
+|---|---|
+| `version` | The running Helenite version, a string. |
+| `ui` | The design-system parts, below. |
+| `inbox` | Show and publish Inbox items, below. |
+
+## Controls
+
+Each part is `ui.name(parent, options)` and returns a handle.
+
+| Part | Use |
+|---|---|
+| `ui.button`, `ui.splitButton` | A button; a button joined to a menu |
+| `ui.action` | A button for a common job (delete, add, close) with its icon and label fixed |
+| `ui.segmented`, `ui.tabs` | One choice from a few; tabs that each show a panel |
+| `ui.dropdown` | One choice from many |
+| `ui.field` | A labelled control |
+| `ui.textInput`, `ui.searchInput`, `ui.slider`, `ui.toggle` | Inputs |
+| `ui.checkList`, `ui.choiceList`, `ui.pickerGrid` | Several on or off; one row from a list; one icon or colour from a grid |
+| `ui.composer`, `ui.markdownField`, `ui.omnibox` | A text box with a send button; a box for Markdown that is not a file; a browser-style address bar |
+| `ui.menu`, `ui.moreButton`, `ui.menuButton` | A context menu and the buttons that open one |
+
+## Layout and content
+
+| Part | Use |
+|---|---|
+| `ui.table` | A list of records |
+| `ui.listRow`, `ui.listGroup`, `ui.paneHeader` | Rows in a sidebar pane, and its header |
+| `ui.card`, `ui.disclosure`, `ui.callout`, `ui.hero` | A box; a box that opens; a banner; a page's opening block |
+| `ui.toolbar`, `ui.sectionHeading`, `ui.toc`, `ui.popover` | A bar of controls; a title with buttons; contents beside a page; a small panel at a button |
+| `ui.keyValue`, `ui.codeBlock` | Label and value pairs; source code as written, never wrapped |
+| `ui.board` | Cards moved between columns |
+| `ui.thread`, `ui.threadText`, `ui.chat` | Comments and replies; a chat transcript |
+| `ui.mediaGrid`, `ui.mediaCard`, `ui.artwork`, `ui.monthGrid` | Posters and covers; things on the days of a month |
+| `ui.responsive`, `ui.watchFormat`, `ui.columnGrid`, `ui.masterDetail` | Layouts that change with the panel's width |
+| `ui.paneContext`, `ui.watchPane`, `ui.densityAction` | Which pane the view is in; a pane-header button that switches a list between one and two lines per row |
+
+## Status and figures
+
+| Part | Use |
+|---|---|
+| `ui.emptyState`, `ui.loadingState`, `ui.loadingLine`, `ui.errorState` | Nothing to show, loading, failed |
+| `ui.badge`, `ui.statusDot`, `ui.statusText`, `ui.countBadge`, `ui.chip` | A status or a count |
+| `ui.avatar`, `ui.swatch` | Initials in a circle; what a CSS value looks like |
+| `ui.meter`, `ui.barChart` | How full something is; amounts across buckets |
+| `ui.figures`, `ui.rating`, `ui.statTiles` | Small figures with icons, stars, headline numbers |
+
+## Modals and notices
+
+These take `app` first and return a promise.
+
+| Part | Use |
+|---|---|
+| `ui.confirm` | Ask yes or no. `danger: true` when it destroys something |
+| `ui.prompt` | Ask for one line of text |
+| `ui.choose` | Pick one of several named options |
+| `ui.form` | Collect several values |
+| `ui.dialog` | Your own modal content |
+| `ui.notice` | Say that something happened, without a modal |
+
+## Settings pages
+
+`ui.settings` holds the parts of a settings tab: `section` (a heading and a container for rows), `row` (Obsidian's `Setting`), `summaryRow`, `subpageRow`, `openSubpage`, `card`, `vaultScope` and `scopeBar`.
+
+```ts
+const general = ui.settings.section(containerEl, 'General');
+new Setting(general).setName('Sync').addToggle((t) => t.setValue(true));
+```
+
+## The inbox
+
+| Call | What it does |
+|---|---|
+| `inbox.available` | False while the Agent inbox plugin is off |
+| `inbox.mount(el, { filter, answer, layout, empty })` | Draws the Inbox cut down to a filter. The handle has `setFilter`, `count`, `onCount` and `destroy` |
+| `inbox.publish({ id, kinds, items, onChange })` | Adds the plugin's own items. Returns what removes them |
+| `inbox.items(filter)`, `inbox.open(publisher, id)`, `inbox.openView(filter)`, `inbox.onChange(cb)` | Read, open and watch items |
+
+A filter has `sources` (`chat`, `ticket`, `agent`, `app`), `ticketIds`, `agentIds`, `appIds`, `sessionIds`, `publishers`, `kinds` and `vault`. See [Inbox](/agents/inbox).
+
+## Manifest keys Helenite reads
+
+| Key | What Helenite does with it |
+|---|---|
+| `id` | The folder name and the plugin's id. It may not contain `#` |
+| `name`, `version`, `description`, `author` | Shown in Settings. Command names are prefixed with `name` |
+| `helenite` | A version range, or an object with `version`, `settings`, `accounts` and `inbox` |
+| `helenite.version` | `0.1.0` (exact), `>=0.1.0`, or a caret range such as `^0.1.0`. Outside the range, the plugin is not loaded |
+| `helenite.settings` | Which settings keys a vault may override: each `global`, `overridable` or `vault`; `"*"` sets the default |
+| `helenite.accounts` | An account type the plugin adds, with a second entry script |
+| `helenite.inbox` | `{ kinds: [...] }`: the kinds of item the plugin may publish to the Inbox |
+| `permissions` | `fs:vault`, `net:` and a host, `shell`, `agent:tools` |
+| `minAppVersion`, `isDesktopOnly` | Kept for Obsidian. Helenite does not check them |
+
+## What the plugin's require serves
+
+`main.js` is evaluated as CommonJS. Its `require` serves `obsidian`, `helenite`, `moment`, the CodeMirror and Lezer packages Obsidian shares with plugins, and Node's and Electron's modules. Bundle everything else.
+
+## Limits
+
+- `helenite` exists only in Helenite. In Obsidian, a static import of it throws. See [Plugins](/build/plugins#run-in-obsidian-too).
+- The `ui` parts are for the plugin's own views and settings. In a micro-app, the same parts come from `@helenite/ui-kit`.
+- Never draw a tooltip yourself: give an element a `title` or an `aria-label` and call the host's `setTooltip`.
+
+## Related
+
+- [Plugins](/build/plugins)
+- [Design System](/build/design-system)
+- [Design check](/build/design-check)
+- [Themes](/build/themes)

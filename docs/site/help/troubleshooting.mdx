@@ -1,0 +1,164 @@
+---
+title: "Troubleshooting"
+description: "Common problems by symptom, each with the cause and what to try."
+---
+
+Find the heading that matches what you see. Each entry gives the cause and what to try, in order. If nothing here fits, [Logs and feedback](/help/logs) shows where to look next and how to report the problem.
+
+## Starting the app
+
+### macOS will not open Helenite
+
+**Cause.** The copy you have is not notarized by Apple, so a double-click is refused.
+
+**Try.** Right-click Helenite in Applications and choose **Open**, then confirm. You only do this once per copy.
+
+### macOS asks for your login password for Helenite Safe Storage
+
+**Cause.** Helenite keeps secrets in the macOS Keychain. macOS asks again when the app's signature has changed, which happens with locally built copies.
+
+**Try.** Enter the password and choose **Always Allow**.
+
+### Setup could not start
+
+**Cause.** The setup wizard hit an error while it was loading. The text after **Setup could not start:** says what.
+
+**Try.** Quit Helenite and open it again. Then open Settings, switch to **You**, choose **Setup** and select **Run setup again**.
+
+## Vaults
+
+### That folder is already a vault
+
+**Cause.** The folder is on Helenite's vault list already, or it has a `.helenite` folder.
+
+**Try.** Switch to it with Cmd+Shift+O. If it is not on the list, open the **New vault** dialog and choose **Open a vault**.
+
+### That folder is where Helenite keeps your settings
+
+**Cause.** A vault cannot live inside `~/.helenite`, the folder for your own settings, plugins and queue.
+
+**Try.** Pick a location outside `~/.helenite`.
+
+### Remove from Helenite is greyed out
+
+**Cause.** A vault that is open cannot be removed or deleted. That includes the vault of the window you opened Settings from, and one open in another window.
+
+**Try.** Close the vault's window, or switch to another vault. Then open Settings, switch to **You** and choose **Projects**.
+
+## Plugins
+
+### A plugin does not load, with a notice about the Helenite version
+
+**Cause.** The plugin's manifest names a range of Helenite versions and yours is outside it. The notice reads like `"Name" needs Helenite ^0.2.0; this is 0.1.0`.
+
+**Try.** Update Helenite, or install a version of the plugin made for yours. A notice about an **unreadable "helenite" version range** is a mistake in the plugin's manifest: tell its author.
+
+### A community plugin asks before it turns on
+
+**Cause.** This is the trust prompt, not a fault. An Obsidian community plugin runs with full access to your vault, your files and your computer, and Helenite cannot limit it.
+
+**Try.** Choose **Enable anyway** only for a plugin you trust. Otherwise cancel.
+
+### A community plugin turns on but misbehaves
+
+**Cause.** Obsidian plugins are supported on a best-effort basis. Plugins that lean on Obsidian's private internals load but may miss features.
+
+**Try.** Check the plugin against [Coming from Obsidian](/help/obsidian#community-plugins). Turn it off in Settings to confirm it is the cause. Ask an agent to read its errors with the `plugin_logs` tool: see [Logs and feedback](/help/logs#read-plugin-console-output).
+
+### A plugin you are building does not pick up a change
+
+**Cause.** Helenite reloads an enabled plugin when its `main.js`, `manifest.json` or `styles.css` changes. A new plugin folder is only found at startup, and the source files are not watched.
+
+**Try.** Run the build again so `main.js` is rewritten. For a new plugin, restart Helenite once. If the reload fails, fix the file and save: the folder stays watched.
+
+## Apps
+
+### An app asks to approve permissions
+
+**Cause.** An app asks the first time it opens, and again whenever what it may do changes: the network hosts it reaches, the notes it reads, its secrets, connectors or jobs.
+
+**Try.** Read the list and approve it if it matches what the app is for. A denied app stays closed until you review its permissions again.
+
+### An app asks for the camera, microphone or location
+
+**Cause.** The app listed that permission and is using it for the first time.
+
+**Try.** Allow it for this app, once, or for every app, or block it. Change the answer later in the app's info window or under Settings, Apps. For location, macOS asks as well.
+
+### A notice says an app was blocked from doing something
+
+**Cause.** Apps run in a sandbox. Dialogs such as `alert`, downloads, printing, and permissions the app did not list are blocked.
+
+**Try.** Nothing, if the app still works. If you built the app, use the app API for that action: see [App API reference](/build/app-api).
+
+### An app says it is not built yet
+
+**Cause.** The app's built entry file is missing. This is normal for an app that has not been built on this computer yet.
+
+**Try.** Select **Build** in the app's tab. If the build fails, see the next entry.
+
+### An app build fails
+
+**Cause.** Usually a missing install or an old Node. The scaffolded projects need Node 22 or later.
+
+**Try.** In the app's folder run `npm install`, then `npm run build`, and read the first error. Then run the design check: see [Design check](/build/design-check).
+
+## Agents
+
+### The agent CLI was not found
+
+**Cause.** The harness is not installed, or it is not on the `PATH` Helenite sees.
+
+**Try.** Install it. Then open Settings, switch to **You**, choose **Setup**, select **Check agent tools** and then **Check again**. If you have just installed it, quit Helenite and open it again.
+
+### Node.js was not found
+
+**Cause.** Claude Code needs Node.js to send its questions and session notes to Helenite.
+
+**Try.** Install Node.js, quit Helenite and open it again.
+
+### No agent bridge in the status bar
+
+**Cause.** The window lost its connection to the background service that gives sessions Helenite's tools. Helenite retries by itself, between 1 and 30 seconds apart.
+
+**Try.** Click the status bar item, or **Retry now** on the notice. If that does not help, quit Helenite and open it again.
+
+### A session runs but has no Helenite tools
+
+**Cause.** A plain shell, or a harness without MCP support, does not get the tools. In a company setup, a managed MCP policy for Claude Code may also block Helenite's server.
+
+**Try.** Make Claude Code, Codex, Antigravity or OpenCode the default harness. Run **Check agent tools** (Settings, **You**, **Setup**) and read the **Managed MCP policy** row: it names the address to ask your administrator to allow.
+
+### Not starting tickets: the folder is not trusted
+
+**Cause.** Agents do not start in a folder until you trust it.
+
+**Try.** Select **Trust this folder** on the work queue's notice. See [Permissions](/agents/permissions).
+
+### A terminal or ticket keeps running after you quit
+
+**Cause.** This is by design. Terminals and tickets run in background services so that quitting does not end your work. The services stop by themselves after 10 minutes with nothing running and no app connected.
+
+**Try.** To stop them now, open Settings and find **Background sessions**. They serve every project, so they are stopped under **You**: from **This project**, the **Stop them under You** button takes you there.
+
+## Publishing
+
+### A published address does not open
+
+**Cause.** One of three things. The `helenite.app` service may not be switched on yet. Something served from **This computer** is offline while your computer is off. Or the visitor is not signed in to a publication that is not for **Anyone**.
+
+**Try.** Check that Helenite is running on the computer that serves it. Open the publication's menu and choose **Open as me** to test it yourself. Check **Who can see it**. See [Publishing and addresses](/build/publish) and [Access and domains](/build/publish-access).
+
+### Publish refuses a site because its pages are older than the app
+
+**Cause.** A site project is uploaded from its built `web/` folder, and that build is older than the app's files.
+
+**Try.** Run `npm run build:web` in the project, then publish again.
+
+## Related
+
+- [Logs and feedback](/help/logs)
+- [Coming from Obsidian](/help/obsidian)
+- [Agent tools setup](/agents/setup)
+- [Community plugins](/write/community-plugins)
+- [Publishing and addresses](/build/publish)

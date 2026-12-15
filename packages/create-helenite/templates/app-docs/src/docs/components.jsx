@@ -4,6 +4,7 @@ import { createContext, toChildArray } from "preact";
 import { useContext, useState } from "preact/hooks";
 import { callout, card, codeBlock, columnGrid, copyText, disclosure, button, tabs } from "@helenite/ui-kit";
 import { Part } from "./Part.jsx";
+import { slugOf } from "./nav.js";
 
 /** What a page needs from the app: `follow(href)` opens a link (another page, an app or the web). */
 export const DocsContext = createContext({ follow: () => {} });
@@ -100,11 +101,21 @@ function Frame({ caption, children }) {
 	);
 }
 
-/** Every link in a page: another page changes the route, `http(s)` opens in the browser, `helenite://app/<id>` an app. */
+/** The words of a heading's children, to make its id from. */
+const textOf = (children) => toChildArray(children).map((c) => (c && typeof c === "object" ? textOf(c.props?.children) : String(c ?? ""))).join("");
+
+/** `##` and `###`: the id the build's index gives the heading, so the outline and a `#heading` link can scroll to it. */
+const H2 = ({ children, ...rest }) => <h2 {...rest} id={slugOf(textOf(children)) || undefined}>{children}</h2>;
+const H3 = ({ children, ...rest }) => <h3 {...rest} id={slugOf(textOf(children)) || undefined}>{children}</h3>;
+
+/**
+ * Every link in a page: another page (or a heading, `#heading`) changes the route, `http(s)` opens in the browser,
+ * `helenite://app/<id>` an app.
+ */
 function A({ href, children, ...rest }) {
 	const { follow } = useContext(DocsContext);
 	const onClick = (e) => {
-		if (!href || href.startsWith("#")) return;
+		if (!href) return;
 		e.preventDefault();
 		follow(href);
 	};
@@ -112,6 +123,6 @@ function A({ href, children, ...rest }) {
 }
 
 export const components = {
-	...callouts, pre: Pre, a: A,
+	...callouts, pre: Pre, a: A, h2: H2, h3: H3,
 	CodeGroup, Tabs, Tab, Card, CardGroup, Columns: CardGroup, Accordion, AccordionGroup, Steps, Step, Frame,
 };

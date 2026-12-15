@@ -1,13 +1,126 @@
 ---
 title: "Connectors"
-description: "Let an app use a service without ever seeing the secret."
+description: "Ready-made clients for services such as Radarr, Plex and TMDB, which an app calls without ever holding the key."
 ---
 
-A connector describes a service. The app asks to call it and Helenite adds the credential, so the key never reaches the app.
+A connector is a client for one service. It knows the service's addresses, where the key goes and when to retry. An app names the connector in its manifest and calls its methods. Helenite adds the secret on the way out, so the key never reaches the app's code. Use a connector when one exists for your service. Otherwise call the service yourself with `api.net.fetch`.
 
-- Secrets stay outside apps
-- Described once, used by many apps
+## Open it
+
+Connectors have no screen of their own. An app declares them in `app.md`, and their keys are under **Settings → Secrets**. Calendar connectors read the accounts under **Settings → Accounts**. See [Accounts](/ship/accounts).
+
+## Declare a connector in an app
+
+List the connector's id under `connectors`, and its hosts under `net`:
+
+```yaml
+net: ["http://localhost:7878"]
+connectors: [radarr]
+```
+
+Then call it from the view. Each connector is an object under `api.connectors`:
+
+```js
+const queue = await api.connectors.radarr.getQueue();
+```
+
+The user approves the connector with the app's other permissions.
+
+## Call a service without a connector
+
+Declare the host and the secret, then write `{{secret:NAME}}` where the key belongs. Helenite fills it in for that host only:
+
+```yaml
+net: ["https://api.example.com"]
+secrets: [{ name: EXAMPLE_TOKEN, hosts: ["https://api.example.com"], required: true }]
+```
+
+```js
+await api.net.fetch({
+  url: "https://api.example.com/items",
+  headers: { Authorization: "Bearer {{secret:EXAMPLE_TOKEN}}" },
+});
+```
+
+See [Jobs and secrets](/build/app-jobs#save-a-secret).
+
+## Radarr
+
+Id `radarr`. A movie collection manager (v3 API). Secret `RADARR_API_KEY`. Setting `RADARR_URL`, default `http://localhost:7878`.
+
+Methods: `status`, `getMovies`, `getMovie`, `getQueue`, `lookup`, `lookupTmdb`, `getRootFolders`, `getQualityProfiles`, `getReleases`, `grabRelease`, `addMovie`, `updateMovie`, `searchMovie`, `removeQueueItem`, `listLibrary`.
+
+## Sonarr
+
+Id `sonarr`. A TV series manager (v3 API). Secret `SONARR_API_KEY`. Setting `SONARR_URL`, default `http://localhost:8989`.
+
+Methods: `status`, `getSeries`, `getSeriesById`, `getEpisodes`, `getQueue`, `getCalendar`, `lookup`, `getRootFolders`, `getQualityProfiles`, `getReleases`, `grabRelease`, `addSeries`, `searchSeries`, `removeQueueItem`, `listLibrary`.
+
+## SABnzbd
+
+Id `sabnzbd`. A Usenet downloader. Secret `SABNZBD_API_KEY`. Setting `SABNZBD_URL`, default `http://localhost:8080`.
+
+Methods: `getQueue`, `getHistory`, `pauseQueue`, `resumeQueue`, `pauseJob`, `resumeJob`, `deleteJob`, `version`, `listQueue`, `pauseRecord`, `resumeRecord`, `removeRecord`.
+
+## Plex
+
+Id `plex`. A Plex Media Server library. Secret `PLEX_TOKEN`. Setting `PLEX_URL`, default `http://localhost:32400`.
+
+Methods: `getLibraries`, `getLibraryItems`, `search`, `recentlyAdded`, `hasMovie`.
+
+## TMDB
+
+Id `tmdb`. The Movie Database, with a v4 read token sent as a bearer. Secret `TMDB_TOKEN`. It also loads images from `https://image.tmdb.org`.
+
+Methods: `imageUrl`, `getMovie`, `searchMovie`, `getRecommendations`, `getProviders`, `getReleaseDates`, `upcoming`.
+
+## Letterboxd
+
+Id `letterboxd`. Reads public Letterboxd pages and RSS, with no account or key. Setting `LETTERBOXD_USER`, the username.
+
+Methods: `getDiary`, `getWatchlist`, `getFilm`, `listWatchlist`.
+
+## Google Calendar
+
+Id `google-calendar`. Read-only events from the Google accounts granted to the vault under **Settings → Accounts**.
+
+Methods: `listCalendars`, `listEvents`.
+
+## Calendar
+
+Id `calendar`. Read-only events merged from every calendar account granted to the vault. It has no secrets and makes no network calls of its own.
+
+Methods: `accounts`, `events`.
+
+## Read through a data contract
+
+A data contract is a fixed record shape that more than one connector can serve, so an app works with whichever service the user has. An app lists the contract under `data` and reads it with `api.data.list`. Three contracts exist:
+
+| Contract | Served by | Actions |
+|---|---|---|
+| `library` | `radarr`, `sonarr` | None |
+| `download-queue` | `sabnzbd` | `pause`, `resume`, `remove` |
+| `watchlist` | `letterboxd` | None |
+
+## Settings
+
+A connector reads its settings (a service's URL, a username) from the app's settings, and falls back to the default named above. Its secrets are rows under **Settings → Secrets**, where you type a value or remove it. Helenite never shows a saved value again.
+
+## Limits
+
+- These eight connectors are the whole list. An app cannot add a connector: it uses `api.net.fetch` for any other service.
+- A connector only reaches hosts that are also in the app's `net`.
+- Letterboxd is read from public pages. Its markup can change, so results are best effort.
+- Both calendar connectors are read-only.
+- Connectors do not run in a published, hosted app.
+
+## Related
+
+- [App API reference](/build/app-api)
+- [App manifest reference](/build/app-manifest)
+- [Micro-apps](/build/apps)
+- [Accounts](/ship/accounts)
 
 **Where it lives**
 
-- `extras/packages/connectors`
+- `packages/connectors`

@@ -7,7 +7,9 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { componentsUsed, frontmatter, navigationOf, pagesOf } from "../../create-helenite/templates/app-docs/vite.docs.mjs";
-import { linkTarget, resolvePage, tocItems } from "../../create-helenite/templates/app-docs/src/docs/nav.js";
+import { indexPage, indexSite, redirectsOf } from "../../create-helenite/templates/app-docs/vite.docs-index.mjs";
+import { backlinks, linkTarget, outlineItems, resolvePage, tocItems } from "../../create-helenite/templates/app-docs/src/docs/nav.js";
+import { decodeQuery, encodeQuery, excerpt, search } from "../../create-helenite/templates/app-docs/src/docs/search.js";
 
 const here = join(import.meta.dirname, "..");
 // Inside this package, so vite, preact and the MDX build resolve from its node_modules (a user runs npm install).
@@ -98,7 +100,10 @@ describe("docs navigation", () => {
 		expect(linkTarget("../api", "guides/a", site)).toEqual({ kind: "page", page: "api/index" });
 		expect(linkTarget("helenite://app/plugin-studio", "x", site)).toEqual({ kind: "app", id: "plugin-studio" });
 		expect(linkTarget("https://mintlify.com", "x", site)).toEqual({ kind: "url", url: "https://mintlify.com" });
-		expect(linkTarget("#top", "x", site)).toEqual({ kind: "anchor" });
+		expect(linkTarget("#Top of it", "guides/a", site)).toEqual({ kind: "page", page: "guides/a", at: "top-of-it" });
+		expect(linkTarget("/guides/b#deep-part", "api/index", site)).toEqual({ kind: "page", page: "guides/b", at: "deep-part" });
+		expect(linkTarget("/old/b", "api/index", { ...site, redirects: { "old/b": "guides/b" } })).toEqual({ kind: "page", page: "guides/b" });
+		expect(resolvePage({ page: "old/b" }, { ...site, redirects: { "old/b": "guides/b" } }).page.path).toBe("guides/b");
 	});
 
 	it("reads frontmatter and the components a page uses", () => {
@@ -106,6 +111,88 @@ describe("docs navigation", () => {
 		expect(fm).toEqual({ title: "Hi", description: "A page" });
 		expect(rest.trim()).toBe("Body");
 		expect(componentsUsed("<Note>x</Note>\n```\n<Fake />\n```\n`<Inline>` <Card title=\"a\"/>")).toEqual(["Note", "Card"]);
+	});
+});
+
+describe("docs index", () => {
+	const source = [
+		'---', 'title: "Formatting"', '---', '',
+		'Formatting beyond the basics. See [files](/guides/b) and [the fold](#fold-a-callout).', '',
+		'## Callouts', '', 'A **callout** is a `quoted` block. <Note title="Mind this">Read [more](./missing).</Note>', '',
+		'```md', '> [!note] [not a link](/nowhere)', '## Not a heading', '```', '',
+		'### Fold a callout', '', '- Add `-` after the type.', '', '## Callouts', '', 'Again, with a link to [a heading](/guides/b#gone).',
+	].join("\n");
+
+	it("reads a page's headings, its text by section and its links", () => {
+		const page = indexPage(source);
+		expect(page.headings).toEqual([
+			{ id: "callouts", text: "Callouts", level: 2 }, { id: "fold-a-callout", text: "Fold a callout", level: 3 }, { id: "callouts-2", text: "Callouts", level: 2 },
+		]);
+		expect(page.sections.map((s) => s.id)).toEqual(["", "callouts", "fold-a-callout", "callouts-2"]);
+		expect(page.sections[0].text).toBe("Formatting beyond the basics. See files and the fold.");
+		expect(page.sections[1].text).toMatch(/^A callout is a quoted block\. Mind this Read more\./);
+		expect(page.sections[1].text).toContain("Not a heading");
+		expect(page.sections[2].text).toBe("Add - after the type.");
+		expect(page.links).toEqual(["/guides/b", "#fold-a-callout", "./missing", "/guides/b#gone"]);
+	});
+
+	it("indexes a folder: who links where, and the links that lead nowhere", () => {
+		const dir = join(base, "index");
+		mkdirSync(join(dir, "guides"), { recursive: true });
+		writeFileSync(join(dir, "guides/a.mdx"), source);
+		writeFileSync(join(dir, "guides/b.mdx"), '---\ntitle: "B"\n---\n\nBack to [A](./a#callouts) and [moved](/old/a). ![shot](/images/x.png)\n');
+		const { pages, broken } = indexSite(dir, ["guides/a", "guides/b", "guides/none"], redirectsOf({ redirects: [{ source: "/old/a", destination: "/guides/a" }] }));
+		expect([...pages.keys()]).toEqual(["guides/a", "guides/b"]);
+		expect(pages.get("guides/b").linkedFrom).toEqual(["guides/a"]);
+		expect(pages.get("guides/a").linkedFrom).toEqual(["guides/b"]);
+		expect(broken).toEqual([
+			"guides/a: link to ./missing, but there is no page guides/missing",
+			'guides/a: link to /guides/b#gone, but guides/b has no heading "gone"',
+		]);
+	});
+
+	const nav = navigationOf({ navigation: { tabs: [{ tab: "Guides", short: "G", groups: [{ group: "G", pages: ["guides/a", "guides/b"] }] }, { tab: "API", groups: [{ group: "R", pages: ["api/index"] }] }] } });
+	const site = {
+		navigation: nav,
+		pages: [
+			{ path: "guides/a", title: "Formatting", description: "", ...indexPage(source), linkedFrom: ["api/index"] },
+			{ path: "guides/b", title: "Files", description: "Where files go", headings: [{ id: "one", text: "One", level: 2 }], sections: [{ id: "", heading: "", text: "A callout here too." }], linkedFrom: [] },
+			{ path: "api/index", title: "Callout API", description: "", headings: [], sections: [{ id: "", heading: "", text: "Nothing about it." }], linkedFrom: [] },
+		],
+	};
+
+	it("scores a search: the title first, then a heading, then text; every word must match a word's start", () => {
+		expect(search(site, "callout").map((r) => [r.title, r.tab])).toEqual([
+			["Callout API", "API"], ["Formatting › Callouts", "G"], ["Formatting › Fold a callout", "G"], ["Formatting › Callouts", "G"], ["Files", "G"],
+		]);
+		expect(search(site, "callout")[1]).toMatchObject({ page: "guides/a", at: "callouts" });
+		expect(search(site, "fold type").map((r) => r.at)).toEqual(["fold-a-callout"]);
+		expect(search(site, "allout")).toEqual([]);
+		expect(search(site, "callout zebra")).toEqual([]);
+		expect(search(site, "  ")).toEqual([]);
+		// A word in the title lists the page once, not every section of it.
+		expect(search(site, "formatting").map((r) => r.title)).toEqual(["Formatting"]);
+		expect(search(site, "files")[0].sub).toBe("A callout here too.");
+	});
+
+	it("cuts one line of text around the match, and carries a query in a route value", () => {
+		const long = `${"word ".repeat(60)}needle ${"more ".repeat(60)}`.trim();
+		const line = excerpt(long, long.indexOf("needle"));
+		expect(line).toMatch(/^….*needle.*…$/);
+		expect(line.length).toBeLessThan(150);
+		expect(excerpt("short", 0)).toBe("short");
+		for (const q of ["fold a", "a/b: c?", "héllo (x)*", "it's ~ok!"]) {
+			expect(encodeQuery(q)).toMatch(/^[\w.:/-]+$/);
+			expect(decodeQuery(encodeQuery(q))).toBe(q);
+		}
+		expect(decodeQuery(":ZZ")).toBe(":ZZ");
+	});
+
+	it("lists a page's headings for On this page, none under two, and the pages that link to it", () => {
+		expect(outlineItems(site.pages[0]).map((i) => [i.id, i.level])).toEqual([["callouts", 1], ["fold-a-callout", 2], ["callouts-2", 1]]);
+		expect(outlineItems(site.pages[1])).toEqual([]);
+		expect(backlinks(site, site.pages[0])).toEqual([{ path: "api/index", title: "Callout API", tab: "API" }]);
+		expect(backlinks(site, site.pages[1])).toEqual([]);
 	});
 });
 

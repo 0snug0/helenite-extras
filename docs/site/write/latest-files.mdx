@@ -1,0 +1,78 @@
+---
+title: "Latest files"
+description: "The files you opened last and the files that changed last, newest first."
+---
+
+Latest files is a pane with two lists: the files you opened most recently, and the files in the vault that changed most recently. Use it to get back to what you were working on, or to see what an agent just wrote.
+
+## Open it
+
+The **Latest files** pane is in the left sidebar when a vault opens, as a tab with a clock icon. If you closed it, run **Latest files: Show** from the [command palette](/write/command-palette).
+
+## See what you opened last
+
+1. Open the **Opened** tab.
+2. Click a row to open the file in the current tab. Hold Cmd and click to open it in a new tab.
+
+Each file appears once, at the time you last opened it. A file you rename or move keeps its place in the list. A file you delete drops out.
+
+## See what changed last
+
+Open the **Modified** tab. It lists files by the time they were last changed on disk, newest first. The change does not have to be yours: a note an agent edited, or a file another program saved, moves to the top too.
+
+The pane redraws when a file is created, changed, renamed or deleted, and once a minute so the times stay right.
+
+## Read a row
+
+A row shows the file's name, how long ago it was opened or changed, and its folder. Hover over a row to see the full path.
+
+Times read `just now`, `5 min ago`, `3 h ago` or `12 d ago`. After 30 days the row shows the date instead, as `2026-03-14`.
+
+The button at the top of the pane switches between two layouts:
+
+- Details, the default: the folder sits on its own line under the name. The button reads **Show one line per item**.
+- One line per file, with the time first and the folder after it. The button reads **Show details per item**.
+
+Helenite remembers the tab and the layout you chose.
+
+## Leave files out of the lists
+
+1. Open **Settings → Latest files**.
+2. In **Excluded paths**, write one pattern per line.
+
+```text
+Chats/
+Archive/2023
+*.json
+Projects/*/drafts
+```
+
+- A pattern that ends in `/` leaves out everything in that folder.
+- A pattern with no `*` matches that exact file, or everything in that folder.
+- `*` stands for any run of characters. A pattern that matches a folder also leaves out what is inside it.
+
+Patterns are matched against the path from the vault folder, and they apply to both tabs.
+
+## Settings
+
+Under **Settings → Latest files**:
+
+- **Number of files**: how many rows each tab shows. The default is 30.
+- **Excluded paths**: the patterns described above. Empty by default.
+
+The page shows under both **You** and **This project** in Settings. See [Settings](/write/settings).
+
+## Limits
+
+- Files in folders whose name starts with a dot, and agent question files, never appear.
+- The Opened list keeps the last 200 files you opened. Older ones drop off, whatever **Number of files** says.
+- The Opened history is kept per vault. It does not follow you to another vault.
+- There is no way to pin a file or to clear the history from the pane.
+- The Modified tab uses the file's modification time. Copying or syncing a file with another tool can change that time without changing the content.
+
+## Related
+
+- [File explorer](/write/files)
+- [Quick switcher and address bar](/write/quick-switcher)
+- [Session notes](/agents/session-notes)
+- [Built-in plugins](/write/core-plugins)

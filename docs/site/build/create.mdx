@@ -1,14 +1,109 @@
 ---
 title: "create-helenite"
-description: "A command that scaffolds a plugin, app or theme."
+description: "The command that scaffolds a plugin, a theme, an app, a docs site or a website, with every template and flag."
 ---
 
-Run it to start a Vite and Preact app, a plugin project or a theme with the right files and checks already in place. `--template app-docs` starts a docs site: pages written in Mintlify's format (`docs.json` and `.mdx`), drawn with Helenite's design-system parts.
+`create-helenite` writes a new project from a template: a plugin, a theme, a micro-app in one of three shapes, a docs site or a website. Use it when you start something new. It also moves an old project into the vault (`--adopt`) and prepares a Community Hub listing (`--submit`).
 
-- Plugins, apps and themes
-- Vite and Preact for apps
-- Docs sites from Mintlify-format pages
+## Open it
+
+Run it with npm, in the folder that will hold the project:
+
+```sh
+npx create-helenite my-plugin --template plugin --name "My Plugin"
+```
+
+From a checkout of [helenite-extras](https://github.com/0snug0/helenite-extras), the same command is `node packages/create-helenite/bin.mjs`. [Plugin Studio](/build/plugin-studio)'s Create page builds the command for you from a form.
+
+The first argument is the folder to create. It must be empty or not exist yet: create-helenite never overwrites files.
+
+## Choose a template
+
+| `--template` | What it writes |
+|---|---|
+| `plugin` | `manifest.json` with a `helenite` range, `src/main.ts` (a command, a ribbon icon that opens a form, a settings tab), `src/settings.ts`, a test, `build.mjs` (esbuild), `tsconfig.json`, and `@helenite/types` as a dev dependency |
+| `theme` | `manifest.json` and `theme.css` with Obsidian's variables and the `--hel-*` ones for light and dark, and the public classes |
+| `app` | An app with no build step: `app.md`, `view.js`, `view.css` and `ui-kit.js` (the UI kit, bundled) |
+| `app-pages` | An app with a nav bar and pages: `app.md`, `view.js`, `pages/home`, `pages/about`, `router.js`, `shell.js` and `ui-kit.js` |
+| `app-vite` | An app written with a framework and built by Vite into `build/view.js` and `build/view.css`. Reads notes with `useNotes` |
+| `app-docs` | A docs site: pages in `content/` (`docs.json` and `.mdx`, Mintlify's format), drawn with design-system parts |
+| `app-site` | A website: `content/site.json` and `.mdx` pages made of sections (hero, features, questions, call to action) |
+
+A template with a `package.json` (`plugin`, `app-vite`, `app-docs`, `app-site`) also gets the code rules, their checker (`npm run check:size`), `rules/build-rules.md` and a `CLAUDE.md` that loads it.
+
+## Scaffold an app in a vault
+
+Create an app inside the vault's `Apps` folder, so Helenite loads it from where it is:
+
+```sh
+cd "My vault/Apps"
+npx create-helenite "Reading list" --template app-vite --name "Reading list"
+cd "Reading list" && npm install && npm run build
+```
+
+Then run **Apps: Open app…** and approve its permissions. For `app` and `app-pages` there is nothing to build. See [Micro-apps](/build/apps).
+
+## Pick a framework and a style
+
+These flags apply to `app-vite` only.
+
+| Flag | Values | Default |
+|---|---|---|
+| `--framework` | `preact`, `vanilla` | `preact` |
+| `--style` | `none`, `tailwind`, or a folder holding `layer.json` | `none` |
+| `--design-system` | `none`, `modern`, or a folder holding `layer.json` | `none` |
+
+`tailwind` is mapped to the theme's variables. `modern` adds Button, Card, Badge, Input, Tabs, Stat, List and EmptyState components. Run `npx create-helenite --list` to see what exists. `app-docs` and `app-site` are Preact only and refuse `--style` and `--design-system`.
+
+## Name the project
+
+| Flag | What it sets |
+|---|---|
+| `--name "My thing"` | The display name. No slash, line break or leading dot |
+| `--id my-thing` | The id: 2 to 41 lowercase letters, digits and hyphens, starting with a letter. Defaults to the name in lowercase with hyphens, or the folder's name. A plugin id may not start with `core-`. A theme has no id |
+| `--description "What it does"` | The plugin's manifest, the app's `app.md` or the theme's README |
+| `--packages npm` or `local` | Where the `@helenite` packages come from: npm by version, or the copies shipped with create-helenite, for working offline |
+| `--packages-version X.Y.Z` | A specific version of the `@helenite` packages |
+
+## Export a docs site or website as static pages
+
+In an `app-docs` or `app-site` project, `npm run build:web` writes `web/` in the project: one `index.html` per page with the page already drawn, plus `view.js`, `view.css`, `web.js` and `helenite.css`. Any static host can serve it. It refuses a site with no pages. `npm run dev` rebuilds on every save, and in `app-docs`, `npm run mint` previews the same folder in Mintlify.
+
+## Move an old project into the vault
+
+```sh
+npx create-helenite --adopt ../old-project --dry-run
+```
+
+`--adopt` takes a project made with the removed `--app-dir` flag (it holds `helenite.json` with `appDir`) and copies its source into that app's folder in the vault. `--dry-run` lists what it would do. It never changes the old project, and refuses an app folder that holds anything besides the app's built files.
+
+## Submit to the Community Hub
+
+```sh
+npx create-helenite --submit my-plugin --category Productivity
+```
+
+`--submit` runs the registry's checks and prints the entry file and a GitHub link that adds it. It takes `--repo owner/name`, `--author`, `--category` and `--screenshot` (more than once). See [Community Hub](/build/community-hub#submit-with-create-helenite).
+
+## Settings
+
+create-helenite has no settings file. Every choice is a flag.
+
+## Limits
+
+- It never writes into a folder that holds anything.
+- `--style` and `--design-system` work only with `app-vite`.
+- `app-vite` is described in its own README as a spike: its shape may still change.
+- Helenite loads an app only from the vault's `Apps` folder. Scaffold it there, or move it.
+
+## Related
+
+- [The build loop](/build/vibe)
+- [Plugins](/build/plugins)
+- [Themes](/build/themes)
+- [App manifest reference](/build/app-manifest)
+- [Published apps on a phone](/build/mobile)
 
 **Where it lives**
 
-- `packages/create-helenite`
+- `packages/create-helenite` ([README](https://github.com/0snug0/helenite-extras/blob/main/packages/create-helenite/README.md))

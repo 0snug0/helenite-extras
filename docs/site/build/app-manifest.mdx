@@ -1,0 +1,114 @@
+---
+title: "App manifest reference"
+description: "Every key of app.md, the manifest that names a micro-app's views and what it is allowed to do."
+---
+
+`app.md` is a micro-app's manifest. Its YAML frontmatter says what the app is, which views it has and what it may touch. Its Markdown body is the app's own notes for people. Helenite parses it when it scans the vault, and a mistake stops that one app from loading with an error that starts `app.md:`.
+
+The long form, with the rules for links between apps, is [vault-apps.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/vault-apps.md#appmd).
+
+## A complete example
+
+```yaml
+---
+helenite-app: 1
+id: reading-list
+name: Reading list
+version: 0.1.0
+description: Books from my notes, with covers.
+theme: inherit
+views:
+  - id: main
+    title: Reading list
+    icon: book-open
+    entry: view.js
+    style: view.css
+    placement: [tab, embed, sidebar]
+net: ["https://api.example.com"]
+vault: { read: ["Books/**"], write: ["Books/Notes/**"] }
+secrets: [{ name: EXAMPLE_TOKEN, hosts: ["https://api.example.com"], required: true }]
+settings: { pageSize: { default: 20, label: Rows per page } }
+---
+# Reading list
+What it does, for people reading the note.
+```
+
+## Identity
+
+| Key | Meaning |
+|---|---|
+| `helenite-app` | Required. Must be `1`. |
+| `id` | Required. A lowercase letter, then 1 to 40 lowercase letters, digits or hyphens. |
+| `name` | Shown to the user. Defaults to the id. |
+| `version` | Defaults to `0.0.0`. |
+| `description` | Shown in the Apps pane. |
+| `stack` | `framework`, `style` and `designSystem` labels, written by create-helenite and shown in the Apps pane. They grant nothing. |
+| `trust` | Only `sandboxed` is supported. Anything else is an error. |
+
+## Views and theme
+
+| Key | Meaning |
+|---|---|
+| `views` | Required: at least one, with unique ids. |
+| `views[].id` | A lowercase letter, then lowercase letters, digits or hyphens. |
+| `views[].title` | Defaults to the app's name. |
+| `views[].icon` | A Lucide icon name. Defaults to `app-window`. |
+| `views[].entry` | The view's script, a path inside the app folder. Defaults to `view.js`. |
+| `views[].style` | The view's stylesheet, a path inside the app folder. Optional. |
+| `views[].placement` | Any of `tab`, `embed`, `sidebar`, `dock`. Defaults to `tab` only. |
+| `theme` | `inherit` (the default): the frame gets your theme and snippets. `isolate`: only the theme's variables and the design system. |
+
+## What the app may reach
+
+A change to any key in this table asks the user to approve the app again.
+
+| Key | Meaning |
+|---|---|
+| `net` | A list of bare origins such as `https://host:port`, matched exactly. The only places `api.net.fetch` may call. |
+| `vault.read`, `vault.write` | Globs of vault paths the app may read and write. |
+| `secrets` | A list of names, or of `{ name, hosts, required, label, from }`. Names are upper case with underscores. Each host must be in `net`: the only places the value is sent. `from: { keychain: { service, account } }` lets `api.secrets.import` fill it from a macOS keychain item. |
+| `connectors` | Connector ids the app calls through `api.connectors`. See [Connectors](/build/connectors). |
+| `data` | Data contract ids the app reads through `api.data`. |
+| `browser` | Ids of saved browser actions the app may run with `api.browser.run`. |
+| `agent` | `true` to use `api.agent.ask` and `api.agent.complete`. |
+| `inbox` | `{ kinds: [...] }`, at least one kind: an id, or `{ id, label, icon }`. The kinds of item the app may put in the Inbox. |
+| `code` | `true` to let the app import modules it builds while it runs (`blob:` modules). |
+| `jobs` | Background jobs: `id`, `entry`, `every` (such as `30m`), `timeout` (default `120s`), `description`. |
+| `agentJobs` | Headless agent runs: `id`, `prompt` (a file), `every`, `timeout` (default `300s`), `allow` (tool names), `schema` (a file), `description`. |
+
+Durations are a number and a unit: `s`, `m`, `h` or `d`. Job ids must be unique across `jobs` and `agentJobs`. See [Jobs and secrets](/build/app-jobs).
+
+## Settings and opt-in permissions
+
+| Key | Meaning |
+|---|---|
+| `settings` | A map of keys, each `{ default, label }`. The app reads the values from `api.settings`. |
+| `permissions` | A list of abilities the app may ask for on first use: `network`, `clipboard`, `notifications`, `camera`, `microphone`, `location`, `screen`, `devices`, `fullscreen`, `popups`, `storage`, `eval`, `folders`. Listing one grants nothing. |
+
+## Links between apps
+
+| Key | Meaning |
+|---|---|
+| `provides.files` | Vault JSON files this app owns, each with a `path`, a `schema` file and a `write` rule: `owner`, `shared` or `outside`. |
+| `provides.api` | A code package in the app's folder, with the `net` origins and `secrets` it needs. |
+| `provides.calls`, `provides.service` | Requests other apps may send while both run, and the script that answers them. |
+| `uses.files`, `uses.api`, `uses.calls` | Contracts of other apps, written as the app id, a dot and the name. |
+| `uses.opens` | Ids of apps this one may open with `api.workspace.openApp`. An app may always open itself. |
+
+The checks on these are in [Links between apps](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/vault-apps.md#links-between-apps).
+
+## Rules the parser enforces
+
+- No frontmatter, invalid YAML or a missing `helenite-app: 1` is an error.
+- `entry`, `style`, a job's `entry` and an agent job's `prompt` and `schema` must be relative paths inside the app folder, with no `..`.
+- A secret bound to a host that is not in `net` is an error. So is a duplicate secret name, view id or inbox kind.
+- An unknown `placement`, `theme`, `permissions` entry or `trust` is an error.
+- Unknown keys are ignored.
+
+## Related
+
+- [Micro-apps](/build/apps)
+- [App API reference](/build/app-api)
+- [Jobs and secrets](/build/app-jobs)
+- [create-helenite](/build/create)
+- [Themes](/build/themes)

@@ -1,0 +1,118 @@
+---
+title: "Plugins"
+description: "Write a plugin for Helenite: scaffold it, build it, install it, turn it on and declare what it needs."
+---
+
+A Helenite plugin is an Obsidian plugin. It extends `Plugin` from `obsidian`, has the same lifecycle and ships as the same folder: `manifest.json`, `main.js` and an optional `styles.css`. Helenite implements the Obsidian API itself and adds a second module, `helenite`, with its design-system parts. Write a plugin when you need a command, a view, an editor change or anything else from the plugin API. For a sandboxed tool made from notes, build a [micro-app](/build/apps) instead.
+
+## Open it
+
+- Start a plugin from [Plugin Studio](/build/plugin-studio)'s Create page, or with [create-helenite](/build/create).
+- Turn plugins on and off under **Settings → Plugins**. The switch at the top of Settings chooses **You** (every project) or **This project**. See [Community plugins](/write/community-plugins).
+
+## Scaffold and build a plugin
+
+```sh
+npx create-helenite hello-helenite --template plugin --name "Hello Helenite"
+cd hello-helenite
+npm install
+npm run build
+npm test
+```
+
+`npm run build` writes `dist/main.js`, `dist/manifest.json` and `dist/styles.css`. `dist/` is the whole plugin. The template has a command, a ribbon icon that opens a form, and a settings tab.
+
+## Install it
+
+Copy `dist/` into a plugins folder named after the plugin's id:
+
+| Folder | Scope |
+|---|---|
+| `~/.helenite/plugins/hello-helenite/` | Yours: installed once, for every vault |
+| `My vault/.helenite/plugins/hello-helenite/` | That vault only. It belongs to that project |
+
+Helenite reads the plugin folders at startup, so restart after adding a new folder. After that, an enabled plugin reloads by itself when its `main.js`, `manifest.json` or `styles.css` changes.
+
+## Turn it on
+
+1. Open **Settings → Plugins** and switch the plugin on.
+2. A plugin that declares no `permissions` runs with full access. Helenite asks "Enable Hello Helenite?" and you choose **Enable anyway**. It asks once per version.
+3. Run the plugin's command from the command palette. A command appears as the plugin's name, a colon and the command's name, for example **Hello Helenite: Say hello**.
+
+## Use the design system
+
+Import the parts from the `helenite` module instead of building controls by hand:
+
+```ts
+import { ui } from 'helenite';
+
+ui.button(el, { text: 'Save', variant: 'primary', onClick: save });
+```
+
+Every part is `name(parent, options)` and returns a handle. Draw settings pages with `ui.settings.section` and Obsidian's own `Setting`. See [Plugin API reference](/build/plugin-api) and [Design System](/build/design-system).
+
+## Make Back and Forward work
+
+Every view a plugin registers must work with the Back and Forward buttons at the top of its tab. Put the current screen in `getState` and `setState`, and move by asking the leaf:
+
+```ts
+getState() { return { page: this.page }; }
+async setState(state: any, result: ViewStateResult) {
+  this.page = typeof state?.page === 'string' ? state.page : this.page;
+  this.draw();
+  result.history = true;
+  await super.setState(state, result);
+}
+private go(page: string) { void this.leaf.setViewState({ type: VIEW, state: { page } }); }
+```
+
+A tab inside the view, an opened item and a wizard step are screens. Filters, sorting and scrolling are not.
+
+## Declare permissions
+
+```json
+{ "permissions": ["fs:vault", "net:api.example.com"] }
+```
+
+| Permission | Means |
+|---|---|
+| `fs:vault` | Read and write files in this vault |
+| `net:` and a host | Connect to that host. `*.example.com` and `*` are allowed |
+| `shell` | Run commands |
+| `agent:tools` | Register and call tools for the AI agent |
+
+When a plugin declares `permissions`, Helenite lists them when you turn it on and asks again when the list changes. An unknown entry stops the plugin from loading.
+
+## Run in Obsidian too
+
+A static `import` of `helenite` makes the plugin Helenite-only. To support both, require it in a `try` and fall back:
+
+```ts
+let hel: typeof import('helenite') | undefined;
+try { hel = require('helenite'); } catch {}
+
+if (hel) hel.ui.notice('Saved', { kind: 'success' });
+else new Notice('Saved');
+```
+
+## Settings
+
+A plugin's own settings are a `PluginSettingTab`, as in Obsidian. `loadData()` and `saveData()` read and write its `data.json`. For a plugin installed for every vault, the manifest's `helenite.settings` says which keys a vault may override: `global`, `overridable` or `vault`.
+
+## Limits
+
+- `permissions` are a declaration you approve, not a sandbox. Helenite does not yet route every plugin API through the permission guard.
+- Helenite does not check `minAppVersion` or `isDesktopOnly`. It checks the manifest's `helenite` version range, and refuses a plugin outside it with a notice.
+- A plugin id may not contain `#`, and a scaffolded one may not start with `core-`.
+- A new plugin folder is only found at startup.
+- Not every Obsidian API behaves the same. See [Coming from Obsidian](/help/obsidian).
+
+## Related
+
+- [Plugin API reference](/build/plugin-api)
+- [Design check](/build/design-check)
+- [Community Hub](/build/community-hub)
+- [Built-in plugins](/write/core-plugins)
+- [Hotkeys](/write/hotkeys)
+
+The long form is [plugins.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/plugins.md) and [getting-started.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/getting-started.md).

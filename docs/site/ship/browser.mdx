@@ -1,14 +1,94 @@
 ---
 title: "Web browser"
-description: "A built-in browser that blocks ads and cookie banners."
+description: "A browser in your tabs that blocks ads, keeps your sign-ins and can be driven by agents you allow."
 ---
 
-Open pages beside your notes. Ads and cookie prompts are blocked, and agents can read and drive the same pages.
+The Browser is a web browser inside Helenite's tabs, so a page can sit beside your notes and your agent sessions. It blocks ads and hides cookie prompts, keeps you signed in across vaults, and can run saved steps on a site for you. Agents can read and drive pages too, but only when you allow it. The engine is the Chromium that ships inside Helenite.
 
-- Ad and cookie blocking
-- Usable by agents
+## Open it
 
-**Where it lives**
+- Click the **Browser** globe in the ribbon.
+- Run **Browser: New tab** or **Browser: Open address…** from the command palette.
+- Type an address or search words in the [quick switcher and address bar](/write/quick-switcher) and pick **Go to …** or **Search the web for …**.
+- Click a web link in a note, a chat or an app. Where it opens depends on **Open web links in**.
 
-- `core-web-browser`
-- `packages/web-browser`
+## Browse in a tab
+
+A new tab shows your bookmarks and recent pages, or your home page if you set one. The tab's Back and Forward walk the pages you visited. The address bar takes an address or search words.
+
+Inside a page these keys act on that tab: `Cmd+L` (address bar), `Cmd+F` (find), `Cmd+R` (reload), `Cmd+[` and `Cmd+]` (back and forward).
+
+The tab's **More options** menu and the page's right-click menu hold the page commands: **New tab**, **Bookmark this page…**, **Bookmarks…**, **Home page**, **Find in page**, **Zoom in**, **Zoom out**, **Actual size**, **Run browser action…**, **Save page as a note**, **Copy address**, **Open in default browser**, **Developer tools** and **Browser settings**.
+
+## Choose where links open
+
+| Click | Opens the link |
+| --- | --- |
+| Click | Where **Open web links in** says: a Helenite tab or your default browser |
+| `Cmd+click` | In a new Helenite Browser tab, whatever the setting |
+| `Cmd+Shift+click` | In a Browser tab in a new Helenite window |
+
+## Use the right-click menu
+
+Right-click a page to get two actions above the page commands:
+
+- **Open a session** starts an agent session about the page.
+- **Create a ticket** opens a new [Work Queue](/ship/queue-tickets) ticket about it.
+
+Both pass the page's title and address, and any text you selected.
+
+## Bookmark and save pages
+
+**Bookmark this page…** saves the page with a title and an optional folder, and **Browser: Bookmarks…** lists them. Bookmarks travel with the vault. **Save page as a note** writes the page into the vault's clip folder.
+
+## Block ads and cookie prompts
+
+uBlock Origin is built in. It blocks ads and trackers on every page, in tabs and in hidden pages. Two cookie-notice filter lists are turned on for you. They mostly hide consent prompts, on some sites they click a button for you (sometimes reject, sometimes accept), and they do not catch every site. Change the lists with **Options** beside uBlock Origin under **Extensions** in the browser's settings, under **You**.
+
+## Stay signed in
+
+All tabs and vaults share one browser profile, so you sign in to a site once.
+
+- **Import sign-ins** copies cookies from Chrome, Safari, Firefox and other browsers on your Mac, for the sites you tick.
+- **Fill passwords from** lets a vault fill passwords saved in a Chrome profile. When the page has accounts saved for its exact address, a key shows in the tab's header. Click it, pick an account, and Helenite fills the username and password. You still press the page's own sign-in button.
+
+Both are set up in [Browser settings](/ship/browser-settings).
+
+## Run a saved action
+
+A browser action is a saved list of steps (go to a page, click, type, wait, extract) that runs in a hidden window, signed in as you. Each vault keeps its own, as JSON files, and an action works only on the sites it names. Run one with **Browser: Run action…** or **Run browser action…**. Create one under **Actions** in the browser's settings. Helenite never answers a "prove you are a person" check: it shows you the page so you can pass it.
+
+## Let agents use the browser
+
+Agents cannot touch the browser until you turn on **Agents can use the browser** for the vault. With it on, agent sessions get the tools `browser_tabs`, `browser_open`, `browser_navigate`, `browser_do`, `browser_read`, `browser_screenshot`, `browser_show`, `browser_close`, `browser_actions` and `browser_run_action`.
+
+| In a tab you opened, an agent that wants to | Helenite |
+| --- | --- |
+| Read it, take a screenshot or bring it to the front | Does it |
+| Wait, scroll or extract text | Does it |
+| Click, type, press keys or go to another address | Asks you first |
+| Close it | Refuses |
+
+When Helenite asks, **Allow** covers that one call. Its arrow has **Allow for this session** and **Always allow in this vault**, which cover that site only. An agent steers the tabs it opened itself freely.
+
+A session started from a [reusable agent](/agents/reusable), such as the queue's worker, also needs that agent's own browser permission, **Use the built-in browser**. See [Permissions](/agents/permissions).
+
+## Settings
+
+See [Browser settings](/ship/browser-settings).
+
+## Limits
+
+- Desktop only. Importing sign-ins and filling passwords are offered on macOS only.
+- Extensions are unpacked folders. There is no Web Store, and extensions that need Chrome APIs that Helenite's Chromium lacks may not work.
+- Camera, microphone, location and notification permissions are refused.
+- Agents never see password fields, cannot list or fill saved passwords, and cannot change the browser's settings or action files.
+- An agent reads the first 20,000 characters of a page's text.
+
+## Related
+
+- [Browser settings](/ship/browser-settings)
+- [Quick switcher and address bar](/write/quick-switcher)
+- [Permissions](/agents/permissions)
+- [Accounts](/ship/accounts)
+- [Tabs, splits and sidebars](/write/workspace)

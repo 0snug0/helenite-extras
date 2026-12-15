@@ -1,0 +1,107 @@
+---
+title: "Access and domains"
+description: "Decide who can open what you publish: people and invite links, Google sign-in, signing everyone out, and your own domain."
+---
+
+Everything you publish has an audience. Unless you choose **Anyone** for a hosted site, a visitor signs in before they see anything. This page covers the people you invite, the two ways they sign in, how to take access away, and how to serve your apps from a domain you own. Publishing itself is on [Publishing and addresses](/build/publish).
+
+<Note>
+  `helenite.app` is not switched on yet. Invite links and domains that go through it work once it is.
+</Note>
+
+## Open it
+
+Open **Settings → Publishing**. **People**, **Sign-in** and **Sign everyone out** are below the **Published** list. Domains are behind the **Domain** button on the **Account** row, once you have a plan.
+
+## Add a person
+
+1. Under **People**, choose **Add person**.
+2. Type a **Name**.
+3. Type an **Email** if they will sign in with Google. It is optional.
+4. Choose **Add**.
+
+Each person's row shows their email, or "Invite link only", and how many browsers they are signed in on.
+
+## Send an invite link
+
+1. On the person's row, use **Copy invite link (single use)**.
+2. Send them the link yourself, by any means you trust.
+
+An invite link signs in one browser, once, and expires after 14 days. A sign-in lasts 30 days. Copy a new link for each browser a person uses.
+
+## Choose who can see a publication
+
+Each publication has its own audience. Set it when you publish, or use **Who can see it** on its row later.
+
+| Choice | Who gets in |
+|---|---|
+| **Anyone** | Everybody with the address, with no sign-in. Hosted sites only |
+| **Everyone I invited** | Every person in **People** |
+| **Chosen people** | Only the people you tick |
+| **Only me** | You, through **Open as me** |
+
+You can always open your own publications: **Open as me** lets you in whatever the audience is.
+
+## Let people sign in with Google
+
+Invite links always work. Sign in with Google also lets the people whose email you entered sign in on any browser, without a new link.
+
+1. In Google Cloud, create an OAuth client of type Web application. As its redirect URI, use the one the **Google client ID** row shows for your address.
+2. Under **Sign-in**, paste the **Google client ID**.
+3. Paste the **Google client secret**. It is saved in the keychain, and the row then says "Saved in the keychain."
+
+An empty client ID turns Google sign-in off.
+
+## Remove a person
+
+Use **Remove** on the person's row. It signs them out everywhere.
+
+## Sign everyone out
+
+Choose **Sign everyone out** at the bottom of the tab. It ends every signed-in browser, yours included. With a `helenite.app` account, it also replaces this computer's connection token. Invite links you already sent stay valid.
+
+## Get a plan
+
+On the **Account** row, **Get a plan** opens the payment page in your browser, and **Manage plan** opens the page to change or cancel it. Both are Stripe's own pages: card details never reach Helenite. A plan raises the limits on [Publishing and addresses](/build/publish#limits) and allows custom domains.
+
+## Use your own domain
+
+1. On the **Account** row, choose **Domain**.
+2. Under **Add a domain**, type the domain, for example `notes.example.com`, and choose **Add**.
+3. Add the TXT record it shows at your DNS provider, to prove the domain is yours, then check.
+4. Add the CNAME record it shows, to point the domain at Helenite, then check again.
+5. Wait for the certificate. It takes a few minutes.
+
+A domain's state reads **Needs the TXT record**, **Needs the CNAME**, **Certificate on its way**, **Live** or **Off**. When it is live, each app is at the domain followed by its slug. A domain can serve one hosted site instead of your apps: pick it under **Serves**.
+
+## Settings
+
+| Setting | What it does |
+|---|---|
+| **People** | Who may sign in. Each gets a personal invite link |
+| **Who can see it** | One publication's audience |
+| **Visitors can** | **View** or **Edit**, for what is served from this computer |
+| **Google client ID** | Turns Google sign-in on. Empty turns it off |
+| **Google client secret** | Saved in the keychain. Never shown again |
+| **Sign everyone out** | Ends every signed-in browser |
+| **Custom domains** | Your own domains and their DNS state |
+
+## Limits
+
+- A person without an email can only use invite links.
+- Google sign-in needs your own Google OAuth client. Helenite does not provide one.
+- The Free limit is 5 invited people, and custom domains need a plan. A domain goes **Off** when the plan ends.
+- **Anyone** is for hosted sites only. What is served from this computer always asks visitors to sign in.
+- A visitor with **Edit** uses the app with your saved keys. Give it only to people you trust.
+
+## Related
+
+- [Publishing and addresses](/build/publish)
+- [Published apps on a phone](/build/mobile)
+- [The queue from another device](/ship/queue-remote)
+- [Accounts](/ship/accounts)
+
+**Where it lives**
+
+- `core-publish`
+- `packages/publish`

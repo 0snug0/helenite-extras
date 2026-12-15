@@ -1,0 +1,105 @@
+---
+title: "Queue settings"
+description: "Every Work Queue setting by its label: what it changes and its default."
+---
+
+The queue's settings decide whether it runs on its own, how many sessions run at once, which agents do the work, and how tickets are prepared, tested and merged. Your own values apply to every project. A project can set its own value for most of them.
+
+## Open it
+
+- Open **Settings** and choose **Work queue**.
+- Or click **Queue settings** in the header of the [Work Queue](/ship/queue) board. It opens the Settings window on the **Work queue** page, under **This project**.
+
+## Set a value for one project
+
+Settings has a switch at the top: **You** or **This project**.
+
+- Under **You**, a change applies to every project that has not set its own value. A setting's description lists the projects that set it separately.
+- Under **This project**, each setting has a **Default (…)** choice that follows yours and shows your value. Pick another value to override it for this project only.
+
+## Main settings
+
+| Setting | What it changes | Default |
+| --- | --- | --- |
+| **Queue running** | Start agent sessions on Ready tickets by themselves. Turning it off under **You** stops the queue in every project. | Off |
+| **Sessions at once per repository** | **Auto (fit this computer)** runs as many as fit: a heavy ticket takes more room than a light one, and fewer run while the computer is busy. Or a number from 1 to 5. The worker agent's own limit applies too: the lower one wins. | Auto |
+| **Worker agent** | The agent that work and design sessions run as. Its model, effort and permission mode come from the agent. | `queue-worker` |
+| **Manager agent** | The agent that reviews the queue and judges tickets at triage. | `queue-manager` |
+| **Nightly review** | When the manager reviews the queue each day, as `HH:MM`. Leave empty for no nightly review. | `23:00` |
+| **Review after a finished ticket** | Run a review each time a ticket is done. | On |
+| **Open the session note when a ticket starts** | Show the session's markdown note beside its terminal. Off: only the terminal opens. | Off |
+| **Tickets kept Engineering Ready** | Before a Ready ticket is built, check whether it needs a design or more detail, one ticket at a time, until this many wait Engineering Ready. **Off**, or 1 to 6. `P0` skips this. | 3 |
+| **Design sessions** | When a ticket needs a spec, a design or a missing detail, start a session as the worker agent that writes it into the ticket. Off: the ticket is built as it is and the work session plans it. | On |
+| **Raise waiting tickets** | A waiting `P3` or `P4` ticket is taken one level more urgent after this long, never above `P2`. **Never**, **Every 3 days**, **Every week**, **Every 2 weeks** or **Every month**. | Every week |
+| **When this computer is overloaded** | Watches CPU and memory. **Carry on**, **Start nothing new**, or **Start nothing new and pause sessions**. Pausing closes a session and starts its ticket again first once the load drops. A vault's only running session is never paused. | Start nothing new and pause sessions |
+| **Keep the seat of a ticket that asks you** | A ticket waiting on your answer keeps its session slot this long. **No, free it at once**, or 1 to 30 minutes. | 5 minutes |
+| **Send a design approval to your phone after** | A ticket session that asks you to approve a design turns on Remote Control and counts down from when the approval opens. With no answer by then, the question and a picture of each mockup go once to the Claude mobile app. From 30 seconds to 30 minutes. | 5 minutes |
+| **Remote Control** | Start work sessions with Remote Control, named by ticket, so you can answer from the Claude app. See [The queue from another device](/ship/queue-remote). | Off |
+
+The first time you turn on **Queue running**, a **Start the queue** dialog asks you to confirm.
+
+## Tracks
+
+A sub-page with the recipes a ticket can follow. It is shared by every vault.
+
+- **Built-in tracks**: turn one off to hide it from the ticket's **Track** picker. Tickets already on it keep it.
+- **Your tracks**: add a track with a **Name**, **When to use it** and its **Stages**.
+
+See [Initiatives and tracks](/ship/queue-initiatives).
+
+## Runs on presets
+
+A sub-page with the choices in a ticket's **Runs on** picker, shared by every vault.
+
+- **Built-in presets**: turn one off to hide it. Tickets that use it keep their harness, model and effort.
+- **Custom…** is always offered.
+- **Your presets**: your own harness, model and effort under a name.
+
+## Local merge
+
+Edited only under **You**. It lets Helenite land finished ticket branches: merged on your computer where a repository has no remote, through a pull request that GitHub merges where it has one. Each vault has:
+
+- **Merge finished ticket branches**: the switch. Helenite asks you to confirm before it merges into a repository for the first time.
+- **Merge method**: how GitHub merges the pull request (with a remote).
+- **Check command**: runs on the merged result before the merge, for up to 30 minutes. Optional (without a remote).
+- **Rebuild apps**: when a branch and the main branch both changed an app with a build step, build it from the merged source.
+- **Main branch**: the branch that ticket branches or pull requests go into.
+
+**Other repositories** adds git repositories outside the vaults, by absolute path.
+
+## App install
+
+Edited only under **You**. For each vault, it lets queue sessions hand Helenite a rebuilt copy of the Helenite app, which Helenite checks, installs and relaunches without asking each time. It installs a build only when it is this app with a valid signature from the same team as the running app. This matters only if you build Helenite itself.
+
+## Testing lane
+
+Edited only under **You**. Under **All projects**, **Runs at once** sets how many test runs happen at the same time, from 1 to 4. Each project (a vault that is a git repository) has:
+
+| Setting | What it does |
+| --- | --- |
+| **Test command** | Runs the whole suite. Empty turns the lane off for this project. |
+| **Setup command** | Runs before the tests in a fresh checkout. Optional. |
+| **After-merge command** | Runs on main after a batch lands, such as a build. Optional. |
+| **Restart command** | Runs when you press **Restart to update**. Optional. |
+| **Time limit per run** | Minutes, from 1 to 360. The default is 30. |
+| **Merge on pass** | Land a batch that passes without asking. Off: it waits for **Merge batch**. |
+| **Keep-both files** | Files where both sides of a conflict are kept, one relative path per line. |
+
+Agent sessions cannot set these commands: only you can. See [Test, review and merge](/ship/queue-review).
+
+## Board display
+
+How each lane is sorted and grouped is not on this page. Use **Configure board** on the board. It is kept for this vault on this computer.
+
+## Limits
+
+- The settings page needs the Agents plugin and a window that can find your Helenite folder.
+- **Local merge**, **App install** and **Testing lane** can only be changed under **You**. Under **This project** each shows a row that opens it there.
+- Tracks and presets cannot be set per project.
+
+## Related
+
+- [Work Queue](/ship/queue)
+- [Write and order tickets](/ship/queue-tickets)
+- [Reusable agents](/agents/reusable)
+- [Settings](/write/settings)

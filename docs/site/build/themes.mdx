@@ -1,0 +1,122 @@
+---
+title: "Themes"
+description: "Write a theme: the theme folder and manifest, Obsidian's CSS variables, the --hel-* variables, light and dark."
+---
+
+A theme is one CSS file that changes how Helenite looks. Helenite loads Obsidian themes and CSS snippets, so a theme written for Obsidian works. A theme written for Helenite can also style the design-system parts and micro-apps, through `--hel-*` variables and `hel-` classes. This page is for writing one. To pick a theme, see [Appearance](/write/appearance).
+
+## Open it
+
+Pick a theme under **Themes** in **Settings → Appearance**, and turn snippets on in the same tab.
+
+## Create a theme
+
+```sh
+npx create-helenite my-theme --template theme --name "My Theme"
+```
+
+It writes two files:
+
+| File | What it holds |
+|---|---|
+| `manifest.json` | `name`, `version` and `author` |
+| `theme.css` | Obsidian's variables for light and dark, the `--hel-*` variables, and a list of the public classes |
+
+A theme has no id. Its folder's name is what **Settings → Appearance** lists.
+
+## Install it
+
+| What | Where |
+|---|---|
+| A theme for one vault | `My vault/.helenite/themes/My Theme/theme.css`, with `manifest.json` beside it |
+| A theme for every vault | `~/.helenite/themes/My Theme/` |
+| A snippet | `snippets/` beside either `themes` folder, one `.css` file each |
+
+Helenite looks in the vault's folder first, then in yours. Then pick the theme in **Settings → Appearance**. The choice is saved in `appearance.json` as `cssTheme` and `enabledCssSnippets`.
+
+## Set colours for light and dark
+
+The body has the class `theme-light` or `theme-dark`, from **Base color scheme** in **Settings → Appearance** (Light, Dark, or Adapt to system). Put each scheme's colours under its class:
+
+```css
+.theme-light { --accent-h: 262; --accent-s: 60%; --accent-l: 55%; --background-primary: #fdfcff; }
+.theme-dark  { --accent-h: 262; --accent-s: 70%; --accent-l: 70%; --background-primary: #1b1822; }
+```
+
+`--accent-h`, `--accent-s` and `--accent-l` are the accent colour that `--interactive-accent`, links and toggles derive from.
+
+## Change Obsidian's variables first
+
+The design-system parts use only Obsidian's documented variables, such as `--text-muted`, `--interactive-accent` and `--size-4-2`. A theme that sets those already restyles every part, in plugins and apps alike. Change variables before you write class rules.
+
+## Set the hel variables
+
+Where Obsidian has no variable for something, a part uses a `--hel-*` one, whose default is an Obsidian variable:
+
+```css
+body {
+  --hel-segment-active-bg: var(--color-purple);
+  --hel-segment-active-fg: var(--background-primary);
+}
+```
+
+Declare `--hel-*` variables on `body`, `.theme-light` or `.theme-dark`, never on `:root`. They refer to theme variables defined on `body`, so on `:root` they resolve to nothing. The full list is under Variables in [STYLING.md](https://github.com/0snug0/helenite-extras/blob/main/docs/design-system/STYLING.md#variables).
+
+## Style a part by its class
+
+Every part's root element has a `hel-` class named after the part. Variants and states are `is-` classes. Where Obsidian has a class for the same thing (`mod-cta`, `mod-warning`, `clickable-icon`, `setting-item`, `callout`), the part carries it too, so Obsidian theme rules keep applying.
+
+```css
+.hel-badge { border-radius: 0; }
+.hel-button.is-link { text-decoration: underline; }
+```
+
+Select by the `hel-` class. `.mod-cta` alone matches every Obsidian button, not only Helenite's.
+
+## Check a theme
+
+1. Open the [Design System](/build/design-system) app. It draws every part in the current theme, and its Tokens page shows the variables' live values.
+2. Switch **Base color scheme** to check light and dark.
+3. Run the [design check](/build/design-check) on the theme's folder. For a theme it reports unknown `hel-` names, `--hel-*` variables on `:root`, literal colours in `hel-` rules, and Obsidian classes styled without a `hel-` class.
+
+## Know the cascade
+
+Later wins:
+
+1. Helenite's base theme: Obsidian's variable names with Helenite's own values, and the parts' CSS.
+2. Plugins' `styles.css`.
+3. The theme.
+4. Enabled snippets.
+
+The base theme is the package `@helenite/base-theme`. It is written from scratch: nothing in it is copied from Obsidian's stylesheet. Its font is Inter, embedded so that app frames, which have no network, draw it too.
+
+## What reaches micro-apps
+
+An app's frame loads the app base stylesheet, the design system, the app's `view.css`, then the theme and the enabled snippets. Helenite sets the resolved theme variables on the frame's `body`, and open apps update when you change the theme.
+
+- `theme: inherit` in `app.md` (the default): the app gets all of that.
+- `theme: isolate`: the app gets the variables and the design system, not the theme's own rules.
+
+## Settings
+
+A theme has no settings of its own. **Settings → Appearance** holds the theme choice, the snippets and **Base color scheme**.
+
+## Limits
+
+- An edit to `appearance.json` applies at once. An edit to `theme.css` does not: pick another theme and back, or restart.
+- A web font loaded by a theme works in Helenite's window but not inside apps: a frame allows fonts from `data:` and the app's own folder only.
+- An app's page background stays transparent, whatever a theme paints on `html` or `body`.
+
+## Related
+
+- [Appearance](/write/appearance)
+- [Design System](/build/design-system)
+- [Design check](/build/design-check)
+- [Community Hub](/build/community-hub)
+
+The long form is [themes.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/themes.md).
+
+**Where it lives**
+
+- `packages/base-theme`
+- `packages/create-helenite/templates/theme`

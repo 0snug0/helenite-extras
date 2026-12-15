@@ -1,0 +1,54 @@
+---
+title: "What Helenite is"
+description: "A markdown workspace, an agent workbench and an app platform in one desktop app."
+---
+
+Helenite is a desktop app for macOS that does three jobs in one window. It is a markdown workspace: a vault is a folder of plain `.md` files, and Obsidian plugins and themes run in it. It is an agent workbench: Claude Code, Codex and other command-line agents run in real terminals beside your notes, with a chat view, session notes and a work queue. And it is a small-app platform: an agent builds an app from your notes, and the app opens in a tab.
+
+Everything you write stays a file on your computer. Nearly every feature is a plugin you can turn off.
+
+## Why Helenite
+
+When you build something with a coding agent, the work spreads out: notes in one app, the terminal in another, the result somewhere you have to go and find. Helenite keeps the three in one place.
+
+- **If you know Obsidian**, a vault works the way you expect. It is a folder of markdown notes on your computer, with wikilinks, properties and community plugins. See [Coming from Obsidian](/help/obsidian) for what differs.
+- **If you know VS Code**, the Harness pane is the part you will recognize: terminals, agent sessions and git sit beside the files they work on, and an agent can see what you have open.
+- **If you build small apps with an agent**, the app lives in the same folder the agent works in. You scaffold it with `create-helenite`, change it by chat, and watch it reload in its tab. Read [The build loop](/build/vibe) for the whole cycle, and [Publishing and addresses](/build/publish) for giving an app a web address.
+
+## How it is laid out
+
+- **Vaults.** Each vault is a folder. You can have many and switch between them without restarting the app. A vault keeps its own layout, hotkeys and plugin settings.
+- **Your settings and each project's.** Settings has a switch at the top: **You** or **This project**. What you set under **You** applies to every vault and is kept in `~/.helenite`, a plain folder. A vault, which Helenite also calls a project, keeps only what differs in its own `.helenite` folder.
+- **The workspace.** Tabs and splits in the middle, a sidebar on each side, and the Harness pane at the bottom for terminals and agent sessions.
+- **Plugins.** The file explorer, quick switcher, terminal, work queue and web browser are all built-in plugins. Community plugins install beside them.
+
+## The five parts of these docs
+
+<CardGroup cols={2}>
+  <Card title="Get started" href="/start/install">
+    Install Helenite, create a vault, write and link notes, and start your first agent session.
+  </Card>
+  <Card title="Write" href="/write/index">
+    The editor, formatting, links, files, settings and plugins.
+  </Card>
+  <Card title="Agents" href="/agents/index">
+    Chat and terminal sessions, session notes, questions, permissions and agents that run by themselves.
+  </Card>
+  <Card title="Plan and ship" href="/ship/index">
+    The work queue, design docs, the built-in web browser, git and accounts.
+  </Card>
+  <Card title="Build" href="/build/index">
+    Make vault apps, plugins and themes, check them, and publish them.
+  </Card>
+</CardGroup>
+
+## What Helenite is not
+
+- It runs on macOS. There is no Windows or Linux build.
+- It is not a hosted service. Your notes are files on your computer, and Helenite has no sync of its own.
+- It does not include a model. Agent sessions use the command-line agents you have installed, such as Claude Code, with your own accounts.
+- Some Obsidian features are not there: graph view, a backlinks pane, Canvas, Sync and saved workspaces. [Coming from Obsidian](/help/obsidian) has the full list.
+
+## Next step
+
+Go to [Install and first run](/start/install), then follow the pages in order. The walkthrough takes you from an empty vault to a linked set of notes and a running agent session.

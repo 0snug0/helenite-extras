@@ -1,0 +1,103 @@
+---
+title: "Embeds"
+description: "Show another note, an image or a vault app inside a note."
+---
+
+An embed shows something else inside the note you are writing: the text of another note, an image from your vault, or a live vault app. The embedded thing is not copied. The note holds one line that points at it, so when the original changes, the embed changes with it.
+
+## Where embeds are drawn
+
+Note and image embeds are drawn in **Live Preview**. App embeds are drawn in Live Preview and in Reading view. Put the cursor on an embed's line to see and edit its markdown. See [Editing modes](/write/editor).
+
+## Embed a note
+
+Write a wikilink with an exclamation mark in front.
+
+```markdown
+![[Meeting notes]]
+```
+
+The whole note is drawn in place, with its formatting. The name is matched the same way as a link: the note's name is enough, and a path such as `Projects/Plan` picks one of two notes with the same name. See [Links](/write/links).
+
+If no note has that name, the embed reads `"Meeting notes" could not be found.`
+
+<Note>
+
+The first time a note is embedded after you open the vault, the embed can show as not found for a moment. Move the cursor onto the line and off again to draw it.
+
+</Note>
+
+## Embed an image
+
+Embed an image file from the vault the same way, with its extension.
+
+```markdown
+![[diagram.png]]
+```
+
+These image types are drawn: `png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`, `bmp` and `avif`. The file can be in any folder: see [Attachments](/write/attachments).
+
+For an image on the web, use a markdown image. This form is drawn in Reading view too.
+
+```markdown
+![Team photo](https://example.com/team.jpg)
+```
+
+## Embed a heading or a block
+
+You can write the heading or block after the note's name, as you would in a link.
+
+```markdown
+![[Meeting notes#Decisions]]
+![[Meeting notes#^action-items]]
+```
+
+Helenite accepts both forms and keeps them correct when the note is renamed, but it draws the whole note, not only that section. See Limits.
+
+## Embed an app
+
+A vault app can run inside a note. Use a code fence with the language `helenite-app` and the app's id after it.
+
+````markdown
+```helenite-app media
+```
+````
+
+Add options on the fence line as `key=value`, or as `key: value` lines inside the block. A line in the block wins over the same key on the fence line.
+
+````markdown
+```helenite-app media page=tv
+height: 420
+```
+````
+
+| Option | What it does |
+| --- | --- |
+| `view` | Which of the app's views to show, by its id |
+| `height` | The height of the embed in pixels |
+| Anything else | Passed to the app as a page parameter, such as `page: tv` |
+
+An app takes up to 10 parameters. A parameter name starts with a letter, and its value may hold letters, digits and `_ . : / -` only. Anything else is dropped.
+
+If the fence has no app id, the embed shows an error that asks for one. If the app cannot be shown, it says why. To build an app and find its id, see [Micro-apps](/build/apps).
+
+## Settings
+
+This feature has no settings.
+
+## Limits
+
+- **Reading view does not draw note or image embeds.** A `![[…]]` line shows nothing there. Web images written as `![alt](https://…)` and app embeds do show.
+- An embed with `#Heading` or `#^block` draws the whole note.
+- An embed cannot be resized: `![[diagram.png|300]]` does not set a width.
+- Audio, video and PDF files are not drawn as embeds.
+- An embedded note is read-only where it is embedded. Open the note to change it.
+- There is no list of the notes that embed a note.
+
+## Related
+
+- [Links](/write/links)
+- [Attachments](/write/attachments)
+- [Special code blocks](/write/blocks)
+- [Micro-apps](/build/apps)
+- [Editing modes](/write/editor)

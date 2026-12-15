@@ -1,14 +1,61 @@
 ---
-title: "Subagents and inbox"
-description: "Agents hand work to subagents, and results land in one inbox."
+title: "Subagents"
+description: "Watch the helper agents a Claude Code session spawns: what each is doing, how long it has run and what it returned."
 ---
 
-Work an agent delegates shows as its own run. The Agent Inbox collects what needs you: questions, results and failures.
+A Claude Code session can hand part of its work to a subagent: a helper with its own context that searches, reads or builds, then reports back. Several can run at once, and in a terminal they are easy to lose track of. The Sub-agents view lists each one as a card, with what it was asked, the tool it is using right now, how long it has run and what it returned. You watch here; you do not steer. The parent session decides when to spawn a subagent and what to do with its result.
 
-- Subagent runs
-- One inbox for everything waiting on you
+## Open it
 
-**Where it lives**
+- Click the **Sub-agents** icon in the rail, or run **Open sub-agents** from the [command palette](/write/command-palette). The view opens in the right sidebar.
+- Click the count in the status bar, such as "2 agents running". It shows only while a subagent runs.
 
-- `core-subagents`
-- `core-agent-inbox`
+## Watch a subagent work
+
+Each subagent gets a card as soon as it starts. A card shows:
+
+- Its description, or its type when it has none.
+- Whether it is running or done, and for how long.
+- The tool it last used and a short detail, such as the file or command.
+- How many tool calls it has made.
+
+Cards update as the subagent works. With no subagents, the view says "No sub-agents yet. They show up here when your agent spawns one."
+
+## Read what it was asked and what it returned
+
+- Open **Prompt** on a card to read the task the parent session gave it. It is folded by default. **Copy prompt** copies it.
+- When a subagent finishes, its card shows the result it sent back.
+- Click **Open session note** to go to the note of the session that spawned it.
+
+## Clear finished cards
+
+Click **Clear finished** in the view's header. Cards of running subagents stay.
+
+## Ask an agent to use subagents
+
+There is no button that starts a subagent. Ask in your prompt, for example "use subagents to check each package in parallel", or let Claude Code decide. What subagents exist, and which tools each has, comes from Claude Code and from the agent definitions in your project and your own Claude Code setup.
+
+A subagent is not a [reusable agent](/agents/reusable). A reusable agent is a saved setup that starts a whole session of its own; a subagent lives inside one session and ends with its task.
+
+## Where a subagent's questions go
+
+A subagent runs inside its parent session, so anything it needs from you arrives as that session's question or permission request. Answer it in the session's chat or from the [Inbox](/agents/inbox). The Inbox lists what waits for you, not what subagents finished: read results in this view.
+
+## Settings
+
+This feature has no settings.
+
+## Limits
+
+- Only Claude Code sessions report subagents. The view is fed by Claude Code's hooks; other harnesses show nothing here.
+- The view is read-only. You cannot stop, pause or message one subagent. Stop the parent session to stop them all.
+- A card keeps the first 4000 characters of the prompt and the first 2000 of the result. Read the session's chat for the rest.
+- Cards are not kept when you close the vault's window.
+
+## Related
+
+- [Chat over Claude Code](/agents/chat)
+- [Inbox](/agents/inbox)
+- [Reusable agents](/agents/reusable)
+- [Session notes](/agents/session-notes)
+- [Usage](/ship/usage)

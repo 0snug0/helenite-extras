@@ -1,0 +1,75 @@
+---
+title: "The queue from another device"
+description: "Read and file tickets from a phone or another computer, and answer sessions from the Claude app."
+---
+
+You can reach the Work Queue away from your desk in two ways. A remote publication puts the queue on a web page for your other devices, where you can read tickets, file new ones and reorder them. Remote Control lets you follow and answer the queue's sessions from the Claude app. Helenite keeps running on your computer in both cases: the other device only talks to it.
+
+## Open it
+
+- Remote page: in **Settings → Publishing**, click **Publish remote apps**, then open the publication's address on the other device.
+- Remote Control: turn on **Remote Control** in [Queue settings](/ship/queue-settings), then open the Claude app.
+
+## Publish the queue as a remote page
+
+1. Open **Settings → Publishing**. Publishing has to be set up first: see [Publishing and addresses](/build/publish).
+2. Click **Publish remote apps**.
+3. Give it a **Title**. It is shown to visitors.
+4. Under **Apps**, tick what the page carries. Each one is a tab: **Work queue**, **Agents** and **Sessions**. Sessions shows what was said in a session, so it starts off.
+5. Set **Work queue access**: **View** reads tickets. **Edit** also creates tickets and changes status and priority.
+6. Under **Who can see it**, choose who may open it. You can always open it yourself.
+7. Click **Publish**.
+
+You can change the apps and the access later in the publication's row.
+
+## Read tickets on the remote page
+
+The page lists every open ticket that is not archived. Tickets that are waiting for you come first, then those being prepared, built or tested, then Up next, then Backlog. Open a ticket to read its description.
+
+## File and change tickets remotely
+
+With **Edit** access you can:
+
+- Create a ticket with a title, an optional description and a priority from 0 to 5. It always starts in Backlog.
+- Change a ticket's title, description and priority.
+- Move a ticket to Backlog, Up next or Dropped.
+
+What the page refuses:
+
+| Ticket | What you can change |
+| --- | --- |
+| Waiting in Backlog or Up next | Title, description, priority and status |
+| Being prepared, built or tested, or waiting for you | Priority and description only |
+| Done or dropped | Nothing |
+
+If the ticket changed on your computer while you were editing, the page reads it again instead of overwriting it.
+
+## Answer sessions from the Claude app
+
+1. Turn on **Remote Control** in the queue's settings.
+2. New work sessions start with Remote Control, named by their ticket. An agent can also turn this on for itself.
+3. Open the Claude app, find the session by its ticket and answer there.
+
+For phone notifications, turn on **Push when actions required** in `/config` in Claude Code.
+
+If a session could not start with Remote Control, the ticket's log says so and the session runs without it.
+
+## Settings
+
+- **Send a design approval to your phone after** sends an unanswered design approval to the Claude app: see [Test, review and merge](/ship/queue-review#approve-from-your-phone).
+- **Remote Control** is a queue setting, off by default. See [Queue settings](/ship/queue-settings).
+- The remote page's **Apps**, **Work queue access** and audience are set per publication in **Settings → Publishing**. See [Access and domains](/build/publish-access).
+
+## Limits
+
+- Helenite must be open on your computer. If the queue is not running there, the page says the work queue is not running on the laptop.
+- From another device you cannot start a ticket, answer a ticket's question, mark one done or change one that is finished.
+- A title is at most 200 characters and a description at most 20,000.
+- The remote page does not show a ticket's log or its documents.
+
+## Related
+
+- [Publishing and addresses](/build/publish)
+- [Access and domains](/build/publish-access)
+- [Test, review and merge](/ship/queue-review)
+- [Published apps on a phone](/build/mobile)

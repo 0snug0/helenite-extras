@@ -1,19 +1,92 @@
 ---
 title: "Work Queue"
-description: "Tickets that agents pick up, with a log you can read."
+description: "One board of tickets that agents work through, a few at a time."
 ---
 
-A queue of tasks, each with a status, a log and the branch it was built on. You can comment on a ticket and an agent carries on from there.
+The Work Queue is one app-wide queue of tickets. Each ticket is a markdown note with a description and a log. While the queue runs, it starts agent sessions on tickets by itself, each on its own branch, and moves each ticket along as the work is prepared, built, tested and merged. Use it when you want work done without watching every session.
 
-- Tickets with a readable log
-- Agents work a ticket on its own branch
+The tickets live in your Helenite folder (`~/.helenite`), not in any one vault, so every project window reads the same queue. The board shows **This project** by default. Switch to **All projects** at the top of the board to see every project's tickets.
 
-**Where it lives**
+## Open it
 
-- `core-work-queue`
+- Click the **Work queue** icon in the ribbon.
+- Run **Work queue: Open board** from the [command palette](/write/command-palette).
+- Run **Work queue: Add widget to left sidebar** or **Work queue: Add widget to right sidebar** for a compact list of what needs you, what is working and what is up next.
 
-**Design approvals on your phone**
+## Read the board
 
-- A ticket session that asks for a design approval is switched to Claude Remote Control, and the approval tab shows a countdown badge.
-- With no answer after `approvalMobileFallbackSeconds` (default 300), the host pushes the question, the options and an image of each `mockup` block in the doc (up to 4) to the Claude mobile app, once.
-- Answer on the desktop or the phone: the first answer wins and the session carries on. Chats are unchanged.
+The board has four lanes. Work flows from left to right.
+
+| Lane | What is in it |
+| --- | --- |
+| **Backlog** | Ideas. The queue does not start these, unless one blocks a ticket in Up next. |
+| **Up next** | Tickets you approved, in the order they will run. They are prepared here. |
+| **Working** | Tickets with a session building them, or in testing. |
+| **Done** | Finished tickets. |
+
+**Show dropped** and **Show archived** in the header add the **Dropped** and **Archived** lanes. Only a done or dropped ticket can be archived.
+
+Each card shows the ticket's priority, a strip of the stages of its track, and a condition such as **Queued**, **Writing spec**, **Ready to build**, **Running**, **Waiting for room**, **Blocked**, **Paused for load**, **Sent back**, **Asked you** or **Out of retries**.
+
+A ticket that needs you does not move to a lane of its own. It stays where it is, marked **Needs you**, and also shows in the [Inbox](/agents/inbox).
+
+## Follow the life of a ticket
+
+Under the four lanes a ticket goes through these states:
+
+1. **Backlog**: parked.
+2. **Ready**: in Up next, waiting to be prepared.
+3. **Preparing**: the queue checks whether it needs a spec, a design or a missing detail. Where it does, a design session writes it into the ticket.
+4. **Engineering Ready**: prepared, waiting for a free session slot.
+5. **Doing**: a work session builds it on its own branch. The card says **Running**.
+6. **Testing**: the tests run and the change merges.
+7. **Done**, or **Needs you** when a question, a failed test or a stalled session needs your decision.
+
+Which of these steps a ticket takes depends on its track: see [Initiatives and tracks](/ship/queue-initiatives).
+
+## Start, pause or stop the queue
+
+The control at the top left of the board has three buttons:
+
+- **Start queue**: the queue starts sessions on its own. The first time, a **Start the queue** dialog says how many sessions run at once and which agent and permission mode they use.
+- **Pause queue (finish running tasks)**: nothing new starts. Running sessions finish.
+- **Stop queue and all running tasks**: closes the open work and design sessions and returns their tickets.
+
+To run one ticket without waiting, open it and click **Start now**. This works even while the queue is off.
+
+## Move a ticket
+
+- Drag a card to **Backlog**, **Up next**, **Done** or **Dropped**.
+- Or open the ticket and use its menu: **Move to Up next**, **Move to Backlog** or **Drop**.
+
+Only the queue moves a ticket into **Working**. A ticket in Working can only be moved to Done or Dropped.
+
+## Arrange the board
+
+- **Configure board** sets a **Sort** and a **Group by** for each lane. This changes only how this vault shows the lane, not the order the queue works in. **Reset to defaults** puts it back.
+- The layout switch shows the tickets as a board or as a list.
+- **Search descriptions** makes the search look in ticket descriptions as well as titles.
+
+The line under the header shows the computer's load: **CPU** and **Memory** in percent, the session slots in use, and how many tickets wait for room.
+
+## Review the queue
+
+**Review queue** asks the manager agent to look over the open tickets of what the board shows: this project, or all projects. It flags stale ones, suggests a priority or a model, and archives finished tickets nobody has needed for a while. It never closes, deletes or reorders a ticket. The same review runs each night and after a ticket is done.
+
+## Settings
+
+See [Queue settings](/ship/queue-settings).
+
+## Limits
+
+- Desktop only. The queue needs the Agents plugin: its worker and manager are [reusable agents](/agents/reusable).
+- There is one queue for the whole app. A window that cannot find your Helenite folder shows no queue.
+- Dragging does not reorder a lane that is sorted or grouped in **Configure board**.
+
+## Related
+
+- [Write and order tickets](/ship/queue-tickets)
+- [Test, review and merge](/ship/queue-review)
+- [Initiatives and tracks](/ship/queue-initiatives)
+- [The queue from another device](/ship/queue-remote)
+- [Reusable agents](/agents/reusable)

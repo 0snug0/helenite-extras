@@ -1,0 +1,125 @@
+---
+title: "App API reference"
+description: "Every call on the api object a micro-app receives: notes, storage, network, secrets, the workspace, dialogs and the view."
+---
+
+A micro-app's view is an ES module. Helenite imports it and calls its default export with the element to draw into and an `api` object. Every call on `api` is a message to Helenite, checked against the app's manifest and your approval. A refused call rejects with an error, most with a `code`.
+
+```js
+export default async function mount(root, api) {
+  const notes = await api.notes.query({ from: "Books/**/*.md" });
+  root.textContent = `${notes.length} books`;
+  return () => { /* runs when the view closes */ };
+}
+```
+
+The long form, with limits and error codes for each call, is [vault-apps.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/vault-apps.md#the-capability-api).
+
+## Read-only values
+
+| Value | What it is |
+|---|---|
+| `api.version` | The API version, `1`. |
+| `api.app` | `{ id, name, version }` of the app. |
+| `api.settings` | The app's settings from its manifest, with the vault's values. Frozen. |
+| `api.view.id`, `api.view.placement` | The view, and where it is: `tab`, `embed`, `sidebar`, `dock` or `job`. |
+| `api.view.params` | The params the view was opened with. A frozen object, empty when there are none. |
+
+## The view and its history
+
+| Call | What it does |
+|---|---|
+| `api.view.page(params, { replace })` | Tells Helenite the app moved to another screen, so the tab's Back and Forward walk it. Use `replace: true` for the screen shown on load. |
+| `api.view.onNavigate(cb)` | `cb(params)` runs when Back, Forward or a link hands the open view new params. Returns an unsubscribe. |
+| `api.view.onPlacement(cb)` | Runs after the tab moved to another pane. Returns an unsubscribe. |
+
+Every app must report its screens with `api.view.page`. Never draw a Back button.
+
+## Notes and files
+
+| Call | Needs |
+|---|---|
+| `api.vault.read(path, { version })` | A matching `vault.read` glob. With `version: true` it resolves `{ text, version }`. |
+| `api.vault.write(path, text, { ifVersion })` | A matching `vault.write` glob. With `ifVersion` it lands only if the file is still at that version. |
+| `api.vault.readBytes(path)`, `api.vault.writeBytes(path, data, { ifVersion })` | The same globs. For images and other binary files, up to 10 MB. |
+| `api.vault.list(glob)` | `vault.read`. |
+| `api.notes.query({ from, where })` | `vault.read`. Resolves a list of `{ path, basename, frontmatter, mtime }`. |
+| `api.notes.update(path, patch)` | `vault.write`. Patches a note's properties. `null` deletes a key. |
+| `api.files.pickFolder()`, `api.files.list`, `api.files.read`, `api.files.write` | The `folders` permission. A folder outside the vault that the user picks. Files up to 10 MB. |
+
+## Storage, network and secrets
+
+| Call | Needs |
+|---|---|
+| `api.store.get(key)`, `set(key, value)`, `delete(key)`, `all()` | Nothing. The app's own JSON store. |
+| `api.net.fetch({ url, method, headers, body })` | The origin in `net`. Resolves `{ status, headers, text, json }`. A status of 400 or more rejects unless you pass `throw: false`. `as: "bytes"` resolves a `Uint8Array`, up to 10 MB. |
+| `api.secrets.status()` | Resolves a map of each declared secret name to whether it is set. |
+| `api.secrets.prompt(name)` | Opens Helenite's own dialog to save a declared secret. Resolves `true` when saved. |
+| `api.secrets.import(name)` | Fills a secret from the keychain item its `from` names. |
+
+`api.net.fetch` runs in Helenite's main process, so CORS does not apply. To send a secret, write `{{secret:NAME}}` in the URL, a header or a string body. Helenite fills it in, only for the hosts the secret is bound to:
+
+```js
+const r = await api.net.fetch({
+  url: "https://api.example.com/books",
+  headers: { Authorization: "Bearer {{secret:EXAMPLE_TOKEN}}" },
+});
+```
+
+There is no call that reads a secret's value.
+
+## The workspace
+
+| Call | Needs |
+|---|---|
+| `api.workspace.openNote(path)` | `vault.read` for the path. |
+| `api.workspace.openUrl(url)` | Nothing. `http` and `https` links only. |
+| `api.workspace.reveal(path)` | `vault.read` and a click. Shows the file in Finder. |
+| `api.workspace.openApp(id, { params })` | The id in `uses.opens`, or the app's own id. |
+| `api.workspace.openInbox()` | `inbox` in the manifest. Opens the Inbox cut down to this app's items. |
+
+## Dialogs and other host UI
+
+| Call | What it does |
+|---|---|
+| `api.ui.modal(spec)` | A dialog drawn by Helenite and labelled with the app. Resolves `{ action, values }`. No secret fields. |
+| `api.ui.menu(spec)` | A menu at a point in the frame. Resolves the picked id or `null`. |
+| `api.ui.notice(text, { kind, timeoutMs })` | A notice. `kind` is `info`, `success` or `error`. `api.notify` is the same call. |
+| `api.ui.icons(names)` | The shapes of up to 100 Lucide icons. |
+| `api.ui.copy(text)`, `api.ui.copy({ png })` | Writes the clipboard, on a click. |
+| `api.ui.readClipboard()` | The `clipboard` permission. |
+| `api.ui.systemNotification(title, body)` | The `notifications` permission. Resolves `false` while Helenite is in front. |
+| `api.ui.print({ svg, widthMm })` | The system print dialog for an SVG up to 1 MB. |
+| `api.ui.saveFile({ name, data, encoding })` | The system save dialog. `encoding` is `utf8` or `base64`. Up to 10 MB. |
+| `api.ui.overlay(on)` | Lifts the frame over the whole window under a strip that names the app. Prefer `api.ui.modal`. |
+
+The UI kit's `confirm`, `prompt`, `choose`, `form`, `menu` and `notice` build these specs for you. See [Design System](/build/design-system).
+
+## Connectors, data, agents and other apps
+
+| Call | Needs |
+|---|---|
+| `api.connectors.radarr.getQueue()` and the like | The connector's id in `connectors`. See [Connectors](/build/connectors). |
+| `api.data.list(contract)`, `api.data.act(contract, action, record)`, `api.data.contracts()` | The contract in `data`. |
+| `api.browser.run(action, inputs)` | The saved browser action's id in `browser`. |
+| `api.agent.ask(text)` | `agent: true`. Pastes the text into your agent session. |
+| `api.agent.complete(prompt, { model, effort })` | `agent: true`. Resolves the model's reply. One shot, no tools. |
+| `api.inbox.set(items)`, `list()`, `open(id)`, `onChange(cb)` | `inbox` kinds. The app's own items in the Inbox, at most 200. |
+| `api.apps.call(app, name, args)` | The call in `uses.calls`. |
+| `api.calls.handle(name, fn)` | Only in the app's service script: answers a call in `provides.calls`. |
+| `api.permissions.query(name)`, `api.permissions.request(name)` | A name listed under `permissions`. Resolves `granted`, `denied` or `prompt`. |
+| `api.log(...)` | Nothing. Logs a line: to the console in a view, to the run's log in a job. |
+
+## Limits
+
+- A view cannot reach the network, Node or Helenite's own window. `api` is the only way out of the frame.
+- A background job gets the same `api`, but no opt-in permission and no `api.workspace.reveal`.
+- A published app gets a smaller `api`. See [Published apps on a phone](/build/mobile).
+- The types are in `packages/apps-runtime/src/sandbox/api.d.ts` in the app's source.
+
+## Related
+
+- [App manifest reference](/build/app-manifest)
+- [Micro-apps](/build/apps)
+- [Jobs and secrets](/build/app-jobs)
+- [Inbox](/agents/inbox)

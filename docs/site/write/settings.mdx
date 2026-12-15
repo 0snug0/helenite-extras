@@ -1,0 +1,164 @@
+---
+title: "Settings"
+description: "Every tab of the Settings window, in the order the app shows them, and what each setting changes."
+---
+
+Settings is a window of its own. It holds your options, the options of the vault you opened it from, and a page for every plugin that has options. Settings calls a vault a project. This page lists its pages in sidebar order.
+
+## Open it
+
+- Press Cmd+, or run **Open settings** from the [command palette](/write/command-palette).
+- Click the **Settings** button on the left ribbon.
+- With no vault open, click **Settings** on the **Open a folder** screen. This window has only your settings.
+
+Each vault has its own Settings window. The sidebar groups pages under **Options**, **Core plugins** and **Community plugins**.
+
+## You and This project
+
+A switch at the top of the window chooses whose settings the pages edit. The window opens on **This project**.
+
+- **You** edits your own settings. Every vault follows them unless it sets its own value. They are saved in `config.json` in your Helenite folder, `~/.helenite`.
+- **This project** edits this vault only. Each row shows the value in use and where it comes from: **From your settings** or **Changed for this project**. A changed row has a **Use your value** button that drops the vault's own value.
+
+A vault's values are saved in `.helenite/config.json` in the vault, which holds only what differs from yours. The vault's value wins over yours, and yours wins over the built-in one.
+
+Some pages show under one side only. What every vault shares, such as accounts and secrets, is changed under **You**. See [Vaults](/write/vaults).
+
+## General
+
+Under **This project**, **Project** shows the vault's **Name** and **Location**. Under **You**, **About** shows the **Version**.
+
+Under **Files and links**:
+
+- **Default location for new notes**: **Vault folder** (default), **Same folder as current file** or **In the folder specified below**.
+- **Folder to create new notes in**: the folder for the third choice. Shown only when it is picked.
+- **Automatically update internal links**: rewrites links when a file is renamed or moved. On by default. See [Links](/write/links).
+- **Confirm file deletion**: asks before a file is deleted. On by default.
+- **Deleted files**: **Move to system trash** (default), **Move to vault .trash folder** or **Permanently delete**. See [File explorer](/write/files).
+
+Under **This project**, **Git** has one switch, **Keep Helenite and agent files out of git**. While it is on, Helenite keeps a block of rules in the vault's `.gitignore` up to date.
+
+## Appearance
+
+- **Base color scheme**: **Adapt to system** (default), **Dark** or **Light**.
+- **Themes**: a theme from the themes folder, or **None (built-in)**.
+- **Font size**: the text size, 12 to 24. The default is 16.
+- **CSS snippets**: one switch for each `.css` file in the vault's `.helenite/snippets` folder. Shown under **This project** only.
+
+See [Appearance](/write/appearance).
+
+## Plugins
+
+One switch for each plugin, in two sections: **Built in** and **Community**. Under **You** the switch is your choice for every vault. Under **This project** it is this vault's choice. Under **You**, **In every project** opens a table of every community plugin in every vault. See [Built-in plugins](/write/core-plugins) and [Community plugins](/write/community-plugins).
+
+## Claude and harnesses
+
+The page is named **Claude & harnesses**. It lists the harnesses Helenite knows, then:
+
+- **Default harness**: what Cmd+T opens in the Harness pane.
+- **Remote Control**, **Open sessions as a chat**, **Agent and queue sessions as a chat** and **Ask before opening links**: how new sessions start and show.
+- **Font size**, **Scrollback lines** and **GPU rendering (WebGL)**: the terminal's display.
+
+See [Terminal](/agents/terminal) and [AI Harness](/agents/harness).
+
+## Hotkeys
+
+Lists every command with its hotkey. Type in **Filter commands…** to find one, then set, change or remove its keys. It shows under both **You** and **This project**. See [Hotkeys](/write/hotkeys).
+
+## New tab
+
+What an empty tab shows. Shown under **This project** only. See [Tabs, splits and sidebars](/write/workspace).
+
+- **Style**: **List** or **Search (like a browser home page)**.
+- **Show the logo** and **Show the title**: show or hide each.
+- **Title**: your own title. Empty uses "No file is open".
+- **Buttons**: a switch each for **Create new note**, **Open a file** and **Start a new chat**, then your own. **Add a command** and **Add a link** add more.
+
+## Accounts
+
+Under **You**: the accounts you connected, the vaults each one may be used in, and **Account types**. See [Accounts](/ship/accounts).
+
+## Secrets
+
+The names of the secrets saved for the vault and its apps. Set or delete each; values go to the system keychain and are never shown again. Under **You** it also sets which vaults may use a secret. See [Jobs and secrets](/build/app-jobs).
+
+## Data sources
+
+Shown when Settings is open for a vault. Sets which connector answers each kind of data the vault's notes ask for, such as calendar events or mail. See [Connectors](/build/connectors).
+
+## Design system
+
+A page of every interface part Helenite's design system offers. See [Design System](/build/design-system).
+
+## Projects
+
+Shown under **You**. Lists every vault Helenite knows, each with a button to remove it from Helenite and one to delete it. Close an open vault first. See [Vaults](/write/vaults).
+
+## Agent inbox
+
+This and the pages below are under **Core plugins** in the sidebar. A built-in plugin's page shows under both **You** and **This project** unless it says otherwise.
+
+- **Notify when Helenite is not focused**: a system notification when an agent needs your input.
+- **Open questions in a dialog**: shows a waiting question over the app. Off, you go to it in its chat or tab.
+
+See [Inbox](/agents/inbox).
+
+## Agents
+
+The list of agents, with **New agent** and **Open Agent manager**. See [Reusable agents](/agents/reusable).
+
+## Apps
+
+**Permissions for all apps**: **Ask**, **Always allow** or **Block** for each permission an app can list, such as **Any website**, **Camera** and **Location**. An app's own setting wins. See [Micro-apps](/build/apps).
+
+## Browser
+
+Sections from **This vault** and **Browsing** to **Extensions** and **Stored data**. Extensions, scripts and stored data are shared, so they change under **You**. See [Browser settings](/ship/browser-settings).
+
+## Files
+
+- **Show question files**: shows agent question files in the file explorer. Off by default.
+
+## Latest files
+
+- **Number of files**: rows per list. The default is 30.
+- **Excluded paths**: one pattern per line.
+
+See [Latest files](/write/latest-files).
+
+## Properties
+
+- **Properties in reading view**: **Hidden**, **Collapsed** or **Shown**.
+- **Properties in Live Preview**: the same three choices. Source mode always shows the raw YAML.
+
+See [Properties and boards](/write/properties).
+
+## Publishing
+
+Sections **Server**, **Published**, **People** and **Sign-in**. See [Publishing and addresses](/build/publish) and [Access and domains](/build/publish-access).
+
+## Setup
+
+Shown under **You**.
+
+- **Run setup again**: goes through harnesses, the harness policy and your settings again.
+- **Agent tools**: checks that agent sessions get Helenite's tools. See [Agent tools setup](/agents/setup).
+
+## Work queue
+
+**Queue running**, **Sessions at once per repository**, **Worker agent**, **Manager agent** and the rest of the queue's options. Under **You**, every vault follows them unless it sets its own. See [Queue settings](/ship/queue-settings).
+
+## Limits
+
+- There is no Editor page, and no control for the attachment folder. See [Attachments](/write/attachments).
+- Templates and Daily notes have no page. Their options are files in the vault's `.helenite` folder. See [Templates and Daily notes](/write/templates).
+- Accounts and secrets are never written to a `config.json`.
+- A community plugin's own settings page opens in the vault's window, not in the Settings window.
+
+## Related
+
+- [Vaults](/write/vaults)
+- [Built-in plugins](/write/core-plugins)
+- [Community plugins](/write/community-plugins)
+- [Hotkeys](/write/hotkeys)
+- [Appearance](/write/appearance)

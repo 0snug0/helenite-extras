@@ -1,55 +1,125 @@
 ---
 title: "Accounts"
-description: "Connect GitHub, GitLab, Google, Apple, AWS, GCP and mail."
+description: "Connect GitHub, GitLab, Google, iCloud, AWS, GCP and mail once, and choose which vaults may use each."
 ---
 
-Accounts are set up once and shared with the plugins and agents you allow, so a tool can use a connection without handling the secret.
+An account is a connection to an outside service that you set up once in Helenite. Plugins, apps and agents in the vaults you choose can then use it without ever handling the secret: the token or sign-in stays in the app's main process. Use accounts to let an agent read your pull requests, an app show your calendar, or a session use one cloud profile and no other.
 
-- GitHub, GitLab, Google, Apple
-- AWS, GCP and IMAP mail
+## Open it
 
-**Where it lives**
+Open **Settings** and choose **Accounts**.
 
-- `core-account-github`
-- `core-account-gitlab`
-- `core-account-google`
-- `core-account-apple`
-- `core-account-aws`
-- `core-account-gcp`
-- `core-account-imap`
-- `packages/accounts`
+- Under **You**, the page lists every account and decides which projects may use each.
+- Under **This project**, the page lists the accounts available to this project. See [Settings](/write/settings).
+
+## Add an account
+
+1. Under **You**, click **Add account** and pick a type.
+2. Fill in the type's form (see the table), and give the account a **Label**, for example `Work GitHub`.
+3. Connect. The account appears as a card with its status: **Connected**, **Needs reconnect** or **Error**.
+
+| Type | What you give it | What it is for |
+| --- | --- | --- |
+| **GitHub** | A fine-grained token, and the **Permissions** it holds | Code, issues and pull requests |
+| **GitLab** | A personal access token, the **Permissions**, and a **Server** for a self-hosted GitLab (empty for gitlab.com) | Code, issues and merge requests |
+| **Google** | A sign-in through your own OAuth client, and the **Services**: **Mail**, **Calendar** | Gmail and Google Calendar |
+| **Apple** (iCloud) | **Email**, an **App-specific password**, and the **Services** | iCloud Mail and Calendar |
+| **IMAP** | **Email**, **Password**, **IMAP host**, **Port**, **Use TLS**, and an optional **CalDAV URL** (needed for Calendar) | Any mail server |
+| **AWS** | A profile picked from `~/.aws` | The AWS CLI in the vaults you choose |
+| **GCP** | **Sign in with gcloud** | The gcloud CLI in the vaults you choose |
+
+For GitHub and GitLab, the **Permissions** list says what the token is asked to be able to do: **Code: read**, **Issues: read**, **Pull requests: read**, **Issues: create, comment, edit, close**, **Pull requests: open and comment**, and **Code: read and write, including pushing to any branch**, which is marked high risk. Give the token only the permissions you tick. **Replace token** swaps in a new one later.
+
+For Google, **Allow changes** is off by default: Helenite can read mail, create drafts and read the calendar. On, it can also label, archive and trash mail, and create, edit and delete events.
+
+## Choose which vaults may use an account
+
+Under **You**, each account card has:
+
+- **All vaults**: every vault may use it, including vaults you create later.
+- **Vaults**: tick the vaults that may use it. Unticking one vault under **All vaults** turns it into a list of today's vaults, so later vaults are no longer included.
+
+A vault you give an account to gets full access to it: everything its credential can do. There is nothing finer to pick per vault, so limit what the credential itself can do.
+
+## Use accounts in one project
+
+Under **This project**, the **Accounts** page lets you:
+
+- **Connect your own account**: add an account that only this vault may use. AWS and GCP accounts can only be added under **You**.
+- **Remove from this vault**: this vault can no longer use the account. Only Settings under **You** can give it back.
+- **Delete account**: for an account this vault connected and still manages.
+
+To change which projects may use an account, use the button that opens **Accounts** under **You**.
+
+## Keep a cloud profile to chosen vaults
+
+An AWS profile or a gcloud sign-in on your computer can normally be used by any program, so by any vault.
+
+- **AWS**: **Move and enforce** moves the profile out of `~/.aws` so only the vaults you choose can use it. A backup is saved next to the original. **Add without enforcing** lists it but leaves it usable everywhere. When you remove the account you can put the profile back.
+- **GCP**: **Also sign this account out of your default gcloud** does the same for a gcloud sign-in. Until you do, any vault can use that identity.
+
+This stops other vaults from using the identity through the CLIs' normal routes. It does not stop a program running as you from reading Helenite's files.
 
 ## Set up a Google OAuth client
 
-A Google account signs in through your own Google OAuth client. You create it once, in Google Cloud Console, and every Google account you add uses it. Helenite asks for it on the **Connect Google** page (Settings → Accounts → Add account → Google), and only in Home.
+A Google account signs in through your own Google OAuth client. You create it once, in Google Cloud Console, and every Google account you add uses it. Helenite asks for it on the **Connect Google** page: in Settings, under **You**, open **Accounts → Add account → Google**.
 
 <Steps>
 <Step title="Create a Google Cloud project">
+
 Open [Google Cloud Console](https://console.cloud.google.com/projectcreate) and create a project, for example "Helenite". Any name works.
+
 </Step>
 <Step title="Enable the APIs">
-In **APIs & Services → Library**, enable the **Gmail API** and the **Google Calendar API**. Enable only the ones you will use. Calendar reads use the scope `https://www.googleapis.com/auth/calendar.readonly`.
+
+In **APIs & Services → Library**, enable the **Gmail API** and the **Google Calendar API**. Enable only the ones you will use.
+
 </Step>
 <Step title="Configure the OAuth consent screen">
+
 In **APIs & Services → OAuth consent screen** (called **Google Auth Platform** in newer consoles), choose **External** (or **Internal** for a Workspace organisation), enter an app name and your email, and save. While the app is in **Testing**, add your own Google address under **Test users**.
+
 </Step>
 <Step title="Create an OAuth client of type Desktop app">
+
 In **APIs & Services → Credentials** (or **Clients**), choose **Create credentials → OAuth client ID**, set **Application type** to **Desktop app**, name it, and create it.
+
 </Step>
 <Step title="Paste the Client ID and secret">
+
 Copy the **Client ID** (it ends in `.apps.googleusercontent.com`) and the **Client secret** into the Connect Google page, then choose **Connect Google**.
+
 </Step>
 </Steps>
 
-**Authorized JavaScript origins and Redirect URIs**
-
-- **Authorized JavaScript origins** list the websites allowed to start a sign-in from a browser page. Helenite signs in from the desktop app, not a website, so it uses none.
-- **Authorized redirect URIs** list the addresses Google may send you back to after you sign in. Helenite listens on `http://127.0.0.1:<port>/callback`, with a new free port for each sign-in.
-- A **Desktop app** client does not show either field: Google accepts any `127.0.0.1` port for it. That is why Helenite needs a Desktop app client.
-- A **Web application** client does not work. It needs each redirect URI written exactly, port included, and the port changes every time.
+Helenite listens on `http://127.0.0.1:<port>/callback`, with a new free port for each sign-in. A **Desktop app** client accepts any `127.0.0.1` port, which is why Helenite needs that type. A **Web application** client does not work: it needs each redirect URI written exactly, port included, and the port changes every time.
 
 <Warning>
+
 While the consent screen is in **Testing**, Google signs you out every 7 days, and only the test users you listed can sign in. Work (Workspace) accounts may be blocked by your admin.
+
 </Warning>
 
-If a connector reports "set up your Google OAuth client in Settings → Accounts → Add account → Google first", no client is saved yet: follow the steps above.
+## Remove or reconnect an account
+
+- **Reconnect** signs in again when an account shows **Needs reconnect**.
+- **Remove** deletes the stored sign-in, and every vault loses access.
+
+## Settings
+
+The **Account types** section under **You** has one switch per built-in type: GitHub, GitLab, Google, Apple, AWS, GCP and IMAP. A type that is turned off keeps its accounts, but they cannot be used and no new one can be added.
+
+## Limits
+
+- Access is all or nothing per vault: a vault with an account can do everything its credential can.
+- Enforcing an AWS or GCP identity is a guard rail, not a sandbox.
+- A Google client in **Testing** signs you out every 7 days.
+- Community plugins can add their own account types. Such an account can be reconnected and removed only while its plugin is loaded.
+
+## Related
+
+- [Git manager](/ship/git)
+- [Connectors](/build/connectors)
+- [Permissions](/agents/permissions)
+- [Vaults](/write/vaults)
+- [Usage and logs](/ship/usage)

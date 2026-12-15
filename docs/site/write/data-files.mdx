@@ -1,0 +1,88 @@
+---
+title: "Data files"
+description: "Open JSON, YAML, TOML, XML and INI files as a tree you can read and edit, with the source beside it."
+---
+
+Data files are the configuration and data files that sit in a vault beside your notes. Helenite opens them in their own view: a formatted tree that you can fold, and a source editor for the raw text. Use it to read an app's settings file, fix a value, or check that a file still parses.
+
+## Open it
+
+Click the file in the [file explorer](/write/files). These extensions open in the data file view:
+
+| Format | Extensions |
+| --- | --- |
+| JSON | `json`, `jsonc`, `json5`, `geojson`, `webmanifest`, `ipynb` |
+| YAML | `yaml`, `yml` |
+| TOML | `toml` |
+| XML | `xml`, `plist`, `xsd`, `xsl`, `xslt`, `rss`, `atom`, `kml`, `gpx`, `csproj`, `resx` |
+| INI | `ini`, `cfg`, `conf`, `properties`, `editorconfig` |
+
+The bar at the top of the view has two modes, **Formatted** and **Source**, and the buttons **Expand all** and **Collapse all**.
+
+## Read a file as a tree
+
+In **Formatted**, each key is a row. Objects and lists show how much they hold, and the top two levels start open.
+
+- Click a row to open or close it.
+- Click **Expand all** or **Collapse all** to open or close every level.
+- Click a key to copy its path, such as `servers[0].port`, to the clipboard.
+- A list or object with more than 200 entries shows the first 200, then a row such as `Show 200 more of 350` for the rest.
+
+JSON files may contain comments and trailing commas.
+
+## Edit a value in the tree
+
+Tree editing works for JSON and YAML. The rest of the file, including comments and layout, stays as written.
+
+1. Click a value.
+2. Type the new value and press Enter. Press Escape to cancel.
+
+A value keeps its type. If you type text where a number is, Helenite says the value is not valid and changes nothing.
+
+To add or remove entries, hover over a row:
+
+- **+** (Add an entry) on an object asks for a key and then a value. On a list it asks for the value only. `true`, `false`, `null` and numbers keep their type; anything else is text.
+- **×** (Delete) removes the entry.
+
+Changes are saved to the file as you make them.
+
+## Edit the source
+
+1. Switch to **Source**, click the view's **Switch between formatted and source** button, or run **Data files: Switch between formatted and source** from the [command palette](/write/command-palette).
+2. Edit the text. The editor has syntax colours, line numbers, folding, search and undo.
+
+The line under the editor names the format and shows **Valid** or the first parse error.
+
+```yaml
+name: reading-list
+schedule:
+  every: 1h
+sources:
+  - Books/
+  - Articles/
+```
+
+## Fix a file that does not parse
+
+A file with a syntax error opens in **Source**. If you switch to **Formatted**, Helenite shows the error and a **Fix in Source** button. Correct the text until the status line reads **Valid**, then switch back.
+
+## Settings
+
+This feature has no settings.
+
+## Limits
+
+- TOML, XML and INI files are read-only in the tree, so their comments and layout are not rewritten. Edit them in **Source**.
+- The tree cannot rename a key or reorder entries. Do that in **Source**.
+- `json5` files are read by the same parser as JSON with comments.
+- In XML, attributes appear with an `@` before the name and an element's text appears as `#text`.
+- CSV and other table files are not opened by this view.
+- Switching between **Formatted** and **Source** is not a step in the tab's Back and Forward history. The mode is remembered with the tab.
+
+## Related
+
+- [File explorer](/write/files)
+- [Properties and boards](/write/properties)
+- [Attachments](/write/attachments)
+- [App manifest reference](/build/app-manifest)
+- [Built-in plugins](/write/core-plugins)

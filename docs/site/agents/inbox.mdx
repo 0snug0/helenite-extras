@@ -1,0 +1,71 @@
+---
+title: "Inbox"
+description: "Everything that waits for you in one list: agent questions, permission requests, tickets and waiting runs."
+---
+
+The Inbox is one list of everything that waits on you. It holds the questions and permission requests your agent sessions ask, the work queue tickets that need you, and what your saved agents leave for you, such as a run that waits for a click. With several sessions working at once, it is how you see who is blocked and answer them in turn without hunting through tabs.
+
+## Open it
+
+- Click the **Agent inbox** icon in the rail, or run **Open agent inbox** from the [command palette](/write/command-palette). The Inbox opens in the right sidebar.
+- Rest the pointer on the rail icon for a peek: the same groups and rows in a popover, with **Open inbox** at the bottom. It opens only when something waits.
+- Click the waiting count in the status bar, or press `Cmd+Shift+A`, to answer the next question.
+
+## Read the list
+
+Rows are grouped by where they came from, always in this order:
+
+| Group | What is in it |
+| --- | --- |
+| **Chats** | Questions from sessions you started yourself. |
+| **Tickets** | Questions from work queue sessions, and tickets that need you. |
+| **Agents** | Questions from a saved agent's sessions, proposals, waiting runs and agents that need a project. |
+| **Apps** | Questions from sessions a vault app started. |
+
+A question row is titled with its chat, ticket, agent or app, and marked **Asks you** or **Asks permission**. Hover a row for more: an agent's row says what started it, for example "started on a schedule".
+
+## Answer what waits
+
+1. Click **Open** on a row. With **Open questions in a dialog** on, the question opens over the app; otherwise you go to it in its chat or tab.
+2. Answer the card. See [Interactive questions](/agents/ask) and [Permissions](/agents/permissions).
+3. In the dialog, click **Submit & next** to go straight to the next question, or **Snooze** to set this one aside for 15 minutes.
+
+A question row's menu has **Go to chat**, which opens the session instead of the card.
+
+Rows from agents have their own buttons: **Run** or **Dismiss** for a waiting run, **Open in editor** or **Dismiss** for a proposal, and **Pick a project** for an agent that needs one. See [Reusable agents](/agents/reusable).
+
+## Notice a question without the Inbox
+
+Helenite shows that something waits in several places, so you do not need the Inbox open:
+
+- A count badge on the rail icon.
+- A count in the status bar, such as "2 waiting". Its tooltip splits the count by group.
+- A badge on the tab of the session that asked, and a "waiting" link inside that session's chat or terminal that jumps to its first question.
+- The window title and the Dock icon carry the count.
+- A system notification titled "Claude needs your input", when Helenite is not the focused app. Click it to open the question.
+
+## Settings
+
+In **Settings**, under **Agent inbox**:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Notify when Helenite is not focused** | Sends a native notification when Claude needs your input. | On |
+| **Open questions in a dialog** | Shows a waiting question over the app, with **Snooze** and **Submit & next**. Off: you go to it in its chat or tab. | On |
+| **Shown in the inbox** | One switch per feature that publishes to the Inbox, named with the kinds it sends, such as **Tickets that need you**. Agent questions are always shown. | On |
+
+## Limits
+
+- The Inbox lists what waits; it is not a history. An answered question leaves the list.
+- A snooze lasts 15 minutes and is not kept across a restart.
+- A question from another vault is listed, but answering it switches you to that vault.
+- Notifications are only sent while Helenite is not focused.
+- Finished subagent results are not listed here. See [Subagents](/agents/subagents).
+
+## Related
+
+- [Interactive questions](/agents/ask)
+- [Permissions](/agents/permissions)
+- [Reusable agents](/agents/reusable)
+- [Session notes](/agents/session-notes)
+- [Work Queue](/ship/queue)

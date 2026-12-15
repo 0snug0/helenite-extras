@@ -1,18 +1,90 @@
 ---
-title: "Files and search"
-description: "A file explorer, a command palette, latest files and hotkeys for moving around quickly."
+title: "File explorer"
+description: "Browse the vault as a tree, and create, rename, move and delete notes and folders."
 ---
 
-Open any note with the command palette, jump back to what you touched last, and move through folders in the file explorer.
+The file explorer is the **Files** pane in the left sidebar. It shows every folder and file in the vault as a tree. Use it to make notes and folders, rename them, drag them to another folder and delete them.
 
-- File explorer
-- Command palette
-- Latest files
-- Configurable hotkeys
+## Open it
 
-**Where it lives**
+The pane is in the left sidebar when a vault opens. If you closed it, run **Files: Show file explorer** from the [command palette](/write/command-palette).
 
-- `core-file-explorer`
-- `core-command-palette`
-- `core-latest-files`
-- `core-hotkeys`
+To find the note you are reading, run **Reveal current file in navigation** or click **Reveal active file** at the top of the pane.
+
+The buttons at the top of the pane are, in order: **New note**, **New folder**, **Change sort order**, **Reveal active file** and **Collapse all**.
+
+## Open a file
+
+- Click a file to open it in the current tab.
+- Hold Cmd and click, or middle-click, to open it in a new tab.
+- Click a folder to expand or collapse it. Helenite remembers which folders are open in each vault.
+
+Notes show their name without `.md`. Every other file shows its extension as a small tag beside the name.
+
+## Create a note or a folder
+
+1. Click **New note** or **New folder** at the top of the pane. The new item goes in the folder of the note you have open, or in the vault folder when no note is open.
+2. The item is created as `Untitled` and its name is ready to edit. Type a name and press Enter.
+
+To choose the folder yourself, right-click a folder and pick **New note** or **New folder**. Right-clicking a file creates the item beside that file.
+
+The commands **Create new note** (Cmd+N by default) and **Create new folder** do the same from the keyboard. While the Harness pane has focus, Cmd+N starts a new chat instead.
+
+## Rename a file or folder
+
+1. Right-click the item and choose **Rename…**.
+2. Type the new name. Press Enter to save or Escape to cancel. Clicking away also saves.
+
+A name cannot be empty, contain `\`, `/` or `:`, or start with a dot. A file keeps its extension. If the name is taken, Helenite shows an error and changes nothing.
+
+Links to a renamed note are rewritten when **Automatically update internal links** is on. See [Links](/write/links).
+
+## Move a file or folder
+
+Drag the item onto a folder, or onto the empty space below the tree to move it to the vault folder. A folder cannot be dropped into itself, and a move stops with an error when the target already holds an item of that name. Links are updated as for a rename.
+
+## Delete a file or folder
+
+1. Right-click the item and choose **Delete**.
+2. Confirm. The dialog says **Move to trash** when deleted files go to a trash, and **Delete file** when they are removed for good.
+
+## Change the sort order
+
+Click **Change sort order** and pick one:
+
+- File name (A to Z), the default
+- File name (Z to A)
+- Modified time (new to old)
+- Modified time (old to new)
+- Created time (new to old)
+- Created time (old to new)
+
+Folders always come first, sorted by name. The order applies to the files inside each folder.
+
+## Show agent question files
+
+Files an agent writes when it asks you a question (under `Chats/`) are hidden from the tree. Right-click anywhere in the pane and choose **Show question files** to see them, and **Hide question files** to hide them again.
+
+## Settings
+
+Under **Settings → Files**:
+
+- **Show question files**: shows agent question files in the tree. Off by default.
+
+Two settings under **Settings → General** change what the file explorer does: **Automatically update internal links** (on by default) and **Deleted files**, which is **Move to system trash** (default), **Move to vault .trash folder** or **Permanently delete**.
+
+## Limits
+
+- Folders whose name starts with a dot, such as `.helenite`, `.obsidian`, `.git` and `.trash`, never show in the tree.
+- You act on one item at a time. There is no multi-select.
+- The menu has no duplicate or copy-path item.
+- Only notes and [data files](/write/data-files) have a viewer. Other files are listed, but opening one shows an empty tab. See [Attachments](/write/attachments).
+- The File explorer plugin is always on. It cannot be turned off.
+
+## Related
+
+- [Latest files](/write/latest-files)
+- [Quick switcher and address bar](/write/quick-switcher)
+- [Tabs, splits and sidebars](/write/workspace)
+- [Attachments](/write/attachments)
+- [Settings](/write/settings)

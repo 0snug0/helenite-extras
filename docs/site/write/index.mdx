@@ -1,36 +1,79 @@
 ---
 title: "Overview"
-description: "A markdown workspace that keeps your notes as plain files."
+description: "The Write tab: the workspace, the editor, links, files and settings for your notes."
 ---
 
-## Why Helenite
+Helenite keeps your notes as plain markdown files in a folder on your computer, called a vault. The Write tab covers everything you do with those notes: moving around the window, writing and formatting, linking notes together, managing files, and changing settings and plugins.
 
-You build an app with Claude Code, and then you have to ask where it runs and whether it is still up. Helenite gives each app one address, and the app stays in the folder Claude Code works in.
+If you are new, read [What Helenite is](/start/index) first, then [Write your first note](/start/first-note).
 
-Like Obsidian: a vault of markdown notes you open on your computer, with Obsidian plugins and themes running in it.
+## The workspace in one minute
 
-Like VS Code: a workspace for working on code with an AI agent, with terminals, git and agent panes beside your notes, and a chat view over Claude Code's terminal.
+The window has five areas:
 
-Scaffold an app with create-helenite, change it by chat with Claude Code, and see it in an app tab and at its address.
+- **The rail** at the far left: the current vault, your pinned vaults, plugin icons, your own shortcuts and Settings.
+- **The left and right sidebars**: panes such as the file explorer and the Properties panel.
+- **The main area**: your tabs. Split it to see two notes side by side.
+- **The address bar** at the top of each tab: where you are, and a search box for notes, commands, apps and web pages.
+- **The Harness pane** at the bottom: terminals and agent sessions. See [Agents](/agents/index).
 
-Read more: [The build loop](/build/vibe) and [Addresses](/build/publish).
+Press `Cmd+O` to open a note, `Cmd+P` to run a command and `Cmd+,` to open Settings.
 
-## Write
+## User interface
 
-<CardGroup cols={2}>
-  <Card title="Markdown first" href="/write/markdown">
-    A Live Preview editor over plain markdown files. Obsidian plugins and themes keep working.
-  </Card>
-  <Card title="Vaults" href="/write/vaults">
-    Switch vaults instantly. Each keeps its own layout, shortcuts and plugin settings.
-  </Card>
-  <Card title="Files and search" href="/write/files">
-    A file explorer, a command palette, latest files and hotkeys for moving around quickly.
-  </Card>
-  <Card title="Properties and boards" href="/write/properties">
-    Edit a note's properties in a form, and turn notes into a Kanban board.
-  </Card>
-  <Card title="Import" href="/write/import">
-    Bring in an Obsidian vault as it is.
-  </Card>
-</CardGroup>
+How to move around the window.
+
+- [Tabs, splits and sidebars](/write/workspace): open, pin, split and move tabs; show and hide the sidebars and the rail.
+- [Command palette](/write/command-palette): run any command by name.
+- [Quick switcher and address bar](/write/quick-switcher): jump to a note, a tab, an app or a web page; bookmark a place.
+- [Hotkeys](/write/hotkeys): the default keyboard shortcuts and how to change them.
+- [Appearance](/write/appearance): light or dark, themes, font size and CSS snippets.
+- [Vaults](/write/vaults): create, switch, pin and remove vaults.
+
+## Editing and formatting
+
+How to write a note and what the editor understands.
+
+- [Editing modes](/write/editor): Live Preview, Source mode and Reading view.
+- [Basic formatting](/write/markdown): headings, emphasis, lists, quotes, code and links.
+- [Advanced formatting](/write/formatting): callouts, footnotes, math, tasks, highlights, comments and tables.
+- [Properties and boards](/write/properties): the YAML block at the top of a note as a form, and Kanban boards.
+- [Embeds](/write/embeds): show another note, an image or an app inside a note.
+- [Special code blocks](/write/blocks): code fences that draw something instead of showing code.
+
+## Linking
+
+How notes point at each other.
+
+- [Links](/write/links): wikilinks, markdown links, links to headings and blocks, and what happens when you rename a note.
+- [Tags](/write/tags): `#tags` in the text and in properties.
+
+## Files and folders
+
+How notes and other files are stored and found.
+
+- [File explorer](/write/files): create, rename, move and delete notes and folders.
+- [Latest files](/write/latest-files): get back to what you touched last.
+- [Data files](/write/data-files): open JSON, YAML and other data files.
+- [Attachments](/write/attachments): images and other files beside your notes.
+- [Templates and Daily notes](/write/templates): start a note from a template.
+- [Import](/write/import): bring in an existing vault.
+
+## Plugins and settings
+
+How to change how Helenite behaves.
+
+- [Settings](/write/settings): the settings window and how a vault overrides your own settings.
+- [Built-in plugins](/write/core-plugins): the plugins that ship with Helenite.
+- [Community plugins](/write/community-plugins): install plugins and themes written for Obsidian or Helenite.
+
+## What Helenite does not have
+
+Helenite reads and writes the same files as Obsidian, but it is not a copy of it. There is no graph view, no backlinks pane, no Canvas, no Sync and no saved workspaces. [Coming from Obsidian](/help/obsidian) lists what carries over and what does not.
+
+## Related
+
+- [What Helenite is](/start/index)
+- [Create or open a vault](/start/vault)
+- [Link notes](/start/link-notes)
+- [Agents overview](/agents/index)

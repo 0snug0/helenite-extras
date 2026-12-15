@@ -1,0 +1,131 @@
+---
+title: "Jobs and secrets"
+description: "Background code an app declares in its manifest, and keys an app uses without ever seeing their value."
+---
+
+A job is a script in an app's folder that runs without a view: it refreshes a cache, pulls data from a service or tidies notes. A secret is a key or token an app needs for a service. Helenite keeps secrets in the system keychain and adds them to outgoing requests itself, so an app can use a key and never read it. This page covers how to declare both.
+
+## Open it
+
+Jobs and secrets have no pane of their own.
+
+- An app's jobs and secrets are listed in the permission prompt when the app first opens.
+- Saved secrets are under **Settings → Secrets**.
+
+## Declare a job
+
+Add the job to `app.md` and put its script in the app's folder:
+
+```yaml
+jobs:
+  - id: refresh-covers
+    entry: jobs/refresh-covers.js
+    every: 30m
+    timeout: 120s
+    description: Fetch missing book covers into the app's store.
+```
+
+| Key | Meaning |
+|---|---|
+| `id` | A lowercase letter, then lowercase letters, digits or hyphens. Unique across the app's jobs. |
+| `entry` | The script, a path inside the app folder. |
+| `every` | How often: a number and `s`, `m`, `h` or `d`. Leave it out for a job that is only run by hand. |
+| `timeout` | The longest one run may take. Defaults to `120s`. |
+| `description` | A line for people. |
+
+The script's default export receives the same `api` a view gets, with the app's approved permissions:
+
+```js
+export default async function run(api, { log, job }) {
+  const books = await api.notes.query({ from: "Books/**/*.md" });
+  log(`${books.length} books`);
+  await api.store.set("covers:checked", Date.now());
+}
+```
+
+Keep a job's results in `api.store` or in notes the app may write. A job cannot draw anything.
+
+## Declare an agent job
+
+An agent job runs a prompt file through a headless agent instead of a script:
+
+```yaml
+agentJobs:
+  - id: weekly-summary
+    prompt: jobs/weekly-summary.md
+    every: 7d
+    timeout: 300s
+    allow: [Read, Glob, Write]
+    schema: jobs/weekly-summary.schema.json
+```
+
+`allow` names the tools the agent may use, from `Read`, `Glob`, `Grep`, `Write`, `Edit` and `WebFetch`. They are limited to the app's `vault` globs and `net` hosts. `schema` is a JSON Schema file the agent's final answer must match. The default `timeout` is `300s`.
+
+## Declare a secret
+
+```yaml
+net: ["https://api.example.com"]
+secrets:
+  - name: EXAMPLE_TOKEN
+    label: Example API token
+    hosts: ["https://api.example.com"]
+    required: true
+```
+
+- `name` is upper case with underscores.
+- `hosts` must each be in `net`. They are the only places the value is ever sent.
+- `label` is what the user sees. It defaults to the name.
+- `from: { keychain: { service, account } }` names a macOS keychain item the app may import the value from.
+
+## Save a secret
+
+There are three ways to set a value:
+
+1. Open **Settings → Secrets**, find the row and type the value. The row shows the name, the app that owns it, whether it is required and **set** or **not set**.
+2. The app calls `api.secrets.prompt("EXAMPLE_TOKEN")`. Helenite draws the dialog itself, so the app never sees what you type.
+3. The app calls `api.secrets.import("EXAMPLE_TOKEN")` to copy it from the keychain item its manifest names.
+
+An app checks what is set with `api.secrets.status()`, which answers with names and true or false, never values.
+
+## Use a secret in a request
+
+Write `{{secret:NAME}}` in the URL, a header or a string body of `api.net.fetch`. Helenite replaces it in its main process, only when the request goes to one of the secret's hosts:
+
+```js
+await api.net.fetch({
+  url: "https://api.example.com/covers?q=dune",
+  headers: { "X-Api-Key": "{{secret:EXAMPLE_TOKEN}}" },
+});
+```
+
+[Connectors](/build/connectors) do this for you.
+
+## Settings
+
+**Settings → Secrets** lists every secret an app or connector declares. Type a value to save it or remove it there. Values are stored in the system keychain, and Helenite never shows a saved value again. Where a secret is shared between vaults, its row also has a **Vaults** setting that says which vaults may use it.
+
+Jobs have no settings beyond their manifest keys.
+
+## Limits
+
+- In the app's current source, nothing starts declared jobs on their schedule. The scheduler (interval and timeout handling, one run at a time per job) exists as code, but the app does not start it. The headless `job` command is wired into the app's binary, but no job runtime is registered for it, so it answers that the app runtime is not available in this build. Treat `jobs` and `agentJobs` as a declaration the user approves, and trigger the work from a view until that changes.
+- The manifest accepts `every` only. Cron expressions and vault-event triggers are not read from `app.md`.
+- A job gets none of the opt-in permissions (camera, any website, folders outside the vault), cannot send a system notification and cannot reveal a file in Finder.
+- An agent job can never use `Bash`.
+- There is no way for an app to read a secret's value, and a host dialog field cannot be a secret field.
+- If the system keychain is unavailable, secrets cannot be saved.
+- A hosted, published app has no jobs and no secrets.
+
+## Related
+
+- [App manifest reference](/build/app-manifest)
+- [App API reference](/build/app-api)
+- [Connectors](/build/connectors)
+- [Micro-apps](/build/apps)
+- [Triggers](/agents/triggers)
+
+**Where it lives**
+
+- `packages/app-jobs`
+- `packages/connectors`
+- `packages/apps-runtime`

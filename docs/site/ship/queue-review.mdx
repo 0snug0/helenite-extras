@@ -1,0 +1,87 @@
+---
+title: "Test, review and merge"
+description: "How a finished ticket is tested and merged, and how to answer one that needs you."
+---
+
+When a work session finishes a ticket, the change still has to be tested, checked and merged. The queue does this for you where it can and asks you only for decisions: approving a design, merging a batch, or answering a question. This page covers the Testing lane, merging without one, the checks for UI work, and every way to answer a ticket that needs you.
+
+## Open it
+
+- Tickets in testing sit in the **Working** lane of the [Work Queue](/ship/queue) board, with a card per test batch.
+- Tickets that need you are marked **Needs you** on the board and listed in the [Inbox](/agents/inbox) under **Tickets that need you**.
+- **Test settings** in the board's header opens the Testing lane's settings.
+
+## Turn on the Testing lane for a project
+
+A project here is a vault whose folder is a git repository. The lane is on for a project once it has a test command.
+
+1. In **Settings**, under **You**, open **Work queue** and then **Testing lane**. See [Queue settings](/ship/queue-settings).
+2. Under the project's name, fill in **Test command**. An empty command turns the lane off for that project.
+3. The other commands and limits are optional: see [Queue settings](/ship/queue-settings).
+
+## Follow a ticket through testing
+
+1. The work session submits its ticket for testing when it is done. You can do the same from the card's **Submit for testing** action.
+2. The lane groups submitted tickets into a batch and runs the test command. The batch card shows its tickets and its phase. **Show output** opens the test output and **Cancel run** stops the run.
+3. A batch that passes lands by itself when **Merge on pass** is on. When it is off, the batch waits for you: click **Merge batch**, or **Discard** to send its tickets to Needs you.
+4. A ticket that fails is sent back to its session, and its card says **Sent back**. After two returns it becomes yours and its card says **Out of retries**.
+
+**Pause testing** and **Resume testing** hold and release the lane.
+
+## Merge without the Testing lane
+
+Under **Local merge** in the queue's settings you can let Helenite land finished ticket branches itself:
+
+- In a repository with no remote, Helenite merges the ticket's branch into the main branch, outside the session. An optional **Check command** runs on the merged result first.
+- In a repository with a remote, the session opens a pull request and GitHub merges it once the checks the repository requires have passed. The ticket's card shows the pull request and says **CI failed** when its checks fail.
+
+## Check UI work on screen
+
+A ticket on the **UI tweak** track, or a **Design first** ticket that changes a screen, is checked on screen before it is finished. The spec writes an **Acceptance** list into the ticket and the test stage ticks it off. Open the ticket's details to read the list or to **Add check**.
+
+## Approve a design
+
+On the **Design first** track a design session writes a design doc with mockups and then asks you. The build does not start until you approve.
+
+1. Open the ticket. Its **Documents** list holds the doc. Read it beside the question, or click **Open in a tab**.
+2. To comment on a passage, select the text and click **Comment on this**. The comment goes to the ticket with the passage quoted, and an open session is told.
+3. Answer the approval question. An answer that starts with a yes, such as "approved" or "looks good", approves the design. An answer that asks for changes sends it back to the design session.
+
+See [Interactive design docs](/ship/docs) for how these docs work.
+
+### Approve from your phone
+
+- A ticket session that asks you to approve a design turns on Remote Control, and the approval shows a badge that counts down: "Sends to your phone in …  unless you answer here".
+- With no answer by then, the question goes once to the Claude mobile app, with a picture of each mockup on screen (at most four). The wait is the setting **Send a design approval to your phone after**, 5 minutes by default.
+- Answer on the phone or on the desktop: the first answer wins and the session carries on. The badge then says when it was sent.
+- If the pictures could not be made, only the text is sent, and the badge says so. Only a ticket's design approval does this: other questions and chats do not.
+
+## Answer a ticket that needs you
+
+A ticket needs you when a session asked a question, when it stopped without finishing, or when it ran out of retries.
+
+1. Open the ticket from the board or the Inbox. A **Needs your answer** card (or **Stopped, needs a decision**) is at the top.
+2. Pick an option or one of the quick answers, or type your own reply in the box below. `Cmd+Enter` sends.
+3. Your reply is given to the ticket's open session. If the session is gone, the ticket goes back to Ready and a new one starts.
+
+A ticket waiting on your answer keeps its session slot for a few minutes, so a quick answer carries on at once. A running session that sits idle for five minutes is parked in Needs you with its question, and its slot goes to the next ticket.
+
+With **Remote Control** on you can also answer from the Claude app: see [The queue from another device](/ship/queue-remote).
+
+## Settings
+
+**Testing lane**, **Local merge**, **Remote Control** and **Keep the seat of a ticket that asks you** are described in [Queue settings](/ship/queue-settings).
+
+## Limits
+
+- Test commands are edited only in Settings, under **You**, and only by you: agents cannot set them. A project's own window can pause and resume its own testing. A pause of every project is resumed in Settings, under **You**.
+- The Testing lane needs a git repository. A vault that is not one has no project to test.
+- With a remote, Helenite runs no check command itself: the repository's own required checks decide.
+
+## Related
+
+- [Work Queue](/ship/queue)
+- [Initiatives and tracks](/ship/queue-initiatives)
+- [Interactive questions](/agents/ask)
+- [Inbox](/agents/inbox)
+- [Design check](/build/design-check)

@@ -1,15 +1,93 @@
 ---
 title: "AI Harness"
-description: "Terminal sessions for several agent CLIs in one pane."
+description: "Claude Code, Codex, Antigravity, OpenCode, Gemini CLI and a plain shell in one pane."
 ---
 
-A pane hosts real terminal sessions, so any command-line agent works. A pty host keeps sessions running while you move around the app.
+A harness is a command-line program that Helenite starts in the Harness pane: a coding agent's CLI, or a shell. Helenite ships with six. It looks for each on your `PATH`, starts the ones it finds in your vault's folder, and passes your prompt, model and permission choices as that CLI's own flags. Helenite does not install the CLIs and does not hold their logins: each harness uses the login you set up in it.
 
-- Several CLIs side by side
-- Real terminals, with a chat view over the same session
+## Open it
 
-**Where it lives**
+- Start a session with `Cmd+Shift+N` and pick the harness from the menu under the New session box. See [Chat over Claude Code](/agents/chat).
+- Manage harnesses in **Settings**, under **Claude & harnesses**. Each harness is a card that says **Installed** or **Not installed**. Harnesses that are off or not installed wait in the closed group **Browse all harnesses**.
 
-- `core-terminal`
-- `packages/pty-host`
-- `packages/harnesses`
+## Claude Code
+
+Command: `claude`. Install it from [Claude Code setup](https://docs.anthropic.com/en/docs/claude-code/setup). Its hooks also need Node.js on your Mac.
+
+Claude Code has the deepest link with Helenite. It is the only harness with the IDE link (your selection and open files) and hooks. Its chat can switch to the terminal and back, and its New session box offers:
+
+- **Model**, **Effort** (Low, Medium, High, Extra high, Max) and **Permissions** (Ask permissions, Accept edits, Plan mode, Auto, Bypass permissions). The model list comes from the installed `claude` itself, so a new model shows without a Helenite update.
+- **Worktree**, in a git repository.
+- Remote Control, **Runs on** and **Account**, under **Advanced**.
+
+## Codex
+
+Command: `codex`. Install it from [github.com/openai/codex](https://github.com/openai/codex).
+
+The model list comes from Codex's own catalog. **Permissions** are **Read only**, **Ask when needed**, **Never ask** and **Bypass permissions**, which also turns off Codex's sandbox. Codex supports accounts.
+
+## Antigravity
+
+Command: `agy`. Install it from [antigravity.google](https://antigravity.google).
+
+The model list comes from `agy models`. **Permissions** are **Accept edits**, **Auto**, **Plan mode** and **Bypass permissions**. When you pick none, a session you start uses **Auto**, because Antigravity's own default asks before every action. Antigravity has one login, so it has no accounts.
+
+## OpenCode
+
+Command: `opencode`. Install it from [opencode.ai](https://opencode.ai).
+
+The model list comes from `opencode models`. **Permissions** are **Ask permissions** (the default), **Plan mode** and **Auto approve**. An interactive session takes no effort level. OpenCode is the harness for local models: when Helenite finds Ollama or LM Studio and OpenCode has no provider for it, the New session box offers **Add to OpenCode**, and local entries in the Model list are marked "Local". OpenCode supports accounts.
+
+## Gemini CLI
+
+Command: `gemini`. Install it from [github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli).
+
+**Permissions** are **Ask permissions**, **Accept edits**, **Plan mode** and **Bypass permissions**. It has no effort control and no accounts. Type a model id if you want one other than its default.
+
+## Shell
+
+Your login shell (`$SHELL`, else `/bin/zsh`), started with `-l`. It is always available and cannot be turned off. A shell is not an agent: it gets no session note and none of Helenite's tools. See [Terminal](/agents/terminal).
+
+## Choose which vaults may use a harness
+
+In **Settings**, switch to **You** and open **Claude & harnesses**.
+
+1. On a harness card, pick who may use it: **Allow all**, **Only these vaults** (then tick them) or **Not available in vaults**.
+2. Set **When a new harness is installed** to **Allow in all vaults** or **Ask me first**.
+3. Turn off **Allow Bypass permissions** on a card to stop every session and agent of that harness from skipping approvals.
+
+A vault's own page shows **Allowed in this vault** or **Not allowed in this vault** on each card. From there, **Request a new harness…** asks for another one; you approve or deny it under **Waiting for approval**.
+
+## Add a custom harness or an account
+
+- **+ Add a custom harness command** adds any command that runs in a terminal. It is allowed in all vaults until you change it.
+- **↻ Scan again** looks on your `PATH` again after you install a CLI.
+- Under **Accounts**, **Add account…** gives Claude Code, Codex or OpenCode a second login kept in its own folder. Pick it per session under **Advanced**, or leave **CLI login**.
+
+## Settings
+
+| Setting | What it does |
+| --- | --- |
+| **Default harness and model** | What a new session starts with. Claude Code works with no setup. |
+| **Default harness** | A vault's own choice, used by `Cmd+T` in the Harness pane. |
+| **MCP servers, instructions, skills** | Opens your `config.json`, whose contents are given to every harness at session start. |
+| **Your own terminal** | **Install the helenite command**. See [Agent tools setup](/agents/setup). |
+
+Each installed harness card also holds the session defaults for that harness.
+
+## Limits
+
+- Only Claude Code has the terminal switch in its chat, Worktree, Remote Control and **Runs on**.
+- Codex, Antigravity, OpenCode and Gemini CLI get Helenite's MCP tools, but not the IDE link or hooks.
+- A custom harness command runs in a plain terminal tab. It gets no session note and none of Helenite's tools.
+- A harness that is not installed cannot be picked.
+- Helenite is packaged for macOS.
+
+## Related
+
+- [Chat over Claude Code](/agents/chat)
+- [Terminal](/agents/terminal)
+- [Permissions](/agents/permissions)
+- [Agent tools setup](/agents/setup)
+- [Local models and speech](/agents/local)
+- [Accounts](/ship/accounts)

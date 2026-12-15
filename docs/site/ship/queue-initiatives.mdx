@@ -1,0 +1,80 @@
+---
+title: "Initiatives and tracks"
+description: "Group tickets under one goal that lands as one pull request, and choose the recipe a ticket follows."
+---
+
+An initiative is a ticket that owns other tickets, called its tasks. Use one when a goal is too big for a single session: the tasks run in parallel, land on one shared branch, and the last one opens a single pull request to the main branch. A track is the recipe of stages one ticket goes through, such as spec, build, test and ship. The track decides whether a ticket gets a design first or is built straight away.
+
+## Open it
+
+- An initiative is one card on the [Work Queue](/ship/queue) board. Open it to see its own page with its **Tasks**.
+- A ticket's track is the **Track** field in its details.
+- Tracks are edited under **Tracks** in [Queue settings](/ship/queue-settings).
+
+## Create an initiative
+
+1. Click **New ticket**, then **Advanced**.
+2. Turn on **Initiative**.
+3. Add the ticket.
+
+The manager agent's review can also group open tickets into an initiative, when that agent is allowed to. To put an existing ticket into an initiative, open the ticket's details and pick it in the **Initiative** field, or choose **None** to take the ticket out. A ticket can only join an open initiative of its own vault, and initiatives do not nest.
+
+## Work with its tasks
+
+The initiative's page lists its tasks with its progress and its branch.
+
+- **Add a task** files a new ticket inside the initiative.
+- **Up next** on a task row moves that task out of Backlog.
+- Moving the initiative to **Up next** takes its Backlog tasks with it.
+- **Start now** on an initiative passes to its tasks that wait in Up next. An initiative is never started itself.
+
+Tasks have no cards on the main board. Blockers and session slots apply to a task as to any ticket. When the last task lands, the initiative is done.
+
+## Approve the initiative's design
+
+Once the initiative's design is approved, the queue prepares its tasks and moves the unblocked ones to Up next.
+
+- A task whose own design changes the approved design in a way other tasks build on puts the initiative on hold. Its card says **Changes the approved design: the initiative waits for you**. Nothing else of the initiative starts until you answer.
+- When a task joins after the design was approved, or a task has its own design approved, the initiative's design is reviewed again. Tasks that have not started wait until that review closes.
+
+## Pick a track
+
+The manager picks a track at triage. If you set one yourself, yours stands. The built-in tracks:
+
+| Track | When it is used | Stages |
+| --- | --- | --- |
+| **Quick fix** | A small bug, a `P0` or a typo: skips the spec. | Build → Test → Ship |
+| **Feature** | The default: a spec, then build, test and ship. | Triage → Spec → Build → Test → Ship |
+| **Design first** | New UI, or a choice you should make. A design session draws mockups, and the build waits until you approve them. | Triage → Spec → Design review → Build → Test → Ship |
+| **UI tweak** | A small change to a screen: built straight away with the design system, and checked on screen before it is done. | Build → Test → Ship |
+| **Investigate** | A question, not a change: ends with a report, no pull request. | Triage → Research → Report |
+| **Docs** | Docs only: no build or test command. | Write → Review → Ship |
+
+Triage sends work that changes a screen to **UI tweak** when the ticket is clear, and to **Design first** otherwise, so UI work is never built without the [UI checks](/ship/queue-review#check-ui-work-on-screen).
+
+Each card shows the track as a strip of stages: done, current and still to do.
+
+## Make your own track
+
+1. Open **Queue settings**, then **Tracks**.
+2. Under **Your tracks**, add a track with a **Name**, **When to use it** and its **Stages**. A track is made from the stages the built-in tracks use, run in the order shown.
+3. To hide a built-in track from the **Track** picker, turn it off under **Built-in tracks**. Tickets already on it keep it.
+
+For a triage stage you can choose what it runs on: **The local model (KEV)** or **A SaaS model (Claude Code)** with its own model and effort. Stages that write, such as a spec, always run as a session.
+
+## Settings
+
+**Tracks** and **Design sessions** are in [Queue settings](/ship/queue-settings). Tracks are shared by every vault.
+
+## Limits
+
+- An initiative cannot contain another initiative.
+- There is no separate board for an initiative's tasks: they are a list on its page.
+- Deleting one of your tracks does not move its tickets. They keep its name and follow the default track from then on.
+
+## Related
+
+- [Write and order tickets](/ship/queue-tickets)
+- [Test, review and merge](/ship/queue-review)
+- [Interactive design docs](/ship/docs)
+- [Local models and speech](/agents/local)

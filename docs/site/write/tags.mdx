@@ -1,0 +1,92 @@
+---
+title: "Tags"
+description: "Mark notes with #tags in the text or in properties."
+---
+
+A tag is a word with `#` in front, such as `#project`. Tags group notes that belong together without putting them in the same folder, and a note can carry as many as you like. They are plain text, so they work in Obsidian and in any tool that searches your files.
+
+## Add a tag in the text
+
+Type `#` and the tag, with no space between.
+
+```markdown
+Booked the venue for the offsite. #planning #q1
+```
+
+The tag is drawn as a pill in Live Preview and in Reading view. A tag must come at the start of a line or after a space.
+
+## Name a tag
+
+A tag can hold letters, digits, underscores, hyphens and forward slashes.
+
+| Tag | Works |
+| --- | --- |
+| `#project` | Yes |
+| `#q1-2026` | Yes |
+| `#to_read` | Yes |
+| `#área` | Yes: letters from any language |
+| `#2026` | No: a tag needs at least one character that is not a digit |
+| `#to read` | Only `#to` is the tag: a space ends it |
+
+Tags are not case sensitive when they are counted: `#Project` and `#project` are the same tag.
+
+## Nest tags
+
+Use a forward slash to make a tag inside another.
+
+```markdown
+#project/website
+#project/website/launch
+```
+
+## Add tags as a property
+
+Tags can also live in the note's properties, where they apply to the whole note and stay out of the text.
+
+```yaml
+---
+tags:
+  - project
+  - planning
+---
+```
+
+Do not type the `#` here. In the Properties panel, the **Tags** type shows each tag as a pill: type to add one and click **Remove** on a pill to drop it. See [Properties and boards](/write/properties).
+
+A single tag can be written on one line, as `tags: project`. The older key `tag` is read too.
+
+## Keep a tag from being read as one
+
+A `#` inside inline code or a code block is not a tag. To write a literal `#word` in running text, put it in backticks.
+
+```markdown
+Issue `#42` is not a tag.
+```
+
+A line that starts with `#` and a space is a heading, not a tag: see [Basic formatting](/write/markdown#headings).
+
+## Find notes by tag
+
+Helenite has no built-in tag view yet. To find the notes that carry a tag:
+
+- Use a plugin that reads tags. Dataview and Tasks both do, and both load in Helenite: see [Community plugins](/write/community-plugins).
+- Ask an agent. A session started in the vault can search the files for `#planning` and list or summarise what it finds: see [Start an agent session](/start/first-agent).
+- Search the vault's folder with any tool outside Helenite. Tags are plain text.
+
+## Settings
+
+This feature has no settings.
+
+## Limits
+
+- **There is no tags pane and no tag search.** Helenite indexes every tag for plugins to use, but no built-in view lists tags or the notes that have them.
+- Clicking a tag does nothing.
+- There is no tag autocompletion as you type.
+- There is no command to rename a tag across the vault.
+
+## Related
+
+- [Properties and boards](/write/properties)
+- [Links](/write/links)
+- [Advanced formatting](/write/formatting)
+- [Community plugins](/write/community-plugins)
