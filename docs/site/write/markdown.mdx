@@ -1,18 +1,131 @@
 ---
-title: "Markdown first"
-description: "A Live Preview editor over plain markdown files. Obsidian plugins and themes keep working."
+title: "Basic formatting"
+description: "Headings, emphasis, lists, quotes, code, links and images in plain markdown."
 ---
 
-Notes are markdown files in a folder you own. The editor is built on CodeMirror 6 and shows formatting as you type (Live Preview), so there is nothing to export and no lock-in.
+Notes are plain markdown: you type a few marks and Helenite draws the formatting. The file stays readable in any other editor. This page lists the everyday syntax. It all follows CommonMark with the GitHub additions (strikethrough, tables, task lists and bare web addresses).
 
-Helenite implements the Obsidian plugin API, so community plugins and themes written for Obsidian load as they are.
+## Where to type it
 
-- Live Preview, Source and Reading views
-- Obsidian-compatible plugins and themes
-- Files stay readable in any other editor
+Type markdown straight into a note. In Live Preview the marks hide when the cursor leaves the line. In Source mode they always show. Reading view shows the finished note. See [Editing modes](/write/editor).
 
-**Where it lives**
+## Paragraphs and line breaks
 
-- `packages/editor`
-- `packages/obsidian-api`
-- `packages/markdown-render`
+Leave a blank line between paragraphs.
+
+```markdown
+This is one paragraph.
+
+This is another.
+```
+
+In Reading view a single line break inside a paragraph is kept as a line break. To force one anywhere, end the line with two spaces or a backslash.
+
+## Headings
+
+Start a line with one to six `#` and a space.
+
+```markdown
+# Heading 1
+## Heading 2
+### Heading 3
+```
+
+A line of `===` or `---` under a line of text also makes a level 1 or level 2 heading. Headings are what you link to with `[[Note#Heading]]`: see [Links](/write/links).
+
+## Bold, italic and strikethrough
+
+| Type | To get |
+| --- | --- |
+| `**bold**` or `__bold__` | **bold** |
+| `*italic*` or `_italic_` | *italic* |
+| `***both***` | ***both*** |
+| `~~struck~~` | ~~struck~~ |
+
+To show a mark as itself, put a backslash before it: `\*not italic\*`.
+
+## Lists
+
+```markdown
+- A bullet
+- Another
+    - Indent to nest
+
+1. First
+2. Second
+```
+
+Use `-`, `*` or `+` for bullets, and a number followed by `.` or `)` for a numbered list. Indent a line under an item to nest it. For checkboxes, see [Tasks](/write/formatting#tasks).
+
+## Quotes
+
+```markdown
+> A quoted line.
+> It can run over several lines.
+```
+
+A quote whose first line is `[!note]` becomes a callout: see [Callouts](/write/formatting#callouts).
+
+## Code
+
+Wrap inline code in backticks: `` `npm test` ``.
+
+For a block, put three backticks on the line before and after. Name the language after the opening backticks to get syntax colouring in the editor.
+
+````markdown
+```js
+const total = items.length;
+```
+````
+
+In Reading view a code block has a **Copy** button. Some language names draw a result instead of code: see [Special code blocks](/write/blocks).
+
+## Horizontal rule
+
+Three or more dashes on a line of their own, with a blank line above:
+
+```markdown
+---
+```
+
+## Links
+
+```markdown
+[Helenite on GitHub](https://github.com/0snug0/helenite-extras)
+https://example.com
+[[Another note]]
+```
+
+A markdown link has its text in square brackets and its address in round ones. A bare web address becomes a link on its own. Links between notes are usually written as `[[wikilinks]]`: see [Links](/write/links).
+
+## Images
+
+```markdown
+![A diagram](https://example.com/diagram.png)
+![[diagram.png]]
+```
+
+The first form shows an image from the web. The second embeds an image file from your vault: see [Embeds](/write/embeds) and [Attachments](/write/attachments).
+
+## HTML
+
+HTML in a note is drawn in Reading view after it is cleaned: scripts, styles, frames, forms and event attributes are removed. HTML comments are hidden.
+
+## Settings
+
+This feature has no settings.
+
+## Limits
+
+- Code blocks are coloured in the editor. Reading view shows them in one colour.
+- Live Preview does not draw tables. They show as markdown until you switch to Reading view.
+- There are no formatting buttons or formatting hotkeys. You type the marks.
+- Reading view numbers an ordered list from 1, whatever number the first item has in the file.
+
+## Related
+
+- [Advanced formatting](/write/formatting)
+- [Editing modes](/write/editor)
+- [Links](/write/links)
+- [Embeds](/write/embeds)
+- [Special code blocks](/write/blocks)

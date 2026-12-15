@@ -1,0 +1,96 @@
+---
+title: "Community plugins"
+description: "Install Obsidian community plugins and themes, choose which vaults use them, and know what to expect from them."
+---
+
+Helenite runs plugins and themes written for Obsidian. It installs them from the same public lists Obsidian uses, checks what it downloads, and lets you decide which vaults each plugin runs in. Compatibility is best effort: many plugins work, some work in part, and Helenite tells you which is which before you install.
+
+## Open it
+
+- Click the **Community plugins** icon (a puzzle piece) in the ribbon, or run **Browse community plugins and themes** from the [command palette](/write/command-palette). This opens the browser, with the tabs **Plugins**, **Themes**, **Apps** and **Updates**.
+- To turn installed plugins on and off, open **Settings → Community plugins**.
+
+## Where plugins and themes are kept
+
+Plugins and themes are installed once, in Home, and shared with your vaults.
+
+| What | Folder |
+| --- | --- |
+| Plugins for every vault | `.obsidian/plugins/` in Home (`~/.helenite`) |
+| Themes | `.obsidian/themes/` in Home |
+| CSS snippets | `snippets/` in the config folder of the window you are in |
+| Plugins for one vault only | `.helenite/plugins/` in that vault |
+
+Home's config folder is named `.obsidian`. A vault's config folder is named `.helenite`. When a vault has its own copy of a plugin that Home also has, the vault's copy is the one that runs there.
+
+## Install a plugin
+
+1. Open the browser and stay on **Plugins**. Type in **Filter plugins** to narrow the list.
+2. Read the badge on the row. It is Helenite's compatibility status: **Works**, **Partly works**, **Known issues**, **Native version** (Helenite has its own version of this plugin) or **Untested**.
+3. Click **Install**. A dialog names the source repository and the status, and warns that a plugin is full-trust code. Click **Install plugin**.
+4. Click **Enable in Home** or, in a vault window, **Enable in this vault**. Helenite asks once more before a community plugin runs for the first time.
+
+Helenite downloads the plugin's latest GitHub release and checks it before anything is written: files come from GitHub only, each is at most 25 MB and must match the SHA-256 GitHub publishes for it, and the `id` in `manifest.json` must match the listing.
+
+A vault window can add a plugin to Home but cannot replace one. If Home already has the plugin, the row reads **In Home**.
+
+To install by hand, copy the plugin's folder (with `manifest.json` and `main.js`) into one of the plugin folders above, restart Helenite and enable the plugin in Settings.
+
+## Turn a plugin on or off
+
+Open **Settings → Community plugins**.
+
+- In Home, **Installed in Home** has a **Home** column for Home itself and a **Vaults** column that sets which vaults may use the plugin. **In every vault** lists every community plugin in every vault; **Turn off everywhere** stops one in all vaults at once.
+- In a vault, plugins are listed as **From Home** or **Only in this vault**. A plugin from Home offers `Default (on)` or `Default (off)`, then **On** and **Off**. One that Home does not allow reads **Not allowed by Home**.
+
+The choices are the same as for [built-in plugins](/write/core-plugins).
+
+## Install a theme
+
+1. Open the browser and choose **Themes**.
+2. Click **Install**, then **Install theme**.
+3. Pick the theme under **Settings → Appearance → Themes**.
+
+A theme is CSS. It cannot run code, but it can restyle or hide parts of the interface and load remote images or fonts. See [Appearance](/write/appearance).
+
+## Update plugins
+
+Open the browser and choose **Updates**. Each row shows the installed and the latest version; click **Update**. Plugins installed in Home are updated from Home: in a vault window, click **Open in Home**.
+
+## Helenite extras and the Community Hub
+
+Each row carries a badge for its source: **Helenite extras**, the catalog Helenite keeps, or **Obsidian**, the community lists. The **Apps** tab installs vault apps from the catalog into the `Apps` folder of the vault you are in. See [Community Hub](/build/community-hub).
+
+## What works
+
+Helenite runs Obsidian plugins in the real app and publishes the result as a compatibility matrix. In the current matrix all 21 tested plugins load.
+
+| Group | Plugins |
+| --- | --- |
+| Likely to work | Dataview, Tasks, Advanced Tables, Templater, Style Settings, Admonition, Recent Files, Tag Wrangler, Linter, Omnisearch |
+| Loads with errors | Git |
+| Load, but lean on Obsidian internals | Kanban, Calendar, QuickAdd, Excalidraw, Homepage, Editing Toolbar, Notebook Navigator, TaskNotes |
+| Also load | Iconize, Minimal Theme Settings |
+
+Loading is not the same as every feature working. A plugin that reaches into parts of Obsidian that Helenite does not have can fail in one view and work in the rest. See [Coming from Obsidian](/help/obsidian).
+
+## Settings
+
+The browser has no settings of its own. Installed plugins are managed under **Settings → Community plugins**, themes and CSS snippets under **Settings → Appearance**. A plugin with a settings page appears in the Settings sidebar under **Community plugins**. See [Settings](/write/settings).
+
+## Limits
+
+- A community plugin is not sandboxed. Once enabled, it can read and write every file in the vault, use the network and run programs with your permissions. Install only from authors you trust.
+- There is no restricted mode switch. A plugin stays off until you enable it, and Home decides which vaults may use it.
+- Themes are fetched from the repository, not from a release, so there is no published checksum to check them against.
+- The browser needs to reach GitHub. Without it, lists and updates do not load.
+- Helenite is a desktop app, packaged for macOS.
+
+## Related
+
+- [Community Hub](/build/community-hub)
+- [Coming from Obsidian](/help/obsidian)
+- [Built-in plugins](/write/core-plugins)
+- [Appearance](/write/appearance)
+- [Import](/write/import)
+- [Plugins](/build/plugins)

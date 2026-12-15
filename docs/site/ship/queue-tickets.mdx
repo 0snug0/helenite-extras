@@ -1,0 +1,100 @@
+---
+title: "Write and order tickets"
+description: "Draft a ticket, set its priority and decide what runs first."
+---
+
+A ticket is one piece of work: a title, a description and a few properties that tell the queue how to run it. You can type a rough prompt and let an agent draft the ticket, or fill in the whole form yourself. Its priority, its blockers and its place in **Up next** decide when it runs.
+
+A ticket's id is the vault's name in capitals plus a number, for example `MYVAULT-12`.
+
+## Open it
+
+- Click **New ticket**, the last button at the top right of the [Work Queue](/ship/queue) board.
+- Run **Work queue: New ticket** from the command palette.
+- Type `/ticket` in an agent session.
+- Right-click a page in the [Web browser](/ship/browser) and choose **Create a ticket**. The page and any selected text go into the prompt.
+
+## Draft a ticket from a prompt
+
+1. Open **New ticket**. The **Add a ticket** dialog shows one box.
+2. Describe the work. The first line becomes the title. You can paste screenshots.
+3. Under the box, pick the harness, model and effort that draft the ticket.
+4. Press the arrow button to add it.
+
+The dialog closes at once and the draft carries on behind a notice. The ticket is filed when the draft is back, so the queue never sees an undrafted ticket. A prompt that holds several separate pieces of work is drafted into one ticket per part. **Recent drafts** lists earlier prompts, including one that was interrupted when Helenite closed.
+
+## Fill in the whole form
+
+Click **Advanced** in the dialog. The form is filled in from your prompt:
+
+| Field | What it sets |
+| --- | --- |
+| **Title** | What needs doing. |
+| **Description** | The details: what, why, what done looks like. |
+| **Status** | **Ready (start soon)** or **Backlog**. |
+| **Priority** | `P0` to `P5`. |
+| **Runs on** | The harness, model and effort of the session that works it. |
+| **Initiative** | Makes the ticket a goal that owns tasks. See [Initiatives and tracks](/ship/queue-initiatives). |
+| **Offer to** | Offers the ticket to another vault, which can accept or decline it. |
+
+**Back to the prompt** returns to the first step and keeps what you typed.
+
+## Use the ticket command in a session
+
+```text
+/ticket Add a CSV export to the bookmarks app
+/ticket update MYVAULT-12 also cover the empty state
+/ticket ask MYVAULT-12 what is it waiting on?
+/ticket status MYVAULT-12
+```
+
+- With text, Helenite drafts and files the ticket as the dialog's add button does. With no text, it opens **New ticket**.
+- `update` changes a ticket and logs a one-line note of what changed.
+- `ask` and `status` only read the ticket.
+
+## Set the priority
+
+Priorities run from `P0` (most urgent) to `P5` (someday). A new ticket is `P3` (normal). A `P0` ticket skips preparation and is built as it is.
+
+A waiting `P3` or `P4` ticket is taken as one level more urgent after it has waited a while, never above `P2`. Only the order changes: the stored priority stays. `P5` never rises. The setting is **Raise waiting tickets**.
+
+## Decide what runs first
+
+The queue takes tickets in this order: tickets you asked to **Start now**, then by priority, then by their place in the lane, then by id number. Drag a card up or down in **Up next** to change its place among tickets of the same priority.
+
+## Block a ticket on another
+
+Open the ticket and fill in **Blocked by** with ticket ids, separated by commas. The queue starts the ticket once they are done. If a blocker is dropped it stops blocking, and the session first checks that the ticket is still needed.
+
+## Choose the model and effort
+
+The **Runs on** picker offers presets:
+
+- **Auto (the worker agent decides)**
+- **Fast (Sonnet)**
+- **Thorough (Opus, high effort)**
+- **Custom…**, which shows the harness, model and effort fields.
+
+With nothing chosen, the session uses the worker agent's own model and effort. The manager agent may suggest a model for a ticket that has none.
+
+## Plan how it runs
+
+The ticket's details hold the plan made at triage, and you can change it: **Track**, **Size** (`S`, `M`, `L`), **Risk**, **Touches** (areas it changes: two tickets on one area do not run at once), **Needs** (the browser, an app rebuild, a credential), **Cost** (from **Light (1 slot)** to **Exclusive (the whole computer)**) and the **Acceptance** checks.
+
+## Settings
+
+Tracks, **Runs on** presets and aging are set in [Queue settings](/ship/queue-settings).
+
+## Limits
+
+- `/ticket` creates tickets only from your own sessions. A session that an agent started does not get that tool.
+- Status is not a field. Only the board, the ticket's menu and the queue move a ticket.
+- A ticket made from another device always starts in Backlog.
+
+## Related
+
+- [Work Queue](/ship/queue)
+- [Initiatives and tracks](/ship/queue-initiatives)
+- [Test, review and merge](/ship/queue-review)
+- [Queue settings](/ship/queue-settings)
+- [Reusable agents](/agents/reusable)

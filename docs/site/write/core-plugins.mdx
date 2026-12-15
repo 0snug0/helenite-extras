@@ -1,0 +1,104 @@
+---
+title: "Built-in plugins"
+description: "Every plugin that ships with Helenite: what it does, whether you can turn it off, and where its page is."
+---
+
+Most of what Helenite does is built as plugins that ship with the app. The file explorer is one, the terminal is one, the work queue is one. This page lists all of them. Turn off the ones you do not use to remove their panes, commands and ribbon icons.
+
+## Turn a built-in plugin on or off
+
+Open [Settings](/write/settings) and choose **Core plugins**. Plugins are listed by name.
+
+**In Home**, each plugin has two columns:
+
+- **Home** turns the plugin on or off in Home itself.
+- **Vaults** sets which vaults may use it: **Allow all**, **Allow all, off by default**, **Only these vaults**, **All except these vaults** or **Not available in vaults**.
+
+**In a vault**, each plugin has three choices: `Default (on)` or `Default (off)`, which follows what Home set, then **On** and **Off** for this vault alone. A plugin Home does not allow here reads **Not allowed by Home**.
+
+Every built-in plugin is on until you turn it off. A plugin marked **Always on** below has no switch.
+
+## Writing and navigation
+
+| Plugin | What it does | Turn off | Page |
+| --- | --- | --- | --- |
+| Command palette | Lists every command and runs the one you pick. | No, always on | [Command palette](/write/command-palette) |
+| Quick switcher | Opens notes by name or alias. | Yes | [Quick switcher and address bar](/write/quick-switcher) |
+| Hotkeys | The default keymap, and the Hotkeys tab where you change it. | Yes | [Hotkeys](/write/hotkeys) |
+| Properties | The Properties panel and the properties block at the top of a note. | Yes | [Properties and boards](/write/properties) |
+| Docs blocks | Wireframe, concept and mockup blocks for design docs. | Yes | [Wireframe, concept and mockup blocks](/ship/doc-blocks) |
+
+## Files
+
+| Plugin | What it does | Turn off | Page |
+| --- | --- | --- | --- |
+| File explorer | The vault's file tree: create, rename, delete and drag to move. | No, always on | [File explorer](/write/files) |
+| Latest files | The files you opened last and the files that changed last. | Yes | [Latest files](/write/latest-files) |
+| Data files | Opens JSON, YAML, TOML, XML and similar files as an editable tree with a source view. | Yes | [Data files](/write/data-files) |
+| Importer | Turns an Obsidian vault's DataviewJS views, `.env` keys and scheduled jobs into apps. | Yes | [Import](/write/import) |
+
+## Agents
+
+| Plugin | What it does | Turn off | Page |
+| --- | --- | --- | --- |
+| Terminal | The Harness pane: terminals, harnesses and agent sessions. | Yes | [Terminal](/agents/terminal) |
+| Sessions | The list of session notes, with status and pending questions. | Yes | [Session notes](/agents/session-notes) |
+| Session sync | Sends your edits to a session note to its agent. | Yes | [Session notes](/agents/session-notes) |
+| Chat providers | A chat view for people without the `claude` command: your own API key, ACP agents and other models. | Yes | [Chat providers](/agents/providers) |
+| Agents | Named agents, kept as notes in Home, that other features pick to do their work. | Yes | [Reusable agents](/agents/reusable) |
+| Agent inbox | The banner, badges, notifications and Inbox for questions an agent is waiting on. | Yes | [Inbox](/agents/inbox) |
+| Ask widgets | Draws an agent's question blocks as cards you can answer. | Yes | [Interactive questions](/agents/ask) |
+| Sub-agents | A live view of the sub-agents your agent starts. | Yes | [Subagents](/agents/subagents) |
+| Local model log | Every question put to the local model, and what it answered. | Yes | [Local models and speech](/agents/local) |
+
+## Planning and shipping
+
+| Plugin | What it does | Turn off | Page |
+| --- | --- | --- | --- |
+| Work queue | One queue of tickets that agents work through, a few at a time. | Yes | [Work Queue](/ship/queue) |
+| Browser | A web browser in your tabs, with extensions, user scripts and saved actions. | Yes | [Web browser](/ship/browser) |
+| Usage | Your Claude Code plan limits, and tokens used by cloud and local models. | Yes | [Usage and logs](/ship/usage) |
+| Accounts | Seven plugins, one per account type, shown as one **Accounts** row. | Per type, in Home | [Accounts](/ship/accounts) |
+
+The account types are **Google account** (Gmail and Calendar), **iCloud account** (Mail and Calendar), **IMAP account** (any mail server, optionally with CalDAV), **GitHub account**, **GitLab account**, **AWS account** and **GCP account**. They have no rows of their own under **Core plugins**. Turn a type on or off on the **Accounts** tab in Home. In a vault the row reads **Managed in Home**.
+
+## Building and sharing
+
+| Plugin | What it does | Turn off | Page |
+| --- | --- | --- | --- |
+| Apps | The launcher in each vault for notes, apps, views and links. | Yes | [Micro-apps](/build/apps) |
+| App host | Runs sandboxed apps: the app view, the app embed and their permission prompts. | Yes | [Micro-apps](/build/apps) |
+| Publishing | Publishes a vault or an app at a web address, for the people you invite. | Yes | [Publishing and addresses](/build/publish) |
+| Community plugins | The browser that installs community plugins and themes from GitHub. | Yes | [Community plugins](/write/community-plugins) |
+
+Turning off **Community plugins** removes the browser. Plugins that are already installed keep running.
+
+## System
+
+These three are part of the app's frame. They are always on and are not listed under **Core plugins**.
+
+| Plugin | What it does | Page |
+| --- | --- | --- |
+| Settings | The Settings window and its General, Appearance, New tab, Core plugins, Community plugins and Across vaults tabs. | [Settings](/write/settings) |
+| Setup | First-run setup in Home, and the **New vault** dialog. | [Install and first run](/start/install) |
+| Vault switcher | Switches between Home and your vaults. | [Vaults](/write/vaults) |
+
+## See a plugin in every vault
+
+**Settings → Across vaults** shows a table with one row per plugin and one column per vault, so you can see where each plugin is on. In a vault it shows this vault first; click **Show all vaults** for the rest.
+
+## Limits
+
+- Command palette, File explorer, Settings, Setup and Vault switcher cannot be turned off.
+- Features that depend on a plugin stop when it is off. With **Terminal** off, the new tab page loses its **Start a new chat** action.
+- Templates and Daily notes are not on this list. They come from the Obsidian compatibility layer, not from a plugin. See [Templates and Daily notes](/write/templates).
+- The Git manager is a Helenite plugin that is installed separately, so it appears under **Community plugins**. See [Git manager](/ship/git).
+- Some Obsidian core plugins have no counterpart here: graph view, the backlinks pane, Canvas and Sync.
+
+## Related
+
+- [Settings](/write/settings)
+- [Community plugins](/write/community-plugins)
+- [Vaults](/write/vaults)
+- [Plugins](/build/plugins)
+- [Coming from Obsidian](/help/obsidian)

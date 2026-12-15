@@ -1,17 +1,98 @@
 ---
 title: "Micro-apps"
-description: "Small apps that run in a sandbox and read your notes."
+description: "Small apps that live in a vault, run in a sandbox and ask before they read a note or call a service."
 ---
 
-An app is a folder with a manifest and a script. It runs in a sandboxed frame with no network and no direct access to your files; it asks for what it needs and you approve it.
-
-The same app opens in a tab, in the sidebar or embedded in a note.
-
-- Sandboxed, with approved permissions
-- Tab, sidebar or embed
-- Back and Forward work in every app
+A micro-app (a vault app) is a folder of plain files in your vault: a manifest called `app.md`, a script and a stylesheet. Helenite runs each of its views in a sandboxed frame with no network and no direct access to your files. The app asks for what it needs through an `api` object, and you approve the list before it opens. Use an app for a dashboard, a tracker or a tool made from your notes. Use a [plugin](/build/plugins) when you need the whole Obsidian API.
 
 [Open Plugin Studio](helenite://app/plugin-studio)
+
+## Open it
+
+- Run **Apps: Show apps** to open the Apps pane, which lists the vault's apps and pinned entries.
+- Run **Apps: Open app…** to pick an app and open it in a tab.
+- Embed one in a note (below).
+
+## Add an app to a vault
+
+1. Put the app's folder in the vault's `Apps` folder, for example `Apps/Reading list/`. It must hold an `app.md`.
+2. Helenite watches the folder and loads the app. If it does not show, run **Apps: Rescan apps**.
+3. Open it with **Apps: Open app…**.
+
+To make a new one, run **Apps: New app from description**, or see [The build loop](/build/vibe) and [create-helenite](/build/create).
+
+```
+Apps/Reading list/
+  app.md       the manifest (frontmatter) and the app's own notes (body)
+  view.js      the view: export default async function mount(root, api)
+  view.css     the view's CSS
+  ui-kit.js    the UI kit, bundled (apps with no build step)
+```
+
+An app built with Vite keeps `src/` in the same folder and its built files in `build/`. Run **Apps: Build and reload apps** to build it.
+
+## Approve what an app asks for
+
+The first time an app opens, Helenite shows what its manifest declares: the notes it may read and write, the hosts it may call, its secrets, connectors and jobs. Choose **Allow** to open it. A denied app stays closed until you review its permissions again.
+
+Helenite asks again whenever the list changes, so an update cannot quietly ask for more.
+
+## Embed an app in a note
+
+Write a code block whose language is `helenite-app`, followed by the app's id:
+
+````md
+```helenite-app reading-list
+```
+````
+
+Add `key=value` pairs after the id to open a page of the app. `view` and `height` are the embed's own options:
+
+````md
+```helenite-app reading-list page=book id=dune
+```
+````
+
+## Move an app between panes
+
+An app opens in a tab, a sidebar, the bottom dock or a note, as far as its manifest's `placement` allows. The tab's Back and Forward buttons walk the app's screens. The Apps pane's **Open in split** opens an app beside the current tab.
+
+## Load apps from another folder
+
+List more folders in `app-folders.json` in the vault's config folder (`.helenite/`):
+
+```json
+{ "folders": ["Shared/Apps"] }
+```
+
+Each folder is scanned one level deep. A path must stay inside the vault. Two apps with the same id: the one in `Apps` loads, and the other is reported as a duplicate.
+
+## Allow a device or the open web
+
+Some abilities are asked for one at a time, the first time the app uses them: any website, the clipboard, notifications, camera, microphone, location, screen recording, USB and other devices, full screen, pop-ups, browser storage, running code built from text, and folders outside the vault. You answer **Allow once**, **Allow for this app** or **Always allow**, or block it. An embedded app never asks, and a background job gets none of these.
+
+## Settings
+
+**Settings → Apps** has **Permissions for all apps**: one row per ability above, each set to **Ask** (the default), **Always allow** or **Block**. An app's own choices are in its **App info** window, where each row can also be **Same as all apps**.
+
+An app's secrets are under **Settings → Secrets**. See [Jobs and secrets](/build/app-jobs).
+
+## Limits
+
+- The frame has no network: `fetch`, XHR and WebSockets are blocked unless you allow the **Any website** permission. An app calls a service through `api.net.fetch`, limited to the hosts in its manifest.
+- No Node, no `require`, no access to Helenite's own window or to another app's data.
+- No `localStorage` unless you allow **Browser storage**. Apps keep data with `api.store`.
+- `alert`, `confirm`, `prompt`, `print` and downloads are blocked. Apps use host dialogs, `api.ui.print` and `api.ui.saveFile`.
+- An app cannot read or write the vault's config folder.
+- The app plugins are desktop only.
+
+## Related
+
+- [App manifest reference](/build/app-manifest)
+- [App API reference](/build/app-api)
+- [Connectors](/build/connectors)
+- [Design System](/build/design-system)
+- [Publishing and addresses](/build/publish)
 
 **Where it lives**
 

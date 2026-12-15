@@ -1,0 +1,68 @@
+---
+title: "Install and first run"
+description: "Put Helenite in Applications, open it, and go through the setup that runs the first time."
+---
+
+Helenite is a macOS app. This page covers installing it, what the first launch asks you, and how to run that setup again later.
+
+## What you need
+
+- A Mac. Helenite is built for both Apple silicon and Intel.
+- For agent sessions, at least one command-line agent installed: Claude Code, Codex, Antigravity, OpenCode or Gemini CLI. Helenite finds the ones on your `PATH`. You can install one later and scan again.
+- For Claude Code sessions, Node.js. Claude Code uses it to send its questions and session notes to Helenite.
+
+You can write notes without any of the agent tools.
+
+## Install the app
+
+1. Open the Helenite disk image (`.dmg`).
+2. Drag **Helenite** into **Applications**.
+3. Open Helenite from Applications.
+
+A build that is not notarized by Apple does not open on a double-click. Right-click the app and choose **Open** the first time.
+
+macOS asks for some permissions only when you first use the feature that needs them: the microphone when you dictate a prompt, and the camera, location or Bluetooth when a vault app you allowed asks for one.
+
+## Go through setup
+
+The first launch opens **Home**, the vault that holds settings for every other vault, and shows a setup wizard. It has five steps. **Continue** moves on, **Back** returns, and the last step ends with **Finish**.
+
+1. **Default harness.** Helenite lists the agent CLIs it found under **Found on this computer**. Pick the one that opens by default in the Harness pane. **Scan again** looks once more after you install one. **Browse all harnesses** shows the ones that are not installed, with a link to install each. **Add a custom harness command** takes a name and a command of your own. **Plain shell** is always available.
+2. **Harness policy.** Under **Which harnesses can vaults use?**, turn each harness on or off for all vaults. Then choose what happens **When a new harness is installed or added later**: **Allow in all vaults** or **Ask me in Home first**.
+3. **Home settings.** Choose the **Appearance** (**System**, **Dark** or **Light**) and **Where new vaults are created**. The default is a folder named `Helenite` in your home folder.
+4. **Local model.** Optional. Helenite can use a small model on your computer for background choices, such as sorting plugins when a vault opens. It never writes or chats. If no local model is available, the step says so and you continue.
+5. **Agent tools.** Helenite checks that agent sessions will get its tools. Each row shows **Ready**, **Check** or **Needs a fix**, and a row that needs something has a button for it. **Check again** runs the checks once more.
+
+After **Finish**, the **Setup complete** page lists what was configured: the default harness, the agents allowed, where new vaults go, and anything in agent tools that still needs a look.
+
+## Run setup again
+
+Setup lives in Home. Switch to Home, then do one of these:
+
+- Open **Settings**, choose **Setup**, and select **Run setup again**.
+- Run the command **Run setup again** from the command palette.
+
+To check only the agent tools, select **Check agent tools** on the same settings page, or run the command **Check agent tools**. The check changes nothing unless you press one of its fix buttons.
+
+## Updates
+
+Helenite does not update itself yet. To update, quit Helenite and replace the app in Applications with a newer copy. Your vaults, Home and settings are not inside the app, so replacing it leaves them alone.
+
+Terminals and running tickets live in background services that outlast the app. They keep running when you quit, and the next launch reconnects to them. See [Troubleshooting](/help/troubleshooting#a-terminal-or-ticket-keeps-running-after-you-quit) for how to stop them.
+
+## Limits
+
+- macOS only. There is no Windows or Linux build.
+- No automatic updates.
+- The setup wizard only opens in Home. In another vault, the two setup commands are not offered.
+
+## Next step
+
+[Create or open a vault](/start/vault).
+
+## Related
+
+- [What Helenite is](/start/index)
+- [Agent tools setup](/agents/setup)
+- [AI Harness](/agents/harness)
+- [Local models and speech](/agents/local)

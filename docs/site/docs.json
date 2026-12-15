@@ -8,17 +8,82 @@
   "navigation": {
     "tabs": [
       {
+        "tab": "Get started",
+        "short": "Start",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": [
+              "start/index",
+              "start/install",
+              "start/vault",
+              "start/first-note",
+              "start/link-notes",
+              "start/first-agent",
+              "start/import",
+              "start/next"
+            ]
+          },
+          {
+            "group": "Help",
+            "pages": [
+              "help/troubleshooting",
+              "help/logs",
+              "help/obsidian"
+            ]
+          }
+        ]
+      },
+      {
         "tab": "Write",
         "groups": [
           {
-            "group": "Write",
+            "group": "User interface",
             "pages": [
               "write/index",
+              "write/workspace",
+              "write/command-palette",
+              "write/quick-switcher",
+              "write/hotkeys",
+              "write/appearance",
+              "write/vaults"
+            ]
+          },
+          {
+            "group": "Editing and formatting",
+            "pages": [
+              "write/editor",
               "write/markdown",
-              "write/vaults",
-              "write/files",
+              "write/formatting",
               "write/properties",
+              "write/embeds",
+              "write/blocks"
+            ]
+          },
+          {
+            "group": "Linking",
+            "pages": [
+              "write/links",
+              "write/tags"
+            ]
+          },
+          {
+            "group": "Files and folders",
+            "pages": [
+              "write/files",
+              "write/latest-files",
+              "write/data-files",
+              "write/attachments",
+              "write/templates",
               "write/import"
+            ]
+          },
+          {
+            "group": "Plugins and settings",
+            "pages": [
+              "write/settings",
+              "write/core-plugins",
+              "write/community-plugins"
             ]
           }
         ]
@@ -27,16 +92,38 @@
         "tab": "Agents",
         "groups": [
           {
-            "group": "Agents",
+            "group": "Sessions",
             "pages": [
               "agents/index",
               "agents/chat",
               "agents/harness",
-              "agents/session-notes",
+              "agents/terminal",
+              "agents/providers",
+              "agents/session-notes"
+            ]
+          },
+          {
+            "group": "Working with an agent",
+            "pages": [
               "agents/ask",
+              "agents/inbox",
               "agents/ide",
+              "agents/permissions",
+              "agents/setup"
+            ]
+          },
+          {
+            "group": "Agents that run themselves",
+            "pages": [
               "agents/reusable",
+              "agents/triggers",
               "agents/subagents"
+            ]
+          },
+          {
+            "group": "Models",
+            "pages": [
+              "agents/local"
             ]
           }
         ]
@@ -46,38 +133,80 @@
         "short": "Ship",
         "groups": [
           {
-            "group": "Plan and ship",
+            "group": "Work queue",
             "pages": [
               "ship/index",
               "ship/queue",
+              "ship/queue-tickets",
+              "ship/queue-initiatives",
+              "ship/queue-review",
+              "ship/queue-remote",
+              "ship/queue-settings"
+            ]
+          },
+          {
+            "group": "Design and review",
+            "pages": [
               "ship/docs",
+              "ship/doc-blocks"
+            ]
+          },
+          {
+            "group": "Tools",
+            "pages": [
               "ship/browser",
+              "ship/browser-settings",
               "ship/git",
               "ship/accounts",
-              "ship/usage",
-              "ship/local"
+              "ship/usage"
             ]
           }
         ]
       },
       {
-        "tab": "Build apps",
-        "short": "Build",
+        "tab": "Build",
         "groups": [
           {
-            "group": "Build apps",
+            "group": "Apps",
             "pages": [
               "build/index",
-              "build/apps",
-              "build/connectors",
-              "build/design-system",
+              "build/vibe",
               "build/create",
+              "build/apps",
+              "build/app-manifest",
+              "build/app-api",
+              "build/connectors",
+              "build/app-jobs"
+            ]
+          },
+          {
+            "group": "Plugins and themes",
+            "pages": [
+              "build/plugins",
+              "build/plugin-api",
+              "build/themes",
+              "build/plugin-studio",
+              "build/design-system",
+              "build/design-check"
+            ]
+          },
+          {
+            "group": "Share",
+            "pages": [
               "build/publish",
-              "build/vibe"
+              "build/publish-access",
+              "build/community-hub",
+              "build/mobile"
             ]
           }
         ]
       }
     ]
-  }
+  },
+  "redirects": [
+    {
+      "source": "/ship/local",
+      "destination": "/agents/local"
+    }
+  ]
 }

@@ -1,0 +1,126 @@
+---
+title: "Links"
+description: "Wikilinks, markdown links, links to headings and blocks, aliases, and what happens on rename."
+---
+
+Links turn separate notes into one body of knowledge. Helenite reads the two link styles that Obsidian uses, wikilinks and markdown links, and keeps them pointing at the right note when you rename or move it. A link is plain text in the file, so it works in any editor that understands the same syntax.
+
+## Where links open
+
+Internal links open from **Reading view**: click one to follow it. In Live Preview and Source mode a click on a `[[wikilink]]` puts the cursor in it, so you can edit it. Press `Cmd+E` to switch to Reading view. Web links open from Live Preview too. See [Editing modes](/write/editor).
+
+## Link to a note
+
+Put the note's name in double square brackets.
+
+```markdown
+See [[Meeting notes]] for the decisions.
+```
+
+You do not need the folder or the `.md` ending. Add the folder when two notes share a name:
+
+```markdown
+[[Projects/Plan]]
+```
+
+Helenite looks for the target in this order: next to the note you are writing, then as a path from the top of the vault, then by name anywhere in the vault. Names are matched without regard to case. When several notes match, the one in the same folder wins, then the one with the shortest path.
+
+## Change the text a link shows
+
+Add a pipe and the text to show.
+
+```markdown
+[[Meeting notes|what we decided]]
+```
+
+## Link to a heading
+
+Add `#` and the heading's text. Leave the note's name out to link to a heading in the same note.
+
+```markdown
+[[Meeting notes#Decisions]]
+[[#Open questions]]
+```
+
+The link opens the note with the cursor at that heading. Heading text is matched without regard to case.
+
+## Link to a block
+
+Give any paragraph or list item an id: a space, `^`, then letters, digits or hyphens, at the very end of the line. Then link to it with `#^`.
+
+```markdown
+We ship on the first Friday of March. ^ship-date
+```
+
+```markdown
+[[Plan#^ship-date]]
+```
+
+## Use a markdown link
+
+The standard form works for notes as well as for web pages. Write spaces in the address as `%20`.
+
+```markdown
+[what we decided](Meeting%20notes.md)
+[the plan](Projects/Plan.md#Timeline)
+[Helenite on GitHub](https://github.com/0snug0/helenite-extras)
+```
+
+An address with a scheme such as `https:` or `mailto:` is a web link: see [Web browser](/ship/browser) for where it opens. Anything else is a link to a file in the vault.
+
+## Follow a link
+
+In Reading view:
+
+- Click a link to open it in the same tab.
+- `Cmd`-click to open it in a new tab.
+- Rest the pointer on a link to a note to preview it.
+
+A link to a note that does not exist yet is marked as unresolved. Click it and Helenite creates the note and opens it. The new note goes where new notes go: see [File explorer](/write/files).
+
+In the editor, click a web link in Live Preview to open it, or `Cmd`-click it in Source mode.
+
+## Give a note another name
+
+Add an `aliases` property to a note to give it other names.
+
+```yaml
+---
+aliases:
+  - Q1 plan
+  - Roadmap
+---
+```
+
+The [quick switcher](/write/quick-switcher) finds the note by any alias. A link does not: `[[Q1 plan]]` looks for a note with that file name. Link to the real name and show the alias instead: `[[Plan|Q1 plan]]`.
+
+## Rename a note without breaking links
+
+When you rename or move a note in Helenite, every link to it is rewritten: wikilinks, markdown links, embeds and links inside properties. Each link keeps its style, its `#heading` or `#^block` part and its display text. Moving or renaming a folder updates the links to every note inside it.
+
+Rename from the [file explorer](/write/files) so that Helenite sees the change.
+
+## Settings
+
+| Setting | Where | Default |
+| --- | --- | --- |
+| Automatically update internal links | **Settings**, **General**, **Files and links** | On |
+
+Turn it off to leave links as they are when a note is renamed or moved.
+
+## Limits
+
+- **There is no backlinks pane and no graph view.** Helenite tracks which notes link where, and plugins can read that, but no built-in view lists the notes that link to the one you are in.
+- **There is no link autocompletion.** Typing `[[` does not suggest note names. Type the name, or copy it from the quick switcher.
+- Wikilinks do not open with a click in Live Preview or Source mode.
+- Renaming a heading or changing a block id does not update the links that point at it.
+- Renaming a file outside Helenite, in Finder or with git, does not update links.
+- There is no setting in the app to choose between wikilinks and markdown links for links that Helenite writes. It writes wikilinks with the shortest unique name.
+
+## Related
+
+- [Link notes](/start/link-notes)
+- [Embeds](/write/embeds)
+- [Tags](/write/tags)
+- [Quick switcher and address bar](/write/quick-switcher)
+- [Properties and boards](/write/properties)

@@ -3,26 +3,53 @@ title: "Overview"
 description: "Run AI coding agents beside your notes, and keep every conversation as a note."
 ---
 
-<CardGroup cols={2}>
-  <Card title="Chat over Claude Code" href="/agents/chat">
-    A chat view over Claude Code's own terminal session. Switch to the terminal and back at any time.
-  </Card>
-  <Card title="AI Harness" href="/agents/harness">
-    Terminal sessions for several agent CLIs in one pane.
-  </Card>
-  <Card title="Session notes" href="/agents/session-notes">
-    Every session is a live markdown note in Chats/.
-  </Card>
-  <Card title="Interactive questions" href="/agents/ask">
-    Agents ask you with widgets in the note, not with walls of text.
-  </Card>
-  <Card title="IDE and MCP bridge" href="/agents/ide">
-    Agents can see what is open and act in the app through MCP.
-  </Card>
-  <Card title="Reusable agents" href="/agents/reusable">
-    Save an agent, run it on a schedule, and catch up on missed runs.
-  </Card>
-  <Card title="Subagents and inbox" href="/agents/subagents">
-    Agents hand work to subagents, and results land in one inbox.
-  </Card>
-</CardGroup>
+Helenite runs command-line coding agents inside the app. An agent session is a real process of Claude Code, Codex, Antigravity, OpenCode or Gemini CLI, started in the folder of your vault. Helenite shows it as a chat or as a terminal, keeps a note for it in `Chats/`, and gives it tools to read and change the workspace. You stay in one window: the agent works, asks you with cards, and its results land next to your notes.
+
+This tab has four groups. Read the first group to start a session, the second to work with one, the third to make agents that start on their own, and the last for models that run on your Mac.
+
+## Sessions
+
+How a session starts, and the views it can have.
+
+- [Chat over Claude Code](/agents/chat): the New session box and the chat view. Messages, tool calls, permission requests and questions show as they happen.
+- [AI Harness](/agents/harness): the command-line agents Helenite can start, what each needs installed, and which vaults may use them.
+- [Terminal](/agents/terminal): a real terminal in the Harness pane, for a shell or for an agent's own terminal UI.
+- [Chat providers](/agents/providers): an optional chat that needs no agent CLI. It uses an API key, another tool's chat protocol or a local model.
+- [Session notes](/agents/session-notes): the note each session gets, the Sessions list, and how your edits to the note reach the agent.
+
+## Working with an agent
+
+What happens while a session runs.
+
+- [Interactive questions](/agents/ask): choices, forms, plan approvals and design reviews an agent puts to you as cards.
+- [Inbox](/agents/inbox): one list of everything that waits for you, with a count on the rail and a notification when Helenite is in the background.
+- [IDE and MCP bridge](/agents/ide): how a session sees your open files and selection, and the groups of tools the Helenite MCP server gives it.
+- [Permissions](/agents/permissions): permission modes, how to answer a permission question, and the list of things you chose to always allow.
+- [Agent tools setup](/agents/setup): the check that sessions get Helenite's tools, the skills Helenite adds to each session, and the `helenite` command for your own terminal.
+
+## Agents that run themselves
+
+Named agents you save once and reuse.
+
+- [Reusable agents](/agents/reusable): the Agent manager. An agent is a note that says what it runs on, what it may do and how it should work.
+- [Triggers](/agents/triggers): start an agent on a schedule, when a file changes, when a ticket changes status, when a session ends or when Helenite starts.
+- [Subagents](/agents/subagents): a live view of the helpers a session spawns, with what each is doing and what it returned.
+
+## Models
+
+- [Local models and speech](/agents/local): the helper model that answers small background questions on your Mac, its log, and dictation and read aloud in the New session box.
+
+## Where to start
+
+1. Follow [Start an agent session](/start/first-agent) to run your first session.
+2. Read [Chat over Claude Code](/agents/chat) to learn the chat view.
+3. Read [Permissions](/agents/permissions) before you let an agent work unattended.
+4. Hand larger work to the [Work Queue](/ship/queue), which starts sessions for tickets.
+
+## Related
+
+- [Start an agent session](/start/first-agent)
+- [Work Queue](/ship/queue)
+- [Usage and logs](/ship/usage)
+- [Accounts](/ship/accounts)
+- [Troubleshooting](/help/troubleshooting)

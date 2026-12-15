@@ -1,28 +1,46 @@
 ---
 title: "Overview"
-description: "Plan the work, write it down, build it, and see what it costs."
+description: "Plan work as tickets, let agents build it, review the result, and see what it cost."
 ---
 
-<CardGroup cols={2}>
-  <Card title="Work Queue" href="/ship/queue">
-    Tickets that agents pick up, with a log you can read.
-  </Card>
-  <Card title="Interactive design docs" href="/ship/docs">
-    Documents with wireframe, concept and mockup blocks.
-  </Card>
-  <Card title="Web browser" href="/ship/browser">
-    A built-in browser that blocks ads and cookie banners.
-  </Card>
-  <Card title="Git manager" href="/ship/git">
-    Branches, changes and commits without leaving the app.
-  </Card>
-  <Card title="Accounts" href="/ship/accounts">
-    Connect GitHub, GitLab, Google, Apple, AWS, GCP and mail.
-  </Card>
-  <Card title="Usage and logs" href="/ship/usage">
-    See what your agents and models used, and what they said.
-  </Card>
-  <Card title="Local models and speech" href="/ship/local">
-    Run a local language model and use Apple speech on your Mac.
-  </Card>
-</CardGroup>
+This tab covers the parts of Helenite you use to get work done with agents: a queue of tickets that agents work through, design docs you approve before anything is built, and the tools around them (a browser, a Git view, accounts and usage).
+
+A typical loop looks like this:
+
+1. You write a ticket, or an agent files one.
+2. The queue prepares it, and for new screens draws a design you approve.
+3. An agent session builds it on its own branch.
+4. Tests run, the change merges, and the ticket is done. If something needs a decision, the ticket asks you.
+
+## Work queue
+
+The Work Queue is one app-wide board of tickets. Start here if you want agents to work without you watching each session.
+
+- [Work Queue](/ship/queue): the board, its four lanes and the life of a ticket.
+- [Write and order tickets](/ship/queue-tickets): draft a ticket, set its priority, blockers, model and effort.
+- [Initiatives and tracks](/ship/queue-initiatives): group tickets under one goal that lands as one pull request, and choose the recipe a ticket follows.
+- [Test, review and merge](/ship/queue-review): the Testing lane, checks on screen, merging, and answering a ticket that needs you.
+- [The queue from another device](/ship/queue-remote): read and file tickets from a phone, and answer sessions from the Claude app.
+- [Queue settings](/ship/queue-settings): every setting by its label.
+
+## Design and review
+
+Agents write design docs that show a screen instead of describing it, and you approve them section by section.
+
+- [Interactive design docs](/ship/docs): how a doc is written, read and approved.
+- [Wireframe, concept and mockup blocks](/ship/doc-blocks): the syntax of each block, with an example.
+
+## Tools
+
+- [Web browser](/ship/browser): a browser in your tabs that blocks ads, keeps your sign-ins and can be driven by agents you allow.
+- [Browser settings](/ship/browser-settings): every browser setting by its label.
+- [Git manager](/ship/git): pull requests, issues and repositories on your GitHub and GitLab accounts.
+- [Accounts](/ship/accounts): connect GitHub, GitLab, Google, iCloud, AWS, GCP and mail once, and choose which vaults may use each.
+- [Usage and logs](/ship/usage): plan limits, tokens and cost, and the log of local model calls.
+
+## Related
+
+- [Agents overview](/agents/index): sessions, the harness and reusable agents that the queue starts.
+- [Inbox](/agents/inbox): where tickets and sessions that need you show up.
+- [Local models and speech](/agents/local): the local model the queue uses for quick decisions.
+- [Build overview](/build/index): make the apps and plugins your tickets ask for.

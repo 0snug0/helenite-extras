@@ -1,0 +1,97 @@
+---
+title: "Browser settings"
+description: "Every browser setting by its label: links, sign-ins, agents, actions, extensions and stored data."
+---
+
+The browser's settings decide whether a vault uses the [Web browser](/ship/browser) at all, where links open, which sign-ins it has, and what agents and saved actions may do. Most settings are per vault. Extensions, user scripts and cookies are shared by every vault and are changed in Home.
+
+## Open it
+
+- Open **Settings** and choose **Browser**.
+- Or choose **Browser settings** in a browser tab's menu.
+
+## This vault
+
+| Setting | What it changes | Default |
+| --- | --- | --- |
+| **Browser in this vault** | Off, this vault does not use the browser: no tabs, commands or link handling, no extensions, user scripts or saved sign-ins, and no agent access. Other vaults are unchanged. | On |
+
+The sections below show only while this is on.
+
+## Browsing
+
+| Setting | What it changes | Default |
+| --- | --- | --- |
+| **Home page** | What a new tab opens. Empty shows bookmarks and recent pages. | Empty |
+| **Search engine** | For address-bar words that are not an address: DuckDuckGo, Google, Bing, Brave or Kagi. | DuckDuckGo |
+| **Open web links in** | For links in notes, chats, plugins and apps: **Helenite** or **Default browser**. `Cmd+click` always opens a new Helenite tab. | Helenite |
+| **Clip folder** | Where **Save page as a note** puts the note. | `Clippings` |
+| **Apps on this device** | Sites you let reach apps running on this computer, such as Okta Verify for Okta FastPass sign-in. A site asks the first time it tries. The sub-page lists the answers and can forget them. | None |
+
+## Sign-ins
+
+This section shows on macOS.
+
+### Import sign-ins from another browser
+
+1. Open **Import sign-ins**. It lists a row for each browser found on your Mac, such as Chrome, Brave, Microsoft Edge, Arc, Vivaldi, Chromium, Firefox and Safari.
+2. Click **Import from …** and pick a profile. Chrome-based browsers show a macOS Keychain prompt. For Firefox and Safari, Helenite asks **Read … cookies?** first.
+3. Tick the sites you want and click **Import**. Nothing is copied before that.
+
+**Imported in this vault** lists what was imported. **Remove** deletes the cookies imported for a site, which signs you out of it in Helenite.
+
+### Fill saved passwords
+
+- **Fill passwords from**: pick a browser profile whose saved passwords this vault may fill, or **Off** (the default). Helenite reads one password only when you pick it and keeps nothing. The first fill asks macOS for the browser's Keychain item.
+- **Fill history**: when this vault filled a saved password, on which site and for which account. Never the password. It holds the last 200 fills, and **Clear history** empties it.
+
+If macOS keeps Helenite out of a browser's data, the row says so. Allow Helenite in **System Settings → Privacy & Security**, then open the page again.
+
+## Automation
+
+| Setting | What it changes | Default |
+| --- | --- | --- |
+| **Agents can use the browser** | Agent sessions in this vault can open pages and read the tabs you have open, signed in as you. They ask before changing a tab you opened. A Helenite agent also needs its own browser permission. | Off |
+| **Show a hidden page on a browser check** | When a site asks whether you are a person, its window appears so you can answer. Off, the task stops instead. | On |
+| **Watch actions run** | Show the window while an action or an agent works. | Off |
+| **FlareSolverr URL** | Optional. The URL of a running FlareSolverr service, such as `http://localhost:8191`. When set, Helenite tries it first on a Cloudflare browser check before asking you. | Empty |
+
+**Agents can use the browser** is kept in the app's own data, not in the vault, and an agent can never change it.
+
+## Actions
+
+Lists this vault's saved actions, each with a **Run** button. A file that is not valid is listed with the reason. **New action…** under **Your own actions** creates a JSON file for a new action, with an id of lowercase letters, digits and dashes.
+
+## Extensions
+
+Unpacked Chrome extensions, for every vault. Changed in Home: another vault shows them as **On** or **Off** with an **Open in Home** button.
+
+- uBlock Origin is built in. You can turn it off, not remove it. **Options** opens its own settings, including its filter lists.
+- **Add an extension** has **From a folder…** and **From Chrome…**, which copies one from the Chrome on this computer.
+- Each extension has a switch, a remove button, and **Popup** or **Options** buttons when it has those pages.
+
+## User scripts and styles
+
+Your own JavaScript and CSS on the pages their `@match` lines name, for every vault. Changed in Home. Files are named `name.user.js` or `name.user.css`. A file with no `@match` line runs nowhere. Each has **Edit**, a switch and a delete button.
+
+## Stored data
+
+| Setting | What it does |
+| --- | --- |
+| **Bookmarks** | Shows how many are saved in this vault. **Manage…** opens the list. |
+| **History** | Shows how many pages are in this vault's history. **Clear history** empties it. |
+| **Cookies and site data** | **Clear browsing data…** deletes cookies, cache and site storage and signs you out of every site, in every vault. Only in Home. |
+
+## Limits
+
+- An agent cannot change any browser setting.
+- Extensions and user scripts see every page they match. Add only ones you trust.
+- There is no per-site permission page for camera, microphone, location or notifications: those are always refused.
+- Import leaves out session cookies and Firefox container cookies, so a few sign-ins may not carry over.
+
+## Related
+
+- [Web browser](/ship/browser)
+- [Permissions](/agents/permissions)
+- [Settings](/write/settings)
+- [Vaults](/write/vaults)

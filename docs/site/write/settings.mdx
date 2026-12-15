@@ -1,0 +1,163 @@
+---
+title: "Settings"
+description: "Every tab of the Settings window, in the order the app shows them, and what each setting changes."
+---
+
+The Settings window holds the options for the app, for each vault and for every plugin that has options. This page lists its tabs in the order of the sidebar, with each setting by its label.
+
+## Open it
+
+- Press Cmd+, or run **Open settings** from the [command palette](/write/command-palette).
+- Click the **Settings** button on the left ribbon.
+
+The sidebar has three groups: **Options**, **Core plugins** (tabs that built-in plugins add) and **Community plugins** (tabs that installed plugins add). A tab disappears when its plugin is off.
+
+## Home, Vault Defaults and a vault's own value
+
+Settings opens for the window you are in, and reads differently in Home and in a vault. See [Vaults](/write/vaults).
+
+- **In Home**, most settings sit in a table with two columns. **Home** is the value Home itself uses. **Vault Defaults** is the value every vault starts from, and shows how many vaults follow it.
+- **In a vault**, each setting offers `Default (value)`, which follows the Vault Default, beside its other choices. Pick another choice to give this vault its own value.
+
+## General
+
+**Vault** shows the vault's **Name** and **Location**. **About** shows the **Version**.
+
+Under **Files and links**:
+
+- **Default location for new notes**: **Vault folder** (default), **Same folder as current file** or **In the folder specified below**.
+- **Folder to create new notes in**: the folder for the third choice. Shown only when it is picked.
+- **Automatically update internal links**: rewrites links when a file is renamed or moved. On by default. See [Links](/write/links).
+- **Confirm file deletion**: asks before a file is deleted. On by default.
+- **Deleted files**: **Move to system trash** (default), **Move to vault .trash folder** or **Permanently delete**. See [File explorer](/write/files).
+
+## Appearance
+
+- **Base color scheme**: **Adapt to system** (default), **Dark** or **Light**.
+- **Themes**: a theme from the themes folder, or **None (built-in)**.
+- **Font size**: the text size, 12 to 24. The default is 16.
+- **CSS snippets**: one switch for each `.css` file in the `snippets` folder.
+
+See [Appearance](/write/appearance).
+
+## New tab
+
+What an empty tab shows. Saved per vault. See [Tabs, splits and sidebars](/write/workspace).
+
+- **Style**: **List** shows the actions as a column. **Search (like a browser home page)** shows a search box with round shortcuts under it.
+- **Show the logo** and **Show the title**: show or hide each.
+- **Title**: your own title. Empty uses "No file is open".
+- **Buttons**: a switch each for **Create new note**, **Open a file** and **Start a new chat**, then your own. **Add a command** adds a button that runs a command; **Add a link** adds one that opens a web address or a note.
+
+## Hotkeys
+
+Lists every command with its hotkey. Type in **Filter commands…** to find one, then set, change or remove its keys. See [Hotkeys](/write/hotkeys).
+
+## Core plugins
+
+Turns built-in plugins on and off. In Home, each plugin has a **Home** column and a **Vaults** column that sets which vaults may use it. In a vault, each has `Default`, **On** and **Off**. See [Built-in plugins](/write/core-plugins).
+
+## Community plugins
+
+The same controls for plugins you installed. In Home: **Installed in Home** and **In every vault**. In a vault: **From Home** and **Only in this vault**. See [Community plugins](/write/community-plugins).
+
+## Across vaults
+
+Two tables that compare vaults side by side. **Plugins** shows where each plugin is on. **Settings** shows each setting's value in Home, in the Vault Defaults and in each vault, and lists only the settings that differ from the Default until you click **Show all settings**. In a vault, click **Show all vaults** to add the others.
+
+## Accounts
+
+In Home: the accounts you connected, the vaults each one may be used in, and **Account types**, where you turn a type on or off. In a vault: the accounts Home granted it. See [Accounts](/ship/accounts).
+
+## Harnesses
+
+The harnesses Helenite knows, then:
+
+- **Default harness**: what Cmd+T opens in the Harness pane.
+- **Remote Control**: starts new sessions so you can follow and answer them from the Claude app.
+- **Open sessions as a chat**: shows a new agent session as a chat, not a terminal.
+- **Agent and queue sessions as a chat**: the same for sessions an agent or the work queue starts.
+- **Ask before opening links**: shows a link's real address and asks before opening it.
+- **Font size**, **Scrollback lines** and **GPU rendering (WebGL)**: the terminal's display. The last two apply to new terminals.
+
+See [Terminal](/agents/terminal) and [AI Harness](/agents/harness).
+
+## Secrets
+
+The names of the secrets saved for the vault and its apps, with a way to set or delete each. Values are stored in the system keychain and are never shown again. In Home it also sets which vaults may use a secret. See [Jobs and secrets](/build/app-jobs).
+
+## Data sources
+
+In a vault only. Sets which connector answers each kind of data the vault's notes ask for, such as calendar events or mail, and in what order. **Add a connector** adds one. See [Connectors](/build/connectors).
+
+## Design system
+
+In Home only. A page of every interface part Helenite's design system offers. See [Design System](/build/design-system).
+
+## Agent inbox
+
+This and the tabs below are under **Core plugins** in the sidebar.
+
+- **Notify when Helenite is not focused**: a system notification when an agent needs your input.
+- **Open questions in a dialog**: shows a waiting question over the app. Off, you go to it in its chat or tab.
+
+See [Inbox](/agents/inbox).
+
+## Agents
+
+The list of agents, with **New agent** and **Open Agent manager**. See [Reusable agents](/agents/reusable).
+
+## Apps
+
+**Permissions for all apps**: **Ask**, **Always allow** or **Block** for each permission an app can list, such as **Any website**, **Read the clipboard**, **Notifications**, **Camera**, **Microphone** and **Location**. An app's own setting wins over these. See [Micro-apps](/build/apps).
+
+## Browser
+
+Sections **This vault**, **Browsing**, **Sign-ins**, **Automation**, **Actions**, **Extensions**, **User scripts and styles** and **Stored data**. See [Browser settings](/ship/browser-settings).
+
+## Files
+
+- **Show question files**: shows agent question files in the file explorer. Off by default.
+
+## Latest files
+
+- **Number of files**: rows per list. The default is 30.
+- **Excluded paths**: one pattern per line.
+
+See [Latest files](/write/latest-files).
+
+## Properties
+
+- **Properties in reading view**: **Hidden**, **Collapsed** or **Shown**.
+- **Properties in Live Preview**: the same three choices. Source mode always shows the raw YAML.
+
+See [Properties and boards](/write/properties).
+
+## Publishing
+
+Sections **Server**, **Published**, **People** and **Sign-in**. See [Publishing and addresses](/build/publish) and [Access and domains](/build/publish-access).
+
+## Setup
+
+In Home only.
+
+- **Run setup again**: goes through harnesses, the harness policy and Home settings again.
+- **Agent tools**: checks that agent sessions get Helenite's tools. See [Agent tools setup](/agents/setup).
+
+## Work queue
+
+**Queue running**, **Sessions at once per repository**, **Worker agent**, **Manager agent** and the rest of the queue's options. See [Queue settings](/ship/queue-settings).
+
+## Limits
+
+- There is no Editor tab. Options Obsidian keeps there, and some under Files and links such as the attachment folder, have no control in this window. See [Attachments](/write/attachments).
+- Templates and Daily notes have no tab. Their options are files in the vault's config folder. See [Templates and Daily notes](/write/templates).
+- A vault cannot change which plugins Home allows it. A plugin Home blocks reads **Not allowed by Home**.
+
+## Related
+
+- [Vaults](/write/vaults)
+- [Built-in plugins](/write/core-plugins)
+- [Community plugins](/write/community-plugins)
+- [Hotkeys](/write/hotkeys)
+- [Appearance](/write/appearance)

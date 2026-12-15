@@ -1,0 +1,95 @@
+---
+title: "Link notes"
+description: "Connect notes with wikilinks, follow a link, and make a new note from a link."
+---
+
+A link turns a pile of notes into something you can walk through. Helenite uses the same wikilink syntax as Obsidian, so links you write here work there and the other way round. This page assumes you have a note open: see [Write your first note](/start/first-note).
+
+## Link to another note
+
+Put the note's name in double square brackets:
+
+```markdown
+We agreed the dates in [[Trip plan]].
+```
+
+You do not write the folder or the `.md` ending. Helenite finds the note by name anywhere in the vault.
+
+### Show different text
+
+Add a pipe and the text to show:
+
+```markdown
+See [[Trip plan|the plan]] for dates.
+```
+
+### Link to a heading or a block
+
+Add `#` and the heading's text to open the note at that heading. Add `#^` and a block id to open it at one block.
+
+```markdown
+[[Trip plan#Packing list]]
+[[Trip plan#^budget]]
+```
+
+A block id is a `^name` you put at the end of a paragraph in the target note.
+
+### Link to a web page
+
+Use a normal markdown link:
+
+```markdown
+[Timetable](https://example.com/timetable)
+```
+
+## Follow a link
+
+1. Switch the note to reading view with Cmd+E.
+2. Click the link. The target opens in the same tab.
+3. Hold Cmd while you click to open it in a new tab.
+
+Press Cmd+[ to go back to the note you came from and Cmd+] to go forward. Each tab keeps its own history.
+
+A web link opens when you click it in reading view or in Live Preview. Where the link is shown as raw markdown, hold Cmd and click.
+
+## Make a new note from a link
+
+You can link to a note before it exists.
+
+1. Write the link, for example `[[Packing list]]`.
+2. Switch to reading view. The link is drawn fainter than the others, which marks a note that is not there yet.
+3. Click it. Helenite creates `Packing list.md` at the top of the vault and opens it.
+
+This is a quick way to grow a vault: write the links you wish you had, then fill them in.
+
+## Show one note inside another
+
+Put an exclamation mark in front of a link to embed the target where the link is:
+
+```markdown
+![[Packing list]]
+```
+
+[Embeds](/write/embeds) covers notes, headings, images and other files.
+
+## Rename without breaking links
+
+Rename a note in the file explorer (right-click, **Rename…**) and Helenite rewrites the links that point to it in other notes. Moving a note to another folder by dragging it keeps its links working too, because links go by name.
+
+## Limits
+
+- Helenite has no backlinks pane and no graph view, so there is no built-in list of the notes that link to the one you are reading.
+- Typing `[[` does not open a list of note names to pick from. Write the name yourself, or copy it from the quick switcher.
+- A note made from a link goes to the top of the vault. Move it in the file explorer if you want it elsewhere.
+
+## Next step
+
+[Start an agent session](/start/first-agent).
+
+## Related
+
+- [Links](/write/links)
+- [Embeds](/write/embeds)
+- [Tags](/write/tags)
+- [Quick switcher and address bar](/write/quick-switcher)
+- [Coming from Obsidian](/help/obsidian)

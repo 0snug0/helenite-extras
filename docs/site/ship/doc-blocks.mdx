@@ -1,0 +1,138 @@
+---
+title: "Wireframe, concept and mockup blocks"
+description: "The syntax of the three design doc blocks, each with a working example."
+---
+
+Three code blocks let a note show a screen instead of describing it. They come from the built-in **Docs blocks** plugin and work in any note. Agents write them in design docs, and you can write them yourself. This page is the reference for each block. For how the docs are read and approved, see [Interactive design docs](/ship/docs).
+
+## Choose a block
+
+| You want to show | Use |
+| --- | --- |
+| Where things go: a layout, or a few screens in sequence | `wireframe` |
+| How a Helenite screen will look: spacing, controls, a popover or menu | `mockup` |
+| A behaviour you have to try to judge | `concept` |
+
+To use one, write a fenced code block with the block's name as its language.
+
+## Wireframe
+
+A grey-box sketch written as an outline. Indentation nests. The first word of a line is the element and the rest is its text. A line that is not understood is drawn as plain text, so a mistake cannot break the block.
+
+````markdown
+```wireframe
+device mobile
+screen Inbox
+  header Mail | [Compose -> New message]
+  tabs
+    tab *All
+      list
+        Alice: Lunch tomorrow? -> New message
+        Bob: Q3 report
+    tab Unread
+      text Nothing new
+  note Swipe left archives
+screen New message
+  header New message | [Cancel -> Inbox]
+  input To
+  textarea Message
+  [*Send -> Inbox]
+```
+````
+
+### Screens and device
+
+- An optional first line sets the frame: `device mobile`, `device tablet` or `device desktop` (the default).
+- `screen Name` starts a screen. With no `screen` line the whole block is one screen.
+
+### Containers
+
+`row` (side by side), `col`, `card Title`, `sidebar`, `main`, `header`, `footer`, `modal Title`, `tabs` with `tab Name` children, `list` (each child line is an item) and `table` (each child line is a row, cells split with ` | `, and the first row is the head).
+
+### Elements
+
+`title`, `text`, `button`, `link`, `input`, `textarea`, `select`, `checkbox`, `radio`, `toggle`, `image`, `avatar`, `badge`, `divider`, `nav A | B | C`, and `note` for a comment to the reader that is not part of the screen.
+
+### Marks
+
+| Mark | Meaning | Example |
+| --- | --- | --- |
+| `[Label]` | A button inside a line, list item, table cell, `title`, `note`, `header`, `footer` or `row` | `Total: $40 [Pay]` |
+| ` \| ` | In `header`, `footer` and `row`, separates the left and right sides | `header Mail \| [Compose]` |
+| `*` before a label | Primary, active or checked | `[*Save]`, `tab *All`, `checkbox *Remember me` |
+| `-> Screen name` at the end | Clicking goes to that screen | `[Cancel -> Inbox]` |
+
+`->` works on a button, link, tab, nav item, list item, element or `card`. A name that matches no screen is listed as a warning under the wireframe.
+
+## Concept
+
+A small working demo in HTML, CSS and JavaScript, for behaviour a still picture cannot show. It runs in a locked-down frame.
+
+````markdown
+```concept
+title: Filter as you type
+height: 220
+<input id="q" placeholder="Filter…">
+<ul id="list"><li>Alpha</li><li>Beta</li><li>Gamma</li></ul>
+<script>
+  q.oninput = () => {
+    for (const li of list.children) li.hidden = !li.textContent.toLowerCase().includes(q.value.toLowerCase());
+  };
+</script>
+```
+````
+
+- Optional header lines come first: `title:` and `height:` (pixels, from 80 to 1200). Without `height` the box fits its content. The header ends at the first line that is neither.
+- Then the markup. Put all code in `script` elements in the markup. Inline handlers such as `onclick="…"`, `eval`, `new Function` and scripts created at run time do not run. Wire events with `el.onclick = …` or `addEventListener`.
+- It must be self-contained. There is no network, so a `script` with a `src` is removed and remote fonts, images and `fetch` fail. Use `data:` URLs or inline SVG for images.
+- It cannot read the vault, call Helenite or navigate.
+- The theme's CSS variables are available, for example `--background-primary`, `--background-secondary`, `--background-modifier-border`, `--text-normal`, `--text-muted`, `--interactive-accent` and `--text-on-accent`. Buttons, inputs and body text are already styled, so the demo matches light and dark themes.
+- The card's **Restart** button loads the demo again.
+
+## Mockup
+
+HTML of a Helenite screen as it will be built. It runs in the same locked-down frame as a concept, with the same rules for scripts, but its document carries the app's own stylesheets: the theme and its tokens, the design-system parts (the `hel-*` classes) and every loaded plugin's CSS. Written with the classes the build will use, it looks like the build, in either theme.
+
+````markdown
+```mockup
+title: Options behind a pill (click it)
+width: 560
+height: 300
+<style>#pop { position: absolute; top: 44px; left: 0; }</style>
+<div style="position: relative">
+  <div class="hel-toolbar">
+    <select class="hel-select dropdown is-compact"><option>Opus 5.5</option></select>
+    <button id="more" class="hel-button">Medium · Auto</button>
+    <button class="hel-button mod-cta">Start</button>
+  </div>
+  <div id="pop" class="hel-popover" hidden>
+    <div class="hel-popover-body">
+      <label class="hel-toggle is-pill is-checked"><input type="checkbox" checked><span class="hel-toggle-label">Worktree</span></label>
+    </div>
+  </div>
+</div>
+<script>more.addEventListener('click', () => { pop.hidden = !pop.hidden; });</script>
+```
+````
+
+- Optional header lines: `title:`, `height:` (80 to 1200) and `width:` (240 to 1600). The width is the pane width the screen is drawn at. A narrow width makes a good second mockup.
+- Without `height` the box fits its content. Give one when a popover or menu opens past the content.
+- Use the markup the design-system parts draw, for example `button.hel-button` (primary adds `mod-cta`), `select.hel-select.dropdown`, `.hel-card` and `.hel-popover`. The [design system reference](https://github.com/0snug0/helenite-extras/tree/main/docs/design-system) says what each part draws.
+- Take colours, sizes and fonts from `var(--…)` tokens, not hand-picked values.
+- Show and hide parts with the `hidden` attribute: it always wins in a mockup. A `.hel-popover` is placed by code in the app, so place it with your own style in a mockup.
+- Stylesheet URLs other than `data:` are dropped, so remote fonts and images in the app's CSS do not load.
+
+## Limits
+
+- All three blocks are desktop only.
+- A concept or mockup runs at most 30 scripts.
+- A number outside a header's range is moved to the nearest allowed value.
+- An empty block shows "Empty concept" or "Empty mockup" instead of a frame.
+- A mockup shows the styles loaded in your app right now. A plugin that is off contributes no CSS.
+
+## Related
+
+- [Interactive design docs](/ship/docs)
+- [Special code blocks](/write/blocks)
+- [Design System](/build/design-system)
+- [Design check](/build/design-check)

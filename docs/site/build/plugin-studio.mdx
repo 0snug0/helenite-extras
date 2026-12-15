@@ -1,0 +1,86 @@
+---
+title: "Plugin Studio"
+description: "An app with the developer guides, copyable examples, a form that starts a project, the design check and the publish form."
+---
+
+Plugin Studio is a micro-app that gathers what you need to build for Helenite: the guides, every example snippet, a form that starts a new plugin, app or theme, the design check, and the form that lists a project on the Community Hub. Use it when you would rather click than remember a command.
+
+[Open Plugin Studio](helenite://app/plugin-studio)
+
+## Open it
+
+- Click the link above, or run **Apps: Open app…** and pick **Plugin Studio**.
+- It has five pages, as tabs at the top: **Guides**, **Examples**, **Create**, **Check** and **Publish**.
+- Every page, guide, form step and checked project is a screen of its own, so the tab's Back and Forward buttons walk them.
+
+The first time, Helenite asks you to approve what it reads: manifests and code files in the vault, one website (the Hub's list) and your agent session.
+
+## Read a guide
+
+**Guides** holds the developer guide and the design-system reference, a card per section. Each section names the parts it uses. A part's button opens it in the [Design System](/build/design-system) app.
+
+## Copy an example
+
+**Examples** lists every snippet in those guides that uses a part or a token, for plugins, apps or themes, each with a Copy button. A part's plugin example is also shown as an app example that imports the part from the app's `ui-kit.js`.
+
+## Create a project
+
+1. Open **Create**.
+2. Keep **Not sure yet** and describe your idea, or pick a plugin, an app or a theme.
+3. For a kind you picked, give its name and purpose, then the details it needs: for a plugin, who it is for, where it runs, what it adds and its settings; for an app, how it is built and where it shows.
+4. On the last step choose **Quick Create** to hand the brief to your agent session now, or **+ Work Queue** to file it as an initiative that is designed and built in the background.
+
+Without an agent, copy the command the form shows and run it in the vault's folder. It uses [create-helenite](/build/create). Projects land here:
+
+| Kind | Where |
+|---|---|
+| An app | `Apps/` and the app's name |
+| A theme | `.helenite/themes/` and the theme's name |
+| A plugin | Its project under `Projects/`, its build under `.helenite/plugins/` |
+
+## Check a project
+
+**Check** runs the [design check](/build/design-check) on the vault's projects and shows, file by file and line by line, where one drifts from the design system. Each finding says what to use instead and opens it in the Design System app. It reads the apps in `Apps/` and the projects in `Projects/`.
+
+## Publish to the Community Hub
+
+1. Open **Publish** and pick the project.
+2. It runs the registry's checks on the files a release would hold, and says whether the item is listed, newer than its listing or retired.
+3. Fill in the repository, author, category and screenshot links.
+4. Choose **Submit** to hand your agent the brief (it asks you before it opens the pull request), or **Command** to copy the `create-helenite --submit` command.
+
+See [Community Hub](/build/community-hub).
+
+## Link to a page from a note
+
+Embed the app on a page with a code block:
+
+````md
+```helenite-app plugin-studio page=create kind=app
+```
+````
+
+Other pages: `page=examples kind=theme`, `page=check`, `page=publish`, and `page=guides guide=vault-apps`.
+
+## Settings
+
+Plugin Studio has no settings. Its permissions are fixed by its manifest: it reads `app.md`, `manifest.json`, `package.json`, license files and code files (`.css`, `.js`, `.mjs`, `.ts`, `.tsx`, `.jsx`), reaches `https://0snug0.github.io`, and may message your agent.
+
+## Limits
+
+- It writes nothing in the vault. Your agent, or the command you run, creates the files.
+- It cannot read the vault's config folder, so a theme installed under `.helenite/themes/` is checked from a terminal instead.
+- Create's two buttons need an agent session. See [Start an agent session](/start/first-agent).
+- The check reads code as text, so it misses what is built at run time.
+
+## Related
+
+- [The build loop](/build/vibe)
+- [create-helenite](/build/create)
+- [Design check](/build/design-check)
+- [Work Queue](/ship/queue)
+- [Micro-apps](/build/apps)
+
+**Where it lives**
+
+- `packages/plugin-studio`

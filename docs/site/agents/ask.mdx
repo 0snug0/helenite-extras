@@ -1,13 +1,90 @@
 ---
 title: "Interactive questions"
-description: "Agents ask you with widgets in the note, not with walls of text."
+description: "Agents ask you with cards you click: choices, forms, plan approvals and design reviews."
 ---
 
-When an agent needs a decision it draws a choice, a form or a review of a document in the session note, and your answer goes back to it.
+When an agent needs a decision, it does not end its turn on a paragraph of options. It asks with a card: a set of choices, a multi-step form, a plan to approve or a design document to approve section by section. The agent waits until you answer, and your answer goes back to it as the result of the tool it called. Use these cards to steer a session without typing a reply.
 
-- Choices and forms in the note
-- Document review with comments
+## Open it
 
-**Where it lives**
+A question finds you:
 
-- `core-ask-widgets`
+- In a session's chat, the card is drawn inline in the conversation.
+- With no chat showing the session, the question opens as its own focused tab, which closes once you answer.
+- With **Open questions in a dialog** on, a waiting question shows over the app.
+- Press `Cmd+Shift+A` (**Answer next pending question**) to jump to the next one. Run **Focus the pending question in this note** to focus a card in the note you have open.
+
+Everything that waits is also listed in the [Inbox](/agents/inbox).
+
+## Answer a choice question
+
+1. Read the context at the top of the card. It says why the agent asks.
+2. Pick an option. Press `1` to `9` to pick by number. An option can show a preview, rendered with your vault's plugins, and one can be marked as recommended.
+3. If none fits, type in the **Other…** field when the question has one.
+4. Click **Submit**, or press `Enter`.
+
+A question has two to six options, and a card can hold several questions: `Tab` moves to the next.
+
+## Fill in a form
+
+A wizard is a form in steps. Each step has fields of four kinds: a choice, a text box, a yes or no, or a line of information. Answer the step and click **Continue**; **Submit** sends every value at once.
+
+## Approve a plan
+
+When Claude Code leaves plan mode, the plan arrives as a card with three answers:
+
+- **Approve**: Claude asks before each edit.
+- **Approve and auto-accept edits**: edits go through without prompts.
+- **Revise**: send feedback instead. Type it in **Feedback (for Revise)**.
+
+## Review a design document
+
+An agent can ask you to approve a document it wrote, such as a design doc for a ticket. The review card shows the document's own text one section at a time, with that section's decision under it and a list of sections down the side.
+
+1. Read a section and choose its answer.
+2. Repeat for each section, or click **Approve all**.
+3. Click **Submit**. **Open the full doc** opens the document beside the card.
+
+A review has at most 12 sections. With a [local helper model](/agents/local) on, sections may be marked **Worth a look** or **Likely fine** as a first hint, and **Hide likely fine** folds the second kind. A hint never answers a section for you.
+
+## Decline, snooze or answer elsewhere
+
+- **Decline** (or `Esc`) tells the agent you will not answer. It asks you to confirm: **Decline (Enter)** or **Keep (Esc)**.
+- **Snooze**, in the dialog, sets a question aside for 15 minutes.
+- **Submit & next** answers and moves to the next waiting question.
+- You can also answer in the terminal. The card then reads "Answered in terminal".
+
+## How answers reach the agent
+
+Three kinds of question become cards:
+
+| Source | What it is |
+| --- | --- |
+| `AskUserQuestion` and plan approval | Claude Code's own tools. Helenite catches them through its hooks. |
+| `ask` | A Helenite MCP tool: choice questions with context and previews, or a `review` of a document. |
+| `wizard` | A Helenite MCP tool: a multi-step form. |
+
+The tool call blocks while the card is pending. Your answer is returned to the agent as the tool's result: the chosen labels, the form's values, or which sections you approved. If you decline, the agent is told the question was cancelled. Each question is saved as a file beside the session note; see [Session notes](/agents/session-notes).
+
+## Settings
+
+In **Settings**, under **Agent inbox**:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Open questions in a dialog** | Shows a waiting question over the app, with **Snooze** and **Submit & next**. Off: you go to it in its chat or tab. | On |
+
+## Limits
+
+- In a session followed with Remote Control, `ask` and `wizard` are refused, because their cards do not show on the phone. The agent asks with `AskUserQuestion` instead, which shows in both places; the first answer wins. A ticket's design review is the exception and stays a Helenite card.
+- A question from another vault switches you to that vault to answer.
+- Only Claude Code's own questions and plans are caught by hooks. Other harnesses ask through the `ask` and `wizard` tools.
+- A design review needs the document to exist in the vault.
+
+## Related
+
+- [Inbox](/agents/inbox)
+- [Permissions](/agents/permissions)
+- [IDE and MCP bridge](/agents/ide)
+- [Interactive design docs](/ship/docs)
+- [Chat over Claude Code](/agents/chat)

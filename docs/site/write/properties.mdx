@@ -1,14 +1,120 @@
 ---
 title: "Properties and boards"
-description: "Edit a note's properties in a form, and turn notes into a Kanban board."
+description: "Edit a note's YAML properties in a form, set their types, and run a Kanban board from a note."
 ---
 
-Frontmatter shows as editable properties. The Kanban plugin builds a board whose cards are notes, so moving a card edits the note.
+Properties are the facts about a note that you keep at its very top: a status, a date, tags, aliases. In the file they are a YAML block between two `---` lines. Helenite shows that block as a form, so you can edit values without writing YAML. A board is a note of lists and cards drawn as Kanban columns, from the Kanban plugin.
 
-- Typed property editor
-- Kanban boards from notes
+```markdown
+---
+status: draft
+due: 2026-03-14
+tags:
+  - project
+  - planning
+aliases:
+  - Q1 plan
+---
 
-**Where it lives**
+The note starts here.
+```
 
-- `core-properties`
-- `helenite-kanban`
+## Open it
+
+- **In the note**: in Live Preview the block at the top is drawn as a **Properties** bar or form. Click the bar to expand it.
+- **In the sidebar**: the Properties panel opens in the right sidebar and follows the note you are in. If it is closed, run **Properties: Show file properties**.
+
+## Add a property
+
+1. Open the Properties panel, or expand the block in the note.
+2. Click **Add property**.
+3. Type the name and press Enter.
+4. Fill in the value.
+
+A note with no properties gets its YAML block when you add the first one.
+
+## Edit, rename or delete a property
+
+- Click a value to change it. The file is updated as you go.
+- Click a name, type a new one and press Enter to rename it.
+- Click **Delete property** (the trash icon on the row) to remove it.
+- In a list, type to add an item and click **Remove** on a pill to drop one.
+
+## Set a property's type
+
+Click the icon at the left of a row and pick a type:
+
+| Type | Holds |
+| --- | --- |
+| Text | One line of text. A `[[wikilink]]` or a web address shows as a link. |
+| List | Several text values |
+| Number | A number |
+| Checkbox | `true` or `false` |
+| Date | `2026-03-14` |
+| Date & time | `2026-03-14T09:30` |
+| Tags | A list of tags: see [Tags](/write/tags) |
+| Aliases | Other names for the note: see [Links](/write/links#give-a-note-another-name) |
+
+Without a choice, Helenite reads the type from the value. `tags`, `aliases` and `cssclasses` are always lists. A type you pick applies to that property name in every note of the vault. It is saved in `types.json` in the vault's config folder, the same file Obsidian uses.
+
+## Fix invalid properties
+
+If the YAML cannot be read, the panel shows **Invalid properties** with the error and the raw text. Click **Open as source**, or run **Properties: Open current note as source**, and correct the YAML by hand. In Live Preview you can also double-click the drawn block to edit its YAML.
+
+## Create a Kanban board
+
+Boards come from the Kanban plugin, which is not one of the built-in plugins. If you have no **New board** command, install it or turn it on first: see [Community plugins](/write/community-plugins).
+
+1. Click **New board** on the rail, run the command **New board**, or right-click a folder and choose **New board**.
+2. Click **Add list** and name the column.
+3. Click **Add a card** under a list and type the card.
+4. Drag cards between lists, and drag lists to reorder them.
+
+The board is one note. Lists are headings, cards are task items, and its properties hold `kanban-plugin: board`:
+
+```markdown
+---
+kanban-plugin: board
+---
+
+## To do
+
+- [ ] Write the plan
+
+## Done
+
+- [x] Book the room
+```
+
+Run **Switch between board and markdown** to see the note as text, and **Open as board** from the note's menu to go back. The format is the same as the Obsidian Kanban plugin's, so one file works in both apps.
+
+## Settings
+
+Under **Settings**, **Properties**:
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Properties in reading view | Hidden, Collapsed, Shown | Hidden |
+| Properties in Live Preview | Hidden, Collapsed, Shown | Collapsed |
+
+**Collapsed** is a one-line **Properties (n)** bar. **Hidden** leaves them to the Properties panel. Source mode always shows the raw YAML.
+
+To override the setting for one note, add this property to it:
+
+```yaml
+helenite.frontmatter: shown
+```
+
+## Limits
+
+- Nested values (a property that holds its own fields) are shown but cannot be given a type or renamed from the form. Edit them as YAML.
+- A board's cards are lines in the board note, not separate notes.
+- There is no table or database view over the properties of many notes. A plugin such as Dataview can add one.
+
+## Related
+
+- [Tags](/write/tags)
+- [Links](/write/links)
+- [Editing modes](/write/editor)
+- [Community plugins](/write/community-plugins)
+- [Built-in plugins](/write/core-plugins)

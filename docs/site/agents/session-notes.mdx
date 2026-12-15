@@ -1,15 +1,101 @@
 ---
 title: "Session notes"
-description: "Every session is a live markdown note in Chats/."
+description: "Every agent session has a markdown note in Chats/ that holds its goal, plan and decisions, and a list to find and resume it."
 ---
 
-The conversation is written into a note as it happens, so you can search it, link to it and keep it with the rest of the vault.
+Each agent session gets a markdown note in the vault's `Chats` folder. The note is not a transcript. It is a short living spec: what the session is for, how you will know it is done, the choices made, the plan and what changed. The agent keeps it current as it works, and you can edit it too: your edits are sent to the agent. Because it is a plain note, you can search it, link to it and keep it with the rest of your vault.
 
-- Live markdown transcript
-- Stored in the vault's Chats folder
-- Kept in sync with the session
+## Open it
 
-**Where it lives**
+- Click **Open session note** in the tab header of a session's chat or terminal.
+- Click the **Sessions** icon in the rail, or run **Open sessions** from the [command palette](/write/command-palette). The Sessions list opens in the left sidebar; choose **Open note** from a row's menu.
+- Open the file in `Chats/` from the [file explorer](/write/files).
 
-- `core-chats`
-- `core-session-sync`
+## Read a session note
+
+A new note starts with properties and seven sections:
+
+````md
+---
+helenite: session
+session_id: 0b6f…
+title: "Fix the import dialog"
+profile: claude
+created: 2026-12-01T09:00:00.000Z
+status: idle
+---
+# Fix the import dialog
+
+## Goal
+> Fix the import dialog so it remembers the last folder.
+
+## Done when
+
+## Decisions
+
+## Plan
+
+## Open questions
+
+## Changes
+
+## Notes
+````
+
+- **Goal** holds your first prompt, quoted.
+- The agent fills **Done when**, **Decisions**, **Plan**, **Changes** and **Notes** as it works.
+- **Open questions** holds question widgets that Helenite owns. See [Interactive questions](/agents/ask).
+- `status` is `idle`, `busy` or `waiting`, and follows the session.
+
+Each question an agent asks is also saved as its own file in a folder named after the note, for example `Chats/My session/My session-1.md`.
+
+## Send your edits to the agent
+
+Edit a session note like any other note. When you stop, Helenite sends the agent a diff of what you changed. Question widgets are masked out of the diff, so an answer is never counted as an edit.
+
+Your edits are sent when one of these happens:
+
+- You stop typing for 2.5 seconds. The status bar counts down: "Sending edits in 2.5s".
+- You click out of the editor or switch to another tab.
+- You press `Cmd+Enter`, the command **Send note edits to the agent now**.
+
+## Find and resume a session
+
+The Sessions list shows every session note, newest first. A dot on each row says **Working**, **Needs input**, **Idle** or **Ended**, and a count shows questions that wait for you.
+
+- **Resume** reopens the session in the Harness pane.
+- **Open terminal** focuses the terminal.
+- **Archive** hides a session; **Show archived** in the list's header brings archived ones back, and **Unarchive** restores one.
+- **Group by** sorts the list by **Date**, **Status**, **Worktree**, **Model** or **None**.
+- The row's menu also has **Open note**, **Open note in new tab**, **Open in Claude Desktop** for a terminal session and **Open on claude.ai** for a cloud session.
+
+Resuming a cloud session brings it back as a new local session in its own worktree. A session still running from the phone cannot be resumed here until it ends.
+
+## Ask an agent about a selection
+
+1. Select text in any note.
+2. Press `Cmd+L`, or right-click and choose **Ask agent**. The command is **Ask agent about selection**.
+3. Type your question in the popover and send it.
+
+The question goes to the session whose note is active, else the session you used most recently, else the newest one that has not ended. A notice says which session got it.
+
+You can also right-click almost anywhere and choose **Start a session about this** or **New ticket about this**. Both attach a context card that says where you were.
+
+## Settings
+
+This feature has no settings of its own. The chat providers' **Chat folder** setting (default `Chats`) says where their notes go; see [Chat providers](/agents/providers).
+
+## Limits
+
+- The note does not hold the conversation. Read that in the session's chat or terminal.
+- The Sessions list reads notes in `Chats/` only.
+- Notes of Chat view chats and of local model calls are records: they open, but cannot be resumed.
+- Replacing the **Open questions** section is refused for an agent; it can only append there.
+
+## Related
+
+- [Chat over Claude Code](/agents/chat)
+- [Interactive questions](/agents/ask)
+- [Inbox](/agents/inbox)
+- [IDE and MCP bridge](/agents/ide)
+- [File explorer](/write/files)

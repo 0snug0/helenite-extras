@@ -1,0 +1,98 @@
+---
+title: "Permissions"
+description: "What an agent may do without asking, how to answer when it asks, and how to take a permission back."
+---
+
+An agent that can run commands and edit files needs limits. In Helenite those limits come from three places: the permission mode a session starts in, the answers you give when it asks, and the rules you set for all your vaults. The harness itself enforces its mode; Helenite shows its questions as cards, remembers the answers you ask it to remember, and holds saved agents to what you allowed them.
+
+## Open it
+
+- Pick a session's mode under **Permissions** in the New session box (`Cmd+Shift+N`). See [Chat over Claude Code](/agents/chat).
+- Change a running Claude Code session's mode in the **Mode** row under its chat box.
+- See what you chose to always allow in **Settings**, under **Agents**, in the **Always allowed** section.
+
+## Choose a permission mode
+
+Claude Code has five modes:
+
+| Mode | What the session does |
+| --- | --- |
+| **Ask permissions** | Asks before it edits a file or runs a command. |
+| **Accept edits** | Edits files without asking; still asks for other actions. |
+| **Plan mode** | Plans without changing anything, then asks you to approve the plan. |
+| **Auto** | Works without stopping at each permission prompt. |
+| **Bypass permissions** | Skips every approval. |
+
+The box starts on your last choice. With none, it uses Claude Code's own settings, then **Ask permissions**.
+
+Other harnesses have their own choices under the same control: Codex has **Read only**, **Ask when needed**, **Never ask** and **Bypass permissions**; Antigravity has **Accept edits**, **Auto**, **Plan mode** and **Bypass permissions**; OpenCode has **Ask permissions**, **Plan mode** and **Auto approve**; Gemini CLI has **Ask permissions**, **Accept edits**, **Plan mode** and **Bypass permissions**. See [AI Harness](/agents/harness).
+
+## Answer a permission question
+
+When a session needs your approval, the request arrives as a card that says which tool it wants to use and with what input.
+
+1. Read the request.
+2. Click **Allow** or **Deny**. `Enter` allows once.
+3. To give a reason with a refusal, type it in **Message to Claude (optional, sent on deny)** first.
+
+The arrow beside each button has more answers:
+
+| Answer | What it does |
+| --- | --- |
+| **Allow for this session** | Helenite stops asking about this for the rest of the session. |
+| **Always allow in this vault** | Helenite stops asking about this in every session of this vault. |
+| **Always allow** | Adds the rule the harness itself suggests. The label may name the rule. |
+| **Deny and stop** | Refuses and ends the turn. |
+
+**Allow for this session** and **Always allow in this vault** are offered for what Helenite itself can remember: an MCP tool, a site the browser may click and type on, and a saved browser action. In a chat, the card has **Allow**, **Always allow** and **Deny**.
+
+File edits do not use this card. Claude Code shows an edit as a diff that you accept or reject.
+
+## Take a permission back
+
+1. Open **Settings** and go to **Agents**.
+2. Under **Always allowed**, find the row: an MCP tool with the server it comes from, "Click and type on" a site, or "Run the action" with its name.
+3. Click **Remove**. Helenite asks again the next time.
+
+## Stop sessions from skipping approvals
+
+In **Settings**, under **You**, open **Claude & harnesses** and turn off **Allow Bypass permissions** on a harness card. No session or agent of that harness, in any vault, can then start with **Bypass permissions**, and a vault cannot turn it back on. For Codex this also keeps its sandbox on.
+
+## Limit a saved agent
+
+A saved agent carries its own limits, set in the Agent manager:
+
+- **Permission mode** for its sessions.
+- **Tools always allowed** and **Tools never allowed**: rules such as `Bash(git push:*)` or `Bash(rm:*)`, enforced by Claude Code.
+- **Actions**: what it may do in Helenite, such as closing a ticket, enforced by Helenite. Its session only gets the queue tools its actions cover.
+- **Browser**: **Use the built-in browser**, off unless you turn it on.
+
+An agent set to start without asking cannot use **Bypass permissions**. See [Reusable agents](/agents/reusable).
+
+## What a session can never do
+
+- Edit the notes that define your saved agents. Otherwise an agent could widen its own permissions.
+- Drive the Settings window, when it is a saved agent's session.
+- Use the built-in browser in a vault where **Agents can use the browser** is off.
+
+## Settings
+
+| Setting | Where | What it does |
+| --- | --- | --- |
+| **Allow Bypass permissions** | **Claude & harnesses**, on a harness card, under **You** | Off: no session or agent of that harness skips approvals. |
+| **Always allowed** | **Agents** | The list of what agents in this vault do without asking, each with **Remove**. |
+| **Permission mode** | **Start sessions from the phone** | How sessions started from the Claude app ask: **Ask (default)**, **Accept edits**, **Plan** or **Auto**. |
+
+## Limits
+
+- Helenite does not sandbox a session. What a mode allows is decided by the harness.
+- **Always allow in this vault** covers MCP tools, browser sites and saved browser actions only. Rules for shell commands and edits belong to the harness.
+- The first time a harness works in a folder it may need to trust it. Helenite asks you with **Trust folder** before it records that in the harness's own config.
+
+## Related
+
+- [Interactive questions](/agents/ask)
+- [Inbox](/agents/inbox)
+- [AI Harness](/agents/harness)
+- [Reusable agents](/agents/reusable)
+- [Web browser](/ship/browser)

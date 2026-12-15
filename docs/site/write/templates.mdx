@@ -1,0 +1,112 @@
+---
+title: "Templates and Daily notes"
+description: "Insert a template into a note, and open a note for each day."
+---
+
+Templates are notes whose text you insert into other notes: a meeting layout, a weekly review, a checklist. Daily notes give you one note per day, named by its date. Both work the way they do in Obsidian and use the same option files, so community plugins that read those options find them. Neither has a settings page yet: you run them from commands and change their options in a file.
+
+## Open it
+
+Both are commands in the [command palette](/write/command-palette):
+
+- **Templates: Insert template**
+- **Daily notes: Open today's daily note**
+- **Daily notes: Open previous daily note**
+- **Daily notes: Open next daily note**
+
+None of them has a hotkey by default. Give them one under [Hotkeys](/write/hotkeys).
+
+## Write a template
+
+1. Create a folder named `Templates` in the vault folder.
+2. Create a note in it, such as `Templates/Meeting.md`.
+3. Write the text you want to reuse. Put variables where the title, date or time should go.
+
+```markdown
+# {{title}}
+
+Date: {{date}}
+Started: {{time}}
+
+## Attendees
+
+## Decisions
+
+## Actions
+
+- [ ]
+```
+
+| Variable | Becomes | Default format |
+| --- | --- | --- |
+| `{{title}}` | The name of the note you insert into | |
+| `{{date}}` | Today's date | `YYYY-MM-DD` |
+| `{{time}}` | The time now | `HH:mm` |
+
+To use another format in one place, add it after a colon: `{{date:dddd D MMMM YYYY}}` or `{{time:h:mm a}}`. Formats use Moment.js tokens.
+
+## Insert a template
+
+1. Open a note in an editing mode and put the cursor where the text should go.
+2. Run **Templates: Insert template**.
+3. Type to filter the list and press Enter.
+
+The template's text is inserted at the cursor, with its variables filled in. If you have text selected, the template replaces it. Every note in the templates folder and its subfolders is in the list.
+
+## Open today's daily note
+
+Run **Daily notes: Open today's daily note**. If the note for today does not exist, Helenite creates it and opens it in the current tab. With the default options the note is named by the date, such as `2026-03-14.md`, and goes in the vault folder.
+
+**Open previous daily note** and **Open next daily note** move to the nearest earlier or later daily note that exists. They do not create notes for the days between.
+
+## Start each daily note from a template
+
+Set `template` in the daily notes options, described below, to the path of a note. A new daily note then starts with that template's text. In it, `{{title}}` is the note's name and `{{date}}` is the note's date.
+
+## Settings
+
+There is no tab for these in the Settings window. Each has a JSON file in the vault's config folder (`.helenite`). Create the file if it is not there. Helenite reads it when the vault opens, so close and reopen the vault after you change it.
+
+`.helenite/templates.json`:
+
+```json
+{
+  "folder": "Templates",
+  "dateFormat": "YYYY-MM-DD",
+  "timeFormat": "HH:mm"
+}
+```
+
+- `folder`: the folder that holds your templates. Default `Templates`.
+- `dateFormat`: the format of `{{date}}`. Default `YYYY-MM-DD`.
+- `timeFormat`: the format of `{{time}}`. Default `HH:mm`.
+
+`.helenite/daily-notes.json`:
+
+```json
+{
+  "format": "YYYY-MM-DD",
+  "folder": "Journal",
+  "template": "Templates/Daily"
+}
+```
+
+- `format`: the note's name, as a date format. Default `YYYY-MM-DD`. A format with a slash, such as `YYYY/MM/YYYY-MM-DD`, puts notes in dated subfolders.
+- `folder`: the folder for daily notes. Default: the vault folder.
+- `template`: the note to start each daily note from. Default: none.
+
+## Limits
+
+- Templates and Daily notes are not in the list under **Settings → Core plugins**. They are provided by Helenite's Obsidian compatibility layer, not by a plugin of their own, and are on by default.
+- There is no settings page, no ribbon icon and no calendar.
+- Only `{{title}}`, `{{date}}` and `{{time}}` are filled in. For prompts, scripts and other variables, install the Templater [community plugin](/write/community-plugins).
+- There is no command that creates a new note from a template. Create the note, then insert the template.
+- Converting an Obsidian vault does not copy its `templates.json` or `daily-notes.json`. Copy them from `.obsidian` to `.helenite` yourself to keep those options. See [Import](/write/import).
+
+## Related
+
+- [Command palette](/write/command-palette)
+- [Hotkeys](/write/hotkeys)
+- [Editing modes](/write/editor)
+- [Properties and boards](/write/properties)
+- [Community plugins](/write/community-plugins)

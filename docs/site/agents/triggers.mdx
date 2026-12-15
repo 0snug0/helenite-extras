@@ -1,0 +1,114 @@
+---
+title: "Triggers"
+description: "Start a saved agent on a schedule, on a file event, on a ticket's status, when a session ends or when Helenite starts."
+---
+
+A trigger starts a [reusable agent](/agents/reusable) without you. It names an event, such as a time of day or a new file in a folder, and when that event happens Helenite either starts a session as the agent or leaves a run waiting for your click. Triggers have guardrails: a cooldown, an hourly cap and a pause, so an agent cannot start itself in a loop. Triggers run inside the app; a run missed while Helenite was closed can be caught up when it opens.
+
+## Open it
+
+1. Open the **Agent manager** (the rail icon, or the command **Agent manager**).
+2. Open an agent and click **Edit agent**.
+3. Find **Triggers**, under **Enforced by Helenite**.
+
+In the new-agent wizard, triggers are on the **When** step.
+
+## Add a trigger
+
+1. In **Triggers**, click **Add** and pick a kind, or drag a chip from the **Palette**.
+2. Fill in its fields.
+3. Set **Cooldown**. Events inside it are dropped. The default is 5 minutes and the shortest is 30 seconds.
+4. Click **Save**.
+
+There are five kinds:
+
+| Kind | Fields | Fires when |
+| --- | --- | --- |
+| **On schedule** | **Daily at** (`09:30`), **Every** (`6h`), **Cron** (`0 9 * * 1-5`), **Missed runs** | The time comes. Set at least one of the three; with several, the soonest wins. |
+| **File in its project** | **Files** (a glob such as `Inbox/**`), **When** (**Created**, **Changed**, **Deleted** or **Renamed**) | A matching file in the agent's vault changes that way. |
+| **Ticket status** | **Moves to** | A work queue ticket moves to that status: `backlog`, `ready`, `preparing`, `eng-ready`, `doing`, `testing`, `review`, `done` or `dropped`. |
+| **Session ends** | **Agent** | A session of the agent you pick ends. |
+| **Helenite starts** | none | The app opens. |
+
+In a glob, `*` matches within one folder, `**` matches across folders and `?` matches one character. **Every** takes a number and a unit: `s`, `m`, `h` or `d`.
+
+In the agent's note, triggers look like this:
+
+```yaml
+triggers:
+  - on: schedule
+    at: "09:30"
+    cooldown: 300s
+  - on: vault.file
+    glob: Inbox/**
+    event: create
+    cooldown: 300s
+  - on: queue.status
+    to: review
+    cooldown: 300s
+autonomy: ask
+```
+
+## Choose whether it asks first
+
+**Autonomy** decides what a trigger does:
+
+- Unticked (the default), a trigger leaves a waiting run. You get a notice that the agent wants to run, and the run shows in the Agent manager under **Needs you** and in the [Inbox](/agents/inbox) with **Run** and **Dismiss**.
+- With **Start without asking** ticked, the trigger starts a session on its own, in the agent's permission mode, with nobody watching.
+
+**Start without asking** cannot be combined with **Bypass permissions**. The **Check this agent** card warns when an agent starts on its own.
+
+A triggered session is told the event as data, for example the file's path, and is told to treat it as untrusted. Its instructions come from the agent.
+
+## Catch up on missed runs
+
+Schedules only run while Helenite is open. For a run that fell due while it was closed or the Mac was asleep:
+
+- With **Catch up when Helenite opens** on (the default), Helenite starts one run when it opens and tells it the times it missed.
+- With it off, the missed run is only logged.
+
+It is always one catch-up run, however many times were missed.
+
+## Pause triggers
+
+- **Pause all triggers** stops every agent's triggers. It is in the Agent manager, and in **Settings**, **Agents**, under **You**. **Run now** still works.
+- An agent that reaches its hourly cap is paused on its own. You get a notice, and its page shows "Its triggers are paused: they reached the hourly cap." with **Resume**.
+
+## Why a trigger did not start a run
+
+Helenite drops a triggered start, and records why in the agent's runs, when:
+
+- The event falls inside the trigger's cooldown.
+- The agent is over **Triggered starts an hour** (1 to 60; the default is 10).
+- The agent's triggers, or all triggers, are paused.
+- The event was caused by the agent itself.
+- The event was caused by another agent's triggered session. Chains stop after one hop.
+- It is a file trigger and a session of the agent is already running.
+- The agent is outside its **Hours**, or at its **Sessions at once** limit.
+
+A scheduled run that could not start is said out loud in a notice.
+
+## Settings
+
+| Setting | Where | What it does | Default |
+| --- | --- | --- | --- |
+| **Pause all triggers** | Agent manager; **Settings**, **Agents** | Stops every trigger. | Off |
+| **Cooldown** | Each trigger | The shortest time between two starts from that trigger. | 5 minutes |
+| **Triggered starts an hour** | Each agent | Past this, its triggers pause until you resume them. | 10 |
+| **Catch up when Helenite opens** | Each schedule | One run for runs missed while the app was closed. | On |
+
+## Limits
+
+- Triggers need Helenite open. Nothing runs them in the background when the app is closed.
+- An agent has at most 20 triggers.
+- An agent on a local model cannot have triggers.
+- A schedule on an agent with no **Vault** waits until you pick one. The Inbox shows it as **Needs a project**.
+- A file trigger watches the agent's own vault only.
+
+## Related
+
+- [Reusable agents](/agents/reusable)
+- [Inbox](/agents/inbox)
+- [Permissions](/agents/permissions)
+- [Work Queue](/ship/queue)
+- [Jobs and secrets](/build/app-jobs)

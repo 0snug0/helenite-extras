@@ -1,15 +1,125 @@
 ---
 title: "Reusable agents"
-description: "Save an agent, run it on a schedule, and catch up on missed runs."
+description: "Save a named agent with its model, limits and instructions, then run it by hand or let a trigger start it."
 ---
 
-An agent is a saved brief with what it runs on, what starts it and what it may do. Scheduled runs that were missed while the computer slept run when it wakes.
+A reusable agent is a saved setup for a session: a name and purpose, what it runs on, the model and permission mode, what it may do, its limits and its instructions. Make one for work you repeat, such as triaging an inbox folder or reviewing tickets, then run it with one click or give it [triggers](/agents/triggers) so it starts on its own. Features use agents too: the [Work Queue](/ship/queue) does its tickets as the built-in **Queue worker**.
 
-- Saved agents
-- Scheduled and catch-up runs
-- Permissions per agent
+Each agent is one markdown note in your Helenite folder, `~/.helenite/Agents`, and the note's name is the agent's name. Every vault shares the same set.
 
-**Where it lives**
+## Open it
 
-- `core-agents`
-- `packages/agents`
+- Click the **Agent manager** icon in the rail, or run **Agent manager** from the [command palette](/write/command-palette).
+- In **Settings**, open **Agents** and click **Open Agent manager** or **New agent**.
+
+The manager lists your agents under **Agents**. Each row says what the agent runs on, its model and its permission mode, and how many triggers it has. **Needs you** at the top holds waiting runs and proposals.
+
+## Create an agent
+
+1. Click **New agent** (the plus button at the top right).
+2. Follow the six steps:
+
+| Step | What you set |
+| --- | --- |
+| **Purpose** | **Name** and **Purpose**. |
+| **Runs on** | **Claude Code** or **Local model (KEV)**, then **Model** and **Effort**. |
+| **When** | Its triggers, and whether it asks first. |
+| **Limits** | What it may do, and when and how often. |
+| **Instructions** | How it should work. This is advice: nothing holds the agent to it. |
+| **Review** | Check the agent, then click **Save agent**. |
+
+The **Review** step shows **Check this agent**, which lists problems and risks, and **The note that will be written**.
+
+You can also ask an agent to design one: in a session, the `helenite-agents` skill interviews you and proposes an agent. The proposal shows under **Needs you** with **Open in editor**. Nothing is created until you save it there.
+
+## Edit an agent
+
+Open an agent and click **Edit agent**. The editor groups its fields by who enforces them:
+
+| Group | Fields |
+| --- | --- |
+| Basics | **Name**, **Purpose**, **Runs on**, **Vault** |
+| **Enforced by Helenite** | **Actions**, **May start**, **Browser**, **Triggers**, **Sessions at once**, **Hours**, **Triggered starts an hour**, **Autonomy** |
+| **Enforced by Claude Code** | **Permission mode**, **Tools always allowed**, **Tools never allowed**, **Remote Control** |
+| **Model** | **Model**, **Effort** |
+| **Advice only** | **Instructions**, with **Write** and **Preview** |
+
+- **Vault** is the vault its sessions run in. Not set, **Run now** starts where you press it, and a schedule waits until you pick one.
+- **Actions** are what it may do in Helenite's features, such as closing a ticket.
+- **May start** lists other agents it may start with the `agent_run` tool.
+- **Sessions at once** caps its running sessions across every vault. **Hours** is when it may start work, such as 22:00 to 07:00.
+- Add a tool rule under **Add a rule**, or drag one from the **Palette**, which has common rules such as `Read`, `Bash(git push:*)` and `Bash(rm:*)`.
+
+Click **Save**. See [Permissions](/agents/permissions) for what each limit means.
+
+## Run an agent
+
+Open the agent and click **Run now**. A session starts as that agent, in its vault. With no prompt of its own, it is told "Run your instructions now."
+
+The agent's page lists its runs, each with a status: **Running**, **Succeeded**, **Failed** or **Asked you**. Open a run for **Open session**. A run that a trigger left waiting has **Run** and **Dismiss**.
+
+## Use the built-in agents
+
+Helenite seeds two agents:
+
+| Agent | Purpose | Defaults |
+| --- | --- | --- |
+| **Queue manager** | Looks over the queue and flags tickets or puts them in order. | Haiku, low effort, plan mode |
+| **Queue worker** | Does work queue tickets, opens a pull request and merges it once its checks pass. | Opus, medium effort, Auto |
+
+You can change them. **Reset to default** puts one back, and **Restore built-in agents** in the list's menu rewrites any you deleted.
+
+## Share an agent or keep it to one vault
+
+Agents are shared by every vault, so a change to one reaches them all. From a vault you can change only the agents whose **Vault** is that vault. For a shared agent you get **Copy for this vault**, which saves a copy without triggers, and a button to change shared agents under **You** in Settings.
+
+## The agent note
+
+```md
+---
+helenite: agent
+id: docs-helper
+purpose: Keeps the docs folder tidy.
+runsOn: claude
+model: opus
+effort: medium
+permissionMode: manual
+may: []
+tools:
+  allow: []
+  deny:
+    - Bash(rm:*)
+limits:
+  atOnce: 1
+  hours: ""
+  perHour: 10
+autonomy: ask
+---
+Keep changes small.
+```
+
+The text under the settings block is the instructions. A note that is not valid still shows in the manager, with its problem and **Open the note**.
+
+## Settings
+
+In **Settings**, under **Agents**:
+
+| Setting | What it does |
+| --- | --- |
+| **Pause all triggers** | No agent starts on a trigger until you turn it off. **Run now** still works. Shown under **You**. |
+| **Always allowed** | What agents in this vault do without asking. See [Permissions](/agents/permissions). |
+
+## Limits
+
+- Instructions hold at most 8000 characters. An agent has at most 50 tool rules per list and 20 triggers.
+- An agent on **Local model (KEV)** only chooses between options a feature gives it. It cannot write, run anything or have triggers.
+- A session cannot edit agent notes.
+- An agent's own model and effort are Claude Code's. A feature may run it on another harness for one session.
+
+## Related
+
+- [Triggers](/agents/triggers)
+- [Permissions](/agents/permissions)
+- [Inbox](/agents/inbox)
+- [Work Queue](/ship/queue)
+- [Local models and speech](/agents/local)

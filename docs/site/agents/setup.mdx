@@ -1,0 +1,113 @@
+---
+title: "Agent tools setup"
+description: "Check that agent sessions get Helenite's tools and skills, fix what is in the way, and connect your own terminal."
+---
+
+An agent session is only useful inside Helenite when it has Helenite's tools: the MCP server, the hooks that carry questions and session notes, and the skills that teach the agent how the app works. Helenite adds all of these to each session it starts, without changing your own agent settings. The Agent tools check tells you whether that works on your Mac and offers a fix for each thing in the way. You install the agent CLIs yourself; Helenite finds them.
+
+## Open it
+
+1. Open **Settings** and switch to **You**.
+2. Open **Setup**.
+3. Click **Check agent tools**. **Run setup again** walks through the whole setup instead.
+
+The setup has five steps: **Default harness**, **Harness policy**, **Your settings**, **Local model** and **Agent tools**. It also runs the first time you open Helenite.
+
+## Install an agent CLI
+
+Helenite does not install agent CLIs. Install at least one, then come back:
+
+| Harness | Command | Install from |
+| --- | --- | --- |
+| Claude Code | `claude` | [Claude Code setup](https://docs.anthropic.com/en/docs/claude-code/setup) |
+| Codex | `codex` | [github.com/openai/codex](https://github.com/openai/codex) |
+| Antigravity | `agy` | [antigravity.google](https://antigravity.google) |
+| OpenCode | `opencode` | [opencode.ai](https://opencode.ai) |
+| Gemini CLI | `gemini` | [github.com/google-gemini/gemini-cli](https://github.com/google-gemini/gemini-cli) |
+
+Sign in to the CLI in a terminal first. Then click **↻ Scan again** in **Claude & harnesses**, or **↻ Check again** in the check. When several are found, setup suggests a default in the order of the table.
+
+## Read the check
+
+Each row has a badge: **Ready**, **Check** or **Needs a fix**. A row with a problem has a button that fixes it or shows you where to.
+
+| Row | What it checks | Fix |
+| --- | --- | --- |
+| **Coding agent** | Your default harness is installed and can use Helenite's tools. A plain shell cannot. | **Choose an agent** or **How to install ↗** |
+| **Helenite MCP server** | The server runs, lists its tools and answers a call. | **Reconnect** or **Try again** |
+| **Agent plugin** | The agent plugin shipped in the app is complete. | Replace the app with a fresh copy |
+| **Node.js** | Claude Code needs Node.js to send its questions and session notes to Helenite. | **How to install ↗** |
+| **Managed MCP policy** | Your organization's Claude Code policy allows Helenite's server. | **Show the file**, or use the fixed address |
+| **Fixed MCP address** | Another program has taken the fixed port. | **Stop using it** or quit that program |
+| **Antigravity config** | Antigravity's MCP config is valid JSON. | **Show the file** |
+| **Required plugins** | The built-in plugins behind questions, tickets and the terminal are on. | **Turn on** |
+| **Your folders** | `Chats` (session notes) and `Queue` (tickets) exist. | **Create folders** |
+
+Under the list, **Show the config** opens "What Helenite writes": the exact MCP config each allowed harness is given when a session starts. **See the tools** lists every tool. See [IDE and MCP bridge](/agents/ide).
+
+## What Helenite adds to a session
+
+For Claude Code, Helenite passes everything as flags on the session it starts, so your own Claude Code settings are not changed:
+
+- The IDE link to the editor.
+- Helenite's agent plugin, `helenite-cc`, with its skills.
+- Hooks, which carry questions, permission requests and status.
+- The MCP config for the Helenite server.
+- A short addition to the system prompt that says the agent runs inside Helenite.
+
+Codex and Antigravity take no skills flag, so Helenite copies its skills into the vault's `.agents/skills` folder. Those copies carry a marker file, are refreshed each session, and are kept out of git by a `.gitignore` in that folder. A skill folder of the same name that you made yourself is left alone.
+
+## The skills an agent gets
+
+`helenite-cc` ships these skills:
+
+| Skill | Use |
+| --- | --- |
+| `helenite-notes` | Session notes, question widgets and frontmatter conventions. |
+| `helenite-content` | Working syntax for notes: callouts, Mermaid, embeds, properties and plugin blocks. |
+| `helenite-docs` | Writing a document you will read and approve, with wireframe, concept and mockup blocks. |
+| `helenite-layout` | The workspace and dock layout, and the tools to change it. |
+| `helenite-idea` | Turning a one-line idea into an approved design for an app, plugin or theme. |
+| `helenite-build-workflow` | The default workflow and UI checklist for anything built for Helenite. |
+| `helenite-apps`, `helenite-app-frameworks` | Reference for vault apps, and building one. |
+| `helenite-plugins`, `helenite-plugin-creator` | Reference for plugins, and building one from an idea. |
+| `helenite-agents` | Designing and proposing a saved agent. |
+| `ticket` | Creating, changing or asking about a work queue ticket. |
+
+In the New session box with Claude Code picked, type `/` to list them, along with the skills in the vault's `.claude/skills` and your own `~/.claude/skills`. Helenite's are named `helenite-cc:` followed by the skill name.
+
+## Use Helenite's tools from your own terminal
+
+1. In **Settings**, under **You**, open **Claude & harnesses**.
+2. Beside **Your own terminal**, click **Install the helenite command**. The row shows where it was installed, and tells you if that folder is not on your `PATH`.
+3. In a terminal, run one of:
+
+```bash
+helenite connect claude
+helenite connect codex
+```
+
+This adds Helenite's MCP server to that harness at user level. It needs Helenite running, and a folder that is in one of your vaults.
+
+## Settings
+
+| Setting | What it does |
+| --- | --- |
+| **Run setup again** | Goes through harnesses, the harness policy and your settings again. Harnesses you leave alone keep the vaults they have. |
+| **Agent tools** | **Check agent tools** opens the check. |
+| **MCP servers, instructions, skills** | Opens your `config.json`. What it lists is given to every harness at session start. |
+
+## Limits
+
+- `helenite connect` supports Claude Code and Codex only.
+- A plain shell and a custom harness command get none of Helenite's tools.
+- Hooks, and so Claude Code's own questions as cards, are Claude Code only.
+- Setup and the `helenite` command are under **You**, not in a single vault's settings.
+
+## Related
+
+- [AI Harness](/agents/harness)
+- [IDE and MCP bridge](/agents/ide)
+- [Start an agent session](/start/first-agent)
+- [Local models and speech](/agents/local)
+- [Troubleshooting](/help/troubleshooting)

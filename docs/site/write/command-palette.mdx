@@ -1,0 +1,63 @@
+---
+title: "Command palette"
+description: "Run any command by typing part of its name."
+---
+
+The command palette lists every command in Helenite: the built-in ones and those added by plugins. Type a few letters of a name and press Enter to run it. Use it when you do not remember a hotkey, or when a command has none.
+
+## Open it
+
+- Press `Cmd+P` (**Open command palette**).
+- Or click the address bar at the top of a tab and type `>`.
+
+Both open the address bar with a **Commands** chip, which narrows the list to commands only.
+
+## Run a command
+
+1. Press `Cmd+P`.
+2. Type part of the command's name. Matching is fuzzy, so `spl ri` finds **Split right**.
+3. Move with the Up and Down arrows.
+4. Press Enter to run the highlighted command. Press Escape to close without running anything.
+
+Before you type, the list starts with the commands you ran most recently. The palette remembers the last ten for each vault and ranks them a little higher in later searches.
+
+## See a command's hotkey
+
+A command with a hotkey shows it at the right of its row. To change or add one, open **Settings**, **Hotkeys**. See [Hotkeys](/write/hotkeys).
+
+## Find a command without the chip
+
+You do not have to scope the address bar to commands. Click the address bar, or press `Cmd+L`, and type: commands appear in their own **Commands** group below notes, apps and open tabs. The unscoped list shows the best five of each group. Type `>` first when you want the full list of commands.
+
+## Useful commands to try
+
+These names are exact. Type them into the palette.
+
+| Command | What it does |
+| --- | --- |
+| Create new note | Makes a note and opens it |
+| Open quick switcher | Finds or creates a note by name |
+| Toggle reading view | Switches the note between editing and reading |
+| Toggle Source mode (raw markdown) | Switches the editor between Live Preview and Source mode |
+| Split right | Opens a pane beside the current tab |
+| Switch vault | Lists your vaults |
+| Open settings | Opens the settings window |
+| Browse community plugins and themes | Opens the plugin and theme browser |
+
+## Settings
+
+This feature has no settings. The list of recent commands is kept per vault.
+
+## Limits
+
+- The palette searches command names only, not their descriptions.
+- A scoped list shows at most 50 commands. Type more letters to narrow it.
+- A command that does not apply right now may do nothing when you run it. **Toggle reading view**, for example, needs a note in the focused tab.
+- The command palette is a built-in plugin that cannot be turned off.
+
+## Related
+
+- [Hotkeys](/write/hotkeys)
+- [Quick switcher and address bar](/write/quick-switcher)
+- [Tabs, splits and sidebars](/write/workspace)
+- [Built-in plugins](/write/core-plugins)

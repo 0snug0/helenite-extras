@@ -1,13 +1,86 @@
 ---
 title: "Git manager"
-description: "Branches, changes and commits without leaving the app."
+description: "Pull requests, issues and repositories on your GitHub and GitLab accounts, in a Helenite view."
 ---
 
-See what changed, stage it, commit it and switch branches.
+Git Manager shows the pull requests, issues and repositories of your connected GitHub and GitLab accounts in a Helenite view, so you can see what is open and what its checks say without leaving the app. It reads through Helenite's [Accounts](/ship/accounts), so the plugin never sees or stores a token. It is a view of your Git host, not of a local repository: it does not stage, commit or switch branches.
 
-- Changes and commits
-- Branches
+## Open it
 
-**Where it lives**
+Git Manager is an optional plugin. It is not part of the packaged app, so install and enable it first (see Limits). Connect a GitHub or GitLab account under **Settings → Accounts**, then:
 
-- `git-manager`
+- Click the **Git manager** icon in the ribbon.
+- Or run **Git Manager: Open the pull request list** from the command palette.
+
+## Choose an account and a repository
+
+1. In the view, pick an account from the account list if you have more than one.
+2. Open the **Repos** tab. It lists **Recent** repositories first, then **All repositories**. **Search repositories** searches the provider.
+3. Click a repository. The **Pull requests** and **Issues** tabs now show it.
+
+To skip this each time, set **Default account** and **Default repository** in the plugin's settings.
+
+## Review pull requests
+
+The **Pull requests** tab lists the repository's pull requests, newest first. Each open one shows its CI status:
+
+| Status | Meaning |
+| --- | --- |
+| **Passing** | Every check passed |
+| **Failing** | At least one check failed |
+| **Running** | Checks are still running |
+| **No CI** | The pull request has no checks |
+| **CI unknown** | The checks could not be read. The account may lack checks access |
+
+Use **Show** to switch between **Open**, **Closed** and **All**, and the filter box to filter by title, number or author. Click a row to open the pull request in the browser.
+
+## Track issues
+
+The **Issues** tab lists issues with the same **Show** switch, a **Mine** filter, a **Labels** filter, and a box that filters by title, number, author or label. Click a row to open the issue in the browser.
+
+## Create an issue or a pull request
+
+Both commands use the default repository. If none is set, Git Manager asks you to choose one in its settings first.
+
+1. Run **Git Manager: New issue**. Fill in **Title**, an optional **Description** and optional **Labels** separated by commas, then submit.
+2. Run **Git Manager: New pull request**. Fill in **Title**, the **Branch** to merge, **Into** (empty uses the repository's default branch), an optional **Description**, and tick **Draft** if you want a draft.
+
+The branch must already be pushed to the provider. Git Manager does not push.
+
+## Refresh the lists
+
+Click **Refresh** in the view, or run **Git Manager: Refresh**. Lists also refresh in the background on the **Refresh interval**. If a refresh fails, the view keeps the older list and says **Showing older data**.
+
+## Settings
+
+| Setting | What it changes | Default |
+| --- | --- | --- |
+| **Default account** | The account used when a call does not name one. **Choose automatically** lets Helenite pick when only one fits. | Choose automatically |
+| **Default repository** | `owner/name` (for GitLab, `group/project`), for the status bar and for lists that name no repository. | None |
+| **Show in the status bar** | The open pull request count of the default repository. | On |
+| **Refresh interval** | How often lists update in the background, and how long they count as fresh. `0` refreshes only on demand. | 5 minutes |
+| **Refresh when the window gains focus** | Only lists older than the interval are fetched again. | On |
+| **Show drafts** | Draft pull requests. | On |
+| **Show closed** | Closed issues, and closed or merged pull requests. | Off |
+| **Only mine** | Items you opened. | Off |
+| **Only review requested** | Open pull requests by other people. The providers do not say who was asked to review, so drafts and your own are left out and the rest all count. | Off |
+| **Items per list** | 5 to 100. | 20 |
+| **Relative dates** | "3 hours ago" instead of the date. | On |
+| **Reset to defaults** | Puts every setting on the page back to its default. | |
+
+The view's own filters start from these settings and are not saved.
+
+## Limits
+
+- Git Manager is not included in the packaged app. It is built from the Helenite source and copied into Home's plugins folder, then enabled in Settings. Without it, agents can still read and create issues and pull requests through the account's Git tools.
+- It has no local Git features: no changes list, staging, commits, branch switching or worktrees. Use the [Terminal](/agents/terminal) for those. The [Work Queue](/ship/queue) creates and merges ticket branches on its own.
+- It only reads, except **New issue** and **New pull request**.
+- Rows open in the browser. There is no diff or review view inside Helenite.
+- What it can see depends on the permissions of the connected account's token.
+
+## Related
+
+- [Accounts](/ship/accounts)
+- [Test, review and merge](/ship/queue-review)
+- [Community plugins](/write/community-plugins)
+- [Terminal](/agents/terminal)

@@ -1,16 +1,94 @@
 ---
 title: "Local models and speech"
-description: "Run a local language model and use Apple speech on your Mac."
+description: "A small helper model on your Mac for quick decisions, on-device dictation and read aloud, and the log of every local model call."
 ---
 
-A local model runs on your machine. On a Mac, Apple's on-device models and speech recognition are available to the app.
+Helenite can use two things that run on your Mac instead of in the cloud. A helper model answers small background questions, such as whether a section of a design doc deserves your attention. Apple's on-device speech lets you dictate a prompt and have text read back. Neither is needed: with the helper off or missing, Helenite falls back to a fixed rule, and you can always type. To chat with a local model, see the last task on this page.
 
-- Local LLM
-- Apple on-device models
-- Apple speech
+## Open it
 
-**Where it lives**
+- Helper model: open **Settings**, switch to **You**, open **Claude & harnesses** and find **Local model**. Setup also has a **Local model** step.
+- Speech: the **Dictate** and **Read aloud** buttons are in the New session box (`Cmd+Shift+N`).
+- Log: run **Local model log: Show** from the [command palette](/write/command-palette). It opens in the right sidebar.
 
-- `packages/local-llm`
-- `packages/local-llm-apple`
-- `packages/local-speech-apple`
+## Turn on the helper model
+
+The helper is KEV, a small decision model. It only picks an answer from options Helenite gives it. It never writes text and never chats.
+
+1. Install a runtime. **Get Ollama ↗** and **Get LM Studio ↗** open their sites. Helenite does not install one for you.
+2. Add a KEV model. Under **Install a recommended model**, **Copy command** copies the command for KEV 4B (about 4.5 GB):
+
+```bash
+ollama pull kev:4b-q8_0
+```
+
+3. Click **↻ Check again**. Helenite lists what it found.
+4. Turn on **Use a helper model** and pick it under **Model**.
+
+Helenite looks for models in Ollama, LM Studio and, on macOS 26 or later on Apple silicon with Apple Intelligence on, Apple's on-device model. Only KEV models can be the helper. A vault's own settings show the choice as **Local model for quick decisions**, read-only.
+
+## Choose when it runs
+
+**Only run it** limits the helper to save battery:
+
+- **Any time**
+- **Only when plugged in**
+- **When plugged in, or battery above 20%**, **50%** or **80%**
+
+When the rule says no, Helenite uses its fallback instead of the model.
+
+## See what the model was asked
+
+The Local model log lists every call: who asked, the question, the answer and whether it came from the model or from the fallback.
+
+- Filter with **All callers** and with **Model and fallback**, **Model** or **Fallback**.
+- Type in the search box to find a call.
+- **Refresh** reloads the list. **Clear** empties the log.
+
+Each call is also saved as a session note with `profile: local-model`. These notes are records: they cannot be resumed. See [Session notes](/agents/session-notes).
+
+## Dictate a prompt
+
+1. Open the New session box.
+2. Click **Dictate** (the microphone). The first time, macOS asks for microphone and speech recognition access, and the speech model for your language is downloaded once.
+3. Speak. The box shows "Listening…" and fills with your words.
+4. Click the button again to finish.
+
+Dictation uses Apple's on-device speech recognition. Nothing you say leaves the Mac.
+
+## Have text read aloud
+
+Click **Read aloud** in the New session box to hear the text in the box. Click **Stop reading** to stop. It uses the system voices installed on this computer.
+
+## Chat with a local model
+
+The helper model does not chat. For a conversation with a model on your Mac, use one of these:
+
+- **OpenCode**: with a local model found, the OpenCode harness card offers **Add to OpenCode**. The model then shows in the New session box's model list marked "· Local". See [AI Harness](/agents/harness).
+- **Any model (Lite)**: a chat provider with **Ollama (local)** and **LM Studio (local)** presets. See [Chat providers](/agents/providers).
+
+## Settings
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Use a helper model** | Lets Helenite ask a local model its background questions. | Off |
+| **Model** | Which KEV model answers. | None |
+| **Only run it** | When the helper may run. | Any time |
+
+Speech has no settings.
+
+## Limits
+
+- Dictation needs macOS 26 or later. On an older system the button says so.
+- Dictation and read aloud are in the New session box only, not in a session's chat box.
+- The helper is not a general model: it cannot write, summarize or run tools.
+- A [reusable agent](/agents/reusable) that runs on **Local model (KEV)** only decides, and cannot have triggers.
+- Helenite does not download models. You add them with Ollama or LM Studio.
+
+## Related
+
+- [Chat providers](/agents/providers)
+- [AI Harness](/agents/harness)
+- [Agent tools setup](/agents/setup)
+- [Interactive questions](/agents/ask)
+- [Logs and feedback](/help/logs)

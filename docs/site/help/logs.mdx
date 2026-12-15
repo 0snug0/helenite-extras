@@ -1,0 +1,105 @@
+---
+title: "Logs and feedback"
+description: "Where Helenite keeps its logs, how to read a plugin's errors, and how to file a bug report."
+---
+
+When something goes wrong, the evidence is in one of a few places: a log file from a background service, the console output of a plugin, the note a session kept, or one of the log views inside the app. This page says where each one is and how to turn a problem into a report. For fixes to common problems, start with [Troubleshooting](/help/troubleshooting).
+
+## Where the logs are
+
+| What | Where | What it holds |
+|---|---|---|
+| Terminal service log | `~/Library/Application Support/Helenite/pty-daemon.log` | The background service that runs terminals. |
+| Agent service log | `~/Library/Application Support/Helenite/agent-daemon.log` | The background service that gives sessions Helenite's tools and runs tickets. |
+| Plugin console output | In memory, per window | The last 500 console lines and errors. Gone when the window closes. |
+| Session notes | The `Chats` folder of the vault | What each agent session did. |
+| Local model log | The **Local model log** view | Every question put to the local model and what it answered. |
+| Usage | The **Usage** view | Plan limits, and tokens used on this computer. |
+| Feedback reports | `~/.helenite/feedback/` | Bug reports and feature requests filed by agents. |
+
+`~/Library/Application Support/Helenite` is Helenite's data folder on macOS. To open it, choose **Go**, **Go to Folder…** in Finder and paste the path.
+
+## Read a background service log
+
+Use these when a terminal will not start, a session loses its tools, or the status bar shows **No agent bridge**.
+
+1. Open Terminal, or a shell in Helenite with the command **Terminal: New shell**.
+2. Print the end of the log:
+
+   ```sh
+   tail -n 100 "$HOME/Library/Application Support/Helenite/agent-daemon.log"
+   ```
+
+3. For terminal problems, read `pty-daemon.log` in the same folder.
+
+To see which services are running, switch to Home, open Settings and find **Background sessions**.
+
+## Read plugin console output
+
+Helenite keeps the last 500 lines that plugins and apps write to the console in each window, with uncaught errors. Agents read them through the `plugin_logs` tool, which returns the recent lines that mention a plugin's id.
+
+1. Start an agent session in the vault where the plugin misbehaves. See [Start an agent session](/start/first-agent).
+2. Make the problem happen again, so the error is recent.
+3. Ask the agent, for example:
+
+   ```text
+   Use plugin_logs for the plugin "dataview" and tell me what errors it shows.
+   ```
+
+The tool returns 50 lines unless the agent asks for more. For a vault app, the same tool works with the app's id.
+
+## Open the log views
+
+- **Local model log.** Run the command **Local model log: Show**. Each entry shows the task, the input, what the model wrote, and why a fallback answered when one did.
+- **Usage.** Run the command **Usage: Show**. **Usage: Refresh** reads the numbers again.
+
+[Usage and logs](/ship/usage) describes both views.
+
+## File a bug report or feature request
+
+Reports are filed by an agent, with the `feedback_submit` tool. Agents use it by themselves when a Helenite tool is broken or missing something, and you can ask for it.
+
+1. In an agent session, describe the problem and ask the agent to file it. For example:
+
+   ```text
+   File a bug with feedback_submit: the file explorer does not show a note I created from a link until I restart.
+   ```
+
+2. The agent answers with the report's id and path.
+
+A report is a markdown file in Home's `feedback` folder, at `~/.helenite/feedback/`. Its name is the time, the kind and a short form of the title, for example `20261214-093000-bug-file-explorer-misses-new-note.md`.
+
+### What a report contains
+
+- Properties: `id`, `kind` (`bug` or `feature`), `title`, `severity` for a bug (`low`, `medium` or `high`), `status: new`, `created`, `vault` and `session`.
+- The summary, and for a bug the sections **Steps to reproduce**, **Expected** and **Actual**.
+- A **Context** section with the vault's id, the path of the active file, the paths of the open files and the active view.
+
+Read a report before you share it: the context lists file paths from your vault.
+
+## What to include when you ask for help
+
+- What you did, what you expected and what happened.
+- The Helenite version and your macOS version.
+- The exact text of any notice or error.
+- The last lines of the service log, or the `plugin_logs` output.
+- Whether it happens in a new blank vault with community plugins off.
+
+## Settings
+
+This feature has no settings.
+
+## Limits
+
+- Filing a report saves a file on your computer. Helenite does not send it anywhere by itself.
+- There is no command or button for filing feedback without an agent session. You can write a note in the `feedback` folder by hand.
+- Plugin console output is not written to disk, and it holds only the last 500 lines of the window.
+- The installed app has no Developer Tools menu item.
+
+## Related
+
+- [Troubleshooting](/help/troubleshooting)
+- [Usage and logs](/ship/usage)
+- [Session notes](/agents/session-notes)
+- [IDE and MCP bridge](/agents/ide)
+- [Agent tools setup](/agents/setup)

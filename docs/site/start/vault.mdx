@@ -1,0 +1,91 @@
+---
+title: "Create or open a vault"
+description: "Make a blank vault, open a folder you already have, start from a template, and switch between vaults."
+---
+
+A vault is a folder on your computer. Helenite reads and writes the files in it and keeps its own settings in a `.helenite` folder inside. You can have as many vaults as you like and switch between them without restarting. This page makes your first one.
+
+## Open the New vault dialog
+
+Do one of these, from any vault or from Home:
+
+- In the left rail, open the **…** menu and choose **New vault…**.
+- Run the command **New vault** from the command palette.
+
+The dialog asks how the vault starts, under **Start from**:
+
+| Choice | What it does |
+|---|---|
+| **Blank vault** | Creates an empty vault in a new folder. |
+| **From a template** | Fetches someone's vault template from a git link and creates a vault from it. |
+| **Open a vault** | Opens a Helenite vault, or any folder on your computer, where it is. |
+| **Convert an Obsidian vault** | Sets up an existing Obsidian vault in place. Obsidian can still open it. |
+
+Pick one and select **Continue**.
+
+## Create a blank vault
+
+1. Choose **Blank vault**, then **Continue**.
+2. Type a **Name**. It starts as `My vault`.
+3. Check the **Location**. It starts as the folder you chose in setup. The line under the field shows the folder that will be created, for example `Creates ~/Helenite/my-vault`.
+4. Select **Create vault**.
+
+A blank vault is set up so that asking for an app just works. To change that, open **Advanced** before you create it:
+
+- **Add finished apps for me**: when an agent finishes an app, it shows up in this vault. Off: Helenite asks you first.
+- **Let agents start without asking**: agents start on your tickets by themselves. Off: you trust the folder and start the queue yourself.
+
+## Open a folder you already have
+
+1. Choose **Open a vault**, then **Continue**.
+2. Type the folder's path in **Folder**, or select **Choose…** and pick it.
+3. Select **Open vault**.
+
+The folder does not have to be a Helenite vault. Helenite adds a `.helenite` folder to it when it has none, and leaves your files where they are. Under **Advanced**, **Let agents start without asking** is off for a folder Helenite did not make: you select **Trust folder** before the first agent starts there.
+
+You can also open a folder from the vault switcher: choose **Open folder as vault…** at the end of the list.
+
+## Start from a template
+
+1. Choose **From a template**, then **Continue**.
+2. Paste a git link into **Template link** (an `https://` address or a `git@host:path` address) and select **Get template**.
+3. Helenite shows the template's name and description, and what its setup will ask about. Set the **Name** and **Location**.
+4. Select **Create vault**.
+
+Templates need Git. Without it, the dialog says **Git isn't installed** and offers **Install Git**. A template's setup runs in an agent session, so it also needs an agent harness such as Claude Code. Without one, the vault is created with a note that explains how to finish.
+
+To bring an Obsidian vault, see [Bring your Obsidian vault](/start/import).
+
+## Switch between vaults
+
+- **The rail.** Each pinned vault is a circle in the left rail. Select one to switch to it. The **…** menu lists the rest.
+- **The switcher.** Press Cmd+Shift+O, or run the command **Switch vault**. Type to filter, and press Enter to switch. Cmd+Enter opens the vault in a window of its own.
+- **The menu bar.** The **Vault** menu lists your vaults. Cmd+Option+1 opens the first, Cmd+Option+2 the second, and so on.
+
+Right-click a vault in the rail to **Pin** or **Unpin** it, choose **Customize icon…**, or **Open in new window**.
+
+## Remove a vault
+
+Removing is done from Home. Switch to Home, right-click the vault in the rail, and choose one of these:
+
+- **Remove from Helenite…** takes the vault off Helenite's list. The folder and its files stay on disk, and you can open it again later.
+- **Delete vault…** deletes it.
+
+You cannot remove Home, the vault you are in, or a vault that is open in another window.
+
+## Limits
+
+- A folder that is already a vault cannot be added twice, and a folder inside Home cannot be a vault.
+- **Blank vault** refuses a folder that is already a Helenite vault. Use **Open a vault** for it.
+- Helenite does not sync vaults between computers.
+
+## Next step
+
+[Write your first note](/start/first-note).
+
+## Related
+
+- [Vaults](/write/vaults)
+- [Tabs, splits and sidebars](/write/workspace)
+- [Bring your Obsidian vault](/start/import)
+- [Permissions](/agents/permissions)

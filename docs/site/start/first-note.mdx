@@ -1,0 +1,76 @@
+---
+title: "Write your first note"
+description: "Create a note, name it, write in it, switch between editing and reading, and find it again."
+---
+
+A note is a markdown file in your vault. This page creates one, shows the two ways of looking at it, and shows how to get back to it. You need a vault open: see [Create or open a vault](/start/vault).
+
+## Create a note
+
+1. Press Cmd+N, or select the **New note** button at the top of the file explorer.
+2. Helenite creates `Untitled.md`, opens it in a tab, and selects its name in the file explorer. Type a name and press Enter.
+3. Click in the tab and start writing.
+
+Cmd+N puts the note in the same folder as the note you had open, or at the top of the vault when no note is open. To put it somewhere else, right-click a folder in the file explorer and choose **New note**. **New folder** is in the same menu and at the top of the file explorer.
+
+The file's name is the note's name. There is nothing to save: Helenite writes the file about two seconds after you stop typing.
+
+## Write some markdown
+
+Type markdown and the editor formats it as you go. Try this:
+
+```markdown
+# Trip plan
+
+Leave on **Friday**, back on *Sunday*.
+
+- [ ] Book the train
+- [ ] Pack
+- [x] Ask for the day off
+
+> Check the weather on Thursday.
+```
+
+The heading grows, the bold and italic marks fold away, and the three tasks become checkboxes. Move the cursor onto a line to see its markdown again. [Basic formatting](/write/markdown) lists everything you can write.
+
+## Switch between editing and reading
+
+A note has two views.
+
+- **Editing** is where you write. By default it is Live Preview, which formats the markdown around your cursor.
+- **Reading** shows the finished note, with nothing to edit by accident.
+
+A new or empty note opens ready to write. A note that already has text opens in reading view. To switch, press Cmd+E, or select the view button in the tab's header. The command is **Toggle reading view**.
+
+To see the raw markdown with no formatting at all, open the tab's menu and choose **Switch to Source mode**, or run the command **Toggle Source mode (raw markdown)**. **Switch to Live Preview** goes back.
+
+## Find the note again
+
+- **File explorer.** The left sidebar lists every folder and file. Select a note to open it. If the sidebar is hidden, run the command **Files: Show file explorer**.
+- **Quick switcher.** Press Cmd+O and type part of the name. Enter opens the note, and Cmd+Enter opens it in a new tab. If nothing matches, the last row is **Create** followed by what you typed, which makes a new note with that name.
+- **Command palette.** Press Cmd+P to run any command by name. Everything this page does with a key is also a command there.
+
+## Rename or delete a note
+
+Right-click the note in the file explorer.
+
+- **Rename…** makes the name editable. Press Enter to keep the new name, or Escape to cancel. Links to the note in other notes are updated.
+- **Delete** asks first, then moves the file to the trash.
+
+## Limits
+
+- The hotkeys on this page are the defaults. You can change them: see [Hotkeys](/write/hotkeys).
+- In the Harness pane, Cmd+N starts a new session tab and does not create a note.
+- There is no version history for notes. Use git if you want one: see [Git manager](/ship/git).
+
+## Next step
+
+[Link notes](/start/link-notes).
+
+## Related
+
+- [Editing modes](/write/editor)
+- [Basic formatting](/write/markdown)
+- [File explorer](/write/files)
+- [Quick switcher and address bar](/write/quick-switcher)
+- [Command palette](/write/command-palette)

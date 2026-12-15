@@ -1,0 +1,86 @@
+---
+title: "Coming from Obsidian"
+description: "What works as it does in Obsidian, what is different and what is not there."
+---
+
+Helenite is built to feel familiar if you use Obsidian. A vault is a folder of markdown files, the link syntax is the same, and community plugins and themes run through a compatibility layer. It is not a copy, though: some things are arranged differently and some Obsidian features are not there. This page lists all three.
+
+## What works the same
+
+- **Vaults are folders.** Notes are plain `.md` files. An Obsidian vault opens in place: see [Bring your Obsidian vault](/start/import).
+- **Links and embeds.** `[[Note]]`, `[[Note|shown text]]`, `[[Note#Heading]]`, `[[Note#^block]]` and `![[Note]]`.
+- **Properties, tags and aliases.** Properties sit at the top of a note between `---` lines, and the quick switcher finds notes by alias.
+- **The editor.** Live Preview, Source mode and reading view.
+- **Tabs, splits and sidebars**, and moving a tab into a window of its own.
+- **The command palette** (Cmd+P), **the quick switcher** (Cmd+O) and **settings** (Cmd+,).
+- **Renaming a note updates the links to it.**
+- **Themes and CSS snippets.**
+- **Templates and Daily notes.**
+
+## What is different
+
+| In Obsidian | In Helenite |
+|---|---|
+| Settings live in `.obsidian` | A vault's settings live in `.helenite`. Converting a vault copies what Helenite can use and never writes inside `.obsidian`. |
+| Each vault is its own world | A special vault, Home, at `~/.helenite`, holds settings and policy for every vault. A vault overrides only what Home lets it. |
+| A plugin is installed per vault | Most plugins are installed once, in Home, and can be turned on or off per vault. |
+| A note opens for editing | A note that has text opens in reading view. Press Cmd+E to edit. A new or empty note opens ready to write. |
+| Switching vaults opens another window | Switching happens in the same window, without a restart. A vault can also have a window of its own. |
+| Community plugins have one on/off switch | By default, each community plugin asks for trust the first time you turn it on. |
+| No terminal | The Harness pane at the bottom holds terminals and agent sessions. |
+| The plugin browser lists Obsidian's community plugins | The plugin browser lists Helenite's own catalog and Obsidian's community lists side by side. |
+
+## Community plugins
+
+Obsidian plugins and themes are supported on a best-effort basis. Helenite provides its own implementation of the `obsidian` module (189 exports at the last measurement) and measures it against a set of popular plugins. The result at the time of writing:
+
+| Status | Plugins |
+|---|---|
+| Expected to work | Dataview, Tasks, Advanced Tables, Templater, Style Settings, Admonition, Recent Files, Tag Wrangler, Linter, Omnisearch |
+| Loads, with errors | Git |
+| Loads, but leans on Obsidian internals, so parts may not work | Kanban, Calendar, QuickAdd, Excalidraw, Homepage, Editing Toolbar, Notebook Navigator, TaskNotes |
+| Loads, not checked further | Iconize, Minimal Theme Settings |
+
+When you convert an Obsidian vault, only plugins in the first row are copied and turned on. You can install any other plugin and try it.
+
+Things to know about plugins:
+
+- A community plugin runs with full access to your vault, your files and your computer, as it does in Obsidian. Helenite cannot limit it, which is why it asks first.
+- `minAppVersion` and `isDesktopOnly` in a plugin's manifest are kept but not checked.
+- A plugin that calls a part of Obsidian's private API that Helenite lacks may load and then fail in one feature. [Troubleshooting](/help/troubleshooting#a-community-plugin-turns-on-but-misbehaves) says what to try.
+- Plugins that open one of the panes listed below, such as backlinks, get the data but no pane.
+
+See [Community plugins](/write/community-plugins) for installing and managing them.
+
+## Themes
+
+Obsidian themes load from the `themes` folder in the vault's settings folder, and CSS snippets from its `snippets` folder. The theme you had selected is copied when you convert a vault. A theme that styles Obsidian features Helenite lacks has nothing to style there, and Helenite's own views (the Harness pane, the work queue, apps) follow the theme's CSS variables. See [Appearance](/write/appearance).
+
+## What is not in Helenite
+
+These Obsidian features have no counterpart. Helenite registers their ids so that plugins asking about them do not break, but there is nothing to open.
+
+- **Graph view.**
+- **Backlinks pane**, and the outgoing links, outline and tags panes. The link and tag data exists and plugins can read it.
+- **Search pane.** There is no built-in search across the text of all notes. The quick switcher finds notes by name, and the Omnisearch plugin is expected to work.
+- **Canvas.** `.canvas` files are not drawn.
+- **Bases.**
+- **Sync.** Helenite does not sync vaults. Use your own tool, or git.
+- **Obsidian Publish.** Helenite has its own publishing: see [Publishing and addresses](/build/publish).
+- **Saved workspaces.** Each vault remembers its last layout, but you cannot save and switch between named layouts.
+- **Link suggestions.** Typing `[[` does not offer note names.
+- **Note composer, slash commands, random note, unique note creator and file recovery.**
+- **Windows and Linux.** The desktop app runs on macOS.
+
+## Use both apps on one vault
+
+A converted vault still opens in Obsidian. Notes you change in one app show up in the other, because both read the same files. Settings, hotkeys and plugin choices are kept apart, in `.obsidian` and `.helenite`, and a change in one does not reach the other. Avoid editing the same note in both apps at the same moment.
+
+## Related
+
+- [Bring your Obsidian vault](/start/import)
+- [Import](/write/import)
+- [Community plugins](/write/community-plugins)
+- [Appearance](/write/appearance)
+- [Links](/write/links)
+- [Plugins](/build/plugins)

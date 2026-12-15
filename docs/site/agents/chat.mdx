@@ -1,17 +1,81 @@
 ---
 title: "Chat over Claude Code"
-description: "A chat view over Claude Code's own terminal session. Switch to the terminal and back at any time."
+description: "Start a session from the New session box and follow it as a chat over the agent's own process."
 ---
 
-Claude Code runs in a real terminal, and Helenite draws a chat over that same session. Tool calls read as plain lines, a changed file is one card, and a question the agent asks is a card you answer in place. Switch to the terminal for a slash command and come back; it is one session.
+A session opens as a chat in the Harness pane. For Claude Code, the chat is a view of the same process that its terminal shows: Helenite draws the transcript and types your messages into it, so you can switch to the terminal and back without ending anything. Codex, OpenCode, Antigravity and Gemini CLI sessions get the same chat. Use it to give an agent a task, watch its tool calls, and answer its permission requests and questions in place.
 
-- Chat and terminal share one live session
-- Questions and changed files as cards
-- Paste a screenshot; usage shows as rings; Stop ends a turn
-- Codex, Gemini CLI and OpenCode get the same chat
+## Open it
 
-**Where it lives**
+- Press `Cmd+Shift+N`, or run **Terminal: New agent session…** from the [command palette](/write/command-palette).
+- Click **+** in the Harness pane. Right-click the **+** for **New chat session** and **New terminal**.
 
-- `core-terminal`
-- `core-chats`
-- `core-ask-widgets`
+Both open the New session box, which asks "What should we work on in" your vault.
+
+## Start a session
+
+1. Type a task in the box. Paste a screenshot to attach it; it shows as a thumbnail in the text.
+2. Pick the harness from the menu under the box. Harnesses that are not installed are greyed, with a link to how to install each.
+3. Set **Model**, **Effort** and **Permissions**. For Claude Code in a git repository, turn on **Worktree** to have it work on its own branch in `.claude/worktrees`.
+4. Open **Advanced** for **Account**, **Runs on** (**This Mac** or **Cloud**, offered for Claude Code when the vault has a GitHub remote) and Remote Control.
+5. Press `Enter`. `Shift+Enter` adds a line. An empty box starts a session with no prompt.
+
+The box keeps your draft if you close the tab or restart the app. With Claude Code picked, type `/` to list the skills the session can call. `/ticket` followed by text files a work queue ticket and starts no session.
+
+## Send messages and stop a turn
+
+Type in the box under the chat and press `Enter`. A message sent while the agent is working is queued: it shows under the chat with **Send now** and **Cancel**.
+
+To stop the turn, click **Stop** or press `Esc`. The chat shows "Stopped."
+
+For Claude Code, the **Model**, **Effort** and **Mode** rows under the box change the running session. Changes apply from the next message.
+
+## Read tool calls and changes
+
+- A shell command is a card with **Copy command** and its result. Long results end with **Show all**.
+- An edit shows **Before** and **After**.
+- A code block in a reply has **Copy**, and **Run** when it holds a command. Run opens a new terminal tab.
+- A permission request is a card with **Allow**, **Always allow** (when the harness offers a rule) and **Deny**. See [Permissions](/agents/permissions).
+- A question from the agent is a card you answer in the chat. See [Interactive questions](/agents/ask).
+
+Press `Cmd+F` or click **Find in chat** in the tab header to search the conversation.
+
+## Switch to the terminal
+
+Click **Terminal** in the tab header of a Claude Code chat. The terminal view attaches to the same process. Click **GUI** in the terminal's header to come back. A slash command that only works in the terminal says so, with a **Terminal** button.
+
+## See where a session came from
+
+**Show details** in the tab header opens the session details: where the session came from (a ticket, for example), its code and its time. It is a rail on the right when the chat is wide and a strip above the chat when it is narrow. The buttons there are **Open ticket**, **Open pull request** and **Terminal in the worktree**.
+
+**Open session note** opens the session's note. See [Session notes](/agents/session-notes).
+
+## Settings
+
+In **Settings**, under **Claude & harnesses**, the **New sessions** heading has:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| **Remote Control** | Starts the New session switch on, so you can follow sessions from the Claude app and claude.ai/code. Needs Claude Code with a claude.ai login. | Off |
+| **Open sessions as a chat** | New sessions open as a chat. Off: they open in the terminal. | On |
+| **Agent and queue sessions as a chat** | Sessions an agent or the work queue starts open as a chat too. | On |
+| **Ask before opening links** | Shows the real address and asks before a link a session prints opens. | Off |
+
+Under **Usage**, **Show session**, **Show weekly** and **Show context** choose which limits the rings under the chat box show. Right-click the rings to change it there.
+
+## Limits
+
+- Only a Claude Code chat has the **Terminal** switch and the Model, Effort and Mode rows.
+- A session started with Remote Control opens in the terminal, not as a chat.
+- A session that has ended cannot take a message. The chat says to open it in the terminal to resume it; you can also resume it from the Sessions list.
+- **Cloud** needs a vault with a GitHub remote.
+- Helenite is packaged for macOS.
+
+## Related
+
+- [AI Harness](/agents/harness)
+- [Terminal](/agents/terminal)
+- [Session notes](/agents/session-notes)
+- [Permissions](/agents/permissions)
+- [Usage and logs](/ship/usage)
+- [Work Queue](/ship/queue)

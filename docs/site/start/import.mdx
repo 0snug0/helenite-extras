@@ -1,0 +1,77 @@
+---
+title: "Bring your Obsidian vault"
+description: "Convert an Obsidian vault in place, see which plugins come along, and keep using it in Obsidian."
+---
+
+Helenite can open an Obsidian vault where it is. Your notes are not moved, copied or rewritten, and nothing inside `.obsidian` is changed, so Obsidian can still open the same folder. This page is the short walkthrough. [Import](/write/import) has the detail, and [Coming from Obsidian](/help/obsidian) lists what works differently.
+
+## Before you start
+
+- The conversion only adds a `.helenite` folder beside `.obsidian`. A backup is still a good habit before any tool touches a vault you care about.
+- Know where the vault's folder is. It is the folder that contains `.obsidian`.
+
+## Convert the vault
+
+1. Open the **…** menu in the left rail and choose **New vault…**, or run the command **New vault**.
+2. Choose **Convert an Obsidian vault**, then **Continue**.
+3. Type the folder's path in **Obsidian vault**, or select **Choose…** and pick it. Helenite scans the vault.
+4. Read what the scan found (see below).
+5. Select **Convert vault**.
+
+Helenite adds the vault to its list. The folder is now both an Obsidian vault and a Helenite vault.
+
+## Read what the scan found
+
+The scan lists three things before you convert.
+
+| Row | What it means |
+|---|---|
+| **Will be turned on** | Community plugins that are enabled in Obsidian and expected to work in Helenite, and your theme. These are copied into `.helenite` and turned on. |
+| **Need a Helenite version** | Enabled plugins that Helenite does not run yet. They are not copied. A plugin marked **not installed** was enabled in Obsidian but its folder is missing. |
+| **Can become Helenite apps or jobs** | Counts of DataviewJS views, environment files and scheduled jobs that the importer can convert afterwards. |
+
+A plugin in the second row may carry a guess in brackets, such as **likely looks only** or **likely built in**. That is a local model's reading of what the plugin does, and it is only a hint.
+
+## What is copied
+
+Into the new `.helenite` folder:
+
+- The plugins from **Will be turned on**, with their settings.
+- The theme you had selected.
+- Your `app.json`, `appearance.json` and `hotkeys.json`.
+- A guide for agents, `.helenite/skills/convert-obsidian.md`, that says what was found and what is left to do.
+
+Everything else stays where it was. If the conversion fails part way, nothing is left behind and you can try again.
+
+## Convert views, keys and jobs
+
+If the scan counted views, environment files or jobs, convert them once the vault is open:
+
+1. Open the converted vault.
+2. Run the command **Import Obsidian vault as Helenite vault**.
+3. In the dialog, tick the apps and jobs to import and select **Import**. Apps are written to `Apps/` in the vault. Your notes, `.obsidian` and your DataviewJS files are not changed.
+4. If the vault has a `.env` file, a second dialog asks **Move keys to the keychain?** Tick the keys to store and select **Move selected to keychain**, or cancel. The `.env` file is not changed or deleted.
+
+A notice at the end says how many apps were imported and where the report is. An app that needs manual work says so in its `app.md`.
+
+You can also ask an agent to do this. Start a session in the vault and ask it to finish converting the vault: the guide in `.helenite/skills` tells it to explain each item and ask before each step.
+
+## Limits
+
+- **That folder isn't an Obsidian vault** means the folder has no `.obsidian` folder. Pick the folder one level up or down.
+- **That folder is already a Helenite vault** means it has a `.helenite` folder. Use **Open a vault** in the same dialog.
+- Plugins outside the list Helenite expects to work are left off. You can install and try them later: see [Community plugins](/write/community-plugins).
+- Obsidian Sync, Publish, Canvas files and saved workspaces have no counterpart in Helenite.
+- Settings you change in Helenite afterwards are saved in `.helenite`, so they do not flow back to Obsidian, and the other way round.
+
+## Next step
+
+[Where to go next](/start/next).
+
+## Related
+
+- [Import](/write/import)
+- [Coming from Obsidian](/help/obsidian)
+- [Community plugins](/write/community-plugins)
+- [Micro-apps](/build/apps)
+- [Jobs and secrets](/build/app-jobs)

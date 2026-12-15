@@ -1,0 +1,109 @@
+---
+title: "Community Hub"
+description: "The list of Helenite plugins, apps and themes: browse it, see what each one asks for, install one and add your own."
+---
+
+The Community Hub is the list of plugins, micro-apps and themes people have shared for Helenite. It is backed by a central registry: one small file per item in the helenite-extras repository on GitHub. The Hub shows what each item can do and what the automated checks found before you install it. Use it to find something, or to list what you built.
+
+## Open it
+
+- In Helenite: run **Apps: Open app…** and pick **Community Hub**, or [open the Community Hub app](helenite://app/community-hub).
+- On the web: [0snug0.github.io/helenite-extras](https://0snug0.github.io/helenite-extras/). The app and the website are the same pages.
+
+The app reads no note, writes nothing and holds no secret. It only reaches the Hub's own website for the list and its screenshots.
+
+## Find something
+
+1. Type in the search box, or filter by kind (plugin, app, theme), **Category** and **Badge**.
+2. Open an entry to see what it can do, what the checks found, how it is maintained and how to install it.
+
+| Badge | Means |
+|---|---|
+| **Official** | It lives in the helenite-extras repository |
+| **Verified** | A version the maintainer reviewed |
+| **Community** | It passed the automated checks |
+
+There is no score. A check that detected nothing does not mean an item is safe: read what it asks for.
+
+The categories are Productivity, Writing, Media, Developer tools, Appearance and Integrations.
+
+## Install something
+
+The Hub does not install anything itself. An entry tells you where to go:
+
+1. Run **Browse community plugins and themes** from the command palette.
+2. Choose **Plugins**, **Themes** or **Apps**.
+3. Search for the item's name and install it.
+
+A plugin then needs turning on under **Settings → Community plugins**. A theme is picked under **Settings → Appearance**. An app asks you to approve its permissions the first time it opens. See [Community plugins](/write/community-plugins) and [Micro-apps](/build/apps#approve-what-an-app-asks-for).
+
+For an app that lives in its own repository, the entry says Helenite cannot install it yet: download the files of its latest GitHub release and copy them into a new folder under the vault's `Apps` folder.
+
+## Get a project ready to list
+
+1. Build the project. The checks read the built files.
+2. Add a license file. For a plugin that needs only a few things, declare `permissions` in its manifest.
+3. Publish a GitHub release of your repository with the files attached:
+
+| Kind | Files |
+|---|---|
+| Plugin | `manifest.json`, `main.js`, and `styles.css` if you have one |
+| Theme | `manifest.json` and `theme.css` |
+| App | `app.md`, `view.js` and `view.css` |
+
+The Hub reads the latest release.
+
+## Submit with create-helenite
+
+From the folder that holds the project:
+
+```sh
+npx -y create-helenite@latest --submit my-plugin --category Productivity
+```
+
+It runs the registry's checks and prints the findings, the entry file and a GitHub link that opens a pull request adding that file to the registry. A failed check prints no link. The pull request runs the same checks.
+
+| Flag | What it sets |
+|---|---|
+| `--repo owner/name` | The repository. Defaults to the folder's `origin` remote |
+| `--author "Name"` | The author. Defaults from the same remote |
+| `--category "Productivity"` | One of the six categories |
+| `--screenshot` and an `https` link | A screenshot. May be given more than once |
+
+## Submit from Plugin Studio
+
+Open [Plugin Studio](/build/plugin-studio), go to **Publish** and pick the project. It runs the same checks, says whether the item is already listed, and takes the repository, author, category and screenshot links. **Submit** hands your agent the pull request, and it asks you before it opens one. **Command** copies the command above.
+
+## Update or retire a listing
+
+- **A new version** needs no pull request. Publish a GitHub release and the Hub picks it up overnight.
+- **The listing itself** (author, category, screenshots, repository): use **Edit listing** in Plugin Studio's Publish page, or run the command again with only the flags you are changing.
+- **Retire an item**: open a pull request that adds `"deprecated": true` to its file in the registry. It leaves the Hub's list and the plugin browser, and its page says its author no longer offers it.
+
+## Settings
+
+The Community Hub has no settings. Where the plugin browser looks is set by the **Community plugins** built-in plugin. See [Built-in plugins](/write/core-plugins).
+
+## Limits
+
+- The Hub lists and describes. Installing happens in the plugin browser, or by hand.
+- Helenite cannot yet install an app that lives in its own repository.
+- The list is rebuilt on every merge to the registry and nightly, so a new release can take until the next day to show.
+- Listing needs a public GitHub repository with a release. To share without listing, share the built folder.
+- The checks are automated. They read the files; they do not run or review the code.
+
+## Related
+
+- [Community plugins](/write/community-plugins)
+- [create-helenite](/build/create)
+- [Plugin Studio](/build/plugin-studio)
+- [Plugins](/build/plugins)
+- [Themes](/build/themes)
+
+The long form is [publishing.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/publishing.md).
+
+**Where it lives**
+
+- `packages/community-hub`
+- `packages/registry`
+- `registry/`
