@@ -98,3 +98,19 @@ Any change to the block frame's sandbox, policy, network or vault access; action
 ## Check
 
 Select and comment in each block kind; right-click with and without a selection, in and out of blocks; Restart and the scripted demos still work; the frame's network log shows nothing new; normal and narrow width, light and dark, with `view_screenshot`; `pnpm test`, `pnpm check:size` here.
+
+## Re-review (57's approved design against 59)
+
+No code has landed yet (no `initiative/HELENITEEX-58` branch exists), so this checks the two approved designs and tasks only.
+
+| # | Conflict | Fix |
+|---|---|---|
+| 1 | 57 locked: right-click on selected text in a block opens the comment box directly; with nothing selected the browser menu stays. 59 makes right-click show a menu with **Comment**, and offers **Comment** with no selection. Both claim the same right-click in a block. | 57 keeps its direct box as the first step. 59 replaces it: in a block, right-click shows the text menu at the pointer, and **Comment** in it opens the same box. 59's task says so and lists 57's right-click handler as code it changes. |
+| 2 | 57's check row "right-click with no selection: browser menu unchanged" stops holding once 59 lands. | 59's check replaces that row: no selection in a block now shows the menu with **Comment**. 57 keeps the row as written. |
+| 3 | 57's empty-state decision ("no selection, no button, no change") is true for the button only. | Unchanged: the **Comment on this** button still appears only on a selection. Only right-click changes. |
+| 4 | 59's menu shows New ticket about this and Start a session about this on block text. 57's bridge sends text only on a comment, never on right-click alone. | 59's reporter sends the right-clicked text and rectangle on right-click (already in its spec); nothing is sent until the reader picks an item. 59's check adds: those two items work on block text. |
+| 5 | Both edit `docs/site/ship/docs.mdx`. | No conflict: 59 is blocked by 57, so edits land in order. |
+
+Tasks stay two, in the same order. 57 is unchanged. 59 gets the fixes above in its body.
+
+**Open choice:** whether, inside a block with nothing selected, right-click shows the Helenite menu (recommended: one behaviour in and out of blocks) or leaves the browser menu.
