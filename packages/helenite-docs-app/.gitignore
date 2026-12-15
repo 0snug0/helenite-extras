@@ -1,1 +1,4 @@
 node_modules/
+# The web export (pnpm build:web), and the web shim and stylesheet it is made with (scripts/web-shim.mjs writes them)
+/web/
+/src/web/

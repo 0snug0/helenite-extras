@@ -56,11 +56,11 @@ async function open(opts) {
 	return { api, tab };
 }
 const title = () => root.querySelector(".hdocs-page .hel-card-title")?.textContent;
-const activeTab = () => root.querySelector(".hel-toolbar .hel-tab.is-active")?.dataset.tab;
+const activeTab = () => root.querySelector(".hdocs-bar .hel-tab.is-active")?.dataset.tab;
 const buttonNamed = (text) => [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === text);
 const click = async (el) => { el.click(); await flush(); };
 const rowTitled = (text) => [...root.querySelectorAll(".hel-list-row")].find((r) => r.querySelector(".hel-list-row-title").textContent === text);
-const searchBox = () => root.querySelector(".hel-toolbar .hel-search");
+const searchBox = () => root.querySelector(".hdocs-bar .hel-search");
 /** Types into the search box and waits out its delay. */
 async function type(text) {
 	const box = searchBox();
@@ -77,7 +77,7 @@ describe("Helenite Docs", () => {
 		expect(site.navigation.tabs.map((t) => [t.id, t.title, t.short])).toEqual([
 			["start", "Get started", "Start"], ["write", "Write", undefined], ["agents", "Agents", undefined], ["ship", "Plan and ship", "Ship"], ["build", "Build", undefined],
 		]);
-		expect(site.pages.length).toBe(82);
+		expect(site.pages.length).toBe(84);
 		for (const p of site.pages) {
 			expect(p.title, p.path).toBeTruthy();
 			expect(p.description, p.path).toBeTruthy();
@@ -199,14 +199,14 @@ describe("On this page and heading links", () => {
 	it("lists the page's headings, gives each heading its id, and a click is a step in the history", async () => {
 		const { tab } = await open({ params: { page: "write/formatting" } });
 		const page = pageOf("write/formatting");
-		const items = [...root.querySelectorAll(".hdocs-outline .hel-toc-item")];
-		expect(root.querySelector(".hdocs-outline .hel-toc-title").textContent).toBe("On this page");
+		const items = [...root.querySelectorAll(".hdocs-otp .hel-toc-item")];
+		expect(root.querySelector(".hdocs-otp .hel-toc-title").textContent).toBe("On this page");
 		expect(items.map((b) => b.dataset.id)).toEqual(page.headings.map((x) => x.id));
 		expect(items.map((b) => b.textContent)).toContain("Callouts");
 		for (const x of page.headings) expect(root.querySelector(`.hdocs-page [id="${x.id}"]`)?.textContent.trim(), x.id).toBe(x.text);
 		await click(items.find((b) => b.textContent === "Footnotes"));
 		expect(tab.current).toEqual({ page: "write/formatting", at: "footnotes" });
-		expect(root.querySelector(".hdocs-outline .hel-toc-item.is-active").textContent).toBe("Footnotes");
+		expect(root.querySelector(".hdocs-otp .hel-toc-item.is-active").textContent).toBe("Footnotes");
 		await tab.back();
 		expect(tab.current).toEqual({ page: "write/formatting" });
 		expect(title()).toBe(page.title);
@@ -215,7 +215,7 @@ describe("On this page and heading links", () => {
 	it("opens a page at a heading from a deep link", async () => {
 		const { tab } = await open({ params: { page: "write/formatting", at: "tables" } });
 		expect(tab.current).toEqual({ page: "write/formatting", at: "tables" });
-		expect(root.querySelector(".hdocs-outline .hel-toc-item.is-active").textContent).toBe("Tables");
+		expect(root.querySelector(".hdocs-otp .hel-toc-item.is-active").textContent).toBe("Tables");
 	});
 });
 
@@ -297,59 +297,50 @@ describe("the reader by width", () => {
 	}
 	const titles = () => [...host.querySelectorAll(".hel-toc-title")].map((t) => t.textContent);
 
-	it("puts On this page in a column from 1040px and in a folded panel under Contents below it", async () => {
-		await draw("xwide", { page: "write/formatting" });
-		expect(host.querySelector(".hdocs-app").classList.contains("is-xwide")).toBe(true);
-		expect(host.querySelector(".hdocs-layout > .hdocs-outline .hel-toc").classList.contains("is-collapsed")).toBe(false);
+	it("puts On this page in a column from 1040px, as ticks from 480px and in a folded panel above the page below it", async () => {
+		await draw("full", { page: "write/formatting" });
+		expect(host.querySelector(".hdocs-layout > .hdocs-otp.is-panel .hel-toc").classList.contains("is-collapsed")).toBe(false);
 		expect(titles()).toEqual(["Write", "On this page"]);
 		render(null, host); host.remove();
 		await draw("wide", { page: "write/formatting" });
-		expect(host.querySelector(".hdocs-nav .hdocs-outline .hel-toc").classList.contains("is-collapsed")).toBe(true);
-		expect(titles()).toEqual(["Write", "On this page"]);
+		expect(host.querySelector(".hdocs-layout > .hdocs-otp.is-ticks .hel-toc.is-ticks")).toBeTruthy();
 		render(null, host); host.remove();
 		await draw("narrow", { page: "write/formatting" });
-		expect(titles()).toEqual(["Contents", "On this page"]);
-		expect([...host.querySelectorAll(".hel-toc")].every((t) => t.classList.contains("is-collapsed"))).toBe(true);
+		// The contents are behind the bar's Contents button.
+		expect(host.querySelector(".hdocs-nav")).toBeNull();
+		expect(titles()).toEqual(["On this page"]);
+		expect(host.querySelector(".hdocs-otp.is-fold .hel-toc").classList.contains("is-collapsed")).toBe(true);
 	});
 
 	it("draws no outline for a page with fewer than two headings", async () => {
 		const short = { ...site, pages: site.pages.map((p) => (p.path === "write/formatting" ? { ...p, headings: p.headings.slice(0, 1), linkedFrom: [] } : p)) };
 		host = document.createElement("div");
 		document.body.appendChild(host);
-		render(h(Docs, { api: { workspace: {} }, site: short, route: { page: "write/formatting" }, go: () => {}, format: "xwide" }), host);
+		render(h(Docs, { api: { workspace: {} }, site: short, route: { page: "write/formatting" }, go: () => {}, format: "full" }), host);
 		await flush();
-		expect(host.querySelector(".hdocs-outline")).toBeNull();
+		expect(host.querySelector(".hdocs-otp")).toBeNull();
 		// And no "Linked from" when nothing links to the page.
 		expect(host.querySelector(".hdocs-backlinks")).toBeNull();
 		expect(host.querySelector(".hdocs-pager")).toBeTruthy();
 	});
 
-	it("under 480px shows a search icon that swaps the tabs for the box, and a close button", async () => {
+	it("under 480px keeps the search box in the bar, beside the Contents button", async () => {
 		const steps = await draw("narrow", { page: "write/markdown" });
-		const bar = () => host.querySelector(".hel-toolbar");
-		expect(bar().querySelector(".hel-search")).toBeNull();
-		expect([...bar().querySelectorAll(".hel-tab")].map((t) => t.textContent)).toEqual(["Start", "Write", "Agents", "Ship", "Build"]);
-		const icon = bar().querySelector(".hdocs-search-open");
-		expect(icon.getAttribute("aria-label")).toBe("Search docs");
-		icon.click();
-		await flush();
-		expect(bar().querySelector(".hel-tab")).toBeNull();
-		const box = bar().querySelector(".hel-search");
-		expect(host.ownerDocument.activeElement).toBe(box);
+		const bar = host.querySelector(".hdocs-bar");
+		expect(bar.querySelector(".hel-tab")).toBeNull();
+		expect(bar.querySelector('[aria-label="Contents"]')).toBeTruthy();
+		const box = bar.querySelector(".hel-search");
 		box.value = "callout";
 		box.dispatchEvent(new Event("input", { bubbles: true }));
 		await new Promise((r) => setTimeout(r, 160));
 		await flush();
 		expect(steps.at(-1)).toEqual([{ page: "write/markdown", q: "callout" }, false]);
-		// Narrow results drop the contents panels.
-		expect(host.querySelector(".hdocs-nav")).toBeNull();
 		expect(host.querySelectorAll(".hdocs-results .hel-list-row").length).toBeGreaterThan(0);
-		const close = bar().querySelector(".hdocs-search-close");
-		expect(close.getAttribute("aria-label")).toBe("Close search");
-		close.click();
+		box.value = "";
+		box.dispatchEvent(new Event("input", { bubbles: true }));
+		await new Promise((r) => setTimeout(r, 160));
 		await flush();
 		expect(steps.at(-1)).toEqual([{ page: "write/markdown" }, true]);
-		expect(bar().querySelector(".hel-tab")).toBeTruthy();
 		expect(host.querySelector(".hdocs-page .hel-card-title").textContent).toBe("Basic formatting");
 	});
 });

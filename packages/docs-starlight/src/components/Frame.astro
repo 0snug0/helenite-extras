@@ -1,0 +1,13 @@
+---
+// Mintlify's Frame: a bordered picture with an optional caption.
+interface Props {
+  caption?: string;
+}
+
+const { caption } = Astro.props;
+---
+
+<figure class="mint-frame">
+  <slot />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

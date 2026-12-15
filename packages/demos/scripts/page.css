@@ -1,0 +1,7 @@
+/* The recorder's page. A recording is 1280 by 720: the demo is drawn at half that and the page doubled, so it reads
+   at video size. */
+.demo-page-pair { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--size-4-4); padding: var(--size-4-4); }
+.demo-page-wide { flex: 0 0 760px; max-width: 100%; }
+.demo-page-narrow { flex: 0 0 380px; max-width: 100%; }
+.is-recording { zoom: 2; overflow: hidden; }
+.is-recording .product-demo { --product-demo-height: 0px; height: 360px; border: 0; border-radius: 0; }

@@ -28,7 +28,15 @@
         "sizeBytes": 91022,
         "dependencies": null,
         "lastRelease": "2026-12-09T12:00:00Z",
-        "tests": true
+        "tests": true,
+        "helenite": {
+          "range": ">=0.1.0",
+          "current": "0.1.0",
+          "supported": true
+        },
+        "openIssues": null,
+        "lastCommit": "2026-12-10T09:00:00Z",
+        "builtFromSource": true
       },
       "findings": [
         {
@@ -87,7 +95,15 @@
           "vulnerable": []
         },
         "lastRelease": "2026-12-09T12:00:00Z",
-        "tests": true
+        "tests": true,
+        "helenite": {
+          "range": null,
+          "current": "0.1.0",
+          "supported": true
+        },
+        "openIssues": null,
+        "lastCommit": "2026-12-09T12:00:00Z",
+        "builtFromSource": true
       },
       "findings": [
         {
@@ -146,7 +162,15 @@
           ]
         },
         "lastRelease": "2025-10-01T00:00:00Z",
-        "tests": false
+        "tests": false,
+        "helenite": {
+          "range": "^1.0.0",
+          "current": "0.1.0",
+          "supported": false
+        },
+        "openIssues": 7,
+        "lastCommit": "2025-09-28T00:00:00Z",
+        "builtFromSource": null
       },
       "findings": [
         {
@@ -179,7 +203,15 @@
         "sizeBytes": 8120,
         "dependencies": null,
         "lastRelease": null,
-        "tests": false
+        "tests": false,
+        "helenite": {
+          "range": null,
+          "current": null,
+          "supported": null
+        },
+        "openIssues": null,
+        "lastCommit": null,
+        "builtFromSource": null
       },
       "findings": [],
       "changelog": [],

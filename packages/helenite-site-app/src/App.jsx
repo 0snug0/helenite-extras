@@ -1,22 +1,32 @@
-// The site: the pages in content/ (site.json and .mdx), drawn by src/site/ with Helenite's parts. The screen is the
-// route ({ page }), so the tab's Back and Forward buttons walk the pages.
+// The site: the pages in content/ (site.json and .mdx), drawn by src/site/ (the app-site renderer) with Helenite's
+// parts and this site's own sections (src/extra/). The screen is the route ({ page, look }), so the tab's Back and
+// Forward buttons walk the pages. `look=b` is the comparison layout: the bar's "Compare layout" button switches it.
 import * as data from "site:pages";
-import { useEffect } from "preact/hooks";
+import { useEffect, useMemo } from "preact/hooks";
 import { installTooltips, setBridge } from "@helenite/ui-kit";
 import { useApi, useFormat, useRoute } from "./helenite/index.jsx";
 import Site from "./site/Site.jsx";
+import { extra } from "./extra/sections.jsx";
 
 export default function App() {
 	const api = useApi();
 	setBridge(api); // menus, notices and icons the kit asks the host for
 	const [route, go] = useRoute({});
 	const [ref, format] = useFormat();
+	const look = route.look === "b" ? "b" : "";
+	// Only the site's own keys go on from page to page (on the web the route also holds the address's other parameters).
+	const own = useMemo(() => ({ ...(route.page ? { page: route.page } : {}), ...(look ? { look } : {}) }), [route.page, look]);
+	// Look A is the default and has no key in the route; B adds `look=b`. A step of its own, so Back returns to A.
+	const tools = useMemo(() => [{
+		icon: "columns-2", label: "Compare layout", pressed: look === "b",
+		onClick: () => go(look ? (route.page ? { page: route.page } : {}) : { ...(route.page ? { page: route.page } : {}), look: "b" }),
+	}], [look, route.page]); // eslint-disable-line react-hooks/exhaustive-deps
 	// Helenite's tooltip for every title and icon button. A Helenite frame has it already (this does nothing there);
 	// the web export gets it here.
 	useEffect(() => installTooltips(document), []);
 	return (
 		<div ref={ref}>
-			<Site api={api} data={data} route={route} go={go} format={format} />
+			<Site api={api} data={data} route={own} go={go} format={format} components={extra} tools={tools} look={look} />
 		</div>
 	);
 }

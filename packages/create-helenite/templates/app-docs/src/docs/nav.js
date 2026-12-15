@@ -25,31 +25,72 @@ export function resolvePage(route, site) {
 /** The tab a page sits in (the first tab that lists it). */
 export const tabOf = (site, path) => site.navigation.tabs.find((t) => t.groups.some((g) => g.entries.some((e) => e.page === path))) ?? site.navigation.tabs[0] ?? null;
 
-/**
- * A tab's contents for `ui.toc`: its pages, and, when it has more than one group, each group as a level-1 entry with
- * its pages one level under it. Nested group headings keep their level. A heading's id is `@<first page under it>`.
- */
-export function tocItems(site, tab) {
-	if (!tab) return [];
+/** A tab's entries for `ui.toc`, `shift` levels in: pages, and each group and nested group as a row that folds. */
+function tabItems(site, tab, shift) {
 	const titles = new Map(site.pages.map((p) => [p.path, p.title]));
 	const several = tab.groups.length > 1;
 	const items = [];
 	tab.groups.forEach((g, gi) => {
-		const shift = several ? 1 : 0;
-		const firstPage = g.entries.find((e) => e.page && titles.has(e.page))?.page;
-		if (several && firstPage) items.push({ id: `@${firstPage}`, text: g.title || `Group ${gi + 1}`, level: 1 });
+		if (!g.entries.some((e) => e.page && titles.has(e.page))) return;
+		const under = shift + (several ? 1 : 0);
+		if (several) items.push({ id: `@${tab.id}/${gi}`, text: g.title || `Group ${gi + 1}`, level: 1 + shift, group: true });
 		g.entries.forEach((e, i) => {
-			if (e.page && titles.has(e.page)) items.push({ id: e.page, text: titles.get(e.page), level: e.level + shift });
-			else if (e.heading !== undefined) {
-				const under = g.entries.slice(i + 1).find((x) => x.page && titles.has(x.page))?.page;
-				if (under) items.push({ id: `@${under}#${i}`, text: e.heading, level: e.level + shift });
-			}
+			if (e.page && titles.has(e.page)) items.push({ id: e.page, text: titles.get(e.page), level: e.level + under });
+			else if (e.heading !== undefined && g.entries.slice(i + 1).some((x) => x.page && titles.has(x.page))) items.push({ id: `@${tab.id}/${gi}#${i}`, text: e.heading, level: e.level + under, group: true });
 		});
 	});
 	return items;
 }
 
-/** The page a contents entry opens: a page id is itself; a heading opens the first page under it. */
+/**
+ * A tab's contents for `ui.toc`: its pages, and, when it has more than one group, each group as a level-1 row that
+ * folds, with its pages one level under it. Nested groups fold too and keep their level. A page's id is its path; a
+ * group's id starts with `@`.
+ */
+export const tocItems = (site, tab) => (tab ? tabItems(site, tab, 0) : []);
+
+/** The whole contents in one list (a narrow pane, layout B): each tab a row that folds, its contents under it. */
+export function contentsItems(site) {
+	const { tabs } = site.navigation;
+	if (tabs.length < 2) return tocItems(site, tabs[0]);
+	return tabs.flatMap((tab) => {
+		const items = tabItems(site, tab, 1);
+		return items.length ? [{ id: `@@${tab.id}`, text: tab.title, level: 1, group: true }, ...items] : [];
+	});
+}
+
+/** The ids of the rows that fold. */
+export const groupIds = (items) => items.filter((i) => i.group).map((i) => i.id);
+
+/**
+ * Where a page sits, for `ui.breadcrumbs`: its tab (when there are several), its group, any nested groups, then the
+ * page. An earlier step's id is `@<the first page under it>`.
+ */
+export function trailOf(site, path) {
+	const titles = new Map(site.pages.map((p) => [p.path, p.title]));
+	const first = (entries) => entries.find((e) => e.page && titles.has(e.page))?.page ?? path;
+	for (const tab of site.navigation.tabs) {
+		for (const g of tab.groups) {
+			const at = g.entries.findIndex((e) => e.page === path);
+			if (at < 0) continue;
+			const trail = [];
+			if (site.navigation.tabs.length > 1 && tab.title) trail.push({ id: `@${first(tab.groups.flatMap((x) => x.entries))}`, text: tab.title });
+			if (g.title) trail.push({ id: `@${first(g.entries)}`, text: g.title });
+			const nested = [];
+			let level = g.entries[at].level;
+			for (let i = at - 1; i >= 0; i--) {
+				const e = g.entries[i];
+				if (e.heading === undefined || e.level >= level) continue;
+				nested.unshift({ id: `@${first(g.entries.slice(i + 1))}`, text: e.heading });
+				level = e.level;
+			}
+			return [...trail, ...nested, { id: path, text: titles.get(path) ?? path }];
+		}
+	}
+	return [];
+}
+
+/** The page a breadcrumb step opens: a page id is itself; an earlier step opens the first page under it. */
 export const pageOfItem = (id) => (id.startsWith("@") ? id.slice(1).replace(/#\d+$/, "") : id);
 
 /** The pages before and after one, in docs.json order across tabs. */

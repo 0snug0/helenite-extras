@@ -32,6 +32,16 @@ body {
 .hel-toc button.hel-toc-item:not(.clickable-icon):focus-visible { box-shadow: var(--hel-ring-focus); }
 .hel-toc button.hel-toc-item.is-active:not(.clickable-icon) { background-color: var(--nav-item-background-active); color: var(--text-normal); }
 .hel-toc-item.is-active::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -1.5px; width: 2px; background-color: var(--text-normal); }
+.hel-toc-list > li[hidden] { display: none; }
+/* A group row: a chevron, then its text. It folds the deeper entries after it; the chevron turns while it is folded. */
+.hel-toc button.hel-toc-item.is-group:not(.clickable-icon) { display: flex; align-items: center; }
+.hel-toc-item.is-group > .hel-toc-text { flex: 1 1 auto; min-width: 0; }
+/* The chevron takes one indent, so a group's text lines up with the entries under it; its drawn stroke starts 3px into the icon's box, pulled back here to sit where plain text at the group's level starts. */
+.hel-toc-group-chevron { display: inline-flex; flex: none; align-items: center; width: var(--hel-toc-indent); color: var(--text-faint); }
+.hel-toc-group-chevron svg { flex: none; width: var(--icon-xs, 14px); height: var(--icon-xs, 14px); margin-inline-start: -3px; transition: transform 0.12s ease-in-out; }
+.hel-toc-item.is-group[aria-expanded="false"] > .hel-toc-group-chevron svg { transform: rotate(-90deg); }
+.hel-toc.is-ticks .hel-toc-group-chevron { display: none; } /* the ticks' list folds nothing */
+.hel-toc.is-ticks button.hel-toc-item.is-group:not(.clickable-icon) { cursor: default; background-color: transparent; color: var(--text-muted); }
 .hel-toc-empty { padding: var(--size-2-2) var(--size-4-3); color: var(--text-faint); }
 
 /* Ticks: the column a narrow page keeps, and the list it shows over the page while hovered or focused. */
@@ -43,9 +53,27 @@ body {
 .hel-toc.is-ticks > .hel-toc-panel { position: absolute; z-index: var(--layer-popover, 30); inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box; width: var(--hel-toc-width); max-width: calc(100vw - var(--size-4-4)); max-height: min(70vh, calc(100vh - var(--size-4-4))); padding: var(--size-2-2) var(--size-2-2) var(--size-4-2); border-radius: var(--hel-menu-radius, 12px); background-color: var(--background-primary); box-shadow: var(--hel-ring-overlay, var(--shadow-l)); opacity: 0; pointer-events: none; transform: translateX(-4px); transition: opacity 0.12s ease-in-out 0.1s, transform 0.12s ease-in-out 0.1s; }
 .hel-toc.is-ticks:hover > .hel-toc-panel, .hel-toc.is-ticks:focus-within > .hel-toc-panel { opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) {
-  .hel-toc-chevron, .hel-toc-item, .hel-toc-tick, .hel-toc.is-ticks > .hel-toc-panel { transition: none; }
+  .hel-toc-chevron, .hel-toc-group-chevron, .hel-toc-item, .hel-toc-tick, .hel-toc.is-ticks > .hel-toc-panel, .hel-breadcrumbs-link { transition: none; }
 }
 @media (forced-colors: active) {
   .hel-toc-tick, .hel-toc-item.is-active::before { background-color: CanvasText; }
   .hel-toc-tick.is-active, .hel-toc-item.is-active::before { background-color: Highlight; }
 }
+
+/* breadcrumbs (ui.breadcrumbs): where a page sits, on one line. Steps with a chevron between them; the last is the
+   current page in normal text and is not a button. The earlier steps give way first when the line is short (they shrink
+   a thousand times as readily), each down to an ellipsis, and only then is the current page cut. Tokens only. */
+.hel-breadcrumbs { box-sizing: border-box; min-width: 0; max-width: 100%; font-family: var(--font-interface); font-size: var(--font-ui-small); line-height: var(--line-height-tight); color: var(--text-muted); }
+.hel-breadcrumbs[hidden] { display: none; }
+.hel-breadcrumbs-list { display: flex; align-items: center; gap: var(--size-4-1); min-width: 0; margin: calc(-1 * var(--size-4-1)); padding: var(--size-4-1); overflow: hidden; list-style: none; white-space: nowrap; } /* the padding leaves room for a step's focus ring */
+.hel-breadcrumbs-item { display: flex; flex: 0 1000 auto; align-items: center; gap: var(--size-4-1); min-width: 2ch; margin: 0; padding: 0; }
+.hel-breadcrumbs-item + .hel-breadcrumbs-item { min-width: calc(2ch + var(--icon-xs, 14px) + var(--size-4-1)); }
+.hel-breadcrumbs-item.is-current { flex-shrink: 1; }
+.hel-breadcrumbs-sep { display: inline-flex; flex: none; color: var(--text-faint); }
+.hel-breadcrumbs-sep svg { width: var(--icon-xs, 14px); height: var(--icon-xs, 14px); }
+.hel-breadcrumbs-step, .hel-breadcrumbs-current, .hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon) { all: unset; box-sizing: border-box; display: block; flex: 0 1 auto; min-width: 0; }
+.hel-breadcrumbs-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon) { border-radius: var(--radius-s); color: var(--text-muted); cursor: var(--cursor); transition: color 0.12s ease-in-out; }
+.hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon):hover { color: var(--text-normal); }
+.hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon):focus-visible { box-shadow: var(--hel-ring-focus); }
+.hel-breadcrumbs-current { color: var(--text-normal); }

@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "vite build",
-    "watch": "vite build --watch"
+    "watch": "vite build --watch",
+    "submit": "npx -y create-helenite@latest --submit ."
   },
   "devDependencies": {
     "vite": "^8.0.0"

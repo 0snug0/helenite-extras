@@ -725,8 +725,12 @@ export const GUIDES = [
 									"`ui.popover`"
 								],
 								[
-									"A table of contents beside a long page, or ticks beside a narrow one",
-									"`ui.toc`"
+									"A table of contents beside a long page, or ticks beside a narrow one; a sidebar of pages in groups that fold",
+									"`ui.toc` (`group: true` for a group row)"
+								],
+								[
+									"Where a page sits among its parents, on one line",
+									"`ui.breadcrumbs`"
 								],
 								[
 									"Comments and replies, with event lines between them",
@@ -931,6 +935,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "toc",
 						"title": "Table of contents"
+					},
+					{
+						"kind": "section",
+						"id": "breadcrumbs",
+						"title": "Breadcrumbs"
 					},
 					{
 						"kind": "section",
@@ -2084,6 +2093,13 @@ export const GUIDES = [
 					},
 					{
 						"text": "Each entry is `{ id, text, level }` (`level` 1 is the default; 2 sits under it, and so on). `active` marks the entry the reader is at, with a bar on the rail in the panel and a longer, darker tick; `setActive(id)` moves it and scrolls a long list to keep it in view. `onSelect(id)` runs when an entry is chosen; scrolling the page is yours. Other options: `title` (\"Contents\"; also its accessible name), `collapsed` (starts folded), `empty` (the line shown with no entries) and `onCollapse` (with it, the head asks and waits for your `setCollapsed`, as `ui.disclosure`'s `onToggle` does). The handle has `el`, `setItems`, `setActive`, `setVariant` and `setCollapsed`."
+					},
+					{
+						"text": "An entry with `group: true` is a group row: it has a chevron and folds the deeper entries that follow it, up to the next entry at its own level or above. Choosing it folds or unfolds (so do the left and right arrow keys) and does not call `onSelect`. `collapsedGroups` lists the ids of the groups that start folded, and `onGroupToggle(id, collapsed)` runs after the reader folds or unfolds one, so you can keep the state; `setCollapsedGroups(ids)` sets it later. The group holding the active entry is always open. The `ticks` variant folds nothing: its list shows every entry and a group row is a plain label."
+					},
+					{
+						"code": "ui.toc(el, {\n  items: [{ id: 'sessions', text: 'Sessions', group: true }, { id: 'chat', text: 'Chat', level: 2 }, { id: 'voice', text: 'Voice' }],\n  active: 'chat',\n  collapsedGroups: saved,\n  onGroupToggle: (id, collapsed) => save(id, collapsed),\n});",
+						"lang": "ts"
 					}
 				],
 				"links": [
@@ -2106,6 +2122,27 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "disclosure",
 						"title": "Disclosure cards"
+					}
+				]
+			},
+			{
+				"id": "ui-breadcrumbs",
+				"title": "ui.breadcrumbs",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const trail = ui.breadcrumbs(el, {\n  items: [{ id: 'agents', text: 'Agents' }, { id: 'sessions', text: 'Sessions' }, { id: 'reusable', text: 'Reusable agents' }],\n  onSelect: (id) => open(id),\n});",
+						"lang": "ts"
+					},
+					{
+						"text": "Where a page sits, on one line: the steps from the top down with a chevron between them. The last item is the current page: normal text, `aria-current=\"page\"`, not a button. The earlier ones are buttons that call `onSelect(id)` (plain text without it). When the line is short the earlier steps shrink to an ellipsis first and the current page is cut last; every step has its whole text as its `title`, so the tooltip shows it. `label` is the accessible name (\"Breadcrumbs\"). The handle has `el` and `setItems(items)`; an empty trail is hidden. Opening the page is yours: report it to the tab's history so Back returns."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "breadcrumbs",
+						"title": "Breadcrumbs"
 					}
 				]
 			},
@@ -5185,17 +5222,112 @@ export const GUIDES = [
 						"text": "In Plugin Studio, open **Publish** and pick the project. It runs the checks, says whether the item is listed, and takes the repository, author, category and screenshot links. **Submit** hands your agent the pull request (it asks you first); **Command** copies the same as a command."
 					},
 					{
-						"text": "Without Plugin Studio, from the project's parent folder:"
+						"text": "Without Plugin Studio, from the project's folder:"
+					},
+					{
+						"code": "npm run submit -- --category Productivity",
+						"lang": "bash"
+					},
+					{
+						"text": "Every project made by create-helenite has that script (a plugin, a theme and every app template). It is named `submit`, not `publish`, because npm runs a `publish` script by itself. It is the same as, from anywhere:"
 					},
 					{
 						"code": "npx -y create-helenite@latest --submit my-plugin --category Productivity",
 						"lang": "bash"
 					},
 					{
-						"text": "It prints the findings, the entry file and a GitHub link that opens a pull request with it. A failed check prints no link. `--repo owner/name` and `--author` default to the folder's `origin` remote, and `--screenshot <https link>` may be given more than once."
+						"text": "It prints the findings, then the entry file. A failed check stops there. `--repo owner/name` and `--author` default to the folder's `origin` remote, and `--screenshot <https link>` may be given more than once."
+					},
+					{
+						"text": "What comes next depends on the [GitHub CLI](https://cli.github.com) (`gh`):"
+					},
+					{
+						"list": [
+							"**With `gh` installed and signed in**, it asks `Open the pull request … with gh? [y/N]`. On a yes it forks helenite-extras to your account, makes the branch `registry-<id>` there, writes `registry/<id>.json` on it and opens the pull request, then prints its link. Nothing is cloned. `--yes` answers the question for you, for a script. Run again, it moves the same branch, so an open pull request is updated instead of a second one opened.",
+							"**Without `gh`, on a no, or where there is no terminal to ask at**, it prints a GitHub link that opens the pull request with the file filled in, as before.",
+							"If `gh` refuses a step (not signed in, no access), it says why, prints the link and exits with 1."
+						]
 					},
 					{
 						"text": "The categories are Productivity, Writing, Media, Developer tools, Appearance and Integrations. The pull request runs the same checks."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "what-the-hub-shows",
+				"title": "What the Hub shows",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "An entry's screen has two cards. The scan works out every row from the release's files and from GitHub: none of it is typed into the entry file, there is no score, and installs are not shown because nothing counts them. A row the scan could not work out says \"Not checked\"."
+					},
+					{
+						"table": {
+							"head": [
+								"Security",
+								"From"
+							],
+							"rows": [
+								[
+									"Asks for",
+									"The permissions the manifest declares, and what the code uses that it did not declare."
+								],
+								[
+									"Network and secrets",
+									"The hosts and secret names declared, and network use found in the code."
+								],
+								[
+									"Checks",
+									"The findings, listed under the row when there are any."
+								],
+								[
+									"Vulnerable dependencies",
+									"The lockfile's packages against osv.dev. Not checked without a lockfile."
+								],
+								[
+									"Built from source here",
+									"Yes for an item in helenite-extras, whose files CI builds. Not checked for another repository's release."
+								],
+								[
+									"Reviewed version",
+									"The version that was scanned."
+								]
+							]
+						}
+					},
+					{
+						"table": {
+							"head": [
+								"Health",
+								"From"
+							],
+							"rows": [
+								[
+									"Works with Helenite",
+									"The manifest's [`helenite` range](./plugins.md#the-helenite-range) against the current Helenite. Without a range it says \"Every version\"."
+								],
+								[
+									"Last release",
+									"The latest GitHub release."
+								],
+								[
+									"Open issues",
+									"The repository's open issues, pull requests not counted. Not checked for an item in helenite-extras."
+								],
+								[
+									"Last commit",
+									"The newest commit: of the repository, or of the item's folder in helenite-extras."
+								],
+								[
+									"License, Size",
+									"The repository's license and the release files' size."
+								]
+							]
+						}
+					},
+					{
+						"text": "Open issues and last commit are asked of GitHub by the nightly scan. When GitHub does not answer (its rate limit, an outage), the row says \"Not checked\" until the next scan."
 					}
 				],
 				"links": []
@@ -5206,7 +5338,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A new version needs no pull request: publish a GitHub release and the Hub picks it up overnight. To change the listing itself (author, category, screenshots, repository), use **Edit listing** in Publish, or run the command again with only the flags you are changing. It starts from the listed file, so the rest stays. Open the edit link it prints and replace the file's text."
+						"text": "A new version needs no pull request: publish a GitHub release and the Hub picks it up overnight. To change the listing itself (author, category, screenshots, repository), use **Edit listing** in Publish, or run the command again with only the flags you are changing. It starts from the listed file, so the rest stays. With `gh` it opens the pull request that replaces the file; otherwise open the edit link it prints and replace the file's text."
 					}
 				],
 				"links": []
@@ -6738,6 +6870,76 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-toc-ui-toc-2",
+		"title": "ui.toc",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.toc(el, {\n  items: [{ id: 'sessions', text: 'Sessions', group: true }, { id: 'chat', text: 'Chat', level: 2 }, { id: 'voice', text: 'Voice' }],\n  active: 'chat',\n  collapsedGroups: saved,\n  onGroupToggle: (id, collapsed) => save(id, collapsed),\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-toc",
+		"links": [
+			{
+				"kind": "section",
+				"id": "toc",
+				"title": "Table of contents"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-toc-ui-toc-2-app",
+		"title": "ui.toc",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { toc } from \"./ui-kit.js\";\n\ntoc(el, {\n  items: [{ id: 'sessions', text: 'Sessions', group: true }, { id: 'chat', text: 'Chat', level: 2 }, { id: 'voice', text: 'Voice' }],\n  active: 'chat',\n  collapsedGroups: saved,\n  onGroupToggle: (id, collapsed) => save(id, collapsed),\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-toc",
+		"links": [
+			{
+				"kind": "section",
+				"id": "toc",
+				"title": "Table of contents"
+			}
+		],
+		"derived": true
+	},
+	{
+		"id": "parts-ui-breadcrumbs-ui-breadcrumbs",
+		"title": "ui.breadcrumbs",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const trail = ui.breadcrumbs(el, {\n  items: [{ id: 'agents', text: 'Agents' }, { id: 'sessions', text: 'Sessions' }, { id: 'reusable', text: 'Reusable agents' }],\n  onSelect: (id) => open(id),\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-breadcrumbs",
+		"links": [
+			{
+				"kind": "section",
+				"id": "breadcrumbs",
+				"title": "Breadcrumbs"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-breadcrumbs-ui-breadcrumbs-app",
+		"title": "ui.breadcrumbs",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { breadcrumbs } from \"./ui-kit.js\";\n\nconst trail = breadcrumbs(el, {\n  items: [{ id: 'agents', text: 'Agents' }, { id: 'sessions', text: 'Sessions' }, { id: 'reusable', text: 'Reusable agents' }],\n  onSelect: (id) => open(id),\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-breadcrumbs",
+		"links": [
+			{
+				"kind": "section",
+				"id": "breadcrumbs",
+				"title": "Breadcrumbs"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-disclosure-ui-disclosure",
 		"title": "ui.disclosure",
 		"kind": "plugin",
@@ -7682,6 +7884,8 @@ export const DS_SECTIONS = {
 	"frame-dialog": "Frame dialog",
 	"popovers": "Popovers",
 	"toc": "Table of contents",
+	"toc-groups": "Contents with groups",
+	"breadcrumbs": "Breadcrumbs",
 	"check-lists": "Check lists",
 	"choice-lists": "Choice lists",
 	"list-rows": "List rows and groups",

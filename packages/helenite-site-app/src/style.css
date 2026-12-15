@@ -1,6 +1,35 @@
 /* Helenite Site: the app's own CSS, bundled into view.css after the site layout (src/site/site.css). Theme variables
    only, so light and dark follow Helenite (and, on the web, the visitor's system setting). */
 
-/* Features: a heading per group (its id is the anchor, /features/#agents), each followed by the group's cards. */
+/* A heading between sections ("Use cases"), followed by its cards. */
 .hsite-page > h2 { margin: var(--size-4-2) 0 calc(-1 * var(--size-4-3)); font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); scroll-margin-top: var(--size-4-12); }
 .hsite-page > h2:first-child { margin-top: 0; }
+
+/* A product demo fills the column it is given and never pushes it wider. */
+.hsite-demo { min-width: 0; }
+
+/* The opening: the hero, then its demo under it. */
+.hsite-opening { display: grid; gap: var(--size-4-4); min-width: 0; }
+
+/* Showcase: text beside a demo; the demo goes under the text when the pane is narrow. */
+.hsite-showcase { --product-demo-height: 240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--size-4-4); align-items: center; min-width: 0; scroll-margin-top: var(--size-4-12); }
+.hsite-showcase-text { display: grid; gap: var(--size-4-2); min-width: 0; overflow-wrap: anywhere; }
+.hsite-showcase-text > h2 { margin: 0; font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
+.hsite-more { justify-self: start; flex-direction: row-reverse; } /* "Read more", then its arrow */
+
+/* Changelog: one card per entry. */
+.hsite-changelog .hsite-text { margin: 0; }
+
+/* Look B (route look=b, the comparison): a wider page, the hero left-aligned beside its demo, and every other
+   showcase as a band. Only Home and Features differ; the other pages have neither part. */
+.hsite.is-look-b .hsite-body { max-width: calc(var(--hel-page-readable-width, 760px) * 1.4); }
+.hsite.is-look-b .hsite-opening { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); align-items: center; }
+.hsite.is-look-b .hsite-opening .hel-hero { justify-items: start; text-align: start; }
+.hsite.is-look-b .hsite-opening .hel-hero-actions { display: flex; justify-content: flex-start; width: auto; }
+.hsite.is-look-b .hsite-opening .hel-hero-actions > .hel-button { width: auto; }
+.hsite.is-look-b .hsite-showcase:nth-child(odd of .hsite-showcase) { padding: var(--size-4-4); border-radius: var(--radius-l); background: var(--background-secondary); }
+
+@container hsite (max-width: 640px) {
+	.hsite-showcase, .hsite.is-look-b .hsite-opening { grid-template-columns: minmax(0, 1fr); }
+	.hsite.is-look-b .hsite-showcase:nth-child(odd of .hsite-showcase) { padding: var(--size-4-3); }
+}

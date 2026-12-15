@@ -509,6 +509,57 @@ const panel = ui.toc(row.createDiv({ attr: { style: 'width: 14rem' } }), { items
 // Beside a narrow page: one tick per entry. Hover them, or Tab into them, for the list.
 const ticks = ui.toc(row, { items, variant: 'ticks', active: 'meeting', onSelect: pick, onShow: () => ui.notice('Draw the panel again') });
 } },
+{ id: "toc-groups", title: "Contents with groups", row: false, code: "// A sidebar of pages: `group: true` makes a row that folds the deeper entries after it. It does not call onSelect.\nconst items = [\n  { id: 'sessions', text: 'Sessions', group: true },\n  { id: 'chat', text: 'Chat', level: 2 },\n  { id: 'harness', text: 'Harness', level: 2 },\n  { id: 'reusable', text: 'Reusable agents and the settings each one keeps between runs', level: 2 },\n  { id: 'note', text: 'In the note', group: true },\n  { id: 'session-notes', text: 'Session notes', level: 2 },\n  { id: 'questions', text: 'Questions', level: 2 },\n  { id: 'beyond', text: 'Beyond the desk', group: true },\n  { id: 'voice', text: 'Voice', level: 2 },\n  { id: 'remote', text: 'Remote sessions', level: 2 },\n];\n// Keep the folded groups yourself: collapsedGroups starts them, onGroupToggle reports each change.\nconst folded = new Set(['beyond']);\nconst state = ui.statusText(el, 'Folded: beyond');\n// The group holding the active entry is always open.\nconst pages = ui.toc(el.createDiv({ attr: { style: 'width: 14rem' } }), {\n  title: 'Agents',\n  items,\n  active: 'reusable',\n  collapsedGroups: [...folded],\n  onSelect: (id) => pages.setActive(id),\n  onGroupToggle: (id, collapsed) => {\n    if (collapsed) folded.add(id); else folded.delete(id);\n    state.textContent = 'Folded: ' + ([...folded].join(', ') || 'none');\n  },\n});", run: (ui, el) => {
+// A sidebar of pages: `group: true` makes a row that folds the deeper entries after it. It does not call onSelect.
+const items = [
+  { id: 'sessions', text: 'Sessions', group: true },
+  { id: 'chat', text: 'Chat', level: 2 },
+  { id: 'harness', text: 'Harness', level: 2 },
+  { id: 'reusable', text: 'Reusable agents and the settings each one keeps between runs', level: 2 },
+  { id: 'note', text: 'In the note', group: true },
+  { id: 'session-notes', text: 'Session notes', level: 2 },
+  { id: 'questions', text: 'Questions', level: 2 },
+  { id: 'beyond', text: 'Beyond the desk', group: true },
+  { id: 'voice', text: 'Voice', level: 2 },
+  { id: 'remote', text: 'Remote sessions', level: 2 },
+];
+// Keep the folded groups yourself: collapsedGroups starts them, onGroupToggle reports each change.
+const folded = new Set(['beyond']);
+const state = ui.statusText(el, 'Folded: beyond');
+// The group holding the active entry is always open.
+const pages = ui.toc(el.createDiv({ attr: { style: 'width: 14rem' } }), {
+  title: 'Agents',
+  items,
+  active: 'reusable',
+  collapsedGroups: [...folded],
+  onSelect: (id) => pages.setActive(id),
+  onGroupToggle: (id, collapsed) => {
+    if (collapsed) folded.add(id); else folded.delete(id);
+    state.textContent = 'Folded: ' + ([...folded].join(', ') || 'none');
+  },
+});
+} },
+{ id: "breadcrumbs", title: "Breadcrumbs", row: false, code: "// One line: the last item is the current page, the earlier ones are buttons.\nconst trail = [\n  { id: 'agents', text: 'Agents' },\n  { id: 'sessions', text: 'Sessions' },\n  { id: 'reusable', text: 'Reusable agents' },\n];\nconst crumbs = ui.breadcrumbs(el, { items: trail, onSelect: (id) => crumbs.setItems(trail.slice(0, trail.findIndex((t) => t.id === id) + 1)) });\nui.button(el, { text: 'Whole trail', onClick: () => crumbs.setItems(trail) });\n// In a short line the earlier steps shrink to an ellipsis first; every step keeps its whole text as its tooltip.\nui.breadcrumbs(el.createDiv({ attr: { style: 'width: 16rem' } }), {\n  items: [\n    { id: 'build', text: 'Build apps and plugins' },\n    { id: 'reference', text: 'Reference for authors' },\n    { id: 'parts', text: 'Design-system parts and their options' },\n  ],\n  onSelect: (id) => ui.notice(id),\n});\n// One step alone is the current page.\nui.breadcrumbs(el, { items: [{ id: 'home', text: 'Home' }] });", run: (ui, el) => {
+// One line: the last item is the current page, the earlier ones are buttons.
+const trail = [
+  { id: 'agents', text: 'Agents' },
+  { id: 'sessions', text: 'Sessions' },
+  { id: 'reusable', text: 'Reusable agents' },
+];
+const crumbs = ui.breadcrumbs(el, { items: trail, onSelect: (id) => crumbs.setItems(trail.slice(0, trail.findIndex((t) => t.id === id) + 1)) });
+ui.button(el, { text: 'Whole trail', onClick: () => crumbs.setItems(trail) });
+// In a short line the earlier steps shrink to an ellipsis first; every step keeps its whole text as its tooltip.
+ui.breadcrumbs(el.createDiv({ attr: { style: 'width: 16rem' } }), {
+  items: [
+    { id: 'build', text: 'Build apps and plugins' },
+    { id: 'reference', text: 'Reference for authors' },
+    { id: 'parts', text: 'Design-system parts and their options' },
+  ],
+  onSelect: (id) => ui.notice(id),
+});
+// One step alone is the current page.
+ui.breadcrumbs(el, { items: [{ id: 'home', text: 'Home' }] });
+} },
 { id: "hero", title: "Hero", row: false, code: "// The opening section of a page: a title, a one-line lead and the actions, centred. Narrow, the actions stack full width.\nui.hero(el, {\n  title: 'Plan your garden',\n  lead: 'Beds, seeds and a calendar, from your notes.',\n  actions: [\n    { text: 'Get started', variant: 'primary', onClick: () => ui.notice('Get started') },\n    { text: 'See pricing', onClick: () => ui.notice('See pricing') },\n  ],\n});", run: (ui, el) => {
 // The opening section of a page: a title, a one-line lead and the actions, centred. Narrow, the actions stack full width.
 ui.hero(el, {
