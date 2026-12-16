@@ -89,6 +89,13 @@ describe("omnibox", () => {
     expect(onQuery).toHaveBeenLastCalledWith("", null);
   });
 
+  it("open() shows the text box and puts the cursor in it, so a new tab can type at once", () => {
+    const box = omnibox(host(), { icon: "globe", onQuery: () => {}, onChoose: () => {} });
+    box.open();
+    expect(box.input.hidden).toBe(false);
+    expect(document.activeElement).toBe(box.input);
+  });
+
   it("opens scoped", () => {
     const box = omnibox(host(), { icon: "file", onQuery: () => {}, onChoose: () => {} });
     box.open({ scope: { id: "notes", label: "Notes" } });
