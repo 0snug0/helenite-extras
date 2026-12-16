@@ -18,7 +18,7 @@ test('manifest, variants and skills are well formed', () => {
   assert.ok(existsSync(join(root, 'prompts/addendum.md')));
   // Default load must not double-register hooks or the MCP server.
   assert.ok(!existsSync(join(root, 'hooks/hooks.json')) && !existsSync(join(root, '.mcp.json')));
-  assert.ok(readdirSync(join(root, 'skills')).length === 12);
+  assert.ok(readdirSync(join(root, 'skills')).length === 13);
 });
 
 test('content skill and addendum cover the ask and render-check tools', () => {
