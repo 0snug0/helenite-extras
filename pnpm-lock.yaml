@@ -65,6 +65,19 @@ importers:
 
   catalog/plugins/sample-letterboxd-account: {}
 
+  catalog/plugins/website-usage:
+    dependencies:
+      '@helenite/usage-schema':
+        specifier: workspace:*
+        version: link:../../../packages/usage-schema
+    devDependencies:
+      jsdom:
+        specifier: ^26.0.0
+        version: 26.1.0
+      obsidian:
+        specifier: 1.14.4
+        version: 1.14.4(@codemirror/state@6.7.6)(@codemirror/view@6.43.13)
+
   packages/base-theme: {}
 
   packages/community-hub:
@@ -264,6 +277,8 @@ importers:
       happy-dom:
         specifier: ^20.0.0
         version: 20.14.6
+
+  packages/usage-schema: {}
 
 packages:
 
