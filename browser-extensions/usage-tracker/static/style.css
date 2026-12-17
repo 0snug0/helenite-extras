@@ -1,0 +1,23 @@
+/* The theme tokens Helenite uses, as plain variables, so the popup and options page match without sharing its stylesheet. */
+:root {
+  --bg: #ffffff; --fg: #222222; --muted: #6b6b6b; --border: #dddddd; --accent: #6c5ce7; --ok: #2f9e44; --wait: #e8a317;
+  --pad: 12px; --radius: 6px; font: 13px/1.4 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #1e1e1e; --fg: #dadada; --muted: #9a9a9a; --border: #3a3a3a; --accent: #8a7dff; }
+}
+body { margin: 0; background: var(--bg); color: var(--fg); }
+.pane { display: flex; flex-direction: column; gap: var(--pad); padding: var(--pad); }
+.row { display: flex; align-items: center; gap: 8px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); }
+.stats { display: flex; flex-direction: column; gap: 4px; }
+.stat { display: flex; gap: 8px; align-items: baseline; }
+.value { font-size: 18px; font-weight: 600; }
+button { font: inherit; color: inherit; background: transparent; border: 1px solid var(--border); border-radius: var(--radius); padding: 6px 10px; cursor: pointer; }
+button:hover { border-color: var(--accent); }
+button.icon { padding: 4px; display: inline-flex; border-color: transparent; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.dot.ok { background: var(--ok); } .dot.wait { background: var(--wait); }
+svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

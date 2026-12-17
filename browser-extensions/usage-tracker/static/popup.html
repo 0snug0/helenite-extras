@@ -1,0 +1,18 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+<body style="width:320px">
+<div class="pane">
+  <div class="row">
+    <b class="grow">Usage tracker</b>
+    <button class="icon" id="pause" aria-label="Pause recording" title="Pause recording"><svg id="pause-icon" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+    <button class="icon" id="options" aria-label="Options" title="Options"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  </div>
+  <div class="row"><span class="dot wait" id="dot"></span><span class="grow" id="where">…</span></div>
+  <div class="stats">
+    <div class="stat"><span class="value" id="today">0m</span><span class="muted">Today</span></div>
+    <div class="stat"><span class="value" id="waiting">0</span><span class="muted">Waiting to save</span></div>
+  </div>
+  <button id="never">Never record this site</button>
+</div>
+<script src="popup.js" type="module"></script>

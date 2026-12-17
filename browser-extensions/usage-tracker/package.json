@@ -1,0 +1,17 @@
+{
+  "name": "@helenite/usage-tracker-extension",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@helenite/usage-schema": "workspace:*"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0"
+  }
+}

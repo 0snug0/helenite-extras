@@ -21,6 +21,16 @@ importers:
         specifier: ^4.0.0
         version: 4.1.12(@types/node@24.19.2)(happy-dom@20.14.6)(jsdom@26.1.0)(vite@8.4.2(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1))
 
+  browser-extensions/usage-tracker:
+    dependencies:
+      '@helenite/usage-schema':
+        specifier: workspace:*
+        version: link:../../packages/usage-schema
+    devDependencies:
+      jsdom:
+        specifier: ^26.0.0
+        version: 26.1.0
+
   catalog/plugins/github:
     devDependencies:
       '@types/node':

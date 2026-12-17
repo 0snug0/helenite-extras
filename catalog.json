@@ -147,6 +147,19 @@
         "main.js",
         "manifest.json"
       ]
+    },
+    {
+      "id": "website-usage",
+      "name": "Website usage",
+      "kind": "plugin",
+      "description": "Shows the websites you use and, for Reddit, the posts you open and vote on, read from the files the Helenite usage tracker browser extension writes into your vault. Local only: no network permission.",
+      "author": "Helenite",
+      "path": "catalog/plugins/website-usage/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
     }
   ]
 }
