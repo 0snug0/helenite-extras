@@ -41,7 +41,7 @@ export function summarizeSites(events: UsageEvent[], range: RangeKey, today: str
     if (e.day < from || e.day > today) continue;
     s.days.add(e.day);
     if (e.t === 'time') s.secs += e.secs;
-    else s.posts.add(e.id);
+    else s.posts.add(e.t === 'post' ? e.id : `i${e.ts}${e.path}`);
   }
   return [...by.entries()]
     .filter(([, s]) => s.days.size > 0)

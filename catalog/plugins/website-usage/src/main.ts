@@ -31,6 +31,10 @@ export default class WebsiteUsagePlugin extends Plugin implements UsageHost {
     return new UsageStore(this.app.vault.adapter as unknown as FileAdapter);
   }
 
+  fs(): FileAdapter {
+    return this.app.vault.adapter as unknown as FileAdapter;
+  }
+
   async setRetainDays(days: number): Promise<void> {
     this.settings.retainDays = days;
     await this.saveData(this.settings);

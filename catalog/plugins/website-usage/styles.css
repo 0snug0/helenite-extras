@@ -6,3 +6,6 @@
 .website-usage-empty { display: flex; flex-direction: column; align-items: center; gap: var(--size-4-3); padding: var(--size-4-8) var(--size-4-2); text-align: center; }
 .website-usage-steps { color: var(--text-muted); font-size: var(--font-ui-smaller); max-width: 28em; }
 .website-usage-view h4 { margin: var(--size-4-2) 0 0; }
+.website-usage-card { display: flex; flex-direction: column; gap: var(--size-4-2); padding: var(--size-4-3); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); }
+.website-usage-sub { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.website-usage-foot { display: flex; justify-content: flex-end; gap: var(--size-4-2); }

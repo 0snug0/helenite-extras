@@ -1,5 +1,5 @@
 // The extension's pure logic: what may be recorded, how active time is credited, and how queued events become file lines.
-import { eventsFileName, normalizeDomain, recordingLevel, serializeEvent, type PostEvent, type TimeEvent, type UsageConfig, type UsageEvent } from '@helenite/usage-schema';
+import { eventsFileName, normalizeDomain, recordingLevel, serializeEvent, type TimeEvent, type UsageConfig, type UsageEvent } from '@helenite/usage-schema';
 
 /** A tab span longer than this since the last check is not credited: the browser was probably asleep. */
 export const MAX_GAP_SECS = 90;
@@ -46,7 +46,7 @@ export function allowedTime(config: UsageConfig, acc: TimeAcc): TimeAcc {
 export const allowedPost = (config: UsageConfig, e: { domain: string }): boolean => recordingLevel(config, e.domain) === 'detail';
 
 /** Turns the accumulated time and queued posts into JSONL text per day file, ready to append. */
-export function toFileChunks(acc: TimeAcc, posts: PostEvent[], now: number): Map<string, string> {
+export function toFileChunks(acc: TimeAcc, posts: UsageEvent[], now: number): Map<string, string> {
   const events: UsageEvent[] = [...posts];
   for (const [key, secs] of Object.entries(acc)) {
     const [day, domain] = key.split('|');

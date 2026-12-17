@@ -4,6 +4,7 @@ import { dayOf, normalizeDomain, recordingLevel, type PostEvent, type UsageConfi
 import { addTime, allowedPost, allowedTime, creditSecs, domainOfUrl, isRepeatOpen, toFileChunks, type Span, type TimeAcc } from './core';
 import { loadHandle } from './handle';
 import { appendText, readConfig, usageDir, writeConfig, type DirHandle } from './writer';
+import { getLearn, modeFor, onItem, onSample, setLearn, startLearning, syncLearning } from './learn-bg';
 
 const MINUTE = 'tick';
 interface State {
@@ -55,10 +56,14 @@ async function flush(): Promise<void> {
     const dir = await usageDir(picked);
     const config = await readConfig(dir);
     await setState({ config });
+    await syncLearning(dir, config, Date.now());
     const acc = allowedTime(config, s.acc);
     const posts = s.posts.filter((p) => allowedPost(config, p));
-    for (const [name, text] of toFileChunks(acc, posts, Date.now())) await appendText(dir, name, text);
+    const learned = await getLearn();
+    const items = learned.items.filter((i) => recordingLevel(config, i.domain) !== 'none' && learned.profiles[i.domain]);
+    for (const [name, text] of toFileChunks(acc, [...posts, ...items], Date.now())) await appendText(dir, name, text);
     await setState({ acc: {}, posts: [], saved: true });
+    await setLearn({ items: [] });
   } catch {
     await setState({ saved: false });
   }
@@ -82,6 +87,9 @@ chrome.runtime.onMessage.addListener((msg: any, sender: any, reply: (r: unknown)
       return reply({ folder: handle ? (handle as DirHandle).name : null, granted, saved: s.saved, waiting: s.posts.length + Object.keys(s.acc).length, todaySecs: s.today.secs, paused: s.config.paused });
     }
     if (msg?.type === 'flush') return reply((await flush(), true));
+    if (msg?.type === 'sample' || msg?.type === 'item' || msg?.type === 'learn-mode') return reply(await onLearnMessage(msg, sender));
+    if (msg?.type === 'learn') return reply(await beginLearning(msg));
+    if (msg?.type === 'learn-state') return reply(await learnState(msg.domain));
     if (msg?.type === 'pause' || msg?.type === 'never') return reply(await editConfig(msg));
   })();
   return true;
@@ -112,4 +120,37 @@ async function editConfig(msg: any): Promise<UsageConfig | null> {
   const saved = await writeConfig(dir, next);
   await setState({ config: saved });
   return saved;
+}
+
+async function onLearnMessage(msg: any, sender: any): Promise<unknown> {
+  if (sender?.tab?.incognito) return null;
+  const domain = domainOfUrl(sender?.tab?.url);
+  if (!domain) return null;
+  const s = await getState();
+  if (msg.type === 'learn-mode') return modeFor(await getLearn(), s.config, domain);
+  if (s.config.paused) return null;
+  if (msg.type === 'sample') await onSample(domain, msg.sample);
+  else await onItem(domain, msg.path, msg.fields, Date.now());
+  return null;
+}
+
+/** The popup asked for this site's permission and it was granted: put the site on the learn list and start sampling it. */
+async function beginLearning(msg: any): Promise<boolean> {
+  const domain = normalizeDomain(String(msg.domain ?? ''));
+  if (!domain || !(await chrome.permissions.contains({ origins: [`*://*.${domain}/*`] }))) return false;
+  const picked = (await loadHandle()) as DirHandle | null;
+  if (!picked) return false;
+  const dir = await usageDir(picked);
+  const current = await readConfig(dir);
+  const saved = await writeConfig(dir, { ...current, learnSites: [...new Set([...current.learnSites, domain])], learnStop: current.learnStop.filter((d) => d !== domain) });
+  await setState({ config: saved });
+  await startLearning(domain, Date.now());
+  if (typeof msg.tabId === 'number') await chrome.scripting.executeScript({ target: { tabId: msg.tabId }, files: ['learn-content.js'] }).catch(() => {});
+  return true;
+}
+
+/** For the popup: whether this site is being learned, has a profile, or neither. */
+async function learnState(domain: string): Promise<{ learning: number | null; recording: boolean }> {
+  const s = await getLearn();
+  return { learning: s.learn[domain] ? s.learn[domain].samples.length : null, recording: !!s.profiles[domain]?.length };
 }

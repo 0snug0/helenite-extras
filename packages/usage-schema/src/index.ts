@@ -1,5 +1,7 @@
 // The files the usage tracker's browser extension writes and the Helenite plugin reads. Both sides import this module, so
 // the format has one definition. Everything here is a pure function over plain data.
+import { looksSecret } from './learn';
+export * from './learn';
 
 /** The folder, inside the vault, the extension writes to. */
 export const USAGE_FOLDER = 'Website Usage';
@@ -44,7 +46,19 @@ export interface PostEvent {
   comments?: number;
 }
 
-export type UsageEvent = TimeEvent | PostEvent;
+/** A page view or click on a learned site: the URL pattern and the values of the profile's enabled fields. */
+export interface ItemEvent {
+  t: 'item';
+  ts: number;
+  day: string;
+  domain: string;
+  /** URL pattern, ids turned into :id. */
+  path: string;
+  /** Field key to short value, e.g. `title`, `click:Like`. */
+  fields: Record<string, string>;
+}
+
+export type UsageEvent = TimeEvent | PostEvent | ItemEvent;
 
 /** Settings the plugin owns and writes; the extension re-reads them on every flush. */
 export interface UsageConfig {
@@ -54,10 +68,14 @@ export interface UsageConfig {
   detailSites: string[];
   /** Sites that record nothing, not even a domain. */
   neverSites: string[];
+  /** Sites in learning mode (the extension samples them; the plugin scores and reviews). */
+  learnSites: string[];
+  /** Learning sites the user stopped early: the extension hands over what it has. */
+  learnStop: string[];
   updated: number;
 }
 
-export const DEFAULT_CONFIG: UsageConfig = { v: 1, paused: false, detailSites: ['reddit.com'], neverSites: [], updated: 0 };
+export const DEFAULT_CONFIG: UsageConfig = { v: 1, paused: false, detailSites: ['reddit.com'], neverSites: [], learnSites: [], learnStop: [], updated: 0 };
 
 const MAX_TEXT = 300;
 const text = (v: unknown, max = MAX_TEXT): string | undefined => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : undefined);
@@ -119,6 +137,14 @@ export function parseEvent(line: string): UsageEvent | null {
     const secs = count(o.secs);
     return secs === undefined ? null : { t: 'time', ts, day: o.day, domain, secs };
   }
+  if (o.t === 'item') {
+    const fields: Record<string, string> = {};
+    for (const [k, v] of Object.entries(o.fields ?? {})) {
+      const t = text(v, 120);
+      if (t && /^[\w:.-]{1,24}$/.test(k) && !looksSecret(t)) fields[k] = t;
+    }
+    return Object.keys(fields).length ? { t: 'item', ts, day: o.day, domain, path: cleanPath(typeof o.path === 'string' ? o.path : '/'), fields } : null;
+  }
   if (o.t !== 'post' || !(POST_ACTIONS as readonly string[]).includes(o.action)) return null;
   const id = text(o.id, 40);
   const title = text(o.title);
@@ -166,6 +192,8 @@ export function parseConfig(raw: string | null | undefined): UsageConfig {
       paused: o?.paused === true,
       detailSites: Array.isArray(o?.detailSites) ? sites(o.detailSites) : [...DEFAULT_CONFIG.detailSites],
       neverSites: sites(o?.neverSites),
+      learnSites: sites(o?.learnSites),
+      learnStop: sites(o?.learnStop),
       updated: count(o?.updated) ?? 0,
     };
   } catch {
