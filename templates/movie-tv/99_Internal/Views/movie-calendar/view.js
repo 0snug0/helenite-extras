@@ -25,7 +25,8 @@ const root = dv.container.createDiv({ cls: "movie-cal" });
 const open = (x, e) => {
 	e.preventDefault();
 	e.stopPropagation();
-	app.workspace.openLinkText(x.p.file.path, dv.currentFilePath, e.metaKey || e.ctrlKey);
+	const mod = e.metaKey || e.ctrlKey;
+	app.workspace.openLinkText(x.p.file.path, dv.currentFilePath, mod, mod && !e.shiftKey ? { active: false } : undefined);
 };
 
 function film(parent, x) {

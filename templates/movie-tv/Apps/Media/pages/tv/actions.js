@@ -14,7 +14,7 @@ export function install(c) {
 
 	const busy = () => state.grabbing || state.panel?.phase === "loading";
 	const openUrl = url => e => { e.preventDefault(); e.stopPropagation(); api.workspace.openUrl(url); };
-	const openNote = path => e => { e.preventDefault(); api.workspace.openNote(path, { newTab: e.metaKey || e.ctrlKey }); };
+	const openNote = path => e => { e.preventDefault(); api.workspace.openNote(path, { newTab: e.metaKey || e.ctrlKey, background: !e.shiftKey }); };
 	async function refreshSonarr() {
 		if (!c.client) return;
 		try {

@@ -64,7 +64,8 @@ async function render() {
 		const find = fl.filmIndex(dv.pages(`"${fl.FILMS}"`));
 		const openNote = path => e => {
 			e.preventDefault();
-			app.workspace.openLinkText(path, dv.currentFilePath, e.metaKey || e.ctrlKey);
+			const mod = e.metaKey || e.ctrlKey;
+			app.workspace.openLinkText(path, dv.currentFilePath, mod, mod && !e.shiftKey ? { active: false } : undefined);
 		};
 
 		const row = root.createDiv({ cls: "movie-recs" });

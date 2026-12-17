@@ -15,7 +15,7 @@ if (!data) { root.createDiv({ cls: "tv-empty", text: "Nothing yet: this fills in
 
 const today = DateTime.now().toISODate();
 const openUrl = url => e => { e.preventDefault(); e.stopPropagation(); window.open(url); };
-const openNote = path => e => { e.preventDefault(); app.workspace.openLinkText(path, dv.currentFilePath, e.metaKey || e.ctrlKey); };
+const openNote = path => e => { e.preventDefault(); const mod = e.metaKey || e.ctrlKey; app.workspace.openLinkText(path, dv.currentFilePath, mod, mod && !e.shiftKey ? { active: false } : undefined); };
 // A show with a note in the vault opens it; anything else opens on Serializd.
 const notePath = tid => dv.pages(`"50_Personal/Serializd/Shows"`).where(p => Number(p.tmdb_id) === Number(tid)).first()?.file.path;
 const link = (el, tid, url) => {

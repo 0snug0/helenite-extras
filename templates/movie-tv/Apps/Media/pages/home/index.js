@@ -41,7 +41,7 @@ export default async function mount(host, pageCtx) {
 		const ctx = {
 			api, pages, today: startOfDay(now), todayIso: iso(now), bodies,
 			rows: watchRows(pages), find: filmIndex(pages), pathExists: p => paths.has(p),
-			openNote: (path, e) => api.workspace.openNote(path, { newTab: !!(e && (e.metaKey || e.ctrlKey)) }),
+			openNote: (path, e) => api.workspace.openNote(path, { newTab: !!(e && (e.metaKey || e.ctrlKey)), background: !!(e && !e.shiftKey) }),
 			openUrl: url => api.workspace.openUrl(url),
 			// Open a title. Movies / TV list only what is on the watchlist or pending (or in Radarr / Sonarr): a film with a note that is
 			// not, has nothing to focus there, so it opens its note as before. Everything else goes to its page by tmdb id (a show, when

@@ -3535,8 +3535,8 @@ export const GUIDES = [
 									"a declared secret. There is no way to read a secret's value."
 								],
 								[
-									"`api.workspace.openNote(path)`",
-									"`vault.read`"
+									"`api.workspace.openNote(path, { newTab, background })`",
+									"`vault.read`. `newTab` opens a focused new tab; with `background: true` the tab opens behind the current one."
 								],
 								[
 									"`api.workspace.openUrl(url)`",

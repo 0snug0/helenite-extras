@@ -72,7 +72,7 @@ There is no call that reads a secret's value.
 
 | Call | Needs |
 |---|---|
-| `api.workspace.openNote(path)` | `vault.read` for the path. |
+| `api.workspace.openNote(path, { newTab, background })` | `vault.read` for the path. `newTab: true` opens a new tab and switches to it. Add `background: true` to open it behind the current tab, as Cmd+click does in Chrome; a link click passes `background: !e.shiftKey`, so Cmd+Shift+click switches. |
 | `api.workspace.openUrl(url)` | Nothing. `http` and `https` links only. |
 | `api.workspace.reveal(path)` | `vault.read` and a click. Shows the file in Finder. |
 | `api.workspace.openApp(id, { params })` | The id in `uses.opens`, or the app's own id. |
