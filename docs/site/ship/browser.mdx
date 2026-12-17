@@ -35,7 +35,15 @@ Right-click a page to get two actions above the page commands:
 - **Open a session** starts an agent session about the page.
 - **Create a ticket** opens a new [Work Queue](/ship/queue-tickets) ticket about it.
 
-Both pass the page's title and address, and any text you selected.
+Both pass:
+
+- the page's title and address, and any text you selected;
+- the element you right-clicked: its role and label, its tag, id and classes, and a selector that finds it in the page;
+- the page's content, saved as a file beside the session or ticket.
+
+The file holds the page as markdown (up to 200,000 characters), the clicked element's HTML and your selection. The page's full HTML is saved next to it. The Context card shows the file under **Content**: click its name to open it. A ticket keeps both files in the queue's `Attachments` folder, so the sessions that work the ticket can read them.
+
+If the page cannot be read within 3 seconds, the session or ticket gets the title, address and selection only.
 
 <Frame caption="A browser tab's right-click menu.">
   <img src="/images/ship/browser-menu.png" alt="The menu with Pin, Move to new window, Close, New ticket about this and Start a session about this" />
