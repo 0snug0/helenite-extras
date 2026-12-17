@@ -8,7 +8,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const out = join(root, 'dist');
 await mkdir(out, { recursive: true });
 await build({
-  entryPoints: ['background', 'content', 'options', 'popup'].map((n) => join(root, `src/${n}.ts`)),
+  entryPoints: ['background', 'content', 'learn-content', 'options', 'popup'].map((n) => join(root, `src/${n}.ts`)),
   outdir: out,
   bundle: true,
   format: 'esm',

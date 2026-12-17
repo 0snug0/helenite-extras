@@ -3,13 +3,41 @@
   "name": "Helenite usage tracker",
   "version": "0.1.0",
   "description": "Records which sites you use and, on Reddit, the posts you open and vote on, into a folder in your vault. Nothing leaves your computer.",
-  "permissions": ["storage", "idle", "tabs", "alarms"],
-  "host_permissions": ["*://*.reddit.com/*"],
-  "background": { "service_worker": "background.js", "type": "module" },
-  "content_scripts": [
-    { "matches": ["*://*.reddit.com/*"], "js": ["content.js"], "run_at": "document_idle" }
+  "permissions": [
+    "storage",
+    "idle",
+    "tabs",
+    "alarms",
+    "scripting"
   ],
-  "action": { "default_popup": "popup.html", "default_title": "Usage tracker" },
-  "options_ui": { "page": "options.html", "open_in_tab": true },
-  "incognito": "not_allowed"
+  "host_permissions": [
+    "*://*.reddit.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.reddit.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Usage tracker"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "incognito": "not_allowed",
+  "optional_host_permissions": [
+    "*://*/*"
+  ]
 }

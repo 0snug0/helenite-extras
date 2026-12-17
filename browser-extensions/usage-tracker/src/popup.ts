@@ -26,4 +26,21 @@ $('never').addEventListener('click', async () => {
   if (tab?.url) await chrome.runtime.sendMessage({ type: 'never', domain: new URL(tab.url).hostname });
   window.close();
 });
+
+/** Learn this site: only here, from a click, can the browser be asked for this one site's permission. */
+async function showLearn(): Promise<void> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const host = /^https?:/.test(tab?.url ?? '') ? new URL(tab.url).hostname.replace(/^www\./, '') : '';
+  if (!host || /(^|\.)reddit\.com$/.test(host) || tab.incognito) return;
+  const st = await chrome.runtime.sendMessage({ type: 'learn-state', domain: host });
+  $('learn-row').hidden = false;
+  $('learn-state').textContent = st?.learning !== null && st?.learning !== undefined ? `Learning ${host}: ${st.learning} of 100` : st?.recording ? `Recording ${host}` : '';
+  ($('learn') as HTMLButtonElement).hidden = st?.learning !== null && st?.learning !== undefined;
+  $('learn').onclick = async () => {
+    const granted = await chrome.permissions.request({ origins: [`*://*.${host}/*`] });
+    if (granted) await chrome.runtime.sendMessage({ type: 'learn', domain: host, tabId: tab.id });
+    await showLearn();
+  };
+}
 void show();
+void showLearn();
