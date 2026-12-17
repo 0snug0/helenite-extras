@@ -33,6 +33,17 @@ Reddit detection lives in one adapter file (`sites/reddit.ts`) with the selector
 
 You want to see what you look at day to day and slice it yourself rather than rely on Reddit. So the data is kept as one row per post and action, with the metadata above, and the plugin adds an **Insights** page: liked, disliked and opened counts, liked per month, top subreddits, link domains, post types, and filters (range, subreddit, action, liked only) that also apply on the site page. **Export** writes a markdown note ("Year in review 2026": counts, top subreddits, your most-liked posts) into the vault and a CSV of the filtered rows, so you can also query it with Dataview or any tool. The JSONL files stay the source of truth, so you can slice them outside Helenite too.
 
+## Learning mode for sites without an adapter (added after your second reply)
+
+For a site we do not know, the user turns on **Learn this site** (from the overview's site row menu or the settings tab). That is per site, off by default, and the extension asks for that site's permission only then.
+
+1. **Collect.** For the first **100 samples** (one sample = one page view or one click), the extension keeps the *structure* of what happened locally: URL pattern, page metadata (title, Open Graph and JSON-LD fields), which element was clicked (tag, role, `aria-label`, stable class names) and the visible short labels of nearby items.
+2. **Decide.** At 100, a deterministic scorer in the plugin (no network, no AI model) keeps a field only if it is present in most samples, varies in a useful way (not constant, not unique every time), is short, and does not look like a secret. It drops constants (cookie banners), noise (ad ids, random tokens) and anything resembling an email, token or card number.
+3. **Review.** The raw samples are deleted. The user sees the learned profile (what it kept and dropped, and why) and switches fields off before pressing **Start recording**. Nothing is recorded for real until then.
+4. **Record.** The profile is a small JSON file `Website Usage/profiles/<domain>.json`; the extension reads it like the Reddit adapter. Reddit stays hand-written first because votes and post data need exact selectors; its adapter can later be expressed as a profile.
+
+"Collect everything" has a hard floor: never form field values, passwords, cookies, request or response bodies, text typed by the user, or incognito. Sampling stops at 100 or when the user stops it, and the samples live only in the extension until step 3.
+
 ## Screens
 
 Plugin view "Website usage" (opened from a ribbon icon and a command), settings tab, and the extension popup. Back and Forward walk overview, site page. Drawn from the Homepage and Kanban plugins' structure: `ui.*` parts only, theme tokens only. Icons in the mockups are approximations of Lucide's.
@@ -117,7 +128,55 @@ document.querySelectorAll('i[data-i]').forEach(e=>{e.innerHTML='<svg width="16" 
 </script>
 ```
 
-### 4. Empty state (extension not connected)
+### 4. Learning a new site
+
+A site in learning mode shows progress, then a review of what was learned.
+
+```mockup
+title: Learning progress
+width: 560
+height: 330
+<style>.pane{display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-3)}.row{display:flex;align-items:center;gap:var(--size-4-2)}.grow{flex:1;min-width:0}.muted{color:var(--text-muted)}.stats{display:flex;gap:var(--size-4-6)}.stats.col{flex-direction:column;gap:var(--size-4-1)}.stat{display:flex;gap:var(--size-4-2);align-items:baseline}.hel-stat-value{font-size:var(--font-ui-large);font-weight:600}.sub{font-size:var(--font-ui-smaller);color:var(--text-muted)}</style><div class="pane"><div class="row"><div class="grow"><b>news.example.com</b> <span class="hel-badge">Learning</span></div><button class="hel-button" aria-label="Stop learning" title="Stop learning"><i data-i="pause"></i></button><button class="hel-button" aria-label="Discard samples" title="Discard samples"><i data-i="trash"></i></button></div>
+<div class="hel-callout" style="padding:var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m)">Collecting samples. At 100 the plugin works out what is useful and asks you to review it.<div class="hel-meter" style="margin-top:var(--size-4-2);height:8px;border-radius:4px;background:var(--background-modifier-border)"><div style="width:62%;height:8px;border-radius:4px;background:var(--interactive-accent)"></div></div><div class="sub" style="margin-top:var(--size-4-1)">62 of 100 samples · stays on this computer</div></div>
+<div class="sub">Seen so far: 14 page types, 9 click targets. Never sampled: field values, passwords, cookies, text you type.</div></div><script>
+const P={pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5l12 7-12 7z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',up:'<path d="M12 4l7 8h-4v8H9v-8H5z"/>',down:'<path d="M12 20l-7-8h4V4h6v8h4z"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',mark:'<path d="M6 4h12v17l-6-4-6 4z"/>',chev:'<path d="M9 6l6 6-6 6"/>',open:'<path d="M7 17L17 7M8 7h9v9"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',arrow:'<path d="M15 6l-6 6 6 6"/>'};
+document.querySelectorAll('i[data-i]').forEach(e=>{e.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+P[e.dataset.i]+'</svg>';e.style.display='inline-flex'});
+</script>
+```
+
+```mockup
+title: Learning progress (narrow)
+width: 320
+height: 330
+<style>.pane{display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-3)}.row{display:flex;align-items:center;gap:var(--size-4-2)}.grow{flex:1;min-width:0}.muted{color:var(--text-muted)}.stats{display:flex;gap:var(--size-4-6)}.stats.col{flex-direction:column;gap:var(--size-4-1)}.stat{display:flex;gap:var(--size-4-2);align-items:baseline}.hel-stat-value{font-size:var(--font-ui-large);font-weight:600}.sub{font-size:var(--font-ui-smaller);color:var(--text-muted)}</style><div class="pane"><div class="row"><div class="grow"><b>news.example.com</b> <span class="hel-badge">Learning</span></div><button class="hel-button" aria-label="Stop learning" title="Stop learning"><i data-i="pause"></i></button><button class="hel-button" aria-label="Discard samples" title="Discard samples"><i data-i="trash"></i></button></div>
+<div class="hel-callout" style="padding:var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m)">Collecting samples. At 100 the plugin works out what is useful and asks you to review it.<div class="hel-meter" style="margin-top:var(--size-4-2);height:8px;border-radius:4px;background:var(--background-modifier-border)"><div style="width:62%;height:8px;border-radius:4px;background:var(--interactive-accent)"></div></div><div class="sub" style="margin-top:var(--size-4-1)">62 of 100 samples · stays on this computer</div></div>
+<div class="sub">Seen so far: 14 page types, 9 click targets. Never sampled: field values, passwords, cookies, text you type.</div></div><script>
+const P={pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5l12 7-12 7z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',up:'<path d="M12 4l7 8h-4v8H9v-8H5z"/>',down:'<path d="M12 20l-7-8h4V4h6v8h4z"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',mark:'<path d="M6 4h12v17l-6-4-6 4z"/>',chev:'<path d="M9 6l6 6-6 6"/>',open:'<path d="M7 17L17 7M8 7h9v9"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',arrow:'<path d="M15 6l-6 6 6 6"/>'};
+document.querySelectorAll('i[data-i]').forEach(e=>{e.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+P[e.dataset.i]+'</svg>';e.style.display='inline-flex'});
+</script>
+```
+
+```mockup
+title: Learned profile review
+width: 560
+height: 520
+<style>.pane{display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-3)}.row{display:flex;align-items:center;gap:var(--size-4-2)}.grow{flex:1;min-width:0}.muted{color:var(--text-muted)}.stats{display:flex;gap:var(--size-4-6)}.stats.col{flex-direction:column;gap:var(--size-4-1)}.stat{display:flex;gap:var(--size-4-2);align-items:baseline}.hel-stat-value{font-size:var(--font-ui-large);font-weight:600}.sub{font-size:var(--font-ui-smaller);color:var(--text-muted)}</style><div class="pane"><div class="row"><div class="grow"><b>news.example.com</b> <span class="hel-badge">Review</span></div></div><div class="sub">From 100 samples the plugin kept 5 of 21 things. Switch off anything you do not want recorded.</div><style>.sr{display:flex;align-items:center;gap:var(--size-4-3);padding:var(--size-4-2) 0;border-bottom:1px solid var(--background-modifier-border)}</style><div class="sr"><div class="grow"><div>Page title</div><div class="sub">Page title · 100%</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Article section</div><div class="sub">from URL /politics/… · 100%</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Headline</div><div class="sub">h1 · 97%</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Byline</div><div class="sub">a[rel=author] · 88%</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Like button</div><div class="sub">click → “like”</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Cookie banner text</div><div class="sub">constant on every page</div></div><span class="hel-badge">Dropped</span></div><div class="sr"><div class="grow"><div>Session token</div><div class="sub">looks like a secret</div></div><span class="hel-badge">Dropped</span></div><div class="sr"><div class="grow"><div>Ad slot id</div><div class="sub">changes on every load</div></div><span class="hel-badge">Dropped</span></div><div class="row"><div class="grow"></div><button class="hel-button">Discard</button><button class="hel-button mod-cta">Start recording</button></div></div><script>
+const P={pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5l12 7-12 7z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',up:'<path d="M12 4l7 8h-4v8H9v-8H5z"/>',down:'<path d="M12 20l-7-8h4V4h6v8h4z"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',mark:'<path d="M6 4h12v17l-6-4-6 4z"/>',chev:'<path d="M9 6l6 6-6 6"/>',open:'<path d="M7 17L17 7M8 7h9v9"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',arrow:'<path d="M15 6l-6 6 6 6"/>'};
+document.querySelectorAll('i[data-i]').forEach(e=>{e.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+P[e.dataset.i]+'</svg>';e.style.display='inline-flex'});
+</script>
+```
+
+```mockup
+title: Learned profile review (narrow)
+width: 320
+height: 520
+<style>.pane{display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-3)}.row{display:flex;align-items:center;gap:var(--size-4-2)}.grow{flex:1;min-width:0}.muted{color:var(--text-muted)}.stats{display:flex;gap:var(--size-4-6)}.stats.col{flex-direction:column;gap:var(--size-4-1)}.stat{display:flex;gap:var(--size-4-2);align-items:baseline}.hel-stat-value{font-size:var(--font-ui-large);font-weight:600}.sub{font-size:var(--font-ui-smaller);color:var(--text-muted)}</style><div class="pane"><div class="row"><div class="grow"><b>news.example.com</b> <span class="hel-badge">Review</span></div></div><div class="sub">From 100 samples the plugin kept 5 of 21 things. Switch off anything you do not want recorded.</div><style>.sr{display:flex;align-items:center;gap:var(--size-4-3);padding:var(--size-4-2) 0;border-bottom:1px solid var(--background-modifier-border)}</style><div class="sr"><div class="grow"><div>Page title</div><div class="sub">Page title · 100%</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Article section</div><div class="sub">from URL /politics/… · 100%</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Headline</div><div class="sub">h1 · 97%</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Byline</div><div class="sub">a[rel=author] · 88%</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Like button</div><div class="sub">click → “like”</div></div><label class="hel-toggle"><input type="checkbox" checked><span class="hel-toggle-check"></span></label></div><div class="sr"><div class="grow"><div>Cookie banner text</div><div class="sub">constant on every page</div></div><span class="hel-badge">Dropped</span></div><div class="row"><div class="grow"></div><button class="hel-button">Discard</button><button class="hel-button mod-cta">Start recording</button></div></div><script>
+const P={pause:'<path d="M9 5v14M15 5v14"/>',play:'<path d="M7 5l12 7-12 7z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',up:'<path d="M12 4l7 8h-4v8H9v-8H5z"/>',down:'<path d="M12 20l-7-8h4V4h6v8h4z"/>',msg:'<path d="M4 5h16v11H9l-5 4z"/>',mark:'<path d="M6 4h12v17l-6-4-6 4z"/>',chev:'<path d="M9 6l6 6-6 6"/>',open:'<path d="M7 17L17 7M8 7h9v9"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',arrow:'<path d="M15 6l-6 6 6 6"/>'};
+document.querySelectorAll('i[data-i]').forEach(e=>{e.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+P[e.dataset.i]+'</svg>';e.style.display='inline-flex'});
+</script>
+```
+
+### 5. Empty state (extension not connected)
 
 ```mockup
 title: Empty, extension not connected
@@ -139,7 +198,7 @@ document.querySelectorAll('i[data-i]').forEach(e=>{e.innerHTML='<svg width="16" 
 </script>
 ```
 
-### 5. Settings tab
+### 6. Settings tab
 
 ```mockup
 title: Settings tab
@@ -167,7 +226,7 @@ height: 380
 <div class="sr"><div class="grow">Delete all usage data<div class="sub">Removes every file in the folder.</div></div><button class="hel-button mod-warning">Delete…</button></div></div>
 ```
 
-### 6. Extension popup
+### 7. Extension popup
 
 A fixed 320 px surface, so one mockup. It shows status only; settings stay in Helenite. Its pause and options icons mirror the plugin's.
 
@@ -183,7 +242,7 @@ document.querySelectorAll('i[data-i]').forEach(e=>{e.innerHTML='<svg width="16" 
 
 ## Design-system parts
 
-Reused: `ui.segmented` (range), `ui.barChart` (liked per month, top subreddits), `ui.listGroup` and `ui.listRow` (sites and posts), `ui.badge` (Daily), `ui.statTiles` (headline numbers, one line; one per line narrow), `ui.emptyState`, `ui.button` (icon-only with tooltip, `pause`, `play`, `settings`, `trash`), `ui.confirm`, `ui.settings.*` and `ui.chip` (settings tab), `ui.dropdown`, `ui.toggle`. **Missing:** none. The extension popup and options page are not Helenite UI, so they use the same tokens through a small stylesheet in the extension, not `ui.*`.
+Reused: `ui.segmented` (range), `ui.barChart` (liked per month, top subreddits), `ui.meter` (learning progress), `ui.callout`, `ui.listGroup` and `ui.listRow` (sites and posts), `ui.badge` (Daily), `ui.statTiles` (headline numbers, one line; one per line narrow), `ui.emptyState`, `ui.button` (icon-only with tooltip, `pause`, `play`, `settings`, `trash`), `ui.confirm`, `ui.settings.*` and `ui.chip` (settings tab), `ui.dropdown`, `ui.toggle`. **Missing:** none. The extension popup and options page are not Helenite UI, so they use the same tokens through a small stylesheet in the extension, not `ui.*`.
 
 ## Decisions to lock
 
@@ -194,8 +253,9 @@ Reused: `ui.segmented` (range), `ui.barChart` (liked per month, top subreddits),
 5. **Placement:** ribbon icon `bar-chart-3` and command open one view; pause and settings are icon-only buttons at the header's top right; no New button.
 6. **Lists:** one line per site or post (title, then sub line), headline numbers one row wide, one per line narrow.
 7. **Insights:** a chart-icon button in the overview header opens it; export writes a markdown note and a CSV into the vault.
-8. **Empty state:** the two-step setup message, no zeros.
-9. **Chrome first** (File System Access); Firefox is a follow-up.
+8. **Learning mode:** per-site opt-in, 100 samples, local deterministic scorer, user reviews the profile before anything is recorded; never field values, passwords, cookies or bodies.
+9. **Empty state:** the two-step setup message, no zeros.
+10. **Chrome first** (File System Access); Firefox is a follow-up.
 
 ## Steps
 
@@ -204,9 +264,10 @@ Reused: `ui.segmented` (range), `ui.barChart` (liked per month, top subreddits),
 3. Extension `browser-extensions/usage-tracker/` (MV3: background service worker, content script, options page, popup, esbuild); add `browser-extensions/*` to `pnpm-workspace.yaml`. Active-time tracking, buffered writer with the folder handle in IndexedDB, config reader.
 4. Reddit adapter with fixtures and tests: post metadata, open, votes, save, comment made.
 5. Insights page and export (markdown note, CSV), with filters.
-6. Docs page for the plugin and the extension install steps.
+6. Learning mode: sampler in the extension, scorer and profile writer in the plugin (pure functions with tests on fixtures), progress and review screens.
+7. Docs page for the plugin and the extension install steps.
 
-Stage 2 and 1 first; the extension can follow in a second ticket if wanted.
+Stage 1 and 2 first; learning mode (step 6) is its own ticket if the build is staged; the extension can follow in a second ticket if wanted.
 
 ## How to check
 
