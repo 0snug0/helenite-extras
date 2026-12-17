@@ -2,4 +2,9 @@
 
 Home for the browser extensions that go with Helenite. Each extension gets its own folder here, for example `browser-extensions/<name>/`, with its own `manifest.json` and build setup.
 
-This folder is not a pnpm workspace package yet. Add a `package.json` to an extension folder and list it in `pnpm-workspace.yaml` once it needs its own dependencies or build.
+An extension with a `package.json` here is a pnpm workspace package (`browser-extensions/*` in `pnpm-workspace.yaml`).
+
+## Extensions
+
+- [`usage-tracker`](usage-tracker/README.md): records website usage into a vault folder for the Website usage plugin. It is a pnpm workspace package (`browser-extensions/*`).
+- `cf-autoclicker`: a single script with no build.
