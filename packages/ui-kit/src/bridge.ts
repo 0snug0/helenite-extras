@@ -49,7 +49,7 @@ export interface HostUi {
 export interface KitApi {
   ui: HostUi;
   secrets?: { prompt(name: string): Promise<unknown> };
-  workspace?: { openUrl(url: string): unknown; openNote(path: string, opts?: { newTab?: boolean }): unknown };
+  workspace?: { openUrl(url: string): unknown; openNote(path: string, opts?: { newTab?: boolean; background?: boolean }): unknown };
 }
 
 let current: KitApi | null = null;

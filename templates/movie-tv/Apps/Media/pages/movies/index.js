@@ -121,7 +121,7 @@ async function start(root, ctx, have) {
 	c.busy = () => state.grabbing || state.panel?.phase === "loading";
 	// The sandbox has no popups and no host workspace: both go through the host.
 	c.openUrl = url => e => { e.preventDefault(); e.stopPropagation(); api.workspace.openUrl(url); };
-	c.openNote = path => e => { e.preventDefault(); api.workspace.openNote(path, { newTab: e.metaKey || e.ctrlKey }); };
+	c.openNote = path => e => { e.preventDefault(); api.workspace.openNote(path, { newTab: e.metaKey || e.ctrlKey, background: !e.shiftKey }); };
 
 	for (const install of [installServices, installReleases, installCards, installActive, installActions, installFill]) install(c);
 	// The release picker modal is core's; this page supplies the panel and the redraw.

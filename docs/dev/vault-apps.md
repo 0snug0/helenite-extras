@@ -206,7 +206,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.store.get(key)`, `set`, `delete`, `all` | nothing: the app's own JSON store |
 | `api.net.fetch({ url, method, headers, body })` | the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. Resolves `{ status, headers, text, json }`; add `as: "bytes"` for the body as a `Uint8Array` (up to 10 MB, code `too-large`; a status of 400 or more always rejects; not in a published app). |
 | `api.secrets.status()`, `api.secrets.prompt(name)` | a declared secret. There is no way to read a secret's value. |
-| `api.workspace.openNote(path)` | `vault.read` |
+| `api.workspace.openNote(path, { newTab, background })` | `vault.read`. `newTab` opens a focused new tab; with `background: true` the tab opens behind the current one. |
 | `api.workspace.openUrl(url)` | nothing (`http` and `https` links only) |
 | `api.workspace.reveal(path)` | `vault.read` for the path, and a click. Shows the file or folder in Finder; `denied` from a job or service, `not-found` when nothing is there |
 | `api.workspace.openApp(id, { params })` | `id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links) |

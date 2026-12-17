@@ -36,7 +36,8 @@ function card(parent, p, sub, rating) {
 	const el = parent.createEl("a", { cls: "movie-card", attr: { href: "#", title: name } });
 	el.addEventListener("click", e => {
 		e.preventDefault();
-		app.workspace.openLinkText(p.file.path, dv.currentFilePath, e.metaKey || e.ctrlKey);
+		const mod = e.metaKey || e.ctrlKey;
+		app.workspace.openLinkText(p.file.path, dv.currentFilePath, mod, mod && !e.shiftKey ? { active: false } : undefined);
 	});
 	if (p.poster) el.createEl("img", { cls: "movie-poster", attr: { src: p.poster, alt: name, loading: "lazy" } });
 	else el.createDiv({ cls: "movie-poster movie-poster-missing", text: name });
