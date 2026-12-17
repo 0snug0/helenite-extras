@@ -71,6 +71,18 @@ export class ProfileStore {
     await this.removeIf(this.learn(progressFileName(domain)));
   }
 
+  /** Every profile in the folder, by domain. */
+  async all(): Promise<Profile[]> {
+    const dir = `${this.folder}/${PROFILES_FOLDER}`;
+    if (!(await this.fs.exists(dir))) return [];
+    const out: Profile[] = [];
+    for (const f of (await this.fs.list(dir)).files) {
+      const p = parseProfile(await this.fs.read(f));
+      if (p) out.push(p);
+    }
+    return out;
+  }
+
   /** The phase of a site: learning while it is on the config's learn list, else by its profile. */
   async phase(domain: string, config: UsageConfig): Promise<{ phase: LearnPhase; profile: Profile | null; progress: LearnProgress | null } | null> {
     const profile = await this.profile(domain);

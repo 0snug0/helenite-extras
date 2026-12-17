@@ -1,15 +1,19 @@
 // Draws the three pages of the view: overview, one site, and insights. Each takes plain data and a small host.
-import { ui } from 'helenite';
-import { matchesSite, type PostAction, type PostEvent, type UsageConfig, type UsageEvent } from '@helenite/usage-schema';
+import { ui, type MenuItemSpec } from 'helenite';
+import { matchesSite, type PostAction, type ItemEvent, type PostEvent, type UsageConfig, type UsageEvent } from '@helenite/usage-schema';
+import type { LearnInfo } from './learn/info';
 import { filterPosts, formatDuration, insights, rangeStart, subsOf, summarizeSites, type ActionFilter, type Filters, type RangeKey } from './aggregate';
 
 export interface PageHost {
   today: string;
+  learn: Map<string, LearnInfo>;
   events: UsageEvent[];
   config: UsageConfig;
   filters: Filters;
   setFilters(next: Partial<Filters>): void;
-  go(state: { page: 'overview' | 'site' | 'insights'; domain?: string }): void;
+  go(state: { page: 'overview' | 'site' | 'insights' | 'learn' | 'review'; domain?: string }): void;
+  relearn(domain: string): void;
+  deleteProfile(domain: string): void;
   togglePause(): void;
   openSettings(): void;
   deleteSite(domain: string): void;
@@ -47,13 +51,14 @@ const clock = (ts: number) => new Date(ts).toLocaleTimeString([], { hour: '2-dig
 const dayLabel = (day: string, today: string) => (day === today ? 'Today' : day);
 
 /** A title row: the name on the left, icon buttons on the right. */
-function header(el: HTMLElement, title: string, buttons: { icon: string; label: string; onClick: () => void }[], badge?: string): void {
+export function header(el: HTMLElement, title: string, buttons: { icon: string; label: string; onClick: () => void }[], badge?: string, menu?: () => MenuItemSpec[]): void {
   const row = el.createDiv({ cls: 'website-usage-header' });
   const name = row.createDiv({ cls: 'website-usage-title' });
   name.createSpan({ text: title });
   if (badge) ui.badge(name, badge, 'accent');
   const actions = row.createDiv({ cls: 'website-usage-actions' });
   for (const b of buttons) ui.button(actions, { icon: b.icon, label: b.label, variant: 'icon', onClick: b.onClick });
+  if (menu) ui.moreButton(actions, menu, 'More actions');
 }
 
 export function drawOverview(el: HTMLElement, h: PageHost, hasData: boolean): void {
@@ -79,6 +84,7 @@ export function drawOverview(el: HTMLElement, h: PageHost, hasData: boolean): vo
     { value: String(sites.length), label: 'Sites' },
     { value: String(posts), label: 'Reddit posts' },
   ]);
+  learnGroup(el, h);
   const group = ui.listGroup(el, { title: 'Sites', count: sites.length });
   if (!sites.length) ui.emptyState(group.body, 'No sites in this range.', { variant: 'inline' });
   for (const s of sites) {
@@ -88,6 +94,23 @@ export function drawOverview(el: HTMLElement, h: PageHost, hasData: boolean): vo
       tag: s.daily ? 'Daily' : undefined,
       meta: formatDuration(s.activeSecs),
       onClick: () => h.go({ page: 'site', domain: s.domain }),
+    });
+  }
+}
+
+/** Sites being learned or waiting for review, above the list of sites. */
+function learnGroup(el: HTMLElement, h: PageHost): void {
+  const rows = [...h.learn.entries()].filter(([, i]) => i.phase !== 'active');
+  if (!rows.length) return;
+  const group = ui.listGroup(el, { title: 'Learning', count: rows.length });
+  for (const [domain, i] of rows) {
+    const learning = i.phase === 'learning';
+    ui.listRow(group.body, {
+      title: domain,
+      sub: learning ? `${i.progress?.count ?? 0} of 100 samples` : 'Ready to review',
+      status: { text: learning ? 'Learning' : 'Review', tone: 'accent' },
+      chevron: true,
+      onClick: () => h.go({ page: learning ? 'learn' : 'review', domain }),
     });
   }
 }
@@ -115,10 +138,28 @@ function postRow(group: HTMLElement, e: PostEvent): void {
   ui.listRow(group, { title: e.title, sub: bits.join(' · '), icon: a.icon, iconLabel: a.label });
 }
 
+/** Pages and clicks recorded on a learned site: the title line, then the other enabled fields' values. */
+function drawItems(el: HTMLElement, events: UsageEvent[]): void {
+  const items = events.filter((e): e is ItemEvent => e.t === 'item').sort((a, b) => b.ts - a.ts).slice(0, 100);
+  if (!items.length) return;
+  const group = ui.listGroup(el, { title: 'Pages', count: items.length });
+  for (const e of items) {
+    const title = e.fields.title ?? e.fields.h1 ?? Object.values(e.fields)[0] ?? e.path;
+    const rest = Object.entries(e.fields).filter(([, v]) => v !== title).map(([, v]) => v);
+    ui.listRow(group.body, { title, sub: [...rest, clock(e.ts)].join(' · ') });
+  }
+}
+
 export function drawSite(el: HTMLElement, h: PageHost, domain: string): void {
   const days = new Set(h.events.filter((e) => matchesSite(e.domain, domain)).map((e) => e.day));
   const daily = summarizeSites(h.events, h.filters.range, h.today).find((s) => s.domain === domain)?.daily;
-  header(el, domain, [{ icon: 'trash-2', label: `Delete ${domain} data`, onClick: () => h.deleteSite(domain) }], daily ? 'Daily' : undefined);
+  const learned = h.learn.get(domain)?.phase === 'active';
+  if (learned) {
+    header(el, domain, [{ icon: 'refresh-cw', label: 'Relearn this site', onClick: () => h.relearn(domain) }], 'Learned', () => [
+      { title: 'Delete profile', icon: 'trash', onClick: () => h.deleteProfile(domain) },
+      { title: `Delete ${domain} data`, icon: 'trash-2', danger: true, onClick: () => h.deleteSite(domain) },
+    ]);
+  } else header(el, domain, [{ icon: 'trash-2', label: `Delete ${domain} data`, onClick: () => h.deleteSite(domain) }], daily ? 'Daily' : undefined);
   ui.segmented<RangeKey>(el, { ariaLabel: 'Range', value: h.filters.range, options: RANGES, onChange: (range) => h.setFilters({ range }) });
   const from = rangeStart(h.filters.range, h.today);
   const mine = h.events.filter((e) => matchesSite(e.domain, domain) && e.day >= from && e.day <= h.today);
@@ -131,6 +172,7 @@ export function drawSite(el: HTMLElement, h: PageHost, domain: string): void {
     for (const e of mine) if (e.t === 'time') perDay.set(e.day, (perDay.get(e.day) ?? 0) + e.secs);
     if (!perDay.size) ui.emptyState(group.body, days.size ? 'Nothing in this range.' : 'No time recorded.', { variant: 'inline' });
     for (const [day, s] of [...perDay.entries()].sort((a, b) => b[0].localeCompare(a[0]))) ui.listRow(group.body, { title: dayLabel(day, h.today), meta: formatDuration(s) });
+    drawItems(el, mine);
     return;
   }
   filterChips(el, h, domain);
