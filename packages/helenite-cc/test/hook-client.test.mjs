@@ -12,10 +12,10 @@ const SHORT_FETCH = join(here, 'fixtures', 'short-fetch.mjs');
 
 const listen = (server) => new Promise((done) => server.listen(0, '127.0.0.1', () => done(`http://127.0.0.1:${server.address().port}`)));
 
-function run(url, input = '{"session_id":"s"}') {
+function run(url, input = '{"session_id":"s"}', event = 'PermissionRequest', more = {}) {
   const t0 = Date.now();
-  const child = spawn(process.execPath, ['--import', SHORT_FETCH, CLIENT, 'PermissionRequest'], {
-    env: { ...process.env, HELENITE_HOOK_URL: url, HELENITE_HOOK_TOKEN: 'tok', HELENITE_SESSION_ID: 's1', HELENITE_TAB: 't1' },
+  const child = spawn(process.execPath, ['--import', SHORT_FETCH, CLIENT, event], {
+    env: { ...process.env, HELENITE_HOOK_URL: url, HELENITE_HOOK_TOKEN: 'tok', HELENITE_SESSION_ID: 's1', HELENITE_TAB: 't1', ...more },
   });
   let out = '', err = '';
   child.stdout.on('data', (c) => (out += c));
@@ -77,4 +77,22 @@ test('a reply cut halfway is not printed', async () => {
     assert.equal(r.out, '');
     assert.equal(r.code, 0);
   } finally { server.close(); }
+});
+
+test('an event that asks the user nothing gives up on an app that hangs; one that asks does not', async () => {
+  const server = createServer((req, res) => { req.resume(); setTimeout(() => res.end('{"late":1}'), 1500); });
+  const url = await listen(server);
+  const quick = { HELENITE_HOOK_QUICK_MS: '300' };
+  try {
+    const tool = (tool_name) => JSON.stringify({ tool_name });
+    for (const [event, input] of [['PostToolUse', tool('Bash')], ['Stop', '{}'], ['UserPromptSubmit', '{}'], ['PreToolUse', tool('Write')]]) {
+      const r = await run(url, input, event, quick);
+      assert.equal(r.out, '', event);
+      assert.equal(r.code, 0);
+      assert.match(r.err, /no reply to \w+ in 300 ms/);
+    }
+    for (const [event, input] of [['PermissionRequest', tool('Bash')], ['PreToolUse', tool('AskUserQuestion')], ['PreToolUse', tool('ExitPlanMode')]]) {
+      assert.equal((await run(url, input, event, quick)).out, '{"late":1}', event);
+    }
+  } finally { server.closeAllConnections(); server.close(); }
 });
