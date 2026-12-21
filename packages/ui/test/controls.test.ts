@@ -265,6 +265,52 @@ describe("toggle", () => {
 });
 
 describe("dropdown", () => {
+  it("groups choices: ungrouped first, optgroups after, empty groups skipped, value and onChange across groups", () => {
+    const onChange = vi.fn();
+    const d = dropdown(host(), {
+      options: [{ value: "all", text: "All in this vault" }],
+      groups: [
+        { label: "This vault", options: [{ value: "a", text: "A" }, { value: "b", text: "B" }] },
+        { label: "Empty", options: [] },
+        { label: "Others", options: [{ value: "c", text: "C" }] },
+      ],
+      value: "c",
+      onChange,
+    });
+    expect([...d.el.children].map((c) => c.tagName)).toEqual(["OPTION", "OPTGROUP", "OPTGROUP"]);
+    expect([...d.el.querySelectorAll("optgroup")].map((g) => g.label)).toEqual(["This vault", "Others"]);
+    expect(d.el.value).toBe("c");
+    d.setValue("b");
+    expect(d.el.value).toBe("b");
+    d.el.value = "a";
+    d.el.dispatchEvent(new Event("change"));
+    expect(onChange).toHaveBeenCalledWith("a");
+  });
+
+  it("shows each group's label as a heading in the menu, the picked value checked", () => {
+    const seen: MenuItemSpec[][] = [];
+    setMenuRenderer((items) => void seen.push(items));
+    try {
+      const d = dropdown(host(), {
+        options: [{ value: "all", text: "All" }],
+        groups: [{ label: "G1", options: [{ value: "a", text: "A" }] }, { label: "G2", options: [{ value: "b", text: "B" }] }],
+        value: "b",
+      });
+      d.el.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0 }));
+      const items = seen[0] as Exclude<MenuItemSpec, "separator">[];
+      expect(items.map((i) => [i.title, !!i.heading, !!i.checked])).toEqual([
+        ["All", false, false], ["G1", true, false], ["A", false, false], ["G2", true, false], ["B", false, true],
+      ]);
+      expect(items[1].disabled).toBe(true);
+      items[3].onClick();
+      expect(d.el.value).toBe("b");
+      items[2].onClick();
+      expect(d.el.value).toBe("a");
+    } finally {
+      setMenuRenderer(null);
+    }
+  });
+
   it("is a select with Obsidian's dropdown class; fires onChange; setValue and setDisabled", () => {
     const onChange = vi.fn();
     const d = dropdown(host(), { options: [{ value: "1", text: "One" }, { value: "2", text: "Two" }], value: "2", label: "Count", onChange });

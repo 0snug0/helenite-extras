@@ -18,7 +18,7 @@ export interface ModalSpec { title: string; body?: Block[]; fields?: Field[]; ac
 /** `action` is the clicked action id, or `null` when dismissed (Escape, backdrop). */
 export interface ModalResult { action: string | null; values: FieldValues }
 
-export interface MenuItem { id?: string; label?: string; icon?: string; danger?: boolean; disabled?: boolean; checked?: boolean; separator?: boolean }
+export interface MenuItem { id?: string; label?: string; icon?: string; danger?: boolean; disabled?: boolean; checked?: boolean; heading?: boolean; separator?: boolean }
 export interface MenuSpec {
   items: MenuItem[];
   /** Client coordinates inside the frame; the host translates them. */
@@ -144,7 +144,7 @@ export async function menu(items: MenuItemSpec[], at: { x: number; y: number }, 
   const id = await getBridge().ui.menu({
     items: items.map((it, i): MenuItem => it === "separator"
       ? { separator: true }
-      : { id: String(i), label: it.title, icon: it.icon, danger: it.danger, disabled: it.disabled, checked: it.checked }),
+      : { id: String(i), label: it.title, icon: it.icon, danger: it.danger, disabled: it.disabled, checked: it.checked, ...(it.heading ? { heading: true } : {}) }),
     at,
     ...(o.width ? { width: o.width } : {}),
   });

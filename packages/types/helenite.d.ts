@@ -401,6 +401,11 @@ declare module 'helenite/internal/ui/src/menu' {
       danger?: boolean;
       disabled?: boolean;
       /**
+       * A heading above the items that follow (a dropdown group's label): not clickable, never checked. Pass it with
+       * `disabled: true` and a no-op `onClick`, so a menu that does not style headings shows it as a greyed row.
+       */
+      heading?: boolean;
+      /**
        * A check mark when true; false marks an item that can be checked but is not (a menu of options, one or more on).
        * The helenite module's `ui.menu` draws it, and so does ui-kit's bridge menu (vault apps), through the host.
        */
@@ -728,9 +733,18 @@ declare module 'helenite/internal/ui/src/toggle' {
 
 declare module 'helenite/internal/ui/src/dropdown' {
   export interface DropdownOptions<T extends string> {
+      /** The choices; they come first, so they may be empty or hold ungrouped ones (such as "All"). */
       options: {
           value: T;
           text: string;
+      }[];
+      /** Choices under headings, after `options`: native `<optgroup label>`s, and a heading in the menu. A group with no options is skipped. */
+      groups?: {
+          label: string;
+          options: {
+              value: T;
+              text: string;
+          }[];
       }[];
       value?: T;
       /** The accessible name, when there is no visible label (a field's label names it otherwise). */
