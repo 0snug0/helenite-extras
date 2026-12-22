@@ -14,7 +14,7 @@ Every part is `name(parent, options)` and returns a handle (modals take `app` fi
 
 ## See them live
 
-Open Settings, **Design system** in Home. It draws every part, live in the current theme, next to the code that drew it. It is the quickest way to pick a part, and to check a theme ([themes.md](./themes.md)).
+Open Settings, **Design system**, under **You**. It draws every part, live in the current theme, next to the code that drew it. It is the quickest way to pick a part, and to check a theme ([themes.md](./themes.md)).
 
 ## Which part for what
 
