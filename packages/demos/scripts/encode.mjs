@@ -1,4 +1,4 @@
-// The one encode step of the committed demo videos, shared by record.mjs and scripts/demo-reactive: any FFmpeg input
+// The one encode step of the committed demo videos, used by record.mjs and sync.mjs: any FFmpeg input
 // (a video, or a numbered run of frames) to an H.264 `yuv420p` MP4 that starts playing before it has all arrived, at
 // most 5 MB. Needs `ffmpeg` on the PATH.
 import { execFileSync } from "node:child_process";

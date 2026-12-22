@@ -17,13 +17,11 @@
 .product-demo-heading { font-size: var(--font-ui-large); font-weight: var(--font-semibold); }
 .product-demo-link { color: var(--text-accent); text-decoration: underline; }
 .product-demo-body pre.hel-code-block { white-space: pre-wrap; overflow-wrap: anywhere; }
-/* The kids' week board and widget. */
+/* Taller windows, for the demos that need one. :where() lets a page set its own height. The kids' week board and widget. */
 :where(.product-demo[data-demo="activities"]) { --product-demo-height: 344px; }
 /* A recipe over its "Cooked lately" card. */
 :where(.product-demo[data-demo="recipes"]) { --product-demo-height: 344px; }
 :where(.product-demo[data-demo="groceries"]) { --product-demo-height: 344px; }
-/* The snippet wraps in a narrow pane, so this demo's window is taller. :where() lets a page set its own height. */
-:where(.product-demo[data-demo="theme"]) { --product-demo-height: 344px; }
 .product-demo-chips, .product-demo-choices { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }
 .product-demo-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); border-top: 1px solid var(--background-modifier-border); padding: var(--size-2-2) var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .product-demo-caption { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

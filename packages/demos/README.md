@@ -14,13 +14,10 @@ import { Demo } from "@helenite/demos";
 | `agent` | An agent session: a request, a question to answer, the work done |
 | `queue` | The work queue: a ticket filed, picked up, checked and merged |
 | `build` | Building an app from notes, then opening it as a tab |
-| `theme` | Recolouring the workspace with a CSS snippet: violet, teal, rose |
-| `widget` | Asking for a widget: it opens in the side panel and in a daily note, then the accent turns orange |
-| `plugin` | A plugin from a sentence: one question, a few lines of code, a reload and its side panel |
-| `webapp` | A site from a sentence: two pages, a tab, a web build and the page in a browser. Only the tab turns teal |
 | `recipes` | Dinner asked for, the recipe the agent writes, ingredients ticked and the meal counted, then the accent turns orange |
 | `activities` | The kids' week asked for on a Monday to Friday board, a widget with today in the note and side panel, then a narrow window |
 | `groceries` | The week's dinners, a grocery list button asked for, one question, then the side panel list getting ticked |
+| `chores` | A chores and bills tracker asked for, the water bill going from Late to Paid, then the same page on the web |
 | `mobile` | A concept: a chores app asked for, in a browser and on a phone, then a ticket filed from the phone |
 
 The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
@@ -35,13 +32,13 @@ The package is source only (Preact and `@helenite/ui-kit`): the app that uses it
 
 | Prop | Default | |
 | --- | --- | --- |
-| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget`, `plugin`, `webapp`, `recipes`, `activities`, `groceries` or `mobile` |
+| `name` | | `write`, `agent`, `queue`, `build`, `recipes`, `activities`, `groceries`, `chores` or `mobile` |
 | `loop` | `true` | Start again after the last step |
 | `autoplay` | `true` | Start playing when shown |
 | `controls` | `true` | The play/pause button |
 | `onEnd` | | Called when a demo that does not loop has shown its last step |
 
-The window's height is `--product-demo-height` (300px; `theme`, `widget`, `plugin`, `webapp`, `recipes`, `activities`, `groceries` and `mobile` are 344px).
+The window's height is `--product-demo-height` (300px; `recipes`, `activities`, `groceries`, `chores` and `mobile` are 344px).
 
 ## How a demo is written
 

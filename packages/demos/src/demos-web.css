@@ -1,6 +1,5 @@
 /* The web kinds (scene-web.js): the site as a tab and the same page in a browser frame, side by side. A narrow window
    has room for one, and shows the browser. */
-:where(.product-demo[data-demo="webapp"]) { --product-demo-height: 344px; }
 .product-demo-body:has(> .product-demo-browser) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: var(--size-4-3); }
 .product-demo-body:has(> .product-demo-browser) > :not(.product-demo-site, .product-demo-browser, .product-demo-phone) { grid-column: 1 / -1; order: -1; }
 .product-demo-page-title { font-weight: var(--font-semibold); }
@@ -23,4 +22,16 @@
 	.product-demo-phone { justify-self: center; width: 190px; max-width: 100%; }
 	.product-demo-body:has(> .product-demo-browser) { grid-template-columns: minmax(0, 1fr); }
 	.product-demo-body:has(> .product-demo-browser) > .product-demo-site { display: none; }
+}
+
+/* Chores and bills: the two cards side by side, in the app and on its web page. */
+:where(.product-demo[data-demo="chores"]) { --product-demo-height: 344px; }
+.product-demo[data-demo="chores"] .product-demo-body:has(> [data-item="bills"]) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.product-demo[data-demo="chores"] .product-demo-body:has(> [data-item="bills"]) > :not([data-item="chores"], [data-item="bills"]) { grid-column: 1 / -1; }
+.product-demo[data-demo="chores"] .product-demo-body:has(> .product-demo-browser) { grid-template-columns: minmax(0, 1fr); }
+.product-demo[data-demo="chores"] .product-demo-browser-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+
+@container (width < 480px) {
+	/* One card over the other. */
+	.product-demo[data-demo="chores"] .product-demo-body:has(> [data-item="bills"]), .product-demo[data-demo="chores"] .product-demo-browser-page { grid-template-columns: minmax(0, 1fr); }
 }

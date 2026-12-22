@@ -1,10 +1,9 @@
 // @vitest-environment node
 // The accent step's CSS: everything the theme derives from the accent on `body` is declared again on the demo's window
-// (or it would keep the theme's colour), and the theme demo's snippet shows the numbers the window is drawn with.
+// (or it would keep the theme's colour).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { webStyles } from "../../create-helenite/assets.mjs";
-import { SNIPPETS } from "../src/demos/theme.js";
 
 const css = readFileSync(new URL("../src/demos.css", import.meta.url), "utf8");
 const vars = (text) => [...text.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]);
@@ -23,12 +22,5 @@ describe("the accent step", () => {
 		expect(derived.size).toBeGreaterThan(20);
 		const missing = [...derived].filter((name) => !name.startsWith("--accent-") && !css.includes(`\t${name}:`));
 		expect(missing).toEqual([]);
-	});
-
-	it.each(Object.entries(SNIPPETS))("draws %s with the numbers its snippet shows, light and dark", (name, text) => {
-		const [light, dark] = text.split("\n").filter((line) => line.startsWith("  ")).map((line) => line.slice(2, -2));
-		expect(css).toContain(`\n.product-demo [data-accent="${name}"] { ${light} }`);
-		expect(css).toContain(`.theme-dark .product-demo [data-accent="${name}"] { ${dark} }`);
-		expect(css).toContain(`body:not(.theme-light) .product-demo [data-accent="${name}"] { ${dark} }`);
 	});
 });
