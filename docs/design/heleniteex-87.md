@@ -698,3 +698,17 @@ Reused: `ui.card`, `ui.listRow`, `ui.chip`, `ui.checkList`, `ui.board`, `ui.chat
 ## Not doing
 
 Changes to the demos the site and docs play, the intro video, or publishing the videos anywhere.
+
+## Re-review (HELENITEEX-88)
+
+Nothing you approved changes: no screen, no decision, not the task split. Nothing is built yet. The design of HELENITEEX-88 matches this one; four task texts needed correcting.
+
+| Clash | Fix | Tasks |
+|---|---|---|
+| `test/frame.test.js` fails a demo of 20 s or more. The approved 25 to 35 s videos, less 4.5 s of title and end cards, are 20.5 to 30.5 s of steps | A demo with a `title` may run up to 30.5 s; others stay under 20 s | 88 |
+| `src/demos/index.js`, the demo name list in `test/frame.test.js` and both README tables are each edited by four tasks that can run at once | On a merge conflict keep every demo's line. A new item kind also goes in the test's `KINDS` | 89, 90, 91, 93 |
+| Each new demo needs a `subtitle` for its title card; only recipes has one written here | The builder writes one line | 89, 90, 91, 93 |
+| The `mobile` title card must say "Concept" | Say so in the task | 93 |
+| Deleting all of `test/accent.test.js` would drop the check on the accent colour, which `recipes` uses | Delete only its snippet test (and the `theme.js` import) | 92 |
+| 92 does not wait for 93 or the intro video, which draws with `frame.js`, `scene.js` and `demos.css` | 92 deletes no item kind from `scene.js`, and keeps `browser` and its styles | 92 |
+| `docs/brand/README.md` still calls the videos silent | Reword when removing the old rows | 92 |
