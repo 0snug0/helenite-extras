@@ -2,6 +2,19 @@
   "version": 1,
   "entries": [
     {
+      "id": "feedback-inbox",
+      "name": "Feedback inbox",
+      "kind": "plugin",
+      "description": "Lists the bug reports and requests your agents file, and turns one into a work queue ticket in one click. Reads your Helenite folder, so it asks for full access.",
+      "author": "Helenite",
+      "path": "catalog/plugins/feedback-inbox/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "github",
       "name": "GitHub",
       "kind": "plugin",
