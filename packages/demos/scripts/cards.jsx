@@ -6,7 +6,7 @@ import logoDark from "../../../docs/brand/helenite-logo-dark.svg";
 import logo from "../../../docs/brand/helenite-logo.svg";
 import { Demo } from "../src/index.js";
 
-const MARKER_MS = 300;
+const MARKER_MS = 3000; // Filming can start a second or two after the page shows.
 const TITLE_MS = 2000;
 const END_MS = 2500;
 const NEXT = { marker: ["title", MARKER_MS], title: ["demo", TITLE_MS], end: ["done", END_MS] };
