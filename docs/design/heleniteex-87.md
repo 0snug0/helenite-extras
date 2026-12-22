@@ -1,6 +1,6 @@
 # Redo the demo videos (HELENITEEX-87)
 
-Five short videos (four everyday family jobs, and one app on web and iPhone), each with a title card, a framed window, one big caption and sound. They replace the old ones. I need your approval of the screens and decisions below.
+Five short videos (four everyday family jobs, and one app on web and iPhone), each with a title card, a framed window, one big caption and sound. They replace the old ones. Approved; the web and iPhone video is filmed as a concept.
 
 ## Why
 
@@ -419,7 +419,7 @@ height: 388
 
 **Helenite cannot do what was described yet.** It cannot run or show an iOS simulator, or file a ticket from inside one. I searched the app's code and found no such feature. What works today: a published app opens in a browser and in Helenite's iPhone app, and tickets are filed in the work queue on the computer.
 
-Recommended: film that. Ask for the chores app, publish it, show it in the browser and the iPhone app, then file a ticket for what looked wrong.
+**Decided by you: film it as a concept.** Ask for the chores app, publish it, show it in the browser and the iPhone app, then file a ticket from the phone. The title card and the captions of that moment say "Concept".
 
 ```mockup
 title: Web and iPhone (video frame)
@@ -537,10 +537,10 @@ height: 388
 <div class="stage"><div class="win"><div class="body"><div class="hel-board week" style="--hel-board-lane-width:calc((100% - 2 * var(--size-4-1))/3)"><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Ready</span></div><div class="hel-board-list"><div class="hel-board-card"><div class="hel-board-card-row"><div class="hel-board-card-content">Bigger tick boxes on iPhone</div></div><div class="hel-board-card-meta"><span class="hel-chip is-accent">New</span></div></div></div></div><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Doing</span></div><div class="hel-board-list"></div></div><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Done</span></div><div class="hel-board-list"><div class="hel-board-card"><div class="hel-board-card-row"><div class="hel-board-card-content">Publish chores app</div></div><div class="hel-board-card-meta"><span class="hel-chip is-success">Done</span></div></div></div></div></div></div></div><div class="cap">Spot something? File a ticket right there</div></div>
 ```
 
-Only if you pick "concept" instead: the phone gets a button that does not exist today, and the caption says so.
+The ticket moment: the phone has a button that does not exist today, so the caption says it is a concept. The queue board above then shows the new ticket.
 
 ```mockup
-title: Concept only: ticket from the phone
+title: Ticket from the phone (concept)
 width: 640
 height: 388
 <style>
@@ -610,7 +610,7 @@ Reused: `ui.card`, `ui.listRow`, `ui.chip`, `ui.checkList`, `ui.board`, `ui.chat
 | HELENITEEX-90 | Kids' week: `activities` | 88 |
 | HELENITEEX-91 | Groceries from meals: `groceries` | 88 |
 | HELENITEEX-92 | Chores and bills: `chores`; then delete the old demos, the `reactive` script and test, and the 10 old files | 88, 89, 90, 91 |
-| HELENITEEX-93 | Web and iPhone: `mobile`, with one new phone frame in the demo engine | 88, and your answer on it |
+| HELENITEEX-93 | Web and iPhone: `mobile`, with one new phone frame in the demo engine | 88 |
 
 ## Not doing
 
