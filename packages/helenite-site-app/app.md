@@ -17,9 +17,9 @@ views:
 ---
 # Helenite Site
 
-Helenite's own website: Home (the hero with a product demo, four showcases, eight use cases and a call to action), Features (each group beside its demo, with what is in it), Changelog and Download. The bar's **Library** and **Docs** tabs open the Community Hub and Helenite Docs apps.
+Helenite's own website: Home (the hero with a product demo, four showcases, eight use cases and a call to action), Demo (a clickable, scripted walkthrough: file a ticket, pick one of three designs, use the reading list app it "builds"; nothing talks to an agent), Features (each group beside its demo, with what is in it), Changelog and Download. The bar's **Library** and **Docs** tabs open the Community Hub and Helenite Docs apps.
 
-It is an `app-site` project (`create-helenite --template app-site`). The pages are in `packages/helenite-site-app/content` of helenite-extras: `site.json` names the site, its logo, its tabs and the bar's **Get Helenite** button; each page is an `.mdx` file. Edit them there, never this folder. The site's own sections (`<Opening>`, `<Demo>`, `<Showcase>`, `<Changelog>`) are in `src/extra/`, and the demos come from `packages/demos`. The Changelog page shows the entries of the docs' changelog, `docs/site/start/changelog.mdx`, and says "Nothing to report yet." while there are none.
+It is an `app-site` project (`create-helenite --template app-site`). The pages are in `packages/helenite-site-app/content` of helenite-extras: `site.json` names the site, its logo, its tabs and the bar's **Get Helenite** button; each page is an `.mdx` file. Edit them there, never this folder. The site's own sections (`<Opening>`, `<Demo>`, `<Showcase>`, `<Changelog>`) are in `src/extra/`, the Demo page's `<Simulator>` in `src/sim/`, and the demos come from `packages/demos`. The Changelog page shows the entries of the docs' changelog, `docs/site/start/changelog.mdx`, and says "Nothing to report yet." while there are none.
 
 `pnpm --filter @helenite/helenite-site-app build` writes `view.js`, `view.css` and this `app.md`; `build:web` writes the same pages as a static website into the package's `web/`, for any static host, with the docs export under `/docs/` and the library export under `/library/` when those have been built. The app asks for nothing: it reads no note, writes nothing, and uses no network or secret.
 

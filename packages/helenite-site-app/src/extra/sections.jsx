@@ -7,6 +7,7 @@ import { Demo as ProductDemo } from "@helenite/demos";
 import * as log from "site:changelog";
 import { Part } from "../site/Part.jsx";
 import { SiteContext, components, linkButton } from "../site/sections.jsx";
+import { Simulator } from "../sim/Simulator.jsx";
 
 /** `<Demo name>`: one product demo (`write`, `agent`, `queue` or `build`), playing in a loop. */
 function Demo({ name }) {
@@ -66,4 +67,4 @@ function Changelog({ Content = log.Content, entries = log.entries }) {
 	return <div class="hsite-stack hsite-changelog"><Content components={{ ...components, ...extra, p: "p" }} /></div>;
 }
 
-export const extra = { Opening, Demo, Showcase, Changelog, Update };
+export const extra = { Opening, Demo, Showcase, Changelog, Update, Simulator };

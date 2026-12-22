@@ -5,6 +5,7 @@
   "favicon": "favicon.svg",
   "pages": [
     { "page": "index", "title": "Home" },
+    { "page": "demo", "title": "Demo" },
     { "page": "features", "title": "Features" },
     { "title": "Library", "href": "helenite://app/community-hub", "web": "/library/" },
     { "page": "changelog", "title": "Changelog" },
