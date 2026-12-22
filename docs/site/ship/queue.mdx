@@ -67,7 +67,7 @@ Only the queue moves a ticket into **Working**. A ticket in Working can only be 
 
 ## Arrange the board
 
-- **Configure board** sets a **Sort** and a **Group by** for each lane. This changes only how this vault shows the lane, not the order the queue works in. **Reset to defaults** puts it back.
+- **Configure board** sets a **Sort** and a **Group by** for each lane. This changes only how this vault shows the lane, not the order the queue works in. **Done**, **Dropped** and **Archived** start sorted by **Recently finished**, with the latest to finish or be dropped on top; **Archived** also goes by finish date, not archive date. The other lanes start in queue order. **Reset to defaults** restores this.
 - The layout switch shows the tickets as a board or as a list.
 - **Search descriptions** makes the search look in ticket descriptions as well as titles.
 
@@ -85,7 +85,7 @@ See [Queue settings](/ship/queue-settings).
 
 - Desktop only. The queue needs the Agents plugin: its worker and manager are [reusable agents](/agents/reusable).
 - There is one queue for the whole app. A window that cannot find your Helenite folder shows no queue.
-- Dragging does not reorder a lane that is sorted or grouped in **Configure board**.
+- Dragging does not reorder a lane that is sorted or grouped in **Configure board**. That includes **Done**, **Dropped** and **Archived** unless they are set to **Queue order**. Dragging a ticket into them still moves it there.
 
 ## Related
 

@@ -2,7 +2,7 @@
 // says who made them). The times come from scenes.js, so every key and click is heard when it is seen.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { BPM, DURATION, POINTER, WINDOWS } from "./scenes.js";
+import { BPM, DURATION, POINTER, SCHEME_MENU, SWITCHES, WINDOWS } from "./scenes.js";
 
 export const RATE = 48000;
 const file = (name) => fileURLToPath(new URL(`../sound/${name}`, import.meta.url));
@@ -31,6 +31,7 @@ export function cues() {
 		}
 	}
 	for (const { moves } of POINTER) for (const move of moves) if (move.click) found.push({ kind: "click", at: move.at });
+	for (const at of [SCHEME_MENU.from, SCHEME_MENU.picked, ...SWITCHES]) found.push({ kind: "click", at });
 	return found.sort((a, b) => a.at - b.at);
 }
 

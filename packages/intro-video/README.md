@@ -1,10 +1,11 @@
 # @helenite/intro-video
 
-Helenite's 46-second intro video: with music and typing sounds, 1920 by 1080, dark. It is a [HyperFrames](https://hyperframes.heygen.com) composition drawn from design-system parts and the product demos of `packages/demos`, with made-up books. It ends by switching the built app from the light theme to the dark one. It is not a screen recording, so nothing private can be in it.
+Helenite's 54-second intro video: with music and typing sounds, 1920 by 1080, dark. It is a [HyperFrames](https://hyperframes.heygen.com) composition drawn from design-system parts and the product demos of `packages/demos`, with made-up books. Near the end the built app goes from dark to light, takes a theme that is asked for, rolls through ten themes, and the video closes on the logo. The themes are made up for the video. It is not a screen recording, so nothing private can be in it.
 
 | File | What it holds |
 | --- | --- |
 | `src/scenes.js` | The words, the windows' steps and every time, as data. Most changes are here. |
+| `src/themes.js` | The themes of the theme run: their names and colours. |
 | `src/draw.js` | Draws every scene and step once, at load. |
 | `src/timeline.js` | One paused GSAP timeline that shows and moves them. |
 | `src/style.css` | The stage and the windows' places. |
@@ -16,7 +17,7 @@ pnpm --filter @helenite/intro-video build    out/video/index.html, the compositi
 pnpm --filter @helenite/intro-video render   the video and its poster, into docs/brand/intro/
 ```
 
-`render` needs FFmpeg and Node 22.19 or newer, and downloads HyperFrames and a headless Chrome the first time. It runs on this computer only: no account, no upload, usage reporting off. It fails when the file is not 1920 by 1080, 30 frames a second, 46 seconds, H.264 with AAC sound and at most 5 MB (200 KB for the poster).
+`render` needs FFmpeg and Node 22.19 or newer, and downloads HyperFrames and a headless Chrome the first time. It runs on this computer only: no account, no upload, usage reporting off. It fails when the file is not 1920 by 1080, 30 frames a second, 54 seconds, H.264 with AAC sound and at most 5 MB (200 KB for the poster).
 
 To look at moments without rendering: `npx hyperframes@0.10.60 snapshot out/video --at 5,17.9,24`.
 
@@ -30,7 +31,7 @@ To look at moments without rendering: `npx hyperframes@0.10.60 snapshot out/vide
 
 ## Sound
 
-`src/sound.js` puts three recordings together, at the times in `src/scenes.js`: keys while something is typed, a click for each press of the pointer, and the music under it all. The scenes are timed in beats of the music (95 a minute), so each one starts on a bar. The track is 41 seconds long, so its last part repeats 8 bars to reach the end. `render` mixes it with FFmpeg at -16 LUFS and fades the end. The music file starts one bar before the drums come in, so they start with the scene that builds the app. All the words are on screen, so the video also works muted.
+`src/sound.js` puts three recordings together, at the times in `src/scenes.js`: keys while something is typed, a click for each press of the pointer and each change of scheme or theme, and the music under it all. The scenes are timed in beats of the music (95 a minute), so each one starts on a bar. The track is 41 seconds long, so its last part repeats 8 bars to reach the end. `render` mixes it with FFmpeg at -16 LUFS and fades the end. The music file starts one bar before the drums come in, so they start with the scene that builds the app. All the words are on screen, so the video also works muted.
 
 The recordings in `sound/` are all [CC0](https://creativecommons.org/publicdomain/zero/1.0/): free to use and share, no credit needed. Thanks all the same to:
 
