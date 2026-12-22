@@ -13,8 +13,8 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 
 /* A window, centred on the stage; the timeline moves it from there. */
 .intro-window { --intro-zoom: 2.7; position: absolute; inset: 0; margin: auto; width: 850px; height: 690px; }
-.intro-window:is([data-window="build"], [data-window="queue"], [data-window="dates"]) { width: 1620px; }
-.intro-window:is([data-window="queue"], [data-window="dates"]) { --intro-zoom: 2.4; } /* room for a question under the board */
+.intro-window:is([data-window="build"], [data-window="queue"], [data-window="result"]) { width: 1620px; }
+.intro-window:is([data-window="queue"], [data-window="result"]) { --intro-zoom: 2.4; } /* room for the board and the designs */
 .intro-window > * { zoom: var(--intro-zoom); }
 .intro-window .product-demo { width: 100%; height: 100%; box-sizing: border-box; box-shadow: var(--shadow-l); }
 .intro-window .product-demo-win { position: relative; height: 100%; }
@@ -33,3 +33,14 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .menu.intro-menu { position: absolute; inset: 0 auto auto 0; width: max-content; box-shadow: var(--shadow-l); }
 .intro-pointer { position: absolute; inset: 0 auto auto 0; width: 64px; height: 64px; margin: -10px 0 0 -10px; }
 .intro-pointer .svg-icon { width: 100%; height: 100%; fill: var(--text-normal); stroke: var(--background-primary); stroke-width: 1.5; transform-origin: 15% 15%; }
+
+/* The designs of a ticket, side by side; the picked one gets an outline. */
+.intro-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--size-4-2); }
+.intro-designs > * { outline: 2px solid transparent; outline-offset: 1px; }
+.intro-progress .hel-list-row { padding-inline: 0; }
+.intro-progress.is-bar { padding-bottom: var(--size-4-2); }
+.intro-progress.is-ring { display: flex; align-items: center; gap: var(--size-4-2); }
+.intro-progress.is-ring .hel-list-row { flex: 1 1 0; min-width: 0; }
+.intro-ring { flex: none; order: -1; width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--interactive-accent) var(--read), var(--background-modifier-border) 0); mask: radial-gradient(closest-side, transparent 62%, #000 64%); }
+.intro-progress .hel-meter-label { flex: 1 1 0; min-width: 0; }
+.intro-progress .hel-meter-text { flex: none; min-width: 0; }

@@ -2,7 +2,7 @@
 // moves is a tween here: no CSS animation, timer or random number, and any moment draws the same whatever came before.
 import { gsap } from "gsap";
 import { letters } from "./draw.js";
-import { DURATION, MENU_OPEN, PICKED, POINTER, POSTER_AT, WINDOWS } from "./scenes.js";
+import { DESIGN_PICKED, DURATION, MENU_OPEN, PICKED, POINTER, POSTER_AT, WINDOWS } from "./scenes.js";
 
 const IN = "power3.out";
 const MOVE = "power3.inOut";
@@ -114,9 +114,10 @@ function rest(el, place) {
 /** A scene's words: each line comes up `wait` after the scene starts, and all leave just before the next scene. */
 function say(tl, scene, { stagger = 0.15, wait = 0.05 } = {}) {
 	const { el, lines, start, end } = scene;
-	tl.set(el, { autoAlpha: 1 }, start);
+	if (start > 0) tl.set(el, { autoAlpha: 1 }, start);
+	else gsap.set(el, { autoAlpha: 1 });
 	const parts = [el.querySelector(".intro-logo"), ...lines].filter(Boolean);
-	parts.forEach((line, n) => start + n > 0 && tl.fromTo(line, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, start + wait + n * stagger));
+	parts.forEach((line, n) => start > 0 && tl.fromTo(line, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.5, ease: IN }, start + wait + n * stagger));
 	if (end < DURATION) tl.to(el, { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, end - 0.25);
 }
 
@@ -126,12 +127,12 @@ export function animate(drawn, { poster = false } = {}) {
 	const tl = gsap.timeline({ paused: true });
 	const el = (name) => windows[name].el;
 	const picked = windows.app.layers[0].body.querySelectorAll(".hel-list-row")[PICKED];
-	const answer = windows.queue.layers.map((layer) => itemIn(layer, "which")).find(Boolean).querySelector("button");
+	const designs = [...windows.queue.layers.map((layer) => itemIn(layer, "designs")).find(Boolean).children];
 
 	// The menu hangs from the row it is about.
 	const row = boxIn(picked, menu.el.parentElement);
 	gsap.set(menu.el, { x: row.x + row.width * 0.3, y: row.y + row.height * 0.75 });
-	const targets = { row: picked, session: menu.items[1], send: windows.queue.layers[0].body.querySelector(".hel-composer button"), answer };
+	const targets = { row: picked, session: menu.items[1], send: windows.queue.layers[0].body.querySelector(".hel-composer button"), first: designs[0], second: designs[1], third: designs[2] };
 
 	point(tl, drawn, targets);
 	for (const win of Object.values(windows)) playSteps(tl, win);
@@ -139,22 +140,21 @@ export function animate(drawn, { poster = false } = {}) {
 	gsap.set([...Object.values(windows).map((w) => w.el), ...Object.values(words).map((w) => w.el), menu.el, drawn.pointer], { autoAlpha: 0 });
 	for (const win of Object.values(windows)) gsap.set(win.layers.map((l) => l.el), { autoAlpha: 0 });
 
-	for (const scene of Object.values(words)) say(tl, scene, { problem: { stagger: 0.6 }, line: { wait: 0.42 } }[scene.id]);
+	for (const scene of Object.values(words)) say(tl, scene, { problem: { stagger: 0.6 } }[scene.id]);
 
 	const enter = (name, place, at, from = {}) => tl.fromTo(el(name), { ...place, y: place.y + 50, autoAlpha: 0, ...from }, { ...place, autoAlpha: 1, duration: 0.6, ease: IN, immediateRender: false }, at);
 	const leave = (name, at, to = {}) => tl.to(el(name), { autoAlpha: 0, duration: 0.3, ease: "power1.in", ...to }, at);
 
-	// 1 and 2: two windows, which slide together and give way to the headline.
-	// The first frame is already a picture (the first line and window): a feed shows it before the video plays.
-	tl.set(el("work"), { ...PLACE.lowLeft, autoAlpha: 1 }, 0);
-	enter("terminal", PLACE.lowRight, 0.5);
-	tl.to([el("work"), el("terminal")], { x: 0, y: 0, duration: 0.6, ease: "power3.in" }, 3.8);
-	tl.to([el("work"), el("terminal")], { autoAlpha: 0, scale: 0.7, duration: 0.25, ease: "power1.in" }, 4.25);
-	// 3: the app is built, and opens.
-	enter("build", PLACE.middle, 7.05);
-	leave("build", 14.8, { scale: 1.1 });
-	// 4: the same app up close, its menu, then the session beside it.
-	enter("app", PLACE.close, 15, { y: PLACE.close.y, scale: 1.15 });
+	// The headline is there from the first frame: a feed shows that frame before the video plays.
+	enter("build", PLACE.middle, 4.05);
+	leave("build", 11.75);
+	// The app is in one window and the agent in another, until they come together.
+	enter("work", PLACE.lowLeft, 12.05);
+	enter("terminal", PLACE.lowRight, 12.6);
+	tl.to([el("work"), el("terminal")], { x: 0, duration: 0.55, ease: "power3.in" }, 17.3);
+	tl.to([el("work"), el("terminal")], { autoAlpha: 0, scale: 0.9, duration: 0.25, ease: "power1.in" }, 17.75);
+	// The same app up close, its menu, then the session beside it.
+	enter("app", PLACE.close, 18, { y: PLACE.close.y, scale: 1.15 });
 	tl.fromTo(menu.el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, MENU_OPEN.from);
 	tl.set(menu.items[1], { className: "menu-item selected" }, MENU_OPEN.picked);
 	tl.to(menu.el, { autoAlpha: 0, duration: 0.12 }, MENU_OPEN.until);
@@ -163,15 +163,17 @@ export function animate(drawn, { poster = false } = {}) {
 		const book = boxIn(windows.app.layers.at(-1).body.querySelectorAll(".hel-list-row")[PICKED], menu.el.parentElement);
 		tl.set(menu.el, { autoAlpha: 1, x: book.x + book.width * 0.15, y: book.y + book.height }, POSTER_AT - 0.1);
 	}
-	tl.to(el("app"), { ...PLACE.left, duration: 0.8, ease: MOVE }, 18.8);
-	enter("session", PLACE.right, 19.2, { y: PLACE.right.y, x: PLACE.right.x + 160 });
-	leave("app", 24.75);
-	leave("session", 24.75);
-	// 5: the ticket, from idea to merged, and what it changed.
-	enter("queue", PLACE.low, 25.05);
-	leave("queue", 34.4);
-	enter("dates", PLACE.low, 34.6, { y: PLACE.low.y, scale: 0.96 });
-	leave("dates", 35.75);
+	tl.to(el("app"), { ...PLACE.left, duration: 0.8, ease: MOVE }, 21.8);
+	enter("session", PLACE.right, 22.2, { y: PLACE.right.y, x: PLACE.right.x + 160 });
+	leave("app", 27.75);
+	leave("session", 27.75);
+	// The ticket: an idea, three designs, the picked one built, and the app with it.
+	enter("queue", PLACE.low, 28.05);
+	tl.set(designs[0], { outlineColor: "var(--interactive-accent)" }, DESIGN_PICKED);
+	tl.to(designs.slice(1), { opacity: 0.35, duration: 0.3 }, DESIGN_PICKED);
+	leave("queue", 40.7);
+	enter("result", PLACE.low, 41, { y: PLACE.low.y, scale: 0.96 });
+	leave("result", 43.75);
 
 	tl.set(stage, { opacity: 1 }, DURATION); // the timeline is as long as the video
 	return tl;

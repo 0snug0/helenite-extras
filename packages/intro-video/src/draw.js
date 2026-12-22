@@ -1,7 +1,7 @@
 // Draws the whole video at load: every scene's words and every step of every window, all of them hidden. Windows are
 // the demos' (packages/demos), so they look like the site's; the kinds only the video has are drawn here from
 // design-system parts. Returns the elements timeline.js moves.
-import { card, chat, composer, renderIcon } from "@helenite/ui-kit";
+import { card, composer, listRow, meter, renderIcon } from "@helenite/ui-kit";
 import { frameAt } from "@helenite/demos/frame";
 import { drawBody, drawRail } from "@helenite/demos/scene";
 import logo from "../../../docs/brand/helenite-logo-dark.svg";
@@ -15,8 +15,26 @@ const el = (parent, cls, text) => {
 	return node;
 };
 
+/** The list with each book's progress, drawn one of three ways (`look`). */
+function drawProgress(parent, item) {
+	const box = card(parent, { title: item.title, ...(item.id === "app" ? { icon: "book-open" } : {}), compact: true });
+	for (const { title, read } of item.rows) {
+		const row = el(box.body, `intro-progress is-${item.look}`);
+		if (item.look === "bar") { meter(row, { value: read, max: 100, label: title, layout: "stacked", showText: true, text: `${read}%` }); continue; }
+		listRow(row, { title, ...(item.look === "number" ? { status: { text: `${read}%`, tone: read === 100 ? "success" : read ? "accent" : "default" } } : {}) });
+		if (item.look === "ring") el(row, "intro-ring").style.setProperty("--read", `${read}%`);
+	}
+	return box.el;
+}
+
 /** The kinds a demo does not have. */
 const KINDS = {
+	progress: drawProgress,
+	designs(parent, item) {
+		const row = el(parent, "intro-designs");
+		for (const design of item.designs) drawProgress(row, design);
+		return row;
+	},
 	terminal: (parent, item) => el(parent, "intro-term", item.text),
 	context(parent, item) {
 		const box = card(parent, { title: item.title, icon: item.icon, compact: true });

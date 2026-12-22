@@ -1,6 +1,6 @@
 # @helenite/intro-video
 
-Helenite's 40-second intro video: silent, 1920 by 1080, dark. It is a [HyperFrames](https://hyperframes.heygen.com) composition drawn from design-system parts and the product demos of `packages/demos`, with made-up books. It is not a screen recording, so nothing private can be in it.
+Helenite's 48-second intro video: with music and typing sounds, 1920 by 1080, dark. It is a [HyperFrames](https://hyperframes.heygen.com) composition drawn from design-system parts and the product demos of `packages/demos`, with made-up books. It is not a screen recording, so nothing private can be in it.
 
 | File | What it holds |
 | --- | --- |
@@ -27,3 +27,7 @@ To look at moments without rendering: `npx hyperframes@0.10.60 snapshot out/vide
 - Show only what Helenite does today, with the app's own words for its actions.
 - Made-up content only.
 - Everything that moves is on the timeline: no CSS animation, no timer.
+
+## Sound
+
+`src/sound.js` makes the music, key presses, clicks and chimes from arithmetic: no samples and no downloads, so there is no licence to clear. Key presses and clicks take their times from `src/scenes.js`, so they follow the picture. `render` mixes the sound in with FFmpeg at -16 LUFS. All the words are on screen, so the video also works muted.

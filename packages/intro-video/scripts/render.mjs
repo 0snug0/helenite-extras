@@ -7,11 +7,12 @@
 // It needs Node 22.19 or newer, FFmpeg and the network the first time (npx fetches HyperFrames, which fetches a headless
 // Chrome). HyperFrames runs on this computer only: no account, no upload, and its usage reporting is off.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DURATION, FPS, POSTER_AT, SIZE } from "../src/scenes.js";
+import { wav } from "../src/sound.js";
 import { writePage } from "./build.mjs";
 
 const HYPERFRAMES = "hyperframes@0.10.60";
@@ -44,11 +45,21 @@ async function drawPoster() {
 
 async function renderVideo() {
 	const folder = dirname(await writePage());
-	hyperframes("render", folder, "--fps", String(FPS), "--crf", "18", "--sdr", "-o", video);
+	const work = mkdtempSync(join(tmpdir(), "helenite-intro-"));
+	try {
+		const silent = join(work, "silent.mp4");
+		const sound = join(work, "sound.wav");
+		writeFileSync(sound, wav());
+		hyperframes("render", folder, "--fps", String(FPS), "--crf", "18", "--sdr", "-o", silent);
+		// -16 LUFS is the usual loudness for video on the web.
+		run("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, "-i", sound, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-t", String(DURATION), "-movflags", "+faststart", video]);
+	} finally {
+		rmSync(work, { recursive: true, force: true });
+	}
 	const { streams, format } = JSON.parse(run("ffprobe", ["-v", "error", "-show_streams", "-show_format", "-of", "json", video], { stdio: ["ignore", "pipe", "inherit"] }));
-	const [picture, ...rest] = streams;
-	const got = `${picture.codec_name} ${picture.width}x${picture.height} ${picture.r_frame_rate} ${Number(format.duration).toFixed(2)}s, ${rest.length} other streams`;
-	const right = picture.codec_name === "h264" && picture.width === SIZE.width && picture.height === SIZE.height && picture.r_frame_rate === `${FPS}/1` && Math.abs(format.duration - DURATION) <= 0.5 && rest.length === 0;
+	const [picture, sound, ...rest] = streams;
+	const got = `${picture.codec_name} ${picture.width}x${picture.height} ${picture.r_frame_rate} ${Number(format.duration).toFixed(2)}s, sound ${sound?.codec_name ?? "missing"}, ${rest.length} other streams`;
+	const right = picture.codec_name === "h264" && picture.width === SIZE.width && picture.height === SIZE.height && picture.r_frame_rate === `${FPS}/1` && Math.abs(format.duration - DURATION) <= 0.5 && sound?.codec_name === "aac" && rest.length === 0;
 	if (!right) fail(`the video is not as planned: ${got}`);
 	small(video, LIMITS.video);
 	console.log(`wrote ${relative(process.cwd(), video)}: ${got}, ${(statSync(video).size / MB).toFixed(2)} MB`);

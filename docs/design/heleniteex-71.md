@@ -2,6 +2,22 @@
 
 A 40-second video, silent with on-screen text, that opens the site and the README and can be posted as it is. Please approve the storyboard, the sound and where it goes. Nothing has been rendered yet.
 
+## Changed after the first video
+
+The user watched the first render and asked for three changes. Where this section and the rest of the document differ, this section holds.
+
+| | First design | Now |
+|---|---|---|
+| Length | 40 s | 48 s |
+| Opening | Two windows and a terminal, before there was an app | The headline, on screen from the first frame (0 to 4 s) |
+| Story | Two windows, headline, app, session, ticket, end | Headline, build the app (4 to 12 s), your work in one window and your agent in another (12 to 18 s), start a session from the app (18 to 28 s), ticket (28 to 44 s), end (44 to 48 s) |
+| Terminal text | "In my reading list app, the page with the books, the second row..." | "In my reading list app, on the page that lists the books, show the author under each title" |
+| Ticket | The agent asks a question about dates | The agent draws three designs, you pick one, and that one is built |
+| Ticket words | "Turn an idea into a ticket. The agent asks when it needs you." | "Turn an idea into a ticket. Pick a design, and it gets built." |
+| Sound | None | Music, typing, clicks and chimes, made by a script in `packages/intro-video` with nothing downloaded or uploaded. The words on screen still carry the story when it is muted. |
+
+The play button's tooltip says 48 seconds. The file has one AAC sound track and is still at most 5 MB.
+
 ## Why
 
 You asked for "some kind of intro video something to draw in attention in what helenite is". The site now says "Work with your harness, not around it". The video shows what that means by following one small app: it gets built, then changed from a session, then improved through a ticket.

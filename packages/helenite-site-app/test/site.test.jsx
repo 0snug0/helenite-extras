@@ -118,7 +118,7 @@ describe("Helenite Site", () => {
 
 		it("waits behind an icon-only play button, and opens in a browser tab from Helenite", async () => {
 			const { api } = await open();
-			expect(playButton().getAttribute("aria-label")).toBe("Play the intro (40 seconds)");
+			expect(playButton().getAttribute("aria-label")).toBe("Play the intro (48 seconds)");
 			expect(playButton().textContent).toBe("");
 			expect(playButton().dataset.href).toBe(VIDEO);
 			await click(playButton());
