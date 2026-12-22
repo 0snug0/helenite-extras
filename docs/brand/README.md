@@ -18,6 +18,7 @@ Copies of the logo for this repository's README. The masters, with every variant
 | `webapp` | A site made from a sentence, as a tab and then in a browser | `pnpm --filter @helenite/demos record -- --only webapp --publish` |
 | `recipes` | "Dinner, sorted": a recipe asked for, ticked off and counted, then the accent turns orange (with sound) | `pnpm --filter @helenite/demos record -- --only recipes --publish` |
 | `activities` | "Who is where": the kids' week on a board, a widget for today, then a narrow window (with sound) | `pnpm --filter @helenite/demos record -- --only activities --publish` |
+| `groceries` | "Shopping, already done": the week's dinners, a plugin asked for, one question, then the grocery list ticked off (with sound) | `pnpm --filter @helenite/demos record -- --only groceries --publish` |
 | `reactive` | One app in a tab, a side panel and a note, filmed from the real Helenite | `node scripts/demo-reactive.mjs` |
 
 `reactive` starts a second, hidden Helenite with a made-up vault, so your own is not touched. It needs Helenite in `/Applications` (or `HELENITE_APP`) and FFmpeg. The vault, the app and the steps are in `scripts/demo-reactive/`.

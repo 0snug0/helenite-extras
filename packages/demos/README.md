@@ -20,6 +20,7 @@ import { Demo } from "@helenite/demos";
 | `webapp` | A site from a sentence: two pages, a tab, a web build and the page in a browser. Only the tab turns teal |
 | `recipes` | Dinner asked for, the recipe the agent writes, ingredients ticked and the meal counted, then the accent turns orange |
 | `activities` | The kids' week asked for on a Monday to Friday board, a widget with today in the note and side panel, then a narrow window |
+| `groceries` | The week's dinners, a grocery list button asked for, one question, then the side panel list getting ticked |
 
 The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
 
@@ -33,13 +34,13 @@ The package is source only (Preact and `@helenite/ui-kit`): the app that uses it
 
 | Prop | Default | |
 | --- | --- | --- |
-| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget`, `plugin`, `webapp`, `recipes` or `activities` |
+| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget`, `plugin`, `webapp`, `recipes`, `activities` or `groceries` |
 | `loop` | `true` | Start again after the last step |
 | `autoplay` | `true` | Start playing when shown |
 | `controls` | `true` | The play/pause button |
 | `onEnd` | | Called when a demo that does not loop has shown its last step |
 
-The window's height is `--product-demo-height` (300px; `theme`, `widget`, `plugin`, `webapp`, `recipes` and `activities` are 344px).
+The window's height is `--product-demo-height` (300px; `theme`, `widget`, `plugin`, `webapp`, `recipes`, `activities` and `groceries` are 344px).
 
 ## How a demo is written
 

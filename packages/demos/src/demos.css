@@ -21,6 +21,7 @@
 :where(.product-demo[data-demo="activities"]) { --product-demo-height: 344px; }
 /* A recipe over its "Cooked lately" card. */
 :where(.product-demo[data-demo="recipes"]) { --product-demo-height: 344px; }
+:where(.product-demo[data-demo="groceries"]) { --product-demo-height: 344px; }
 /* The snippet wraps in a narrow pane, so this demo's window is taller. :where() lets a page set its own height. */
 :where(.product-demo[data-demo="theme"]) { --product-demo-height: 344px; }
 .product-demo-chips, .product-demo-choices { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }

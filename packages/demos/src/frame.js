@@ -8,9 +8,9 @@
 // `caption`, `head`, `accent`, `narrow` and `rail` stay until a later step changes them. An item is `{ id, kind, … }` (scene.js draws each
 // kind). Nothing here touches the page, so a frame can be worked out for any step, in any order.
 
-/** The frame after steps 0 to `index`: `{ caption, head, accent, narrow, rail, items, fresh }`. `fresh` holds the ids step `index` added or changed. */
+/** The frame after steps 0 to `index`: `{ caption, head, accent, narrow, rail, items, fresh, added }`. `fresh` holds the ids step `index` added or changed, `added` only those it added. */
 export function frameAt(demo, index) {
-	const frame = { caption: "", head: demo.head ?? "", accent: "", narrow: false, rail: { title: "", items: [], active: null, ...demo.rail }, items: [], fresh: new Set() };
+	const frame = { caption: "", head: demo.head ?? "", accent: "", narrow: false, rail: { title: "", items: [], active: null, ...demo.rail }, items: [], fresh: new Set(), added: new Set() };
 	const last = Math.min(index, demo.steps.length - 1);
 	for (let i = 0; i <= last; i++) {
 		const step = demo.steps[i];
@@ -29,7 +29,10 @@ export function frameAt(demo, index) {
 		}
 		for (const item of step.add ?? []) {
 			frame.items = [...frame.items.filter((other) => other.id !== item.id), item];
-			if (now) frame.fresh.add(item.id);
+			if (now) {
+				frame.fresh.add(item.id);
+				frame.added.add(item.id);
+			}
 		}
 	}
 	return frame;

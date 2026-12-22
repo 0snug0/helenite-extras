@@ -6,7 +6,7 @@ const KINDS = ["button", "heading", "text", "checks", "chips", "question", "code
 
 describe("the demos", () => {
 	it("are the ones the designs name", () => {
-		expect(DEMO_NAMES).toEqual(["write", "agent", "queue", "build", "theme", "widget", "plugin", "webapp", "recipes", "activities"]);
+		expect(DEMO_NAMES).toEqual(["write", "agent", "queue", "build", "theme", "widget", "plugin", "webapp", "recipes", "activities", "groceries"]);
 	});
 
 	it.each(DEMO_NAMES)("%s is timed steps of known items", (name) => {
