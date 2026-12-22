@@ -1,0 +1,14 @@
+{
+  "name": "@helenite/link-suggestions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs link-suggestions",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs link-suggestions && vitest run"
+  },
+  "devDependencies": {
+    "obsidian": "1.14.4"
+  }
+}
