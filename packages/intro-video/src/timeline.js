@@ -2,7 +2,7 @@
 // moves is a tween here: no CSS animation, timer or random number, and any moment draws the same whatever came before.
 import { gsap } from "gsap";
 import { letters } from "./draw.js";
-import { DESIGN_PICKED, DURATION, MENU_OPEN, MOMENTS, PICKED, POINTER, POSTER_AT, SCENES, WINDOWS } from "./scenes.js";
+import { DESIGN_PICKED, DURATION, MENU_OPEN, MOMENTS, PICKED, POINTER, POSTER_AT, SCENES, SCHEME_MENU, WINDOWS } from "./scenes.js";
 
 const IN = "power3.out";
 const POP = "back.out(1.6)";
@@ -88,7 +88,7 @@ function point(tl, drawn, targets) {
 			return { x: box.x + box.width * (to === "row" ? 0.3 : 0.5), y: box.y + box.height * 0.6 };
 		};
 		// Measured where the window rests when the pointer is there.
-		const undo = rest(windows[name].el, PLACE[name === "app" ? "close" : "low"]);
+		const undo = rest(windows[name].el, PLACE[{ app: "close", scheme: "right" }[name] ?? "low"]);
 		const spots = moves.map(({ to }) => spot(to));
 		undo();
 		tl.set(pointer, { x: spots[0].x + 260, y: spots[0].y + 220 }, from);
@@ -122,7 +122,7 @@ function say(tl, scene, { stagger = 0.15, wait = 0.05 } = {}) {
 
 /** The timeline. `poster` keeps the menu open beside the finished session, as the poster shows both. */
 export function animate(drawn, { poster = false } = {}) {
-	const { words, windows, menu, stage } = drawn;
+	const { words, windows, menu, schemes, stage } = drawn;
 	const tl = gsap.timeline({ paused: true });
 	const el = (name) => windows[name].el;
 	const picked = windows.app.layers[0].body.querySelectorAll(".hel-list-row")[PICKED];
@@ -133,10 +133,18 @@ export function animate(drawn, { poster = false } = {}) {
 	gsap.set(menu.el, { x: row.x + row.width * 0.3, y: row.y + row.height * 0.75 });
 	const targets = { row: picked, session: menu.items[1], send: windows.queue.layers[0].body.querySelector(".hel-composer button"), first: designs[0], second: designs[1], third: designs[2] };
 
+	// The list of colour schemes hangs under the setting's dropdown.
+	const select = windows.scheme.layers[0].body.querySelector("select");
+	const undo = rest(windows.scheme.el, PLACE.right);
+	const spot = boxIn(select, schemes.el.parentElement);
+	gsap.set(schemes.el, { x: spot.x, y: spot.y + spot.height + 4 });
+	Object.assign(targets, { dropdown: select, dark: schemes.items[1] });
+	undo();
+
 	point(tl, drawn, targets);
 	for (const win of Object.values(windows)) playSteps(tl, win);
 	for (const [name, spec] of Object.entries(WINDOWS)) for (const typed of spec.typed ?? []) type(tl, windows[name], typed);
-	gsap.set([...Object.values(windows).map((w) => w.el), ...Object.values(words).map((w) => w.el), menu.el, drawn.pointer], { autoAlpha: 0 });
+	gsap.set([...Object.values(windows).map((w) => w.el), ...Object.values(words).map((w) => w.el), menu.el, schemes.el, drawn.pointer], { autoAlpha: 0 });
 	for (const win of Object.values(windows)) gsap.set(win.layers.map((l) => l.el), { autoAlpha: 0 });
 
 	for (const scene of Object.values(words)) say(tl, scene);
@@ -163,10 +171,11 @@ export function animate(drawn, { poster = false } = {}) {
 	}
 	tl.to(el("app"), { ...PLACE.left, duration: 0.8, ease: MOVE }, MOMENTS.appAside);
 	enter("session", PLACE.right, MOMENTS.sessionIn, { y: PLACE.right.y, x: PLACE.right.x + 260 });
-	// What the session changed lights up as it arrives.
-	const changed = [...windows.app.layers.at(-1).body.querySelectorAll(".hel-list-row-detail, .hel-list-row-description, .hel-list-row-sub")];
-	tl.fromTo(changed, { opacity: 0, x: -14, color: "#4cc38a" }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: IN }, MOMENTS.changed);
-	tl.to(changed, { color: "#8b98ad", duration: 0.6 }, MOMENTS.changed + 1.4);
+	// What the session changed lights up as it arrives. GSAP needs the colours themselves, so the theme is asked.
+	const theme = (name) => getComputedStyle(stage).getPropertyValue(name).trim();
+	const changed = [...windows.app.layers.at(-1).body.querySelectorAll(".hel-list-row-sub")];
+	tl.fromTo(changed, { opacity: 0, x: -14, color: theme("--color-green") }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: IN }, MOMENTS.changed);
+	tl.to(changed, { color: theme("--text-muted"), duration: 0.6 }, MOMENTS.changed + 1.4);
 	leave("app", at.session.end - 0.25);
 	leave("session", at.session.end - 0.25);
 	// The ticket: an idea, three designs, the picked one built, and the app with it.
@@ -180,6 +189,16 @@ export function animate(drawn, { poster = false } = {}) {
 	const bars = [...windows.result.el.querySelectorAll(".hel-meter-fill")];
 	tl.fromTo(bars, { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.9, stagger: 0.15, ease: IN }, MOMENTS.result + 0.25);
 	leave("result", at.ticket.end - 0.25);
+
+	// The last shot: the built app in the light theme, then the setting turns everything dark.
+	const page = stage.ownerDocument.body;
+	tl.set(page, { className: "is-light" }, MOMENTS.light);
+	enter("themed", PLACE.left, at.theme.start);
+	enter("scheme", PLACE.right, at.theme.start);
+	tl.fromTo(schemes.el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, SCHEME_MENU.from);
+	tl.set(schemes.items[1], { className: "menu-item selected" }, SCHEME_MENU.picked);
+	tl.to(schemes.el, { autoAlpha: 0, duration: 0.12 }, SCHEME_MENU.until);
+	tl.set(page, { className: "" }, MOMENTS.dark);
 
 	tl.set(stage, { opacity: 1 }, DURATION); // the timeline is as long as the video
 	return tl;
