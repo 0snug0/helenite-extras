@@ -39,7 +39,11 @@ export function Video({ demo }) {
 		}
 		if (!NEXT[phase]) return undefined;
 		const [next, ms] = NEXT[phase];
-		const timer = setTimeout(() => setPhase(next), ms);
+		let timer;
+		const wait = () => { timer = setTimeout(() => setPhase(next), ms); };
+		// The marker's time starts once it is painted: a page slow to show would otherwise be filmed without it.
+		if (phase === "marker") requestAnimationFrame(() => requestAnimationFrame(wait));
+		else wait();
 		return () => clearTimeout(timer);
 	}, [phase]);
 
