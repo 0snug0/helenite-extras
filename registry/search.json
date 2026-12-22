@@ -1,0 +1,16 @@
+{
+  "id": "search",
+  "name": "Search",
+  "kind": "plugin",
+  "description": "A search pane that finds words inside your notes, and in past agent sessions when you turn them on. Opens from the address bar's Search notes row and with Cmd+Shift+F.",
+  "author": "Helenite",
+  "categories": [
+    "Productivity"
+  ],
+  "path": "catalog/plugins/search/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
