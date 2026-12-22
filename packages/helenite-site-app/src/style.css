@@ -15,7 +15,7 @@
 .hsite-showcase { --product-demo-height: 240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: var(--size-4-4); align-items: center; min-width: 0; scroll-margin-top: var(--size-4-12); }
 .hsite-showcase-text { display: grid; gap: var(--size-4-2); min-width: 0; overflow-wrap: anywhere; }
 .hsite-showcase-text > h2 { margin: 0; font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
-.hsite-more { justify-self: start; flex-direction: row-reverse; } /* "Read more", then its arrow */
+.hsite-more { justify-self: start; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: var(--size-4-1); } /* "Read more", then its arrow */
 
 /* Changelog: one card per entry. */
 .hsite-changelog .hsite-text { margin: 0; }
