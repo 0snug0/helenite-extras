@@ -27,8 +27,8 @@ describe("the accent step", () => {
 
 	it.each(Object.entries(SNIPPETS))("draws %s with the numbers its snippet shows, light and dark", (name, text) => {
 		const [light, dark] = text.split("\n").filter((line) => line.startsWith("  ")).map((line) => line.slice(2, -2));
-		expect(css).toContain(`\n.product-demo-win[data-accent="${name}"] { ${light} }`);
-		expect(css).toContain(`.theme-dark .product-demo-win[data-accent="${name}"] { ${dark} }`);
-		expect(css).toContain(`body:not(.theme-light) .product-demo-win[data-accent="${name}"] { ${dark} }`);
+		expect(css).toContain(`\n.product-demo [data-accent="${name}"] { ${light} }`);
+		expect(css).toContain(`.theme-dark .product-demo [data-accent="${name}"] { ${dark} }`);
+		expect(css).toContain(`body:not(.theme-light) .product-demo [data-accent="${name}"] { ${dark} }`);
 	});
 });

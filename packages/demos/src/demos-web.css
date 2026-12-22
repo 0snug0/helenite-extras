@@ -1,0 +1,15 @@
+/* The web kinds (scene-web.js): the site as a tab and the same page in a browser frame, side by side. A narrow window
+   has room for one, and shows the browser. */
+:where(.product-demo[data-demo="webapp"]) { --product-demo-height: 344px; }
+.product-demo-body:has(> .product-demo-browser) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: var(--size-4-3); }
+.product-demo-body:has(> .product-demo-browser) > :not(.product-demo-site, .product-demo-browser) { grid-column: 1 / -1; order: -1; }
+.product-demo-page-title { font-weight: var(--font-semibold); }
+.product-demo-site .hel-card-body, .product-demo-browser-page { display: flex; flex-direction: column; gap: var(--size-4-2); }
+.product-demo-browser { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); overflow: hidden; }
+.product-demo-url { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: var(--size-2-2) var(--size-4-2); background: var(--background-secondary); color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.product-demo-browser-page { padding: var(--size-4-2); font-size: var(--font-ui-small); }
+
+@container (width < 480px) {
+	.product-demo-body:has(> .product-demo-browser) { grid-template-columns: minmax(0, 1fr); }
+	.product-demo-body:has(> .product-demo-browser) > .product-demo-site { display: none; }
+}

@@ -4,8 +4,9 @@ import build from "./build.js";
 import plugin from "./plugin.js";
 import queue from "./queue.js";
 import theme from "./theme.js";
+import webapp from "./webapp.js";
 import widget from "./widget.js";
 import write from "./write.js";
 
-export const DEMOS = { write, agent, queue, build, theme, widget, plugin };
+export const DEMOS = { write, agent, queue, build, theme, widget, plugin, webapp };
 export const DEMO_NAMES = Object.keys(DEMOS);

@@ -17,6 +17,7 @@ import { Demo } from "@helenite/demos";
 | `theme` | Recolouring the workspace with a CSS snippet: violet, teal, rose |
 | `widget` | Asking for a widget: it opens in the side panel and in a daily note, then the accent turns orange |
 | `plugin` | A plugin from a sentence: one question, a few lines of code, a reload and its side panel |
+| `webapp` | A site from a sentence: two pages, a tab, a web build and the page in a browser. Only the tab turns teal |
 
 The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
 
@@ -30,13 +31,13 @@ The package is source only (Preact and `@helenite/ui-kit`): the app that uses it
 
 | Prop | Default | |
 | --- | --- | --- |
-| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget` or `plugin` |
+| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget`, `plugin` or `webapp` |
 | `loop` | `true` | Start again after the last step |
 | `autoplay` | `true` | Start playing when shown |
 | `controls` | `true` | The play/pause button |
 | `onEnd` | | Called when a demo that does not loop has shown its last step |
 
-The window's height is `--product-demo-height` (300px; `theme`, `widget` and `plugin` are 344px).
+The window's height is `--product-demo-height` (300px; `theme`, `widget`, `plugin` and `webapp` are 344px).
 
 ## How a demo is written
 
@@ -50,13 +51,13 @@ A demo is data, in `src/demos/<name>.js`: a list of timed steps. Each step chang
 | --- | --- |
 | `ms` | How long the step shows |
 | `caption` | The line in the foot; stays until a later step changes it |
-| `accent` | Recolours the window from this step on: `violet`, `teal`, `rose`, `orange`, or `none` for the theme's own |
+| `accent` | Recolours the window from this step on: `violet`, `teal`, `rose`, `orange`, or `none` for the theme's own. A demo with `accentOn: "<item id>"` recolours only that item |
 | `head`, `rail` | The line above the content, and the side column (`{ items, active }`) |
 | `add` | Items to add: `{ id, kind, … }` |
 | `set` | Changes to items, by id |
 | `remove` | Ids to take away |
 
-`src/frame.js` works out the frame at a step, `src/scene.js` draws each item kind with a design-system part (`chat`, `card`, `button`, `board`, `listRow`, `codeBlock`, `checkList`, `chip`), `src/scene-panels.js` the side panel and widget kinds (styles in `src/demos-panels.css`), and `src/player.js` is the timer. `typeIn(item)` makes the steps that write a line a few words at a time.
+`src/frame.js` works out the frame at a step, `src/scene.js` draws each item kind with a design-system part (`chat`, `card`, `button`, `board`, `listRow`, `codeBlock`, `checkList`, `chip`), `src/scene-panels.js` the side panel and widget kinds (styles in `src/demos-panels.css`), `src/scene-web.js` the site and browser kinds (styles in `src/demos-web.css`), and `src/player.js` is the timer. `typeIn(item)` makes the steps that write a line a few words at a time.
 
 Sample content is made up. Use no real names and nothing from a real vault.
 

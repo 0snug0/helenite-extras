@@ -42,9 +42,9 @@
 	.product-demo-in, .product-demo-typing::after { animation: none; }
 }
 
-/* A step's `accent`: the window in another colour, as a theme snippet would make it. Setting --accent-h alone does
+/* A step's `accent`: the window (or the one item a demo names) in another colour, as a theme snippet would make it. Setting --accent-h alone does
    nothing below `body`, so everything derived from it is declared again here. */
-.product-demo-win[data-accent] {
+.product-demo [data-accent] {
 	--color-accent-hsl: var(--accent-h), var(--accent-s), var(--accent-l);
 	--color-accent: hsl(var(--accent-h), var(--accent-s), var(--accent-l));
 	--color-accent-1: hsl(calc(var(--accent-h) - 3), calc(var(--accent-s) * 1.02), calc(var(--accent-l) * 1.15));
@@ -89,19 +89,19 @@
 	--hel-button-active-bg: var(--interactive-accent);
 	--text-on-accent: var(--color-base-00);
 }
-.product-demo-win[data-accent="violet"] { --accent-h: 262; --accent-s: 60%; --accent-l: 55%; }
-.product-demo-win[data-accent="teal"] { --accent-h: 175; --accent-s: 70%; --accent-l: 32%; }
-.product-demo-win[data-accent="rose"] { --accent-h: 345; --accent-s: 65%; --accent-l: 50%; }
-.product-demo-win[data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 45%; }
+.product-demo [data-accent="violet"] { --accent-h: 262; --accent-s: 60%; --accent-l: 55%; }
+.product-demo [data-accent="teal"] { --accent-h: 175; --accent-s: 70%; --accent-l: 32%; }
+.product-demo [data-accent="rose"] { --accent-h: 345; --accent-s: 65%; --accent-l: 50%; }
+.product-demo [data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 45%; }
 @media (prefers-color-scheme: dark) {
-	body:not(.theme-light) .product-demo-win[data-accent] { --text-accent: var(--color-accent-1); }
-	body:not(.theme-light) .product-demo-win[data-accent="violet"] { --accent-h: 262; --accent-s: 70%; --accent-l: 70%; }
-	body:not(.theme-light) .product-demo-win[data-accent="teal"] { --accent-h: 175; --accent-s: 60%; --accent-l: 55%; }
-	body:not(.theme-light) .product-demo-win[data-accent="rose"] { --accent-h: 345; --accent-s: 70%; --accent-l: 70%; }
-	body:not(.theme-light) .product-demo-win[data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 62%; }
+	body:not(.theme-light) .product-demo [data-accent] { --text-accent: var(--color-accent-1); }
+	body:not(.theme-light) .product-demo [data-accent="violet"] { --accent-h: 262; --accent-s: 70%; --accent-l: 70%; }
+	body:not(.theme-light) .product-demo [data-accent="teal"] { --accent-h: 175; --accent-s: 60%; --accent-l: 55%; }
+	body:not(.theme-light) .product-demo [data-accent="rose"] { --accent-h: 345; --accent-s: 70%; --accent-l: 70%; }
+	body:not(.theme-light) .product-demo [data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 62%; }
 }
-.theme-dark .product-demo-win[data-accent] { --text-accent: var(--color-accent-1); }
-.theme-dark .product-demo-win[data-accent="violet"] { --accent-h: 262; --accent-s: 70%; --accent-l: 70%; }
-.theme-dark .product-demo-win[data-accent="teal"] { --accent-h: 175; --accent-s: 60%; --accent-l: 55%; }
-.theme-dark .product-demo-win[data-accent="rose"] { --accent-h: 345; --accent-s: 70%; --accent-l: 70%; }
-.theme-dark .product-demo-win[data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 62%; }
+.theme-dark .product-demo [data-accent] { --text-accent: var(--color-accent-1); }
+.theme-dark .product-demo [data-accent="violet"] { --accent-h: 262; --accent-s: 70%; --accent-l: 70%; }
+.theme-dark .product-demo [data-accent="teal"] { --accent-h: 175; --accent-s: 60%; --accent-l: 55%; }
+.theme-dark .product-demo [data-accent="rose"] { --accent-h: 345; --accent-s: 70%; --accent-l: 70%; }
+.theme-dark .product-demo [data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 62%; }

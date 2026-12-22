@@ -15,6 +15,7 @@ Copies of the logo for this repository's README. The masters, with every variant
 | `theme` | Recolouring the workspace with a CSS snippet | `pnpm --filter @helenite/demos record -- --only theme --publish` |
 | `widget` | Making a widget by asking for it, then turning the accent orange | `pnpm --filter @helenite/demos record -- --only widget --publish` |
 | `plugin` | Making a plugin from a sentence, to a button in a side panel | `pnpm --filter @helenite/demos record -- --only plugin --publish` |
+| `webapp` | A site made from a sentence, as a tab and then in a browser | `pnpm --filter @helenite/demos record -- --only webapp --publish` |
 | `reactive` | One app in a tab, a side panel and a note, filmed from the real Helenite | `node scripts/demo-reactive.mjs` |
 
 `reactive` starts a second, hidden Helenite with a made-up vault, so your own is not touched. It needs Helenite in `/Applications` (or `HELENITE_APP`) and FFmpeg. The vault, the app and the steps are in `scripts/demo-reactive/`.

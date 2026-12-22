@@ -2,11 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { DEMOS, DEMO_NAMES, durationOf, frameAt, typeIn } from "../src/index.js";
 
-const KINDS = ["button", "heading", "text", "checks", "chips", "question", "code", "app", "message", "system", "board", "ticket", "widget", "sidepanel"];
+const KINDS = ["button", "heading", "text", "checks", "chips", "question", "code", "app", "message", "system", "board", "ticket", "widget", "sidepanel", "site", "browser"];
 
 describe("the demos", () => {
 	it("are the ones the designs name", () => {
-		expect(DEMO_NAMES).toEqual(["write", "agent", "queue", "build", "theme", "widget", "plugin"]);
+		expect(DEMO_NAMES).toEqual(["write", "agent", "queue", "build", "theme", "widget", "plugin", "webapp"]);
 	});
 
 	it.each(DEMO_NAMES)("%s is timed steps of known items", (name) => {
