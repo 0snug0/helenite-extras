@@ -2,14 +2,25 @@
    has room for one, and shows the browser. */
 :where(.product-demo[data-demo="webapp"]) { --product-demo-height: 344px; }
 .product-demo-body:has(> .product-demo-browser) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; column-gap: var(--size-4-3); }
-.product-demo-body:has(> .product-demo-browser) > :not(.product-demo-site, .product-demo-browser) { grid-column: 1 / -1; order: -1; }
+.product-demo-body:has(> .product-demo-browser) > :not(.product-demo-site, .product-demo-browser, .product-demo-phone) { grid-column: 1 / -1; order: -1; }
 .product-demo-page-title { font-weight: var(--font-semibold); }
 .product-demo-site .hel-card-body, .product-demo-browser-page { display: flex; flex-direction: column; gap: var(--size-4-2); }
 .product-demo-browser { border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); overflow: hidden; }
 .product-demo-url { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: var(--size-2-2) var(--size-4-2); background: var(--background-secondary); color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .product-demo-browser-page { padding: var(--size-4-2); font-size: var(--font-ui-small); }
 
+/* The app on a phone, beside the browser: an outline round the same card. */
+:where(.product-demo[data-demo="mobile"]) { --product-demo-height: 344px; }
+.product-demo-body:has(> .product-demo-phone) { grid-template-columns: minmax(0, 1fr) 190px; }
+.product-demo-phone { box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: var(--size-4-2); min-height: 236px; padding: var(--size-4-3) var(--size-4-2); border: 3px solid var(--text-faint); border-radius: calc(var(--radius-xl) * 2); background: var(--background-primary); font-size: var(--font-ui-small); }
+.product-demo-phone .product-demo-choices { justify-content: center; }
+.product-demo-phone-note { text-align: center; color: var(--text-muted); }
+
 @container (width < 480px) {
+	/* The browser over the phone, in a taller window. */
+	.product-demo[data-demo="mobile"] .product-demo-win { height: 520px; }
+	.product-demo-body:has(> .product-demo-phone) { grid-template-columns: minmax(0, 1fr); }
+	.product-demo-phone { justify-self: center; width: 190px; max-width: 100%; }
 	.product-demo-body:has(> .product-demo-browser) { grid-template-columns: minmax(0, 1fr); }
 	.product-demo-body:has(> .product-demo-browser) > .product-demo-site { display: none; }
 }

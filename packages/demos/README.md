@@ -21,6 +21,7 @@ import { Demo } from "@helenite/demos";
 | `recipes` | Dinner asked for, the recipe the agent writes, ingredients ticked and the meal counted, then the accent turns orange |
 | `activities` | The kids' week asked for on a Monday to Friday board, a widget with today in the note and side panel, then a narrow window |
 | `groceries` | The week's dinners, a grocery list button asked for, one question, then the side panel list getting ticked |
+| `mobile` | A concept: a chores app asked for, in a browser and on a phone, then a ticket filed from the phone |
 
 The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
 
@@ -34,13 +35,13 @@ The package is source only (Preact and `@helenite/ui-kit`): the app that uses it
 
 | Prop | Default | |
 | --- | --- | --- |
-| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget`, `plugin`, `webapp`, `recipes`, `activities` or `groceries` |
+| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget`, `plugin`, `webapp`, `recipes`, `activities`, `groceries` or `mobile` |
 | `loop` | `true` | Start again after the last step |
 | `autoplay` | `true` | Start playing when shown |
 | `controls` | `true` | The play/pause button |
 | `onEnd` | | Called when a demo that does not loop has shown its last step |
 
-The window's height is `--product-demo-height` (300px; `theme`, `widget`, `plugin`, `webapp`, `recipes`, `activities` and `groceries` are 344px).
+The window's height is `--product-demo-height` (300px; `theme`, `widget`, `plugin`, `webapp`, `recipes`, `activities`, `groceries` and `mobile` are 344px).
 
 ## How a demo is written
 
@@ -61,7 +62,7 @@ A demo is data, in `src/demos/<name>.js`: a list of timed steps. Each step chang
 | `set` | Changes to items, by id |
 | `remove` | Ids to take away |
 
-`src/frame.js` works out the frame at a step, `src/scene.js` draws each item kind with a design-system part (`chat`, `card`, `button`, `board`, `listRow`, `codeBlock`, `checkList`, `chip`), `src/scene-panels.js` the side panel and widget kinds (styles in `src/demos-panels.css`), `src/scene-web.js` the site and browser kinds (styles in `src/demos-web.css`), and `src/player.js` is the timer. `typeIn(item)` makes the steps that write a line a few words at a time.
+`src/frame.js` works out the frame at a step, `src/scene.js` draws each item kind with a design-system part (`chat`, `card`, `button`, `board`, `listRow`, `codeBlock`, `checkList`, `chip`), `src/scene-panels.js` the side panel and widget kinds (styles in `src/demos-panels.css`), `src/scene-web.js` the site, browser and phone kinds (styles in `src/demos-web.css`), and `src/player.js` is the timer. `typeIn(item)` makes the steps that write a line a few words at a time.
 
 Sample content is made up. Use no real names and nothing from a real vault.
 
