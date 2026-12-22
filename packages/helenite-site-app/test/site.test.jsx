@@ -91,45 +91,45 @@ describe("Helenite Site", () => {
 		expect(cta.dataset.href).toBe("/download/");
 	});
 
-	it("opens on Home: the hero, its demo, three showcases, the use cases and the call to action", async () => {
+	it("opens on Home: the hero, its demo, four showcases, the use cases and the call to action", async () => {
 		await open();
-		expect(h1()).toBe("Your notes, your agents and your apps, in one workspace");
+		expect(h1()).toBe("Plan it, build it, run it, with your agents");
 		const opening = root.querySelector(".hsite-opening");
 		expect([...opening.querySelectorAll("section.hel-hero button")].map((b) => [b.textContent, b.classList.contains("mod-cta"), b.dataset.href])).toEqual([["Get Helenite", true, "/download/"], ["Read the docs", false, "/docs/"]]);
 		expect(opening.querySelector(".hsite-demo .product-demo")).not.toBeNull();
 		const shows = [...root.querySelectorAll(".hsite-page > .hsite-showcase")];
-		expect(shows.map((s) => [s.id, s.querySelector("h2").textContent])).toEqual([["write", "Write"], ["plan-and-ship", "Plan and ship"], ["build-apps", "Build apps"]]);
+		expect(shows.map((s) => [s.id, s.querySelector("h2").textContent])).toEqual([["plan", "Plan the work"], ["build", "Build with agents"], ["run", "Run what you build"], ["write", "Keep your notes"]]);
 		for (const s of shows) {
 			expect(s.querySelector(".hsite-demo .product-demo"), s.id).not.toBeNull();
 			expect(s.querySelector("button.hsite-more").textContent).toBe("Read more");
 			expect(s.querySelector("button.hsite-more").dataset.href).toBe(`/features/#${s.id}`);
 		}
-		expect(root.querySelector(".hsite-page > h2").textContent).toBe("Use cases");
-		expect([...root.querySelectorAll(".hel-column-grid .hel-card-title")].map((t) => t.textContent)).toEqual(["Solo builder", "Writer", "Home lab"]);
-		expect(root.querySelector(".hel-card.is-attention .hel-card-title").textContent).toBe("Build your first app this afternoon");
+		expect(root.querySelector(".hsite-page > h2").textContent).toBe("What you can do with it");
+		expect([...root.querySelectorAll(".hel-column-grid .hel-card-title")].map((t) => t.textContent)).toEqual(["Run a project", "Ship production code", "Apps for yourself", "Apps for other people", "Develop for Helenite", "Automate chores", "A work desk", "Write and think"]);
+		expect(root.querySelector(".hel-card.is-attention .hel-card-title").textContent).toBe("Give your agents a workbench");
 		expect(root.querySelector(".hsite-foot").textContent).toBe("helenite. This page is itself a Helenite app.");
 	});
 
 	it("every demo has a play/pause icon button with a tooltip", async () => {
 		await open();
 		const demos = [...root.querySelectorAll(".product-demo")];
-		expect(demos.length).toBe(4);
+		expect(demos.length).toBe(5);
 		for (const d of demos) {
 			const b = d.querySelector("button.clickable-icon");
 			expect(b.getAttribute("aria-label")).toMatch(/^(Pause|Play) demo$/);
 		}
 	});
 
-	it("Features: a hero, then each group as a showcase with an anchor and its four cards", async () => {
+	it("Features: a hero, then each group as a showcase with an anchor and its cards", async () => {
 		await open({ params: { page: "features" } });
 		expect(h1()).toBe("What Helenite does");
 		const page = root.querySelector(".hsite-page");
 		expect([...page.querySelectorAll(":scope > .hsite-showcase")].map((s) => [s.id, s.querySelector("h2").textContent])).toEqual([
-			["write", "Write"], ["agents", "Agents"], ["plan-and-ship", "Plan and ship"], ["build-apps", "Build apps"],
+			["plan", "Plan the work"], ["build", "Build with agents"], ["run", "Run and share"], ["write", "Write"],
 		]);
 		expect(page.querySelectorAll(".hsite-showcase .product-demo").length).toBe(4);
 		expect(page.querySelectorAll(".hel-column-grid").length).toBe(4);
-		expect(page.querySelectorAll(".hel-column-grid .hel-card").length).toBe(16);
+		expect(page.querySelectorAll(".hel-column-grid .hel-card").length).toBe(11);
 		expect(tabs().find((t) => t.classList.contains("is-active")).textContent).toBe("Features");
 	});
 
@@ -154,7 +154,7 @@ describe("Helenite Site", () => {
 		expect(tab.current).toEqual({ look: "b" });
 		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");
 		expect(compare().getAttribute("aria-pressed")).toBe("true");
-		expect(h1()).toBe("Your notes, your agents and your apps, in one workspace");
+		expect(h1()).toBe("Plan it, build it, run it, with your agents");
 		await click(tabs()[1]);
 		expect(tab.current).toEqual({ look: "b", page: "features" });
 		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");
@@ -164,7 +164,7 @@ describe("Helenite Site", () => {
 		await tab.back();
 		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");
 		await tab.back();
-		expect(h1()).toBe("Your notes, your agents and your apps, in one workspace");
+		expect(h1()).toBe("Plan it, build it, run it, with your agents");
 		await tab.back();
 		expect(root.querySelector(".hsite").className).toBe("hsite");
 	});
@@ -248,7 +248,7 @@ describe("Helenite Site", () => {
 		await tab.back();
 		expect(h1()).toBe("What Helenite does");
 		await tab.back();
-		expect(h1()).toBe("Your notes, your agents and your apps, in one workspace");
+		expect(h1()).toBe("Plan it, build it, run it, with your agents");
 		await tab.forward();
 		expect(tabs().find((t) => t.classList.contains("is-active")).textContent).toBe("Features");
 	});
