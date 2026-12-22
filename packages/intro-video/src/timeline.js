@@ -171,10 +171,11 @@ export function animate(drawn, { poster = false } = {}) {
 	}
 	tl.to(el("app"), { ...PLACE.left, duration: 0.8, ease: MOVE }, MOMENTS.appAside);
 	enter("session", PLACE.right, MOMENTS.sessionIn, { y: PLACE.right.y, x: PLACE.right.x + 260 });
-	// What the session changed lights up as it arrives.
-	const changed = [...windows.app.layers.at(-1).body.querySelectorAll(".hel-list-row-detail, .hel-list-row-description, .hel-list-row-sub")];
-	tl.fromTo(changed, { opacity: 0, x: -14, color: "#4cc38a" }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: IN }, MOMENTS.changed);
-	tl.to(changed, { color: "#8b98ad", duration: 0.6 }, MOMENTS.changed + 1.4);
+	// What the session changed lights up as it arrives. GSAP needs the colours themselves, so the theme is asked.
+	const theme = (name) => getComputedStyle(stage).getPropertyValue(name).trim();
+	const changed = [...windows.app.layers.at(-1).body.querySelectorAll(".hel-list-row-sub")];
+	tl.fromTo(changed, { opacity: 0, x: -14, color: theme("--color-green") }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.12, ease: IN }, MOMENTS.changed);
+	tl.to(changed, { color: theme("--text-muted"), duration: 0.6 }, MOMENTS.changed + 1.4);
 	leave("app", at.session.end - 0.25);
 	leave("session", at.session.end - 0.25);
 	// The ticket: an idea, three designs, the picked one built, and the app with it.

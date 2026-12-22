@@ -8,7 +8,7 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .intro-words { position: absolute; inset: 88px 96px auto; text-align: center; font-size: 77px; font-weight: var(--font-bold); line-height: 1.2; letter-spacing: -0.02em; }
 .intro-words.is-big { inset: 0; display: flex; flex-direction: column; justify-content: center; font-size: 134px; letter-spacing: -0.03em; }
 .intro-words.is-end { inset: 0; display: flex; flex-direction: column; justify-content: center; font-size: 56px; font-weight: var(--font-medium); line-height: 1.4; letter-spacing: -0.01em; }
-.intro-logo { margin-bottom: 72px; }
+.intro-logo { margin-bottom: var(--size-4-18); }
 .intro-logo svg { display: block; height: 180px; margin: auto; }
 
 /* A window, centred on the stage; the timeline moves it from there. */
@@ -36,10 +36,11 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 /* The designs of a ticket, side by side; the picked one gets an outline. */
 .intro-designs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--size-4-2); }
 .intro-designs > * { outline: 2px solid transparent; outline-offset: 1px; }
+/* hel-ignore restyle: the progress list lines its rows up with the meters; only the video has it */
 .intro-progress .hel-list-row { padding-inline: 0; }
 .intro-progress.is-bar { padding-bottom: var(--size-4-2); }
 .intro-progress.is-ring { display: flex; align-items: center; gap: var(--size-4-2); }
 .intro-progress.is-ring .hel-list-row { flex: 1 1 0; min-width: 0; }
-.intro-ring { flex: none; order: -1; width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--interactive-accent) var(--read), var(--background-modifier-border) 0); mask: radial-gradient(closest-side, transparent 62%, #000 64%); }
+.intro-ring { flex: none; order: -1; width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--interactive-accent) var(--read), var(--background-modifier-border) 0); mask: radial-gradient(closest-side, transparent 62%, var(--text-normal) 64%); }
 .intro-progress .hel-meter-label { flex: 1 1 0; min-width: 0; }
 .intro-progress .hel-meter-text { flex: none; min-width: 0; }
