@@ -26,7 +26,7 @@ export function Video({ src, label, alt }) {
 					b.el.dataset.href = src; // a plain link to the file where the page has no script
 				}} deps={[src, label, site]} />}
 			</div>
-			{state === "failed" && <Part draw={(el) => { linkButton(el, { text: "Open the video", href: src, icon: "arrow-up-right" }, site).el.classList.add("hsite-more"); }} deps={[src, site]} />}
+			{state === "failed" && <Part draw={(el) => { linkButton(el, { text: "Open the video", href: src, icon: "external-link" }, site).el.classList.add("hsite-more"); }} deps={[src, site]} />}
 		</div>
 	);
 }
