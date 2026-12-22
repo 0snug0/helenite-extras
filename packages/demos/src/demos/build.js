@@ -16,7 +16,7 @@ export default {
 	steps: [
 		...typeIn({ id: "ask", kind: "message", side: "end", text: "Make a reading list from my Books notes" }, { caption: "Describe the app you want" }),
 		{ ms: 1200, add: [{ id: "scan", kind: "system", icon: "folder-search", text: "Found 3 notes in Books" }] },
-		{ ms: 2400, caption: "It is built from your notes", add: [{ id: "code", kind: "code", title: "Apps/Reading list/src/App.jsx", text: CODE }] },
+		{ ms: 2400, caption: "An agent writes the app", add: [{ id: "code", kind: "code", title: "Apps/Reading list/src/App.jsx", text: CODE }] },
 		{ ms: 1300, add: [{ id: "made", kind: "system", icon: "circle-check", text: "Built Reading list" }] },
 		{
 			ms: 3200,

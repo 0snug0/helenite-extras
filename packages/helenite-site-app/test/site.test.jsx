@@ -98,7 +98,7 @@ describe("Helenite Site", () => {
 		expect([...opening.querySelectorAll("section.hel-hero button")].map((b) => [b.textContent, b.classList.contains("mod-cta"), b.dataset.href])).toEqual([["Get Helenite", true, "/download/"], ["Read the docs", false, "/docs/"]]);
 		expect(opening.querySelector(".hsite-demo .product-demo")).not.toBeNull();
 		const shows = [...root.querySelectorAll(".hsite-page > .hsite-showcase")];
-		expect(shows.map((s) => [s.id, s.querySelector("h2").textContent])).toEqual([["write", "Write"], ["plan-and-ship", "Plan and ship"], ["build-apps", "Build apps"]]);
+		expect(shows.map((s) => [s.id, s.querySelector("h2").textContent])).toEqual([["plan-and-ship", "Plan and ship"], ["build-apps", "Build apps"], ["write", "Write"]]);
 		for (const s of shows) {
 			expect(s.querySelector(".hsite-demo .product-demo"), s.id).not.toBeNull();
 			expect(s.querySelector("button.hsite-more").textContent).toBe("Read more");
@@ -106,7 +106,7 @@ describe("Helenite Site", () => {
 		}
 		expect(root.querySelector(".hsite-page > h2").textContent).toBe("Use cases");
 		expect([...root.querySelectorAll(".hel-column-grid .hel-card-title")].map((t) => t.textContent)).toEqual(["Solo builder", "Writer", "Home lab"]);
-		expect(root.querySelector(".hel-card.is-attention .hel-card-title").textContent).toBe("Build your first app this afternoon");
+		expect(root.querySelector(".hel-card.is-attention .hel-card-title").textContent).toBe("Turn your next idea into a ticket");
 		expect(root.querySelector(".hsite-foot").textContent).toBe("helenite. This page is itself a Helenite app.");
 	});
 

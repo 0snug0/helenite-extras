@@ -1,6 +1,6 @@
 # Helenite Site copy: your agent inside your workflow (HELENITEEX-70)
 
-New wording for the site's Home and Features pages. Please approve the hero, the sections and the related copy. Nothing on the site has changed yet.
+New wording for the site's Home and Features pages. The sections and the related copy are approved. The hero still needs your pick.
 
 ## Don't you think?
 
@@ -8,42 +8,53 @@ Mostly yes. "From your notes" describes where an app's data can come from, not w
 
 Two cautions:
 
-- **"Harness" is our word.** People who use Claude Code every day may know it, many visitors won't. I would put "coding agent" in the title and "harness" in the line under it, next to Claude Code, so the sentence explains it.
+- **"Harness" is our word.** People who use Claude Code every day may know it, many visitors won't. Wherever it appears, "coding agent" or Claude Code should be close by to explain it.
 - **Don't drop notes and apps.** They are where the work lives, so the agent has something to be inside of. They move from the headline to the sections.
-
-I also left "rather than working around a harness" off the page. It argues with a problem the visitor may not know they have.
 
 ## Hero
 
-Revised after your comment: the line under the title now says what you get done, not which button you press.
+You asked for a change to the last version, so here are three different directions. The first is recommended.
 
-Recommended:
+**A. Your point, said directly.** It is the closest to what you wrote on the ticket. The line under the title explains "harness" by naming Claude Code and Codex.
 
 ```mockup
-title: Recommended: "coding agent" in the title
+title: A. With, not around
 width: 900
 height: 230
 <section class="hel-hero">
-  <h1 class="hel-hero-title">Your coding agent, inside your workflow</h1>
-  <p class="hel-hero-lead">Plan work as tickets, start chats that already have the context, and review the results in one place. Works with Claude Code, Codex and other harnesses.</p>
+  <h1 class="hel-hero-title">Work with your harness, not around it</h1>
+  <p class="hel-hero-lead">Helenite brings Claude Code, Codex and other coding agents into the place where you plan, write and build.</p>
   <div class="hel-hero-actions"><button class="hel-button mod-cta">Get Helenite</button><button class="hel-button">Read the docs</button></div>
 </section>
 ```
 
-The alternative is closer to your words, with the same line under it:
+**B. The place.** The calmest of the three, and it needs no special words, but it is less distinctive.
 
 ```mockup
-title: Alternative: "harness" in the title
+title: B. One workspace
 width: 900
 height: 230
 <section class="hel-hero">
-  <h1 class="hel-hero-title">Your harness, inside your workflow</h1>
-  <p class="hel-hero-lead">Plan work as tickets, start chats that already have the context, and review the results in one place. Works with Claude Code, Codex and other harnesses.</p>
+  <h1 class="hel-hero-title">One workspace for you and your coding agents</h1>
+  <p class="hel-hero-lead">Your notes, tickets and apps sit beside Claude Code, Codex and other agents, so every session starts with the context it needs.</p>
   <div class="hel-hero-actions"><button class="hel-button mod-cta">Get Helenite</button><button class="hel-button">Read the docs</button></div>
 </section>
 ```
 
-The page description, which search results show, becomes: "Helenite puts your coding agent inside your workflow: tickets, chats and reviews in one workspace on your Mac."
+**C. The outcome.** It says what you get, but it leans on tickets and says less about chat.
+
+```mockup
+title: C. Idea to shipped
+width: 900
+height: 230
+<section class="hel-hero">
+  <h1 class="hel-hero-title">From idea to shipped, in one workspace</h1>
+  <p class="hel-hero-lead">Write the idea down, let Claude Code, Codex or another coding agent build it, and review the result where you started.</p>
+  <div class="hel-hero-actions"><button class="hel-button mod-cta">Get Helenite</button><button class="hel-button">Read the docs</button></div>
+</section>
+```
+
+The page description, which search results show, becomes "Helenite: " and the line under the chosen title, ending "on your Mac".
 
 ## Sections on Home and Features
 
@@ -73,7 +84,7 @@ Each claim matches the current docs:
 
 ## Related copy
 
-I recommend changing these too, so the docs and demos agree with the site:
+These change too, so the docs and demos agree with the site:
 
 | Where | Now | Proposed |
 |---|---|---|
