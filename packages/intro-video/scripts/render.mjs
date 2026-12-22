@@ -52,7 +52,7 @@ async function renderVideo() {
 		writeFileSync(sound, samples());
 		hyperframes("render", folder, "--fps", String(FPS), "--crf", "18", "--sdr", "-o", silent);
 		// -16 LUFS is the usual loudness for video on the web.
-		run("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", sound, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-t", String(DURATION), "-movflags", "+faststart", video]);
+		run("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", sound, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=out:st=${DURATION - 2.5}:d=2.5`, "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-t", String(DURATION), "-movflags", "+faststart", video]);
 	} finally {
 		rmSync(work, { recursive: true, force: true });
 	}

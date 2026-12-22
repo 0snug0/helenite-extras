@@ -8,16 +8,16 @@ The user watched two renders and asked for changes. Where this section and the r
 
 | | First design | Now |
 |---|---|---|
-| Length | 40 s | 38 s: 64 beats of the music, every scene starting on a bar |
+| Length | 40 s | 41 s: 64 beats of the music, every scene starting on a bar |
 | Opening | Two windows and a terminal, before there was an app | The headline, on screen from the first frame |
 | Story | Two windows, headline, app, session, ticket, end | Headline (4 beats), build the app (12), start a session from it and see the change (16), ticket (24), end (8) |
 | Terminal scene | First | Gone: it asked for the same change as the session scene and showed no result |
 | Ticket | The agent asks a question about dates | The agent draws three designs, you pick one, and that one is built |
 | Ticket words | "Turn an idea into a ticket. The agent asks when it needs you." | "Turn an idea into a ticket. Pick a design, and it gets built." |
 | Motion | Calm fades | Windows and cards pop in, the designs arrive one by one, and what the session changed lights up |
-| Sound | None | An upbeat track, a real keyboard and mouse, all CC0 recordings (credits in `packages/intro-video/README.md`). The words on screen still carry the story when it is muted. |
+| Sound | None | A lo-fi track whose drums start with the first app scene, a real keyboard and mouse, all CC0 recordings (credits in `packages/intro-video/README.md`). The words on screen still carry the story when it is muted. |
 
-The play button's tooltip says 38 seconds. The file has one AAC sound track and is still at most 5 MB.
+The play button's tooltip says 41 seconds. The file has one AAC sound track and is still at most 5 MB.
 
 ## Why
 

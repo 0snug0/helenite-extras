@@ -1,4 +1,4 @@
-// The intro video's plan (src/scenes.js) holds together: the scenes fill the 38 seconds, the words are the planned
+// The intro video's plan (src/scenes.js) holds together: the scenes fill the 41 seconds, the words are the planned
 // ones and short enough, and every step, typed text and pointer move is in its window's time.
 import { describe, expect, it } from "vitest";
 import { frameAt } from "@helenite/demos/frame";
@@ -9,7 +9,7 @@ describe("the intro video", () => {
 		SCENES.forEach((scene, n) => expect(scene.start).toBe(n ? SCENES[n - 1].end : 0));
 		expect(SCENES).toHaveLength(5);
 		expect(SCENES.at(-1).end).toBe(DURATION);
-		expect(DURATION).toBe(38);
+		expect(DURATION).toBe(41);
 	});
 
 	it("starts every scene on a bar of the music", () => {

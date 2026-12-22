@@ -4,11 +4,11 @@
 
 export const SIZE = { width: 1920, height: 1080 };
 export const FPS = 30;
-/** The music is 102 beats a minute, and exactly 64 beats (16 bars) long. */
-export const BPM = 102;
+/** The music is 95 beats a minute. The video is 64 beats (16 bars) of it. */
+export const BPM = 95;
 const beat = (n) => (n * 60) / BPM;
-/** The music, and a moment for its last note. */
-export const DURATION = 38;
+/** Those 64 beats, rounded up to a whole second. */
+export const DURATION = 41;
 /** The moment the poster shows (the session), with the menu open again (timeline.js). */
 export const POSTER_AT = beat(30.5);
 
