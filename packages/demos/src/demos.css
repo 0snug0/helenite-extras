@@ -16,7 +16,7 @@
 .product-demo-head-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .product-demo-heading { font-size: var(--font-ui-large); font-weight: var(--font-semibold); }
 .product-demo-link { color: var(--text-accent); text-decoration: underline; }
-.product-demo-body pre.hel-code-block { white-space: pre-wrap; }
+.product-demo-body pre.hel-code-block { white-space: pre-wrap; overflow-wrap: anywhere; }
 /* The snippet wraps in a narrow pane, so this demo's window is taller. :where() lets a page set its own height. */
 :where(.product-demo[data-demo="theme"]) { --product-demo-height: 344px; }
 .product-demo-chips, .product-demo-choices { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }

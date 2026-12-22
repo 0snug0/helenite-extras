@@ -16,6 +16,7 @@ import { Demo } from "@helenite/demos";
 | `build` | Building an app from notes, then opening it as a tab |
 | `theme` | Recolouring the workspace with a CSS snippet: violet, teal, rose |
 | `widget` | Asking for a widget: it opens in the side panel and in a daily note, then the accent turns orange |
+| `plugin` | A plugin from a sentence: one question, a few lines of code, a reload and its side panel |
 
 The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
 
@@ -29,13 +30,13 @@ The package is source only (Preact and `@helenite/ui-kit`): the app that uses it
 
 | Prop | Default | |
 | --- | --- | --- |
-| `name` | | `write`, `agent`, `queue`, `build`, `theme` or `widget` |
+| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget` or `plugin` |
 | `loop` | `true` | Start again after the last step |
 | `autoplay` | `true` | Start playing when shown |
 | `controls` | `true` | The play/pause button |
 | `onEnd` | | Called when a demo that does not loop has shown its last step |
 
-The window's height is `--product-demo-height` (300px; `theme` and `widget` are 344px).
+The window's height is `--product-demo-height` (300px; `theme`, `widget` and `plugin` are 344px).
 
 ## How a demo is written
 
