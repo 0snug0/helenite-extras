@@ -3302,7 +3302,7 @@ export const GUIDES = [
 								],
 								[
 									"`agent`",
-									"`true` to send messages to the user's agent with `api.agent.ask`, and to draft text with `api.agent.complete`."
+									"`true` to start an agent session with `api.agent.ask`, and to draft text with `api.agent.complete`."
 								],
 								[
 									"`inbox`",
@@ -3592,7 +3592,7 @@ export const GUIDES = [
 								],
 								[
 									"`api.agent.ask(text)`",
-									"`agent: true`; pastes the text into the user's agent session and resolves `true` when it was handed over"
+									"`agent: true`; starts a new agent session with the text as its first prompt and resolves `true` once it started"
 								],
 								[
 									"`api.agent.complete(prompt, { model?, effort? })`",
