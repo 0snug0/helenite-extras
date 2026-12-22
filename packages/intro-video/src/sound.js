@@ -2,7 +2,7 @@
 // says who made them). The times come from scenes.js, so every key and click is heard when it is seen.
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { DURATION, POINTER, WINDOWS } from "./scenes.js";
+import { BPM, DURATION, POINTER, WINDOWS } from "./scenes.js";
 
 export const RATE = 48000;
 const file = (name) => fileURLToPath(new URL(`../sound/${name}`, import.meta.url));
@@ -11,6 +11,14 @@ const PRESSES = [0.96, 1.65, 2, 2.53, 3.06, 3.63, 3.99, 4.34, 4.65, 4.97, 5.49, 
 const CLICKS = [0.11, 1.64, 3.2];
 /** Typing sits under the music: heard, never in front of it. */
 const GAIN = { music: 0.8, key: 0.4, click: 0.75 };
+
+/** The track is shorter than the video: past its end it repeats from 8 bars earlier, which keeps the beat. */
+const LOOP = Math.round(((8 * 4 * 60) / BPM) * RATE);
+export const looped = (side, n) => {
+	let at = n;
+	while (at >= side.length && at >= LOOP) at -= LOOP;
+	return side[at] ?? 0;
+};
 
 /** Every key press and click, with its time in seconds. */
 export function cues() {
@@ -37,7 +45,7 @@ function load(path) {
 export function soundtrack(music = file("music.mp3")) {
 	const track = load(music);
 	const sounds = { key: load(file("keys.mp3")), click: load(file("clicks.mp3")) };
-	const mix = track.map((side) => Float32Array.from({ length: DURATION * RATE }, (_, n) => (side[n] ?? 0) * GAIN.music));
+	const mix = track.map((side) => Float32Array.from({ length: DURATION * RATE }, (_, n) => looped(side, n) * GAIN.music));
 	const loudest = Object.fromEntries(Object.entries(sounds).map(([kind, sides]) => [kind, sides[0].reduce((most, v) => Math.max(most, Math.abs(v)), 0)]));
 	cues().forEach(({ kind, at }, n) => {
 		const starts = kind === "key" ? PRESSES : CLICKS;

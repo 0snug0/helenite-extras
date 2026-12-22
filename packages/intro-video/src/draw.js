@@ -1,11 +1,11 @@
 // Draws the whole video at load: every scene's words and every step of every window, all of them hidden. Windows are
 // the demos' (packages/demos), so they look like the site's; the kinds only the video has are drawn here from
 // design-system parts. Returns the elements timeline.js moves.
-import { card, composer, listRow, meter, renderIcon } from "@helenite/ui-kit";
+import { card, composer, dropdown, field, listRow, meter, renderIcon } from "@helenite/ui-kit";
 import { frameAt } from "@helenite/demos/frame";
 import { drawBody, drawRail } from "@helenite/demos/scene";
 import logo from "../../../docs/brand/helenite-logo-dark.svg";
-import { MENU, SCENES, WINDOWS } from "./scenes.js";
+import { MENU, SCENES, SCHEMES, WINDOWS } from "./scenes.js";
 
 const el = (parent, cls, text) => {
 	const node = parent.ownerDocument.createElement("div");
@@ -34,6 +34,11 @@ const KINDS = {
 		const row = el(parent, "intro-designs");
 		for (const design of item.designs) drawProgress(row, design);
 		return row;
+	},
+	setting(parent, item) {
+		const box = card(parent, { compact: true });
+		dropdown(field(box.body, { label: item.title }).control, { options: item.options, value: item.value });
+		return box.el;
 	},
 	context(parent, item) {
 		const box = card(parent, { title: item.title, icon: item.icon, compact: true });
@@ -95,9 +100,9 @@ function drawWords(stage, scene) {
 }
 
 /** The app's own menu, as its context menu draws one: over the window and not cut by it. */
-function drawMenu(host) {
+function drawMenu(host, entries) {
 	const menu = el(el(host, "intro-over"), "menu intro-menu");
-	const items = MENU.map(({ text, icon }) => {
+	const items = entries.map(({ text, icon }) => {
 		const item = el(menu, "menu-item");
 		renderIcon(el(item, "menu-item-icon"), icon);
 		el(item, "menu-item-title", text);
@@ -109,8 +114,9 @@ function drawMenu(host) {
 export function draw(stage) {
 	const words = Object.fromEntries(SCENES.map((scene) => [scene.id, drawWords(stage, scene)]));
 	const windows = Object.fromEntries(Object.entries(WINDOWS).map(([name, spec]) => [name, drawWindow(stage, name, spec)]));
-	const menu = drawMenu(windows.app.el);
+	const menu = drawMenu(windows.app.el, MENU);
+	const schemes = drawMenu(windows.scheme.el, SCHEMES.map(({ value, text }) => ({ text, icon: value === "light" ? "sun" : "moon" })));
 	const pointer = el(stage, "intro-pointer");
 	renderIcon(pointer, "mouse-pointer-2");
-	return { stage, words, windows, menu, pointer };
+	return { stage, words, windows, menu, schemes, pointer };
 }
