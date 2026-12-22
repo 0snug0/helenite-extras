@@ -23,7 +23,6 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .intro-window :is(.hel-board, .hel-board-list) { overflow: visible; }
 
 /* Menlo by name: the renderer swaps the theme's `ui-monospace` for a proportional face. */
-.intro-term { font-family: Menlo, monospace; font-size: var(--font-ui-medium); line-height: var(--line-height-normal); color: var(--text-muted); }
 .intro-word { white-space: nowrap; }
 .intro-typed { position: relative; }
 .intro-caret { position: absolute; inset: 0 auto auto 0; width: 1px; height: 1.2em; background: currentColor; }

@@ -1,6 +1,6 @@
 # @helenite/intro-video
 
-Helenite's 48-second intro video: with music and typing sounds, 1920 by 1080, dark. It is a [HyperFrames](https://hyperframes.heygen.com) composition drawn from design-system parts and the product demos of `packages/demos`, with made-up books. It is not a screen recording, so nothing private can be in it.
+Helenite's 38-second intro video: with music and typing sounds, 1920 by 1080, dark. It is a [HyperFrames](https://hyperframes.heygen.com) composition drawn from design-system parts and the product demos of `packages/demos`, with made-up books. It is not a screen recording, so nothing private can be in it.
 
 | File | What it holds |
 | --- | --- |
@@ -30,4 +30,12 @@ To look at moments without rendering: `npx hyperframes@0.10.60 snapshot out/vide
 
 ## Sound
 
-`src/sound.js` makes the music, key presses, clicks and chimes from arithmetic: no samples and no downloads, so there is no licence to clear. Key presses and clicks take their times from `src/scenes.js`, so they follow the picture. `render` mixes the sound in with FFmpeg at -16 LUFS. All the words are on screen, so the video also works muted.
+`src/sound.js` puts three recordings together, at the times in `src/scenes.js`: keys while something is typed, a click for each press of the pointer, and the music under it all. The scenes are timed in beats of the music (102 a minute), so each one starts on a bar. `render` mixes it with FFmpeg at -16 LUFS. All the words are on screen, so the video also works muted.
+
+The recordings in `sound/` are all [CC0](https://creativecommons.org/publicdomain/zero/1.0/): free to use and share, no credit needed. Thanks all the same to:
+
+| File | Recording | By |
+|---|---|---|
+| `music.mp3` | [Tropicorp Advertisement](https://freesound.org/people/code_box/sounds/561190/) | code_box |
+| `keys.mp3` | [Mechanical keyboard typing (slow, individual keys)](https://freesound.org/people/mccreery/sounds/509171/) | mccreery |
+| `clicks.mp3` | [Mouse Clicks](https://freesound.org/people/Ezcah/sounds/208204/) | Ezcah |

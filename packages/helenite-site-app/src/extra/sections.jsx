@@ -27,7 +27,7 @@ function Opening({ video, title, lead, action, href, secondary, secondaryHref })
 				if (action && href) linkButton(h.actions, { text: action, href, variant: "primary" }, site);
 				if (secondary && secondaryHref) linkButton(h.actions, { text: secondary, href: secondaryHref }, site);
 			}} deps={[title, lead, action, href, secondary, secondaryHref, site]} />
-			{video && <Video src={video} label="Play the intro (48 seconds)" alt="Helenite: a reading list app beside the agent session that was started from it" />}
+			{video && <Video src={video} label="Play the intro (38 seconds)" alt="Helenite: a reading list app beside the agent session that was started from it" />}
 		</section>
 	);
 }

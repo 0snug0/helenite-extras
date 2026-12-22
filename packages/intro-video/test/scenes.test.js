@@ -1,13 +1,19 @@
-// The intro video's plan (src/scenes.js) holds together: the scenes fill the 48 seconds, the words are the planned
+// The intro video's plan (src/scenes.js) holds together: the scenes fill the 38 seconds, the words are the planned
 // ones and short enough, and every step, typed text and pointer move is in its window's time.
 import { describe, expect, it } from "vitest";
 import { frameAt } from "@helenite/demos/frame";
-import { DURATION, POINTER, POSTER_AT, SCENES, WINDOWS } from "../src/scenes.js";
+import { BPM, DURATION, POINTER, POSTER_AT, SCENES, WINDOWS } from "../src/scenes.js";
 
 describe("the intro video", () => {
-	it("has six scenes, one after the other, from the first second to the last", () => {
-		expect(SCENES.map((s) => [s.start, s.end])).toEqual([[0, 4], [4, 12], [12, 18], [18, 28], [28, 44], [44, DURATION]]);
-		expect(DURATION).toBe(48);
+	it("has five scenes, one after the other, from the first second to the last", () => {
+		SCENES.forEach((scene, n) => expect(scene.start).toBe(n ? SCENES[n - 1].end : 0));
+		expect(SCENES).toHaveLength(5);
+		expect(SCENES.at(-1).end).toBe(DURATION);
+		expect(DURATION).toBe(38);
+	});
+
+	it("starts every scene on a bar of the music", () => {
+		for (const { start } of SCENES) expect((start * BPM) / 60 / 4).toBeCloseTo(Math.round((start * BPM) / 60 / 4), 6);
 	});
 
 	it("says what was planned, in two lines at most", () => {
@@ -15,7 +21,6 @@ describe("the intro video", () => {
 		expect(SCENES.map((s) => s.lines.join(" "))).toEqual([
 			"Work with your harness, not around it",
 			"Describe a small app. Open it in a tab.",
-			"Your work is in one window. Your agent is in another.",
 			"Start a session from what you are looking at",
 			"Turn an idea into a ticket. Pick a design, and it gets built.",
 			"Claude Code, Codex and other coding agents, in the place where you plan, write and build.",

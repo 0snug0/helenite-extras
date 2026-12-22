@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DURATION, FPS, POSTER_AT, SIZE } from "../src/scenes.js";
-import { wav } from "../src/sound.js";
+import { samples } from "../src/sound.js";
 import { writePage } from "./build.mjs";
 
 const HYPERFRAMES = "hyperframes@0.10.60";
@@ -48,11 +48,11 @@ async function renderVideo() {
 	const work = mkdtempSync(join(tmpdir(), "helenite-intro-"));
 	try {
 		const silent = join(work, "silent.mp4");
-		const sound = join(work, "sound.wav");
-		writeFileSync(sound, wav());
+		const sound = join(work, "sound.f32");
+		writeFileSync(sound, samples());
 		hyperframes("render", folder, "--fps", String(FPS), "--crf", "18", "--sdr", "-o", silent);
 		// -16 LUFS is the usual loudness for video on the web.
-		run("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, "-i", sound, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-t", String(DURATION), "-movflags", "+faststart", video]);
+		run("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", sound, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-t", String(DURATION), "-movflags", "+faststart", video]);
 	} finally {
 		rmSync(work, { recursive: true, force: true });
 	}

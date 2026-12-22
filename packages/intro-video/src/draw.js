@@ -35,7 +35,6 @@ const KINDS = {
 		for (const design of item.designs) drawProgress(row, design);
 		return row;
 	},
-	terminal: (parent, item) => el(parent, "intro-term", item.text),
 	context(parent, item) {
 		const box = card(parent, { title: item.title, icon: item.icon, compact: true });
 		box.body.textContent = item.text;

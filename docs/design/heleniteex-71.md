@@ -2,21 +2,22 @@
 
 A 40-second video, silent with on-screen text, that opens the site and the README and can be posted as it is. Please approve the storyboard, the sound and where it goes. Nothing has been rendered yet.
 
-## Changed after the first video
+## Changed after the first two videos
 
-The user watched the first render and asked for three changes. Where this section and the rest of the document differ, this section holds.
+The user watched two renders and asked for changes. Where this section and the rest of the document differ, this section holds.
 
 | | First design | Now |
 |---|---|---|
-| Length | 40 s | 48 s |
-| Opening | Two windows and a terminal, before there was an app | The headline, on screen from the first frame (0 to 4 s) |
-| Story | Two windows, headline, app, session, ticket, end | Headline, build the app (4 to 12 s), your work in one window and your agent in another (12 to 18 s), start a session from the app (18 to 28 s), ticket (28 to 44 s), end (44 to 48 s) |
-| Terminal text | "In my reading list app, the page with the books, the second row..." | "In my reading list app, on the page that lists the books, show the author under each title" |
+| Length | 40 s | 38 s: 64 beats of the music, every scene starting on a bar |
+| Opening | Two windows and a terminal, before there was an app | The headline, on screen from the first frame |
+| Story | Two windows, headline, app, session, ticket, end | Headline (4 beats), build the app (12), start a session from it and see the change (16), ticket (24), end (8) |
+| Terminal scene | First | Gone: it asked for the same change as the session scene and showed no result |
 | Ticket | The agent asks a question about dates | The agent draws three designs, you pick one, and that one is built |
 | Ticket words | "Turn an idea into a ticket. The agent asks when it needs you." | "Turn an idea into a ticket. Pick a design, and it gets built." |
-| Sound | None | Music, typing, clicks and chimes, made by a script in `packages/intro-video` with nothing downloaded or uploaded. The words on screen still carry the story when it is muted. |
+| Motion | Calm fades | Windows and cards pop in, the designs arrive one by one, and what the session changed lights up |
+| Sound | None | An upbeat track, a real keyboard and mouse, all CC0 recordings (credits in `packages/intro-video/README.md`). The words on screen still carry the story when it is muted. |
 
-The play button's tooltip says 48 seconds. The file has one AAC sound track and is still at most 5 MB.
+The play button's tooltip says 38 seconds. The file has one AAC sound track and is still at most 5 MB.
 
 ## Why
 

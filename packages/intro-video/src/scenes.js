@@ -1,21 +1,24 @@
-// The intro video as data: what each scene says, when it says it, and what its windows show. Times are seconds from the
-// start of the video. A window is a demo (packages/demos: `{ head, rail, steps }`), except that a step has `at`, the
+// The intro video as data: what each scene says, when it says it, and what its windows show. Times are in beats
+// of the music (`beat`), so everything lands on it; the numbers that come out are seconds from the start. A window is a demo (packages/demos: `{ head, rail, steps }`), except that a step has `at`, the
 // second it happens, instead of how long it stays. draw.js draws every step once, and timeline.js shows them in turn.
 
 export const SIZE = { width: 1920, height: 1080 };
 export const FPS = 30;
-export const DURATION = 48;
+/** The music is 102 beats a minute, and exactly 64 beats (16 bars) long. */
+export const BPM = 102;
+const beat = (n) => (n * 60) / BPM;
+/** The music, and a moment for its last note. */
+export const DURATION = 38;
 /** The moment the poster shows (the session), with the menu open again (timeline.js). */
-export const POSTER_AT = 27;
+export const POSTER_AT = beat(30.5);
 
 /** The words on the screen, one entry per scene. `lines` are drawn one under the other. */
 export const SCENES = [
-	{ id: "line", start: 0, end: 4, big: true, lines: ["Work with your harness,", "not around it"] },
-	{ id: "build", start: 4, end: 12, lines: ["Describe a small app. Open it in a tab."] },
-	{ id: "problem", start: 12, end: 18, lines: ["Your work is in one window.", "Your agent is in another."] },
-	{ id: "session", start: 18, end: 28, lines: ["Start a session from what you are looking at"] },
-	{ id: "ticket", start: 28, end: 44, lines: ["Turn an idea into a ticket.", "Pick a design, and it gets built."] },
-	{ id: "end", start: 44, end: 48, logo: true, lines: ["Claude Code, Codex and other coding agents,", "in the place where you plan, write and build."] },
+	{ id: "line", start: 0, end: beat(4), big: true, lines: ["Work with your harness,", "not around it"] },
+	{ id: "build", start: beat(4), end: beat(16), lines: ["Describe a small app. Open it in a tab."] },
+	{ id: "session", start: beat(16), end: beat(32), lines: ["Start a session from what you are looking at"] },
+	{ id: "ticket", start: beat(32), end: beat(56), lines: ["Turn an idea into a ticket.", "Pick a design, and it gets built."] },
+	{ id: "end", start: beat(56), end: DURATION, logo: true, lines: ["Claude Code, Codex and other coding agents,", "in the place where you plan, write and build."] },
 ];
 
 // The books and their authors are made up.
@@ -50,39 +53,33 @@ export const WINDOWS = {
 		head: "New app",
 		rail: { title: "Apps", items: ["Habits"], active: null },
 		steps: [
-			{ at: 4, add: [{ id: "ask", kind: "message", side: "end", text: "Make a reading list app" }] },
-			{ at: 6.8, add: [{ id: "work", kind: "message", ...AGENT, text: "Building it now." }] },
-			{ at: 8.3, remove: ["work"], add: [{ id: "made", kind: "system", icon: "circle-check", text: "Built Reading list" }] },
-			{ at: 9, rail: { items: ["Habits", "Reading list"], active: "Reading list" }, add: [app()] },
-			{ at: 10.6, head: "Reading list", remove: ["ask", "made"] },
+			{ at: beat(4), add: [{ id: "ask", kind: "message", side: "end", text: "Make a reading list app" }] },
+			{ at: beat(8), add: [{ id: "work", kind: "message", ...AGENT, text: "Building it now." }] },
+			{ at: beat(9.5), remove: ["work"], add: [{ id: "made", kind: "system", icon: "circle-check", text: "Built Reading list" }] },
+			{ at: beat(11), rail: { items: ["Habits", "Reading list"], active: "Reading list" }, add: [app()] },
+			{ at: beat(13), head: "Reading list", remove: ["ask", "made"] },
 		],
-		typed: [{ id: "ask", at: 4.9, for: 1.4 }],
-	},
-	work: { head: "Reading list", steps: [{ at: 12, add: [app()] }] },
-	terminal: {
-		head: "Terminal",
-		steps: [{ at: 12, add: [{ id: "prompt", kind: "terminal", text: "> In my reading list app, on the page that lists the books, show the author under each title" }] }],
-		typed: [{ id: "prompt", at: 13.4, for: 3.4 }],
+		typed: [{ id: "ask", at: beat(5), for: beat(2.25) }],
 	},
 	app: {
 		head: "Reading list",
-		steps: [{ at: 18, add: [app()] }, { at: 25.4, set: { app: app((n) => AUTHORS[n]) } }],
+		steps: [{ at: beat(16), add: [app()] }, { at: beat(27), set: { app: app((n) => AUTHORS[n]) } }],
 	},
 	session: {
 		head: "Agent session",
 		steps: [
-			{ at: 21.9, add: [{ id: "from", kind: "context", title: "Reading list", icon: "layout-grid", text: BOOKS[PICKED].title }] },
-			{ at: 22.8, add: [{ id: "ask", kind: "message", side: "end", text: "Show the author here" }] },
-			{ at: 25.4, add: [{ id: "done", kind: "message", ...AGENT, text: "Added the author under each title." }] },
+			{ at: beat(22), add: [{ id: "from", kind: "context", title: "Reading list", icon: "layout-grid", text: BOOKS[PICKED].title }] },
+			{ at: beat(23), add: [{ id: "ask", kind: "message", side: "end", text: "Show the author here" }] },
+			{ at: beat(27), add: [{ id: "done", kind: "message", ...AGENT, text: "Added the author under each title." }] },
 		],
-		typed: [{ id: "ask", at: 22.9, for: 1.3 }],
+		typed: [{ id: "ask", at: beat(23.25), for: beat(2.25) }],
 	},
 	queue: {
 		head: "Work queue",
 		rail: { title: "Queue", items: ["Board", "Needs you", "Done"], active: "Board" },
 		steps: [
 			{
-				at: 28,
+				at: beat(32),
 				add: [
 					BOARD,
 					{ id: "tags", kind: "ticket", lane: "next", title: "Tidy the tag list" },
@@ -90,25 +87,27 @@ export const WINDOWS = {
 					{ id: "add", kind: "composer", title: "Add a ticket", icon: "ticket-plus", text: TICKET },
 				],
 			},
-			{ at: 31, remove: ["add"], add: [{ id: "idea", kind: "ticket", lane: "next", title: TICKET }] },
-			{ at: 31.8, set: { idea: { lane: "doing", chip: { text: "Drawing", tone: "accent", icon: "bot" } } } },
-			{ at: 33.1, set: { idea: { tone: "warning", chip: { text: "Needs you", tone: "warning", icon: "circle-help" } } } },
-			{ at: 34, head: `${TICKET} · Pick a design`, rail: { active: "Needs you" }, remove: ["board"], add: [{ id: "designs", kind: "designs", designs: DESIGNS }] },
-			{ at: 38.2, head: "Work queue", rail: { active: "Board" }, remove: ["designs"], add: [BOARD], set: { idea: { tone: "default", chip: { text: "Building", tone: "accent", icon: "bot" } } } },
-			{ at: 39.4, set: { idea: { lane: "done", chip: { text: "Merged", tone: "success", icon: "git-merge" } } } },
+			{ at: beat(36.5), remove: ["add"], add: [{ id: "idea", kind: "ticket", lane: "next", title: TICKET }] },
+			{ at: beat(38), set: { idea: { lane: "doing", chip: { text: "Drawing", tone: "accent", icon: "bot" } } } },
+			{ at: beat(40), set: { idea: { tone: "warning", chip: { text: "Needs you", tone: "warning", icon: "circle-help" } } } },
+			{ at: beat(41.5), head: `${TICKET} · Pick a design`, rail: { active: "Needs you" }, remove: ["board"], add: [{ id: "designs", kind: "designs", designs: DESIGNS }] },
+			{ at: beat(48), head: "Work queue", rail: { active: "Board" }, remove: ["designs"], add: [BOARD], set: { idea: { tone: "default", chip: { text: "Building", tone: "accent", icon: "bot" } } } },
+			{ at: beat(50), set: { idea: { lane: "done", chip: { text: "Merged", tone: "success", icon: "git-merge" } } } },
 		],
-		typed: [{ id: "add", at: 28.8, for: 1.6 }],
+		typed: [{ id: "add", at: beat(33), for: beat(2.75) }],
 	},
-	result: { head: "Reading list", rail: { title: "Apps", items: ["Habits", "Reading list"], active: "Reading list" }, steps: [{ at: 41, add: [progress("app", "Reading list", "bar")] }] },
+	result: { head: "Reading list", rail: { title: "Apps", items: ["Habits", "Reading list"], active: "Reading list" }, steps: [{ at: beat(52), add: [progress("app", "Reading list", "bar")] }] },
 };
 
 /** When the pointer is where: it moves to `to` (a name timeline.js knows) and, with `click`, presses at that moment. */
 export const POINTER = [
-	{ window: "app", from: 18.9, moves: [{ at: 19.7, to: "row", click: true }, { at: 20.7, to: "session" }, { at: 21.5, to: "session", click: true }], until: 21.9 },
-	{ window: "queue", from: 30.2, moves: [{ at: 30.8, to: "send", click: true }], until: 31.2 },
-	{ window: "queue", from: 34.8, moves: [{ at: 35.6, to: "third" }, { at: 36.4, to: "second" }, { at: 37.2, to: "first", click: true }], until: 37.9 },
+	{ window: "app", from: beat(17), moves: [{ at: beat(18), to: "row", click: true }, { at: beat(19.75), to: "session" }, { at: beat(21), to: "session", click: true }], until: beat(21.5) },
+	{ window: "queue", from: beat(35), moves: [{ at: beat(36), to: "send", click: true }], until: beat(36.6) },
+	{ window: "queue", from: beat(42), moves: [{ at: beat(43), to: "third" }, { at: beat(44.5), to: "second" }, { at: beat(46), to: "first", click: true }], until: beat(47) },
 ];
 /** The menu on the picked book: open from the first click until the second. */
-export const MENU_OPEN = { from: 19.75, picked: 20.6, until: 21.65 };
+export const MENU_OPEN = { from: beat(18.05), picked: beat(19.6), until: beat(21.2) };
 /** The picked design is marked from the click on. */
-export const DESIGN_PICKED = 37.25;
+export const DESIGN_PICKED = beat(46);
+/** What the rest of timeline.js times: when windows come, go and move. */
+export const MOMENTS = { appAside: beat(21.5), sessionIn: beat(22), changed: beat(27), designs: beat(41.5), queueOut: beat(51.5), result: beat(52), nudge: [beat(2), beat(60)] };
