@@ -1,6 +1,6 @@
 # Redo the demo videos (HELENITEEX-87)
 
-Four short videos of everyday family jobs, each with a title card, a framed window, one big caption and sound. They replace the five old ones. I need your approval of the screens and decisions below.
+Five short videos (four everyday family jobs, and one app on web and iPhone), each with a title card, a framed window, one big caption and sound. They replace the old ones. I need your approval of the screens and decisions below.
 
 ## Why
 
@@ -8,7 +8,7 @@ The first videos did not land: no border or title, weak captions, no sound, and 
 
 ## Engineering review
 
-**Approach.** Keep the scripted demo engine (`packages/demos`) and draw all four stories with it. Add the title card, frame, caption bar and sound to the recorder only, so the demos on the site and docs stay silent and unchanged.
+**Approach.** Keep the scripted demo engine (`packages/demos`) and draw all five stories with it. Add the title card, frame, caption bar and sound to the recorder only, so the demos on the site and docs stay silent and unchanged.
 
 Not chosen: filming the real app, as the old `reactive` video did. It needs a working app, widget, plugin and web export for each story, and a Mac to re-film.
 
@@ -18,7 +18,7 @@ Not chosen: filming the real app, as the old `reactive` video did. It needs a wo
 | Narrow moment | A step key `narrow` shrinks the window to 300px; its own width rules apply | `src/frame.js`, `src/Demo.jsx`, `src/demos.css` |
 | Sound | New `scripts/sound.mjs` makes the music and effects from numbers; no sound files | `scripts/encode.mjs` (AAC track) |
 | Sync | The page flashes a marker colour and logs when each step is drawn; the recorder cuts the video at the marker, so sounds land on their frames | `scripts/record.mjs` |
-| Cleanup | Delete demos `theme`, `widget`, `plugin`, `webapp`, the `reactive` script and test, and the 10 old files. The site and docs use none of them | `src/demos/`, `scripts/demo-reactive*`, `docs/brand/` |
+| Cleanup (HELENITEEX-92) | Delete demos `theme`, `widget`, `plugin`, `webapp`, the `reactive` script and test, and the 10 old files. The site and docs use none of them | `src/demos/`, `scripts/demo-reactive*`, `docs/brand/` |
 
 **Risks**
 
@@ -43,13 +43,13 @@ Not chosen: filming the real app, as the old `reactive` video did. It needs a wo
 | Sound | Calm generated music, quiet key ticks while typing, a soft pop when something appears, a short chime at the end. Fades in and out |
 | Where each old feature goes | Accent colour: recipes. Widget and narrow width: kids' week. Plugin: groceries. Web export: chores and bills |
 | Names | Made up: Mia and Leo |
-| Files | `recipes`, `activities`, `groceries`, `chores`, each `-light.mp4` and `-dark.mp4` in `docs/brand/demos/` |
+| Files | `recipes`, `activities`, `groceries`, `chores`, `mobile`, each `-light.mp4` and `-dark.mp4` in `docs/brand/demos/` |
 
 ## Design
 
 Frames are drawn at half video size; the recording doubles them.
 
-### Title card (all four)
+### Title card (all five)
 
 ```mockup
 title: Title card (video frame)
@@ -415,19 +415,202 @@ height: 388
 <div class="stage"><div class="win slim"><div class="body"><div class="web"><div class="url">ourhome.example</div><div><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Chores</div></div><div class="hel-card-body"><div class="hel-check-list"><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Bins out, Leo</span></span></label><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Feed the cat, Mia</span></span></label><label class="hel-check"><input type="checkbox"><span class="hel-check-body"><span class="hel-check-text">Laundry, Dad</span></span></label></div></div></div></div></div></div></div><div class="cap">Share it as a web page for the family</div></div>
 ```
 
+### Web and iPhone: "One app, two screens" (HELENITEEX-93)
+
+**Helenite cannot do what was described yet.** It cannot run or show an iOS simulator, or file a ticket from inside one. I searched the app's code and found no such feature. What works today: a published app opens in a browser and in Helenite's iPhone app, and tickets are filed in the work queue on the computer.
+
+Recommended: film that. Ask for the chores app, publish it, show it in the browser and the iPhone app, then file a ticket for what looked wrong.
+
+```mockup
+title: Web and iPhone (video frame)
+width: 640
+height: 388
+<style>
+.stage{box-sizing:border-box;height:360px;display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-4);background:var(--background-secondary-alt);color:var(--text-normal);overflow:hidden}
+.title{align-items:center;justify-content:center;text-align:center;gap:var(--size-4-3);background:var(--background-primary)}
+.title svg{height:28px}
+.title h1{margin:0;font-size:var(--h1-size)}
+.title p{margin:0;color:var(--text-muted);font-size:var(--font-ui-large)}
+.win{flex:1;min-height:0;display:flex;border:2px solid var(--background-modifier-border);border-radius:var(--radius-l);overflow:hidden;background:var(--background-primary)}
+.win.slim{width:300px;align-self:center}
+.rail{flex:0 0 112px;display:flex;flex-direction:column;gap:var(--size-2-3);padding:var(--size-4-2);background:var(--background-secondary);font-size:var(--font-ui-smaller);color:var(--text-muted)}
+.rail b{color:var(--text-faint)}.rail .on{color:var(--text-normal);font-weight:var(--font-semibold)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3);overflow:hidden;font-size:var(--font-ui-small)}
+.body>*{flex:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-2);background:var(--background-secondary);border-left:1px solid var(--background-modifier-border);font-size:var(--font-ui-small)}
+.cap{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:var(--size-4-2) var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-primary);font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.h{font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.chips{display:flex;gap:var(--size-4-2);flex-wrap:wrap}
+.week{--hel-board-lane-width:calc((100% - 4 * var(--size-4-1))/5);--hel-board-gap:var(--size-4-1);flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--size-4-2)}
+.url{padding:var(--size-2-2) var(--size-4-2);background:var(--background-secondary);color:var(--text-muted);font-size:var(--font-ui-smaller)}
+.web{border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);overflow:hidden}
+.web>div:last-child{padding:var(--size-4-2)}
+</style><style>.pair{display:flex;gap:var(--size-4-3);align-items:flex-start}.pair>.web{flex:1;min-width:0}.phone{flex:0 0 170px;height:236px;box-sizing:border-box;border:3px solid var(--text-faint);border-radius:28px;padding:var(--size-4-3) var(--size-4-2);background:var(--background-primary);overflow:hidden}.cap{white-space:normal}</style>
+<div class="stage"><div class="win"><div class="body"><div class="pair"><div class="web"><div class="url">ourhome.example</div><div><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Chores</div></div><div class="hel-card-body"><div class="hel-check-list"><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Bins out, Leo</span></span></label><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Feed the cat, Mia</span></span></label><label class="hel-check"><input type="checkbox"><span class="hel-check-body"><span class="hel-check-text">Laundry, Dad</span></span></label></div></div></div></div></div><div class="phone"><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Chores</div></div><div class="hel-card-body"><div class="hel-check-list"><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Bins out, Leo</span></span></label><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Feed the cat, Mia</span></span></label><label class="hel-check"><input type="checkbox"><span class="hel-check-body"><span class="hel-check-text">Laundry, Dad</span></span></label></div></div></div></div></div></div></div><div class="cap">One app: in the browser and on the iPhone</div></div>
+```
+
+```mockup
+title: Web and iPhone: narrow pane
+width: 360
+height: 628
+<style>
+.stage{box-sizing:border-box;height:360px;display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-4);background:var(--background-secondary-alt);color:var(--text-normal);overflow:hidden}
+.title{align-items:center;justify-content:center;text-align:center;gap:var(--size-4-3);background:var(--background-primary)}
+.title svg{height:28px}
+.title h1{margin:0;font-size:var(--h1-size)}
+.title p{margin:0;color:var(--text-muted);font-size:var(--font-ui-large)}
+.win{flex:1;min-height:0;display:flex;border:2px solid var(--background-modifier-border);border-radius:var(--radius-l);overflow:hidden;background:var(--background-primary)}
+.win.slim{width:300px;align-self:center}
+.rail{flex:0 0 112px;display:flex;flex-direction:column;gap:var(--size-2-3);padding:var(--size-4-2);background:var(--background-secondary);font-size:var(--font-ui-smaller);color:var(--text-muted)}
+.rail b{color:var(--text-faint)}.rail .on{color:var(--text-normal);font-weight:var(--font-semibold)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3);overflow:hidden;font-size:var(--font-ui-small)}
+.body>*{flex:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-2);background:var(--background-secondary);border-left:1px solid var(--background-modifier-border);font-size:var(--font-ui-small)}
+.cap{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:var(--size-4-2) var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-primary);font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.h{font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.chips{display:flex;gap:var(--size-4-2);flex-wrap:wrap}
+.week{--hel-board-lane-width:calc((100% - 4 * var(--size-4-1))/5);--hel-board-gap:var(--size-4-1);flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--size-4-2)}
+.url{padding:var(--size-2-2) var(--size-4-2);background:var(--background-secondary);color:var(--text-muted);font-size:var(--font-ui-smaller)}
+.web{border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);overflow:hidden}
+.web>div:last-child{padding:var(--size-4-2)}
+</style><style>.pair{display:flex;gap:var(--size-4-3);align-items:flex-start}.pair>.web{flex:1;min-width:0}.phone{flex:0 0 170px;height:236px;box-sizing:border-box;border:3px solid var(--text-faint);border-radius:28px;padding:var(--size-4-3) var(--size-4-2);background:var(--background-primary);overflow:hidden}.cap{white-space:normal}</style><style>.pair{flex-direction:column}.phone{align-self:center;width:170px}.stage{height:600px}.pair>.web{flex:none;align-self:stretch}</style>
+<div class="stage"><div class="win"><div class="body"><div class="pair"><div class="web"><div class="url">ourhome.example</div><div><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Chores</div></div><div class="hel-card-body"><div class="hel-check-list"><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Bins out, Leo</span></span></label><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Feed the cat, Mia</span></span></label><label class="hel-check"><input type="checkbox"><span class="hel-check-body"><span class="hel-check-text">Laundry, Dad</span></span></label></div></div></div></div></div><div class="phone"><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Chores</div></div><div class="hel-card-body"><div class="hel-check-list"><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Bins out, Leo</span></span></label><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Feed the cat, Mia</span></span></label><label class="hel-check"><input type="checkbox"><span class="hel-check-body"><span class="hel-check-text">Laundry, Dad</span></span></label></div></div></div></div></div></div></div><div class="cap">One app: in the browser and on the iPhone</div></div>
+```
+
+```mockup
+title: Web and iPhone: the ticket beat
+width: 640
+height: 388
+<style>
+.stage{box-sizing:border-box;height:360px;display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-4);background:var(--background-secondary-alt);color:var(--text-normal);overflow:hidden}
+.title{align-items:center;justify-content:center;text-align:center;gap:var(--size-4-3);background:var(--background-primary)}
+.title svg{height:28px}
+.title h1{margin:0;font-size:var(--h1-size)}
+.title p{margin:0;color:var(--text-muted);font-size:var(--font-ui-large)}
+.win{flex:1;min-height:0;display:flex;border:2px solid var(--background-modifier-border);border-radius:var(--radius-l);overflow:hidden;background:var(--background-primary)}
+.win.slim{width:300px;align-self:center}
+.rail{flex:0 0 112px;display:flex;flex-direction:column;gap:var(--size-2-3);padding:var(--size-4-2);background:var(--background-secondary);font-size:var(--font-ui-smaller);color:var(--text-muted)}
+.rail b{color:var(--text-faint)}.rail .on{color:var(--text-normal);font-weight:var(--font-semibold)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3);overflow:hidden;font-size:var(--font-ui-small)}
+.body>*{flex:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-2);background:var(--background-secondary);border-left:1px solid var(--background-modifier-border);font-size:var(--font-ui-small)}
+.cap{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:var(--size-4-2) var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-primary);font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.h{font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.chips{display:flex;gap:var(--size-4-2);flex-wrap:wrap}
+.week{--hel-board-lane-width:calc((100% - 4 * var(--size-4-1))/5);--hel-board-gap:var(--size-4-1);flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--size-4-2)}
+.url{padding:var(--size-2-2) var(--size-4-2);background:var(--background-secondary);color:var(--text-muted);font-size:var(--font-ui-smaller)}
+.web{border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);overflow:hidden}
+.web>div:last-child{padding:var(--size-4-2)}
+</style>
+<div class="stage"><div class="win"><div class="rail"><b>Vault</b><span class="">Chores</span><span class="on">Work queue</span></div><div class="body"><div class="h">Work queue</div><div class="hel-board week" style="--hel-board-lane-width:calc((100% - 2 * var(--size-4-1))/3)"><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Ready</span></div><div class="hel-board-list"><div class="hel-board-card"><div class="hel-board-card-row"><div class="hel-board-card-content">Bigger tick boxes on iPhone</div></div><div class="hel-board-card-meta"><span class="hel-chip is-accent">New</span></div></div></div></div><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Doing</span></div><div class="hel-board-list"></div></div><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Done</span></div><div class="hel-board-list"><div class="hel-board-card"><div class="hel-board-card-row"><div class="hel-board-card-content">Publish chores app</div></div><div class="hel-board-card-meta"><span class="hel-chip is-success">Done</span></div></div></div></div></div></div></div><div class="cap">Spot something? File a ticket right there</div></div>
+```
+
+```mockup
+title: Ticket beat: narrow pane
+width: 360
+height: 388
+<style>
+.stage{box-sizing:border-box;height:360px;display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-4);background:var(--background-secondary-alt);color:var(--text-normal);overflow:hidden}
+.title{align-items:center;justify-content:center;text-align:center;gap:var(--size-4-3);background:var(--background-primary)}
+.title svg{height:28px}
+.title h1{margin:0;font-size:var(--h1-size)}
+.title p{margin:0;color:var(--text-muted);font-size:var(--font-ui-large)}
+.win{flex:1;min-height:0;display:flex;border:2px solid var(--background-modifier-border);border-radius:var(--radius-l);overflow:hidden;background:var(--background-primary)}
+.win.slim{width:300px;align-self:center}
+.rail{flex:0 0 112px;display:flex;flex-direction:column;gap:var(--size-2-3);padding:var(--size-4-2);background:var(--background-secondary);font-size:var(--font-ui-smaller);color:var(--text-muted)}
+.rail b{color:var(--text-faint)}.rail .on{color:var(--text-normal);font-weight:var(--font-semibold)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3);overflow:hidden;font-size:var(--font-ui-small)}
+.body>*{flex:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-2);background:var(--background-secondary);border-left:1px solid var(--background-modifier-border);font-size:var(--font-ui-small)}
+.cap{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:var(--size-4-2) var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-primary);font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.h{font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.chips{display:flex;gap:var(--size-4-2);flex-wrap:wrap}
+.week{--hel-board-lane-width:calc((100% - 4 * var(--size-4-1))/5);--hel-board-gap:var(--size-4-1);flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--size-4-2)}
+.url{padding:var(--size-2-2) var(--size-4-2);background:var(--background-secondary);color:var(--text-muted);font-size:var(--font-ui-smaller)}
+.web{border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);overflow:hidden}
+.web>div:last-child{padding:var(--size-4-2)}
+</style><style>.cap{white-space:normal}</style>
+<div class="stage"><div class="win"><div class="body"><div class="hel-board week" style="--hel-board-lane-width:calc((100% - 2 * var(--size-4-1))/3)"><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Ready</span></div><div class="hel-board-list"><div class="hel-board-card"><div class="hel-board-card-row"><div class="hel-board-card-content">Bigger tick boxes on iPhone</div></div><div class="hel-board-card-meta"><span class="hel-chip is-accent">New</span></div></div></div></div><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Doing</span></div><div class="hel-board-list"></div></div><div class="hel-board-lane"><div class="hel-board-lane-head"><span class="hel-board-lane-title">Done</span></div><div class="hel-board-list"><div class="hel-board-card"><div class="hel-board-card-row"><div class="hel-board-card-content">Publish chores app</div></div><div class="hel-board-card-meta"><span class="hel-chip is-success">Done</span></div></div></div></div></div></div></div><div class="cap">Spot something? File a ticket right there</div></div>
+```
+
+Only if you pick "concept" instead: the phone gets a button that does not exist today, and the caption says so.
+
+```mockup
+title: Concept only: ticket from the phone
+width: 640
+height: 388
+<style>
+.stage{box-sizing:border-box;height:360px;display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-4);background:var(--background-secondary-alt);color:var(--text-normal);overflow:hidden}
+.title{align-items:center;justify-content:center;text-align:center;gap:var(--size-4-3);background:var(--background-primary)}
+.title svg{height:28px}
+.title h1{margin:0;font-size:var(--h1-size)}
+.title p{margin:0;color:var(--text-muted);font-size:var(--font-ui-large)}
+.win{flex:1;min-height:0;display:flex;border:2px solid var(--background-modifier-border);border-radius:var(--radius-l);overflow:hidden;background:var(--background-primary)}
+.win.slim{width:300px;align-self:center}
+.rail{flex:0 0 112px;display:flex;flex-direction:column;gap:var(--size-2-3);padding:var(--size-4-2);background:var(--background-secondary);font-size:var(--font-ui-smaller);color:var(--text-muted)}
+.rail b{color:var(--text-faint)}.rail .on{color:var(--text-normal);font-weight:var(--font-semibold)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3);overflow:hidden;font-size:var(--font-ui-small)}
+.body>*{flex:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-2);background:var(--background-secondary);border-left:1px solid var(--background-modifier-border);font-size:var(--font-ui-small)}
+.cap{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:var(--size-4-2) var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-primary);font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.h{font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.chips{display:flex;gap:var(--size-4-2);flex-wrap:wrap}
+.week{--hel-board-lane-width:calc((100% - 4 * var(--size-4-1))/5);--hel-board-gap:var(--size-4-1);flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--size-4-2)}
+.url{padding:var(--size-2-2) var(--size-4-2);background:var(--background-secondary);color:var(--text-muted);font-size:var(--font-ui-smaller)}
+.web{border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);overflow:hidden}
+.web>div:last-child{padding:var(--size-4-2)}
+</style><style>.pair{display:flex;gap:var(--size-4-3);align-items:flex-start}.pair>.web{flex:1;min-width:0}.phone{flex:0 0 170px;height:236px;box-sizing:border-box;border:3px solid var(--text-faint);border-radius:28px;padding:var(--size-4-3) var(--size-4-2);background:var(--background-primary);overflow:hidden}.cap{white-space:normal}</style>
+<div class="stage"><div class="win"><div class="body"><div class="pair"><div class="web"><div class="url">Work queue</div><div><span class="hel-chip is-accent">New: Bigger tick boxes</span></div></div><div class="phone"><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Chores</div></div><div class="hel-card-body"><div class="hel-check-list"><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Bins out, Leo</span></span></label><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Feed the cat, Mia</span></span></label><label class="hel-check"><input type="checkbox"><span class="hel-check-body"><span class="hel-check-text">Laundry, Dad</span></span></label></div></div></div><p><button class="hel-button mod-cta">New ticket</button></p></div></div></div></div><div class="cap">Concept: file a ticket from the phone</div></div>
+```
+
+```mockup
+title: Concept: narrow pane
+width: 360
+height: 628
+<style>
+.stage{box-sizing:border-box;height:360px;display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-4);background:var(--background-secondary-alt);color:var(--text-normal);overflow:hidden}
+.title{align-items:center;justify-content:center;text-align:center;gap:var(--size-4-3);background:var(--background-primary)}
+.title svg{height:28px}
+.title h1{margin:0;font-size:var(--h1-size)}
+.title p{margin:0;color:var(--text-muted);font-size:var(--font-ui-large)}
+.win{flex:1;min-height:0;display:flex;border:2px solid var(--background-modifier-border);border-radius:var(--radius-l);overflow:hidden;background:var(--background-primary)}
+.win.slim{width:300px;align-self:center}
+.rail{flex:0 0 112px;display:flex;flex-direction:column;gap:var(--size-2-3);padding:var(--size-4-2);background:var(--background-secondary);font-size:var(--font-ui-smaller);color:var(--text-muted)}
+.rail b{color:var(--text-faint)}.rail .on{color:var(--text-normal);font-weight:var(--font-semibold)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3);overflow:hidden;font-size:var(--font-ui-small)}
+.body>*{flex:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-2);background:var(--background-secondary);border-left:1px solid var(--background-modifier-border);font-size:var(--font-ui-small)}
+.cap{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:var(--size-4-2) var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-primary);font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.h{font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.chips{display:flex;gap:var(--size-4-2);flex-wrap:wrap}
+.week{--hel-board-lane-width:calc((100% - 4 * var(--size-4-1))/5);--hel-board-gap:var(--size-4-1);flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--size-4-2)}
+.url{padding:var(--size-2-2) var(--size-4-2);background:var(--background-secondary);color:var(--text-muted);font-size:var(--font-ui-smaller)}
+.web{border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);overflow:hidden}
+.web>div:last-child{padding:var(--size-4-2)}
+</style><style>.pair{display:flex;gap:var(--size-4-3);align-items:flex-start}.pair>.web{flex:1;min-width:0}.phone{flex:0 0 170px;height:236px;box-sizing:border-box;border:3px solid var(--text-faint);border-radius:28px;padding:var(--size-4-3) var(--size-4-2);background:var(--background-primary);overflow:hidden}.cap{white-space:normal}</style><style>.pair{flex-direction:column}.phone{align-self:center;width:170px}.stage{height:600px}.pair>.web{flex:none;align-self:stretch}</style>
+<div class="stage"><div class="win"><div class="body"><div class="pair"><div class="web"><div class="url">Work queue</div><div><span class="hel-chip is-accent">New: Bigger tick boxes</span></div></div><div class="phone"><div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Chores</div></div><div class="hel-card-body"><div class="hel-check-list"><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Bins out, Leo</span></span></label><label class="hel-check"><input type="checkbox" checked><span class="hel-check-body"><span class="hel-check-text">Feed the cat, Mia</span></span></label><label class="hel-check"><input type="checkbox"><span class="hel-check-body"><span class="hel-check-text">Laundry, Dad</span></span></label></div></div></div><p><button class="hel-button mod-cta">New ticket</button></p></div></div></div></div><div class="cap">Concept: file a ticket from the phone</div></div>
+```
+
 ## Design-system parts
 
-Reused: `ui.card`, `ui.listRow`, `ui.chip`, `ui.checkList`, `ui.board`, `ui.chat`, `ui.button`, `ui.codeBlock`. Missing: none. The frame, caption bar and title card are video-only layout.
+Reused: `ui.card`, `ui.listRow`, `ui.chip`, `ui.checkList`, `ui.board`, `ui.chat`, `ui.button`, `ui.codeBlock`. Missing: none. The frame, caption bar, title card and the phone outline are video-only layout.
 
 ## Tasks
 
 | Task | What | Needs first |
 |---|---|---|
-| HELENITEEX-88 | Title card, frame, captions, narrow step, generated sound; delete the old demos and videos; prove it on the `build` demo | none |
-| Recipes video | `recipes` demo and its two files | 88 |
-| Kids' week video | `activities` demo and its two files | 88 |
-| Groceries video | `groceries` demo and its two files | 88 |
-| Chores and bills video | `chores` demo and its two files | 88 |
+| HELENITEEX-88 | Title card, frame, captions, narrow step, generated sound; prove it on the `build` demo | none |
+| HELENITEEX-89 | Recipe creator and tracker: `recipes` | 88 |
+| HELENITEEX-90 | Kids' week: `activities` | 88 |
+| HELENITEEX-91 | Groceries from meals: `groceries` | 88 |
+| HELENITEEX-92 | Chores and bills: `chores`; then delete the old demos, the `reactive` script and test, and the 10 old files | 88, 89, 90, 91 |
+| HELENITEEX-93 | Web and iPhone: `mobile`, with one new phone frame in the demo engine | 88, and your answer on it |
 
 ## Not doing
 
