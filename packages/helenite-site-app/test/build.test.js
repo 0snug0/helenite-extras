@@ -25,10 +25,10 @@ describe("Helenite Site builds", () => {
 		expect(read(join(out, "app.md"))).toBe(read(join(here, "app.md")));
 	});
 
-	it("build:web writes Home, Features, Changelog and Download as drawn pages, with the favicon", () => {
+	it("build:web writes Home, Demo, Features, Changelog and Download as drawn pages, with the favicon", () => {
 		execFileSync(process.execPath, ["scripts/build-web.mjs"], { cwd: here, stdio: "pipe" });
 		const web = join(here, "web");
-		expect(readdirSync(web).sort()).toEqual(["changelog", "download", "favicon.svg", "features", "helenite.css", "index.html", "view.css", "view.js", "web.js"]);
+		expect(readdirSync(web).sort()).toEqual(["changelog", "demo", "download", "favicon.svg", "features", "helenite.css", "index.html", "view.css", "view.js", "web.js"]);
 		const home = read(join(web, "index.html"));
 		expect(home).toContain("<title>Home · helenite</title>");
 		expect(home).toContain('<link rel="icon" href="favicon.svg">');
@@ -45,6 +45,11 @@ describe("Helenite Site builds", () => {
 		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(4);
 		// Without script the intro's play button is a link to the file.
 		expect(home).toMatch(/<a class="hel-button[^"]*hsite-play"[^>]*href="https:\/\/0snug0\.github\.io\/helenite-extras\/intro\/helenite-intro\.mp4"/);
+		// The demo is drawn at its start, and ships the icons its later steps need (the kit carries the others itself).
+		const demo = read(join(web, "demo/index.html"));
+		expect(demo).toContain("Open the work queue");
+		const shipped = JSON.parse(/id="helenite-web">(.*?)<\/script>/.exec(demo)[1]).icons;
+		for (const icon of ["play", "book-open", "folder-search", "git-merge", "message-square", "list-checks"]) expect(shipped[icon], icon).toBeTruthy();
 		const features = read(join(web, "features/index.html"));
 		expect(features).toMatch(/<section [^>]*id="build"/);
 		expect(features).toContain('<link rel="icon" href="../favicon.svg">');
