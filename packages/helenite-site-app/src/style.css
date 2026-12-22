@@ -8,7 +8,15 @@
 /* A product demo fills the column it is given and never pushes it wider. */
 .hsite-demo { min-width: 0; }
 
-/* The opening: the hero, then its demo under it. */
+/* The intro video: its poster, with the play button in the middle, then the video in the same frame. */
+.hsite-video-part { display: grid; gap: var(--size-4-2); }
+.hsite-video { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-l); overflow: hidden; }
+.hsite-video > :is(img, video) { display: block; width: 100%; height: 100%; }
+/* The ring keeps the button clear of the dark poster in the light theme, where the button is dark too. */
+/* hel-ignore restyle: a round button over a poster; only this page has one, and the kit has no video part */
+.hsite-video .hel-button.hsite-play { position: absolute; inset: 0; margin: auto; display: grid; place-items: center; width: var(--size-4-12); height: var(--size-4-12); padding: 0; border-radius: 50%; box-shadow: 0 0 0 2px var(--text-on-accent); --icon-size: var(--icon-l); }
+
+/* The opening: the hero, then the video under it. */
 .hsite-opening { display: grid; gap: var(--size-4-4); min-width: 0; }
 
 /* Showcase: text beside a demo; the demo goes under the text when the pane is narrow. */

@@ -241,6 +241,28 @@ importers:
         specifier: ^8.0.0
         version: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(yaml@2.9.1)
 
+  packages/intro-video:
+    dependencies:
+      '@helenite/demos':
+        specifier: workspace:*
+        version: link:../demos
+      '@helenite/ui-kit':
+        specifier: workspace:*
+        version: link:../ui-kit
+    devDependencies:
+      esbuild:
+        specifier: 0.28.2
+        version: 0.28.2
+      gsap:
+        specifier: ^3.15.0
+        version: 3.15.1
+      happy-dom:
+        specifier: ^20.0.0
+        version: 20.14.6
+      lucide:
+        specifier: ^1.0.0
+        version: 1.88.0
+
   packages/plugin-studio:
     dependencies:
       '@helenite/registry':
@@ -1969,6 +1991,9 @@ packages:
 
   github-slugger@2.0.0:
     resolution: {integrity: sha512-IaOQ9puYtjrkq7Y0Ygl9KDZnrf/aiUJYUpVf89y8kyaxbRG7Y1SrX/jaumrv81vc61+kiMempujsM3Yw7w5qcw==}
+
+  gsap@3.15.1:
+    resolution: {integrity: sha512-63yjWRFWj3QRP1UOuD8kcidCcy3nxb1mMRpwHr/xJRvPfm9GtWOXFAYUiL0ro1fgPq2nY53LR+98pAgy9BumBg==}
 
   h3@1.15.11:
     resolution: {integrity: sha512-L3THSe2MPeBwgIZVSH5zLdBBU90TOxarvhK9d04IDY2AmVS8j2Jz2LIWtwsGOU3lu2I5jCN7FNvVfY2+XyF+mg==}
@@ -4570,6 +4595,8 @@ snapshots:
       resolve-pkg-maps: 1.0.0
 
   github-slugger@2.0.0: {}
+
+  gsap@3.15.1: {}
 
   h3@1.15.11:
     dependencies:

@@ -1,11 +1,12 @@
-// The sections this site adds to the app-site renderer's own (Hero, Features, Faq, Cta): the opening with a product
-// demo, a demo on its own, the "showcase" (text beside a demo) and the changelog. Drawn with design-system parts and
+// The sections this site adds to the app-site renderer's own (Hero, Features, Faq, Cta): the opening with the
+// intro video, that video (Video.jsx), a demo on its own, the "showcase" (text beside a demo) and the changelog. Drawn with design-system parts and
 // `@helenite/demos`; the layout, and look B, are in src/style.css.
 import { useContext } from "preact/hooks";
 import { card, emptyState, hero } from "@helenite/ui-kit";
 import { Demo as ProductDemo } from "@helenite/demos";
 import * as log from "site:changelog";
 import { Part } from "../site/Part.jsx";
+import { Video } from "./Video.jsx";
 import { SiteContext, components, linkButton } from "../site/sections.jsx";
 
 /** `<Demo name>`: one product demo (`write`, `agent`, `queue` or `build`), playing in a loop. */
@@ -14,10 +15,10 @@ function Demo({ name }) {
 }
 
 /**
- * `<Opening demo title lead action href secondary secondaryHref>`: the page's opening, `ui.hero` with a product demo.
- * Look A centres the hero over the demo; look B puts the hero, left-aligned, beside it.
+ * `<Opening video title lead action href secondary secondaryHref>`: the page's opening, `ui.hero` with the intro
+ * video (its address). Look A centres the hero over the video; look B puts the hero, left-aligned, beside it.
  */
-function Opening({ demo, title, lead, action, href, secondary, secondaryHref }) {
+function Opening({ video, title, lead, action, href, secondary, secondaryHref }) {
 	const site = useContext(SiteContext);
 	return (
 		<section class="hsite-opening">
@@ -26,7 +27,7 @@ function Opening({ demo, title, lead, action, href, secondary, secondaryHref }) 
 				if (action && href) linkButton(h.actions, { text: action, href, variant: "primary" }, site);
 				if (secondary && secondaryHref) linkButton(h.actions, { text: secondary, href: secondaryHref }, site);
 			}} deps={[title, lead, action, href, secondary, secondaryHref, site]} />
-			{demo && <Demo name={demo} />}
+			{video && <Video src={video} label="Play the intro (41 seconds)" alt="Helenite: a reading list app beside the agent session that was started from it" />}
 		</section>
 	);
 }
@@ -66,4 +67,4 @@ function Changelog({ Content = log.Content, entries = log.entries }) {
 	return <div class="hsite-stack hsite-changelog"><Content components={{ ...components, ...extra, p: "p" }} /></div>;
 }
 
-export const extra = { Opening, Demo, Showcase, Changelog, Update };
+export const extra = { Opening, Video, Demo, Showcase, Changelog, Update };
