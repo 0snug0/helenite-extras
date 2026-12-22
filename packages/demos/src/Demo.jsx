@@ -1,4 +1,4 @@
-// <Demo name="write|agent|queue|build" />: one product demo, playing in a loop. It stops while it is off screen or its
+// <Demo name="write|agent|queue|build|theme|widget" />: one product demo, playing in a loop. It stops while it is off screen or its
 // tab is hidden, has a play/pause button, and under reduced motion shows its last frame, paused. Everything is drawn
 // from design-system parts and theme variables (scene.js, demos.css): no images, no video.
 import { button, emptyState } from "@helenite/ui-kit";
@@ -6,8 +6,10 @@ import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { DEMOS } from "./demos/index.js";
 import { frameAt } from "./frame.js";
 import { createPlayer } from "./player.js";
+import { PANEL_KINDS } from "./scene-panels.js";
 import { drawBody, drawRail, isNarrow } from "./scene.js";
 import "./demos.css";
+import "./demos-panels.css";
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -73,7 +75,7 @@ function Playing({ demo, loop = true, autoplay = true, controls = true, onEnd })
 	const frame = useMemo(() => frameAt(demo, state.index), [demo, state.index]);
 	useLayoutEffect(() => {
 		drawRail(rail.current, frame.rail);
-		drawBody(body.current, frame);
+		drawBody(body.current, frame, PANEL_KINDS);
 	}, [frame, narrow]);
 
 	// The button is the design system's; drawn again when its icon changes, keeping the keyboard's place on it.

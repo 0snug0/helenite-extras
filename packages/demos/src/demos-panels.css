@@ -1,0 +1,16 @@
+/* The side panel and widget kinds (scene-panels.js). The panel is a column down the window's right edge, which the body
+   leaves room for; unlike the rail it stays in a narrow window. */
+.product-demo { --product-demo-side: 180px; }
+:where(.product-demo[data-demo="widget"]) { --product-demo-height: 344px; }
+.product-demo-body:has(> .product-demo-side) { position: relative; padding-inline-end: calc(var(--product-demo-side) + var(--size-4-3)); }
+.product-demo-side { position: absolute; inset-block: 0; inset-inline-end: 0; box-sizing: border-box; width: var(--product-demo-side); display: flex; flex-direction: column; gap: var(--size-4-2); padding: var(--size-4-2); overflow: hidden; border-inline-start: 1px solid var(--background-modifier-border); background: var(--background-secondary); }
+.product-demo-side-note { color: var(--text-muted); font-size: var(--font-ui-small); }
+.product-demo-ring { border-inline-start: 3px solid var(--interactive-accent); }
+.product-demo-ring.is-clicked { background: var(--background-modifier-hover); }
+
+@container (width < 480px) {
+	.product-demo { --product-demo-side: min(180px, 50cqw); }
+	.product-demo-body:has(> .product-demo-side) { padding-inline-end: calc(var(--product-demo-side) + var(--size-4-2)); }
+	.product-demo-side-note { display: none; }
+	.product-demo-body:has(> .product-demo-side) .hel-list-row-icon { display: none; }
+}

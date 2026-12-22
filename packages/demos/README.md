@@ -15,6 +15,7 @@ import { Demo } from "@helenite/demos";
 | `queue` | The work queue: a ticket filed, picked up, checked and merged |
 | `build` | Building an app from notes, then opening it as a tab |
 | `theme` | Recolouring the workspace with a CSS snippet: violet, teal, rose |
+| `widget` | Asking for a widget: it opens in the side panel and in a daily note, then the accent turns orange |
 
 The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
 
@@ -24,17 +25,17 @@ The package is source only (Preact and `@helenite/ui-kit`): the app that uses it
 - Stops while it is off screen or its tab is hidden, and goes on when it is seen again.
 - Has an icon-only play/pause button, with a tooltip.
 - Under `prefers-reduced-motion` shows its last frame, paused. Play still works.
-- Below 480px of its own width (a container query) the side column goes. The queue is a board where there is room and a grouped list where there is not.
+- Below 480px of its own width (a container query) the side column goes; a demo's side panel stays. The queue is a board where there is room and a grouped list where there is not.
 
 | Prop | Default | |
 | --- | --- | --- |
-| `name` | | `write`, `agent`, `queue`, `build` or `theme` |
+| `name` | | `write`, `agent`, `queue`, `build`, `theme` or `widget` |
 | `loop` | `true` | Start again after the last step |
 | `autoplay` | `true` | Start playing when shown |
 | `controls` | `true` | The play/pause button |
 | `onEnd` | | Called when a demo that does not loop has shown its last step |
 
-The window's height is `--product-demo-height` (300px).
+The window's height is `--product-demo-height` (300px; `theme` and `widget` are 344px).
 
 ## How a demo is written
 
@@ -54,7 +55,7 @@ A demo is data, in `src/demos/<name>.js`: a list of timed steps. Each step chang
 | `set` | Changes to items, by id |
 | `remove` | Ids to take away |
 
-`src/frame.js` works out the frame at a step, `src/scene.js` draws each item kind with a design-system part (`chat`, `card`, `button`, `board`, `listRow`, `codeBlock`, `checkList`, `chip`), and `src/player.js` is the timer. `typeIn(item)` makes the steps that write a line a few words at a time.
+`src/frame.js` works out the frame at a step, `src/scene.js` draws each item kind with a design-system part (`chat`, `card`, `button`, `board`, `listRow`, `codeBlock`, `checkList`, `chip`), `src/scene-panels.js` the side panel and widget kinds (styles in `src/demos-panels.css`), and `src/player.js` is the timer. `typeIn(item)` makes the steps that write a line a few words at a time.
 
 Sample content is made up. Use no real names and nothing from a real vault.
 

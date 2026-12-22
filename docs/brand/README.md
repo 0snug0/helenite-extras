@@ -13,3 +13,4 @@ Copies of the logo for this repository's README. The masters, with every variant
 | Name | Shows | Made with |
 | --- | --- | --- |
 | `theme` | Recolouring the workspace with a CSS snippet | `pnpm --filter @helenite/demos record -- --only theme --publish` |
+| `widget` | Making a widget by asking for it, then turning the accent orange | `pnpm --filter @helenite/demos record -- --only widget --publish` |
