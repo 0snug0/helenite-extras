@@ -41,6 +41,10 @@ jobs:
         run: node scripts/registry.mjs index --out "$RUNNER_TEMP/index.json"
       - name: Export the website
         run: node packages/community-hub/scripts/build-web.mjs --index "$RUNNER_TEMP/index.json"
+      - name: Add the intro video # /intro/: the site's Home page and the README play it from here
+        run: |
+          mkdir -p packages/community-hub/dist/web/intro
+          cp docs/brand/intro/helenite-intro.mp4 docs/brand/intro/poster.png packages/community-hub/dist/web/intro/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: packages/community-hub/dist/web

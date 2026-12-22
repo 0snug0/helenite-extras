@@ -92,8 +92,8 @@ function drawQueue(parent, item, tickets) {
 	return { el: lanes.el, cards };
 }
 
-/** The window's main part: the head line, then the frame's items in order. */
-export function drawBody(parent, frame) {
+/** The window's main part: the head line, then the frame's items in order. `kinds` adds item kinds of the caller's own. */
+export function drawBody(parent, frame, kinds = {}) {
 	parent.replaceChildren();
 	if (frame.head) {
 		const head = el(parent, "div", "product-demo-head");
@@ -116,7 +116,7 @@ export function drawBody(parent, frame) {
 				cardEl.dataset.ticket = id;
 				enter(cardEl, id);
 			}
-		} else node = KINDS[item.kind]?.(parent, item);
+		} else node = (kinds[item.kind] ?? KINDS[item.kind])?.(parent, item);
 		if (!node) continue;
 		node.dataset.item = item.id;
 		if (item.typing) (node.querySelector(".product-demo-said") ?? node).classList.add("product-demo-typing");

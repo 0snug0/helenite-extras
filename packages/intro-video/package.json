@@ -1,0 +1,23 @@
+{
+  "name": "@helenite/intro-video",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Helenite's intro video: a HyperFrames composition drawn from design-system parts, rendered by hand to docs/brand/intro/.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "render": "node scripts/render.mjs",
+    "test": "vitest run",
+    "check:size": "node ../../scripts/check-file-size.mjs src test scripts"
+  },
+  "dependencies": {
+    "@helenite/demos": "workspace:*",
+    "@helenite/ui-kit": "workspace:*"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "gsap": "^3.15.0",
+    "happy-dom": "^20.0.0",
+    "lucide": "^1.0.0"
+  }
+}

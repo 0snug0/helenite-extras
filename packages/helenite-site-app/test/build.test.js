@@ -42,7 +42,9 @@ describe("Helenite Site builds", () => {
 		expect(home).toMatch(/<a class="hel-button[^"]*mod-cta"[^>]*href="download\/">/);
 		expect(home).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="features\/#plan">/);
 		expect(home).toContain('aria-label="Compare layout"');
-		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(5);
+		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(4);
+		// Without script the intro's play button is a link to the file.
+		expect(home).toMatch(/<a class="hel-button[^"]*hsite-play"[^>]*href="https:\/\/0snug0\.github\.io\/helenite-extras\/intro\/helenite-intro\.mp4"/);
 		// The demo is drawn at its start, and ships the icons its later steps need (the kit carries the others itself).
 		const demo = read(join(web, "demo/index.html"));
 		expect(demo).toContain("Open the work queue");
