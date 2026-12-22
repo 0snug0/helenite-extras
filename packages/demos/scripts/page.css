@@ -5,3 +5,40 @@
 .demo-page-narrow { flex: 0 0 380px; max-width: 100%; }
 .is-recording { zoom: 2; overflow: hidden; }
 .is-recording .product-demo { --product-demo-height: 0px; height: 360px; border: 0; border-radius: 0; }
+
+/* A demo with a title, filmed as a video of its own: the cards fill the frame, and the demo is a bordered window with
+   the caption in a box under it. */
+/* hel-ignore colour: the sync marker is filmed only to be cut away, and must be a colour no theme or demo shows. */
+.video-marker { position: fixed; inset: 0; background: rgb(255 0 255); }
+.video, .is-framed .video-card { height: 360px; }
+.is-framed .video { background: var(--background-secondary-alt); }
+.video-card { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--size-4-3); padding: var(--size-4-4); background: var(--background-primary); color: var(--text-normal); text-align: center; }
+.video-card h1, .video-card p { margin: 0; white-space: nowrap; }
+.video-card h1 { font-size: var(--h1-size); }
+.video-card p { color: var(--text-muted); font-size: var(--font-ui-large); }
+.video-mark svg { display: block; height: 28px; }
+.video-logo svg { display: block; height: 64px; overflow: visible; }
+.is-framed .product-demo { box-sizing: border-box; gap: var(--size-4-3); padding: var(--size-4-4); background: transparent; }
+.is-framed .product-demo-win { min-height: 0; background: var(--background-primary); border: 2px solid var(--background-modifier-border); border-radius: var(--radius-l); overflow: hidden; }
+.is-framed .product-demo-foot { justify-content: center; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); padding: var(--size-4-2) var(--size-4-3); color: var(--text-normal); font-size: var(--font-ui-large); font-weight: var(--font-semibold); }
+
+/* The end card's logo builds itself: the facets drop into place, a glint crosses them, then the name and the line. */
+.video-logo g path { animation: video-rise 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both; transform-box: fill-box; }
+.video-logo g path:nth-child(1) { animation-delay: 0.1s; }
+.video-logo g path:nth-child(2) { animation-delay: 0.22s; }
+.video-logo g path:nth-child(3) { animation-delay: 0.34s; }
+.video-logo g path:nth-child(4) { animation-delay: 0.46s; }
+.video-logo g path:nth-child(5) { animation-delay: 0.58s; }
+.video-logo g path:nth-child(n + 6) { animation: video-glint 0.7s 0.9s both; }
+.video-logo svg > path { animation: video-fade 0.4s 0.8s both; }
+.video-card.is-end p { animation: video-fade 0.5s 1.4s both; }
+@keyframes video-rise {
+	from { opacity: 0; translate: 0 -18px; scale: 0.6; }
+}
+@keyframes video-glint {
+	from { opacity: 0; }
+	50% { opacity: 1; filter: brightness(2); }
+}
+@keyframes video-fade {
+	from { opacity: 0; }
+}

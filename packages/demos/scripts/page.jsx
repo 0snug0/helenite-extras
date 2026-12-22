@@ -1,10 +1,13 @@
 // The page the recorder films, and a place to look at the demos while changing them. record.mjs bundles it into
 // out/index.html with the design system's stylesheet. `?demo=agent` shows that demo alone, filling the window, plays it
-// once and marks the page done; with no demo named, it shows every one, each wide and narrow.
+// once and marks the page done (with
+// a title card and an end card when the demo has a `title`, cards.jsx); with no demo named, it shows every one, each wide and narrow.
 import { installTooltips, setBridge } from "@helenite/ui-kit";
 import * as lucide from "lucide";
 import { render } from "preact";
+import { DEMOS } from "../src/demos/index.js";
 import { DEMO_NAMES, Demo } from "../src/index.js";
+import { Video } from "./cards.jsx";
 import "./page.css";
 
 // The kit draws its own icons and asks the host for the rest: here Lucide's package answers.
@@ -29,7 +32,10 @@ function Gallery() {
 	));
 }
 
-if (only) {
+if (only && DEMOS[only]?.title) {
+	document.body.classList.add("is-recording", "is-framed");
+	render(<Video demo={DEMOS[only]} />, stage);
+} else if (only) {
 	document.body.classList.add("is-recording");
 	render(<Demo name={only} loop={false} controls={false} onEnd={() => { document.body.dataset.done = "true"; }} />, stage);
 } else render(<Gallery />, stage);

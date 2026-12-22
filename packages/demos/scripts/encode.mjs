@@ -1,4 +1,4 @@
-// The one encode step of the committed demo videos, shared by record.mjs and scripts/demo-reactive: any FFmpeg input
+// The one encode step of the committed demo videos, used by record.mjs and sync.mjs: any FFmpeg input
 // (a video, or a numbered run of frames) to an H.264 `yuv420p` MP4 that starts playing before it has all arrived, at
 // most 5 MB. Needs `ffmpeg` on the PATH.
 import { execFileSync } from "node:child_process";
@@ -7,10 +7,15 @@ import { dirname } from "node:path";
 
 export const MAX_BYTES = 5_000_000;
 
-/** FFmpeg's arguments. `inputArgs` go before the input, e.g. `["-framerate", "30"]` for frames. */
-export const encodeArgs = (input, output, { inputArgs = [] } = {}) => [
+/**
+ * FFmpeg's arguments. `inputArgs` go before the input, e.g. `["-framerate", "30"]` for frames. `audio` is a sound file
+ * to add as an AAC track (without one the video is silent), and `seconds` cuts the result to that length.
+ */
+export const encodeArgs = (input, output, { inputArgs = [], audio, seconds } = {}) => [
 	"-y", "-loglevel", "error", ...inputArgs, "-i", input,
-	"-an", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryslow", "-crf", "18",
+	...(audio ? ["-i", audio, "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "128k"] : ["-an"]),
+	...(seconds ? ["-t", seconds.toFixed(3)] : []),
+	"-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryslow", "-crf", "18",
 	"-pix_fmt", "yuv420p", "-movflags", "+faststart", output,
 ];
 

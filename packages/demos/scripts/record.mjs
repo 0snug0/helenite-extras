@@ -4,6 +4,8 @@
 //   pnpm --filter @helenite/demos record                    every demo, light and dark: out/<demo>-<light|dark>.webm
 //   pnpm --filter @helenite/demos record -- --only agent    some of them (a comma-separated list)
 //   pnpm --filter @helenite/demos record -- --publish       also as MP4 in docs/brand/demos/ (encode.mjs)
+//
+// A demo with a `title` is filmed with a title card and an end card (cards.jsx), and its MP4 gets sound (sync.mjs).
 //   pnpm --filter @helenite/demos record -- --page          only write out/index.html, to look at the demos in a browser
 //
 // It bundles scripts/page.jsx into one page (out/index.html, with the design system's stylesheet inline), opens it in
@@ -19,6 +21,7 @@ import { DEMOS, DEMO_NAMES } from "../src/demos/index.js";
 import { durationOf } from "../src/frame.js";
 import { STEP_MS } from "../src/player.js";
 import { encode } from "./encode.mjs";
+import { publish } from "./sync.mjs";
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(project, "out");
@@ -48,7 +51,7 @@ function options(args) {
 async function writePage() {
 	const bundle = await build({
 		entryPoints: [join(project, "scripts/page.jsx")], outdir: out, bundle: true, write: false, format: "esm", target: "es2022",
-		jsx: "automatic", jsxImportSource: "preact", minify: true, logLevel: "warning",
+		jsx: "automatic", jsxImportSource: "preact", loader: { ".svg": "text" }, minify: true, logLevel: "warning",
 	});
 	const text = (ext) => bundle.outputFiles.filter((f) => f.path.endsWith(ext)).map((f) => f.text).join("\n");
 	const html = `<!doctype html>
@@ -86,11 +89,12 @@ async function launch() {
 	}
 }
 
-/** Films one pass of a demo and saves it; returns the file. */
+/** Films one pass of a demo and saves it; returns the file, and the times a titled demo's page noted. */
 async function record(browser, page, name, scheme) {
 	const dir = mkdtempSync(join(tmpdir(), "helenite-demos-"));
 	const context = await browser.newContext({ viewport: SIZE, colorScheme: scheme, reducedMotion: "no-preference", recordVideo: { dir, size: SIZE } });
 	const file = join(out, `${name}-${scheme}.webm`);
+	let times;
 	try {
 		const tab = await context.newPage();
 		// A page that throws never says it is done: fail at once with what it threw, not after the wait runs out.
@@ -99,6 +103,7 @@ async function record(browser, page, name, scheme) {
 		await tab.goto(`${pathToFileURL(page).href}?demo=${name}`);
 		await Promise.race([broke, tab.waitForFunction(() => document.body.dataset.done === "true", null, { timeout: durationOf(DEMOS[name], STEP_MS) + 15_000 })]);
 		await Promise.race([broke, tab.waitForTimeout(TAIL_MS)]);
+		times = await tab.evaluate(() => window.demoTimes);
 		const video = tab.video();
 		await context.close();
 		await video.saveAs(file);
@@ -106,7 +111,7 @@ async function record(browser, page, name, scheme) {
 		await context.close();
 		rmSync(dir, { recursive: true, force: true });
 	}
-	return file;
+	return { file, times };
 }
 
 /** Opens a video in the browser and plays some of it: `{ seconds, width, height }`, or throws. */
@@ -143,7 +148,7 @@ if (!opts.page) {
 			for (const scheme of SCHEMES) {
 				let label = `${name}-${scheme}.webm`;
 				try {
-					const file = await record(browser, page, name, scheme);
+					const { file, times } = await record(browser, page, name, scheme);
 					label = `${relative(process.cwd(), file)}  ${(statSync(file).size / 1024).toFixed(0)} KB`;
 					const seen = await play(browser, file);
 					const want = durationOf(DEMOS[name], STEP_MS) / 1000;
@@ -152,7 +157,8 @@ if (!opts.page) {
 					else if (opts.publish) {
 						const mp4 = join(published, `${name}-${scheme}.mp4`);
 						label = relative(process.cwd(), mp4);
-						console.log(`ok   ${label}  ${(encode(file, mp4) / 1024).toFixed(0)} KB`);
+						const size = times ? publish(file, mp4, DEMOS[name], times) : encode(file, mp4);
+						console.log(`ok   ${label}  ${(size / 1024).toFixed(0)} KB`);
 						label = `${name}-${scheme}.webm`;
 					}
 					console.log(`${ok ? "ok " : "BAD"}  ${label}  ${seen.width}x${seen.height}  ${Number.isFinite(seen.seconds) ? `${seen.seconds.toFixed(1)}s` : "plays"}${ok ? "" : `  (wanted ${SIZE.width}x${SIZE.height}, at least ${want.toFixed(1)}s)`}`);

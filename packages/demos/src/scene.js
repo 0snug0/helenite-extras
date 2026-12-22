@@ -36,7 +36,8 @@ const KINDS = {
 	},
 	chips(parent, item) {
 		const row = el(parent, "div", "product-demo-chips");
-		for (const text of item.items) chip(row, text, { icon: "hash" });
+		// A plain name is a tag; `{ text, tone }` is a fact, with no icon.
+		for (const c of item.items) typeof c === "string" ? chip(row, c, { icon: "hash" }) : chip(row, c.text, { tone: c.tone });
 		return row;
 	},
 	question(parent, item) {
@@ -125,7 +126,8 @@ export function drawBody(parent, frame, kinds = {}) {
 		if (!node) continue;
 		node.dataset.item = item.id;
 		if (item.typing) (node.querySelector(".product-demo-said") ?? node).classList.add("product-demo-typing");
-		enter(node, item.id);
+		// A side panel slides in once: a tick in it must not fade the whole column again.
+		if (item.kind !== "sidepanel" || frame.added.has(item.id)) enter(node, item.id);
 	}
 	// The newest line stays in view when a frame is taller than the window.
 	parent.scrollTop = parent.scrollHeight;
