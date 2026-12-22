@@ -18,8 +18,9 @@ export async function writePage({ poster = false } = {}) {
 		loader: { ".svg": "text" }, minify: true, legalComments: "none", logLevel: "warning",
 	});
 	const text = (ext) => bundle.outputFiles.filter((f) => f.path.endsWith(ext)).map((f) => f.text).join("\n");
-	// The web stylesheet follows the visitor's light or dark setting; the video is always dark.
-	const theme = webStyles().replaceAll("(prefers-color-scheme: dark)", "all");
+	// The web stylesheet follows the visitor's light or dark setting. The video is dark, except where the last scene puts
+	// `is-light` on the body to show the switch.
+	const theme = webStyles().replaceAll("@media (prefers-color-scheme: dark) {\n  body {", "@media all {\n  body:not(.is-light) {");
 	const html = `<!doctype html>
 <html lang="en">
 <head>
