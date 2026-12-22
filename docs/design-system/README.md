@@ -10,7 +10,7 @@ New to building for Helenite? Start with the developer guide, [docs/dev](../dev/
 
 ## Types
 
-The types live in the workspace package `@helenite/types`. It is private and not published to npm yet, so there is no `npm install` for it. In this repository, build it:
+The types live in the package `@helenite/types`, published to npm (`npm install -D @helenite/types`). In this repository, build it:
 
 ```
 pnpm --filter @helenite/types build

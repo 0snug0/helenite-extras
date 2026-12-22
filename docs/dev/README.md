@@ -1,6 +1,6 @@
 # Building for Helenite
 
-Helenite runs Obsidian plugins and themes, and adds its own pieces on top: the `helenite` module of design-system parts, a Home that manages plugins across vaults, and vault apps (sandboxed micro-apps that live in a vault's `Apps` folder). These pages are for developers who know Obsidian plugins and want to build a plugin, a theme or a vault app for Helenite.
+Helenite is a Mac workspace where you and your coding agents plan the work, build the software and run it. These pages are for developers who build for it: plugins, themes and vault apps (sandboxed micro-apps that live in a vault's `Apps` folder). Plugins use the Obsidian API, so Obsidian plugins and themes run too, and Helenite adds the `helenite` module of design-system parts.
 
 Start with [getting-started.md](./getting-started.md): a working plugin in five minutes.
 
@@ -29,9 +29,9 @@ Start with [getting-started.md](./getting-started.md): a working plugin in five 
 - **`@helenite/types`** (`packages/types`): the types of the `helenite` module, generated from the runtime module so they cannot drift. Published to npm; the plugin template depends on it (`"types": ["@helenite/types"]` in its `tsconfig.json`).
 - **`@helenite/ui-kit`** (`packages/ui-kit`): the design-system parts for vault apps. Published to npm: the Vite templates (`app-vite`, `app-docs`, `app-site`) depend on it by version, and `npm update` takes a newer one. The `app` and `app-pages` templates have no build step, so they get a bundle in `ui-kit.js`.
 - **The plugin test harness** (`plugins/core-build/test/harness.ts`): loads a built plugin into a real Helenite `App` under vitest and jsdom. See [testing.md](./testing.md).
-- **Settings, Design system** (in Home): every part, live, next to the code that draws it.
+- **Settings, Design system** (under **You**): every part, live, next to the code that draws it.
 
-None of these packages is published to npm. See [publishing.md](./publishing.md).
+`create-helenite`, `@helenite/types`, `@helenite/ui`, `@helenite/ui-kit` and `@helenite/connectors` are on npm, published with each release. Sharing what you build is in [publishing.md](./publishing.md).
 
 ## Reference
 

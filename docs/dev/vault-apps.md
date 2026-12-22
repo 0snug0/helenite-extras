@@ -19,7 +19,7 @@ Helenite finds every folder under `<vault>/Apps` with an `app.md` and watches it
 
 ### More app folders
 
-A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`, or `.obsidian/` in Home):
+A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`):
 
 ```json
 { "folders": ["extras/Apps"] }

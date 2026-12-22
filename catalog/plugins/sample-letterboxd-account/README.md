@@ -8,7 +8,7 @@ A plugin that offers an account type has two independent entries. The author cho
 
 | Entry | File | Loads in | When |
 | --- | --- | --- | --- |
-| Account type | `accounts.js` (from `src/accounts.ts`) | every window, Home and all vaults | while the plugin is enabled in Home; vault overrides do not affect it, and only Home's installed copy counts |
+| Account type | `accounts.js` (from `src/accounts.ts`) | every window | while the plugin is on in your settings; vault overrides do not affect it, and only your installed copy counts |
 | Vault features | `main.js` (from `src/main.ts`) | each vault | the normal rules: on globally, or on or off per vault, or a vault-local copy |
 
 - `manifest.json` names them: `"main": "main.js"` and `"helenite": { "accounts": { "main": "accounts.js", "accountTypes": [ ... ] } }`. Leave out `main` (and `main.js`) for a plugin that only offers an account type; leave out `helenite.accounts` for an ordinary plugin.
@@ -18,8 +18,8 @@ A plugin that offers an account type has two independent entries. The author cho
 ## Install
 
 1. Build it: `node scripts/build-plugin.mjs sample-letterboxd-account` (output in `dist/`: `manifest.json`, `main.js`, `accounts.js`).
-2. Copy those three files into a folder named after the plugin id inside **Home's** plugins folder, for example `<Home>/.obsidian/plugins/letterboxd-account/`.
-3. In Home, open Settings, Community plugins, and enable "Letterboxd account (sample)". The account type is then on in every vault window while it is enabled there. The vault feature can still be turned on or off per vault.
+2. Copy those three files into a folder named after the plugin id inside **your** plugins folder, for example `~/.helenite/plugins/letterboxd-account/`.
+3. Restart Helenite, open Settings, Plugins, under **You**, and enable "Letterboxd account (sample)". The account type is then on in every vault window while it is enabled there. The vault feature can still be turned on or off per vault.
 4. In Settings, Accounts, choose **Add account**, then **Letterboxd**, and enter your username.
 5. Turn the account on for the vaults that should use it.
 

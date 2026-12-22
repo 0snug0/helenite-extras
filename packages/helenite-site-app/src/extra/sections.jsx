@@ -41,7 +41,7 @@ function Showcase({ id, title, demo, action = "Read more", href, children }) {
 		<section class="hsite-showcase" id={id}>
 			<div class="hsite-showcase-text">
 				<h2>{title}</h2>
-				<div class="hsite-text">{children}</div>
+				{children && <div class="hsite-text">{children}</div>}
 				{href && <Part draw={(el) => { linkButton(el, { text: action, href, icon: "arrow-right" }, site).el.classList.add("hsite-more"); }} deps={[action, href, site]} />}
 			</div>
 			{demo && <Demo name={demo} />}

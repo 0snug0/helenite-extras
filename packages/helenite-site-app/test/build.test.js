@@ -32,7 +32,7 @@ describe("Helenite Site builds", () => {
 		const home = read(join(web, "index.html"));
 		expect(home).toContain("<title>Home · helenite</title>");
 		expect(home).toContain('<link rel="icon" href="favicon.svg">');
-		expect(home).toContain('<h1 class="hel-hero-title">Your notes, your agents and your apps, in one workspace</h1>');
+		expect(home).toContain('<h1 class="hel-hero-title">Plan it, build it, run it, with your agents</h1>');
 		expect(home).toMatch(/<span class="hsite-name"><img class="hsite-logo is-light"[^>]*><img class="hsite-logo is-dark"/);
 		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="features\/">Features<\/a>/);
 		// Library and Docs are plain links to the two exports beside the pages, and the live page opens them the same way.
@@ -40,11 +40,11 @@ describe("Helenite Site builds", () => {
 		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="docs\/">Docs<\/a>/);
 		expect(home).toContain('"apps":{"community-hub":"library/","helenite-docs":"docs/"}');
 		expect(home).toMatch(/<a class="hel-button[^"]*mod-cta"[^>]*href="download\/">/);
-		expect(home).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="features\/#write">/);
+		expect(home).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="features\/#plan">/);
 		expect(home).toContain('aria-label="Compare layout"');
-		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(4);
+		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(5);
 		const features = read(join(web, "features/index.html"));
-		expect(features).toMatch(/<section [^>]*id="agents"/);
+		expect(features).toMatch(/<section [^>]*id="build"/);
 		expect(features).toContain('<link rel="icon" href="../favicon.svg">');
 		expect(features).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="\.\.\/docs\/">/);
 		const changelog = read(join(web, "changelog/index.html"));

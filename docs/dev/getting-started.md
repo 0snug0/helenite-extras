@@ -47,17 +47,17 @@ npm test
 pnpm --dir "$HELENITE/apps/desktop" start --user-data="$HOME/.helenite-dev"
 ```
 
-This is the dev build. It runs on throwaway copies of the repository's fixture vaults in `apps/desktop/.dev-vaults`, with Home at `apps/desktop/.dev-vaults/home`, and keeps its app data in `~/.helenite-dev`. Your real Home (`~/.helenite`) and vaults are not touched. It makes `.dev-vaults` the first time; quit it once the window is up.
+This is the dev build. It runs on throwaway copies of the repository's fixture vaults in `apps/desktop/.dev-vaults`, with your folder at `apps/desktop/.dev-vaults/user`, and keeps its app data in `~/.helenite-dev`. Your real folder (`~/.helenite`) and vaults are not touched. It makes `.dev-vaults` the first time; quit it once the window is up.
 
-## 4. Install the plugin into Home
+## 4. Install the plugin into your folder
 
 ```sh
-PLUGIN_DIR="$HELENITE/apps/desktop/.dev-vaults/home/.obsidian/plugins/hello-helenite"
+PLUGIN_DIR="$HELENITE/apps/desktop/.dev-vaults/user/plugins/hello-helenite"
 mkdir -p "$PLUGIN_DIR"
 cp dist/* "$PLUGIN_DIR/"
 ```
 
-Home's plugins live in `<Home>/.obsidian/plugins/<id>/`, and every vault can use them. A plugin for one vault only goes in `<vault>/.helenite/plugins/<id>/`.
+Your plugins live in `~/.helenite/plugins/<id>/` (in the dev build, `apps/desktop/.dev-vaults/user/plugins/<id>/`), and every vault can use them. A plugin for one vault only goes in `<vault>/.helenite/plugins/<id>/`.
 
 ## 5. Turn it on
 
@@ -65,13 +65,13 @@ Home's plugins live in `<Home>/.obsidian/plugins/<id>/`, and every vault can use
 pnpm --dir "$HELENITE/apps/desktop" start --user-data="$HOME/.helenite-dev"
 ```
 
-In the Home window:
+In a vault window:
 
-1. Open Settings (`Cmd+,`), then **Community plugins**. "Hello Helenite" is under **Installed in Home**. Switch it on in the **Home** column.
-2. Helenite asks "Enable Hello Helenite?" and warns that it runs with full access, as it does for every plugin that declares no `permissions` (see [plugins.md](./plugins.md#permissions)). Choose **Enable anyway**.
+1. Open Settings (`Cmd+,`), choose **You** at the top of the sidebar, then **Plugins**. "Hello Helenite" is under **Community**.
+2. Switch it on. That is your yes to it: a plugin that declares no `permissions` runs with full access (see [plugins.md](./plugins.md#permissions)). Until then, Helenite says that a setting asks for more access, because the plugin is new.
 3. Open the command palette (`Cmd+P`) and run **Hello Helenite: Say hello**. A notice says "Hello from Hello Helenite!".
 4. Click the smiley icon in the left rail. A form asks for a greeting; **Add greeting** saves it.
-5. Open Settings, **Hello Helenite**: a General section with a toggle and a **Greetings** row. The row opens a sub-page with a table of greetings, a Delete button per row (it asks first) and an Add button.
+5. In Settings, **Plugins**, the arrow button on the Hello Helenite row opens its settings page in the vault window: a General section with a toggle and a **Greetings** row. The row opens a sub-page with a table of greetings, a Delete button per row (it asks first) and an Add button.
 
 ## 6. Change it
 
