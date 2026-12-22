@@ -1,0 +1,59 @@
+#!/usr/bin/env node
+// Renders the intro video and its poster to docs/brand/intro/. Run by hand when the video changes, never in CI:
+//
+//   pnpm --filter @helenite/intro-video render              checks the composition, renders, and checks the file
+//   pnpm --filter @helenite/intro-video render -- --poster  only the poster
+//
+// It needs Node 22.19 or newer, FFmpeg and the network the first time (npx fetches HyperFrames, which fetches a headless
+// Chrome). HyperFrames runs on this computer only: no account, no upload, and its usage reporting is off.
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { DURATION, FPS, POSTER_AT, SIZE } from "../src/scenes.js";
+import { writePage } from "./build.mjs";
+
+const HYPERFRAMES = "hyperframes@0.10.60";
+const MB = 1024 * 1024;
+const LIMITS = { video: 5 * MB, poster: 200 * 1024 };
+const target = resolve(dirname(fileURLToPath(import.meta.url)), "../../../docs/brand/intro");
+const video = join(target, "helenite-intro.mp4");
+const poster = join(target, "poster.png");
+
+const fail = (message) => { console.error(`render: ${message}`); process.exit(1); };
+const run = (command, args, options = {}) => execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "inherit", "inherit"], ...options });
+const hyperframes = (...args) => run("npx", ["-y", HYPERFRAMES, ...args], { env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" } });
+const small = (file, limit) => { if (statSync(file).size > limit) fail(`${relative(process.cwd(), file)} is ${statSync(file).size} bytes, over ${limit}`); };
+
+async function drawPoster() {
+	const folder = dirname(await writePage({ poster: true }));
+	const shots = mkdtempSync(join(tmpdir(), "helenite-intro-"));
+	try {
+		hyperframes("snapshot", folder, "--at", String(POSTER_AT), "--no-end", "-o", shots);
+		const shot = readdirSync(shots).find((name) => name.endsWith(".png"));
+		if (!shot) fail("HyperFrames took no picture for the poster");
+		// Flat colours: a palette keeps it sharp and small.
+		run("ffmpeg", ["-loglevel", "error", "-y", "-i", join(shots, shot), "-vf", "split[a][b];[a]palettegen=max_colors=128:stats_mode=full[p];[b][p]paletteuse=dither=none", "-frames:v", "1", poster]);
+	} finally {
+		rmSync(shots, { recursive: true, force: true });
+	}
+	small(poster, LIMITS.poster);
+	console.log(`wrote ${relative(process.cwd(), poster)}`);
+}
+
+async function renderVideo() {
+	const folder = dirname(await writePage());
+	hyperframes("render", folder, "--fps", String(FPS), "--crf", "18", "--sdr", "-o", video);
+	const { streams, format } = JSON.parse(run("ffprobe", ["-v", "error", "-show_streams", "-show_format", "-of", "json", video], { stdio: ["ignore", "pipe", "inherit"] }));
+	const [picture, ...rest] = streams;
+	const got = `${picture.codec_name} ${picture.width}x${picture.height} ${picture.r_frame_rate} ${Number(format.duration).toFixed(2)}s, ${rest.length} other streams`;
+	const right = picture.codec_name === "h264" && picture.width === SIZE.width && picture.height === SIZE.height && picture.r_frame_rate === `${FPS}/1` && Math.abs(format.duration - DURATION) <= 0.5 && rest.length === 0;
+	if (!right) fail(`the video is not as planned: ${got}`);
+	small(video, LIMITS.video);
+	console.log(`wrote ${relative(process.cwd(), video)}: ${got}, ${(statSync(video).size / MB).toFixed(2)} MB`);
+}
+
+mkdirSync(target, { recursive: true });
+await drawPoster();
+if (!process.argv.includes("--poster")) await renderVideo();

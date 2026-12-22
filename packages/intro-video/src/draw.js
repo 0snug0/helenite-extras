@@ -1,0 +1,99 @@
+// Draws the whole video at load: every scene's words and every step of every window, all of them hidden. Windows are
+// the demos' (packages/demos), so they look like the site's; the kinds only the video has are drawn here from
+// design-system parts. Returns the elements timeline.js moves.
+import { card, chat, composer, renderIcon } from "@helenite/ui-kit";
+import { frameAt } from "@helenite/demos/frame";
+import { drawBody, drawRail } from "@helenite/demos/scene";
+import logo from "../../../docs/brand/helenite-logo-dark.svg";
+import { MENU, SCENES, WINDOWS } from "./scenes.js";
+
+const el = (parent, cls, text) => {
+	const node = parent.ownerDocument.createElement("div");
+	node.className = cls;
+	if (text !== undefined) node.textContent = text;
+	parent.appendChild(node);
+	return node;
+};
+
+/** The kinds a demo does not have. */
+const KINDS = {
+	terminal: (parent, item) => el(parent, "intro-term", item.text),
+	context(parent, item) {
+		const box = card(parent, { title: item.title, icon: item.icon, compact: true });
+		box.body.textContent = item.text;
+		return box.el;
+	},
+	composer(parent, item) {
+		const box = card(parent, { title: item.title, icon: item.icon, compact: true });
+		// The text is letters the timeline shows one by one, so the box is an element and not a textarea.
+		composer(box.body, {
+			rows: 1, submitLabel: "Add", submitIcon: "arrow-up", onSubmit: () => false,
+			createInput: (host) => Object.assign(el(host, "intro-typed-box", item.text), { value: item.text, readOnly: true, selectionStart: null, setSelectionRange() {} }),
+		});
+		return box.el;
+	},
+};
+
+/** Splits an element's text into one hidden-able element per letter; words stay whole when the line wraps. */
+export function letters(node) {
+	const doc = node.ownerDocument;
+	const out = [];
+	const words = node.textContent.split(/(\s+)/);
+	node.replaceChildren();
+	for (const word of words) {
+		const whole = node.appendChild(doc.createElement("span"));
+		if (word.trim()) whole.className = "intro-word";
+		for (const char of word) {
+			const letter = whole.appendChild(doc.createElement("span"));
+			letter.textContent = char;
+			out.push(letter);
+		}
+	}
+	return out;
+}
+
+/** One window with all its steps on top of each other: `{ el, layers: [{ at, body, rail, frame }] }`. */
+function drawWindow(stage, name, spec) {
+	const root = el(stage, "intro-window");
+	root.dataset.window = name;
+	const win = el(el(root, "product-demo"), "product-demo-win");
+	const layers = spec.steps.map((step, index) => {
+		const layer = el(win, "intro-layer");
+		const frame = frameAt(spec, index);
+		const rail = spec.rail ? el(layer, "product-demo-rail") : null;
+		if (rail) drawRail(rail, frame.rail);
+		const body = el(layer, "product-demo-body");
+		drawBody(body, frame, KINDS);
+		return { at: step.at, el: layer, body, rail, frame };
+	});
+	return { name, el: root, layers };
+}
+
+function drawWords(stage, scene) {
+	const words = el(stage, `intro-words${scene.big ? " is-big" : ""}${scene.logo ? " is-end" : ""}`);
+	words.dataset.scene = scene.id;
+	if (scene.logo) el(words, "intro-logo").innerHTML = logo;
+	const lines = scene.lines.map((line) => el(words, "intro-line", line));
+	return { ...scene, el: words, lines };
+}
+
+/** The app's own menu, as its context menu draws one: over the window and not cut by it. */
+function drawMenu(host) {
+	const menu = el(el(host, "intro-over"), "menu intro-menu");
+	const items = MENU.map(({ text, icon }) => {
+		const item = el(menu, "menu-item");
+		renderIcon(el(item, "menu-item-icon"), icon);
+		el(item, "menu-item-title", text);
+		return item;
+	});
+	return { el: menu, items };
+}
+
+export function draw(stage) {
+	const words = Object.fromEntries(SCENES.map((scene) => [scene.id, drawWords(stage, scene)]));
+	const windows = Object.fromEntries(Object.entries(WINDOWS).map(([name, spec]) => [name, drawWindow(stage, name, spec)]));
+	const menu = drawMenu(windows.app.el);
+	const pointer = el(stage, "intro-pointer");
+	renderIcon(pointer, "mouse-pointer-2");
+	return { stage, words, windows, menu, pointer };
+}

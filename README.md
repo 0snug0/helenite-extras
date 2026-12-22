@@ -7,6 +7,8 @@
 
 [Helenite](https://github.com/0snug0/helenite) is a Mac workspace where you and your coding agents plan the work, build the software and run it, all from plain files on your computer. This repository holds what you build with.
 
+[![Helenite in 40 seconds: play the intro video](docs/brand/intro/poster.png)](https://0snug0.github.io/helenite-extras/intro/helenite-intro.mp4)
+
 The Helenite design system (`packages/ui`, `ui-kit`, `types`, `base-theme`), SDK (`create-helenite`, `connectors`), agent skills (`helenite-cc`), docs, and the catalog of plugins, themes and apps that Helenite installs from.
 
 ## Open it as a vault

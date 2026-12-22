@@ -91,12 +91,13 @@ describe("Helenite Site", () => {
 		expect(cta.dataset.href).toBe("/download/");
 	});
 
-	it("opens on Home: the hero, its demo, four showcases, the use cases and the call to action", async () => {
+	it("opens on Home: the hero, the intro video, four showcases, the use cases and the call to action", async () => {
 		await open();
 		expect(h1()).toBe("Work with your harness, not around it");
 		const opening = root.querySelector(".hsite-opening");
 		expect([...opening.querySelectorAll("section.hel-hero button")].map((b) => [b.textContent, b.classList.contains("mod-cta"), b.dataset.href])).toEqual([["Get Helenite", true, "/download/"], ["Read the docs", false, "/docs/"]]);
-		expect(opening.querySelector(".hsite-demo .product-demo")).not.toBeNull();
+		expect(opening.querySelector(".hsite-video > img").getAttribute("src")).toBeTruthy();
+		expect(opening.querySelector("video, .product-demo")).toBeNull();
 		const shows = [...root.querySelectorAll(".hsite-page > .hsite-showcase")];
 		expect(shows.map((s) => [s.id, s.querySelector("h2").textContent])).toEqual([["plan", "Plan the work"], ["build", "Build with agents"], ["run", "Run what you build"], ["write", "Keep your notes"]]);
 		for (const s of shows) {
@@ -110,10 +111,45 @@ describe("Helenite Site", () => {
 		expect(root.querySelector(".hsite-foot").textContent).toBe("helenite. This page is itself a Helenite app.");
 	});
 
+	describe("the intro video", () => {
+		const VIDEO = "https://0snug0.github.io/helenite-extras/intro/helenite-intro.mp4";
+		const playButton = () => root.querySelector(".hsite-video button");
+		const asWebPage = () => { const s = document.createElement("script"); s.id = "helenite-web"; s.type = "application/json"; document.body.appendChild(s); return () => s.remove(); };
+
+		it("waits behind an icon-only play button, and opens in a browser tab from Helenite", async () => {
+			const { api } = await open();
+			expect(playButton().getAttribute("aria-label")).toBe("Play the intro (40 seconds)");
+			expect(playButton().textContent).toBe("");
+			expect(playButton().dataset.href).toBe(VIDEO);
+			await click(playButton());
+			expect(api.workspace.openUrl).toHaveBeenCalledWith(VIDEO);
+			expect(root.querySelector("video")).toBeNull();
+		});
+
+		it("plays in place on the web, and falls back to the poster and a link when it cannot load", async () => {
+			const leave = asWebPage();
+			try {
+				const { api } = await open();
+				await click(playButton());
+				const video = root.querySelector(".hsite-video > video");
+				expect(video.getAttribute("src")).toBe(VIDEO);
+				expect(api.workspace.openUrl).not.toHaveBeenCalled();
+				video.dispatchEvent(new Event("error"));
+				await flush();
+				expect(root.querySelector("video")).toBeNull();
+				expect(root.querySelector(".hsite-video > img")).not.toBeNull();
+				await click(buttonNamed("Open the video"));
+				expect(api.workspace.openUrl).toHaveBeenCalledWith(VIDEO);
+			} finally {
+				leave();
+			}
+		});
+	});
+
 	it("every demo has a play/pause icon button with a tooltip", async () => {
 		await open();
 		const demos = [...root.querySelectorAll(".product-demo")];
-		expect(demos.length).toBe(5);
+		expect(demos.length).toBe(4);
 		for (const d of demos) {
 			const b = d.querySelector("button.clickable-icon");
 			expect(b.getAttribute("aria-label")).toMatch(/^(Pause|Play) demo$/);
