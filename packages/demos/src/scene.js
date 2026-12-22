@@ -36,7 +36,8 @@ const KINDS = {
 	},
 	chips(parent, item) {
 		const row = el(parent, "div", "product-demo-chips");
-		for (const text of item.items) chip(row, text, { icon: "hash" });
+		// A plain name is a tag; `{ text, tone }` is a fact, with no icon.
+		for (const c of item.items) typeof c === "string" ? chip(row, c, { icon: "hash" }) : chip(row, c.text, { tone: c.tone });
 		return row;
 	},
 	question(parent, item) {

@@ -18,6 +18,7 @@ import { Demo } from "@helenite/demos";
 | `widget` | Asking for a widget: it opens in the side panel and in a daily note, then the accent turns orange |
 | `plugin` | A plugin from a sentence: one question, a few lines of code, a reload and its side panel |
 | `webapp` | A site from a sentence: two pages, a tab, a web build and the page in a browser. Only the tab turns teal |
+| `recipes` | Dinner asked for, the recipe the agent writes, ingredients ticked and the meal counted, then the accent turns orange |
 
 The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
 
@@ -31,7 +32,7 @@ The package is source only (Preact and `@helenite/ui-kit`): the app that uses it
 
 | Prop | Default | |
 | --- | --- | --- |
-| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget`, `plugin` or `webapp` |
+| `name` | | `write`, `agent`, `queue`, `build`, `theme`, `widget`, `plugin`, `webapp` or `recipes` |
 | `loop` | `true` | Start again after the last step |
 | `autoplay` | `true` | Start playing when shown |
 | `controls` | `true` | The play/pause button |
