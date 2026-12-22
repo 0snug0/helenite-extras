@@ -1,4 +1,4 @@
-// <Demo name="write|agent|queue|build" />: one product demo, playing in a loop. It stops while it is off screen or its
+// <Demo name="write|agent|queue|build|theme|widget|plugin|webapp" />: one product demo, playing in a loop. It stops while it is off screen or its
 // tab is hidden, has a play/pause button, and under reduced motion shows its last frame, paused. Everything is drawn
 // from design-system parts and theme variables (scene.js, demos.css): no images, no video.
 import { button, emptyState } from "@helenite/ui-kit";
@@ -6,8 +6,14 @@ import { useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { DEMOS } from "./demos/index.js";
 import { frameAt } from "./frame.js";
 import { createPlayer } from "./player.js";
+import { PANEL_KINDS } from "./scene-panels.js";
+import { WEB_KINDS } from "./scene-web.js";
 import { drawBody, drawRail, isNarrow } from "./scene.js";
 import "./demos.css";
+import "./demos-panels.css";
+import "./demos-web.css";
+
+const KINDS = { ...PANEL_KINDS, ...WEB_KINDS };
 
 const reducedMotion = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -73,7 +79,10 @@ function Playing({ demo, loop = true, autoplay = true, controls = true, onEnd })
 	const frame = useMemo(() => frameAt(demo, state.index), [demo, state.index]);
 	useLayoutEffect(() => {
 		drawRail(rail.current, frame.rail);
-		drawBody(body.current, frame);
+		drawBody(body.current, frame, KINDS);
+		// A demo with `accentOn` keeps a step's accent to that item; otherwise it colours the whole window.
+		const only = demo.accentOn && body.current.querySelector(`[data-item="${demo.accentOn}"]`);
+		if (only && frame.accent) only.dataset.accent = frame.accent;
 	}, [frame, narrow]);
 
 	// The button is the design system's; drawn again when its icon changes, keeping the keyboard's place on it.
@@ -88,7 +97,7 @@ function Playing({ demo, loop = true, autoplay = true, controls = true, onEnd })
 
 	return (
 		<figure class="product-demo" ref={root} aria-label={demo.label} data-demo={demo.name} data-step={state.index} data-state={state.playing ? "playing" : "stopped"}>
-			<div class="product-demo-win" aria-hidden="true" inert>
+			<div class="product-demo-win" data-accent={demo.accentOn ? undefined : frame.accent || undefined} aria-hidden="true" inert>
 				<div class="product-demo-rail" ref={rail} />
 				<div class="product-demo-body" ref={body} />
 			</div>

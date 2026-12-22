@@ -2,11 +2,11 @@
 import { describe, expect, it } from "vitest";
 import { DEMOS, DEMO_NAMES, durationOf, frameAt, typeIn } from "../src/index.js";
 
-const KINDS = ["heading", "text", "checks", "chips", "question", "code", "app", "message", "system", "board", "ticket"];
+const KINDS = ["button", "heading", "text", "checks", "chips", "question", "code", "app", "message", "system", "board", "ticket", "widget", "sidepanel", "site", "browser"];
 
 describe("the demos", () => {
-	it("are the four the design names", () => {
-		expect(DEMO_NAMES).toEqual(["write", "agent", "queue", "build"]);
+	it("are the ones the designs name", () => {
+		expect(DEMO_NAMES).toEqual(["write", "agent", "queue", "build", "theme", "widget", "plugin", "webapp"]);
 	});
 
 	it.each(DEMO_NAMES)("%s is timed steps of known items", (name) => {
@@ -67,6 +67,11 @@ describe("frameAt", () => {
 		expect([...frameAt(demo, 1).fresh]).toEqual(["b"]);
 		expect([...frameAt(demo, 2).fresh]).toEqual(["a"]);
 		expect([...frameAt(demo, 3).fresh]).toEqual([]);
+	});
+
+	it("keeps the accent until a step changes it, and \"none\" takes it away", () => {
+		const steps = [{ ms: 1 }, { ms: 1, accent: "violet" }, { ms: 1 }, { ms: 1, accent: "none" }];
+		expect(steps.map((_, i) => frameAt({ steps }, i).accent)).toEqual(["", "violet", "violet", ""]);
 	});
 
 	it("does not change the demo's own data, and stops at the last step", () => {

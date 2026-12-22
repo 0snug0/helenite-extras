@@ -24,3 +24,12 @@ These rules apply to every Helenite plugin, vault app and theme, wherever it is 
 - Run the design check: Plugin Studio's Check page in Helenite, or `node scripts/design-check.mjs <folder>` in a `helenite-extras` checkout. Fix what it finds.
 - Take a `view_screenshot` of each screen you changed: normal and narrow width, light and dark theme, the empty state and long text. Fix what is off.
 - Say which checklist rows you verified and what `plugin_logs` showed.
+
+## Closing a queue ticket
+
+A ticket never dead-ends.
+
+- A ticket whose result is a proposal, list, plan or design with work still to do is not finished there. When the user wants the things themselves, make it an initiative with one task per item, and each task produces that item.
+- Before closing, file those tasks (as the queue allows) or ask the user which to build (`queue_close` with `questions`).
+- A ticket that asks for something made is done only when it exists. A plan or a script is not it.
+- End every closing note with what the user needs to do next, or "Nothing for you to do".

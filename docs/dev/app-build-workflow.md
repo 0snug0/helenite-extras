@@ -19,7 +19,7 @@ Common problems in Helenite apps, from real work on the Home and Inbox apps:
 3. **Apply the checklist as you build.** It is cheaper to build it in than to fix it after.
 4. **Make it live.** Reload the app or plugin. Helenite loads from the vault, not from a branch, so a ticket session builds and tests in its worktree, then merges first (`queue_merge`). When the answer says the ticket stays in Doing, Helenite has merged and built: check it live.
 5. **Check the result.** Take a screenshot of each screen you touched (`view_screenshot`, or `scratch_shot` in a hidden test copy of Helenite, which also shows work that is not merged yet), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed. Never answer an app's permission prompt for the user. If something is wrong, fix it and merge again.
-6. **Close the ticket** with a note that lists the checklist rows verified.
+6. **Close the ticket** with a note that lists the checklist rows verified and ends with what the user needs to do next, or "Nothing for you to do" ([Closing a queue ticket](../../rules/build-rules.md#closing-a-queue-ticket)).
 
 ## UI checklist
 
