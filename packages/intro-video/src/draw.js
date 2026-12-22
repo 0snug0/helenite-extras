@@ -40,6 +40,19 @@ const KINDS = {
 		dropdown(field(box.body, { label: item.title }).control, { options: item.options, value: item.value });
 		return box.el;
 	},
+	// One dropdown and its open list. The list rolls under a marked middle row; the timeline moves it and swaps the
+	// dropdown's value, so each value is a dropdown of its own, on top of each other.
+	picker(parent, item) {
+		const box = card(parent, { compact: true });
+		const values = el(field(box.body, { label: item.title }).control, "intro-values");
+		for (const { id, name } of item.themes) dropdown(el(values, "intro-value"), { options: [{ value: id, text: name }], value: id });
+		const list = el(box.body, "menu intro-wheel");
+		el(list, "intro-mark");
+		const strip = el(list, "intro-strip");
+		// Two more at each end, so the first and the last have neighbours too.
+		for (const { name } of [...item.themes.slice(-2), ...item.themes, ...item.themes.slice(0, 2)]) el(el(strip, "menu-item"), "menu-item-title", name);
+		return box.el;
+	},
 	context(parent, item) {
 		const box = card(parent, { title: item.title, icon: item.icon, compact: true });
 		box.body.textContent = item.text;

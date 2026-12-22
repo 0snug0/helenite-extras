@@ -2,7 +2,8 @@
 // moves is a tween here: no CSS animation, timer or random number, and any moment draws the same whatever came before.
 import { gsap } from "gsap";
 import { letters } from "./draw.js";
-import { DESIGN_PICKED, DURATION, MENU_OPEN, MOMENTS, PICKED, POINTER, POSTER_AT, SCENES, SCHEME_MENU, WINDOWS } from "./scenes.js";
+import { DESIGN_PICKED, DURATION, MENU_OPEN, MOMENTS, PICKED, POINTER, POSTER_AT, SCENES, SCHEME_MENU, SLATE_ON, SWITCHES, WINDOWS } from "./scenes.js";
+import { THEMES, themeClass } from "./themes.js";
 
 const IN = "power3.out";
 const POP = "back.out(1.6)";
@@ -88,7 +89,7 @@ function point(tl, drawn, targets) {
 			return { x: box.x + box.width * (to === "row" ? 0.3 : 0.5), y: box.y + box.height * 0.6 };
 		};
 		// Measured where the window rests when the pointer is there.
-		const undo = rest(windows[name].el, PLACE[{ app: "close", scheme: "right" }[name] ?? "low"]);
+		const undo = rest(windows[name].el, PLACE[name === "app" ? "close" : "low"]);
 		const spots = moves.map(({ to }) => spot(to));
 		undo();
 		tl.set(pointer, { x: spots[0].x + 260, y: spots[0].y + 220 }, from);
@@ -138,7 +139,6 @@ export function animate(drawn, { poster = false } = {}) {
 	const undo = rest(windows.scheme.el, PLACE.right);
 	const spot = boxIn(select, schemes.el.parentElement);
 	gsap.set(schemes.el, { x: spot.x, y: spot.y + spot.height + 4 });
-	Object.assign(targets, { dropdown: select, dark: schemes.items[1] });
 	undo();
 
 	point(tl, drawn, targets);
@@ -190,15 +190,37 @@ export function animate(drawn, { poster = false } = {}) {
 	tl.fromTo(bars, { scaleX: 0, transformOrigin: "0 50%" }, { scaleX: 1, duration: 0.9, stagger: 0.15, ease: IN }, MOMENTS.result + 0.25);
 	leave("result", at.ticket.end - 0.25);
 
-	// The last shot: the built app in the light theme, then the setting turns everything dark.
+	// The built app, and beside it: the scheme goes light, a theme is asked for, then the list of themes rolls.
 	const page = stage.ownerDocument.body;
-	tl.set(page, { className: "is-light" }, MOMENTS.light);
-	enter("themed", PLACE.left, at.theme.start);
-	enter("scheme", PLACE.right, at.theme.start);
+	enter("themed", PLACE.left, at.scheme.start);
+	enter("scheme", PLACE.right, at.scheme.start);
 	tl.fromTo(schemes.el, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.12, immediateRender: false }, SCHEME_MENU.from);
-	tl.set(schemes.items[1], { className: "menu-item selected" }, SCHEME_MENU.picked);
-	tl.to(schemes.el, { autoAlpha: 0, duration: 0.12 }, SCHEME_MENU.until);
-	tl.set(page, { className: "" }, MOMENTS.dark);
+	tl.set(schemes.items[0], { className: "menu-item selected" }, (SCHEME_MENU.from + SCHEME_MENU.picked) / 2);
+	tl.set(schemes.el, { autoAlpha: 0 }, SCHEME_MENU.picked);
+	tl.set(page, { className: "is-light" }, SCHEME_MENU.picked);
+	leave("scheme", at.scheme.end - 0.25);
+	enter("prompt", PLACE.right, at.ask.start);
+	tl.set(page, { className: themeClass(THEMES[0]) }, SLATE_ON);
+	leave("prompt", at.ask.end - 0.25);
+	enter("picker", PLACE.right, at.pick.start);
+	const picker = windows.picker.layers[0].body;
+	const values = [...picker.querySelectorAll(".intro-value")];
+	const strip = picker.querySelector(".intro-strip");
+	const rows = [...strip.children];
+	const step = rows[1].offsetTop - rows[0].offsetTop;
+	gsap.set(values.slice(1), { autoAlpha: 0 });
+	SWITCHES.forEach((when, n) => {
+		const gap = when - (SWITCHES[n - 1] ?? at.pick.start);
+		const roll = Math.min(0.45, gap * 0.7);
+		tl.to(strip, { y: -(n + 1) * step, duration: roll, ease: MOVE }, when - roll / 2);
+		tl.set(values[n], { autoAlpha: 0 }, when);
+		tl.set(values[n + 1], { autoAlpha: 1 }, when);
+		tl.set(page, { className: themeClass(THEMES[n + 1]) }, when);
+	});
+	leave("themed", at.pick.end - 0.25);
+	leave("picker", at.pick.end - 0.25);
+	// The logo closes the video, in Helenite's own colours again.
+	tl.set(page, { className: "" }, at.end.start);
 
 	tl.set(stage, { opacity: 1 }, DURATION); // the timeline is as long as the video
 	return tl;

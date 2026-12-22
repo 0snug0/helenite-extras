@@ -44,3 +44,12 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .intro-ring { flex: none; order: -1; width: 18px; height: 18px; border-radius: 50%; background: conic-gradient(var(--interactive-accent) var(--read), var(--background-modifier-border) 0); mask: radial-gradient(closest-side, transparent 62%, var(--text-normal) 64%); }
 .intro-progress .hel-meter-label { flex: 1 1 0; min-width: 0; }
 .intro-progress .hel-meter-text { flex: none; min-width: 0; }
+
+/* The theme's dropdown and its list, which rolls under the marked row. Five rows show, the middle one marked. */
+.intro-values { --row: 25px; position: relative; height: var(--row); min-width: 160px; }
+.intro-value { position: absolute; inset: 0; }
+.intro-value select { width: 100%; }
+.menu.intro-wheel { --row: 25px; position: relative; height: calc(var(--row) * 5); margin-top: var(--size-4-1); padding: 0; overflow: hidden; }
+.intro-mark { position: absolute; inset: calc(var(--row) * 2) var(--size-4-1) auto; height: var(--row); border-radius: var(--radius-s); background: var(--background-modifier-active-hover); box-shadow: 0 0 0 2px var(--interactive-accent); }
+.intro-strip { position: relative; }
+.intro-wheel .menu-item { height: var(--row); box-sizing: border-box; }

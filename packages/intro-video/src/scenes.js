@@ -2,13 +2,15 @@
 // of the music (`beat`), so everything lands on it; the numbers that come out are seconds from the start. A window is a demo (packages/demos: `{ head, rail, steps }`), except that a step has `at`, the
 // second it happens, instead of how long it stays. draw.js draws every step once, and timeline.js shows them in turn.
 
+import { THEMES } from "./themes.js";
+
 export const SIZE = { width: 1920, height: 1080 };
 export const FPS = 30;
-/** The music is 95 beats a minute. The video is 72 beats (18 bars) of it. */
+/** The music is 95 beats a minute. The video is 84 beats (21 bars) of it. */
 export const BPM = 95;
 const beat = (n) => (n * 60) / BPM;
-/** Those 72 beats, rounded up to a whole second. */
-export const DURATION = 46;
+/** Those 84 beats, rounded up to a whole second. */
+export const DURATION = 54;
 /** The moment the poster shows (the session), with the menu open again (timeline.js). */
 export const POSTER_AT = beat(30.5);
 
@@ -18,8 +20,10 @@ export const SCENES = [
 	{ id: "build", start: beat(4), end: beat(16), lines: ["Describe a small app. Open it in a tab."] },
 	{ id: "session", start: beat(16), end: beat(32), lines: ["Start a session from what you are looking at"] },
 	{ id: "ticket", start: beat(32), end: beat(56), lines: ["Turn an idea into a ticket.", "Pick a design, and it gets built."] },
-	{ id: "end", start: beat(56), end: beat(64), logo: true, lines: ["Claude Code, Codex and other coding agents,", "in the place where you plan, write and build."] },
-	{ id: "theme", start: beat(64), end: DURATION, lines: ["It follows your theme, light or dark."] },
+	{ id: "scheme", start: beat(56), end: beat(60), lines: ["It follows your theme, light or dark."] },
+	{ id: "ask", start: beat(60), end: beat(68), lines: ["Or ask for a theme of your own."] },
+	{ id: "pick", start: beat(68), end: beat(76), lines: ["Make it yours."] },
+	{ id: "end", start: beat(76), end: DURATION, logo: true, lines: ["Claude Code, Codex and other coding agents,", "in the place where you plan, write and build."] },
 ];
 
 // The books and their authors are made up.
@@ -100,27 +104,37 @@ export const WINDOWS = {
 	result: { head: "Reading list", rail: { title: "Apps", items: ["Habits", "Reading list"], active: "Reading list" }, steps: [{ at: beat(52), add: [progress("app", "Reading list", "bar")] }] },
 };
 
-/** The colour schemes the last scene switches between, as the app's setting names them. */
+/** The colour schemes, as the app's setting names them. */
 export const SCHEMES = [{ value: "light", text: "Light" }, { value: "dark", text: "Dark" }];
 const setting = (value) => ({ id: "scheme", kind: "setting", title: "Base color scheme", options: SCHEMES, value });
-WINDOWS.themed = { head: "Reading list", steps: [{ at: beat(64), add: [progress("app", "Reading list", "bar")] }] };
-WINDOWS.scheme = {
-	head: "Appearance",
-	steps: [{ at: beat(64), add: [setting("light")] }, { at: beat(68), set: { scheme: { value: "dark" } } }],
+/** The built app, which every theme is shown on. */
+WINDOWS.themed = { head: "Reading list", steps: [{ at: beat(56), add: [progress("app", "Reading list", "bar")] }] };
+/** The setting goes from dark to light. Its list is open from the first click until the second. */
+export const SCHEME_MENU = { from: beat(57), picked: beat(58.25) };
+WINDOWS.scheme = { head: "Appearance", steps: [{ at: beat(56), add: [setting("dark")] }, { at: SCHEME_MENU.picked, set: { scheme: { value: "light" } } }] };
+/** A theme is asked for, and goes on once the agent has made it. */
+export const SLATE_ON = beat(65);
+WINDOWS.prompt = {
+	head: "Agent session",
+	steps: [
+		{ at: beat(60), add: [{ id: "ask", kind: "message", side: "end", text: "Create a slate theme" }] },
+		{ at: SLATE_ON, add: [{ id: "made", kind: "message", ...AGENT, text: "Made the Slate theme and turned it on." }] },
+	],
+	typed: [{ id: "ask", at: beat(60.75), for: beat(2.5) }],
 };
-/** The scheme's list: open from the first click until the second, which switches the whole stage to dark. */
-export const SCHEME_MENU = { from: beat(66.05), picked: beat(67.4), until: beat(68) };
+WINDOWS.picker = { head: "Appearance", steps: [{ at: beat(68), add: [{ id: "picker", kind: "picker", title: "Theme", themes: THEMES }] }] };
+/** When each theme after the first is rolled to: slowly at first, then faster. */
+export const SWITCHES = [69.25, 70.5, 71.5, 72.25, 72.75, 73.25, 73.75, 74.25, 74.75].map(beat);
 
 /** When the pointer is where: it moves to `to` (a name timeline.js knows) and, with `click`, presses at that moment. */
 export const POINTER = [
 	{ window: "app", from: beat(17), moves: [{ at: beat(18), to: "row", click: true }, { at: beat(19.75), to: "session" }, { at: beat(21), to: "session", click: true }], until: beat(21.5) },
 	{ window: "queue", from: beat(35), moves: [{ at: beat(36), to: "send", click: true }], until: beat(36.6) },
 	{ window: "queue", from: beat(42), moves: [{ at: beat(43), to: "third" }, { at: beat(44.5), to: "second" }, { at: beat(46), to: "first", click: true }], until: beat(47) },
-	{ window: "scheme", from: beat(65), moves: [{ at: beat(66), to: "dropdown", click: true }, { at: beat(68), to: "dark", click: true }], until: beat(69) },
 ];
 /** The menu on the picked book: open from the first click until the second. */
 export const MENU_OPEN = { from: beat(18.05), picked: beat(19.6), until: beat(21.2) };
 /** The picked design is marked from the click on. */
 export const DESIGN_PICKED = beat(46);
 /** What the rest of timeline.js times: when windows come, go and move. */
-export const MOMENTS = { appAside: beat(21.5), sessionIn: beat(22), changed: beat(27), designs: beat(41.5), queueOut: beat(51.5), result: beat(52), light: beat(64), dark: beat(68), nudge: [beat(2), beat(60)] };
+export const MOMENTS = { appAside: beat(21.5), sessionIn: beat(22), changed: beat(27), designs: beat(41.5), queueOut: beat(51.5), result: beat(52), nudge: [beat(2), beat(80)] };
