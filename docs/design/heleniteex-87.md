@@ -14,7 +14,7 @@ Not chosen: filming the real app, as the old `reactive` video did. It needs a wo
 
 | Part | Change | Files (`packages/demos`) |
 |---|---|---|
-| Title and frame | Each demo gets `title` and `subtitle`; the recording page shows them for 2 s, then the window | `scripts/page.jsx`, `scripts/page.css` |
+| Title and frame | Each demo gets `title` and `subtitle`; the recording page shows them for 2 s, then the window, then the animated logo for 2.5 s | `scripts/page.jsx`, `scripts/page.css` |
 | Narrow moment | A step key `narrow` shrinks the window to 300px; its own width rules apply | `src/frame.js`, `src/Demo.jsx`, `src/demos.css` |
 | Sound | New `scripts/sound.mjs` makes the music and effects from numbers; no sound files | `scripts/encode.mjs` (AAC track) |
 | Sync | The page flashes a marker colour and logs when each step is drawn; the recorder cuts the video at the marker, so sounds land on their frames | `scripts/record.mjs` |
@@ -34,6 +34,7 @@ Not chosen: filming the real app, as the old `reactive` video did. It needs a wo
 | Decision | Choice |
 |---|---|
 | Length | About 25 to 35 seconds each |
+| End card | 2.5 s: the logo builds itself (your request), with the line "Your notes, your apps" |
 | Title card | 2 s: Helenite logo, a short title, one line under it, centred |
 | Frame | Bordered window, caption bar in its own box below it |
 | Caption | One line, large, centred, at most 45 characters. No play button in videos |
@@ -107,6 +108,88 @@ height: 388
 .web>div:last-child{padding:var(--size-4-2)}
 </style><style>.cap{white-space:normal}</style>
 <div class="stage title"><svg height="28" xmlns="http://www.w3.org/2000/svg" viewBox="-2 -29.25 206.04 31.65"><g transform="translate(-0.81 -44.70) scale(0.8125)"><path d="M1 50 L20 27 L28 50 Z" fill="#0f5a43" stroke="#0f5a43" stroke-width=".35" stroke-linejoin="round"/><path d="M20 27 L32 32 L28 50 Z" fill="#2fa57d" stroke="#2fa57d" stroke-width=".35" stroke-linejoin="round"/><path d="M32 32 L40 50 L28 50 Z" fill="#1d7c5d" stroke="#1d7c5d" stroke-width=".35" stroke-linejoin="round"/><path d="M32 32 L44 28 L40 50 Z" fill="#6fdcb0" stroke="#6fdcb0" stroke-width=".35" stroke-linejoin="round"/><path d="M44 28 L63 50 L40 50 Z" fill="#145f47" stroke="#145f47" stroke-width=".35" stroke-linejoin="round"/><path d="M20 27 L23 31 L10 42 L6 43 Z" fill="#fff" fill-opacity="0.35"/><path d="M44 28 L46 31.5 L42 33 Z" fill="#fff" fill-opacity="0.5"/></g><path transform="translate(62.38 0)" d="M6.47-11.64C6.47-14.75 8.40-16.52 11.04-16.52C13.61-16.52 15.19-14.84 15.19-12.01L15.19 0L19.07 0L19.07-12.48C19.07-17.33 16.38-19.90 12.38-19.90C9.69-19.90 7.66-18.72 6.43-16.12L6.43-26.19L2.60-26.19L2.60 0L6.47 0ZM33.09 0.40C37.29 0.40 40.30-1.65 41.23-4.71L37.59-5.57C36.90-3.74 35.29-2.79 33.13-2.79C29.91-2.79 27.73-4.85 27.59-8.65L41.53-8.65L41.53-10.02C41.53-17.10 37.24-19.90 32.76-19.90C27.25-19.90 23.70-15.73 23.70-9.69C23.70-3.59 27.29 0.40 33.09 0.40ZM27.61-11.53C27.82-14.36 29.68-16.70 32.77-16.70C35.74-16.70 37.41-14.63 37.70-11.53ZM49.99-26.19L46.12-26.19L46.12 0L49.99 0ZM64.03 0.40C68.23 0.40 71.23-1.65 72.17-4.71L68.53-5.57C67.84-3.74 66.22-2.79 64.06-2.79C60.85-2.79 58.67-4.85 58.53-8.65L72.46-8.65L72.46-10.02C72.46-17.10 68.18-19.90 63.69-19.90C58.19-19.90 54.64-15.73 54.64-9.69C54.64-3.59 58.23 0.40 64.03 0.40ZM58.54-11.53C58.75-14.36 60.62-16.70 63.71-16.70C66.68-16.70 68.35-14.63 68.63-11.53ZM80.93-11.64C80.93-14.75 82.86-16.52 85.50-16.52C88.06-16.52 89.65-14.84 89.65-12.01L89.65 0L93.51 0L93.51-12.48C93.51-17.33 90.84-19.90 86.83-19.90C84.06-19.90 82.00-18.65 80.77-15.87L80.75-19.65L77.06-19.65L77.06 0L80.93 0ZM99.08 0L102.94 0L102.94-19.65L99.08-19.65ZM101.03-22.66C102.36-22.66 103.47-23.68 103.47-24.94C103.47-26.23 102.36-27.25 101.03-27.25C99.69-27.25 98.59-26.23 98.59-24.94C98.59-23.68 99.69-22.66 101.03-22.66ZM116.91-19.65L112.99-19.65L112.99-24.33L109.12-24.33L109.12-19.65L106.26-19.65L106.26-16.51L109.12-16.51L109.12-4.99C109.12-1.65 111.18 0.26 114.75 0.26C115.64 0.26 116.63 0.14 117.45-0.14L116.77-3.23C116.29-3.13 115.54-3.02 115.13-3.02C113.61-3.02 112.99-3.73 112.99-5.31L112.99-16.51L116.91-16.51ZM129.59 0.40C133.79 0.40 136.80-1.65 137.73-4.71L134.09-5.57C133.41-3.74 131.79-2.79 129.63-2.79C126.41-2.79 124.23-4.85 124.09-8.65L138.03-8.65L138.03-10.02C138.03-17.10 133.74-19.90 129.26-19.90C123.76-19.90 120.21-15.73 120.21-9.69C120.21-3.59 123.79 0.40 129.59 0.40ZM124.11-11.53C124.32-14.36 126.18-16.70 129.28-16.70C132.25-16.70 133.92-14.63 134.20-11.53Z" fill="#103a2c"/></svg><h1>Dinner, sorted</h1><p>Make a recipe and keep track of it</p></div>
+```
+
+### End card (all five)
+
+After the last step, 2.5 s: the green facets of the mountain drop into place one after another, a glint crosses it, the word "helenite" fades in, then one line under it. The end chime lands with the glint. Press Restart to replay it.
+
+```mockup
+title: End card (animated)
+width: 640
+height: 388
+<style>
+.stage{box-sizing:border-box;height:360px;display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-4);background:var(--background-secondary-alt);color:var(--text-normal);overflow:hidden}
+.title{align-items:center;justify-content:center;text-align:center;gap:var(--size-4-3);background:var(--background-primary)}
+.title svg{height:28px}
+.title h1{margin:0;font-size:var(--h1-size)}
+.title p{margin:0;color:var(--text-muted);font-size:var(--font-ui-large)}
+.win{flex:1;min-height:0;display:flex;border:2px solid var(--background-modifier-border);border-radius:var(--radius-l);overflow:hidden;background:var(--background-primary)}
+.win.slim{width:300px;align-self:center}
+.rail{flex:0 0 112px;display:flex;flex-direction:column;gap:var(--size-2-3);padding:var(--size-4-2);background:var(--background-secondary);font-size:var(--font-ui-smaller);color:var(--text-muted)}
+.rail b{color:var(--text-faint)}.rail .on{color:var(--text-normal);font-weight:var(--font-semibold)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3);overflow:hidden;font-size:var(--font-ui-small)}
+.body>*{flex:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-2);background:var(--background-secondary);border-left:1px solid var(--background-modifier-border);font-size:var(--font-ui-small)}
+.cap{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:var(--size-4-2) var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-primary);font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.h{font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.chips{display:flex;gap:var(--size-4-2);flex-wrap:wrap}
+.week{--hel-board-lane-width:calc((100% - 4 * var(--size-4-1))/5);--hel-board-gap:var(--size-4-1);flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--size-4-2)}
+.url{padding:var(--size-2-2) var(--size-4-2);background:var(--background-secondary);color:var(--text-muted);font-size:var(--font-ui-smaller)}
+.web{border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);overflow:hidden}
+.web>div:last-child{padding:var(--size-4-2)}
+</style><style>
+.title .logo{height:64px;overflow:visible}
+.logo g path{animation:rise .5s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box}
+.logo g path:nth-child(1){animation-delay:.1s}.logo g path:nth-child(2){animation-delay:.22s}.logo g path:nth-child(3){animation-delay:.34s}.logo g path:nth-child(4){animation-delay:.46s}.logo g path:nth-child(5){animation-delay:.58s}
+.logo g path:nth-child(n+6){animation:glint .7s .9s both}
+.logo>path{animation:word .4s both;animation-delay:.8s}
+.title p{animation:word .5s 1.4s both}
+@keyframes rise{from{opacity:0;translate:0 -18px;scale:.6}}
+@keyframes glint{from{opacity:0}50%{opacity:1;filter:brightness(2)}}
+@keyframes word{from{opacity:0}}
+</style>
+<div class="stage title"><svg class="logo" height="64" xmlns="http://www.w3.org/2000/svg" viewBox="-2 -29.25 206.04 31.65"><g transform="translate(-0.81 -44.70) scale(0.8125)"><path d="M1 50 L20 27 L28 50 Z" fill="#0f5a43" stroke="#0f5a43" stroke-width=".35" stroke-linejoin="round"/><path d="M20 27 L32 32 L28 50 Z" fill="#2fa57d" stroke="#2fa57d" stroke-width=".35" stroke-linejoin="round"/><path d="M32 32 L40 50 L28 50 Z" fill="#1d7c5d" stroke="#1d7c5d" stroke-width=".35" stroke-linejoin="round"/><path d="M32 32 L44 28 L40 50 Z" fill="#6fdcb0" stroke="#6fdcb0" stroke-width=".35" stroke-linejoin="round"/><path d="M44 28 L63 50 L40 50 Z" fill="#145f47" stroke="#145f47" stroke-width=".35" stroke-linejoin="round"/><path d="M20 27 L23 31 L10 42 L6 43 Z" fill="#fff" fill-opacity="0.35"/><path d="M44 28 L46 31.5 L42 33 Z" fill="#fff" fill-opacity="0.5"/></g><path transform="translate(62.38 0)" d="M6.47-11.64C6.47-14.75 8.40-16.52 11.04-16.52C13.61-16.52 15.19-14.84 15.19-12.01L15.19 0L19.07 0L19.07-12.48C19.07-17.33 16.38-19.90 12.38-19.90C9.69-19.90 7.66-18.72 6.43-16.12L6.43-26.19L2.60-26.19L2.60 0L6.47 0ZM33.09 0.40C37.29 0.40 40.30-1.65 41.23-4.71L37.59-5.57C36.90-3.74 35.29-2.79 33.13-2.79C29.91-2.79 27.73-4.85 27.59-8.65L41.53-8.65L41.53-10.02C41.53-17.10 37.24-19.90 32.76-19.90C27.25-19.90 23.70-15.73 23.70-9.69C23.70-3.59 27.29 0.40 33.09 0.40ZM27.61-11.53C27.82-14.36 29.68-16.70 32.77-16.70C35.74-16.70 37.41-14.63 37.70-11.53ZM49.99-26.19L46.12-26.19L46.12 0L49.99 0ZM64.03 0.40C68.23 0.40 71.23-1.65 72.17-4.71L68.53-5.57C67.84-3.74 66.22-2.79 64.06-2.79C60.85-2.79 58.67-4.85 58.53-8.65L72.46-8.65L72.46-10.02C72.46-17.10 68.18-19.90 63.69-19.90C58.19-19.90 54.64-15.73 54.64-9.69C54.64-3.59 58.23 0.40 64.03 0.40ZM58.54-11.53C58.75-14.36 60.62-16.70 63.71-16.70C66.68-16.70 68.35-14.63 68.63-11.53ZM80.93-11.64C80.93-14.75 82.86-16.52 85.50-16.52C88.06-16.52 89.65-14.84 89.65-12.01L89.65 0L93.51 0L93.51-12.48C93.51-17.33 90.84-19.90 86.83-19.90C84.06-19.90 82.00-18.65 80.77-15.87L80.75-19.65L77.06-19.65L77.06 0L80.93 0ZM99.08 0L102.94 0L102.94-19.65L99.08-19.65ZM101.03-22.66C102.36-22.66 103.47-23.68 103.47-24.94C103.47-26.23 102.36-27.25 101.03-27.25C99.69-27.25 98.59-26.23 98.59-24.94C98.59-23.68 99.69-22.66 101.03-22.66ZM116.91-19.65L112.99-19.65L112.99-24.33L109.12-24.33L109.12-19.65L106.26-19.65L106.26-16.51L109.12-16.51L109.12-4.99C109.12-1.65 111.18 0.26 114.75 0.26C115.64 0.26 116.63 0.14 117.45-0.14L116.77-3.23C116.29-3.13 115.54-3.02 115.13-3.02C113.61-3.02 112.99-3.73 112.99-5.31L112.99-16.51L116.91-16.51ZM129.59 0.40C133.79 0.40 136.80-1.65 137.73-4.71L134.09-5.57C133.41-3.74 131.79-2.79 129.63-2.79C126.41-2.79 124.23-4.85 124.09-8.65L138.03-8.65L138.03-10.02C138.03-17.10 133.74-19.90 129.26-19.90C123.76-19.90 120.21-15.73 120.21-9.69C120.21-3.59 123.79 0.40 129.59 0.40ZM124.11-11.53C124.32-14.36 126.18-16.70 129.28-16.70C132.25-16.70 133.92-14.63 134.20-11.53Z" fill="#103a2c"/></svg><p>Your notes, your apps</p></div>
+```
+
+```mockup
+title: End card: narrow pane
+width: 360
+height: 388
+<style>
+.stage{box-sizing:border-box;height:360px;display:flex;flex-direction:column;gap:var(--size-4-3);padding:var(--size-4-4);background:var(--background-secondary-alt);color:var(--text-normal);overflow:hidden}
+.title{align-items:center;justify-content:center;text-align:center;gap:var(--size-4-3);background:var(--background-primary)}
+.title svg{height:28px}
+.title h1{margin:0;font-size:var(--h1-size)}
+.title p{margin:0;color:var(--text-muted);font-size:var(--font-ui-large)}
+.win{flex:1;min-height:0;display:flex;border:2px solid var(--background-modifier-border);border-radius:var(--radius-l);overflow:hidden;background:var(--background-primary)}
+.win.slim{width:300px;align-self:center}
+.rail{flex:0 0 112px;display:flex;flex-direction:column;gap:var(--size-2-3);padding:var(--size-4-2);background:var(--background-secondary);font-size:var(--font-ui-smaller);color:var(--text-muted)}
+.rail b{color:var(--text-faint)}.rail .on{color:var(--text-normal);font-weight:var(--font-semibold)}
+.body{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3);overflow:hidden;font-size:var(--font-ui-small)}
+.body>*{flex:none}
+.side{flex:0 0 170px;display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-2);background:var(--background-secondary);border-left:1px solid var(--background-modifier-border);font-size:var(--font-ui-small)}
+.cap{flex:none;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:var(--size-4-2) var(--size-4-3);border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);background:var(--background-primary);font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.h{font-size:var(--font-ui-large);font-weight:var(--font-semibold)}
+.chips{display:flex;gap:var(--size-4-2);flex-wrap:wrap}
+.week{--hel-board-lane-width:calc((100% - 4 * var(--size-4-1))/5);--hel-board-gap:var(--size-4-1);flex:1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--size-4-2)}
+.url{padding:var(--size-2-2) var(--size-4-2);background:var(--background-secondary);color:var(--text-muted);font-size:var(--font-ui-smaller)}
+.web{border:1px solid var(--background-modifier-border);border-radius:var(--radius-m);overflow:hidden}
+.web>div:last-child{padding:var(--size-4-2)}
+</style><style>
+.title .logo{height:64px;overflow:visible}
+.logo g path{animation:rise .5s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box}
+.logo g path:nth-child(1){animation-delay:.1s}.logo g path:nth-child(2){animation-delay:.22s}.logo g path:nth-child(3){animation-delay:.34s}.logo g path:nth-child(4){animation-delay:.46s}.logo g path:nth-child(5){animation-delay:.58s}
+.logo g path:nth-child(n+6){animation:glint .7s .9s both}
+.logo>path{animation:word .4s both;animation-delay:.8s}
+.title p{animation:word .5s 1.4s both}
+@keyframes rise{from{opacity:0;translate:0 -18px;scale:.6}}
+@keyframes glint{from{opacity:0}50%{opacity:1;filter:brightness(2)}}
+@keyframes word{from{opacity:0}}
+</style>
+<div class="stage title"><svg class="logo" height="64" xmlns="http://www.w3.org/2000/svg" viewBox="-2 -29.25 206.04 31.65"><g transform="translate(-0.81 -44.70) scale(0.8125)"><path d="M1 50 L20 27 L28 50 Z" fill="#0f5a43" stroke="#0f5a43" stroke-width=".35" stroke-linejoin="round"/><path d="M20 27 L32 32 L28 50 Z" fill="#2fa57d" stroke="#2fa57d" stroke-width=".35" stroke-linejoin="round"/><path d="M32 32 L40 50 L28 50 Z" fill="#1d7c5d" stroke="#1d7c5d" stroke-width=".35" stroke-linejoin="round"/><path d="M32 32 L44 28 L40 50 Z" fill="#6fdcb0" stroke="#6fdcb0" stroke-width=".35" stroke-linejoin="round"/><path d="M44 28 L63 50 L40 50 Z" fill="#145f47" stroke="#145f47" stroke-width=".35" stroke-linejoin="round"/><path d="M20 27 L23 31 L10 42 L6 43 Z" fill="#fff" fill-opacity="0.35"/><path d="M44 28 L46 31.5 L42 33 Z" fill="#fff" fill-opacity="0.5"/></g><path transform="translate(62.38 0)" d="M6.47-11.64C6.47-14.75 8.40-16.52 11.04-16.52C13.61-16.52 15.19-14.84 15.19-12.01L15.19 0L19.07 0L19.07-12.48C19.07-17.33 16.38-19.90 12.38-19.90C9.69-19.90 7.66-18.72 6.43-16.12L6.43-26.19L2.60-26.19L2.60 0L6.47 0ZM33.09 0.40C37.29 0.40 40.30-1.65 41.23-4.71L37.59-5.57C36.90-3.74 35.29-2.79 33.13-2.79C29.91-2.79 27.73-4.85 27.59-8.65L41.53-8.65L41.53-10.02C41.53-17.10 37.24-19.90 32.76-19.90C27.25-19.90 23.70-15.73 23.70-9.69C23.70-3.59 27.29 0.40 33.09 0.40ZM27.61-11.53C27.82-14.36 29.68-16.70 32.77-16.70C35.74-16.70 37.41-14.63 37.70-11.53ZM49.99-26.19L46.12-26.19L46.12 0L49.99 0ZM64.03 0.40C68.23 0.40 71.23-1.65 72.17-4.71L68.53-5.57C67.84-3.74 66.22-2.79 64.06-2.79C60.85-2.79 58.67-4.85 58.53-8.65L72.46-8.65L72.46-10.02C72.46-17.10 68.18-19.90 63.69-19.90C58.19-19.90 54.64-15.73 54.64-9.69C54.64-3.59 58.23 0.40 64.03 0.40ZM58.54-11.53C58.75-14.36 60.62-16.70 63.71-16.70C66.68-16.70 68.35-14.63 68.63-11.53ZM80.93-11.64C80.93-14.75 82.86-16.52 85.50-16.52C88.06-16.52 89.65-14.84 89.65-12.01L89.65 0L93.51 0L93.51-12.48C93.51-17.33 90.84-19.90 86.83-19.90C84.06-19.90 82.00-18.65 80.77-15.87L80.75-19.65L77.06-19.65L77.06 0L80.93 0ZM99.08 0L102.94 0L102.94-19.65L99.08-19.65ZM101.03-22.66C102.36-22.66 103.47-23.68 103.47-24.94C103.47-26.23 102.36-27.25 101.03-27.25C99.69-27.25 98.59-26.23 98.59-24.94C98.59-23.68 99.69-22.66 101.03-22.66ZM116.91-19.65L112.99-19.65L112.99-24.33L109.12-24.33L109.12-19.65L106.26-19.65L106.26-16.51L109.12-16.51L109.12-4.99C109.12-1.65 111.18 0.26 114.75 0.26C115.64 0.26 116.63 0.14 117.45-0.14L116.77-3.23C116.29-3.13 115.54-3.02 115.13-3.02C113.61-3.02 112.99-3.73 112.99-5.31L112.99-16.51L116.91-16.51ZM129.59 0.40C133.79 0.40 136.80-1.65 137.73-4.71L134.09-5.57C133.41-3.74 131.79-2.79 129.63-2.79C126.41-2.79 124.23-4.85 124.09-8.65L138.03-8.65L138.03-10.02C138.03-17.10 133.74-19.90 129.26-19.90C123.76-19.90 120.21-15.73 120.21-9.69C120.21-3.59 123.79 0.40 129.59 0.40ZM124.11-11.53C124.32-14.36 126.18-16.70 129.28-16.70C132.25-16.70 133.92-14.63 134.20-11.53Z" fill="#103a2c"/></svg><p>Your notes, your apps</p></div>
 ```
 
 ### Recipes: "Dinner, sorted"
@@ -605,7 +688,7 @@ Reused: `ui.card`, `ui.listRow`, `ui.chip`, `ui.checkList`, `ui.board`, `ui.chat
 
 | Task | What | Needs first |
 |---|---|---|
-| HELENITEEX-88 | Title card, frame, captions, narrow step, generated sound; prove it on the `build` demo | none |
+| HELENITEEX-88 | Title card, animated end card, frame, captions, narrow step, generated sound; prove it on the `build` demo | none |
 | HELENITEEX-89 | Recipe creator and tracker: `recipes` | 88 |
 | HELENITEEX-90 | Kids' week: `activities` | 88 |
 | HELENITEEX-91 | Groceries from meals: `groceries` | 88 |
