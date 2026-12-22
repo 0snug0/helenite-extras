@@ -1,4 +1,4 @@
-// <Demo name="write|agent|queue|build|theme|widget|plugin|webapp|recipes" />: one product demo, playing in a loop. It stops while it is off screen or its
+// <Demo name="write|agent|queue|build|theme|widget|plugin|webapp|recipes|activities" />: one product demo, playing in a loop. It stops while it is off screen or its
 // tab is hidden, has a play/pause button, and under reduced motion shows its last frame, paused. Everything is drawn
 // from design-system parts and theme variables (scene.js, demos.css): no images, no video.
 import { button, emptyState } from "@helenite/ui-kit";

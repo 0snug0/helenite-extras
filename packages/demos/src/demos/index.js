@@ -1,4 +1,5 @@
 // The demos by name. Each is data only (see frame.js); sample content is made up and names nobody.
+import activities from "./activities.js";
 import agent from "./agent.js";
 import build from "./build.js";
 import plugin from "./plugin.js";
@@ -9,5 +10,5 @@ import webapp from "./webapp.js";
 import widget from "./widget.js";
 import write from "./write.js";
 
-export const DEMOS = { write, agent, queue, build, theme, widget, plugin, webapp, recipes };
+export const DEMOS = { write, agent, queue, build, theme, widget, plugin, webapp, recipes, activities };
 export const DEMO_NAMES = Object.keys(DEMOS);

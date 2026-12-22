@@ -17,6 +17,8 @@
 .product-demo-heading { font-size: var(--font-ui-large); font-weight: var(--font-semibold); }
 .product-demo-link { color: var(--text-accent); text-decoration: underline; }
 .product-demo-body pre.hel-code-block { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* The kids' week board and widget. */
+:where(.product-demo[data-demo="activities"]) { --product-demo-height: 344px; }
 /* A recipe over its "Cooked lately" card. */
 :where(.product-demo[data-demo="recipes"]) { --product-demo-height: 344px; }
 /* The snippet wraps in a narrow pane, so this demo's window is taller. :where() lets a page set its own height. */
