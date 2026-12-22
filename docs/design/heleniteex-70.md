@@ -25,7 +25,7 @@ width: 900
 height: 230
 <section class="hel-hero">
   <h1 class="hel-hero-title">Your coding agent, inside your workflow</h1>
-  <p class="hel-hero-lead">Plan work as tickets, start chats that already have the context, and review the results in one workspace. Helenite runs the harness you use: Claude Code, Codex and others.</p>
+  <p class="hel-hero-lead">Plan work as tickets, start chats that already have the context, and review the results in one place. Works with Claude Code, Codex and other harnesses.</p>
   <div class="hel-hero-actions"><button class="hel-button mod-cta">Get Helenite</button><button class="hel-button">Read the docs</button></div>
 </section>
 ```
@@ -38,7 +38,7 @@ width: 900
 height: 230
 <section class="hel-hero">
   <h1 class="hel-hero-title">Your harness, inside your workflow</h1>
-  <p class="hel-hero-lead">Plan work as tickets, start chats that already have the context, and review the results in one workspace. Helenite runs the harness you use: Claude Code, Codex and others.</p>
+  <p class="hel-hero-lead">Plan work as tickets, start chats that already have the context, and review the results in one place. Works with Claude Code, Codex and other harnesses.</p>
   <div class="hel-hero-actions"><button class="hel-button mod-cta">Get Helenite</button><button class="hel-button">Read the docs</button></div>
 </section>
 ```
