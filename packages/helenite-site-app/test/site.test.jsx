@@ -59,10 +59,11 @@ const buttonNamed = (text, within = root) => [...within.querySelectorAll("button
 const click = async (el) => { el.click(); await flush(); };
 
 describe("Helenite Site", () => {
-	it("lists Home, Features, Changelog and Download, with the Library and Docs links between the tabs", () => {
-		expect(data.pages.map((p) => [p.page, p.title])).toEqual([["index", "Home"], ["features", "Features"], ["changelog", "Changelog"], ["download", "Download"]]);
+	it("lists Home, Demo, Features, Changelog and Download, with the Library and Docs links between the tabs", () => {
+		expect(data.pages.map((p) => [p.page, p.title])).toEqual([["index", "Home"], ["demo", "Demo"], ["features", "Features"], ["changelog", "Changelog"], ["download", "Download"]]);
 		expect(data.site.tabs).toEqual([
 			{ title: "Home", page: "index" },
+			{ title: "Demo", page: "demo" },
 			{ title: "Features", page: "features" },
 			{ title: "Library", href: "helenite://app/community-hub", web: "/library/" },
 			{ title: "Changelog", page: "changelog" },
@@ -79,8 +80,8 @@ describe("Helenite Site", () => {
 		const bar = root.querySelector(".hsite-bar");
 		expect([...bar.querySelectorAll(".hsite-name img.hsite-logo")].map((i) => i.className)).toEqual(["hsite-logo is-light", "hsite-logo is-dark"]);
 		expect(bar.querySelector(".hsite-name").textContent).toBe("helenite");
-		expect(tabs().map((t) => t.textContent)).toEqual(["Home", "Features", "Library", "Changelog", "Docs"]);
-		expect(tabs().map((t) => t.dataset.href)).toEqual(["/", "/features/", "/library/", "/changelog/", "/docs/"]);
+		expect(tabs().map((t) => t.textContent)).toEqual(["Home", "Demo", "Features", "Library", "Changelog", "Docs"]);
+		expect(tabs().map((t) => t.dataset.href)).toEqual(["/", "/demo/", "/features/", "/library/", "/changelog/", "/docs/"]);
 		const compare = bar.querySelector('button[aria-label="Compare layout"]');
 		expect(compare.title).toBe("Compare layout");
 		expect(compare.querySelector('[data-icon="columns-2"]')).not.toBeNull();
@@ -95,7 +96,7 @@ describe("Helenite Site", () => {
 		await open();
 		expect(h1()).toBe("Work with your harness, not around it");
 		const opening = root.querySelector(".hsite-opening");
-		expect([...opening.querySelectorAll("section.hel-hero button")].map((b) => [b.textContent, b.classList.contains("mod-cta"), b.dataset.href])).toEqual([["Get Helenite", true, "/download/"], ["Read the docs", false, "/docs/"]]);
+		expect([...opening.querySelectorAll("section.hel-hero button")].map((b) => [b.textContent, b.classList.contains("mod-cta"), b.dataset.href])).toEqual([["Get Helenite", true, "/download/"], ["Try the demo", false, "/demo/"]]);
 		expect(opening.querySelector(".hsite-video > img").getAttribute("src")).toBeTruthy();
 		expect(opening.querySelector("video, .product-demo")).toBeNull();
 		const shows = [...root.querySelectorAll(".hsite-page > .hsite-showcase")];
@@ -171,14 +172,15 @@ describe("Helenite Site", () => {
 
 	it("Library and Docs open their apps and never stay the chosen tab", async () => {
 		const { api, tab } = await open();
-		await click(tabs()[2]);
+		await click(tabs()[3]);
 		expect(api.workspace.openApp).toHaveBeenLastCalledWith("community-hub");
-		await click(tabs()[4]);
+		await click(tabs()[5]);
 		expect(api.workspace.openApp).toHaveBeenLastCalledWith("helenite-docs");
 		expect(tabs().find((t) => t.classList.contains("is-active")).textContent).toBe("Home");
 		expect(tab.history).toEqual([{}]);
-		await click(buttonNamed("Read the docs"));
-		expect(api.workspace.openApp).toHaveBeenCalledTimes(3);
+		// The opening's second button is a page of the site.
+		await click(buttonNamed("Try the demo"));
+		expect(tab.current).toEqual({ page: "demo" });
 	});
 
 	it("Compare layout switches to look B and back, as steps Back and Forward walk, and pages keep the look", async () => {
@@ -191,7 +193,7 @@ describe("Helenite Site", () => {
 		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");
 		expect(compare().getAttribute("aria-pressed")).toBe("true");
 		expect(h1()).toBe("Work with your harness, not around it");
-		await click(tabs()[1]);
+		await click(tabs()[2]);
 		expect(tab.current).toEqual({ look: "b", page: "features" });
 		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");
 		await click(compare());
@@ -278,8 +280,8 @@ describe("Helenite Site", () => {
 
 	it("reports every page, so Back and Forward walk Home, Features and Changelog", async () => {
 		const { tab } = await open();
-		await click(tabs()[1]);
-		await click(tabs()[3]);
+		await click(tabs()[2]);
+		await click(tabs()[4]);
 		expect(tab.history.slice(-2)).toEqual([{ page: "features" }, { page: "changelog" }]);
 		await tab.back();
 		expect(h1()).toBe("What Helenite does");
@@ -311,7 +313,7 @@ describe("Helenite Site", () => {
 			await click(menu);
 			expect(api.ui.menu).toHaveBeenCalled();
 			const spec = api.ui.menu.mock.calls[0][0];
-			expect(spec.items.map((i) => i.label ?? "-")).toEqual(["Home", "Features", "Library", "Changelog", "Docs", "-", "Get Helenite"]);
+			expect(spec.items.map((i) => i.label ?? "-")).toEqual(["Home", "Demo", "Features", "Library", "Changelog", "Docs", "-", "Get Helenite"]);
 		} finally {
 			width.mockRestore();
 		}

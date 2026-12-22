@@ -1,0 +1,46 @@
+/* The simulator: a window of the app drawn with the design system's parts. Only theme variables. */
+.hsite-body:has(.hsim) { max-width: 1080px; width: 100%; box-sizing: border-box; }
+.hsim { container: hsim / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--size-4-2); min-width: 0; }
+.hsim-guide { display: flex; align-items: center; gap: var(--size-4-2); min-width: 0; }
+.hsim-guide > b { flex: 1; min-width: 0; font-weight: var(--font-medium); }
+.hsim-guide > :not(b) { flex: none; }
+.hsim-window { display: flex; height: 480px; min-width: 0; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-l); overflow: hidden; background: var(--background-primary); text-align: start; }
+.hsim-rail { flex: none; display: flex; flex-direction: column; gap: var(--size-4-1); padding: var(--size-4-2) var(--size-4-1); background: var(--background-secondary); border-inline-end: 1px solid var(--background-modifier-border); }
+.hsim-files { flex: 0 0 220px; min-width: 0; overflow: auto; padding: var(--size-4-2); background: var(--background-secondary); border-inline-end: 1px solid var(--background-modifier-border); }
+.hsim-pane { flex: 1 1 0; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.hsim-main { flex: 1 1 0; display: flex; flex-direction: column; gap: var(--size-4-2); min-height: 0; overflow: auto; padding: var(--size-4-3); }
+.hsim-main > * { flex: none; }
+.hsim-next { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.hsim-rail .hsim-next { outline-offset: 0; }
+.hsim-note > * { margin-block: 0 var(--size-4-2); }
+.hsim-note a { color: var(--text-accent); text-decoration: underline; }
+.hsim-actions { display: flex; justify-content: flex-end; padding: var(--size-2-1); }
+.hsim-requests { display: flex; flex-wrap: wrap; gap: var(--size-4-2); margin-top: auto; padding: var(--size-2-1); }
+.hsim-get { margin-inline-start: auto; }
+.hsim-main > .hsim-board { flex: 1 0 auto; display: flex; flex-direction: column; min-height: 160px; }
+.hsim .hsim-board > .hel-board { flex: 1; --hel-board-gap: var(--size-4-2); --hel-board-lane-width: calc((100% - 2 * var(--size-4-2)) / 3); }
+.hsim-app .hsim-board { display: flex; flex-direction: column; min-height: 220px; }
+.hsim-app .hel-list-row > :is(.hel-rating, .hel-select) { flex: none; }
+.hsim-app .hel-board-card .hel-select { max-width: 100%; }
+.hsim-meta { display: flex; justify-content: space-between; align-items: center; gap: var(--size-4-2); padding-inline: var(--size-4-8) var(--size-4-2); margin-bottom: var(--size-4-2); }
+
+/* The designs: three small previews side by side. */
+.hsim-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--size-4-2); padding: var(--size-2-1); }
+.hsim-picks > .hel-card { min-width: 0; }
+/* A preview is the design itself, drawn small. */
+.hsim-preview { zoom: 0.6; height: 220px; overflow: hidden; }
+.hsim-preview .hsim-board { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+.hsim-preview .hel-board { --hel-board-gap: var(--size-2-1); --hel-board-lane-width: calc((100% - 2 * var(--size-2-1)) / 3); }
+.hsim-preview .hel-media-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--size-2-2); }
+
+/* Every icon, drawn once and never shown (the web export collects them from the page). */
+.hsim-icons { display: none; }
+
+@container hsim (max-width: 639.98px) {
+	.hsim-window { flex-direction: column; height: 560px; }
+	.hsim-rail { flex-direction: row; justify-content: space-around; padding: var(--size-4-1) var(--size-4-2); border-inline-end: 0; border-bottom: 1px solid var(--background-modifier-border); }
+	.hsim-files { display: none; }
+	.hsim-main { padding: var(--size-4-2); }
+	.hsim-picks { grid-template-columns: minmax(0, 1fr); }
+	.hsim-preview { height: auto; max-height: 250px; }
+}

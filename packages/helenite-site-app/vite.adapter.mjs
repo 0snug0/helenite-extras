@@ -10,7 +10,7 @@ import site from "./vite.site.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 
 /** The sections this site adds to the app-site renderer's own (src/extra/sections.jsx). */
-export const EXTRA = ["Opening", "Demo", "Showcase", "Changelog", "Update"];
+export const EXTRA = ["Opening", "Demo", "Showcase", "Changelog", "Update", "Simulator"];
 
 export default {
 	entry: "src/main.jsx",
