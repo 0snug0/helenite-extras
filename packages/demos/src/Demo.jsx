@@ -1,4 +1,4 @@
-// <Demo name="write|agent|queue|build|theme|widget|plugin|webapp" />: one product demo, playing in a loop. It stops while it is off screen or its
+// <Demo name="write|agent|queue|build|recipes|activities|groceries|chores|mobile" />: one product demo, playing in a loop. It stops while it is off screen or its
 // tab is hidden, has a play/pause button, and under reduced motion shows its last frame, paused. Everything is drawn
 // from design-system parts and theme variables (scene.js, demos.css): no images, no video.
 import { button, emptyState } from "@helenite/ui-kit";
@@ -96,7 +96,7 @@ function Playing({ demo, loop = true, autoplay = true, controls = true, onEnd })
 	}, [state.paused, controls]);
 
 	return (
-		<figure class="product-demo" ref={root} aria-label={demo.label} data-demo={demo.name} data-step={state.index} data-state={state.playing ? "playing" : "stopped"}>
+		<figure class="product-demo" ref={root} aria-label={demo.label} data-demo={demo.name} data-step={state.index} data-narrow={frame.narrow ? "true" : undefined} data-state={state.playing ? "playing" : "stopped"}>
 			<div class="product-demo-win" data-accent={demo.accentOn ? undefined : frame.accent || undefined} aria-hidden="true" inert>
 				<div class="product-demo-rail" ref={rail} />
 				<div class="product-demo-body" ref={body} />

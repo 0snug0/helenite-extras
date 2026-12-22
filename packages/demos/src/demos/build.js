@@ -11,6 +11,8 @@ const BOOKS = [
 export default {
 	name: "build",
 	label: "Building an app in Helenite",
+	title: "An app from your notes",
+	subtitle: "Describe it, and an agent builds it",
 	head: "New app",
 	rail: { title: "Apps", items: ["Home", "Habits"], active: null },
 	steps: [

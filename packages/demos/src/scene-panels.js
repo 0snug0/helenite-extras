@@ -19,14 +19,16 @@ export const PANEL_KINDS = {
 	},
 	/**
 	 * `{ title, text, note, clicked }` is a widget at Small; `{ title, rows, button }` is a view of its own, such as a
-	 * plugin's. The column stays where a narrow window drops the rail (demos-panels.css).
+	 * plugin's, and `{ title, options, done, button }` one with a check list. The column stays where a narrow window drops the rail (demos-panels.css).
 	 */
 	sidepanel(parent, item) {
 		const side = el(parent, "product-demo-side");
-		if (item.rows) {
+		if (item.rows || item.options) {
 			el(side, "product-demo-side-head", item.title);
-			const list = el(side, "product-demo-side-rows");
-			for (const row of item.rows) listRow(list, { icon: "file-text", ...row });
+			if (item.rows) {
+				const list = el(side, "product-demo-side-rows");
+				for (const row of item.rows) listRow(list, { icon: "file-text", ...row });
+			} else checkList(side, { label: item.title, options: item.options.map((o) => ({ value: o.id, text: o.text })), value: item.done });
 			if (item.button) button(el(side, "product-demo-choices"), { text: item.button, variant: "primary" });
 			return side;
 		}
