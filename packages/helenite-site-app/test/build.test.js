@@ -32,7 +32,7 @@ describe("Helenite Site builds", () => {
 		const home = read(join(web, "index.html"));
 		expect(home).toContain("<title>Home · helenite</title>");
 		expect(home).toContain('<link rel="icon" href="favicon.svg">');
-		expect(home).toContain('<h1 class="hel-hero-title">Your notes, your agents and your apps, in one workspace</h1>');
+		expect(home).toContain('<h1 class="hel-hero-title">Work with your harness, not around it</h1>');
 		expect(home).toMatch(/<span class="hsite-name"><img class="hsite-logo is-light"[^>]*><img class="hsite-logo is-dark"/);
 		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="features\/">Features<\/a>/);
 		// Library and Docs are plain links to the two exports beside the pages, and the live page opens them the same way.

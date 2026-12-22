@@ -1,6 +1,6 @@
 # Helenite Site copy: your agent inside your workflow (HELENITEEX-70)
 
-New wording for the site's Home and Features pages. The sections and the related copy are approved. The hero still needs your pick.
+New wording for the site's Home and Features pages. All of it is approved, with hero A.
 
 ## Don't you think?
 
@@ -13,7 +13,7 @@ Two cautions:
 
 ## Hero
 
-You asked for a change to the last version, so here are three different directions. The first is recommended.
+Approved: A. B and C are kept here as the directions not taken.
 
 **A. Your point, said directly.** It is the closest to what you wrote on the ticket. The line under the title explains "harness" by naming Claude Code and Codex.
 
@@ -54,7 +54,7 @@ height: 230
 </section>
 ```
 
-The page description, which search results show, becomes "Helenite: " and the line under the chosen title, ending "on your Mac".
+The page description, which search results show, becomes "Helenite brings Claude Code, Codex and other coding agents into the place where you plan, write and build, on your Mac."
 
 ## Sections on Home and Features
 
