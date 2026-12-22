@@ -22,6 +22,7 @@ describe("the sound", () => {
 		expect(peak).toBeGreaterThan(0.2);
 		expect(peak).toBeLessThan(1);
 		expect(Math.abs(right.at(-1))).toBeLessThan(0.001);
-		expect(soundtrack().left).toEqual(left);
-	});
+		// As bytes: comparing 2.3 million numbers one by one takes seconds.
+		expect(Buffer.from(soundtrack().left.buffer).equals(Buffer.from(left.buffer))).toBe(true);
+	}, 30_000);
 });
