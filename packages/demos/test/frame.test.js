@@ -23,7 +23,10 @@ describe("the demos", () => {
 		}
 		// A loop is long enough to read and short enough to watch.
 		expect(durationOf(demo)).toBeGreaterThan(6000);
-		expect(durationOf(demo)).toBeLessThan(20000);
+		// A demo with a title card is a video of its own, 25 to 35 s with its cards.
+		expect(durationOf(demo)).toBeLessThanOrEqual(demo.title ? 30500 : 19999);
+		// A video's caption is one large line.
+		if (demo.title) for (const step of demo.steps) expect((step.caption ?? "").length).toBeLessThanOrEqual(45);
 		// Every step says something, and the last frame has something to show.
 		for (let i = 0; i < demo.steps.length; i++) expect(frameAt(demo, i).caption).toBeTruthy();
 		expect(frameAt(demo, demo.steps.length - 1).items.length).toBeGreaterThan(0);
@@ -72,6 +75,11 @@ describe("frameAt", () => {
 	it("keeps the accent until a step changes it, and \"none\" takes it away", () => {
 		const steps = [{ ms: 1 }, { ms: 1, accent: "violet" }, { ms: 1 }, { ms: 1, accent: "none" }];
 		expect(steps.map((_, i) => frameAt({ steps }, i).accent)).toEqual(["", "violet", "violet", ""]);
+	});
+
+	it("keeps the window narrow until a step sets false", () => {
+		const steps = [{ ms: 1 }, { ms: 1, narrow: true }, { ms: 1 }, { ms: 1, narrow: false }];
+		expect(steps.map((_, i) => frameAt({ steps }, i).narrow)).toEqual([false, true, true, false]);
 	});
 
 	it("does not change the demo's own data, and stops at the last step", () => {

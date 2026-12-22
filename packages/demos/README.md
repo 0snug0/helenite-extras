@@ -52,6 +52,7 @@ A demo is data, in `src/demos/<name>.js`: a list of timed steps. Each step chang
 | `ms` | How long the step shows |
 | `caption` | The line in the foot; stays until a later step changes it |
 | `accent` | Recolours the window from this step on: `violet`, `teal`, `rose`, `orange`, or `none` for the theme's own. A demo with `accentOn: "<item id>"` recolours only that item |
+| `narrow` | `true` shrinks the window to a narrow pane's width (300px) from this step on; `false` widens it again |
 | `head`, `rail` | The line above the content, and the side column (`{ items, active }`) |
 | `add` | Items to add: `{ id, kind, … }` |
 | `set` | Changes to items, by id |
@@ -70,7 +71,8 @@ pnpm --filter @helenite/demos record
 writes `out/<name>-light.webm` and `out/<name>-dark.webm` for each demo (two files each, 1280 by 720), then opens each one to see that it plays. It is run by hand, never in CI, and `out/` is not committed.
 
 - `-- --only agent,queue` records some of them.
-- `-- --publish` also converts each one to `docs/brand/demos/<name>-<light|dark>.mp4` with FFmpeg (`scripts/encode.mjs`: H.264, at most 5 MB). Those are committed.
+- `-- --publish` also converts each one to `docs/brand/demos/<name>-<light|dark>.mp4` with FFmpeg (`scripts/encode.mjs`: H.264, at most 5 MB; needs `ffprobe` too for a video with sound). Those are committed.
+- A demo with `title` and `subtitle` is filmed as a video of its own (`scripts/cards.jsx`): a 2 s title card, the demo in a bordered window with its caption in a box underneath, and a 2.5 s end card where the logo builds itself. Keep its captions to 45 characters. Its MP4 has sound (`scripts/sound.mjs`: music, key ticks, pops and an end chime, all generated; no sound files), lined up by a marker the page shows before the title card (`scripts/sync.mjs`). The `.webm` in `out/` stays silent and uncut. The demos in a page are silent.
 - `-- --page` only writes `out/index.html`: every demo, wide and narrow, to look at in a browser while changing one.
 
 It needs a browser: Playwright's Chromium (`pnpm --filter @helenite/demos exec playwright install chromium`), or failing that the Chrome installed on the machine.
