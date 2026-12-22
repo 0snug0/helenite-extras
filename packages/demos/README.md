@@ -14,6 +14,7 @@ import { Demo } from "@helenite/demos";
 | `agent` | An agent session: a request, a question to answer, the work done |
 | `queue` | The work queue: a ticket filed, picked up, checked and merged |
 | `build` | Building an app from notes, then opening it as a tab |
+| `theme` | Recolouring the workspace with a CSS snippet: violet, teal, rose |
 
 The package is source only (Preact and `@helenite/ui-kit`): the app that uses it bundles it, styles included. The page must have the design system's stylesheet, as every vault app frame and web export does.
 
@@ -27,7 +28,7 @@ The package is source only (Preact and `@helenite/ui-kit`): the app that uses it
 
 | Prop | Default | |
 | --- | --- | --- |
-| `name` | | `write`, `agent`, `queue` or `build` |
+| `name` | | `write`, `agent`, `queue`, `build` or `theme` |
 | `loop` | `true` | Start again after the last step |
 | `autoplay` | `true` | Start playing when shown |
 | `controls` | `true` | The play/pause button |
@@ -47,6 +48,7 @@ A demo is data, in `src/demos/<name>.js`: a list of timed steps. Each step chang
 | --- | --- |
 | `ms` | How long the step shows |
 | `caption` | The line in the foot; stays until a later step changes it |
+| `accent` | Recolours the window from this step on: `violet`, `teal`, `rose`, `orange`, or `none` for the theme's own |
 | `head`, `rail` | The line above the content, and the side column (`{ items, active }`) |
 | `add` | Items to add: `{ id, kind, … }` |
 | `set` | Changes to items, by id |
@@ -62,10 +64,11 @@ Sample content is made up. Use no real names and nothing from a real vault.
 pnpm --filter @helenite/demos record
 ```
 
-writes `out/<name>-light.webm` and `out/<name>-dark.webm` for each demo (8 files, 1280 by 720), then opens each one to see that it plays. It is run by hand, never in CI, and `out/` is not committed.
+writes `out/<name>-light.webm` and `out/<name>-dark.webm` for each demo (two files each, 1280 by 720), then opens each one to see that it plays. It is run by hand, never in CI, and `out/` is not committed.
 
 - `-- --only agent,queue` records some of them.
-- `-- --page` only writes `out/index.html`: all four demos, wide and narrow, to look at in a browser while changing one.
+- `-- --publish` also converts each one to `docs/brand/demos/<name>-<light|dark>.mp4` with FFmpeg (`scripts/encode.mjs`: H.264, at most 5 MB). Those are committed.
+- `-- --page` only writes `out/index.html`: every demo, wide and narrow, to look at in a browser while changing one.
 
 It needs a browser: Playwright's Chromium (`pnpm --filter @helenite/demos exec playwright install chromium`), or failing that the Chrome installed on the machine.
 

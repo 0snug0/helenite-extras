@@ -1,6 +1,6 @@
 // The page the recorder films, and a place to look at the demos while changing them. record.mjs bundles it into
 // out/index.html with the design system's stylesheet. `?demo=agent` shows that demo alone, filling the window, plays it
-// once and marks the page done; with no demo named, it shows all four, each wide and narrow.
+// once and marks the page done; with no demo named, it shows every one, each wide and narrow.
 import { installTooltips, setBridge } from "@helenite/ui-kit";
 import * as lucide from "lucide";
 import { render } from "preact";

@@ -88,7 +88,7 @@ function Playing({ demo, loop = true, autoplay = true, controls = true, onEnd })
 
 	return (
 		<figure class="product-demo" ref={root} aria-label={demo.label} data-demo={demo.name} data-step={state.index} data-state={state.playing ? "playing" : "stopped"}>
-			<div class="product-demo-win" aria-hidden="true" inert>
+			<div class="product-demo-win" data-accent={frame.accent || undefined} aria-hidden="true" inert>
 				<div class="product-demo-rail" ref={rail} />
 				<div class="product-demo-body" ref={body} />
 			</div>

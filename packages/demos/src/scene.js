@@ -29,6 +29,11 @@ const KINDS = {
 	checks(parent, item) {
 		return checkList(parent, { label: item.label, options: item.options.map((o) => ({ value: o.id, text: o.text })), value: item.done }).el;
 	},
+	button(parent, item) {
+		const row = el(parent, "div", "product-demo-choices");
+		button(row, { text: item.text, variant: "primary" });
+		return row;
+	},
 	chips(parent, item) {
 		const row = el(parent, "div", "product-demo-chips");
 		for (const text of item.items) chip(row, text, { icon: "hash" });

@@ -2,7 +2,8 @@
 import agent from "./agent.js";
 import build from "./build.js";
 import queue from "./queue.js";
+import theme from "./theme.js";
 import write from "./write.js";
 
-export const DEMOS = { write, agent, queue, build };
+export const DEMOS = { write, agent, queue, build, theme };
 export const DEMO_NAMES = Object.keys(DEMOS);

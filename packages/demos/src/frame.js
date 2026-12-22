@@ -1,20 +1,22 @@
 // What a demo shows at a step. A demo is data: `{ name, label, head, rail, steps }`, and each step changes the frame
 // the one before it left:
 //
-//   { ms, caption, head, rail: { items, active }, add: [item], set: { id: patch }, remove: [id] }
+//   { ms, caption, head, accent, rail: { items, active }, add: [item], set: { id: patch }, remove: [id] }
 //
-// `caption`, `head` and `rail` stay until a later step changes them. An item is `{ id, kind, … }` (scene.js draws each
+// `accent` recolours the window (`violet`, `teal`, `rose` or `orange`; "none" goes back to the theme's own).
+// `caption`, `head`, `accent` and `rail` stay until a later step changes them. An item is `{ id, kind, … }` (scene.js draws each
 // kind). Nothing here touches the page, so a frame can be worked out for any step, in any order.
 
-/** The frame after steps 0 to `index`: `{ caption, head, rail, items, fresh }`. `fresh` holds the ids step `index` added or changed. */
+/** The frame after steps 0 to `index`: `{ caption, head, accent, rail, items, fresh }`. `fresh` holds the ids step `index` added or changed. */
 export function frameAt(demo, index) {
-	const frame = { caption: "", head: demo.head ?? "", rail: { title: "", items: [], active: null, ...demo.rail }, items: [], fresh: new Set() };
+	const frame = { caption: "", head: demo.head ?? "", accent: "", rail: { title: "", items: [], active: null, ...demo.rail }, items: [], fresh: new Set() };
 	const last = Math.min(index, demo.steps.length - 1);
 	for (let i = 0; i <= last; i++) {
 		const step = demo.steps[i];
 		const now = i === last;
 		if (step.caption !== undefined) frame.caption = step.caption;
 		if (step.head !== undefined) frame.head = step.head;
+		if (step.accent !== undefined) frame.accent = step.accent === "none" ? "" : step.accent;
 		if (step.rail) frame.rail = { ...frame.rail, ...step.rail };
 		if (step.remove) frame.items = frame.items.filter((item) => !step.remove.includes(item.id));
 		for (const [id, patch] of Object.entries(step.set ?? {})) {

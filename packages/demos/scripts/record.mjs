@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Records each demo as a video, for sharing where a page cannot run them. Run by hand, never in CI:
 //
-//   pnpm --filter @helenite/demos record                    all four, light and dark: out/<demo>-<light|dark>.webm
+//   pnpm --filter @helenite/demos record                    every demo, light and dark: out/<demo>-<light|dark>.webm
 //   pnpm --filter @helenite/demos record -- --only agent    some of them (a comma-separated list)
+//   pnpm --filter @helenite/demos record -- --publish       also as MP4 in docs/brand/demos/ (encode.mjs)
 //   pnpm --filter @helenite/demos record -- --page          only write out/index.html, to look at the demos in a browser
 //
 // It bundles scripts/page.jsx into one page (out/index.html, with the design system's stylesheet inline), opens it in
@@ -17,9 +18,11 @@ import { webStyles } from "../../create-helenite/assets.mjs";
 import { DEMOS, DEMO_NAMES } from "../src/demos/index.js";
 import { durationOf } from "../src/frame.js";
 import { STEP_MS } from "../src/player.js";
+import { encode } from "./encode.mjs";
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(project, "out");
+const published = resolve(project, "../../docs/brand/demos");
 const SIZE = { width: 1280, height: 720 };
 const SCHEMES = ["light", "dark"];
 /** Filmed after the last step, so a video does not end on the frame's first moment. */
@@ -28,12 +31,13 @@ const TAIL_MS = 400;
 const fail = (message) => { console.error(`record: ${message}`); process.exit(1); };
 
 function options(args) {
-	const opts = { names: DEMO_NAMES, page: false };
+	const opts = { names: DEMO_NAMES, page: false, publish: false };
 	for (let i = 0; i < args.length; i++) {
 		if (args[i] === "--") continue;
 		if (args[i] === "--page") opts.page = true;
+		else if (args[i] === "--publish") opts.publish = true;
 		else if (args[i] === "--only" && args[i + 1]) opts.names = args[++i].split(",").map((n) => n.trim()).filter(Boolean);
-		else fail(`unknown or incomplete option ${args[i]}\nUsage: node scripts/record.mjs [--only ${DEMO_NAMES.join(",")}] [--page]`);
+		else fail(`unknown or incomplete option ${args[i]}\nUsage: node scripts/record.mjs [--only ${DEMO_NAMES.join(",")}] [--publish] [--page]`);
 	}
 	const unknown = opts.names.find((n) => !DEMO_NAMES.includes(n));
 	if (unknown) fail(`no demo named ${unknown}: there are ${DEMO_NAMES.join(", ")}`);
@@ -145,6 +149,12 @@ if (!opts.page) {
 					const want = durationOf(DEMOS[name], STEP_MS) / 1000;
 					const ok = seen.width === SIZE.width && seen.height === SIZE.height && (!Number.isFinite(seen.seconds) || seen.seconds >= want);
 					if (!ok) bad += 1;
+					else if (opts.publish) {
+						const mp4 = join(published, `${name}-${scheme}.mp4`);
+						label = relative(process.cwd(), mp4);
+						console.log(`ok   ${label}  ${(encode(file, mp4) / 1024).toFixed(0)} KB`);
+						label = `${name}-${scheme}.webm`;
+					}
 					console.log(`${ok ? "ok " : "BAD"}  ${label}  ${seen.width}x${seen.height}  ${Number.isFinite(seen.seconds) ? `${seen.seconds.toFixed(1)}s` : "plays"}${ok ? "" : `  (wanted ${SIZE.width}x${SIZE.height}, at least ${want.toFixed(1)}s)`}`);
 				} catch (e) {
 					bad += 1;

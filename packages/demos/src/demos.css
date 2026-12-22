@@ -16,6 +16,9 @@
 .product-demo-head-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .product-demo-heading { font-size: var(--font-ui-large); font-weight: var(--font-semibold); }
 .product-demo-link { color: var(--text-accent); text-decoration: underline; }
+.product-demo-body pre.hel-code-block { white-space: pre-wrap; }
+/* The snippet wraps in a narrow pane, so this demo's window is taller. :where() lets a page set its own height. */
+:where(.product-demo[data-demo="theme"]) { --product-demo-height: 344px; }
 .product-demo-chips, .product-demo-choices { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }
 .product-demo-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); border-top: 1px solid var(--background-modifier-border); padding: var(--size-2-2) var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .product-demo-caption { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -23,7 +26,7 @@
 /* Under 480px the side column goes, as in a narrow pane of the app. */
 @container (width < 480px) {
 	.product-demo-rail { display: none; }
-	.product-demo-body { padding: var(--size-4-2); }
+	.product-demo-body { padding: var(--size-4-2); gap: var(--size-4-1); }
 }
 
 /* What a step added or changed comes in; the line being typed has a caret. */
@@ -38,3 +41,67 @@
 @media (prefers-reduced-motion: reduce) {
 	.product-demo-in, .product-demo-typing::after { animation: none; }
 }
+
+/* A step's `accent`: the window in another colour, as a theme snippet would make it. Setting --accent-h alone does
+   nothing below `body`, so everything derived from it is declared again here. */
+.product-demo-win[data-accent] {
+	--color-accent-hsl: var(--accent-h), var(--accent-s), var(--accent-l);
+	--color-accent: hsl(var(--accent-h), var(--accent-s), var(--accent-l));
+	--color-accent-1: hsl(calc(var(--accent-h) - 3), calc(var(--accent-s) * 1.02), calc(var(--accent-l) * 1.15));
+	--color-accent-2: hsl(calc(var(--accent-h) - 5), calc(var(--accent-s) * 1.05), calc(var(--accent-l) * 1.3));
+	--interactive-accent-hsl: var(--color-accent-hsl);
+	--interactive-accent: var(--color-accent);
+	--interactive-accent-hover: var(--color-accent-1);
+	--text-accent: var(--color-accent);
+	--text-accent-hover: var(--color-accent-2);
+	--embed-border-left: 2px solid var(--interactive-accent);
+	--hel-ring-focus: 0 0 0 1px var(--interactive-accent), 0 0 0 4px hsla(var(--interactive-accent-hsl), 0.15);
+	--background-modifier-active-hover: hsla(var(--interactive-accent-hsl), 0.15);
+	--text-selection: hsla(var(--interactive-accent-hsl), 0.25);
+	--icon-color-active: var(--text-accent);
+	--link-color: var(--text-accent);
+	--link-color-hover: var(--text-accent-hover);
+	--link-external-color: var(--text-accent);
+	--link-external-color-hover: var(--text-accent-hover);
+	--link-unresolved-color: var(--text-accent);
+	--link-unresolved-decoration-color: hsla(var(--interactive-accent-hsl), 0.3);
+	--list-marker-color-collapsed: var(--text-accent);
+	--checkbox-color: var(--interactive-accent);
+	--checkbox-color-hover: var(--interactive-accent-hover);
+	--blockquote-border-color: var(--interactive-accent);
+	--tag-color: var(--text-accent);
+	--tag-color-hover: var(--text-accent);
+	--tag-background: hsla(var(--interactive-accent-hsl), 0.1);
+	--tag-background-hover: hsla(var(--interactive-accent-hsl), 0.2);
+	--tag-border-color: hsla(var(--interactive-accent-hsl), 0.15);
+	--tag-border-color-hover: hsla(var(--interactive-accent-hsl), 0.15);
+	--table-selection: hsla(var(--interactive-accent-hsl), 0.1);
+	--table-selection-border-color: var(--interactive-accent);
+	--table-drag-handle-background-active: var(--table-selection-border-color);
+	--metadata-property-box-shadow-focus: 0 0 0 2px var(--interactive-accent);
+	--divider-color-hover: var(--interactive-accent);
+	--tab-text-color-focused-highlighted: var(--text-accent);
+	--nav-item-color-highlighted: var(--text-accent-hover);
+	--nav-item-background-selected: hsla(var(--color-accent-hsl), 0.15);
+	--collapse-icon-color-collapsed: var(--text-accent);
+	--pill-color-remove-hover: var(--text-accent);
+	--graph-node-focused: var(--text-accent);
+	--hel-button-active-bg: var(--interactive-accent);
+	--text-on-accent: var(--color-base-00);
+}
+.product-demo-win[data-accent="violet"] { --accent-h: 262; --accent-s: 60%; --accent-l: 55%; }
+.product-demo-win[data-accent="teal"] { --accent-h: 175; --accent-s: 70%; --accent-l: 32%; }
+.product-demo-win[data-accent="rose"] { --accent-h: 345; --accent-s: 65%; --accent-l: 50%; }
+.product-demo-win[data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 45%; }
+@media (prefers-color-scheme: dark) {
+	body:not(.theme-light) .product-demo-win[data-accent] { --text-accent: var(--color-accent-1); }
+	body:not(.theme-light) .product-demo-win[data-accent="violet"] { --accent-h: 262; --accent-s: 70%; --accent-l: 70%; }
+	body:not(.theme-light) .product-demo-win[data-accent="teal"] { --accent-h: 175; --accent-s: 60%; --accent-l: 55%; }
+	body:not(.theme-light) .product-demo-win[data-accent="rose"] { --accent-h: 345; --accent-s: 70%; --accent-l: 70%; }
+	body:not(.theme-light) .product-demo-win[data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 62%; }
+}
+.theme-dark .product-demo-win[data-accent] { --text-accent: var(--color-accent-1); }
+.theme-dark .product-demo-win[data-accent="violet"] { --accent-h: 262; --accent-s: 70%; --accent-l: 70%; }
+.theme-dark .product-demo-win[data-accent="teal"] { --accent-h: 175; --accent-s: 60%; --accent-l: 55%; }
+.theme-dark .product-demo-win[data-accent="rose"] { --accent-h: 345; --accent-s: 70%; --accent-l: 70%; }
+.theme-dark .product-demo-win[data-accent="orange"] { --accent-h: 28; --accent-s: 85%; --accent-l: 62%; }
