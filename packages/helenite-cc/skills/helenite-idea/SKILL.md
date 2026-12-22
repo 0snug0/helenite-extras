@@ -170,7 +170,7 @@ Leave out a row the design has nothing for.
 
 **4. Record the id.** Add a line `Initiative: <id>` under the design note's title, and add the initiative and task ids to the session note with `mcp__helenite__summary_update_section` (`section: "Changes"`, `mode: "append"`). In a git vault, commit the design note alone, so each task's worktree has it.
 
-Tell the user the initiative id and task ids, and stop. In a queue session, then close your own ticket with `queue_close`, outcome done.
+Tell the user the initiative id and task ids, and what they do next (start the tickets in Backlog), and stop. In a queue session, then close your own ticket with `queue_close`, outcome done, ending the summary with that next step.
 
 ### Build here now
 
