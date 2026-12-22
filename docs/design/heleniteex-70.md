@@ -56,6 +56,10 @@ height: 230
 
 The page description, which search results show, becomes "Helenite brings Claude Code, Codex and other coding agents into the place where you plan, write and build, on your Mac."
 
+## After HELENITE-663
+
+HELENITE-663 rebuilt the site's sections on `main` while this was being approved. Its structure stays. From this doc, the site takes hero A, the page description, the ticket line (now under **Plan the work**), the dashboards line (now **Apps for yourself**) and the last call to action. The other rows below had no matching section any more, or their old wording was already gone.
+
 ## Sections on Home and Features
 
 Section titles stay the same. On Home, **Plan and ship** moves first, because it shows the new headline best, then **Build apps**, then **Write**.

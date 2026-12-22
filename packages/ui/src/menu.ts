@@ -5,6 +5,11 @@ export type MenuItemSpec =
       danger?: boolean;
       disabled?: boolean;
       /**
+       * A heading above the items that follow (a dropdown group's label): not clickable, never checked. Pass it with
+       * `disabled: true` and a no-op `onClick`, so a menu that does not style headings shows it as a greyed row.
+       */
+      heading?: boolean;
+      /**
        * A check mark when true; false marks an item that can be checked but is not (a menu of options, one or more on).
        * The helenite module's `ui.menu` draws it, and so does ui-kit's bridge menu (vault apps), through the host.
        */

@@ -4,7 +4,7 @@ A GitHub view for Helenite: one `github` view that lists this repository's pull 
 
 ## Install
 
-Copy `dist/` into `<vault>/.helenite/plugins/github/` (or Home's plugins folder), restart Helenite, then turn the plugin on in Settings and allow its permission: `shell`, to run git.
+Copy `dist/` into `<vault>/.helenite/plugins/github/` (or `~/.helenite/plugins/github/` for every vault), restart Helenite, then turn the plugin on in Settings, Plugins, and allow its permission: `shell`, to run git.
 
 ## Requirements
 

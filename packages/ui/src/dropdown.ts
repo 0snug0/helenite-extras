@@ -1,8 +1,11 @@
 import { joinField } from "./field";
-import { openMenu } from "./menu";
+import { openMenu, type MenuItemSpec } from "./menu";
 
 export interface DropdownOptions<T extends string> {
+  /** The choices; they come first, so they may be empty or hold ungrouped ones (such as "All"). */
   options: { value: T; text: string }[];
+  /** Choices under headings, after `options`: native `<optgroup label>`s, and a heading in the menu. A group with no options is skipped. */
+  groups?: { label: string; options: { value: T; text: string }[] }[];
   value?: T;
   /** The accessible name, when there is no visible label (a field's label names it otherwise). */
   label?: string;
@@ -34,18 +37,27 @@ export function selectMenu(select: HTMLSelectElement): void {
     e.preventDefault();
     select.focus({ preventScroll: true });
     const r = select.getBoundingClientRect();
+    const item = (o: HTMLOptionElement): MenuItemSpec => ({
+      title: o.textContent ?? o.value,
+      checked: o.value === select.value,
+      disabled: o.disabled || o.parentElement?.matches("optgroup:disabled") === true,
+      onClick: () => {
+        if (o.value === select.value) return;
+        select.value = o.value;
+        select.dispatchEvent(new Event("input", { bubbles: true }));
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+      },
+    });
+    const items: MenuItemSpec[] = [];
+    for (const child of Array.from(select.children)) {
+      if (child instanceof HTMLOptGroupElement) {
+        const opts = Array.from(child.querySelectorAll("option"));
+        if (!opts.length) continue;
+        items.push({ title: child.label, heading: true, disabled: true, onClick: () => {} }, ...opts.map(item));
+      } else if (child instanceof HTMLOptionElement) items.push(item(child));
+    }
     openMenu(
-      Array.from(select.options).map((o) => ({
-        title: o.textContent ?? o.value,
-        checked: o.value === select.value,
-        disabled: o.disabled,
-        onClick: () => {
-          if (o.value === select.value) return;
-          select.value = o.value;
-          select.dispatchEvent(new Event("input", { bubbles: true }));
-          select.dispatchEvent(new Event("change", { bubbles: true }));
-        },
-      })),
+      items,
       { x: r.left, y: r.bottom },
       { doc: select.ownerDocument, width: r.width },
     );
@@ -67,11 +79,19 @@ export function dropdown<T extends string>(parent: HTMLElement, o: DropdownOptio
   el.classList.add("hel-select", "dropdown");
   if (o.compact) el.classList.add("is-compact");
   if (o.label) el.setAttribute("aria-label", o.label);
-  for (const opt of o.options) {
+  const add = (into: HTMLElement, opt: { value: T; text: string }) => {
     const option = doc.createElement("option");
     option.value = opt.value;
     option.textContent = opt.text;
-    el.appendChild(option);
+    into.appendChild(option);
+  };
+  for (const opt of o.options) add(el, opt);
+  for (const g of o.groups ?? []) {
+    if (!g.options.length) continue;
+    const group = doc.createElement("optgroup");
+    group.label = g.label;
+    for (const opt of g.options) add(group, opt);
+    el.appendChild(group);
   }
   if (o.value !== undefined) el.value = o.value;
   el.addEventListener("change", () => o.onChange?.(el.value as T));

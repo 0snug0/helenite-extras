@@ -69,10 +69,10 @@ Open a pull request that adds `"deprecated": true` to `registry/<id>.json`. The 
 
 Share the built `dist/` folder (`main.js`, `manifest.json`, and `styles.css` if you have one), for example as a zip or a release asset in your repository. The person installing it unpacks it into a plugins folder named after the id and restarts Helenite:
 
-- `~/.helenite/.obsidian/plugins/<id>/` for Home, or
+- `~/.helenite/plugins/<id>/` for every vault, or
 - `<vault>/.helenite/plugins/<id>/` for one vault,
 
-then turns it on in Settings, Community plugins.
+then turns it on in Settings, Plugins.
 
 Before you share it:
 
@@ -85,7 +85,7 @@ A plugin that guards its `require('helenite')` ([plugins.md](./plugins.md#runnin
 
 ## A theme
 
-Share the theme's folder (`manifest.json` and `theme.css`). It installs into `~/.helenite/.obsidian/themes/<Theme name>/` or `<vault>/.helenite/themes/<Theme name>/`, and in Obsidian into `<vault>/.obsidian/themes/<Theme name>/`. The folder's name is what Settings, Appearance lists.
+Share the theme's folder (`manifest.json` and `theme.css`). It installs into `~/.helenite/themes/<Theme name>/` or `<vault>/.helenite/themes/<Theme name>/`, and in Obsidian into `<vault>/.obsidian/themes/<Theme name>/`. The folder's name is what Settings, Appearance lists.
 
 ## A vault app
 

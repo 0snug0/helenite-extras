@@ -19,7 +19,7 @@ Helenite finds every folder under `<vault>/Apps` with an `app.md` and watches it
 
 ### More app folders
 
-A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`, or `.obsidian/` in Home):
+A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`):
 
 ```json
 { "folders": ["extras/Apps"] }
@@ -72,7 +72,7 @@ What it does, for people reading the note.
 | `secrets` | Names in UPPER_SNAKE, each bound to `hosts` from `net`: the only places the value is ever sent. |
 | `settings` | Values the app reads from `api.settings`, each with a `default` and a `label`. |
 | `connectors`, `data` | Connector ids and data contract ids the app uses through `api.connectors.<id>` and `api.data`. |
-| `agent` | `true` to send messages to the user's agent with `api.agent.ask`, and to draft text with `api.agent.complete`. |
+| `agent` | `true` to start an agent session with `api.agent.ask`, and to draft text with `api.agent.complete`. |
 | `inbox` | `{ kinds: [...] }`: the kinds of item the app may put in the user's inbox with `api.inbox`, each an id or `{ id, label, icon }` (a Lucide icon). The labels name the kinds in the Inbox's settings. |
 | `code` | `true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds)). |
 | `jobs`, `agentJobs` | Background jobs (`id`, `entry`, `every: 30m`, `timeout`) and headless agent runs. |
@@ -220,7 +220,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.ui.print({ svg, widthMm? })` | nothing: the user confirms in the system print dialog. The SVG (up to 1 MB, with its `xmlns`) is drawn as an image, so no script in it runs, centred on a blank page, `widthMm` wide (default 100). Resolves `true` once the dialog has closed, `false` if cancelled. |
 | `api.ui.saveFile({ name, data, encoding })` | nothing: the system save dialog, with `name` (a file name, no folders) filled in; the host writes `data` (`encoding` is `"utf8"` or `"base64"`, up to 10 MB) where the user chose. Resolves `{ saved }`; the app never learns the path. A frame cannot print or download by itself, and `api.vault.write` takes text only, so this is how an app hands out a PNG. One dialog at a time per app (`dialog-open`), at most 5 in 10 seconds (`dialog-rate`); a bad argument is refused with `invalid-spec`. An older Helenite has neither call: check that `api.ui.saveFile` exists before showing a button. |
 | `api.ui.overlay(on)` | nothing: lifts the frame over the whole window, below a host strip (see below) |
-| `api.agent.ask(text)` | `agent: true`; pastes the text into the user's agent session and resolves `true` when it was handed over |
+| `api.agent.ask(text)` | `agent: true`; starts a new agent session with the text as its first prompt and resolves `true` once it started |
 | `api.agent.complete(prompt, { model?, effort? })` | `agent: true`; resolves the model's reply text. A one-shot call in the main process through the Claude Code signed in on this computer (no API key): no tools, no MCP servers, no saved session. `model` is `sonnet` (the default), `opus`, `haiku` or `fable`; `effort` is `low`, `medium`, `high`, `xhigh` or `max` (left out, the CLI's default). Any other value is refused with `bad-request`; at most two run at once per app (`busy`); without Claude Code installed it fails with `unavailable`. |
 | `api.inbox.set(items)` | `inbox: { kinds }`; replaces the app's own items in the user's inbox (publisher `app:<id>`): `[{ id, kind, title, sub?, tone?, toneLabel?, tag?, created?, params? }]`, at most 200. An item whose `kind` is not declared is refused (`undeclared-kind`); an app cannot set another publisher's items. They are kept until it sets them again or the app is gone. Open in the inbox comes back to the app through `api.view.onNavigate` with the item's `params`. |
 | `api.inbox.list()`, `api.inbox.open(id)`, `api.inbox.onChange(cb)` | `inbox: { kinds }`; `list()` gives only the app's own items and the questions of sessions it started; `open(id)` opens one (a question in the answer dialog); `onChange(cb)` returns an unsubscribe. |

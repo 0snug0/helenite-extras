@@ -278,6 +278,8 @@ declare module 'helenite/internal/ui/src/index' {
   export { popover } from "helenite/internal/ui/src/popover";
   export { toc } from "helenite/internal/ui/src/toc";
   export type { TocItem, TocVariant, TocOptions, TocHandle } from "helenite/internal/ui/src/toc";
+  export { breadcrumbs } from "helenite/internal/ui/src/breadcrumbs";
+  export type { BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle } from "helenite/internal/ui/src/breadcrumbs";
   export type { PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle } from "helenite/internal/ui/src/popover";
   export { card } from "helenite/internal/ui/src/card";
   export type { CardOptions, CardHandle, CardTone } from "helenite/internal/ui/src/card";
@@ -398,6 +400,11 @@ declare module 'helenite/internal/ui/src/menu' {
       icon?: string;
       danger?: boolean;
       disabled?: boolean;
+      /**
+       * A heading above the items that follow (a dropdown group's label): not clickable, never checked. Pass it with
+       * `disabled: true` and a no-op `onClick`, so a menu that does not style headings shows it as a greyed row.
+       */
+      heading?: boolean;
       /**
        * A check mark when true; false marks an item that can be checked but is not (a menu of options, one or more on).
        * The helenite module's `ui.menu` draws it, and so does ui-kit's bridge menu (vault apps), through the host.
@@ -726,9 +733,18 @@ declare module 'helenite/internal/ui/src/toggle' {
 
 declare module 'helenite/internal/ui/src/dropdown' {
   export interface DropdownOptions<T extends string> {
+      /** The choices; they come first, so they may be empty or hold ungrouped ones (such as "All"). */
       options: {
           value: T;
           text: string;
+      }[];
+      /** Choices under headings, after `options`: native `<optgroup label>`s, and a heading in the menu. A group with no options is skipped. */
+      groups?: {
+          label: string;
+          options: {
+              value: T;
+              text: string;
+          }[];
       }[];
       value?: T;
       /** The accessible name, when there is no visible label (a field's label names it otherwise). */
@@ -962,6 +978,11 @@ declare module 'helenite/internal/ui/src/toc' {
       id: string;
       text: string;
       level?: number;
+      /**
+       * A group row: it shows a chevron and folds the deeper entries that follow it, up to the next entry at its own level
+       * or above. Choosing it folds or unfolds; it does not call `onSelect`.
+       */
+      group?: boolean;
   }
   /**
    * `panel`: a "Contents" list beside the page, with a head that folds it. `ticks`: a thin column of ticks for a narrow
@@ -980,6 +1001,10 @@ declare module 'helenite/internal/ui/src/toc' {
       /** What the list says when `items` is empty. Default "No entries". */
       empty?: string;
       onSelect?: (id: string) => void;
+      /** The ids of the groups that start folded. A group holding the active entry is open whatever this says. */
+      collapsedGroups?: string[];
+      /** Called after a group row is folded or unfolded by the reader, so you can keep the state (and hand it back as `collapsedGroups`). */
+      onGroupToggle?: (id: string, collapsed: boolean) => void;
       /**
        * Called when the head is clicked with the state asked for. With it, nothing changes until you call `setCollapsed`;
        * without it, the head folds and unfolds the panel itself.
@@ -996,9 +1021,35 @@ declare module 'helenite/internal/ui/src/toc' {
       setActive(id: string | null): void;
       setVariant(variant: TocVariant): void;
       setCollapsed(collapsed: boolean): void;
+      setCollapsedGroups(ids: string[]): void;
   }
   /** A table of contents: a foldable panel beside the page, or a column of ticks that shows the list on hover. */
   export function toc(parent: HTMLElement, o: TocOptions): TocHandle;
+}
+
+declare module 'helenite/internal/ui/src/breadcrumbs' {
+  /** One step of the trail. The last one given is the page the reader is on. */
+  export interface BreadcrumbItem {
+      id: string;
+      text: string;
+  }
+  export interface BreadcrumbsOptions {
+      /** The trail from the top down; the last item is the current page. */
+      items: BreadcrumbItem[];
+      /** Called with the id of an earlier item when it is chosen. Without it the earlier items are plain text. */
+      onSelect?: (id: string) => void;
+      /** The trail's accessible name. Default "Breadcrumbs". */
+      label?: string;
+  }
+  export interface BreadcrumbsHandle {
+      el: HTMLElement;
+      setItems(items: BreadcrumbItem[]): void;
+  }
+  /**
+   * Where a page sits: one line of steps with a chevron between them. The last step is the current page and is not a
+   * button; the earlier ones give way first when the line is short, and every step carries its whole text as its `title`.
+   */
+  export function breadcrumbs(parent: HTMLElement, o: BreadcrumbsOptions): BreadcrumbsHandle;
 }
 
 declare module 'helenite/internal/ui/src/card' {

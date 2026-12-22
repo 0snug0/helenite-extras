@@ -10,7 +10,7 @@ It keeps a small list of items so each part has something real to show. It is no
 node scripts/build-plugin.mjs sample-design-system
 ```
 
-Copy `dist/manifest.json` and `dist/main.js` into `<vault>/.obsidian/plugins/sample-design-system/` and enable it in Settings, Community plugins. Then:
+Copy `dist/manifest.json` and `dist/main.js` into `<vault>/.helenite/plugins/sample-design-system/`, restart Helenite and enable it in Settings, Plugins. Then:
 
 - The **component** ribbon icon (or the command **Show design-system parts**) opens the parts tab. Its badge and the status bar count the open items.
 - The **+** ribbon icon (or **Add item**) opens a form and answers with a notice.

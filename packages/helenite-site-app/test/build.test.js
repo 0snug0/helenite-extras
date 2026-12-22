@@ -40,11 +40,11 @@ describe("Helenite Site builds", () => {
 		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="docs\/">Docs<\/a>/);
 		expect(home).toContain('"apps":{"community-hub":"library/","helenite-docs":"docs/"}');
 		expect(home).toMatch(/<a class="hel-button[^"]*mod-cta"[^>]*href="download\/">/);
-		expect(home).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="features\/#write">/);
+		expect(home).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="features\/#plan">/);
 		expect(home).toContain('aria-label="Compare layout"');
-		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(4);
+		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(5);
 		const features = read(join(web, "features/index.html"));
-		expect(features).toMatch(/<section [^>]*id="agents"/);
+		expect(features).toMatch(/<section [^>]*id="build"/);
 		expect(features).toContain('<link rel="icon" href="../favicon.svg">');
 		expect(features).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="\.\.\/docs\/">/);
 		const changelog = read(join(web, "changelog/index.html"));

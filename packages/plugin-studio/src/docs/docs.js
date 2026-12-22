@@ -92,22 +92,22 @@ export const GUIDES = [
 						"lang": "sh"
 					},
 					{
-						"text": "This is the dev build. It runs on throwaway copies of the repository's fixture vaults in `apps/desktop/.dev-vaults`, with Home at `apps/desktop/.dev-vaults/home`, and keeps its app data in `~/.helenite-dev`. Your real Home (`~/.helenite`) and vaults are not touched. It makes `.dev-vaults` the first time; quit it once the window is up."
+						"text": "This is the dev build. It runs on throwaway copies of the repository's fixture vaults in `apps/desktop/.dev-vaults`, with your folder at `apps/desktop/.dev-vaults/user`, and keeps its app data in `~/.helenite-dev`. Your real folder (`~/.helenite`) and vaults are not touched. It makes `.dev-vaults` the first time; quit it once the window is up."
 					}
 				],
 				"links": []
 			},
 			{
-				"id": "4-install-the-plugin-into-home",
-				"title": "4. Install the plugin into Home",
+				"id": "4-install-the-plugin-into-your-folder",
+				"title": "4. Install the plugin into your folder",
 				"level": 2,
 				"blocks": [
 					{
-						"code": "PLUGIN_DIR=\"$HELENITE/apps/desktop/.dev-vaults/home/.obsidian/plugins/hello-helenite\"\nmkdir -p \"$PLUGIN_DIR\"\ncp dist/* \"$PLUGIN_DIR/\"",
+						"code": "PLUGIN_DIR=\"$HELENITE/apps/desktop/.dev-vaults/user/plugins/hello-helenite\"\nmkdir -p \"$PLUGIN_DIR\"\ncp dist/* \"$PLUGIN_DIR/\"",
 						"lang": "sh"
 					},
 					{
-						"text": "Home's plugins live in `<Home>/.obsidian/plugins/<id>/`, and every vault can use them. A plugin for one vault only goes in `<vault>/.helenite/plugins/<id>/`."
+						"text": "Your plugins live in `~/.helenite/plugins/<id>/` (in the dev build, `apps/desktop/.dev-vaults/user/plugins/<id>/`), and every vault can use them. A plugin for one vault only goes in `<vault>/.helenite/plugins/<id>/`."
 					}
 				],
 				"links": []
@@ -122,15 +122,15 @@ export const GUIDES = [
 						"lang": "sh"
 					},
 					{
-						"text": "In the Home window:"
+						"text": "In a vault window:"
 					},
 					{
 						"list": [
-							"Open Settings (`Cmd+,`), then **Community plugins**. \"Hello Helenite\" is under **Installed in Home**. Switch it on in the **Home** column.",
-							"Helenite asks \"Enable Hello Helenite?\" and warns that it runs with full access, as it does for every plugin that declares no `permissions` (see [plugins.md](./plugins.md#permissions)). Choose **Enable anyway**.",
+							"Open Settings (`Cmd+,`), choose **You** at the top of the sidebar, then **Plugins**. \"Hello Helenite\" is under **Community**.",
+							"Switch it on. That is your yes to it: a plugin that declares no `permissions` runs with full access (see [plugins.md](./plugins.md#permissions)). Until then, Helenite says that a setting asks for more access, because the plugin is new.",
 							"Open the command palette (`Cmd+P`) and run **Hello Helenite: Say hello**. A notice says \"Hello from Hello Helenite!\".",
 							"Click the smiley icon in the left rail. A form asks for a greeting; **Add greeting** saves it.",
-							"Open Settings, **Hello Helenite**: a General section with a toggle and a **Greetings** row. The row opens a sub-page with a table of greetings, a Delete button per row (it asks first) and an Add button."
+							"In Settings, **Plugins**, the arrow button on the Hello Helenite row opens its settings page in the vault window: a General section with a toggle and a **Greetings** row. The row opens a sub-page with a table of greetings, a Delete button per row (it asks first) and an Add button."
 						]
 					}
 				],
@@ -205,12 +205,12 @@ export const GUIDES = [
 							],
 							"rows": [
 								[
-									"`<Home>/.obsidian/plugins/<id>/`",
-									"Home's plugins. Home is `~/.helenite`. Every vault can use them, and Home decides where each is on."
+									"`~/.helenite/plugins/<id>/`",
+									"Your plugins. Every vault can use them: your on/off applies to every vault that has not set its own."
 								],
 								[
 									"`<vault>/.helenite/plugins/<id>/`",
-									"One vault's own copy. In that vault it wins over a Home plugin with the same id."
+									"One vault's own copy. In that vault it wins over your plugin with the same id."
 								],
 								[
 									"`plugins/core-*` in the repository",
@@ -220,7 +220,7 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "Turn a plugin on in Settings, **Community plugins**. In Home, the **Installed in Home** table has a **Home** column (on or off in Home) and a **Vaults** column (which vaults get it, and whether it starts on there). In a vault, the same tab shows each plugin's state in that vault."
+						"text": "Turn a plugin on in Settings, **Plugins**, under **Built in** or **Community**. The switch at the top of Settings chooses whose value you set: **You** (your own on/off) or **This project** (the vault's, saved in `<vault>/.helenite/config.json` only where it differs from yours). Under You, the **In every project** row lists every community plugin in every vault."
 					},
 					{
 						"text": "Helenite reads the plugin folders at startup, so a new folder needs a restart. After that, an enabled plugin reloads by itself when its `main.js`, `manifest.json` or `styles.css` changes."
@@ -234,7 +234,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Each open vault has its own window content and its own `app`, as in Obsidian. A Home plugin that is on in three vaults therefore runs three times, once per vault, each with that vault's `this.app`. Use `onload` and `onunload` as in Obsidian, and register what you add (`this.registerEvent`, `this.register`, `this.addCommand`, `this.registerView`) so that turning the plugin off, or a hot reload, removes it."
+						"text": "Each open vault has its own window content and its own `app`, as in Obsidian. A plugin of yours that is on in three vaults therefore runs three times, once per vault, each with that vault's `this.app`. Use `onload` and `onunload` as in Obsidian, and register what you add (`this.registerEvent`, `this.register`, `this.addCommand`, `this.registerView`) so that turning the plugin off, or a hot reload, removes it."
 					},
 					{
 						"text": "Loading a plugin evaluates `main.js` as CommonJS with a `require` that serves `obsidian`, `helenite`, `moment`, the CodeMirror and Lezer packages Obsidian shares with plugins (one copy, the host's; the list is in `apps/desktop/src/renderer/host-require.ts`), and Node's and Electron's modules. Bundle everything else, and keep those external. The template's `build.mjs` does this with esbuild, as does `plugins/core-build/build.mjs` for the plugins in this repository."
@@ -334,7 +334,7 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"text": "A Home plugin keeps its settings in Home's `data.json`. A vault can override some of them; Helenite stores those keys in `<vault>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key."
+						"text": "Your plugin keeps your settings in `data.json` in its folder. A vault can override some of them; Helenite stores those keys in `<vault>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key."
 					},
 					{
 						"text": "To say which keys a vault may change, tag them:"
@@ -346,12 +346,12 @@ export const GUIDES = [
 					{
 						"list": [
 							"`global`: one value for every vault.",
-							"`overridable`: Home's value, unless a vault overrides it (the default for untagged keys, set with `\"*\"`).",
+							"`overridable`: your value, unless a vault overrides it (the default for untagged keys, set with `\"*\"`).",
 							"`vault`: each vault has its own."
 						]
 					},
 					{
-						"text": "A plugin without `helenite.settings` still works: a vault either uses Home's settings or keeps a separate copy of its own."
+						"text": "A plugin without `helenite.settings` still works: a vault either uses your settings or keeps a separate copy of its own."
 					}
 				],
 				"links": []
@@ -365,7 +365,7 @@ export const GUIDES = [
 						"text": "A plugin can also add an account type (a service whose accounts vaults can be allowed to use). That uses a second entry, `accounts.js`, declared under `helenite.accounts`. See `catalog/plugins/sample-letterboxd-account/README.md`."
 					},
 					{
-						"text": "Access is all or nothing per account and vault: a vault that Home lets use an account may call every method the type declares. Helenite enforces that with the type's `hosts`, not with capabilities:"
+						"text": "Access is all or nothing per account and vault: a vault that you let use an account may call every method the type declares. Helenite enforces that with the type's `hosts`, not with capabilities:"
 					},
 					{
 						"list": [
@@ -497,7 +497,7 @@ export const GUIDES = [
 						"text": "`this.addCommand({ id: 'say-hello', name: 'Say hello', callback })` registers `<plugin id>:say-hello`, shown in the command palette as \"<plugin name>: Say hello\". Users can bind a hotkey to it in Settings, Hotkeys."
 					},
 					{
-						"text": "`this.addRibbonIcon(icon, title, callback)` adds a button to the left rail. Helenite's rail groups icons: Home plugins' icons at the top, and the icons of plugins on only in this vault (a vault's own copy, or one turned on here while off by default) next to the vault's circle."
+						"text": "`this.addRibbonIcon(icon, title, callback)` adds a button to the left rail. Helenite's rail groups icons: your plugins' icons at the top, and the icons of plugins on only in this vault (a vault's own copy, or one turned on here while off by default) next to the vault's circle."
 					}
 				],
 				"links": []
@@ -508,7 +508,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "`loadData()` and `saveData()` read and write the plugin's `data.json`, with the vault layering above for Home plugins. `loadData()` resolves to `null` on the first run, so merge it with your defaults (the template's `src/settings.ts` shows one way). A vault's own copy of a plugin keeps its `data.json` in its own folder."
+						"text": "`loadData()` and `saveData()` read and write the plugin's `data.json`, with the vault layering above for your plugins. `loadData()` resolves to `null` on the first run, so merge it with your defaults (the template's `src/settings.ts` shows one way). A vault's own copy of a plugin keeps its `data.json` in its own folder."
 					}
 				],
 				"links": []
@@ -607,7 +607,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Open Settings, **Design system** in Home. It draws every part, live in the current theme, next to the code that drew it. It is the quickest way to pick a part, and to check a theme ([themes.md](./themes.md))."
+						"text": "Open Settings, **Design system**, under **You**. It draws every part, live in the current theme, next to the code that drew it. It is the quickest way to pick a part, and to check a theme ([themes.md](./themes.md))."
 					}
 				],
 				"links": []
@@ -1241,7 +1241,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The types live in the workspace package `@helenite/types`. It is private and not published to npm yet, so there is no `npm install` for it. In this repository, build it:"
+						"text": "The types live in the package `@helenite/types`, published to npm (`npm install -D @helenite/types`). In this repository, build it:"
 					},
 					{
 						"code": "pnpm --filter @helenite/types build",
@@ -1850,7 +1850,7 @@ export const GUIDES = [
 						"text": "`ui.field` draws a label, a slot for one control (`control`), an optional hint and an error line. An input part drawn into `control` is named by the label and described by the hint, so it needs no `label` of its own."
 					},
 					{
-						"code": "const name = ui.field(el, { label: 'Name', hint: 'Shown in the sidebar.' });\nui.textInput(name.control, { value: note.name, onInput: (v) => name.setError(v.trim() ? null : 'Enter a name.') });\n\nconst kind = ui.field(el, { label: 'Kind', inline: true });              // label and control on one row\nconst path = ui.field(el, { label: 'Location', fill: true });             // the control takes the full width\nconst pick = ui.dropdown(kind.control, { options: [{ value: 'local', text: 'Local' }, { value: 'synced', text: 'Synced' }], value: 'local', onChange: setKind });\n\nconst sync = ui.toggle(el, { value: true, label: 'Sync this vault', onChange: setSync });\nui.textInput(el, { secret: true, label: 'API key', onEnter: save });  // a password input\nui.slider(el, { min: 10, max: 30, value: 16, label: 'Font size', onChange: setSize });\nui.searchInput(el, { placeholder: 'Filter plugins', onSearch: (q) => filter(q) });",
+						"code": "const name = ui.field(el, { label: 'Name', hint: 'Shown in the sidebar.' });\nui.textInput(name.control, { value: note.name, onInput: (v) => name.setError(v.trim() ? null : 'Enter a name.') });\n\nconst kind = ui.field(el, { label: 'Kind', inline: true });              // label and control on one row\nconst path = ui.field(el, { label: 'Location', fill: true });             // the control takes the full width\nconst pick = ui.dropdown(kind.control, { options: [{ value: 'local', text: 'Local' }, { value: 'synced', text: 'Synced' }], value: 'local', onChange: setKind });\nconst repo = ui.dropdown(el, { options: [{ value: 'all', text: 'All in this vault' }], groups: [{ label: 'This vault', options: [{ value: 'notes', text: 'Notes' }] }, { label: 'Others', options: [{ value: 'site', text: 'Site' }, { value: 'docs', text: 'Docs' }] }], value: 'all', label: 'Repository' }); // headings in the list\n\nconst sync = ui.toggle(el, { value: true, label: 'Sync this vault', onChange: setSync });\nui.textInput(el, { secret: true, label: 'API key', onEnter: save });  // a password input\nui.slider(el, { min: 10, max: 30, value: 16, label: 'Font size', onChange: setSize });\nui.searchInput(el, { placeholder: 'Filter plugins', onSearch: (q) => filter(q) });",
 						"lang": "ts"
 					},
 					{
@@ -1877,9 +1877,9 @@ export const GUIDES = [
 									"Obsidian's switch (`checkbox-container`) with its label; Space and Enter flip it. `setValue` does not call `onChange`. `hideLabel` keeps the label as the switch's accessible name without showing it, for a row that shows the name elsewhere."
 								],
 								[
-									"`dropdown(parent, { options: [{ value, text }], value?, label?, compact?, onChange? })`",
+									"`dropdown(parent, { options: [{ value, text }], groups?: [{ label, options }], value?, label?, compact?, onChange? })`",
 									"`{ el, setValue, setDisabled }`",
-									"Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a vault app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list."
+									"Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. `groups` adds choices under headings after `options` (which may be empty or hold ungrouped choices first, such as \"All\"): native `<optgroup>`s, shown in the menu as a non-clickable heading above each group's choices (a menu item with `heading: true`); a group with no options is skipped, and `value`, `setValue` and `onChange` work across groups. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a vault app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list."
 								],
 								[
 									"`slider(parent, { min, max, step?, value, label, onChange })`",
@@ -3222,7 +3222,7 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"text": "A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`, or `.obsidian/` in Home):"
+						"text": "A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`):"
 					},
 					{
 						"code": "{ \"folders\": [\"extras/Apps\"] }",
@@ -3302,7 +3302,7 @@ export const GUIDES = [
 								],
 								[
 									"`agent`",
-									"`true` to send messages to the user's agent with `api.agent.ask`, and to draft text with `api.agent.complete`."
+									"`true` to start an agent session with `api.agent.ask`, and to draft text with `api.agent.complete`."
 								],
 								[
 									"`inbox`",
@@ -3592,7 +3592,7 @@ export const GUIDES = [
 								],
 								[
 									"`api.agent.ask(text)`",
-									"`agent: true`; pastes the text into the user's agent session and resolves `true` when it was handed over"
+									"`agent: true`; starts a new agent session with the text as its first prompt and resolves `true` once it started"
 								],
 								[
 									"`api.agent.complete(prompt, { model?, effort? })`",
@@ -4697,10 +4697,10 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "`<config>` is `~/.helenite/.obsidian` for Home and `<vault>/.helenite` for a vault. When it loads the chosen theme and snippets, Helenite looks in the vault's folder first, then in Home's, so a theme or snippet installed in Home works in every vault."
+						"text": "`<config>` is `~/.helenite` for your own and `<vault>/.helenite` for a vault. When it loads the chosen theme and snippets, Helenite looks in the vault's folder first, then in yours, so a theme or snippet in your folder works in every vault."
 					},
 					{
-						"text": "Pick a theme under **Themes** in Settings, **Appearance**, and turn snippets on in the same tab. That tab lists only the window's own `themes` and `snippets` folders: a vault's Appearance shows what is in `<vault>/.helenite`, not Home's. To use a theme installed in Home, pick it in Home's Appearance, for Home or for the Vault Defaults that vaults follow. The choice is saved in `appearance.json` (`cssTheme`, `enabledCssSnippets`); a vault's `appearance.json` overrides Home's Vault Defaults key by key. Edits to `appearance.json` apply at once. Edits to `theme.css` do not: pick another theme and back, or restart. The loader is `packages/obsidian-api/src/custom-css.ts`."
+						"text": "Pick a theme under **Themes** in Settings, **Appearance**, for **You** or for **This project**; the list has the themes of both folders. The snippet switches show under This project and list the vault's own `snippets` folder; to turn on a snippet from your folder, name it in `enabledCssSnippets`. The choice is saved in the `appearance` section of `config.json` (`cssTheme`, `enabledCssSnippets`); a vault's `config.json` overrides yours key by key. Edits to `config.json` apply at once. Edits to `theme.css` do not: pick another theme and back, or restart. The loader is `packages/obsidian-api/src/custom-css.ts`."
 					}
 				],
 				"links": []
@@ -4818,7 +4818,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Open Settings, **Design system** (in Home). It draws every part in the current theme, so one page shows the effect of your variables and class rules on all of them. Switch \"Base color scheme\" to check light and dark."
+						"text": "Open Settings, **Design system** (under **You**). It draws every part in the current theme, so one page shows the effect of your variables and class rules on all of them. Switch \"Base color scheme\" to check light and dark."
 					},
 					{
 						"text": "To compare screenshots before and after a change, see [testing.md](./testing.md#screenshots)."
@@ -5062,7 +5062,7 @@ export const GUIDES = [
 							"**Put each part where it belongs.** A vault app is `Apps/<Name>/` (`src/` is committed; `build/` and `node_modules/` are git-ignored; Helenite builds it on Reload and after a merge) and a vault plugin is `<configDir>/plugins/<id>/`. A queue ticket session runs in a git worktree: it creates and edits all of them in its worktree, commits and merges, and never writes into the vault's own checkout. A chat session with no ticket writes into the vault itself (the root in the `[Helenite]` context line or `helenite_context`). A plugin project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
 							"**Apply the checklist as you build.** It is cheaper to build it in than to fix it after.",
 							"**Make it live.** Reload the app or plugin. Helenite loads from the vault, not from a branch, so a ticket session builds and tests in its worktree, then merges first (`queue_merge`). When the answer says the ticket stays in Doing, Helenite has merged and built: check it live.",
-							"**Check the result.** Take a screenshot of each screen you touched (`view_screenshot`), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed. Never answer an app's permission prompt for the user. If something is wrong, fix it and merge again.",
+							"**Check the result.** Take a screenshot of each screen you touched (`view_screenshot`, or `scratch_shot` in a hidden test copy of Helenite, which also shows work that is not merged yet), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed. Never answer an app's permission prompt for the user. If something is wrong, fix it and merge again.",
 							"**Close the ticket** with a note that lists the checklist rows verified."
 						]
 					}
@@ -5364,12 +5364,12 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"`~/.helenite/.obsidian/plugins/<id>/` for Home, or",
+							"`~/.helenite/plugins/<id>/` for every vault, or",
 							"`<vault>/.helenite/plugins/<id>/` for one vault,"
 						]
 					},
 					{
-						"text": "then turns it on in Settings, Community plugins."
+						"text": "then turns it on in Settings, Plugins."
 					},
 					{
 						"text": "Before you share it:"
@@ -5394,7 +5394,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Share the theme's folder (`manifest.json` and `theme.css`). It installs into `~/.helenite/.obsidian/themes/<Theme name>/` or `<vault>/.helenite/themes/<Theme name>/`, and in Obsidian into `<vault>/.obsidian/themes/<Theme name>/`. The folder's name is what Settings, Appearance lists."
+						"text": "Share the theme's folder (`manifest.json` and `theme.css`). It installs into `~/.helenite/themes/<Theme name>/` or `<vault>/.helenite/themes/<Theme name>/`, and in Obsidian into `<vault>/.obsidian/themes/<Theme name>/`. The folder's name is what Settings, Appearance lists."
 					}
 				],
 				"links": []
@@ -5674,7 +5674,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Home stores them in `local-llm.json`. They are edited in Home under Settings → Harnesses → Local model and on the last step of the setup wizard; a vault's Harnesses page shows what Home chose (`plugins/core-terminal/src/local-model.ts`):"
+						"text": "They are stored in `~/.helenite/local-llm.json`. You edit them in Settings, under **You** → **Claude & harnesses** → Local model, and on the last step of the setup wizard; under This project the page shows what you chose (`plugins/core-terminal/src/local-model.ts`):"
 					},
 					{
 						"list": [
@@ -6597,7 +6597,7 @@ export const EXAMPLES = [
 		"title": "ui.field and the input parts",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "const name = ui.field(el, { label: 'Name', hint: 'Shown in the sidebar.' });\nui.textInput(name.control, { value: note.name, onInput: (v) => name.setError(v.trim() ? null : 'Enter a name.') });\n\nconst kind = ui.field(el, { label: 'Kind', inline: true });              // label and control on one row\nconst path = ui.field(el, { label: 'Location', fill: true });             // the control takes the full width\nconst pick = ui.dropdown(kind.control, { options: [{ value: 'local', text: 'Local' }, { value: 'synced', text: 'Synced' }], value: 'local', onChange: setKind });\n\nconst sync = ui.toggle(el, { value: true, label: 'Sync this vault', onChange: setSync });\nui.textInput(el, { secret: true, label: 'API key', onEnter: save });  // a password input\nui.slider(el, { min: 10, max: 30, value: 16, label: 'Font size', onChange: setSize });\nui.searchInput(el, { placeholder: 'Filter plugins', onSearch: (q) => filter(q) });",
+		"code": "const name = ui.field(el, { label: 'Name', hint: 'Shown in the sidebar.' });\nui.textInput(name.control, { value: note.name, onInput: (v) => name.setError(v.trim() ? null : 'Enter a name.') });\n\nconst kind = ui.field(el, { label: 'Kind', inline: true });              // label and control on one row\nconst path = ui.field(el, { label: 'Location', fill: true });             // the control takes the full width\nconst pick = ui.dropdown(kind.control, { options: [{ value: 'local', text: 'Local' }, { value: 'synced', text: 'Synced' }], value: 'local', onChange: setKind });\nconst repo = ui.dropdown(el, { options: [{ value: 'all', text: 'All in this vault' }], groups: [{ label: 'This vault', options: [{ value: 'notes', text: 'Notes' }] }, { label: 'Others', options: [{ value: 'site', text: 'Site' }, { value: 'docs', text: 'Docs' }] }], value: 'all', label: 'Repository' }); // headings in the list\n\nconst sync = ui.toggle(el, { value: true, label: 'Sync this vault', onChange: setSync });\nui.textInput(el, { secret: true, label: 'API key', onEnter: save });  // a password input\nui.slider(el, { min: 10, max: 30, value: 16, label: 'Font size', onChange: setSize });\nui.searchInput(el, { placeholder: 'Filter plugins', onSearch: (q) => filter(q) });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-field-and-the-input-parts",
@@ -6614,7 +6614,7 @@ export const EXAMPLES = [
 		"title": "ui.field and the input parts",
 		"kind": "app",
 		"lang": "js",
-		"code": "import { field, textInput, dropdown, toggle, slider, searchInput } from \"./ui-kit.js\";\n\nconst name = field(el, { label: 'Name', hint: 'Shown in the sidebar.' });\ntextInput(name.control, { value: note.name, onInput: (v) => name.setError(v.trim() ? null : 'Enter a name.') });\n\nconst kind = field(el, { label: 'Kind', inline: true });              // label and control on one row\nconst path = field(el, { label: 'Location', fill: true });             // the control takes the full width\nconst pick = dropdown(kind.control, { options: [{ value: 'local', text: 'Local' }, { value: 'synced', text: 'Synced' }], value: 'local', onChange: setKind });\n\nconst sync = toggle(el, { value: true, label: 'Sync this vault', onChange: setSync });\ntextInput(el, { secret: true, label: 'API key', onEnter: save });  // a password input\nslider(el, { min: 10, max: 30, value: 16, label: 'Font size', onChange: setSize });\nsearchInput(el, { placeholder: 'Filter plugins', onSearch: (q) => filter(q) });",
+		"code": "import { field, textInput, dropdown, toggle, slider, searchInput } from \"./ui-kit.js\";\n\nconst name = field(el, { label: 'Name', hint: 'Shown in the sidebar.' });\ntextInput(name.control, { value: note.name, onInput: (v) => name.setError(v.trim() ? null : 'Enter a name.') });\n\nconst kind = field(el, { label: 'Kind', inline: true });              // label and control on one row\nconst path = field(el, { label: 'Location', fill: true });             // the control takes the full width\nconst pick = dropdown(kind.control, { options: [{ value: 'local', text: 'Local' }, { value: 'synced', text: 'Synced' }], value: 'local', onChange: setKind });\nconst repo = dropdown(el, { options: [{ value: 'all', text: 'All in this vault' }], groups: [{ label: 'This vault', options: [{ value: 'notes', text: 'Notes' }] }, { label: 'Others', options: [{ value: 'site', text: 'Site' }, { value: 'docs', text: 'Docs' }] }], value: 'all', label: 'Repository' }); // headings in the list\n\nconst sync = toggle(el, { value: true, label: 'Sync this vault', onChange: setSync });\ntextInput(el, { secret: true, label: 'API key', onEnter: save });  // a password input\nslider(el, { min: 10, max: 30, value: 16, label: 'Font size', onChange: setSize });\nsearchInput(el, { placeholder: 'Filter plugins', onSearch: (q) => filter(q) });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-field-and-the-input-parts",
