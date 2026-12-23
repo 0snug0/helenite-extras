@@ -11,6 +11,22 @@ afterEach(() => {
 });
 
 describe("listRow", () => {
+  it("lets sub take several lines only above 1 and with a sub", () => {
+    const row = listRow(host(), { title: "A", sub: "text", subLines: 3 });
+    expect(row.classList.contains("has-sub-lines")).toBe(true);
+    expect(row.style.getPropertyValue("--hel-list-row-sub-lines")).toBe("3");
+    for (const o of [{ sub: "text" }, { sub: "text", subLines: 1 }, { sub: "text", subLines: 1.9 }, { sub: "", subLines: 3 }, { subLines: 3 }]) {
+      const plain = listRow(host(), { title: "B", ...o });
+      expect(plain.classList.contains("has-sub-lines")).toBe(false);
+      expect(plain.style.getPropertyValue("--hel-list-row-sub-lines")).toBe("");
+    }
+  });
+
+  it("takes its hover text from tooltip, else the title", () => {
+    expect(listRow(host(), { title: "A" }).title).toBe("A");
+    expect(listRow(host(), { title: "A", tooltip: "A. The whole line" }).title).toBe("A. The whole line");
+  });
+
   it("draws the title, icon, dot, meta and tag, with is-active", () => {
     const row = listRow(host(), {
       title: "Fix the build",
