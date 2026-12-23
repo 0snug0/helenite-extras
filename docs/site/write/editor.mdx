@@ -62,6 +62,24 @@ With the **Find in note** plugin from the [Community Hub](/build/community-hub),
 - `Enter` goes to the next match and `Shift+Enter` to the one before. `Esc` closes the bar.
 - It works the same while editing and in Reading view, and stays open when you switch. Editing also finds text in the markdown, such as a link's address. Reading view finds only what you see.
 
+## Bold, italic and links
+
+With the **Formatting keys** plugin from the [Community Hub](/build/community-hub), these work while you edit a note:
+
+| Command | Key | What you get |
+| --- | --- | --- |
+| Toggle bold | `Cmd+B` | `**text**` |
+| Toggle italics | `Cmd+I` | `*text*` |
+| Insert link | `Cmd+K` | `[text](address)` |
+| Toggle strikethrough, highlight, code | none | `~~text~~`, `==text==`, `` `text` `` |
+| Toggle checkbox status | none | `- [ ]`, then `- [x]`, then `- [ ]` again |
+
+- They work on the selection, or on the word at the cursor. With no word, you get an empty pair to type in.
+- The same key again takes the marks away.
+- Several selected lines each get their own marks, after any list or heading sign.
+- **Insert link** uses the web address you copied, if there is one.
+- One undo takes back one press. In Reading view these commands do nothing.
+
 ## Save, undo and copy
 
 - Notes save on their own, about two seconds after you stop typing. There is no Save command.
@@ -79,7 +97,7 @@ The editor has no settings page. Two related settings live elsewhere:
 ## Limits
 
 - There is no find and replace.
-- There are no commands for bold, italic or inserting a link. Type the markdown.
+- Bold, italic and link keys come with the [Formatting keys](/write/editor#bold-italic-and-links) plugin. Without it, type the markdown.
 - Headings and lists cannot be folded. Foldable callouts can: see [Advanced formatting](/write/formatting#fold-a-callout).
 - Tables are drawn in Reading view only. In Live Preview a table stays as its markdown.
 - In Live Preview and Source mode, clicking a `[[wikilink]]` puts the cursor in it. Open the link from Reading view. See [Links](/write/links).
