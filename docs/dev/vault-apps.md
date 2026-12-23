@@ -73,6 +73,7 @@ What it does, for people reading the note.
 | `settings` | Values the app reads from `api.settings`, each with a `default` and a `label`. |
 | `connectors`, `data` | Connector ids and data contract ids the app uses through `api.connectors.<id>` and `api.data`. |
 | `agent` | `true` to start an agent session with `api.agent.ask`, and to draft text with `api.agent.complete`. |
+| `pictures` | `true` to have pictures made with `api.agent.picture`. Apart from `agent`: a line of its own in the permission prompt, because it uses the limits of the user's Antigravity plan. |
 | `inbox` | `{ kinds: [...] }`: the kinds of item the app may put in the user's inbox with `api.inbox`, each an id or `{ id, label, icon }` (a Lucide icon). The labels name the kinds in the Inbox's settings. |
 | `code` | `true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds)). |
 | `jobs` | [Background jobs](#background-jobs): `id`, `entry`, `every` (`30s`, `15m`, `2h`, `1d`), `timeout` (`120s` when left out). |
@@ -168,7 +169,7 @@ const result = await api.apps.call("downloads", "request", { title: "Heat", year
 
 **Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the vault's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the vault root. A consumer depends on the package by name with `"*"` (`"@vault/downloads-api": "*"`): npm has no `workspace:*`.
 
-The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
+The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `pictures`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
 
 ### Background jobs
 
@@ -250,12 +251,35 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.ui.overlay(on)` | nothing: lifts the frame over the whole window, below a host strip (see below) |
 | `api.agent.ask(text)` | `agent: true`; starts a new agent session with the text as its first prompt and resolves `true` once it started |
 | `api.agent.complete(prompt, { model?, effort? })` | `agent: true`; resolves the model's reply text. A one-shot call in the main process through the Claude Code signed in on this computer (no API key): no tools, no MCP servers, no saved session. `model` is `sonnet` (the default), `opus`, `haiku` or `fable`; `effort` is `low`, `medium`, `high`, `xhigh` or `max` (left out, the CLI's default). Any other value is refused with `bad-request`; at most two run at once per app (`busy`); without Claude Code installed it fails with `unavailable`. |
+| `api.agent.picture(description, { saveTo? })` | `pictures: true`, and only from a view; resolves `{ bytes, type, saved }`, one square picture made on the user's Antigravity plan ([Making a picture](#making-a-picture)) |
 | `api.inbox.set(items)` | `inbox: { kinds }`; replaces the app's own items in the user's inbox (publisher `app:<id>`): `[{ id, kind, title, sub?, tone?, toneLabel?, tag?, created?, params? }]`, at most 200. An item whose `kind` is not declared is refused (`undeclared-kind`); an app cannot set another publisher's items. They are kept until it sets them again or the app is gone. Open in the inbox comes back to the app through `api.view.onNavigate` with the item's `params`. |
 | `api.inbox.list()`, `api.inbox.open(id)`, `api.inbox.onChange(cb)` | `inbox: { kinds }`; `list()` gives only the app's own items and the questions of sessions it started; `open(id)` opens one (a question in the answer dialog); `onChange(cb)` returns an unsubscribe. |
 | `api.workspace.openInbox()` | `inbox: { kinds }`; opens the Inbox view cut down to this app's items (no other filter). |
 | `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#vault-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
 
 Every call is a message to the host, checked against the manifest in the main process. A refused call rejects with an error. The frame-side api is `packages/apps-runtime/src/sandbox/api.js`, and the checks are in `packages/apps-runtime/src/main/broker.ts`.
+
+### Making a picture
+
+`api.agent.picture(description, { saveTo })` has the Antigravity CLI (`agy`) signed in on this computer make one square picture, with no agent session. It needs `pictures: true` in `app.md`.
+
+```js
+const { bytes, type, saved } = await api.agent.picture("A red lighthouse at dusk, watercolour", { saveTo: "Art/lighthouse.jpg" });
+img.src = URL.createObjectURL(new Blob([bytes], { type }));
+```
+
+- **The description** is text of at most 20,000 characters, and the only thing the app decides. The agent that reads it has the picture tool and nothing else. A picture made from anything but words, such as a file the description names, is withheld (`failed`).
+- **`saveTo`** is a path inside `vault.write` ending in `.jpg`, `.jpeg`, `.png` or `.webp`. The picture is written there, replacing what is there, even when the view has closed meanwhile: look for the file when the app opens again. It is not converted, so go by `type` (`image/jpeg`, `image/png` or `image/webp`) and not by the extension. `saved` is `true` once it was written; when writing fails you still get the picture, with `saved: false`.
+- **It takes a while**, usually under a minute and at most 4 minutes, and is never tried again by itself. Quitting Helenite ends it. The conversation stays in the user's Antigravity history.
+
+| `err.code` | When |
+| --- | --- |
+| `denied` | No `pictures: true`, not approved, `saveTo` outside `vault.write`, or called from a job or a service |
+| `bad-request` | An empty or too long description, an unknown option, or another extension |
+| `busy` | The app already has two pictures being made |
+| `unavailable` | Antigravity is not installed, or the user's harness settings do not allow it in this project |
+| `timeout` | No picture within 4 minutes |
+| `failed` | No picture was made; the message has Antigravity's own words, such as a reached limit |
 
 ## A design per pane
 
