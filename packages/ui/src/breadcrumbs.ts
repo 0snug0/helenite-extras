@@ -5,6 +5,8 @@ import { make } from "./states";
 export interface BreadcrumbItem {
   id: string;
   text: string;
+  /** Never shortened, whatever the width: the other steps give way instead. For a short name, such as a chapter number. */
+  keep?: boolean;
 }
 
 export interface BreadcrumbsOptions {
@@ -23,7 +25,8 @@ export interface BreadcrumbsHandle {
 
 /**
  * Where a page sits: one line of steps with a chevron between them. The last step is the current page and is not a
- * button; the earlier ones give way first when the line is short, and every step carries its whole text as its `title`.
+ * button; the earlier ones give way first when the line is short, the last one is cut only once they are at their minimum,
+ * a `keep` step never is, and every step carries its whole text as its `title`.
  */
 export function breadcrumbs(parent: HTMLElement, o: BreadcrumbsOptions): BreadcrumbsHandle {
   const el = make(parent, "nav", ["hel-breadcrumbs"]);
@@ -35,7 +38,7 @@ export function breadcrumbs(parent: HTMLElement, o: BreadcrumbsOptions): Breadcr
     el.hidden = !items.length; // an empty trail takes no room
     items.forEach((item, i) => {
       const current = i === items.length - 1;
-      const li = make(list, "li", current ? ["hel-breadcrumbs-item", "is-current"] : ["hel-breadcrumbs-item"]);
+      const li = make(list, "li", ["hel-breadcrumbs-item", ...(current ? ["is-current"] : []), ...(item.keep ? ["is-keep"] : [])]);
       if (i) {
         const sep = make(li, "span", ["hel-breadcrumbs-sep"]);
         sep.setAttribute("aria-hidden", "true");

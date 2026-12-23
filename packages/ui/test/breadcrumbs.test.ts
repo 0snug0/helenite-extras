@@ -74,13 +74,23 @@ describe("breadcrumbs", () => {
     expect(steps(b.el)).toHaveLength(0);
   });
 
+  it("marks a keep step, earlier or last, which never shrinks", () => {
+    const items = [{ ...ITEMS[0], keep: true }, ITEMS[1], { ...ITEMS[2], keep: true }];
+    const b = breadcrumbs(host(), { items, onSelect: () => {} });
+    expect(steps(b.el).map((s) => s.classList.contains("is-keep"))).toEqual([true, false, true]);
+    b.setItems(ITEMS);
+    expect(b.el.querySelector(".is-keep")).toBeNull();
+    // after the is-current rule, so it wins on a last step too
+    expect(designSystemCss()).toMatch(/is-current \{ flex-shrink: 1; \}[^\n]*\n\.hel-breadcrumbs-item\.is-keep \{ flex-shrink: 0; \}/);
+  });
+
   it("is styled with tokens only, stays on one line and shrinks the earlier steps first", () => {
     const css = designSystemCss();
     const rules = css.split("\n").filter((l) => /^\.hel-breadcrumbs/.test(l));
     expect(rules.length).toBeGreaterThan(8);
     for (const r of rules) expect(r).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(/i);
     expect(css).toMatch(/\.hel-breadcrumbs-list \{[^}]*white-space: nowrap/);
-    expect(css).toMatch(/\.hel-breadcrumbs-item \{[^}]*flex: 0 1000 auto/);
+    expect(css).toMatch(/\.hel-breadcrumbs-item \{[^}]*flex: 0 1000000000 auto/);
     expect(css).toContain(".hel-breadcrumbs-item.is-current { flex-shrink: 1; }");
     expect(css).toMatch(/\.hel-breadcrumbs-text \{[^}]*text-overflow: ellipsis/);
   });

@@ -66,9 +66,10 @@ body {
 .hel-breadcrumbs { box-sizing: border-box; min-width: 0; max-width: 100%; font-family: var(--font-interface); font-size: var(--font-ui-small); line-height: var(--line-height-tight); color: var(--text-muted); }
 .hel-breadcrumbs[hidden] { display: none; }
 .hel-breadcrumbs-list { display: flex; align-items: center; gap: var(--size-4-1); min-width: 0; margin: calc(-1 * var(--size-4-1)); padding: var(--size-4-1); overflow: hidden; list-style: none; white-space: nowrap; } /* the padding leaves room for a step's focus ring */
-.hel-breadcrumbs-item { display: flex; flex: 0 1000 auto; align-items: center; gap: var(--size-4-1); min-width: 2ch; margin: 0; padding: 0; }
+.hel-breadcrumbs-item { display: flex; flex: 0 1000000000 auto; align-items: center; gap: var(--size-4-1); min-width: 2ch; margin: 0; padding: 0; }
 .hel-breadcrumbs-item + .hel-breadcrumbs-item { min-width: calc(2ch + var(--icon-xs, 14px) + var(--size-4-1)); }
-.hel-breadcrumbs-item.is-current { flex-shrink: 1; }
+.hel-breadcrumbs-item.is-current { flex-shrink: 1; } /* against the earlier steps' 1e9 it loses nothing until they are at their minimum; a smaller ratio takes a fraction of a pixel, which draws an ellipsis */
+.hel-breadcrumbs-item.is-keep { flex-shrink: 0; }
 .hel-breadcrumbs-sep { display: inline-flex; flex: none; color: var(--text-faint); }
 .hel-breadcrumbs-sep svg { width: var(--icon-xs, 14px); height: var(--icon-xs, 14px); }
 .hel-breadcrumbs-step, .hel-breadcrumbs-current, .hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon) { all: unset; box-sizing: border-box; display: block; flex: 0 1 auto; min-width: 0; }
