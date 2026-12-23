@@ -19,7 +19,7 @@ const show = (p, link) => {
   ui.button(open.head, { variant: 'icon', icon: 'arrow-up-right', label: 'Open the full page', onClick: () => ui.notice(p.name) });
   ui.button(open.head, { variant: 'icon', icon: 'x', label: 'Close', onClick: close });
   if (!p.known.length) return void ui.emptyState(open.body, 'Nothing is known about this yet');
-  const known = ui.card(open.body, { title: 'Known so far' });
+  const known = ui.card(open.body, { title: 'Known so far', prose: true });
   for (const line of p.known) known.body.createEl('p', { text: line });
 };
 ui.table(el, {
