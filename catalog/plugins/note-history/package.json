@@ -1,0 +1,14 @@
+{
+  "name": "@helenite/note-history",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs note-history",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs note-history && vitest run"
+  },
+  "devDependencies": {
+    "obsidian": "1.14.4"
+  }
+}

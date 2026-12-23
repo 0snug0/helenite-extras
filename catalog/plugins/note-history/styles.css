@@ -1,0 +1,6 @@
+.note-history-view { display: flex; flex-direction: column; gap: var(--size-4-2); overflow-y: auto; padding: var(--size-4-3); }
+.note-history-view > * { flex: none; }
+.note-history-view .hel-heading { margin-top: var(--size-4-3); }
+.note-history-view .hel-heading:first-child { margin-top: 0; }
+.note-history-view .hel-disclosure-lead > span { display: inline-flex; color: var(--icon-color); }
+.note-history-view .hel-disclosure-lead svg { width: var(--icon-s); height: var(--icon-s); }
