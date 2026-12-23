@@ -1,5 +1,6 @@
 // The demo videos' sound, made from numbers: no sound files, and the same bytes on every run. A slow four-chord pad,
-// key ticks while a line is typed, a soft pop when something appears, and a chime when the end card's glint peaks.
+// key ticks while a line is typed, a soft pop when something appears, a click and a two-note "done" where a step
+// names them, and a chime when the end card's glint peaks.
 import { writeFileSync } from "node:fs";
 import { frameAt } from "../src/frame.js";
 
@@ -15,7 +16,10 @@ export function cuesFor(demo, { steps, end }) {
 	const cues = [];
 	steps.forEach((at, i) => {
 		if (frameAt(demo, i).items.some((item) => item.typing)) cues.push({ type: "tick", at, until: steps[i + 1] ?? end });
-		else if (demo.steps[i].add?.length) cues.push({ type: "pop", at });
+		// A step that names its sound ("click", "pop", "done") has that one; a demo that names none pops at what it adds.
+		const named = demo.steps[i].sound;
+		if (named) cues.push({ type: named, at });
+		else if (!demo.stage && !frameAt(demo, i).items.some((item) => item.typing) && demo.steps[i].add?.length) cues.push({ type: "pop", at });
 	});
 	cues.push({ type: "chime", at: end + CHIME_AFTER_END });
 	return cues;
@@ -70,6 +74,14 @@ const EFFECTS = {
 	pop(out, { at }) {
 		// The phase of a tone sliding up from 420 Hz to 840 Hz.
 		add(out, at, 0.14, (t) => 0.14 * Math.min(1, t / 0.004) * Math.exp(-t / 0.035) * Math.sin(2 * Math.PI * (840 * t + 420 * 0.03 * (Math.exp(-t / 0.03) - 1))));
+	},
+	click(out, { at }, random) {
+		// A short, dry tap: a burst of noise over a low knock.
+		add(out, at, 0.03, (t) => 0.1 * Math.exp(-t / 0.004) * (random() * 2 - 1) + 0.09 * Math.exp(-t / 0.008) * sine(190, t));
+	},
+	done(out, { at }) {
+		// Two soft notes going up: a task finished.
+		for (const [hz, delay] of [[659.25, 0], [987.77, 0.07]]) add(out, at + delay, 0.5, (t) => 0.07 * Math.min(1, t / 0.004) * Math.exp(-t / 0.14) * sine(hz, t));
 	},
 	chime(out, { at }) {
 		for (const [hz, level, delay] of [[1046.5, 0.11, 0], [1567.98, 0.08, 0.06], [2093, 0.05, 0.12]]) {

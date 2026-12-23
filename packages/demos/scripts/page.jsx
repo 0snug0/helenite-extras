@@ -8,6 +8,8 @@ import { render } from "preact";
 import { DEMOS } from "../src/demos/index.js";
 import { DEMO_NAMES, Demo } from "../src/index.js";
 import { Video } from "./cards.jsx";
+import { VIDEOS } from "./team/index.js";
+import { Stage } from "./team/Stage.jsx";
 import "./page.css";
 
 // The kit draws its own icons and asks the host for the rest: here Lucide's package answers.
@@ -32,7 +34,12 @@ function Gallery() {
 	));
 }
 
-if (only && DEMOS[only]?.title) {
+if (only && VIDEOS[only]) {
+	// A video filmed at its real size: only the cards are doubled.
+	document.body.classList.add("is-stage");
+	const at = new URLSearchParams(location.search).get("step");
+	render(at === null ? <Video demo={VIDEOS[only]} /> : <Stage demo={VIDEOS[only]} at={Number(at)} />, stage);
+} else if (only && DEMOS[only]?.title) {
 	document.body.classList.add("is-recording", "is-framed");
 	render(<Video demo={DEMOS[only]} />, stage);
 } else if (only) {

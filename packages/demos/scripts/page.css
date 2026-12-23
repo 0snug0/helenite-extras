@@ -8,6 +8,9 @@
 
 /* A demo with a title, filmed as a video of its own: the cards fill the frame, and the demo is a bordered window with
    the caption in a box under it. */
+/* A video filmed at its real size (scripts/team): only the cards are doubled. */
+.is-stage { margin: 0; overflow: hidden; }
+.is-stage .video-card { zoom: 2; height: 360px; }
 /* hel-ignore colour: the sync marker is filmed only to be cut away, and must be a colour no theme or demo shows. */
 .video-marker { position: fixed; inset: 0; background: rgb(255 0 255); }
 .video, .is-framed .video-card { height: 360px; }

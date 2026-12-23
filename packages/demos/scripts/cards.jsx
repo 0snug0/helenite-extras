@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import logoDark from "../../../docs/brand/helenite-logo-dark.svg";
 import logo from "../../../docs/brand/helenite-logo.svg";
 import { Demo } from "../src/index.js";
+import { Stage } from "./team/Stage.jsx";
 
 const MARKER_MS = 3000; // Filming can start a second or two after the page shows.
 const TITLE_MS = 2000;
@@ -23,7 +24,7 @@ export function Video({ demo }) {
 
 	useLayoutEffect(() => {
 		const note = () => {
-			const step = stage.current.querySelector(".product-demo")?.dataset.step;
+			const step = stage.current.querySelector("[data-step]")?.dataset.step;
 			if (step !== undefined) times.current.steps[step] ??= since();
 		};
 		const watch = new MutationObserver(note);
@@ -61,7 +62,8 @@ export function Video({ demo }) {
 					<p>{demo.subtitle}</p>
 				</div>
 			) : null}
-			{phase === "demo" ? <Demo name={demo.name} loop={false} controls={false} onEnd={end} /> : null}
+			{phase === "demo" && demo.stage ? <Stage demo={demo} onEnd={end} /> : null}
+			{phase === "demo" && !demo.stage ? <Demo name={demo.name} loop={false} controls={false} onEnd={end} /> : null}
 			{phase === "end" || phase === "done" ? (
 				<div class="video-card is-end">
 					<Logo class="video-logo" />

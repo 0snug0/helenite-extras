@@ -22,10 +22,14 @@ import { durationOf } from "../src/frame.js";
 import { STEP_MS } from "../src/player.js";
 import { encode } from "./encode.mjs";
 import { publish } from "./sync.mjs";
+import { VIDEOS, VIDEO_NAMES } from "./team/index.js";
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(project, "out");
 const published = resolve(project, "../../docs/brand/demos");
+/** Every name that can be filmed: the page demos, and the videos that are only videos (always written to out/, with sound). */
+const ALL = { ...DEMOS, ...VIDEOS };
+const ALL_NAMES = [...DEMO_NAMES, ...VIDEO_NAMES];
 const SIZE = { width: 1280, height: 720 };
 const SCHEMES = ["light", "dark"];
 /** Filmed after the last step, so a video does not end on the frame's first moment. */
@@ -40,10 +44,10 @@ function options(args) {
 		if (args[i] === "--page") opts.page = true;
 		else if (args[i] === "--publish") opts.publish = true;
 		else if (args[i] === "--only" && args[i + 1]) opts.names = args[++i].split(",").map((n) => n.trim()).filter(Boolean);
-		else fail(`unknown or incomplete option ${args[i]}\nUsage: node scripts/record.mjs [--only ${DEMO_NAMES.join(",")}] [--publish] [--page]`);
+		else fail(`unknown or incomplete option ${args[i]}\nUsage: node scripts/record.mjs [--only ${ALL_NAMES.join(",")}] [--publish] [--page]`);
 	}
-	const unknown = opts.names.find((n) => !DEMO_NAMES.includes(n));
-	if (unknown) fail(`no demo named ${unknown}: there are ${DEMO_NAMES.join(", ")}`);
+	const unknown = opts.names.find((n) => !ALL_NAMES.includes(n));
+	if (unknown) fail(`no demo named ${unknown}: there are ${ALL_NAMES.join(", ")}`);
 	return opts;
 }
 
@@ -101,7 +105,7 @@ async function record(browser, page, name, scheme) {
 		const broke = new Promise((_, reject) => tab.on("pageerror", (e) => reject(new Error(`the page failed: ${e.message}`))));
 		broke.catch(() => {});
 		await tab.goto(`${pathToFileURL(page).href}?demo=${name}`);
-		await Promise.race([broke, tab.waitForFunction(() => document.body.dataset.done === "true", null, { timeout: durationOf(DEMOS[name], STEP_MS) + 15_000 })]);
+		await Promise.race([broke, tab.waitForFunction(() => document.body.dataset.done === "true", null, { timeout: durationOf(ALL[name], STEP_MS) + 15_000 })]);
 		await Promise.race([broke, tab.waitForTimeout(TAIL_MS)]);
 		times = await tab.evaluate(() => window.demoTimes);
 		const video = tab.video();
@@ -151,13 +155,14 @@ if (!opts.page) {
 					const { file, times } = await record(browser, page, name, scheme);
 					label = `${relative(process.cwd(), file)}  ${(statSync(file).size / 1024).toFixed(0)} KB`;
 					const seen = await play(browser, file);
-					const want = durationOf(DEMOS[name], STEP_MS) / 1000;
+					const want = durationOf(ALL[name], STEP_MS) / 1000;
 					const ok = seen.width === SIZE.width && seen.height === SIZE.height && (!Number.isFinite(seen.seconds) || seen.seconds >= want);
 					if (!ok) bad += 1;
-					else if (opts.publish) {
-						const mp4 = join(published, `${name}-${scheme}.mp4`);
+					else if (opts.publish || VIDEOS[name]) {
+						// A video that is only a video stays in out/: nothing commits or publishes it.
+						const mp4 = join(VIDEOS[name] ? out : published, `${name}-${scheme}.mp4`);
 						label = relative(process.cwd(), mp4);
-						const size = times ? publish(file, mp4, DEMOS[name], times) : encode(file, mp4);
+						const size = times ? publish(file, mp4, ALL[name], times) : encode(file, mp4);
 						console.log(`ok   ${label}  ${(size / 1024).toFixed(0)} KB`);
 						label = `${name}-${scheme}.webm`;
 					}

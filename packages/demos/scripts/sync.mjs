@@ -51,7 +51,7 @@ export function publish(video, mp4, demo, times) {
 	try {
 		const audio = join(dir, "sound.wav");
 		writeWav(audio, seconds, cuesFor(demo, at));
-		const size = encode(video, mp4, { inputArgs: ["-ss", startOf(video).toFixed(3)], audio, seconds });
+		const size = encode(video, mp4, { inputArgs: ["-ss", startOf(video).toFixed(3)], audio, seconds, ...(demo.stage ? { crf: 24 } : {}) });
 		check(mp4);
 		return size;
 	} finally {
