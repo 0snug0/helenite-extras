@@ -163,6 +163,19 @@
       ]
     },
     {
+      "id": "media-viewer",
+      "name": "Picture and video viewer",
+      "kind": "plugin",
+      "description": "Opens a picture, video or sound file from your vault in a tab, to see or play it. Steps through the folder with the arrow keys.",
+      "author": "Helenite",
+      "path": "catalog/plugins/media-viewer/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "sample-design-system",
       "name": "Design system (sample)",
       "kind": "plugin",
