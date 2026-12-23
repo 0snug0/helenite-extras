@@ -21,6 +21,8 @@ export function drawInputs(el: HTMLElement, app: App): () => void {
   ui.textInput(key.control, { secret: true, placeholder: 'Paste the key' });
   const note = ui.field(fields, { label: 'Description', fill: true });
   ui.textInput(note.control, { multiline: true, rows: 3, placeholder: 'What the item is for' });
+  ui.textInput(ui.field(fields, { label: 'Due', inline: true }).control, { type: 'date', value: '2026-03-05' });
+  ui.textInput(ui.field(fields, { label: 'Billing month', inline: true }).control, { type: 'month', value: '2026-03' });
   const invalid = ui.field(fields, { label: 'Limit', inline: true });
   ui.textInput(invalid.control, { type: 'number', value: '0' });
   invalid.setError('Enter a number above 0.');

@@ -652,7 +652,8 @@ declare module 'helenite/internal/ui/src/inputs' {
       placeholder?: string;
       /** A password-style input whose text is hidden. */
       secret?: boolean;
-      type?: "text" | "number";
+      /** `date` and `month` draw the browser's picker; the value is `YYYY-MM-DD` or `YYYY-MM`, or "" while incomplete. */
+      type?: "text" | "number" | "date" | "month";
       /** The accessible name, when there is no visible label (a field's label names it otherwise). */
       label?: string;
       onInput?: (v: string) => void;
