@@ -1,0 +1,14 @@
+{
+  "id": "find-bar",
+  "name": "Find in note",
+  "kind": "plugin",
+  "description": "Finds words in the note you are reading or writing. Cmd+F opens a small bar, every match is marked, and Enter goes to the next.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/find-bar/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
