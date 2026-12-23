@@ -188,6 +188,19 @@
       ]
     },
     {
+      "id": "ticket-costs",
+      "name": "Ticket costs",
+      "kind": "plugin",
+      "description": "Shows what each work queue ticket cost and which model it ran on, and what a typical ticket costs on each model. Needs the Work queue and Usage plugins.",
+      "author": "Helenite",
+      "path": "catalog/plugins/ticket-costs/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "website-usage",
       "name": "Website usage",
       "kind": "plugin",
