@@ -4,7 +4,7 @@
 import { build } from 'esbuild';
 import { copyFile, mkdir, readdir, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const pluginsDir = resolve(dirname(fileURLToPath(import.meta.url)), '../catalog/plugins');
 export const EXTERNAL = ['obsidian', 'helenite', 'electron', '@codemirror/*', '@lezer/*', 'moment'];
@@ -14,6 +14,9 @@ const exists = (p) => stat(p).then(() => true, () => false);
 export async function buildPlugin(dir) {
   const out = join(dir, 'dist');
   await mkdir(out, { recursive: true });
+  // A plugin can add its own esbuild options in build.config.mjs, such as a minified build for a large library.
+  const config = join(dir, 'build.config.mjs');
+  const extra = (await exists(config)) ? (await import(pathToFileURL(config).href)).default : {};
   // A plugin has up to two entries: src/main.ts (vault features) and src/accounts.ts (its account type).
   for (const name of ['main', 'accounts']) {
     if (!(await exists(join(dir, `src/${name}.ts`)))) continue;
@@ -27,6 +30,7 @@ export async function buildPlugin(dir) {
       external: EXTERNAL,
       sourcemap: 'inline',
       logLevel: 'warning',
+      ...extra,
     });
   }
   await copyFile(join(dir, 'manifest.json'), join(out, 'manifest.json'));
