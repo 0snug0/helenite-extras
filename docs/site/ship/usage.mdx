@@ -37,6 +37,17 @@ Calls come from three places: Claude Code session transcripts, which Helenite im
 
 Cost is worked out from the tokens at standard API list prices. It is what the calls would cost on the API, not what your plan charges you.
 
+## See what each ticket cost
+
+**Ticket costs** is a plugin that matches these costs to your work queue tickets, so you can choose a model for the next one. Install it from the [plugin browser](/write/community-plugins), then run **Ticket costs: Show** from the command palette. It works in a tab or a side panel.
+
+1. Pick a period: **Last 7 days**, **Last 30 days** or **All**. It takes the tickets last worked on in that time, each with its whole cost.
+2. Read **Total**, **Tickets** and **Typical ticket** at the top. The typical ticket is the middle one, so one huge ticket does not skew it.
+3. On **Tickets**, the most expensive come first. Click one to open it. Hover its cost to see each model it used.
+4. On **Models**, compare what a typical ticket costs on each model.
+
+A ticket's cost covers every session that designed or worked it. A dash means the cost is not known, for example for a ticket worked by Codex or by a model that Usage has no price for. Ticket costs needs the **Usage** and **Work queue** plugins, and says so when one is off.
+
 ## Refresh the numbers
 
 Click **Refresh** in the view's header, or run **Usage: Refresh**. Plan limits are only asked for while a Usage view is open. New transcripts are picked up every few minutes.
@@ -53,7 +64,7 @@ The log lists each call to the local model: what was asked, the answer, who aske
 
 ## Settings
 
-Usage has no settings page of its own. Which limits the usage rings show is set under **Settings → Harnesses → Usage**, with one **Show …** switch per limit (the session window, the weekly window and how full the model's context is). You can also right-click the rings to change it there.
+Usage has no settings page of its own, and neither has Ticket costs. Which limits the usage rings show is set under **Settings → Harnesses → Usage**, with one **Show …** switch per limit (the session window, the weekly window and how full the model's context is). You can also right-click the rings to change it there.
 
 ## Limits
 
@@ -65,6 +76,7 @@ Usage has no settings page of its own. Which limits the usage rings show is set 
 
 ## Related
 
+- [Work queue](/ship/queue)
 - [Local models and speech](/agents/local)
 - [Session notes](/agents/session-notes)
 - [Chat providers](/agents/providers)
