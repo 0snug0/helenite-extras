@@ -72,9 +72,11 @@ pnpm --filter @helenite/demos record
 writes `out/<name>-light.webm` and `out/<name>-dark.webm` for each demo (two files each, 1280 by 720), then opens each one to see that it plays. It is run by hand, never in CI, and `out/` is not committed.
 
 - `-- --only agent,queue` records some of them.
-- `-- --publish` also converts each one to `docs/brand/demos/<name>-<light|dark>.mp4` with FFmpeg (`scripts/encode.mjs`: H.264, at most 5 MB; needs `ffprobe` too for a video with sound). Those are committed.
+- `-- --publish` also converts each one to `docs/brand/demos/<name>-<light|dark>.mp4` with FFmpeg (`scripts/encode.mjs`: H.264, at most 5 MB; needs `ffprobe` too for a video with sound). None of those are committed at present.
 - A demo with `title` and `subtitle` is filmed as a video of its own (`scripts/cards.jsx`): a 2 s title card, the demo in a bordered window with its caption in a box underneath, and a 2.5 s end card where the logo builds itself. Keep its captions to 45 characters. Its MP4 has sound (`scripts/sound.mjs`: music, key ticks, pops and an end chime, all generated; no sound files), lined up by a marker the page shows before the title card (`scripts/sync.mjs`). The `.webm` in `out/` stays silent and uncut. The demos in a page are silent.
 - `-- --page` only writes `out/index.html`: every demo, wide and narrow, to look at in a browser while changing one.
+
+- `-- --only team` films the one video that is only a video, "You have an idea. Agents build it." (`scripts/team`): a whole Helenite window at 1280 by 720 (an agent session, its wizard and review card, the work queue, the built app) with a drawn pointer, a camera and named sounds. Its caption is large and over the window, with clear backdrop all round. Its MP4s, with sound, go to `out/team-<light|dark>.mp4` only: it is not among the demos above, so `<Demo name="team">` shows nothing, and `--publish` does not move it. A cut that has been watched and approved is copied by hand to `docs/brand/demos/`. Its steps use three more keys: `stage` (what the window shows around the items: `view`, `tabs`, `side`, `pointer`, `zoom`, the counts), `click` (the pointer presses) and `sound` (`click`, `pop` or `done`). `out/index.html?demo=team&step=30` shows one step, still.
 
 It needs a browser: Playwright's Chromium (`pnpm --filter @helenite/demos exec playwright install chromium`), or failing that the Chrome installed on the machine.
 

@@ -9,13 +9,14 @@ export const MAX_BYTES = 5_000_000;
 
 /**
  * FFmpeg's arguments. `inputArgs` go before the input, e.g. `["-framerate", "30"]` for frames. `audio` is a sound file
- * to add as an AAC track (without one the video is silent), and `seconds` cuts the result to that length.
+ * to add as an AAC track (without one the video is silent), and `seconds` cuts the result to that length. `crf` is
+ * x264's quality (lower is finer): a video over a minute long takes 24 to stay under the size limit.
  */
-export const encodeArgs = (input, output, { inputArgs = [], audio, seconds } = {}) => [
+export const encodeArgs = (input, output, { inputArgs = [], audio, seconds, crf = 18 } = {}) => [
 	"-y", "-loglevel", "error", ...inputArgs, "-i", input,
 	...(audio ? ["-i", audio, "-map", "0:v:0", "-map", "1:a:0", "-c:a", "aac", "-b:a", "128k"] : ["-an"]),
 	...(seconds ? ["-t", seconds.toFixed(3)] : []),
-	"-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryslow", "-crf", "18",
+	"-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2", "-c:v", "libx264", "-preset", "veryslow", "-crf", String(crf),
 	"-pix_fmt", "yuv420p", "-movflags", "+faststart", output,
 ];
 

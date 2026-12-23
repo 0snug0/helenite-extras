@@ -8,12 +8,6 @@ Copies of the logo for this repository's README. The masters, with every variant
 
 # Demo videos
 
-`demos/<name>-<light|dark>.mp4` are short videos of one product demo each, with a title card and sound (1280 by 720, at most 5 MB), rendered by hand and committed. Nothing publishes them: the site and the README do not play them.
+`demos/team-light.mp4` and `demos/team-dark.mp4` are one video, "You have an idea. Agents build it." (55 s, 1280 by 720, with sound): one line to an agent, drawings to approve, a team of agents building the app, then one panel changed by pointing at it. Nothing publishes it: the site and the README do not play it.
 
-| Name | Shows | Made with |
-| --- | --- | --- |
-| `recipes` | "Dinner, sorted": a recipe asked for, ticked off and counted, then the accent turns orange (with sound) | `pnpm --filter @helenite/demos record -- --only recipes --publish` |
-| `activities` | "Who is where": the kids' week on a board, a widget for today, then a narrow window (with sound) | `pnpm --filter @helenite/demos record -- --only activities --publish` |
-| `groceries` | "Shopping, already done": the week's dinners, a plugin asked for, one question, then the grocery list ticked off (with sound) | `pnpm --filter @helenite/demos record -- --only groceries --publish` |
-| `chores` | "The house, on one page": a chores and bills tracker asked for, the water bill paid, then the same page on the web (with sound) | `pnpm --filter @helenite/demos record -- --only chores --publish` |
-| `mobile` | "One app, two screens", a concept: a chores app in a browser and on a phone, then a ticket filed from the phone, which Helenite cannot do yet (with sound) | `pnpm --filter @helenite/demos record -- --only mobile --publish` |
+It is made with `pnpm --filter @helenite/demos record -- --only team`, which writes `packages/demos/out/team-<light|dark>.mp4`; an approved cut is copied here by hand ([packages/demos](../../packages/demos/README.md), [the design](../design/demo-agent-team.md)).
