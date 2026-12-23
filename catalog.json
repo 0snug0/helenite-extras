@@ -2,6 +2,19 @@
   "version": 1,
   "entries": [
     {
+      "id": "diagrams",
+      "name": "Diagrams",
+      "kind": "plugin",
+      "description": "Draws mermaid code blocks as diagrams, in notes and in a ticket's design doc, in your theme's colours. Nothing is loaded from the web.",
+      "author": "Helenite",
+      "path": "catalog/plugins/diagrams/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "feedback-inbox",
       "name": "Feedback inbox",
       "kind": "plugin",
