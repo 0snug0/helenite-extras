@@ -291,7 +291,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-toc-empty` | The line shown when there are no entries. |
 | `hel-toc-ticks` / `hel-toc-tick` | The column of ticks (`aria-hidden`; the list is what is read and focused) and one 2px tick in `--text-faint`, shorter per level; the active one is longer and in `--text-normal`. |
 | `hel-breadcrumbs` | `ui.breadcrumbs`: a `<nav>` (named "Breadcrumbs") holding one line of steps in `--font-ui-small` muted text. Hidden when it has no steps. |
-| `hel-breadcrumbs-list` / `hel-breadcrumbs-item` | The `<ol>` and one step. Earlier steps shrink a thousand times as readily as the current one (`is-current`), each down to an ellipsis, so the current page is cut last. |
+| `hel-breadcrumbs-list` / `hel-breadcrumbs-item` | The `<ol>` and one step. Earlier steps shrink first, each down to an ellipsis; the current one (`is-current`) is cut only once they are at their minimum. An `is-keep` step (`keep: true`) never shrinks. |
 | `hel-breadcrumbs-sep` | The chevron before every step but the first, in `--text-faint` (`aria-hidden`). |
 | `hel-breadcrumbs-link` / `hel-breadcrumbs-step` / `hel-breadcrumbs-current` | An earlier step as a button (normal text on hover, `--hel-ring-focus` on focus) or as plain text, and the current page in `--text-normal` with `aria-current="page"`. Each has its whole text as its `title`. |
 | `hel-breadcrumbs-text` | A step's text, cut with an ellipsis on one line. |
