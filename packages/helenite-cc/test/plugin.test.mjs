@@ -18,7 +18,7 @@ test('manifest, variants and skills are well formed', () => {
   assert.ok(existsSync(join(root, 'prompts/addendum.md')));
   // Default load must not double-register hooks or the MCP server.
   assert.ok(!existsSync(join(root, 'hooks/hooks.json')) && !existsSync(join(root, '.mcp.json')));
-  assert.ok(readdirSync(join(root, 'skills')).length === 13);
+  assert.ok(readdirSync(join(root, 'skills')).length === 14);
 });
 
 test('content skill and addendum cover the ask and render-check tools', () => {
@@ -142,4 +142,22 @@ test('ticket skill: valid frontmatter, three modes, and ask mode only reads', ()
   const called = [...ask.matchAll(/mcp__helenite__(queue_\w+)/g)].map((m) => m[1]);
   assert.deepEqual([...new Set(called)].sort(), ['queue_get', 'queue_list']);
   assert.match(ask, /no `queue_update`, `queue_add`, `queue_close` or any other write/);
+});
+
+test('midjourney-prompt skill writes pasteable prompts and never automates Midjourney', () => {
+  const md = readFileSync(join(root, 'skills/midjourney-prompt/SKILL.md'), 'utf8');
+  assert.match(md, /^---\nname: midjourney-prompt\ndescription: .*Midjourney prompt.*Not for a general image request.*\n---/);
+  for (const page of ['32023408776205-Prompt-Basics', '32859204029709-Parameter-List', '32199405667853-Version']) {
+    assert.ok(md.includes(`https://docs.midjourney.com/hc/en-us/articles/${page}`), page);
+  }
+  assert.match(md, /never open, sign in to or submit to Midjourney/);
+  assert.match(md, /Never say or imply that an image was generated/);
+  const prompts = [...md.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+  assert.equal(prompts.length, 2);
+  for (const p of prompts) {
+    assert.ok(!p.includes('\n'), `more than one line: ${p}`);
+    // Description first, then only parameters, with no punctuation in or after them.
+    assert.match(p, /^[^-\s](?:(?! --).)*(?: --[a-z]+(?: [\w:]+)?)+$/);
+    assert.doesNotMatch(p, /--(?:v|q|oref)\b|::/);
+  }
 });
