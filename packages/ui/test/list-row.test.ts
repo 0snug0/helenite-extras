@@ -148,6 +148,7 @@ describe("listRow", () => {
     key(row, "Enter");
     expect(onClick).toHaveBeenCalledTimes(2);
     const action = row.querySelector<HTMLButtonElement>(".hel-list-row-actions button[aria-label=Resume]")!;
+    expect(row.style.getPropertyValue("--hel-list-row-action-count")).toBe(String(row.querySelectorAll(".hel-list-row-action").length));
     action.click();
     expect(resume).toHaveBeenCalledTimes(1);
     key(action, "Enter");

@@ -403,6 +403,7 @@ export const VARIABLES = [
 	"--hel-frame-dialog-height",
 	"--hel-frame-dialog-width",
 	"--hel-kv-divider",
+	"--hel-list-row-action-count",
 	"--hel-list-row-radius",
 	"--hel-loading-delay",
 	"--hel-master-width",
