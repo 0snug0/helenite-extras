@@ -174,6 +174,8 @@ export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement 
   }
   if (o.actions?.length) {
     const box = make(row, "div", ["hel-list-row-actions"]);
+    // The second line makes room for this many buttons while they show.
+    row.style.setProperty("--hel-list-row-action-count", String(o.actions.length));
     for (const a of o.actions) {
       const b = button(box, { variant: "icon", icon: a.icon, label: a.label, onClick: (e) => (e.stopPropagation(), a.onClick()) });
       b.el.classList.add("hel-list-row-action");
