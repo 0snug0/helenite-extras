@@ -22,9 +22,57 @@ export interface ListRowChip {
 /** With more chips than this plus one, the row shows this many and counts the rest ("+3"), so a line never ends in a lone "+1". */
 const ROW_CHIPS = 3;
 
+/** A small square picture at the start of a row: a person, a thing. Decoration, so say who or what it is in the title. */
+export interface ListRowPicture {
+  /** The picture, filling the square and cropped from the top. Without one, or when it does not load, `icon` shows. */
+  url?: string;
+  /** Stands in on a quiet background: no picture, a hidden one, or one that has not arrived yet. */
+  icon: string;
+}
+
+/** What `listRow` returns. */
+export type ListRowElement = HTMLElement & {
+  /** Puts the picture of a `picture` row in place later, or takes it away (`undefined`). The row itself is not redrawn. */
+  setPicture(url?: string): void;
+};
+
+/** The picture's box; returns its setter. */
+function rowPicture(row: HTMLElement, o: ListRowPicture): (url?: string) => void {
+  const box = make(row, "span", ["hel-list-row-picture"]);
+  box.setAttribute("aria-hidden", "true");
+  let shown: string | undefined;
+  const showIcon = (): void => {
+    box.replaceChildren();
+    box.classList.remove("has-image");
+    renderIcon(box, o.icon);
+  };
+  const set = (url?: string): void => {
+    const next = url || undefined;
+    if (next !== undefined && next === shown) return;
+    shown = next;
+    if (next === undefined) return showIcon();
+    const img = box.ownerDocument.createElement("img");
+    img.alt = "";
+    img.draggable = false;
+    img.addEventListener("error", () => {
+      // A later picture may have taken its place.
+      if (shown !== next) return;
+      shown = undefined;
+      showIcon();
+    });
+    img.src = next;
+    box.classList.add("has-image");
+    box.replaceChildren(img);
+  };
+  set(o.url);
+  return set;
+}
+
 export interface ListRowOptions {
   title: string;
   icon?: string;
+  /** A small square picture in the place of `icon`. Set it later with the row's `setPicture`. */
+  picture?: ListRowPicture;
   /** Colour tone for the leading `icon` (`accent`, `success`, `warning`, `danger`). */
   iconTone?: Tone;
   /** Turns the leading `icon` slowly (for a running state, such as `loader-circle`). */
@@ -64,17 +112,18 @@ export interface ListRowOptions {
 }
 
 /** A row in a sidebar pane list. Returns the row. */
-export function listRow(parent: HTMLElement, o: ListRowOptions): HTMLElement {
+export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement {
   const tree = o.obsidianClass === "tree-item";
   const obsidian = o.obsidianClass !== undefined;
   // Obsidian's file rows sit in a `nav-file` element; themes style the pair.
   const host = o.obsidianClass === "nav-file-title" ? make(parent, "div", ["nav-file"]) : parent;
-  const row = make(host, "div", ["hel-list-row"]);
+  const row = make(host, "div", ["hel-list-row"]) as ListRowElement;
   if (tree) row.classList.add("tree-item-self", "is-clickable");
   if (obsidian) row.classList.add("nav-file-title");
   if (o.active) row.classList.add("is-active");
   row.title = o.title;
-  if (o.icon) {
+  row.setPicture = o.picture ? rowPicture(row, o.picture) : () => {};
+  if (o.icon && !o.picture) {
     const icon = make(row, "span", ["hel-list-row-icon"]);
     if (o.iconTone && o.iconTone !== "default") icon.classList.add(`is-${o.iconTone}`);
     if (o.spin) icon.classList.add("is-spinning");

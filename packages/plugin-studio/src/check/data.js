@@ -178,6 +178,7 @@ export const CLASSES = [
 	"hel-list-row-chips-more",
 	"hel-list-row-icon",
 	"hel-list-row-meta",
+	"hel-list-row-picture",
 	"hel-list-row-status",
 	"hel-list-row-sub",
 	"hel-list-row-tag",
