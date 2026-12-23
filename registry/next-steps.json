@@ -1,0 +1,14 @@
+{
+  "id": "next-steps",
+  "name": "Next steps",
+  "kind": "plugin",
+  "description": "One list of what finished work queue tickets left for you to do, ticked off as you go. Needs the Work queue plugin.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/next-steps/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
