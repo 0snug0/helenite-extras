@@ -28,6 +28,18 @@
       ]
     },
     {
+      "id": "formatting-keys",
+      "name": "Formatting keys",
+      "kind": "plugin",
+      "description": "Cmd+B, Cmd+I and Cmd+K make text bold, italic or a link while you write. Also strikethrough, highlight, code and checkbox commands.",
+      "author": "Helenite",
+      "path": "catalog/plugins/formatting-keys/dist",
+      "files": [
+        "main.js",
+        "manifest.json"
+      ]
+    },
+    {
       "id": "github",
       "name": "GitHub",
       "kind": "plugin",

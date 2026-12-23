@@ -71,6 +71,9 @@ A command can have several hotkeys. If the keys already belong to another comman
 | --- | --- |
 | Toggle reading view | `Cmd+E` |
 | Ask agent about selection | `Cmd+L` with text selected |
+| Toggle bold | `Cmd+B`, with the [Formatting keys](/write/editor#bold-italic-and-links) plugin |
+| Toggle italics | `Cmd+I`, with the same plugin |
+| Insert link | `Cmd+K`, with the same plugin |
 
 The **Vault** menu also switches to a vault by its place in the list: `Cmd+Option+1` to `Cmd+Option+9`. `Cmd+Shift+W` closes the window.
 
@@ -90,7 +93,8 @@ This feature has no settings beyond the hotkeys themselves.
 ## Limits
 
 - Only commands can have hotkeys. The Hotkeys page lists every command that exists right now, so a plugin's commands appear only while the plugin is on.
-- There are no built-in commands for bold, italic or inserting a link, so `Cmd+B`, `Cmd+I` and `Cmd+K` do nothing unless a plugin adds those commands.
+- The Settings window loads built-in plugins only, so the Hotkeys page does not list a community plugin's commands yet.
+- There are no built-in commands for bold, italic or inserting a link, so `Cmd+B`, `Cmd+I` and `Cmd+K` do nothing unless a plugin such as Formatting keys adds them.
 - Menu items with fixed keys (`Cmd+Option+1` to `9`, `Cmd+Shift+W`) are not commands and cannot be rebound here.
 
 ## Related
