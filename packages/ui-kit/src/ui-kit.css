@@ -114,3 +114,22 @@
 .hel-roll-text > span.is-in { transform: translateY(100%); opacity: 0; }
 .hel-roll-text > span.is-out { transform: translateY(-100%); opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .hel-roll-text > span { transition: none; } }
+
+/* drawer: the same rules as the base theme's 06h-design-system-drawer.css (a test compares them), so that an app has them on a Helenite older than the part */
+.hel-drawer { position: fixed; inset: 0 0 0 auto; z-index: var(--layer-sidedock, 10); box-sizing: border-box; width: var(--hel-drawer-width, 400px); display: flex; flex-direction: column; background: var(--background-primary); color: var(--text-normal); border-left: 1px solid var(--background-modifier-border); outline: none; }
+.hel-drawer[data-layout="cover"] { width: 100%; border-left: 0; }
+.hel-drawer.is-in-view { position: absolute; bottom: auto; }
+.hel-drawer.is-opening { animation: hel-drawer-in .2s ease-out; }
+.hel-drawer-head { flex: none; display: flex; align-items: flex-start; gap: var(--size-4-1); padding: var(--size-4-3) var(--size-4-3) var(--size-4-2) var(--size-4-4); }
+.hel-drawer-head:not(:has(> :not([hidden]))) { display: none; }
+.hel-drawer-head > :first-child { flex: 1; min-width: 0; margin: 0; font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
+.hel-drawer-body { flex: 1; min-height: 0; overflow: auto; padding: var(--size-4-1) var(--size-4-4) var(--size-4-4); }
+/* A long text with no controls in it is a Tab stop of its own, for the arrow keys to scroll. */
+.hel-drawer-body:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+/* In a note the frame grows to the drawer's own height (up to the host's limit, past which the whole drawer scrolls). */
+[data-placement="embed"] .hel-drawer { overflow: auto; }
+[data-placement="embed"] .hel-drawer-body { flex: none; overflow: visible; }
+/* A frame lifted over the window for a dialog shows only the dialog. */
+.helenite-overlaid .hel-drawer { visibility: hidden; }
+@keyframes hel-drawer-in { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .hel-drawer.is-opening { animation: none; } }

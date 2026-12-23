@@ -669,6 +669,10 @@ export const GUIDES = [
 									"`ui.masterDetail`"
 								],
 								[
+									"One thing from a page, shown beside it while the page stays usable",
+									"`ui.drawer`"
+								],
+								[
 									"A different design in a side panel or a narrow pane",
 									"`ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md)"
 								],
@@ -850,6 +854,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "master-detail",
 						"title": "List and item"
+					},
+					{
+						"kind": "section",
+						"id": "drawer",
+						"title": "Drawer"
 					},
 					{
 						"kind": "section",
@@ -2765,6 +2774,49 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "list-rows",
 						"title": "List rows and groups"
+					}
+				]
+			},
+			{
+				"id": "ui-drawer",
+				"title": "ui.drawer",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const d = ui.drawer({ label: person.name, page: this.contentEl, onClose: close });\nd.head.createDiv({ text: person.name });          // the title first, then icon buttons\nui.button(d.head, { variant: 'icon', icon: 'arrow-up-right', label: 'Open the full page', onClick: openPage });\nui.button(d.head, { variant: 'icon', icon: 'x', label: 'Close', onClick: close });\ndrawPerson(d.body, person);\nfunction close() { d.destroy(); link.focus(); }   // the caller closes it and gives the focus back",
+						"lang": "ts"
+					},
+					{
+						"text": "One thing from a page, in a panel at its right edge, while the page stays in view. From `besideFrom` (760px) of the pane's width it sits beside the page: the page gets `width` (400px) of room at its right, so nothing is covered, and stays usable. Narrower, it covers the whole pane, keeps Tab inside and makes the page behind it inert. It switches live as the pane is resized, keeping its content, scroll and focus; `beside` says which of the two it is now."
+					},
+					{
+						"text": "Options: `label` (its accessible name), `onClose`, `width`, `besideFrom` and `page`. The handle has `el`, `head`, `body`, `beside` and `destroy()`. `head` stays put above `body`, which scrolls. The first child of `head` is the title, on as many lines as it needs; icon buttons follow, the × last. An empty `head` is not drawn. When there is nothing to show, say so with `ui.emptyState` in `body`."
+					},
+					{
+						"text": "It takes the focus on opening. Escape in it calls `onClose`, unless something in it used the key; a click on the page does not close it. It never closes itself: call `destroy()`, which removes all it added, then give the focus back. To show another thing, empty `head` and `body` and fill them again, and set `el`'s `aria-label`, or open a new one: a second drawer on the same page replaces the first, without its `onClose`. Where each opened thing is a screen, report it to the tab's history as usual. It has no Back button."
+					},
+					{
+						"text": "**In a plugin** pass `page: this.contentEl`: the drawer then stays in that view, below its header. Without it a plugin's drawer would cover all of Helenite, so it throws. Destroy it when the view closes (`this.register(() => d.destroy())`). An older Helenite has no `ui.drawer`: check that it exists before calling it."
+					},
+					{
+						"text": "**In a vault app** import `drawer` from `@helenite/ui-kit` and leave `page` out: its page is its frame, and the room is `padding-right` on `<html>`, so an app whose `html`, `body` and root are `height: 100%` keeps its layout. Its styles come with `ui-kit.css`. In a note the frame grows to show the whole drawer."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "drawer",
+						"title": "Drawer"
+					},
+					{
+						"kind": "section",
+						"id": "buttons",
+						"title": "Buttons"
+					},
+					{
+						"kind": "section",
+						"id": "states",
+						"title": "States"
 					}
 				]
 			},
@@ -7682,6 +7734,28 @@ export const EXAMPLES = [
 		]
 	},
 	{
+		"id": "parts-ui-drawer-ui-drawer",
+		"title": "ui.drawer",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const d = ui.drawer({ label: person.name, page: this.contentEl, onClose: close });\nd.head.createDiv({ text: person.name });          // the title first, then icon buttons\nui.button(d.head, { variant: 'icon', icon: 'arrow-up-right', label: 'Open the full page', onClick: openPage });\nui.button(d.head, { variant: 'icon', icon: 'x', label: 'Close', onClick: close });\ndrawPerson(d.body, person);\nfunction close() { d.destroy(); link.focus(); }   // the caller closes it and gives the focus back",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-drawer",
+		"links": [
+			{
+				"kind": "section",
+				"id": "drawer",
+				"title": "Drawer"
+			},
+			{
+				"kind": "section",
+				"id": "buttons",
+				"title": "Buttons"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-densityaction-ui-densityaction",
 		"title": "ui.densityAction",
 		"kind": "plugin",
@@ -7975,6 +8049,7 @@ export const DS_SECTIONS = {
 	"page": "Page spacing",
 	"responsive": "Responsive layouts",
 	"master-detail": "List and item",
+	"drawer": "Drawer",
 	"media": "Posters and media cards",
 	"figures": "Figures, ratings and stat tiles",
 	"headings": "Section headings",

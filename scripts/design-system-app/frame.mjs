@@ -18,6 +18,7 @@ export const APP_DEMOS = [
 	{ id: "loading-line", title: "Loading line", after: "states" },
 	{ id: "pane-context", title: "Pane context", after: "responsive" },
 	{ id: "watch-format", title: "Width formats", after: "responsive" },
+	{ id: "drawer", title: "Drawer", after: "master-detail" },
 	{ id: "toc-groups", title: "Contents with groups", after: "toc" },
 	{ id: "breadcrumbs", title: "Breadcrumbs", after: "toc" },
 	{ id: "artwork", title: "Artwork", after: "media" },

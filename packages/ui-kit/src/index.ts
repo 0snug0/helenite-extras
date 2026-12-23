@@ -9,7 +9,7 @@ export * from "./components/frame-dialog";
 export * from "./components/preview";
 export * from "./components/rolling-example";
 export {
-  STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, FORMATS,
+  STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, drawer, FORMATS,
   button, splitButton, joinMenu, segmented, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid,
   field, textInput, searchInput, slider, sliderFill, sliderValue, toggle, dropdown, selectMenu, tabs, toolbar, callout, hero, card, disclosure, checkList, choiceList, listRow, listGroup,
   popover, toc, breadcrumbs, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, meter, barChart, chat, omnibox, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
@@ -24,7 +24,7 @@ export type {
   TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions,
   KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, MenuRenderer, DrawnFields,
   ActionId, PaneHeaderAction, ListDensity, Pane, PaneRegion, PaneOptions, PaneWatch,
-  Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle,
+  Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle,
   AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle,
   TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, TooltipRect, TooltipInstallOptions,
 } from "@helenite/ui";

@@ -743,6 +743,27 @@ this.register(() => md.stop());
 
 A list and the item it opens. From `splitFrom` (600px) of the block's own width they sit side by side, the list `masterWidth` (280px) wide; narrower, the list fills the block and opening an item replaces it, with a Back button (`chevron-left`, label "Back") at the start of `detailHeader`. Back calls `onBack`: move back in the tab's or the browser's history (each opened item is a screen), or call `setOpen(false)`. `masterHeader` and `detailHeader` stay put above `master` and `detail`, which scroll on their own; a header with nothing shown in it is not drawn. The list's scroll is kept while an item covers it. The handle has `el`, `masterHeader`, `master`, `detailHeader`, `detail`, `back`, `single`, `open`, `setOpen(open)`, `refresh()` and `stop()`; `onLayout(single)` says when the layout changes. Give it a parent with a height (a view's content, a page that fills the window).
 
+### ui.drawer
+
+```ts
+const d = ui.drawer({ label: person.name, page: this.contentEl, onClose: close });
+d.head.createDiv({ text: person.name });          // the title first, then icon buttons
+ui.button(d.head, { variant: 'icon', icon: 'arrow-up-right', label: 'Open the full page', onClick: openPage });
+ui.button(d.head, { variant: 'icon', icon: 'x', label: 'Close', onClick: close });
+drawPerson(d.body, person);
+function close() { d.destroy(); link.focus(); }   // the caller closes it and gives the focus back
+```
+
+One thing from a page, in a panel at its right edge, while the page stays in view. From `besideFrom` (760px) of the pane's width it sits beside the page: the page gets `width` (400px) of room at its right, so nothing is covered, and stays usable. Narrower, it covers the whole pane, keeps Tab inside and makes the page behind it inert. It switches live as the pane is resized, keeping its content, scroll and focus; `beside` says which of the two it is now.
+
+Options: `label` (its accessible name), `onClose`, `width`, `besideFrom` and `page`. The handle has `el`, `head`, `body`, `beside` and `destroy()`. `head` stays put above `body`, which scrolls. The first child of `head` is the title, on as many lines as it needs; icon buttons follow, the × last. An empty `head` is not drawn. When there is nothing to show, say so with `ui.emptyState` in `body`.
+
+It takes the focus on opening. Escape in it calls `onClose`, unless something in it used the key; a click on the page does not close it. It never closes itself: call `destroy()`, which removes all it added, then give the focus back. To show another thing, empty `head` and `body` and fill them again, and set `el`'s `aria-label`, or open a new one: a second drawer on the same page replaces the first, without its `onClose`. Where each opened thing is a screen, report it to the tab's history as usual. It has no Back button.
+
+**In a plugin** pass `page: this.contentEl`: the drawer then stays in that view, below its header. Without it a plugin's drawer would cover all of Helenite, so it throws. Destroy it when the view closes (`this.register(() => d.destroy())`). An older Helenite has no `ui.drawer`: check that it exists before calling it.
+
+**In a vault app** import `drawer` from `@helenite/ui-kit` and leave `page` out: its page is its frame, and the room is `padding-right` on `<html>`, so an app whose `html`, `body` and root are `height: 100%` keeps its layout. Its styles come with `ui-kit.css`. In a note the frame grows to show the whole drawer.
+
 ### ui.densityAction
 
 ```ts

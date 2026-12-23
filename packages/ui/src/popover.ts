@@ -1,3 +1,4 @@
+import { FOCUSABLE } from "./focusable";
 import { renderIcon } from "./icons";
 import { make } from "./states";
 
@@ -55,8 +56,6 @@ const GAP = 6;
 const MIN_HEIGHT = 160;
 /** Clicks on these are not "outside": menus, suggestion lists and notices opened from the popover sit on the body. */
 const LAYERS = ".menu, .suggestion-container, .notice-container";
-const FOCUSABLE =
-  'input:not([type=hidden]):not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]), a[href], [contenteditable]:not([contenteditable=false]), [tabindex]:not([tabindex="-1"])';
 
 /** The popover open in each document: opening another closes it. */
 const openIn = new WeakMap<Document, () => void>();
