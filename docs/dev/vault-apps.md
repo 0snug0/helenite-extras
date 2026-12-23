@@ -75,7 +75,8 @@ What it does, for people reading the note.
 | `agent` | `true` to start an agent session with `api.agent.ask`, and to draft text with `api.agent.complete`. |
 | `inbox` | `{ kinds: [...] }`: the kinds of item the app may put in the user's inbox with `api.inbox`, each an id or `{ id, label, icon }` (a Lucide icon). The labels name the kinds in the Inbox's settings. |
 | `code` | `true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds)). |
-| `jobs`, `agentJobs` | Background jobs (`id`, `entry`, `every: 30m`, `timeout`) and headless agent runs. |
+| `jobs` | [Background jobs](#background-jobs): `id`, `entry`, `every` (`30s`, `15m`, `2h`, `1d`), `timeout` (`120s` when left out). |
+| `agentJobs` | Headless agent runs. Declared and shown in the permission prompt, but Helenite does not run them yet. |
 | `trust` | Only `sandboxed` is supported. |
 | `provides`, `uses` | Links to other apps in the vault: files and code the app shares, and what it takes from others ([Links between apps](#links-between-apps)). |
 
@@ -168,6 +169,33 @@ const result = await api.apps.call("downloads", "request", { title: "Heat", year
 **Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the vault's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the vault root. A consumer depends on the package by name with `"*"` (`"@vault/downloads-api": "*"`): npm has no `workspace:*`.
 
 The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
+
+### Background jobs
+
+A job is code of the app that Helenite runs on a schedule, with no view of the app open.
+
+```yaml
+# Apps/Media/app.md
+jobs:
+  - { id: best-sound, entry: build/best-sound.js, every: 30s, timeout: 20s }
+```
+
+```js
+// Media: src/best-sound.js, built to build/best-sound.js
+export default async function run(api, { log, job }) {
+  const last = await api.store.get("last");
+  // …
+  if (changed) log("picked", name);
+}
+```
+
+- **When it runs.** While Helenite is open and has the vault loaded, every `every`, counted from the end of the last run. The first run comes one interval after the vault opened (or the app was approved), not at once, and a run missed while Helenite was closed is not made up for: a job with `every: 1d` runs only if Helenite stays open that long. A job without `every` does not run by itself.
+- **Only when approved.** Nothing runs until the user approved the app's permissions, which list its jobs. A change to them (a new `every` is one) stops the jobs until the user approved it. Denying the app stops a run that is going.
+- **One at a time.** A job never overlaps itself, and a vault open in two windows runs it once. A run that passes its `timeout` is stopped, and the next one starts afresh.
+- **Where it runs.** In a hidden, sandboxed window of its own, like a [service](#runtime-calls), with the app's `api`, permissions and `api.store`. There is no page to draw on, and none of the [opt-in permissions](#opt-in-permissions). `api.settings` is read again for each run, and `api.view.placement` is `job`. Calls made after the run ended are refused, so `await` everything.
+- **Between runs.** A job that runs every 5 minutes or more often keeps its window, so module variables may still be there on the next run, or may not: keep what matters in `api.store`. Other jobs get a new window for each run.
+- **New code.** A rebuild, a reload or a changed file is used from the next run on.
+- **The log.** `log(...)` lines and errors go to the app's log (`plugin_logs` with the app's id), as `job <id>: …`. The same error is not repeated for an hour, and a run shows at most 20 lines. The lines of a run that fails the same way again are left out too.
 
 ## Where an app appears
 
