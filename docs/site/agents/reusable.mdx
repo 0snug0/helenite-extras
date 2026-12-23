@@ -12,7 +12,9 @@ Each agent is one markdown note in your Helenite folder, `~/.helenite/Agents`, a
 - Click the **Agent manager** icon in the rail, or run **Agent manager** from the [command palette](/write/command-palette).
 - In **Settings**, open **Agents** and click **Open Agent manager** or **New agent**.
 
-The manager lists your agents under **Agents**. Each row says what the agent runs on, its model and its permission mode, and how many triggers it has. **Needs you** at the top holds waiting runs and proposals.
+The manager lists your agents under **Agents**. Each row says what the agent is for, when it starts, whether it asks first, and how its last runs went. **Needs you** at the top holds waiting runs and proposals, and **Next up** lists the scheduled runs, soonest first.
+
+Click an agent to open its drawer: when it starts, what it runs on and its runs. Close it with the close icon, **Esc** or the tab's Back.
 
 <Frame caption="The Agent manager.">
   <img src="/images/agents/manager.png" alt="A list of saved agents" />
@@ -38,7 +40,7 @@ You can also ask an agent to design one: in a session, the `helenite-agents` ski
 
 ## Edit an agent
 
-Open an agent and click **Edit agent**. The editor groups its fields by who enforces them:
+Open an agent and click **Edit agent** (the pencil). The editor groups its fields by who enforces them:
 
 | Group | Fields |
 | --- | --- |
@@ -58,9 +60,9 @@ Click **Save**. See [Permissions](/agents/permissions) for what each limit means
 
 ## Run an agent
 
-Open the agent and click **Run now**. A session starts as that agent, in its vault. With no prompt of its own, it is told "Run your instructions now."
+Open the agent and click **Run now** (the play icon). A session starts as that agent, in its vault. With no prompt of its own, it is told "Run your instructions now."
 
-The agent's page lists its runs, each with a status: **Running**, **Succeeded**, **Failed** or **Asked you**. Open a run for **Open session**. A run that a trigger left waiting has **Run** and **Dismiss**.
+The drawer lists the agent's runs, each with a status such as **Running**, **Succeeded**, **Failed** or **Waiting for you**. Click a run for its details. The arrow icon on a run opens its session. A run that a trigger left waiting says why, when it expires, and has **Run** and **Dismiss**. A missed schedule and its catch-up run show as one run.
 
 ## Use the built-in agents
 
