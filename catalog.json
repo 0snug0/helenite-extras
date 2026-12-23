@@ -176,6 +176,19 @@
       ]
     },
     {
+      "id": "next-steps",
+      "name": "Next steps",
+      "kind": "plugin",
+      "description": "One list of what finished work queue tickets left for you to do, ticked off as you go. Needs the Work queue plugin.",
+      "author": "Helenite",
+      "path": "catalog/plugins/next-steps/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "note-pictures",
       "name": "Pictures in notes",
       "kind": "plugin",
