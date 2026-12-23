@@ -48,7 +48,7 @@ Things to know about plugins:
 - A community plugin runs with full access to your vault, your files and your computer, as it does in Obsidian. Helenite cannot limit it, which is why it asks first.
 - `minAppVersion` and `isDesktopOnly` in a plugin's manifest are kept but not checked.
 - A plugin that calls a part of Obsidian's private API that Helenite lacks may load and then fail in one feature. [Troubleshooting](/help/troubleshooting#a-community-plugin-turns-on-but-misbehaves) says what to try.
-- Plugins that open one of the panes listed below, such as the outline, get the data but no pane. Opening backlinks shows the [Linked from](/write/links#see-what-links-to-a-note) pane when that plugin is on.
+- Plugins that open one of the panes listed below, such as the tags pane, get the data but no pane. Opening the outline shows the [Outline](/write/editor#find-your-way-in-a-long-note) pane, and opening backlinks the [Linked from](/write/links#see-what-links-to-a-note) pane, when that plugin is on.
 
 See [Community plugins](/write/community-plugins) for installing and managing them.
 
@@ -60,6 +60,10 @@ Obsidian themes load from the `themes` folder in the vault's settings folder, an
 
 Typing `[[` offers note names once you install the [Link suggestions](/write/links#suggest-links-as-you-type) plugin. It is not built in.
 
+## Outline
+
+The [Outline](/write/editor#find-your-way-in-a-long-note) plugin adds a pane with the headings of the note. It is not built in.
+
 ## Backlinks
 
 The [Linked from](/write/links#see-what-links-to-a-note) plugin adds a backlinks pane. It is not built in.
@@ -69,7 +73,7 @@ The [Linked from](/write/links#see-what-links-to-a-note) plugin adds a backlinks
 These Obsidian features have no counterpart. Helenite registers their ids so that plugins asking about them do not break, but there is nothing to open.
 
 - **Graph view.**
-- **Outgoing links, outline and tags panes.** The link and tag data exists and plugins can read it.
+- **Outgoing links and tags panes.** The link and tag data exists and plugins can read it.
 - **A built-in search pane.** Helenite's own **Search** plugin adds one: see [Search inside your notes](/write/quick-switcher#search-inside-your-notes). It has no operators such as `path:` or `tag:`. The Omnisearch plugin is expected to work too; keep one of the two on, because both use `Cmd+Shift+F`.
 - **Canvas.** `.canvas` files are not drawn.
 - **Bases.**
