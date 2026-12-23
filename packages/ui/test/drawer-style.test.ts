@@ -23,6 +23,11 @@ describe("drawer styles", () => {
     expect(theme).toMatch(/\.hel-drawer-body \{ flex: 1; min-height: 0; overflow: auto/);
   });
 
+  it("the resize handle is a col-resize edge, accented on hover, focus and drag", () => {
+    expect(theme).toMatch(/\.hel-drawer-resize \{[^}]*inset: 0 auto 0 0;[^}]*cursor: col-resize/);
+    expect(theme).toMatch(/:is\(:hover, :focus-visible, \.is-dragging\) \{[^}]*var\(--interactive-accent\)/);
+  });
+
   it("slides only while opening, and not with reduced motion", () => {
     expect(theme.match(/animation:/g)).toHaveLength(2);
     expect(theme).toMatch(/\.hel-drawer\.is-opening \{ animation: hel-drawer-in/);
