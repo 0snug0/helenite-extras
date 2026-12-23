@@ -1,0 +1,14 @@
+{
+  "id": "ticket-links",
+  "name": "Ticket links",
+  "kind": "plugin",
+  "description": "A ticket id in a note becomes a link with the ticket's status beside it.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/ticket-links/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
