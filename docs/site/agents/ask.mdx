@@ -11,7 +11,7 @@ A question finds you:
 
 - In a session's chat, the card is drawn inline in the conversation.
 - With no chat showing the session, the question opens as its own focused tab, which closes once you answer.
-- With **Open questions in a dialog** on, a waiting question shows over the app.
+- With **Open questions in a dialog** on, a waiting question shows over the app, and a [work queue ticket's](/ship/queue-tickets) question opens its ticket instead, with the question focused.
 - Press `Cmd+Shift+A` (**Answer next pending question**) to jump to the next one. Run **Focus the pending question in this note** to focus a card in the note you have open.
 
 Everything that waits is also listed in the [Inbox](/agents/inbox).
@@ -54,7 +54,7 @@ A review has at most 12 sections. With a [local helper model](/agents/local) on,
 ## Decline, snooze or answer elsewhere
 
 - **Decline** (or `Esc`) tells the agent you will not answer. It asks you to confirm: **Decline (Enter)** or **Keep (Esc)**.
-- **Snooze**, in the dialog, sets a question aside for 15 minutes.
+- **Snooze**, in the dialog, sets a question aside for 15 minutes. A ticket has no **Snooze**: close it and the question stays in the Inbox.
 - **Submit & next** answers and moves to the next waiting question.
 - You can also answer in the terminal. The card then reads "Answered in terminal".
 
@@ -76,7 +76,7 @@ In **Settings**, under **Agent inbox**:
 
 | Setting | What it does | Default |
 | --- | --- | --- |
-| **Open questions in a dialog** | Shows a waiting question over the app, with **Snooze** and **Submit & next**. Off: you go to it in its chat or tab. | On |
+| **Open questions in a dialog** | Shows a waiting question over the app, with **Snooze** and **Submit & next**. A ticket's question opens its ticket. Off: you go to it in its chat or tab. | On |
 
 ## Limits
 
