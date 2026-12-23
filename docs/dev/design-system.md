@@ -39,6 +39,7 @@ Open Settings, **Design system**, under **You**. It draws every part, live in th
 | What a CSS value looks like: a colour, radius, shadow, length or font | `ui.swatch` |
 | How full something is (context, a quota, a budget), on one line, stacked or as a bare bar | `ui.meter` |
 | Amounts compared across days, weeks or other buckets | `ui.barChart` |
+| What a change added to a text and removed from it, line by line | `ui.diff` |
 | Things with a poster or cover (films, books) | `ui.mediaCard` in a `ui.mediaGrid`; the picture alone: `ui.artwork` |
 | Small figures with icons, a star rating, headline numbers | `ui.figures`, `ui.rating`, `ui.statTiles` |
 | A page or section title with buttons | `ui.sectionHeading` |

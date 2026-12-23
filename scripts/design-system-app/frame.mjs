@@ -22,6 +22,7 @@ export const APP_DEMOS = [
 	{ id: "drawer", title: "Drawer", after: "master-detail" },
 	{ id: "toc-groups", title: "Contents with groups", after: "toc" },
 	{ id: "breadcrumbs", title: "Breadcrumbs", after: "toc" },
+	{ id: "diff", title: "Added and removed lines", after: "code-block" },
 	{ id: "artwork", title: "Artwork", after: "media" },
 	{ id: "frame-dialog", title: "Frame dialog", after: "armed-sticky" },
 	{ id: "card-grid", title: "Card grid", after: null },

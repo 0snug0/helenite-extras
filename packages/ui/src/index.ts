@@ -67,6 +67,8 @@ export { thread, threadText } from "./thread";
 export type { ThreadOptions, Thread, ThreadEntry } from "./thread";
 export { codeBlock } from "./code-block";
 export type { CodeBlockOptions } from "./code-block";
+export { diff } from "./diff";
+export type { DiffLine, DiffLineKind, DiffOptions } from "./diff";
 export { artwork, mediaGrid, mediaCard } from "./media";
 export type { ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle } from "./media";
 export { figures, rating, statTiles, sectionHeading } from "./figures";
