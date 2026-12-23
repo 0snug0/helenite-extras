@@ -130,6 +130,26 @@ selection: Ship the first draft on Friday.
 
 `kind` is one of `note`, `app`, `view`, `dialog` or `web`. `page` is required. `element`, `selection`, `screenshot` and `content` are optional. `content` is the path of a web page saved as markdown, with its HTML beside it in a file of the same name ending `.html`. See [Write and order tickets](/ship/queue-tickets).
 
+## Draw a diagram
+
+With the **Diagrams** plugin from the [Community Hub](/build/community-hub), a `mermaid` block is drawn as a diagram, in Reading view, in Live Preview and in a ticket's design doc:
+
+````markdown
+```mermaid
+flowchart LR
+  A[Pick a date] --> B{Free?}
+  B -->|yes| C[Hold for a day]
+  B -->|no| D[Offer another date]
+```
+````
+
+- Colours and font come from your theme.
+- A diagram wider than the pane scrolls sideways.
+- A block with a mistake says which line, when Mermaid can tell, and shows its source. An empty block says "Empty diagram".
+- Links, and pictures from the web, are left out. A block's own settings cannot bring them back.
+
+The [Mermaid documentation](https://mermaid.js.org/intro/) lists the kinds of diagram and how to write them.
+
 ## Use blocks from community plugins
 
 A plugin written for Obsidian registers its languages the same way, so its blocks are drawn once the plugin is on. Dataview (`dataview`) and Tasks (`tasks`) are examples. See [Community plugins](/write/community-plugins).
@@ -140,7 +160,7 @@ This feature has no settings. A block's language is available while the plugin t
 
 ## Limits
 
-- **Mermaid is not built in.** A `mermaid` fence shows as code unless a plugin draws it.
+- **Mermaid needs a plugin.** A `mermaid` block shows as code until the [Diagrams](#draw-a-diagram) plugin is on.
 - Any other language is an ordinary code block, with syntax colouring in the editor. See [Basic formatting](/write/markdown#code).
 - `concept` and `mockup` frames cannot load anything from the network, including images and fonts.
 - A drawn block is not editable in place. You edit its text.

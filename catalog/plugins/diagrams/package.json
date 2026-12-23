@@ -1,0 +1,16 @@
+{
+  "name": "@helenite/diagrams",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs diagrams",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs diagrams && vitest run"
+  },
+  "devDependencies": {
+    "jsdom": "^26.0.0",
+    "mermaid": "13.0.0",
+    "obsidian": "1.14.4"
+  }
+}
