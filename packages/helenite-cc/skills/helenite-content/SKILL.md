@@ -5,7 +5,7 @@ description: Minimal working syntax for notes in a Helenite vault, covering call
 
 # Content syntax
 
-Smallest example that works for each. Before using a plugin, call `mcp__helenite__vault_capabilities` (`renders`: `yes`, `no`, `unverified`; `blocks`: languages it handles). Prefer plugins that render. After creating or changing a note: `workspace_open` it, run `note_render_check` with its vault-relative path (for example `Projects/Plan.md`), `view_screenshot` it if the layout matters, then `plugin_logs` for each plugin used. Report empty results or errors.
+Smallest example that works for each. Before using a plugin, call `mcp__helenite__vault_capabilities` (`renders`: `yes`, `no`, `unverified`; `blocks`: languages it handles). Prefer plugins that render. After creating or changing a note: run `note_render_check` with its vault-relative path (for example `Projects/Plan.md`), `view_screenshot` it if the layout matters, then `plugin_logs` for each plugin used. Report empty results or errors. When you open the note for the user to check (`workspace_open` with `newTab: true`), say in your message which page you opened and what to look at. Do not open a doc you are about to ask a `review` of: the review shows it.
 
 ## Core
 

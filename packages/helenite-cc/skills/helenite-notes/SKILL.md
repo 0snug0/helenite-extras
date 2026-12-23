@@ -17,7 +17,7 @@ Sections: Goal, Done when, Decisions, Plan (checkboxes), Open questions, Changes
 
 ## Design review
 
-After writing a design, spec or plan doc, ask for approval with `mcp__helenite__ask` and `review` instead of `questions` (give exactly one). The doc opens beside a section-by-section card.
+After writing a design, spec or plan doc, ask for approval with `mcp__helenite__ask` and `review` instead of `questions` (give exactly one). The review shows the doc with an answer for each section, so do not open the doc yourself first. When you open any other page for the user to check, use a new tab and say in your message which page you opened and what to look at.
 
 - `review.doc` (vault path), optional `review.summary`, and `review.sections` (1-12): `heading` (unique), `summary`, optional `concept` (a short explanation of a pattern the user may not know), optional `options` (2-4 of `label`, `description`, `recommended`). Add `options` only for a real alternative, and mark exactly one `recommended`.
 - Result: `{ answers: { <heading>: <label | "Looks good" | "Change: <text>" | "Other: <text>"> }, approved }`; `approved` is true when every section is `Looks good` or its recommended option. Or `{ cancelled: true }`.

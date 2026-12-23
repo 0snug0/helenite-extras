@@ -107,6 +107,24 @@ test('addendum and helenite-notes steer design review through ask review', () =>
   for (const w of ['review', 'sections', 'concept', 'recommended']) assert.ok(notes.includes(w), w);
 });
 
+test('agents say which page they opened, and never open a doc before its review', () => {
+  const read = (p) => readFileSync(join(root, p), 'utf8');
+  const skill = (s) => read(`skills/${s}/SKILL.md`);
+  const addendum = read('prompts/addendum.md');
+  assert.match(addendum, /Do not open a doc you are about to ask a `review` of/);
+  assert.doesNotMatch(addendum, /vault note: workspace_open it/);
+  for (const [name, md] of [['addendum', addendum], ...['helenite-content', 'helenite-docs', 'helenite-notes', 'helenite-plugin-creator', 'helenite-plugins'].map((s) => [s, skill(s)])]) {
+    assert.match(md, /new ?tab/i, name);
+    assert.match(md, /say in your message which page you opened and what to look at/, name);
+  }
+  const after = skill('helenite-docs').split('## After writing')[1];
+  assert.match(after, /Do not open the doc before asking for its `review`/);
+  assert.doesNotMatch(after, /^Open the doc/m);
+  assert.doesNotMatch(skill('helenite-idea'), /Open it \(`workspace_open`\)/);
+  assert.match(skill('helenite-idea'), /Do not open it: the review in step 6 shows it/);
+  assert.match(skill('helenite-notes'), /do not open the doc yourself first/);
+});
+
 test('docs skill teaches the wireframe and concept blocks, and the addendum points at it', () => {
   const md = readFileSync(join(root, 'skills/helenite-docs/SKILL.md'), 'utf8');
   assert.match(md, /```wireframe\n/);

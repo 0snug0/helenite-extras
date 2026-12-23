@@ -101,7 +101,7 @@ Load `helenite-docs`, then write `Designs/<Name>.md` in the vault:
    A theme draws one sample screen twice, in its light and its dark colours.
 3. What needs a key or an account, and what is not possible yet.
 
-Open it (`workspace_open`) and run `note_render_check` so the drawings are seen to draw.
+Do not open it: the review in step 6 shows it. Run `note_render_check`, and look at each drawing with `view_screenshot` and `doc`, so the drawings are seen to draw.
 
 ## 6. Get approval
 
