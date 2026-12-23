@@ -1869,7 +1869,7 @@ export const GUIDES = [
 								[
 									"`textInput(parent, { value?, placeholder?, secret?, type?, label?, onInput?, onEnter?, multiline?, rows?, code? })`",
 									"the `<input>` (a `<textarea>` with `multiline`)",
-									"`type` is `text` (default) or `number`; `secret` hides the text. `multiline: true` makes a box of several lines (`rows`, default 3) for a longer answer; Enter starts a new line there and `onEnter` is not called. Add `code: true` for source code: monospace, never wrapped, no spelling help (Tab still moves focus)."
+									"`type` is `text` (default), `number`, `date` or `month`; `date` and `month` draw the browser's picker and give `YYYY-MM-DD` or `YYYY-MM` (`\"\"` while incomplete, and no placeholder shows). `secret` hides the text. `multiline: true` makes a box of several lines (`rows`, default 3) for a longer answer; Enter starts a new line there and `onEnter` is not called. Add `code: true` for source code: monospace, never wrapped, no spelling help (Tab still moves focus)."
 								],
 								[
 									"`toggle(parent, { value, label, disabled?, hideLabel?, onChange? })`",
