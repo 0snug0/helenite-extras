@@ -1,0 +1,14 @@
+{
+  "name": "@helenite/media-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs media-viewer",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs media-viewer && vitest run"
+  },
+  "devDependencies": {
+    "obsidian": "1.14.4"
+  }
+}
