@@ -396,6 +396,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-list-row-chips` | The row's line of chips (`chips`), under `sub`. One line, never wrapping; the `hel-chip`s share it and end in an ellipsis. The row also gets `has-chips`, and `has-dot` when it has a status dot. |
 | `hel-list-row-chips-more` | The "+N" chip after the first three when a row has five or more; its tooltip names the rest. Keeps its width. |
 | `hel-list-row-sub` | The row's second line (`sub`). The row also gets `has-sub`, and `has-dot` when it has a status dot. |
+| `has-sub-lines` | On a `hel-list-row` with `subLines` above 1: `sub` wraps to at most `--hel-list-row-sub-lines` lines (set on the row) then ends in an ellipsis, in muted text; the picture or icon stands at the top; the actions sit beside the first line and their room is always kept. |
 | `hel-list-row-chevron` | The trailing chevron (`chevron: true`): the row opens something. Faint; nudges right on hover. Hidden from screen readers. |
 | `hel-list-row-meta` | The row's faint meta text (a time, a folder). It gives way to the title: at most half the row, then an ellipsis. In a two-line row it ends the title's line. |
 | `hel-list-row-actions` | The row's icon buttons, shown on hover, focus or when active. In a two-line or chip row they sit at the end of the second line, which shortens to make room (`--hel-list-row-action-count` on the row holds how many). |

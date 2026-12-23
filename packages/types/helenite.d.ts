@@ -1038,6 +1038,8 @@ declare module 'helenite/internal/ui/src/breadcrumbs' {
   export interface BreadcrumbItem {
       id: string;
       text: string;
+      /** Never shortened, whatever the width: the other steps give way instead. For a short name, such as a chapter number. */
+      keep?: boolean;
   }
   export interface BreadcrumbsOptions {
       /** The trail from the top down; the last item is the current page. */
@@ -1053,7 +1055,8 @@ declare module 'helenite/internal/ui/src/breadcrumbs' {
   }
   /**
    * Where a page sits: one line of steps with a chevron between them. The last step is the current page and is not a
-   * button; the earlier ones give way first when the line is short, and every step carries its whole text as its `title`.
+   * button; the earlier ones give way first when the line is short, the last one is cut only once they are at their minimum,
+   * a `keep` step never is, and every step carries its whole text as its `title`.
    */
   export function breadcrumbs(parent: HTMLElement, o: BreadcrumbsOptions): BreadcrumbsHandle;
 }
@@ -1262,6 +1265,13 @@ declare module 'helenite/internal/ui/src/list-row' {
       meta?: string;
       /** A second, faint line under the title (details). Gives the row two lines. */
       sub?: string;
+      /**
+       * The most lines `sub` may take (default 1); more text ends in an ellipsis. Above 1 the picture or icon stands at
+       * the top beside the title and `sub` is muted, to be read. A row with `actions` always keeps room for them.
+       */
+      subLines?: number;
+      /** The row's hover text. Default: the title. Pass the whole of a `sub` that may be cut. */
+      tooltip?: string;
       /** A small label after the title ("not installed"). */
       tag?: string;
       /** A toned badge with words after the title (a CI result, "Failing"). `title` is its tooltip, default the text. */

@@ -405,6 +405,7 @@ export const VARIABLES = [
 	"--hel-kv-divider",
 	"--hel-list-row-action-count",
 	"--hel-list-row-radius",
+	"--hel-list-row-sub-lines",
 	"--hel-loading-delay",
 	"--hel-master-width",
 	"--hel-media-min",
