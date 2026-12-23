@@ -301,7 +301,8 @@
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-chevron { grid-column: 7; grid-row: 1 / span 2; margin-inline-start: var(--size-4-2); }
 .hel-list-row-sub { grid-column: 2 / -1; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-ui-smaller); color: var(--text-faint); }
 .hel-list-row:is(.has-sub, .has-chips):has(> .hel-list-row-chevron) > .hel-list-row-sub { grid-column: 2 / 7; }
-.hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-actions { grid-column: 2 / 7; grid-row: 2; align-self: center; justify-self: end; margin-block: -4px; background: inherit; } /* sits over the end of the details line when shown */
+.hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-actions { grid-column: 2 / 7; grid-row: 2; align-self: center; justify-self: end; margin-block: -4px; } /* at the end of the second line, which gives way to them when they show */
+.hel-list-row:is(.has-sub, .has-chips):is(:hover, :focus-within, .is-active) > .hel-list-row-sub, .hel-list-row.has-chips:not(.has-sub):is(:hover, :focus-within, .is-active) > .hel-list-row-chips { margin-inline-end: calc(var(--hel-list-row-action-count, 0) * (var(--icon-size) + var(--size-4-1) + var(--size-2-1)) + var(--size-4-1)); }
 .hel-list-row-meta { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-ui-smaller); color: var(--text-faint); } /* gives way to the title */
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-meta { grid-column: 6; grid-row: 1; max-width: none; margin-inline-start: var(--size-4-2); } /* the fit-content column caps it; a percentage here would halve the column */
 .hel-list-row.has-sub.has-chips > .hel-list-row-chevron { grid-row: 1 / span 3; }
@@ -316,7 +317,7 @@
 .hel-list-row-chips > .hel-list-row-chips-more { flex: none; color: var(--text-muted); }
 .hel-list-row-actions { display: flex; flex: none; gap: var(--size-2-1); opacity: 0; }
 .hel-list-row:hover > .hel-list-row-actions, .hel-list-row:focus-within > .hel-list-row-actions, .hel-list-row.is-active > .hel-list-row-actions { opacity: 1; }
-.hel-list-row-actions > .hel-list-row-action { padding: var(--size-2-1); }
+.hel-list-row-actions > .hel-list-row-action { box-sizing: border-box; width: calc(var(--icon-size) + var(--size-4-1)); height: calc(var(--icon-size) + var(--size-4-1)); padding: 0; opacity: 1; color: var(--text-normal); }
 /* A group's header is the section label of Finesse's settings list: small, medium weight, muted, a little spaced. */
 .hel-list-group-header { display: flex; align-items: center; gap: var(--size-2-3); padding: var(--size-4-1) var(--size-4-2); border-radius: var(--hel-list-row-radius, var(--hel-control-radius, 6px)); font-size: var(--font-ui-smaller); font-weight: var(--font-medium, 500); letter-spacing: 0.02em; color: var(--text-muted); cursor: var(--cursor); transition: background-color 0.12s ease-in-out, color 0.12s ease-in-out; }
 .hel-list-group-header:hover { background-color: var(--background-modifier-hover); color: var(--text-normal); }

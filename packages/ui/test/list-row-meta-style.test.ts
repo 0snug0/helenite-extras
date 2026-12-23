@@ -41,6 +41,13 @@ describe("a list row's long meta", () => {
     expect(rule(".hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-actions")).toContain("grid-column: 2 / 7; grid-row: 2;");
   });
 
+  it("shortens the second line while the actions show, so they never cover its text", () => {
+    const shown = ":is(:hover, :focus-within, .is-active)";
+    const line = css.split("\n").find((l) => l.startsWith(`.hel-list-row:is(.has-sub, .has-chips)${shown} > .hel-list-row-sub`)) ?? "";
+    expect(line).toContain(`.hel-list-row.has-chips:not(.has-sub)${shown} > .hel-list-row-chips`);
+    expect(line).toContain("margin-inline-end: calc(var(--hel-list-row-action-count, 0) *");
+  });
+
   it("cuts a long status badge with an ellipsis, in a one-line row and in a two-line one", () => {
     for (const d of ["display: block;", "min-width: 0;", "max-width: 40%;", "text-overflow: ellipsis;", "white-space: nowrap;"]) expect(rule(".hel-list-row > .hel-list-row-status")).toContain(d);
     expect(rule(".hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-status")).toContain("max-width: none;");
