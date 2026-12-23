@@ -240,6 +240,19 @@
       ]
     },
     {
+      "id": "note-history",
+      "name": "Note history",
+      "kind": "plugin",
+      "description": "A side pane with every change to the note you are in, made by you or from outside the editor, and a button to go back to before it.",
+      "author": "Helenite",
+      "path": "catalog/plugins/note-history/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "note-pictures",
       "name": "Pictures in notes",
       "kind": "plugin",

@@ -4,3 +4,5 @@
 .note-history-view .hel-heading:first-child { margin-top: 0; }
 .note-history-view .hel-disclosure-lead > span { display: inline-flex; color: var(--icon-color); }
 .note-history-view .hel-disclosure-lead svg { width: var(--icon-s); height: var(--icon-s); }
+/* The counts are read whole: under the time when there is no room beside it. */
+.note-history-view .hel-disclosure-heading > .hel-disclosure-summary { flex: 1 1 auto; text-align: start; }

@@ -73,6 +73,7 @@
             "pages": [
               "write/files",
               "write/latest-files",
+              "write/note-history",
               "write/data-files",
               "write/attachments",
               "write/templates",

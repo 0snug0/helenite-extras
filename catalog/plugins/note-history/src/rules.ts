@@ -46,7 +46,7 @@ export function dayName(time: number, now: number): string {
   return new Date(time).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year });
 }
 
-export const clock = (time: number): string => new Date(time).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+export const clock = (time: number): string => new Date(time).toLocaleTimeString(undefined, { timeStyle: 'short' });
 
 /** Newest first, under the day each was made. */
 export function byDay<T extends { at: number }>(changes: readonly T[], now: number): { day: string; changes: T[] }[] {

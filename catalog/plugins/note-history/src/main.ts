@@ -42,7 +42,7 @@ export default class NoteHistoryPlugin extends Plugin implements HistoryHost {
     this.registerEvent(workspace.on('active-leaf-change', (leaf) => this.follow((leaf?.view as { file?: unknown } | undefined)?.file)));
     this.registerEvent(
       workspace.on('file-menu', (menu, file) => {
-        if (isNote(file)) menu.addItem((item) => item.setTitle('Note history').setIcon('history').onClick(() => void this.openFor(file)));
+        if (isNote(file)) menu.addItem((item) => item.setTitle('Note history').setIcon('history').setSection('note-history').onClick(() => void this.openFor(file)));
       }),
     );
     this.registerEvent(vault.on('modify', (file) => this.saw(file)));

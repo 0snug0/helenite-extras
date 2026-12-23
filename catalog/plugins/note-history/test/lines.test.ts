@@ -11,6 +11,7 @@ describe('lines', () => {
     expect(show('', 'a')).toEqual(['+a']);
     expect(show('a', '')).toEqual(['-a']);
     expect(show('a\r\nb', 'a\nb\n')).toEqual([' a', ' b', '+']);
+    expect(show('a\nb', 'a\nc\n')).toEqual([' a', '-b', '+c']);
   });
 
   it('gives both texts back, for texts of all sorts', () => {

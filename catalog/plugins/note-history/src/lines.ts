@@ -71,10 +71,14 @@ function grouped(lines: Line[]): Line[] {
 
 /** Every line of both texts. */
 export function compare(before: string, after: string): Line[] {
-  // An empty note has no lines, rather than one empty one.
-  const split = (text: string) => (text === '' ? [] : plain(text).split('\n'));
-  const a = split(before);
-  const b = split(after);
+  // An empty note has no lines, rather than one empty one, and the last line's end is not one more line, unless it is
+  // all that changed.
+  const split = (text: string) => (text === '' ? [] : text.split('\n'));
+  let [old, now] = [plain(before), plain(after)];
+  const ended = [old, now].map((text) => text.replace(/\n$/, '')) as [string, string];
+  if (ended[0] !== ended[1]) [old, now] = ended;
+  const a = split(old);
+  const b = split(now);
   let head = 0;
   while (head < a.length && head < b.length && a[head] === b[head]) head++;
   let tail = 0;
