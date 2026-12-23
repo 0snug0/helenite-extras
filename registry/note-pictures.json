@@ -1,0 +1,14 @@
+{
+  "id": "note-pictures",
+  "name": "Pictures in notes",
+  "kind": "plugin",
+  "description": "Paste or drop a picture into a note: it is saved in the vault and shown, in Reading view too.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/note-pictures/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
