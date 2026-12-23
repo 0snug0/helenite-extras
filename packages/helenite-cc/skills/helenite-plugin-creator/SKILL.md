@@ -97,7 +97,7 @@ If Scope is **Home with per-vault settings**, tag each key in `manifest.json` un
 1. Create it: `plugin_scaffold {id, name, scope, template}` (template from the main surface: `sidebar-view`, `ribbon-action`, `command` or `settings-tab`; use `settings-tab` for a code-block plugin and add the processor), or the TypeScript template for Shareable (rebuild and copy `dist/` after each change; Helenite hot-reloads when `main.js` changes).
 2. Write settings first: a `DEFAULTS` object, `Object.assign({}, DEFAULTS, await this.loadData())`, `saveData` on change, and the settings tab from the outline. Then the core feature.
 3. `plugin_reload {id}` (it also picks up a new plugin folder, for this run only: in the report, tell the user to switch it on in Settings to keep it). If it still says `no such plugin`, the folder or its `manifest.json` id is wrong: fix that, not the app. Read `plugin_logs {id}` after every reload.
-4. Check it like a user: for a code-block plugin, write a sample note with a few blocks, `workspace_open` it, `note_render_check` it; open the settings tab; `view_screenshot` both. Fix and repeat until the screenshots look right in the theme.
+4. Check it like a user: for a code-block plugin, write a sample note with a few blocks, `workspace_open` it, `note_render_check` it; open the settings tab; `view_screenshot` both. Fix and repeat until the screenshots look right in the theme. Open pages in a new tab, and say in your message which page you opened and what to look at.
 5. For **Shareable**, work through its column in the table above before calling it done.
 
 Report what was built, where it lives, the sample note's path, and anything left out on purpose (for Just me, the edge cases you skipped).
