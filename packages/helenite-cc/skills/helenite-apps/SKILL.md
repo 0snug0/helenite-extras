@@ -11,7 +11,7 @@ An app is a folder (usually `Apps/<Name>/`; a vault can list more app folders, s
 app.md        manifest (frontmatter) + human docs
 view.js       export default async function mount(root, api) → dispose
 view.css      theme CSS variables only
-jobs/*.js     export default async function run(api, { log }) → JSON
+jobs/*.js     export default async function run(api, { log, job }); runs every `every` while Helenite is open
 tests/*.test.js
 ```
 
