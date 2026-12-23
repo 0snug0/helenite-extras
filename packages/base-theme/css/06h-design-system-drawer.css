@@ -1,0 +1,17 @@
+/* Drawer (ui.drawer): a panel at the right edge of the pane. The part gives the page room beside it, or covers the page
+   in a narrow pane. ui-kit.css carries the same rules for apps on a Helenite older than the part: change both. */
+.hel-drawer { position: fixed; inset: 0 0 0 auto; z-index: var(--layer-sidedock, 10); box-sizing: border-box; width: var(--hel-drawer-width, 400px); display: flex; flex-direction: column; background: var(--background-primary); color: var(--text-normal); border-left: 1px solid var(--background-modifier-border); outline: none; }
+.hel-drawer[data-layout="cover"] { width: 100%; border-left: 0; }
+.hel-drawer.is-in-view { position: absolute; bottom: auto; }
+.hel-drawer.is-opening { animation: hel-drawer-in .2s ease-out; }
+.hel-drawer-head { flex: none; display: flex; align-items: flex-start; gap: var(--size-4-1); padding: var(--size-4-3) var(--size-4-3) var(--size-4-2) var(--size-4-4); }
+.hel-drawer-head:not(:has(> :not([hidden]))) { display: none; }
+.hel-drawer-head > :first-child { flex: 1; min-width: 0; margin: 0; font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
+.hel-drawer-body { flex: 1; min-height: 0; overflow: auto; padding: var(--size-4-1) var(--size-4-4) var(--size-4-4); }
+/* In a note the frame grows to the drawer's own height (up to the host's limit, past which the whole drawer scrolls). */
+[data-placement="embed"] .hel-drawer { overflow: auto; }
+[data-placement="embed"] .hel-drawer-body { flex: none; overflow: visible; }
+/* A frame lifted over the window for a dialog shows only the dialog. */
+.helenite-overlaid .hel-drawer { visibility: hidden; }
+@keyframes hel-drawer-in { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .hel-drawer.is-opening { animation: none; } }

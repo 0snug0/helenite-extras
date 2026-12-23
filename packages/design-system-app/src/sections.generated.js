@@ -320,6 +320,40 @@ const show = (id) => {
 };
 show(tickets[0].id);
 } },
+{ id: "drawer", title: "Drawer", row: false, code: "// One thing from the page beside it, at full height; under 760px of pane it covers the page. It follows the pane live.\nconst people = [\n  { name: 'Mara Voss', chapters: '1, 2, 4', known: ['Keeps the tide book for the north quay.', 'Has crossed the strait in fog eleven times.', 'Lost a boat, the Petrel, in the spring storm.', 'Knows which lamps on the point are dark, and why.'] },\n  { name: 'Harbourmaster Ottoline Featherstonehaugh-Brandt of the Outer Moorings', chapters: '1, 3, 5', known: Array.from({ length: 40 }, (_, i) => 'Entry ' + (i + 1) + ' in the harbour log, in a neat hand.') },\n  { name: 'The stranger', chapters: '5', known: [] },\n];\nlet open = null;\nlet from = null;\nconst close = () => {\n  open?.destroy(); // Escape and the × only ask: the part never closes itself\n  open = null;\n  from?.focus();\n};\nconst show = (p, link) => {\n  from = link;\n  // Opening another replaces the first (in a plugin, pass page: this.contentEl)\n  open = ui.drawer({ label: p.name, onClose: close });\n  open.head.createDiv({ text: p.name }); // the title comes first, on as many lines as it needs\n  ui.button(open.head, { variant: 'icon', icon: 'arrow-up-right', label: 'Open the full page', onClick: () => ui.notice(p.name) });\n  ui.button(open.head, { variant: 'icon', icon: 'x', label: 'Close', onClick: close });\n  if (!p.known.length) return void ui.emptyState(open.body, 'Nothing is known about this yet');\n  const known = ui.card(open.body, { title: 'Known so far' });\n  for (const line of p.known) known.body.createEl('p', { text: line });\n};\nui.table(el, {\n  columns: [\n    { key: 'name', title: 'Name', cell: (p, cell) => void ui.button(cell, { variant: 'link', text: p.name, onClick: (e) => show(p, e.currentTarget) }) },\n    { key: 'chapters', title: 'Chapters', fit: true, cell: (p) => p.chapters },\n  ],\n  rows: people,\n});\nreturn () => open?.destroy();", run: (ui, el) => {
+// One thing from the page beside it, at full height; under 760px of pane it covers the page. It follows the pane live.
+const people = [
+  { name: 'Mara Voss', chapters: '1, 2, 4', known: ['Keeps the tide book for the north quay.', 'Has crossed the strait in fog eleven times.', 'Lost a boat, the Petrel, in the spring storm.', 'Knows which lamps on the point are dark, and why.'] },
+  { name: 'Harbourmaster Ottoline Featherstonehaugh-Brandt of the Outer Moorings', chapters: '1, 3, 5', known: Array.from({ length: 40 }, (_, i) => 'Entry ' + (i + 1) + ' in the harbour log, in a neat hand.') },
+  { name: 'The stranger', chapters: '5', known: [] },
+];
+let open = null;
+let from = null;
+const close = () => {
+  open?.destroy(); // Escape and the × only ask: the part never closes itself
+  open = null;
+  from?.focus();
+};
+const show = (p, link) => {
+  from = link;
+  // Opening another replaces the first (in a plugin, pass page: this.contentEl)
+  open = ui.drawer({ label: p.name, onClose: close });
+  open.head.createDiv({ text: p.name }); // the title comes first, on as many lines as it needs
+  ui.button(open.head, { variant: 'icon', icon: 'arrow-up-right', label: 'Open the full page', onClick: () => ui.notice(p.name) });
+  ui.button(open.head, { variant: 'icon', icon: 'x', label: 'Close', onClick: close });
+  if (!p.known.length) return void ui.emptyState(open.body, 'Nothing is known about this yet');
+  const known = ui.card(open.body, { title: 'Known so far' });
+  for (const line of p.known) known.body.createEl('p', { text: line });
+};
+ui.table(el, {
+  columns: [
+    { key: 'name', title: 'Name', cell: (p, cell) => void ui.button(cell, { variant: 'link', text: p.name, onClick: (e) => show(p, e.currentTarget) }) },
+    { key: 'chapters', title: 'Chapters', fit: true, cell: (p) => p.chapters },
+  ],
+  rows: people,
+});
+return () => open?.destroy();
+} },
 { id: "media", title: "Posters and media cards", row: false, code: "const grid = ui.mediaGrid(el, { minWidth: 120 });\ngrid.style.flexBasis = '100%';\nconst card = ui.mediaCard(grid, { art: { title: 'The Salt Orchard', onClick: () => {} }, title: 'The Salt Orchard', detail: 'A made-up film.' });\nui.button(card.footer, { text: 'Search' });\n// selected: something is open for it; focused: a link led here\nui.mediaCard(grid, { art: { title: 'Kite Weather' }, title: 'Kite Weather', selected: true });\nui.mediaCard(grid, { art: { title: 'Margins' }, title: 'Margins', focused: true });\nui.mediaCard(grid, { art: { title: 'Polar Low' }, title: 'Polar Low', plain: true });\nconst results = ui.mediaGrid(el, { minWidth: 280 });\nresults.style.flexBasis = '100%';\nconst row = ui.mediaCard(results, { art: { title: 'Glass Orchestra' }, layout: 'row', title: 'Glass Orchestra (2016)', detail: 'A search result: small artwork, text beside it, a button at the end.' });\nui.button(row.footer, { text: 'Add' });", run: (ui, el) => {
 const grid = ui.mediaGrid(el, { minWidth: 120 });
 grid.style.flexBasis = '100%';
