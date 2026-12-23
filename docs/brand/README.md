@@ -8,4 +8,6 @@ Copies of the logo for this repository's README. The masters, with every variant
 
 # Demo videos
 
-None are committed. `pnpm --filter @helenite/demos record -- --only <name> --publish` renders one to `docs/brand/demos/<name>-<light|dark>.mp4` ([packages/demos](../../packages/demos/README.md)).
+`demos/team-light.mp4` and `demos/team-dark.mp4` are one video, "You have an idea. Agents build it." (55 s, 1280 by 720, with sound): one line to an agent, drawings to approve, a team of agents building the app, then one panel changed by pointing at it. Nothing publishes it: the site and the README do not play it.
+
+It is made with `pnpm --filter @helenite/demos record -- --only team`, which writes `packages/demos/out/team-<light|dark>.mp4`; an approved cut is copied here by hand ([packages/demos](../../packages/demos/README.md), [the design](../design/demo-agent-team.md)).

@@ -72,7 +72,7 @@ pnpm --filter @helenite/demos record
 writes `out/<name>-light.webm` and `out/<name>-dark.webm` for each demo (two files each, 1280 by 720), then opens each one to see that it plays. It is run by hand, never in CI, and `out/` is not committed.
 
 - `-- --only agent,queue` records some of them.
-- `-- --publish` also converts each one to `docs/brand/demos/<name>-<light|dark>.mp4` with FFmpeg (`scripts/encode.mjs`: H.264, at most 5 MB; needs `ffprobe` too for a video with sound). None are committed at present.
+- `-- --publish` also converts each one to `docs/brand/demos/<name>-<light|dark>.mp4` with FFmpeg (`scripts/encode.mjs`: H.264, at most 5 MB; needs `ffprobe` too for a video with sound). None of those are committed at present.
 - A demo with `title` and `subtitle` is filmed as a video of its own (`scripts/cards.jsx`): a 2 s title card, the demo in a bordered window with its caption in a box underneath, and a 2.5 s end card where the logo builds itself. Keep its captions to 45 characters. Its MP4 has sound (`scripts/sound.mjs`: music, key ticks, pops and an end chime, all generated; no sound files), lined up by a marker the page shows before the title card (`scripts/sync.mjs`). The `.webm` in `out/` stays silent and uncut. The demos in a page are silent.
 - `-- --page` only writes `out/index.html`: every demo, wide and narrow, to look at in a browser while changing one.
 
