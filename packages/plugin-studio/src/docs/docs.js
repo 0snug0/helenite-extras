@@ -2144,7 +2144,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "Where a page sits, on one line: the steps from the top down with a chevron between them. The last item is the current page: normal text, `aria-current=\"page\"`, not a button. The earlier ones are buttons that call `onSelect(id)` (plain text without it). When the line is short the earlier steps shrink to an ellipsis first and the current page is cut last; every step has its whole text as its `title`, so the tooltip shows it. `label` is the accessible name (\"Breadcrumbs\"). The handle has `el` and `setItems(items)`; an empty trail is hidden. Opening the page is yours: report it to the tab's history so Back returns."
+						"text": "Where a page sits, on one line: the steps from the top down with a chevron between them. The last item is the current page: normal text, `aria-current=\"page\"`, not a button. The earlier ones are buttons that call `onSelect(id)` (plain text without it). When the line is short the earlier steps shrink to an ellipsis first; the current page keeps its whole width until they are at their minimum. `keep: true` on an item (a chapter number, say) means it is never shortened, so the others give way instead. Every step has its whole text as its `title`, so the tooltip shows it. `label` is the accessible name (\"Breadcrumbs\"). The handle has `el` and `setItems(items)`; an empty trail is hidden. Opening the page is yours: report it to the tab's history so Back returns."
 					}
 				],
 				"links": [

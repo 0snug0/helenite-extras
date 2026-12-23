@@ -575,7 +575,7 @@ const pages = ui.toc(el.createDiv({ attr: { style: 'width: 14rem' } }), {
   },
 });
 } },
-{ id: "breadcrumbs", title: "Breadcrumbs", row: false, code: "// One line: the last item is the current page, the earlier ones are buttons.\nconst trail = [\n  { id: 'agents', text: 'Agents' },\n  { id: 'sessions', text: 'Sessions' },\n  { id: 'reusable', text: 'Reusable agents' },\n];\nconst crumbs = ui.breadcrumbs(el, { items: trail, onSelect: (id) => crumbs.setItems(trail.slice(0, trail.findIndex((t) => t.id === id) + 1)) });\nui.button(el, { text: 'Whole trail', onClick: () => crumbs.setItems(trail) });\n// In a short line the earlier steps shrink to an ellipsis first; every step keeps its whole text as its tooltip.\nui.breadcrumbs(el.createDiv({ attr: { style: 'width: 16rem' } }), {\n  items: [\n    { id: 'build', text: 'Build apps and plugins' },\n    { id: 'reference', text: 'Reference for authors' },\n    { id: 'parts', text: 'Design-system parts and their options' },\n  ],\n  onSelect: (id) => ui.notice(id),\n});\n// One step alone is the current page.\nui.breadcrumbs(el, { items: [{ id: 'home', text: 'Home' }] });", run: (ui, el) => {
+{ id: "breadcrumbs", title: "Breadcrumbs", row: false, code: "// One line: the last item is the current page, the earlier ones are buttons.\nconst trail = [\n  { id: 'agents', text: 'Agents' },\n  { id: 'sessions', text: 'Sessions' },\n  { id: 'reusable', text: 'Reusable agents' },\n];\nconst crumbs = ui.breadcrumbs(el, { items: trail, onSelect: (id) => crumbs.setItems(trail.slice(0, trail.findIndex((t) => t.id === id) + 1)) });\nui.button(el, { text: 'Whole trail', onClick: () => crumbs.setItems(trail) });\n// In a short line the earlier steps shrink to an ellipsis first; every step keeps its whole text as its tooltip.\nui.breadcrumbs(el.createDiv({ attr: { style: 'width: 16rem' } }), {\n  items: [\n    { id: 'build', text: 'Build apps and plugins' },\n    { id: 'reference', text: 'Reference for authors' },\n    { id: 'parts', text: 'Design-system parts and their options' },\n  ],\n  onSelect: (id) => ui.notice(id),\n});\n// `keep` steps are never shortened: the names give way, the chapter numbers stay whole.\nui.breadcrumbs(el.createDiv({ attr: { style: 'width: 16rem' } }), {\n  items: [\n    { id: 'book', text: 'The bicycle blender' },\n    { id: 'ch33', text: 'Ch 33', keep: true },\n    { id: 'place', text: \"Carl's Jug O' Boom\" },\n    { id: 'ch32', text: 'Ch 32', keep: true },\n  ],\n  onSelect: (id) => ui.notice(id),\n});\n// One step alone is the current page.\nui.breadcrumbs(el, { items: [{ id: 'home', text: 'Home' }] });", run: (ui, el) => {
 // One line: the last item is the current page, the earlier ones are buttons.
 const trail = [
   { id: 'agents', text: 'Agents' },
@@ -590,6 +590,16 @@ ui.breadcrumbs(el.createDiv({ attr: { style: 'width: 16rem' } }), {
     { id: 'build', text: 'Build apps and plugins' },
     { id: 'reference', text: 'Reference for authors' },
     { id: 'parts', text: 'Design-system parts and their options' },
+  ],
+  onSelect: (id) => ui.notice(id),
+});
+// `keep` steps are never shortened: the names give way, the chapter numbers stay whole.
+ui.breadcrumbs(el.createDiv({ attr: { style: 'width: 16rem' } }), {
+  items: [
+    { id: 'book', text: 'The bicycle blender' },
+    { id: 'ch33', text: 'Ch 33', keep: true },
+    { id: 'place', text: "Carl's Jug O' Boom" },
+    { id: 'ch32', text: 'Ch 32', keep: true },
   ],
   onSelect: (id) => ui.notice(id),
 });
