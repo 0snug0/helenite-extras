@@ -1,7 +1,7 @@
 // Parts that group content: cards, disclosure cards, key-value lists, code blocks, comment threads, and the parts for
 // collections with artwork and figures (media cards, ratings, stat tiles, headings, a month grid), and the parts that
 // change the layout as the panel is resized.
-import { ui } from 'helenite';
+import { ui, type DrawerHandle } from 'helenite';
 
 /** Returns what frees the page: the layouts watching its width. */
 export function drawCards(el: HTMLElement): () => void {
@@ -83,12 +83,32 @@ export function drawCards(el: HTMLElement): () => void {
   // A list and the shelf it opens: side by side, or one at a time with Back when the pane is narrow.
   const md = ui.masterDetail(ui.settings.section(el, 'List and item'), { onBack: () => md.setOpen(false) });
   for (const s of shelves) ui.listRow(md.master, { title: s.name, onClick: () => { md.detail.setText(s.name); md.setOpen(true); } });
+  // One thing from the page, at its right edge. A plugin passes its view as `page`, and closes it when the page goes.
+  let drawer: DrawerHandle | null = null;
+  const closeDrawer = () => {
+    drawer?.destroy();
+    drawer = null;
+  };
+  const opener = ui.button(ui.settings.section(el, 'Drawer'), {
+    text: 'About the reading list',
+    onClick: () => {
+      const close = () => {
+        closeDrawer();
+        opener.el.focus();
+      };
+      drawer = ui.drawer({ label: 'Reading list', page: el.parentElement!, onClose: close });
+      drawer.head.createDiv({ text: 'Reading list' });
+      ui.button(drawer.head, { variant: 'icon', icon: 'x', label: 'Close', onClick: close });
+      ui.keyValue(drawer.body, [{ key: 'Folder', value: 'Notes/Lists' }]);
+    },
+  });
   // The same watch on an element of your own, to change something without redrawing it.
   const status = ui.statusText(el, `Format: ${layout.format}`);
   const watch = ui.watchFormat(layout.el, (format) => status.setText(`Format: ${format}`));
   return () => {
     layout.stop();
     md.stop();
+    closeDrawer();
     watch.stop();
   };
 }
