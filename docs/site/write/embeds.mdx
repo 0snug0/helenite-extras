@@ -7,7 +7,7 @@ An embed shows something else inside the note you are writing: the text of anoth
 
 ## Where embeds are drawn
 
-Note and image embeds are drawn in **Live Preview**. App embeds are drawn in Live Preview and in Reading view. Put the cursor on an embed's line to see and edit its markdown. See [Editing modes](/write/editor).
+Note and image embeds are drawn in **Live Preview** (image embeds in Reading view too, with a plugin: see below). App embeds are drawn in Live Preview and in Reading view. Put the cursor on an embed's line to see and edit its markdown. See [Editing modes](/write/editor).
 
 ## Embed a note
 
@@ -35,7 +35,7 @@ Embed an image file from the vault the same way, with its extension.
 ![[diagram.png]]
 ```
 
-These image types are drawn: `png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`, `bmp` and `avif`. The file can be in any folder: see [Attachments](/write/attachments).
+These image types are drawn: `png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`, `bmp` and `avif`. The file can be in any folder: see [Attachments](/write/attachments). Reading view draws them with the **Pictures in notes** plugin from the [Community Hub](/build/community-hub), which also saves a picture you paste or drop into a note.
 
 For an image on the web, use a markdown image. This form is drawn in Reading view too.
 
@@ -87,7 +87,7 @@ This feature has no settings.
 
 ## Limits
 
-- **Reading view does not draw note or image embeds.** A `![[…]]` line shows nothing there. Web images written as `![alt](https://…)` and app embeds do show.
+- **Reading view does not draw note embeds**, and draws image embeds only with the Pictures in notes plugin. Web images written as `![alt](https://…)` and app embeds do show.
 - An embed with `#Heading` or `#^block` draws the whole note.
 - An embed cannot be resized: `![[diagram.png|300]]` does not set a width.
 - Audio, video and PDF files are not drawn as embeds.
