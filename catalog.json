@@ -129,6 +129,19 @@
       ]
     },
     {
+      "id": "linked-from",
+      "name": "Linked from",
+      "kind": "plugin",
+      "description": "A side pane with the tickets, notes and agent sessions that point at the note you have open.",
+      "author": "Helenite",
+      "path": "catalog/plugins/linked-from/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "media",
       "name": "Media",
       "kind": "app",
