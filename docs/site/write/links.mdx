@@ -112,6 +112,14 @@ When you rename or move a note in Helenite, every link to it is rewritten: wikil
 
 Rename from the [file explorer](/write/files) so that Helenite sees the change.
 
+## See what links to a note
+
+Install **Linked from** from the [plugin browser](/write/community-plugins), then run **Linked from: Show**. A pane in the right side bar follows the note you are in and lists:
+
+- **Tickets** whose documents include the note, each with its lane. A click opens the ticket. This needs the **Work queue** plugin.
+- **Notes** that link here, with the line each link is in. A click opens the note at that line.
+- **Sessions** in `Chats/` that link here, newest first.
+
 ## Settings
 
 | Setting | Where | Default |
@@ -122,7 +130,7 @@ Turn it off to leave links as they are when a note is renamed or moved.
 
 ## Limits
 
-- **There is no backlinks pane and no graph view.** Helenite tracks which notes link where, and plugins can read that, but no built-in view lists the notes that link to the one you are in.
+- **A list of backlinks comes from a plugin, and there is no graph view.** Without [Linked from](#see-what-links-to-a-note), no view lists the notes that link to the one you are in.
 - **Link suggestions come from a plugin.** Without [Link suggestions](#suggest-links-as-you-type), typing `[[` does not offer note names.
 - Wikilinks do not open with a click in Live Preview or Source mode.
 - Renaming a heading or changing a block id does not update the links that point at it.
