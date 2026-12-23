@@ -7,7 +7,17 @@ An attachment is any file in the vault that is not a note: an image, a PDF, a re
 
 ## Open it
 
-Attachments have no pane of their own. They appear in the [file explorer](/write/files) with their extension as a tag beside the name, such as `png` or `pdf`.
+Attachments appear in the [file explorer](/write/files) with their extension as a tag beside the name, such as `png` or `pdf`.
+
+With the **Picture and video viewer** plugin from the [Community Hub](/build/community-hub), a picture, video or sound file opens in a tab. Click it in the file explorer, or a link to it in a note.
+
+| Kind | Extensions | In the tab |
+| --- | --- | --- |
+| Picture | `png`, `jpg`, `jpeg`, `gif`, `webp`, `svg`, `bmp`, `avif` | Fits the tab. A click, or **Actual size** in the header, shows it full size, where you drag to move. |
+| Video | `mp4`, `webm`, `mov`, `m4v` | The usual play bar. It does not play by itself. |
+| Sound | `mp3`, `wav`, `m4a`, `ogg`, `flac` | The usual play bar. It does not play by itself. |
+
+**Previous in folder** and **Next in folder**, or the left and right arrow keys, step through the folder's other files of these kinds. **Back** returns to the one before. **Open in default app** is in More options. A file that cannot be decoded says so and offers the same button.
 
 ## Add a file to the vault
 
@@ -81,7 +91,7 @@ Two settings under **Settings → General** apply to attachments as they do to n
 
 - Pasting or dropping an image into a note does not save it to the vault. Helenite passes the paste to plugins and otherwise leaves it to the editor. Copy the file into the vault first, then embed it.
 - Dragging a file from Finder onto the file explorer does not import it.
-- Only notes and [data files](/write/data-files) have a viewer. Opening an image, a PDF, an audio file or a video from the file explorer shows an empty tab.
+- Without the Picture and video viewer plugin, only notes and [data files](/write/data-files) have a viewer: opening an image, an audio file or a video shows an empty tab. A PDF shows an empty tab either way.
 - Only images are drawn inside a note. An embed of a PDF, an audio file or a video is not played or paged: in Live Preview it shows a line saying the file could not be found, even though the file is there.
 - There is no command to list attachments that no note links to.
 
