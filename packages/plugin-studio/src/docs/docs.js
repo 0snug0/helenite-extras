@@ -701,6 +701,10 @@ export const GUIDES = [
 									"`ui.barChart`"
 								],
 								[
+									"What a change added to a text and removed from it, line by line",
+									"`ui.diff`"
+								],
+								[
 									"Things with a poster or cover (films, books)",
 									"`ui.mediaCard` in a `ui.mediaGrid`; the picture alone: `ui.artwork`"
 								],
@@ -899,6 +903,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "bar-chart",
 						"title": "Bar chart"
+					},
+					{
+						"kind": "section",
+						"id": "diff",
+						"title": "Added and removed lines"
 					},
 					{
 						"kind": "section",
@@ -1272,7 +1281,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowElement`, `ListRowPicture`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `Pane`, `PaneRegion`, `PaneOptions`, `PaneWatch`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`."
+						"text": "`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowElement`, `ListRowPicture`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `DiffLine`, `DiffLineKind`, `DiffOptions`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `Pane`, `PaneRegion`, `PaneOptions`, `PaneWatch`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`."
 					},
 					{
 						"text": "`inbox` is the embeddable Agent inbox, with its types `InboxItem`, `InboxFilter`, `InboxProvider`, `InboxKind`, `InboxMountOptions`, `InboxHandle`, `InboxOrigin`, `InboxSource`, `InboxAnswer`, `InboxRowAction` and `InboxAsk`. See [The inbox](../dev/plugins.md#the-inbox)."
@@ -2383,6 +2392,27 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-diff",
+				"title": "ui.diff",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "ui.diff(el, [\n  { kind: 'gap', count: 12 },\n  { kind: 'same', text: 'Friday: drive up' },\n  { kind: 'removed', text: 'Saturday: the long walk' },\n  { kind: 'added', text: 'Saturday: the museum first' },\n], { label: 'Changes to the plan' });",
+						"lang": "ts"
+					},
+					{
+						"text": "What a change did to a text, one row per line: added lines on a green wash with **+**, removed ones on a red wash with **−**, unchanged ones muted, so colour is never the only sign. A `gap` says how many unchanged lines are left out there. Lines are drawn as text, keep their spaces, wrap to the width there is, and are selected without their signs. It draws the lines you give it and does not compare texts itself. `limit` (200) is how many are drawn at first; a button under them draws as many again. `label` is the list's accessible name (\"Changed lines\")."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "diff",
+						"title": "Added and removed lines"
+					}
+				]
+			},
+			{
 				"id": "ui-keyvalue",
 				"title": "ui.keyValue",
 				"level": 3,
@@ -3060,7 +3090,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, composer, keyValue, codeBlock, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, composer, keyValue, codeBlock, diff, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open."
 					},
 					{
 						"text": "An app that inherits the theme (the default) gets the host's resolved theme variables on its frame's `body`, so they match the host exactly, and the theme's and snippets' CSS restyle the parts (see [STYLING.md](./STYLING.md)). The frame's page background always stays transparent, whatever a theme or snippet paints on `html` or `body`; to paint a background, style an element inside the app."
@@ -7365,6 +7395,41 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-diff-ui-diff",
+		"title": "ui.diff",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.diff(el, [\n  { kind: 'gap', count: 12 },\n  { kind: 'same', text: 'Friday: drive up' },\n  { kind: 'removed', text: 'Saturday: the long walk' },\n  { kind: 'added', text: 'Saturday: the museum first' },\n], { label: 'Changes to the plan' });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-diff",
+		"links": [
+			{
+				"kind": "section",
+				"id": "diff",
+				"title": "Added and removed lines"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-diff-ui-diff-app",
+		"title": "ui.diff",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { diff } from \"./ui-kit.js\";\n\ndiff(el, [\n  { kind: 'gap', count: 12 },\n  { kind: 'same', text: 'Friday: drive up' },\n  { kind: 'removed', text: 'Saturday: the long walk' },\n  { kind: 'added', text: 'Saturday: the museum first' },\n], { label: 'Changes to the plan' });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-diff",
+		"links": [
+			{
+				"kind": "section",
+				"id": "diff",
+				"title": "Added and removed lines"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-keyvalue-ui-keyvalue",
 		"title": "ui.keyValue",
 		"kind": "plugin",
@@ -8074,6 +8139,7 @@ export const DS_SECTIONS = {
 	"composer": "Composer",
 	"key-value": "Key-value lists",
 	"code-block": "Code blocks",
+	"diff": "Added and removed lines",
 	"meters": "Meters",
 	"bar-chart": "Bar chart",
 	"threads": "Comment threads",

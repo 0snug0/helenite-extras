@@ -730,6 +730,21 @@ ui.codeBlock(el, [
 const box = ui.field(el, { label: 'Snippet', fill: true });
 ui.textInput(box.control, { multiline: true, code: true, rows: 2, value: "ui.button(el, { text: 'Save' });" });
 } },
+{ id: "diff", title: "Added and removed lines", row: false, code: "// What a change did to some text. + and − say it as well as the colour; a gap stands for unchanged lines left out.\nui.diff(el, [\n  { kind: 'gap', count: 12 },\n  { kind: 'same', text: 'Friday: drive up, stop for lunch at the mill' },\n  { kind: 'removed', text: 'Saturday: the long walk, back by four' },\n  { kind: 'removed', text: 'Sunday: market, then home' },\n  { kind: 'added', text: 'Saturday: rain is likely, so the museum first, then the covered market, and the walk only if it has cleared by three' },\n  { kind: 'same', text: '' },\n  { kind: 'same', text: '    an indented line keeps its spaces' },\n], { label: 'Changes to the plan' });\n// A long one is drawn in parts: limit lines at first (200 unless you say), then as many again from the button.\nconst log = Array.from({ length: 12 }, (_, i) => ({ kind: 'added', text: 'Entry ' + (i + 1) }));\nui.diff(ui.card(el, { title: 'Harbour log' }).body, log, { limit: 5 });", run: (ui, el) => {
+// What a change did to some text. + and − say it as well as the colour; a gap stands for unchanged lines left out.
+ui.diff(el, [
+  { kind: 'gap', count: 12 },
+  { kind: 'same', text: 'Friday: drive up, stop for lunch at the mill' },
+  { kind: 'removed', text: 'Saturday: the long walk, back by four' },
+  { kind: 'removed', text: 'Sunday: market, then home' },
+  { kind: 'added', text: 'Saturday: rain is likely, so the museum first, then the covered market, and the walk only if it has cleared by three' },
+  { kind: 'same', text: '' },
+  { kind: 'same', text: '    an indented line keeps its spaces' },
+], { label: 'Changes to the plan' });
+// A long one is drawn in parts: limit lines at first (200 unless you say), then as many again from the button.
+const log = Array.from({ length: 12 }, (_, i) => ({ kind: 'added', text: 'Entry ' + (i + 1) }));
+ui.diff(ui.card(el, { title: 'Harbour log' }).body, log, { limit: 5 });
+} },
 { id: "pane-header", title: "Pane header", row: false, code: "let density = 'compact';\nconst pane = el.createDiv({ attr: { style: 'max-width: 320px' } });\nconst draw = () => {\n  pane.empty();\n  ui.paneHeader(pane, [ // placed first in the pane\n    { icon: 'search', label: 'Search', id: 'search', onClick: () => ui.notice('Search') },\n    { icon: 'plus', label: 'New chat', id: 'new', onClick: () => ui.notice('New chat') },\n    // switches the list between one line and two per row; redraw on change so its icon follows\n    ui.densityAction(density, (next) => { density = next; draw(); }),\n  ]);\n  const detailed = density === 'detailed';\n  ui.listRow(pane, { title: 'Fix the build', meta: '2m', sub: detailed ? 'helenite · main' : undefined, onClick: () => {} });\n  ui.listRow(pane, { title: 'Plan the release', meta: '1h', sub: detailed ? 'helenite · next' : undefined, onClick: () => {} });\n};\ndraw();", run: (ui, el) => {
 let density = 'compact';
 const pane = el.createDiv({ attr: { style: 'max-width: 320px' } });

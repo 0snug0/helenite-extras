@@ -417,6 +417,13 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-code-title` | The head's caption, muted small interface text, cut short with an ellipsis. |
 | `hel-code-copy` | The head's Copy icon button, at its end. |
 | `hel-code-block` | `ui.codeBlock`, a `<pre>` of source code (Finesse has none, so it is drawn from the tokens): the monospace font at `--font-ui-smaller` on the `--code-background` fill inside a hairline ring (`--hel-ring`, the accent focus ring `--hel-ring-focus` on keyboard focus), never wrapped (a long line scrolls sideways) and selectable. The rule is `pre.hel-code-block`, so a reading view's `pre` style does not wrap it. |
+| `hel-diff` | `ui.diff`: a list of lines, `--font-ui-small`. |
+| `hel-diff-lines` | The lines and gaps in it. |
+| `hel-diff-line` | One line: `is-added` (a wash of `--color-green-rgb`), `is-removed` (a wash of `--color-red-rgb`) or `is-same` (`--text-muted`). |
+| `hel-diff-sign` | The column with its + or −, left out of a selection. |
+| `hel-diff-text` | The line's text, with its spaces kept, wrapped anywhere. |
+| `hel-diff-gap` | "12 lines not changed", faint and small. |
+| `hel-diff-more` | The button that draws more of a long change. |
 
 ### Composer and key-value lists
 
