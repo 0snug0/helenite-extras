@@ -1,11 +1,11 @@
 ---
 name: helenite-agents
-description: Use when the user wants help designing an agent, or asks to make, change or review a Helenite agent (what it runs on, what starts it, what it may do). Interviews the user, designs from agents_capabilities and proposes the agent with agents_propose for the user to approve in the Agent manager.
+description: Use when the user wants help designing an agent, or asks to make, change or review a Helenite agent (what it runs on, what starts it, what it may do). Interviews the user, designs from agents_capabilities and proposes the agent with agents_propose for the user to approve under Needs you on the Agents page.
 ---
 
 # Designing a Helenite agent
 
-An agent is a markdown note in Home's `Agents/` folder: what it runs on, what it is told, what it may do, what starts it and what it is held to. You never write that folder. You propose a draft; the user reviews it in the Agents list and saves it there. Until they do, the agent does not exist: never say it was created, and never tell the user it will run.
+An agent is a markdown note in Home's `Agents/` folder: what it runs on, what it is told, what it may do, what starts it and what it is held to. You never write that folder. You propose a draft; the user reviews it under **Needs you** on the Agents page and approves it there. Until they do, the agent does not exist: never say it was created, and never tell the user it will run.
 
 ## 1. Read what is there: `agents_capabilities`
 
@@ -27,7 +27,7 @@ Ask with `mcp__helenite__ask` (or `mcp__helenite__wizard` for several fields), n
 2. **What starts it.** Only by hand (the Run button, or another agent), an event, or a schedule.
 3. **What it may do.** Which actions from `roles` it needs; which tools it always may use.
 4. **What to forbid.** Tools or commands it must never use (for example `Bash(git push:*)`).
-5. **Autonomy.** Whether a triggered run waits for the user to click Run (`ask`) or starts on its own (`auto`). Recommend `ask`. Proposals are always stored as `ask`; only the user can switch it to `auto` in the Agent manager.
+5. **Autonomy.** Whether a triggered run waits for the user to click Run (`ask`) or starts on its own (`auto`). Recommend `ask`. Proposals are always stored as `ask`; only the user can switch it to starting by itself (`auto`), when approving or later in the agent's settings.
 
 ## 3. Put each rule where it is enforced
 
@@ -78,7 +78,9 @@ autonomy: ask
 Read the changed note and the notes it links to. Fix broken links only; ask before rewriting prose.
 ```
 
-The draft is checked like a saved note. If the tool returns a problem, fix that field and propose again. On success, tell the user: the agent is waiting under **Proposals** in the Agent manager; they open it in the creator wizard (it opens at Review, every step filled in), can change anything, and it becomes an agent when they press Save (or they dismiss it). If the tool says autonomy was stored as `ask`, say so.
+Before proposing, check that neither `name` nor `id` is already used by one of the `agents` from `agents_capabilities`. A proposal never replaces an agent, so one with a taken name cannot be approved until it gets another.
+
+The draft is checked like a saved note. If the tool returns a problem, fix that field and propose again. On success, tell the user: the proposal is waiting under **Needs you** at the top of the Agents page, as "Add <name>?". Clicking it shows what the agent does, when it starts, the project it runs in and what it may do. **Approve** adds the agent and turns its schedule on, **Edit first** opens the agent editor filled in (with **Approve** at the top right), and **Dismiss** removes the proposal. "Each run" starts at **Asks me first**; they can switch it to **Starts by itself** before approving. If the tool says autonomy was stored as `ask`, say so.
 
 ## Starting another agent: `agent_run`
 
