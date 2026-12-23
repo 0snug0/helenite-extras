@@ -95,6 +95,8 @@ There is no call that reads a secret's value.
 
 The UI kit's `confirm`, `prompt`, `choose`, `form`, `menu` and `notice` build these specs for you. See [Design System](/build/design-system).
 
+A menu that `api.ui.menu` opens from a right-click also ends with Helenite's **New ticket about this** and **Start a session about this**, with the clicked element as context. Choosing one resolves `null`. A menu opened from a button does not have them. So there is no need to leave Shift + right-click free to keep them.
+
 ## Connectors, data, agents and other apps
 
 | Call | Needs |
