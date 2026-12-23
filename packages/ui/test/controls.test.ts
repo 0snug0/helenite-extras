@@ -98,6 +98,17 @@ describe("textInput", () => {
     expect(s.classList.contains("is-secret")).toBe(true);
     expect(textInput(host(), { type: "number" }).type).toBe("number");
   });
+
+  it("type date and month report YYYY-MM-DD and YYYY-MM", () => {
+    for (const [kind, value, next] of [["date", "2026-03-05", "2026-04-01"], ["month", "2026-03", "2026-04"]] as const) {
+      const onInput = vi.fn();
+      const i = textInput(host(), { type: kind, value, onInput });
+      expect(i.type).toBe(kind);
+      expect(i.value).toBe(value);
+      type(i, next);
+      expect(onInput).toHaveBeenCalledWith(next);
+    }
+  });
 });
 
 describe("textInput multiline", () => {
