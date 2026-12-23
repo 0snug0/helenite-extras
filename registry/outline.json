@@ -4,6 +4,7 @@
   "kind": "plugin",
   "description": "A side pane with the headings of the note you are in: it marks where you are and a click goes there.",
   "author": "Helenite",
+  "categories": ["Productivity"],
   "path": "catalog/plugins/outline/dist",
   "files": [
     "main.js",
