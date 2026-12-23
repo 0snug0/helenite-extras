@@ -293,7 +293,7 @@ declare module 'helenite/internal/ui/src/index' {
   export { choiceList } from "helenite/internal/ui/src/choice-list";
   export type { ChoiceOption, ChoiceListOptions, ChoiceListSingleOptions, ChoiceListMultiOptions, ChoiceListHandle } from "helenite/internal/ui/src/choice-list";
   export { listRow, listGroup } from "helenite/internal/ui/src/list-row";
-  export type { ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions } from "helenite/internal/ui/src/list-row";
+  export type { ListRowOptions, ListRowElement, ListRowPicture, ListRowAction, ListRowChip, ListGroupOptions } from "helenite/internal/ui/src/list-row";
   export { composer } from "helenite/internal/ui/src/composer";
   export type { ComposerOptions, ComposerHandle, ComposerField, ComposerAttachment, SlashCommand } from "helenite/internal/ui/src/composer";
   export { board } from "helenite/internal/ui/src/board";
@@ -1235,9 +1235,23 @@ declare module 'helenite/internal/ui/src/list-row' {
       /** The tooltip. Default: the text, so a cut chip can still be read. */
       title?: string;
   }
+  /** A small square picture at the start of a row: a person, a thing. Decoration, so say who or what it is in the title. */
+  export interface ListRowPicture {
+      /** The picture, filling the square and cropped from the top. Without one, or when it does not load, `icon` shows. */
+      url?: string;
+      /** Stands in on a quiet background: no picture, a hidden one, or one that has not arrived yet. */
+      icon: string;
+  }
+  /** What `listRow` returns. */
+  export type ListRowElement = HTMLElement & {
+      /** Puts the picture of a `picture` row in place later, or takes it away (`undefined`). The row itself is not redrawn. */
+      setPicture(url?: string): void;
+  };
   export interface ListRowOptions {
       title: string;
       icon?: string;
+      /** A small square picture in the place of `icon`. Set it later with the row's `setPicture`. */
+      picture?: ListRowPicture;
       /** Colour tone for the leading `icon` (`accent`, `success`, `warning`, `danger`). */
       iconTone?: Tone;
       /** Turns the leading `icon` slowly (for a running state, such as `loader-circle`). */
@@ -1286,7 +1300,7 @@ declare module 'helenite/internal/ui/src/list-row' {
       obsidianClass?: "tree-item" | "nav-file-title";
   }
   /** A row in a sidebar pane list. Returns the row. */
-  export function listRow(parent: HTMLElement, o: ListRowOptions): HTMLElement;
+  export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement;
   export interface ListGroupOptions {
       title: string;
       count?: number;

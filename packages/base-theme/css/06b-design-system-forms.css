@@ -277,6 +277,8 @@
 .hel-list-row-icon.is-danger { color: var(--text-error); }
 .hel-list-row-icon.is-spinning svg { animation: hel-spin 1.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .hel-list-row-icon.is-spinning svg { animation: none; } }
+.hel-list-row-picture { display: inline-flex; flex: none; align-items: center; justify-content: center; overflow: hidden; width: var(--size-4-9); height: var(--size-4-9); border-radius: var(--radius-s); background-color: var(--background-modifier-hover); color: var(--text-muted); }
+.hel-list-row-picture > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .hel-list-row > .hel-list-row-chevron { display: inline-flex; flex: none; margin-inline-start: auto; color: var(--text-faint); transition: transform 0.12s ease-in-out, color 0.12s ease-in-out; }
 .hel-list-row > .hel-list-row-chevron svg { width: var(--icon-xs); height: var(--icon-xs); }
 .hel-list-row:hover > .hel-list-row-chevron { color: var(--text-muted); transform: translateX(2px); }
@@ -289,6 +291,9 @@
 .hel-list-row:is(.has-sub, .has-chips) { display: grid; grid-template-columns: auto minmax(3em, 1fr) auto fit-content(40%) auto fit-content(50%) auto; column-gap: 0; row-gap: 1px; align-items: center; }
 .hel-list-row:is(.has-sub, .has-chips) > .hel-status-dot, .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-icon { grid-column: 1; grid-row: 1; margin-inline-end: var(--size-4-2); }
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-icon:has(+ .hel-status-dot) { grid-column: span 1 / 1; } /* with a dot too: a column of its own before the first line, so the dot keeps column 1 */
+.hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-picture { grid-column: 1; grid-row: 1 / span 2; margin-inline-end: var(--size-4-2); } /* beside both lines */
+.hel-list-row.has-sub.has-chips > .hel-list-row-picture { grid-row: 1 / span 3; }
+.hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-picture:has(+ .hel-status-dot) { grid-column: span 1 / 1; } /* as the icon: a column of its own before the dot */
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-title { grid-column: 2 / -1; grid-row: 1; margin-inline-end: 0; } /* the full width, so no blank strip beside it; an auto margin would size it to its text and stop the ellipsis */
 .hel-list-row:is(.has-sub, .has-chips):has(> .hel-list-row-tag, > .hel-list-row-status, > .hel-count-badge, > .hel-list-row-meta, > .hel-list-row-chevron) > .hel-list-row-title { grid-column: 2; }
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-tag { grid-column: 3; grid-row: 1; margin-inline-start: var(--size-4-2); }

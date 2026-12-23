@@ -212,3 +212,61 @@ describe("frame safety (list parts)", () => {
     for (const el of parent.querySelectorAll("*")) expect(el.ownerDocument).toBe(doc);
   });
 });
+
+describe("listRow picture", () => {
+  const box = (row: HTMLElement) => row.querySelector<HTMLElement>(".hel-list-row-picture")!;
+
+  it("draws the picture as decoration, in the icon's place", () => {
+    const row = listRow(host(), { title: "Ada", icon: "file-text", picture: { url: "ada.png", icon: "user" } });
+    expect(row.firstElementChild).toBe(box(row));
+    expect(box(row).getAttribute("aria-hidden")).toBe("true");
+    expect(box(row).querySelector("img")!.getAttribute("src")).toBe("ada.png");
+    expect(box(row).querySelector("img")!.getAttribute("alt")).toBe("");
+    expect(row.querySelector(".hel-list-row-icon")).toBeNull();
+  });
+
+  it("shows the icon without a picture, and takes one later without a new row", () => {
+    const onClick = vi.fn();
+    const row = listRow(host(), { title: "Ada", picture: { icon: "user" }, onClick });
+    const same = box(row);
+    expect(same.dataset.icon).toBe("user");
+    expect(same.querySelector("img")).toBeNull();
+    row.setPicture("ada.png");
+    const img = same.querySelector("img")!;
+    expect(img.getAttribute("src")).toBe("ada.png");
+    expect(same.classList.contains("has-image")).toBe(true);
+    row.setPicture("ada.png");
+    expect(same.querySelector("img")).toBe(img);
+    row.click();
+    expect(onClick).toHaveBeenCalled();
+    row.setPicture(undefined);
+    expect(same.querySelector("img")).toBeNull();
+    expect(same.classList.contains("has-image")).toBe(false);
+    expect(box(row)).toBe(same);
+  });
+
+  it("falls back to the icon when the picture does not load, but not for a replaced one", () => {
+    const row = listRow(host(), { title: "Ada", picture: { url: "old.png", icon: "user" } });
+    const old = box(row).querySelector("img")!;
+    row.setPicture("new.png");
+    old.dispatchEvent(new Event("error"));
+    expect(box(row).querySelector("img")!.getAttribute("src")).toBe("new.png");
+    box(row).querySelector("img")!.dispatchEvent(new Event("error"));
+    expect(box(row).querySelector("img")).toBeNull();
+    expect(box(row).dataset.icon).toBe("user");
+  });
+
+  it("comes first in a two-line row and keeps a long title whole in the tooltip", () => {
+    const title = "A very long name ".repeat(12).trim();
+    const row = listRow(host(), { title, sub: "Engineer", chips: ["x"], picture: { icon: "user" } });
+    expect(row.classList.contains("has-sub")).toBe(true);
+    expect(row.firstElementChild).toBe(box(row));
+    expect(row.title).toBe(title);
+  });
+
+  it("does nothing on a row without a picture", () => {
+    const row = listRow(host(), { title: "Plain" });
+    row.setPicture("x.png");
+    expect(row.querySelector("img")).toBeNull();
+  });
+});
