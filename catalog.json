@@ -78,6 +78,19 @@
       ]
     },
     {
+      "id": "link-suggestions",
+      "name": "Link suggestions",
+      "kind": "plugin",
+      "description": "Offers your notes when you type [[, and a note's headings after #. Finds a note by name or alias, and closes the brackets for you.",
+      "author": "Helenite",
+      "path": "catalog/plugins/link-suggestions/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "media",
       "name": "Media",
       "kind": "app",

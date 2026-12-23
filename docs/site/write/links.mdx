@@ -94,6 +94,18 @@ aliases:
 
 The [quick switcher](/write/quick-switcher) finds the note by any alias. A link does not: `[[Q1 plan]]` looks for a note with that file name. Link to the real name and show the alias instead: `[[Plan|Q1 plan]]`.
 
+## Suggest links as you type
+
+Install **Link suggestions** from the [plugin browser](/write/community-plugins). Then typing `[[` in a note offers your notes at the cursor, and narrows the list as you type.
+
+- A note is found by its name or an alias. Choosing an alias writes `[[Note|alias]]`.
+- Names that start with what you typed come first, then aliases, then other matches, then up to three agent sessions.
+- `↵` or `Tab` writes the link with the shortest unique name and closes the brackets.
+- With a note chosen, `#` lists its headings and `|` lets you type the text to show. `[[#` lists the headings of the note you are in.
+- With no match the list closes and what you typed stays.
+
+The list stays closed in code and after `![[`. It does not offer block links.
+
 ## Rename a note without breaking links
 
 When you rename or move a note in Helenite, every link to it is rewritten: wikilinks, markdown links, embeds and links inside properties. Each link keeps its style, its `#heading` or `#^block` part and its display text. Moving or renaming a folder updates the links to every note inside it.
@@ -111,7 +123,7 @@ Turn it off to leave links as they are when a note is renamed or moved.
 ## Limits
 
 - **There is no backlinks pane and no graph view.** Helenite tracks which notes link where, and plugins can read that, but no built-in view lists the notes that link to the one you are in.
-- **There is no link autocompletion.** Typing `[[` does not suggest note names. Type the name, or copy it from the quick switcher.
+- **Link suggestions come from a plugin.** Without [Link suggestions](#suggest-links-as-you-type), typing `[[` does not offer note names.
 - Wikilinks do not open with a click in Live Preview or Source mode.
 - Renaming a heading or changing a block id does not update the links that point at it.
 - Renaming a file outside Helenite, in Finder or with git, does not update links.
