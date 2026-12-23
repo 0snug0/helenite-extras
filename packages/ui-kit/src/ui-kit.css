@@ -126,6 +126,9 @@
 .hel-drawer-body { flex: 1; min-height: 0; overflow: auto; padding: var(--size-4-1) var(--size-4-4) var(--size-4-4); }
 /* A long text with no controls in it is a Tab stop of its own, for the arrow keys to scroll. */
 .hel-drawer-body:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+/* The edge a resizable drawer is dragged by. */
+.hel-drawer-resize { position: absolute; inset: 0 auto 0 0; z-index: 1; width: var(--size-4-2); cursor: col-resize; touch-action: none; outline: none; }
+.hel-drawer-resize:is(:hover, :focus-visible, .is-dragging) { box-shadow: inset 2px 0 0 var(--interactive-accent); }
 /* In a note the frame grows to the drawer's own height (up to the host's limit, past which the whole drawer scrolls). */
 [data-placement="embed"] .hel-drawer { overflow: auto; }
 [data-placement="embed"] .hel-drawer-body { flex: none; overflow: visible; }

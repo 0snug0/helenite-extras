@@ -135,6 +135,7 @@ export const CLASSES = [
 	"hel-drawer",
 	"hel-drawer-body",
 	"hel-drawer-head",
+	"hel-drawer-resize",
 	"hel-empty",
 	"hel-error",
 	"hel-error-text",

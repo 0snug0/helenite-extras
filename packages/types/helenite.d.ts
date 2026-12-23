@@ -2099,8 +2099,15 @@ declare module 'helenite/internal/ui/src/drawer' {
       label: string;
       /** Escape was pressed in the drawer and nothing in it used the key. The part does not close itself: call `destroy()`. */
       onClose: () => void;
-      /** The width beside the page, px. Default 400. */
+      /** The width beside the page, px. Default 400. With `resizable`, the width it opens at: pass the one you kept. */
       width?: number;
+      /**
+       * A handle on the left edge resizes it: drag, the Left and Right arrows, or a double-click for the default 400. The
+       * width runs from 400 to the pane's width less 360. No handle while the drawer covers the page.
+       */
+      resizable?: boolean;
+      /** A resize by the user ended at this width, px: keep it and pass it back as `width`. */
+      onResize?: (width: number) => void;
       /** From this width of the pane (px) the drawer sits beside the page; below it the drawer covers the page. Default 760. */
       besideFrom?: number;
       /**

@@ -6,6 +6,7 @@ const people = [
 ];
 let open = null;
 let from = null;
+let kept;
 const close = () => {
   open?.destroy(); // Escape and the × only ask: the part never closes itself
   open = null;
@@ -13,8 +14,9 @@ const close = () => {
 };
 const show = (p, link) => {
   from = link;
-  // Opening another replaces the first (in a plugin, pass page: this.contentEl)
-  open = ui.drawer({ label: p.name, onClose: close });
+  // Opening another replaces the first (in a plugin, pass page: this.contentEl).
+  // resizable: drag its left edge; keep what onResize gives and pass it back as width.
+  open = ui.drawer({ label: p.name, onClose: close, resizable: true, width: kept, onResize: (w) => (kept = w) });
   open.head.createDiv({ text: p.name }); // the title comes first, on as many lines as it needs
   ui.button(open.head, { variant: 'icon', icon: 'arrow-up-right', label: 'Open the full page', onClick: () => ui.notice(p.name) });
   ui.button(open.head, { variant: 'icon', icon: 'x', label: 'Close', onClick: close });
