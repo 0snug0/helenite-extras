@@ -1,4 +1,5 @@
 import { FOCUSABLE } from "./focusable";
+import { DRAWER_WIDTH, resizeHandle, type ResizeHandle } from "./drawer-resize";
 import { watchFormat } from "./format";
 import { make } from "./states";
 
@@ -7,8 +8,15 @@ export interface DrawerOptions {
   label: string;
   /** Escape was pressed in the drawer and nothing in it used the key. The part does not close itself: call `destroy()`. */
   onClose: () => void;
-  /** The width beside the page, px. Default 400. */
+  /** The width beside the page, px. Default 400. With `resizable`, the width it opens at: pass the one you kept. */
   width?: number;
+  /**
+   * A handle on the left edge resizes it: drag, the Left and Right arrows, or a double-click for the default 400. The
+   * width runs from 400 to the pane's width less 360. No handle while the drawer covers the page.
+   */
+  resizable?: boolean;
+  /** A resize by the user ended at this width, px: keep it and pass it back as `width`. */
+  onResize?: (width: number) => void;
   /** From this width of the pane (px) the drawer sits beside the page; below it the drawer covers the page. Default 760. */
   besideFrom?: number;
   /**
@@ -75,8 +83,16 @@ export function drawer(o: DrawerOptions): DrawerHandle {
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", o.label);
   el.tabIndex = -1;
-  const width = o.width ?? 400;
-  el.style.setProperty("--hel-drawer-width", `${width}px`);
+  // On <html>, so the body's own padding stays and a `height: 100%` chain keeps its height.
+  const room = inlineStyle(page ?? root, page ? "margin-right" : "padding-right");
+  let beside = true;
+  const draw = (width: number): void => {
+    el.style.setProperty("--hel-drawer-width", `${width}px`);
+    if (beside) room.set(`${width}px`);
+  };
+  const resize: ResizeHandle | null = o.resizable
+    ? resizeHandle(el, { width: o.width ?? DRAWER_WIDTH, pane: page ? host : root, draw: (w) => draw(w), onResize: o.onResize })
+    : null;
   const head = make(el, "div", ["hel-drawer-head"]);
   const body = make(el, "div", ["hel-drawer-body"]);
   // The slide runs once, on opening: not in place of another drawer, nor when a hidden view shows again.
@@ -87,8 +103,6 @@ export function drawer(o: DrawerOptions): DrawerHandle {
     });
   }
 
-  // On <html>, so the body's own padding stays and a `height: 100%` chain keeps its height.
-  const room = inlineStyle(page ?? root, page ? "margin-right" : "padding-right");
   const hostPosition = inlineStyle(host, "position");
   const rootHeight = inlineStyle(root, "min-height");
   let blocked: Element[] = [];
@@ -107,14 +121,14 @@ export function drawer(o: DrawerOptions): DrawerHandle {
     if (take) el.focus({ preventScroll: true });
   };
 
-  let beside = true;
   const apply = (next: boolean): void => {
     beside = next;
     el.dataset.layout = beside ? "beside" : "cover";
     release();
+    resize?.fit(!beside);
+    draw(resize?.width ?? o.width ?? DRAWER_WIDTH);
     if (beside) {
       el.removeAttribute("aria-modal");
-      room.set(`${width}px`);
     } else {
       el.setAttribute("aria-modal", "true");
       room.restore();
@@ -143,6 +157,19 @@ export function drawer(o: DrawerOptions): DrawerHandle {
     formats: { cover: 0, beside: o.besideFrom ?? 760 },
   });
 
+  let open = true;
+  // The pane's width also moves a resizable drawer's upper limit. On the next frame, as in watchFormat.
+  let queued = 0;
+  const limits = resize && win.ResizeObserver
+    ? new win.ResizeObserver(() => {
+        queued ||= win.requestAnimationFrame(() => {
+          queued = 0;
+          if (open) resize.fit(!beside);
+        });
+      })
+    : null;
+  limits?.observe(page ? host : root);
+
   const onKey = (e: KeyboardEvent): void => {
     if (e.defaultPrevented || e.isComposing) return;
     if (e.key === "Escape") {
@@ -153,10 +180,11 @@ export function drawer(o: DrawerOptions): DrawerHandle {
   };
   el.addEventListener("keydown", onKey);
 
-  let open = true;
   const destroy = (): void => {
     if (!open) return;
     open = false;
+    resize?.end();
+    limits?.disconnect();
     openOn.delete(key);
     watch.stop();
     sizes?.disconnect();

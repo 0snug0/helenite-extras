@@ -1,8 +1,9 @@
 // How the Settings gallery's demos become the Design System app's: what an app frame cannot draw is left out, the host
 // draws modals, menus and notices (so there is no `app` argument), and ui-kit's own parts get demos of their own.
 
-/** Gallery demos with no counterpart in a frame: plugin-only parts and Obsidian classes. `plugin-only` explains them. */
-export const PLUGIN_ONLY = ["settings", "settings-cards", "dialogs", "suggesters", "markdown-field"];
+/** Gallery demos with no counterpart in a frame: plugin-only parts and Obsidian classes. `plugin-only` explains them.
+ * `drawer` is drawn in a frame by the app's own demo below, which needs no `page`. */
+export const PLUGIN_ONLY = ["settings", "settings-cards", "dialogs", "suggesters", "markdown-field", "drawer"];
 
 /** Demos drawn in a wrapping row (buttons, badges and the like). */
 export const ROWS = new Set([
