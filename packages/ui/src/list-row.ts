@@ -83,6 +83,13 @@ export interface ListRowOptions {
   meta?: string;
   /** A second, faint line under the title (details). Gives the row two lines. */
   sub?: string;
+  /**
+   * The most lines `sub` may take (default 1); more text ends in an ellipsis. Above 1 the picture or icon stands at
+   * the top beside the title and `sub` is muted, to be read. A row with `actions` always keeps room for them.
+   */
+  subLines?: number;
+  /** The row's hover text. Default: the title. Pass the whole of a `sub` that may be cut. */
+  tooltip?: string;
   /** A small label after the title ("not installed"). */
   tag?: string;
   /** A toned badge with words after the title (a CI result, "Failing"). `title` is its tooltip, default the text. */
@@ -121,7 +128,7 @@ export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement 
   if (tree) row.classList.add("tree-item-self", "is-clickable");
   if (obsidian) row.classList.add("nav-file-title");
   if (o.active) row.classList.add("is-active");
-  row.title = o.title;
+  row.title = o.tooltip ?? o.title;
   row.setPicture = o.picture ? rowPicture(row, o.picture) : () => {};
   if (o.icon && !o.picture) {
     const icon = make(row, "span", ["hel-list-row-icon"]);
@@ -161,6 +168,11 @@ export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement 
   if (o.sub) {
     row.classList.add("has-sub");
     make(row, "div", ["hel-list-row-sub"], o.sub);
+    const lines = Math.floor(o.subLines ?? 1);
+    if (lines > 1) {
+      row.classList.add("has-sub-lines");
+      row.style.setProperty("--hel-list-row-sub-lines", String(lines));
+    }
   }
   if (chips.length) {
     row.classList.add("has-chips");
