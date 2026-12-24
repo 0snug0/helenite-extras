@@ -1,0 +1,11 @@
+{
+  "id": "feedback-inbox",
+  "name": "Feedback inbox",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Lists the bug reports and requests your agents file in your Helenite folder, and turns one into a work queue ticket in one click.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
