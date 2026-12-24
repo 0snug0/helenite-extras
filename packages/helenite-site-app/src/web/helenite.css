@@ -745,6 +745,8 @@ button { font: inherit; font-size: var(--font-ui-small); color: var(--text-norma
 button:where(:hover:not(:disabled)) { background: var(--interactive-hover); }
 button:disabled { opacity: 0.5; cursor: default; }
 input:focus, select:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -1px; }
+/* An icon with no size of its own from its part (a search result's) is the size the app shell gives one. */
+.svg-icon { width: var(--icon-size); height: var(--icon-size); stroke-width: var(--icon-stroke); }
 table { border-collapse: collapse; }
 th, td { padding: 4px 8px; text-align: left; border-bottom: 1px solid var(--background-modifier-border); }
 .menu { position: fixed; z-index: 50; }
@@ -830,7 +832,7 @@ body {
 .hel-segment-icon { display: inline-flex; align-items: center; }
 .hel-segment-icon > .svg-icon { width: var(--icon-size); height: var(--icon-size); stroke-width: var(--icon-stroke); }
 
-.hel-button.is-link { background: none; box-shadow: none; border: none; padding: 0; color: var(--text-accent); cursor: pointer; text-decoration: underline; }
+.hel-button.is-link { height: auto; background: none; box-shadow: none; border: none; padding: 0; color: var(--text-accent); cursor: pointer; text-decoration: underline; text-align: start; }
 .hel-button.is-link:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
 .hel-button[hidden] { display: none; }
 .hel-button.is-active { background-color: var(--hel-button-active-bg); color: var(--hel-button-active-fg); box-shadow: none; }
@@ -1393,6 +1395,8 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-list-row-icon.is-danger { color: var(--text-error); }
 .hel-list-row-icon.is-spinning svg { animation: hel-spin 1.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .hel-list-row-icon.is-spinning svg { animation: none; } }
+.hel-list-row-picture { display: inline-flex; flex: none; align-items: center; justify-content: center; overflow: hidden; width: var(--size-4-9); height: var(--size-4-9); border-radius: var(--radius-s); background-color: var(--background-modifier-hover); color: var(--text-muted); }
+.hel-list-row-picture > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .hel-list-row > .hel-list-row-chevron { display: inline-flex; flex: none; margin-inline-start: auto; color: var(--text-faint); transition: transform 0.12s ease-in-out, color 0.12s ease-in-out; }
 .hel-list-row > .hel-list-row-chevron svg { width: var(--icon-xs); height: var(--icon-xs); }
 .hel-list-row:hover > .hel-list-row-chevron { color: var(--text-muted); transform: translateX(2px); }
@@ -1405,6 +1409,9 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-list-row:is(.has-sub, .has-chips) { display: grid; grid-template-columns: auto minmax(3em, 1fr) auto fit-content(40%) auto fit-content(50%) auto; column-gap: 0; row-gap: 1px; align-items: center; }
 .hel-list-row:is(.has-sub, .has-chips) > .hel-status-dot, .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-icon { grid-column: 1; grid-row: 1; margin-inline-end: var(--size-4-2); }
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-icon:has(+ .hel-status-dot) { grid-column: span 1 / 1; } /* with a dot too: a column of its own before the first line, so the dot keeps column 1 */
+.hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-picture { grid-column: 1; grid-row: 1 / span 2; margin-inline-end: var(--size-4-2); } /* beside both lines */
+.hel-list-row.has-sub.has-chips > .hel-list-row-picture { grid-row: 1 / span 3; }
+.hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-picture:has(+ .hel-status-dot) { grid-column: span 1 / 1; } /* as the icon: a column of its own before the dot */
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-title { grid-column: 2 / -1; grid-row: 1; margin-inline-end: 0; } /* the full width, so no blank strip beside it; an auto margin would size it to its text and stop the ellipsis */
 .hel-list-row:is(.has-sub, .has-chips):has(> .hel-list-row-tag, > .hel-list-row-status, > .hel-count-badge, > .hel-list-row-meta, > .hel-list-row-chevron) > .hel-list-row-title { grid-column: 2; }
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-tag { grid-column: 3; grid-row: 1; margin-inline-start: var(--size-4-2); }
@@ -1412,7 +1419,13 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-chevron { grid-column: 7; grid-row: 1 / span 2; margin-inline-start: var(--size-4-2); }
 .hel-list-row-sub { grid-column: 2 / -1; grid-row: 2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-ui-smaller); color: var(--text-faint); }
 .hel-list-row:is(.has-sub, .has-chips):has(> .hel-list-row-chevron) > .hel-list-row-sub { grid-column: 2 / 7; }
-.hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-actions { grid-column: 2 / 7; grid-row: 2; align-self: center; justify-self: end; margin-block: -4px; background: inherit; } /* sits over the end of the details line when shown */
+.hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-actions { grid-column: 2 / 7; grid-row: 2; align-self: center; justify-self: end; margin-block: -4px; } /* at the end of the second line, which gives way to them when they show */
+.hel-list-row:is(.has-sub, .has-chips):is(:hover, :focus-within, .is-active) > .hel-list-row-sub, .hel-list-row.has-chips:not(.has-sub):is(:hover, :focus-within, .is-active) > .hel-list-row-chips { margin-inline-end: calc(var(--hel-list-row-action-count, 0) * (var(--icon-size) + var(--size-4-1) + var(--size-2-1)) + var(--size-4-1)); }
+/* A sub of several lines (subLines): clamped, muted to be read, the picture or icon at the top. Its buttons sit beside the first line and their room is always kept, so the text never rewraps under the pointer. */
+.hel-list-row.has-sub-lines > .hel-list-row-picture, .hel-list-row.has-sub-lines > .hel-list-row-icon { align-self: start; }
+.hel-list-row.has-sub-lines > .hel-list-row-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--hel-list-row-sub-lines); white-space: normal; overflow-wrap: anywhere; color: var(--text-muted); }
+.hel-list-row.has-sub.has-sub-lines > .hel-list-row-actions { align-self: start; margin-block: 0; }
+.hel-list-row.has-sub-lines:has(> .hel-list-row-actions) > .hel-list-row-sub { margin-inline-end: calc(var(--hel-list-row-action-count, 0) * (var(--icon-size) + var(--size-4-1) + var(--size-2-1)) + var(--size-4-1)); }
 .hel-list-row-meta { flex: 0 1 auto; min-width: 0; max-width: 50%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-ui-smaller); color: var(--text-faint); } /* gives way to the title */
 .hel-list-row:is(.has-sub, .has-chips) > .hel-list-row-meta { grid-column: 6; grid-row: 1; max-width: none; margin-inline-start: var(--size-4-2); } /* the fit-content column caps it; a percentage here would halve the column */
 .hel-list-row.has-sub.has-chips > .hel-list-row-chevron { grid-row: 1 / span 3; }
@@ -1427,7 +1440,7 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-list-row-chips > .hel-list-row-chips-more { flex: none; color: var(--text-muted); }
 .hel-list-row-actions { display: flex; flex: none; gap: var(--size-2-1); opacity: 0; }
 .hel-list-row:hover > .hel-list-row-actions, .hel-list-row:focus-within > .hel-list-row-actions, .hel-list-row.is-active > .hel-list-row-actions { opacity: 1; }
-.hel-list-row-actions > .hel-list-row-action { padding: var(--size-2-1); }
+.hel-list-row-actions > .hel-list-row-action { box-sizing: border-box; width: calc(var(--icon-size) + var(--size-4-1)); height: calc(var(--icon-size) + var(--size-4-1)); padding: 0; opacity: 1; color: var(--text-normal); }
 /* A group's header is the section label of Finesse's settings list: small, medium weight, muted, a little spaced. */
 .hel-list-group-header { display: flex; align-items: center; gap: var(--size-2-3); padding: var(--size-4-1) var(--size-4-2); border-radius: var(--hel-list-row-radius, var(--hel-control-radius, 6px)); font-size: var(--font-ui-smaller); font-weight: var(--font-medium, 500); letter-spacing: 0.02em; color: var(--text-muted); cursor: var(--cursor); transition: background-color 0.12s ease-in-out, color 0.12s ease-in-out; }
 .hel-list-group-header:hover { background-color: var(--background-modifier-hover); color: var(--text-normal); }
@@ -1456,6 +1469,8 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-composer > .hel-composer-host > :is(textarea, input), .hel-composer > .hel-composer-host > :is(textarea, input):is(:hover, :focus) { width: 100%; height: auto; margin: 0; padding: 0; border: 0; outline: none; background: transparent; box-shadow: none; font: inherit; color: inherit; resize: none; }
 .hel-composer > .hel-composer-host > textarea { min-height: calc(var(--hel-composer-rows, 3) * 1.5em); }
 .hel-composer > .hel-composer-host .cm-editor, .markdown-source-view.hel-markdown-field .cm-editor { height: auto; font-size: inherit; background: transparent; outline: none; }
+/* the app's editor has a flex basis of 0, which in the host's (or markdownField's) column would hold it at the resting height */
+.hel-composer > .hel-composer-host .cm-editor, .markdown-source-view.hel-markdown-field .cm-editor { flex: 1 0 auto; }
 .hel-composer > .hel-composer-host .cm-editor .cm-scroller, .markdown-source-view.hel-markdown-field .cm-editor .cm-scroller { height: auto; padding: 0; font-family: inherit; font-size: inherit; line-height: inherit; }
 .hel-composer > .hel-composer-host .cm-editor .cm-sizer, .hel-composer > .hel-composer-host .cm-editor .cm-contentContainer, .markdown-source-view.hel-markdown-field .cm-editor .cm-sizer, .markdown-source-view.hel-markdown-field .cm-editor .cm-contentContainer { max-width: none; margin: 0; padding: 0; }
 .hel-composer > .hel-composer-host .cm-editor .cm-content, .markdown-source-view.hel-markdown-field .cm-editor .cm-content { max-width: none; margin: 0; padding: 0; font-family: inherit; font-size: inherit; }
@@ -1480,10 +1495,10 @@ textarea.hel-input.is-code { width: 100%; padding: var(--size-4-3) var(--size-4-
 .hel-omnibox .hel-chip { flex: 0 0 auto; }
 .hel-omnibox-location { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; overflow: hidden; white-space: nowrap; }
 .hel-omnibox-location[hidden], .hel-omnibox-input[hidden], .hel-omnibox-list[hidden] { display: none; }
-input.hel-omnibox-input, input.hel-omnibox-input:hover, input.hel-omnibox-input:focus { flex: 1 1 auto; min-width: 0; height: auto; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: var(--font-ui-small); }
+input.hel-omnibox-input, input.hel-omnibox-input:hover, input.hel-omnibox-input:focus { flex: 1 1 auto; min-width: 0; height: auto; padding: 0; border: 0; background: transparent; box-shadow: none; font-size: var(--font-ui-small); text-overflow: ellipsis; }
 .hel-omnibox > .hel-omnibox-list.hel-popover { position: absolute; top: calc(100% + var(--size-2-3)); left: 0; right: 0; width: auto; max-width: none; max-height: min(70vh, calc(100vh - var(--header-height) * 3)); z-index: var(--layer-popover); cursor: default; }
 .hel-omnibox-list > .hel-popover-body { gap: 0; padding: var(--size-2-3); }
-.hel-omnibox-group { padding: var(--size-4-1) var(--size-4-2) var(--size-2-1); font-size: var(--font-ui-smaller); color: var(--text-muted); font-weight: var(--font-semibold); }
+.hel-omnibox-group { padding: var(--size-4-1) var(--size-4-2) var(--size-2-1); font-size: var(--font-ui-smaller); color: var(--text-muted); font-weight: var(--font-semibold); flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hel-omnibox-list .hel-list-row { padding: var(--size-2-3) var(--size-4-2); border-radius: var(--radius-s); cursor: pointer; }
 .hel-omnibox-list .hel-list-row.is-active { background-color: var(--background-modifier-hover); }
 .hel-omnibox-list .hel-list-row-meta { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1557,6 +1572,19 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .hel-code-head > .hel-code-copy { flex: none; }
 .hel-code-frame > pre.hel-code-block { margin: 0; border-radius: 0; background: none; box-shadow: none; }
 .hel-code-frame > pre.hel-code-block:focus-visible { box-shadow: none; outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+
+/* diff (ui.diff; Finesse has none, so it is drawn from the tokens): one row per line, its sign in a column of its own. The wash
+   is the callout's strength of the theme's red and green, with normal text on it. */
+.hel-diff { min-width: 0; color: var(--text-normal); font-size: var(--font-ui-small); line-height: var(--line-height-normal); }
+.hel-diff-line { display: flex; min-width: 0; }
+.hel-diff-line:focus { outline: none; }
+.hel-diff-sign { flex: none; box-sizing: border-box; width: 2em; padding: var(--size-2-1) 0; text-align: center; -webkit-user-select: none; user-select: none; }
+.hel-diff-text { flex: 1 1 auto; min-width: 0; min-height: calc(1em * var(--line-height-normal)); padding: var(--size-2-1) var(--size-2-3) var(--size-2-1) 0; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; -webkit-user-select: text; user-select: text; cursor: text; }
+.hel-diff-line.is-same { color: var(--text-muted); }
+.hel-diff-line.is-added { background: rgba(var(--color-green-rgb), 0.16); }
+.hel-diff-line.is-removed { background: rgba(var(--color-red-rgb), 0.14); }
+.hel-diff-gap { padding: var(--size-2-1) var(--size-2-3) var(--size-2-1) calc(2 * var(--font-ui-small)); color: var(--text-faint); font-size: var(--font-ui-smaller); }
+.hel-diff-more { margin-top: var(--size-4-2); }
 
 /* thread (Finesse has none, so it is drawn from the tokens): spaced entries and event lines; replies indent along a rail until a list is flat. */
 .hel-thread, .hel-thread-entry, .hel-thread-replies { display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; }
@@ -1643,10 +1671,10 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .hel-settings-card .setting-item { border-top: none; }
 .hel-settings-card > .hel-card-body { padding: 0; gap: 0; font-size: inherit; }
 /* narrow: the head row wraps, so the badge and controls drop under the description instead of being clipped; the icon
-   stays beside the name on its first line, and a long name wraps beside it */
-.hel-settings-card > .setting-item { flex-wrap: wrap; row-gap: var(--size-4-2); }
-.hel-settings-card > .setting-item > .setting-item-info { flex: 1 1 12rem; min-width: 0; }
-.hel-settings-card > .setting-item > .setting-item-control { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; min-width: 0; max-width: 100%; }
+   stays beside the name on its first line, and a long name wraps beside it. `is-wrapping` gives any settings row the same */
+.hel-settings-card > .setting-item, .setting-item.is-wrapping { flex-wrap: wrap; row-gap: var(--size-4-2); }
+.hel-settings-card > .setting-item > .setting-item-info, .setting-item.is-wrapping > .setting-item-info { flex: 1 1 12rem; min-width: 0; }
+.hel-settings-card > .setting-item > .setting-item-control, .setting-item.is-wrapping > .setting-item-control { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; min-width: 0; max-width: 100%; }
 .hel-settings-card > .setting-item > .setting-item-control > * { max-width: 100%; }
 .hel-settings-card .setting-item-name:has(> .hel-card-icon) { display: flex; align-items: flex-start; gap: var(--size-4-2); }
 .hel-settings-card .setting-item-name > .hel-card-icon { flex: none; }
@@ -1902,6 +1930,16 @@ body {
 .hel-toc button.hel-toc-item:not(.clickable-icon):focus-visible { box-shadow: var(--hel-ring-focus); }
 .hel-toc button.hel-toc-item.is-active:not(.clickable-icon) { background-color: var(--nav-item-background-active); color: var(--text-normal); }
 .hel-toc-item.is-active::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -1.5px; width: 2px; background-color: var(--text-normal); }
+.hel-toc-list > li[hidden] { display: none; }
+/* A group row: a chevron, then its text. It folds the deeper entries after it; the chevron turns while it is folded. */
+.hel-toc button.hel-toc-item.is-group:not(.clickable-icon) { display: flex; align-items: center; }
+.hel-toc-item.is-group > .hel-toc-text { flex: 1 1 auto; min-width: 0; }
+/* The chevron takes one indent, so a group's text lines up with the entries under it; its drawn stroke starts 3px into the icon's box, pulled back here to sit where plain text at the group's level starts. */
+.hel-toc-group-chevron { display: inline-flex; flex: none; align-items: center; width: var(--hel-toc-indent); color: var(--text-faint); }
+.hel-toc-group-chevron svg { flex: none; width: var(--icon-xs, 14px); height: var(--icon-xs, 14px); margin-inline-start: -3px; transition: transform 0.12s ease-in-out; }
+.hel-toc-item.is-group[aria-expanded="false"] > .hel-toc-group-chevron svg { transform: rotate(-90deg); }
+.hel-toc.is-ticks .hel-toc-group-chevron { display: none; } /* the ticks' list folds nothing */
+.hel-toc.is-ticks button.hel-toc-item.is-group:not(.clickable-icon) { cursor: default; background-color: transparent; color: var(--text-muted); }
 .hel-toc-empty { padding: var(--size-2-2) var(--size-4-3); color: var(--text-faint); }
 
 /* Ticks: the column a narrow page keeps, and the list it shows over the page while hovered or focused. */
@@ -1913,12 +1951,31 @@ body {
 .hel-toc.is-ticks > .hel-toc-panel { position: absolute; z-index: var(--layer-popover, 30); inset-block-start: 0; inset-inline-start: 0; box-sizing: border-box; width: var(--hel-toc-width); max-width: calc(100vw - var(--size-4-4)); max-height: min(70vh, calc(100vh - var(--size-4-4))); padding: var(--size-2-2) var(--size-2-2) var(--size-4-2); border-radius: var(--hel-menu-radius, 12px); background-color: var(--background-primary); box-shadow: var(--hel-ring-overlay, var(--shadow-l)); opacity: 0; pointer-events: none; transform: translateX(-4px); transition: opacity 0.12s ease-in-out 0.1s, transform 0.12s ease-in-out 0.1s; }
 .hel-toc.is-ticks:hover > .hel-toc-panel, .hel-toc.is-ticks:focus-within > .hel-toc-panel { opacity: 1; pointer-events: auto; transform: none; transition-delay: 0s; }
 @media (prefers-reduced-motion: reduce) {
-  .hel-toc-chevron, .hel-toc-item, .hel-toc-tick, .hel-toc.is-ticks > .hel-toc-panel { transition: none; }
+  .hel-toc-chevron, .hel-toc-group-chevron, .hel-toc-item, .hel-toc-tick, .hel-toc.is-ticks > .hel-toc-panel, .hel-breadcrumbs-link { transition: none; }
 }
 @media (forced-colors: active) {
   .hel-toc-tick, .hel-toc-item.is-active::before { background-color: CanvasText; }
   .hel-toc-tick.is-active, .hel-toc-item.is-active::before { background-color: Highlight; }
 }
+
+/* breadcrumbs (ui.breadcrumbs): where a page sits, on one line. Steps with a chevron between them; the last is the
+   current page in normal text and is not a button. The earlier steps give way first when the line is short (they shrink
+   a thousand times as readily), each down to an ellipsis, and only then is the current page cut. Tokens only. */
+.hel-breadcrumbs { box-sizing: border-box; min-width: 0; max-width: 100%; font-family: var(--font-interface); font-size: var(--font-ui-small); line-height: var(--line-height-tight); color: var(--text-muted); }
+.hel-breadcrumbs[hidden] { display: none; }
+.hel-breadcrumbs-list { display: flex; align-items: center; gap: var(--size-4-1); min-width: 0; margin: calc(-1 * var(--size-4-1)); padding: var(--size-4-1); overflow: hidden; list-style: none; white-space: nowrap; } /* the padding leaves room for a step's focus ring */
+.hel-breadcrumbs-item { display: flex; flex: 0 1000000000 auto; align-items: center; gap: var(--size-4-1); min-width: 2ch; margin: 0; padding: 0; }
+.hel-breadcrumbs-item + .hel-breadcrumbs-item { min-width: calc(2ch + var(--icon-xs, 14px) + var(--size-4-1)); }
+.hel-breadcrumbs-item.is-current { flex-shrink: 1; } /* against the earlier steps' 1e9 it loses nothing until they are at their minimum; a smaller ratio takes a fraction of a pixel, which draws an ellipsis */
+.hel-breadcrumbs-item.is-keep { flex-shrink: 0; }
+.hel-breadcrumbs-sep { display: inline-flex; flex: none; color: var(--text-faint); }
+.hel-breadcrumbs-sep svg { width: var(--icon-xs, 14px); height: var(--icon-xs, 14px); }
+.hel-breadcrumbs-step, .hel-breadcrumbs-current, .hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon) { all: unset; box-sizing: border-box; display: block; flex: 0 1 auto; min-width: 0; }
+.hel-breadcrumbs-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon) { border-radius: var(--radius-s); color: var(--text-muted); cursor: var(--cursor); transition: color 0.12s ease-in-out; }
+.hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon):hover { color: var(--text-normal); }
+.hel-breadcrumbs button.hel-breadcrumbs-link:not(.clickable-icon):focus-visible { box-shadow: var(--hel-ring-focus); }
+.hel-breadcrumbs-current { color: var(--text-normal); }
 
 /* chat (ui.chat): a conversation as bubbles. The reader's own messages on the end side in an accent tint, everyone
    else's on the start side with an avatar and a name; centred system lines, dividers and folds between them. */
@@ -1990,3 +2047,26 @@ button.hel-chat-quote:focus-visible { outline: 2px solid var(--interactive-accen
    to the theme's width or the viewport less 8 px, whichever is narrower; the code keeps it 4 px inside every edge. */
 .tooltip { position: fixed; z-index: var(--layer-tooltip, 70); box-sizing: border-box; background-color: var(--background-modifier-message); color: #eee; padding: var(--size-2-3) var(--size-4-2); border-radius: var(--radius-s); font-size: var(--font-ui-smaller); width: max-content; max-width: min(var(--tooltip-max-width, 280px), calc(100vw - 8px)); line-height: var(--line-height-tight); white-space: pre-line; overflow-wrap: anywhere; text-align: left; }
 .hel-tooltip { pointer-events: none; }
+
+/* Drawer (ui.drawer): a panel at the right edge of the pane. The part gives the page room beside it, or covers the page
+   in a narrow pane. ui-kit.css carries the same rules for apps on a Helenite older than the part: change both. */
+.hel-drawer { position: fixed; inset: 0 0 0 auto; z-index: var(--layer-sidedock, 10); box-sizing: border-box; width: var(--hel-drawer-width, 400px); display: flex; flex-direction: column; background: var(--background-primary); color: var(--text-normal); border-left: 1px solid var(--background-modifier-border); outline: none; }
+.hel-drawer[data-layout="cover"] { width: 100%; border-left: 0; }
+.hel-drawer.is-in-view { position: absolute; bottom: auto; }
+.hel-drawer.is-opening { animation: hel-drawer-in .2s ease-out; }
+.hel-drawer-head { flex: none; display: flex; align-items: flex-start; gap: var(--size-4-1); padding: var(--size-4-3) var(--size-4-3) var(--size-4-2) var(--size-4-4); }
+.hel-drawer-head:not(:has(> :not([hidden]))) { display: none; }
+.hel-drawer-head > :first-child { flex: 1; min-width: 0; margin: 0; font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
+.hel-drawer-body { flex: 1; min-height: 0; overflow: auto; padding: var(--size-4-1) var(--size-4-4) var(--size-4-4); }
+/* A long text with no controls in it is a Tab stop of its own, for the arrow keys to scroll. */
+.hel-drawer-body:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: -2px; }
+/* The edge a resizable drawer is dragged by. */
+.hel-drawer-resize { position: absolute; inset: 0 auto 0 0; z-index: 1; width: var(--size-4-2); cursor: col-resize; touch-action: none; outline: none; }
+.hel-drawer-resize:is(:hover, :focus-visible, .is-dragging) { box-shadow: inset 2px 0 0 var(--interactive-accent); }
+/* In a note the frame grows to the drawer's own height (up to the host's limit, past which the whole drawer scrolls). */
+[data-placement="embed"] .hel-drawer { overflow: auto; }
+[data-placement="embed"] .hel-drawer-body { flex: none; overflow: visible; }
+/* A frame lifted over the window for a dialog shows only the dialog. */
+.helenite-overlaid .hel-drawer { visibility: hidden; }
+@keyframes hel-drawer-in { from { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .hel-drawer.is-opening { animation: none; } }

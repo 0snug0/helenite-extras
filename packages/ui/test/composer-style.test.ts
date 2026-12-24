@@ -174,6 +174,10 @@ describe("composer around a custom input", () => {
     expect(rules).toContain("max-height: var(--hel-composer-thumb-size, 52px)");
   });
 
+  it("lets the editor grow with its text, up to the host's maximum", () => {
+    expect(css.split("\n")).toContain(`${H} .cm-editor, .markdown-source-view.hel-markdown-field .cm-editor { flex: 1 0 auto; }`);
+  });
+
   it("a textarea or input inside a wrapper gives up its own box too", () => {
     const own = css.split("\n").find((l) => l.startsWith(`${H} > :is(textarea, input), `)) ?? "";
     for (const part of ["border: 0", "background: transparent", "box-shadow: none", "padding: 0", "width: 100%"]) expect(own).toContain(part);
