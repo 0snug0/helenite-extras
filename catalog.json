@@ -2,6 +2,18 @@
   "version": 1,
   "entries": [
     {
+      "id": "code-colours",
+      "name": "Code colours",
+      "kind": "plugin",
+      "description": "Code in a note gets your theme's colours in Reading view, as it does while you edit. Nothing is loaded from the web.",
+      "author": "Helenite",
+      "path": "catalog/plugins/code-colours/dist",
+      "files": [
+        "main.js",
+        "manifest.json"
+      ]
+    },
+    {
       "id": "diagrams",
       "name": "Diagrams",
       "kind": "plugin",
