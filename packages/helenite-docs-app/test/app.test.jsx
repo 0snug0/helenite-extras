@@ -77,7 +77,7 @@ describe("Helenite Docs", () => {
 		expect(site.navigation.tabs.map((t) => [t.id, t.title, t.short])).toEqual([
 			["start", "Get started", "Start"], ["write", "Write", undefined], ["agents", "Agents", undefined], ["ship", "Plan and ship", "Ship"], ["build", "Build", undefined],
 		]);
-		expect(site.pages.length).toBe(84);
+		expect(site.pages.length).toBe(85);
 		for (const p of site.pages) {
 			expect(p.title, p.path).toBeTruthy();
 			expect(p.description, p.path).toBeTruthy();
