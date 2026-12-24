@@ -8,7 +8,7 @@ Helenite can use two things that run on your Mac instead of in the cloud. A help
 ## Open it
 
 - Helper model: open **Settings**, switch to **You**, open **Claude & harnesses** and find **Local model**. Setup also has a **Local model** step.
-- Speech: the **Dictate** and **Read aloud** buttons are in the New session box (`Cmd+Shift+N`).
+- Speech: **Dictate** is in the New session box (`Cmd+Shift+N`) and in a session's message box. **Read aloud** is in the New session box only.
 - Log: run **Local model log: Show** from the [command palette](/write/command-palette). It opens in the right sidebar.
 
 ## Turn on the helper model
@@ -47,9 +47,9 @@ The Local model log lists every call: who asked, the question, the answer and wh
 
 Each call is also saved as a session note with `profile: local-model`. These notes are records: they cannot be resumed. See [Session notes](/agents/session-notes).
 
-## Dictate a prompt
+## Dictate a prompt or a message
 
-1. Open the New session box.
+1. Open the New session box, or a session's [chat](/agents/chat).
 2. Click **Dictate** (the microphone). The first time, the speech model for your language is downloaded once.
 3. Speak. The box shows "Listening…" and fills with your words.
 4. Click the button again to finish.
@@ -80,7 +80,7 @@ Speech has no settings.
 ## Limits
 
 - Dictation needs macOS 26 or later.
-- Dictation and read aloud are in the New session box only, not in a session's chat box.
+- Read aloud is in the New session box only.
 - The helper is not a general model: it cannot write, summarize or run tools.
 - A [reusable agent](/agents/reusable) that runs on **Local model (KEV)** only decides, and cannot have triggers.
 - Helenite does not download models. You add them with Ollama or LM Studio.
