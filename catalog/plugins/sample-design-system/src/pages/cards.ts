@@ -1,4 +1,4 @@
-// Parts that group content: cards, disclosure cards, key-value lists, code blocks, comment threads, and the parts for
+// Parts that group content: cards, disclosure cards, key-value lists, code blocks, changed lines, comment threads, and the parts for
 // collections with artwork and figures (media cards, ratings, stat tiles, headings, a month grid), and the parts that
 // change the layout as the panel is resized.
 import { ui, type DrawerHandle } from 'helenite';
@@ -33,6 +33,13 @@ export function drawCards(el: HTMLElement): () => void {
   });
 
   ui.codeBlock(ui.settings.section(el, 'Code block'), "const card = ui.card(el, { title: 'Reading list', icon: 'file-text' });\nui.statusText(card.body, 'Synced a minute ago', 'success');", { label: 'Card code' });
+
+  ui.diff(ui.settings.section(el, 'Changed lines'), [
+    { kind: 'gap', count: 4 },
+    { kind: 'same', text: '## Reading list' },
+    { kind: 'removed', text: 'Two notes to read.' },
+    { kind: 'added', text: 'Three notes to read.' },
+  ], { label: 'Changes to the reading list' });
 
   const heading = ui.sectionHeading(el, { title: 'Collection', extra: '3 items', level: 3 });
   ui.button(heading.actions, { text: 'Refresh', onClick: () => void ui.notice('Up to date') });
