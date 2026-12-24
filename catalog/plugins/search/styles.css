@@ -2,10 +2,21 @@
 .search-view-top { flex: none; display: flex; align-items: center; gap: var(--size-4-1); padding: var(--size-4-3) var(--search-view-side) var(--size-4-2); }
 .search-view-top > .search-input-container { flex: 1; min-width: 0; }
 .search-view-icons { flex: none; display: flex; gap: var(--size-2-1); }
-.search-view-body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--search-view-side) var(--size-4-3); }
+.search-view-body { flex: 1; min-height: 0; container-type: size; overflow-y: auto; padding: 0 var(--search-view-side) var(--size-4-3); }
 .search-view-summary { margin-bottom: var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-small); }
 .search-view-hit { padding: var(--size-2-2) var(--size-4-2) var(--size-2-2) var(--size-4-6); border-radius: var(--radius-s); color: var(--text-muted); font-size: var(--font-ui-small); line-height: var(--line-height-tight); overflow-wrap: anywhere; cursor: var(--cursor); }
 .search-view-hit:hover { background: var(--background-modifier-hover); }
-.search-view-hit:focus-visible { outline: none; box-shadow: var(--hel-ring-focus); }
-.search-view-hit mark { background: var(--text-highlight-bg); color: var(--text-normal); border-radius: var(--radius-s); }
+.search-view-hit:focus-visible, .search-view-message:focus-visible { outline: none; box-shadow: var(--hel-ring-focus); }
+.search-view-hit mark, .search-view-message mark { background: var(--text-highlight-bg); color: var(--text-normal); border-radius: var(--radius-s); }
 .search-view-more { padding-left: var(--size-4-6); }
+.search-view-hit.is-said { display: flex; align-items: flex-start; gap: var(--size-4-2); }
+.search-view-hit.is-said > :last-child { min-width: 0; }
+.search-view-who { flex: none; display: flex; align-items: center; height: calc(1em * var(--line-height-tight)); color: var(--text-faint); --icon-size: var(--icon-xs); }
+.search-view-message { margin: var(--size-2-1) var(--size-4-2) var(--size-4-2) var(--size-4-6); padding: var(--size-4-2) var(--size-4-3); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); font-size: var(--font-ui-small); line-height: var(--line-height-normal); overflow-wrap: anywhere; cursor: var(--cursor); }
+/* A long message scrolls in its own box, so its icons and the next results stay near. */
+.search-view-message-text { max-height: 60cqh; overflow-y: auto; user-select: text; }
+.search-view-message-text > * { margin: 0 0 var(--size-4-2); white-space: pre-wrap; }
+.search-view-message-text > .is-heading { font-weight: var(--font-semibold); }
+.search-view-message-text > pre { padding: var(--size-4-2); border-radius: var(--radius-s); background: var(--code-background); font-family: var(--font-monospace); font-size: var(--font-ui-smaller); }
+.search-view-message-foot { display: flex; align-items: center; gap: var(--size-2-1); color: var(--text-faint); }
+.search-view-message-when { flex: 1; min-width: 0; margin-inline-start: var(--size-2-1); }
