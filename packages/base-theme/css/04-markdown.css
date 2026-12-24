@@ -146,6 +146,8 @@ input[type=checkbox].task-list-item-checkbox:checked::after {
   margin: 0 0 var(--p-spacing); overflow-x: auto; white-space: var(--code-white-space);
 }
 .markdown-rendered pre code { padding: 0; background: none; font-size: var(--code-size); }
+/* An empty block keeps one line, so its Copy button is not clipped. */
+.markdown-rendered pre > code:empty { display: block; min-height: 1lh; }
 .copy-code-button {
   position: absolute; top: var(--size-4-2); right: var(--size-4-2); display: flex;
   font-size: var(--font-ui-smaller); color: var(--text-muted); background: transparent; border: 0; padding: var(--size-2-2) var(--size-2-3);
