@@ -71,7 +71,7 @@ A change to any key in this table asks the user to approve the app again.
 | `data` | Data contract ids the app reads through `api.data`. |
 | `browser` | Ids of saved browser actions the app may run with `api.browser.run`. |
 | `agent` | `true` to use `api.agent.ask` and `api.agent.complete`. |
-| `pictures` | `true` to use `api.agent.picture`, which uses the limits of your Antigravity plan. |
+| `pictures` | `true` to use `api.agent.picture`, which uses the limits of your Antigravity plan and sends it the words and pictures the app picks. |
 | `inbox` | `{ kinds: [...] }`, at least one kind: an id, or `{ id, label, icon }`. The kinds of item the app may put in the Inbox. |
 | `code` | `true` to let the app import modules it builds while it runs (`blob:` modules). |
 | `jobs` | Background jobs: `id`, `entry`, `every` (such as `30m`), `timeout` (default `120s`), `description`. |

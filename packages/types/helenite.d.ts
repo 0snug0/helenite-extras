@@ -9,11 +9,11 @@ declare module 'helenite' {
   export const ui: typeof heleniteModule.ui;
   /** What waits on the user: mount it cut down to your own items, or publish your own kinds of item to it. */
   export const inbox: typeof heleniteModule.inbox;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
-  import { avatar, badge, barChart, board, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, chat, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
+  import { avatar, badge, barChart, board, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, chat, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -28,7 +28,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { scopeBar } from 'helenite/internal/obsidian-api/src/ui/scope-bar';
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
   import { inbox } from 'helenite/internal/obsidian-api/src/inbox';
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, } from 'helenite/internal/ui/src/index';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, } from 'helenite/internal/ui/src/index';
   export type { ConfirmOptions, PromptOptions, ChooseOptions, FormOptions } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   export type { DialogOptions, DialogAction, DialogContext, DialogSidePanel } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   export type { MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -81,6 +81,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       markdownField: typeof markdownField;
       keyValue: typeof keyValue;
       codeBlock: typeof codeBlock;
+      diff: typeof diff;
       meter: typeof meter;
       barChart: typeof barChart;
       chat: typeof chat;
@@ -178,6 +179,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           markdownField: typeof markdownField;
           keyValue: typeof keyValue;
           codeBlock: typeof codeBlock;
+          diff: typeof diff;
           meter: typeof meter;
           barChart: typeof barChart;
           chat: typeof chat;
@@ -316,6 +318,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { ThreadOptions, Thread, ThreadEntry } from "helenite/internal/ui/src/thread";
   export { codeBlock } from "helenite/internal/ui/src/code-block";
   export type { CodeBlockOptions } from "helenite/internal/ui/src/code-block";
+  export { diff } from "helenite/internal/ui/src/diff";
+  export type { DiffLine, DiffLineKind, DiffOptions } from "helenite/internal/ui/src/diff";
   export { artwork, mediaGrid, mediaCard } from "helenite/internal/ui/src/media";
   export type { ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle } from "helenite/internal/ui/src/media";
   export { figures, rating, statTiles, sectionHeading } from "helenite/internal/ui/src/figures";
@@ -1683,6 +1687,13 @@ declare module 'helenite/internal/ui/src/omnibox' {
   export interface OmniboxScope {
       id: string;
       label: string;
+      /** The hint in the empty box, and the box's accessible name, while this chip is on. */
+      placeholder?: string;
+  }
+  /** What a scoped search that found nothing shows: a line saying so, and the text of the row that searches everything. */
+  export interface OmniboxNoResults {
+      message: string;
+      action: string;
   }
   export interface OmniboxOptions<R extends OmniboxRow = OmniboxRow> {
       /** The icon at rest (the tab's: a file, a globe, an app's). It becomes `search` while the box is open. */
@@ -1695,6 +1706,11 @@ declare module 'helenite/internal/ui/src/omnibox' {
       prefixScopes?: Record<string, OmniboxScope>;
       /** Asked for results whenever the text or scope changes, and when the box opens: answer with `setResults`. */
       onQuery: (query: string, scope: OmniboxScope | null) => void;
+      /**
+       * Asked when `setResults` has no rows for a scoped box with text. The row it names is active; picking it drops the
+       * chip, keeps the text and asks again. `null` hides the list, as without it.
+       */
+      noResults?: (query: string, scope: OmniboxScope) => OmniboxNoResults | null;
       /** A row was picked (Enter or click). The box closes first. */
       onChoose: (row: R, evt: KeyboardEvent | MouseEvent) => void;
       /** The box opened or closed (Escape, a click elsewhere, a pick). */
@@ -1720,7 +1736,7 @@ declare module 'helenite/internal/ui/src/omnibox' {
       isOpen(): boolean;
       scope(): OmniboxScope | null;
       setScope(scope: OmniboxScope | null): void;
-      /** Draws the result list; with no rows, the list is not shown. The first row is active. */
+      /** Draws the result list, its first row active. With no rows the list is not shown, unless `noResults` answers. */
       setResults(groups: OmniboxGroup<R>[]): void;
   }
   /**
@@ -1772,6 +1788,30 @@ declare module 'helenite/internal/ui/src/code-block' {
    * `textContent`. With a `title` or `onCopy` the `<pre>` sits in a frame (`hel-code-frame`) under a head that holds them.
    */
   export function codeBlock(parent: HTMLElement, code: string, o?: CodeBlockOptions): HTMLPreElement;
+}
+
+declare module 'helenite/internal/ui/src/diff' {
+  export type DiffLineKind = "same" | "added" | "removed";
+  /** One line of text, or how many unchanged lines are left out at this place. */
+  export type DiffLine = {
+      kind: DiffLineKind;
+      text: string;
+  } | {
+      kind: "gap";
+      count: number;
+  };
+  export interface DiffOptions {
+      /** The list's accessible name. Default "Changed lines". */
+      label?: string;
+      /** How many lines are drawn at first; a button under them draws as many again. Default 200. */
+      limit?: number;
+  }
+  /**
+   * The lines a change added and removed, with the unchanged ones around them. A line carries + or − as well as its
+   * colour, wraps to the width there is, and can be selected without its sign. It draws what it is given: finding what
+   * changed is the caller's job.
+   */
+  export function diff(parent: HTMLElement, all: readonly DiffLine[], o?: DiffOptions): HTMLElement;
 }
 
 declare module 'helenite/internal/ui/src/media' {

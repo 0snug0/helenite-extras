@@ -21,6 +21,14 @@ export interface OmniboxGroup<R extends OmniboxRow = OmniboxRow> {
 export interface OmniboxScope {
   id: string;
   label: string;
+  /** The hint in the empty box, and the box's accessible name, while this chip is on. */
+  placeholder?: string;
+}
+
+/** What a scoped search that found nothing shows: a line saying so, and the text of the row that searches everything. */
+export interface OmniboxNoResults {
+  message: string;
+  action: string;
 }
 
 export interface OmniboxOptions<R extends OmniboxRow = OmniboxRow> {
@@ -34,6 +42,11 @@ export interface OmniboxOptions<R extends OmniboxRow = OmniboxRow> {
   prefixScopes?: Record<string, OmniboxScope>;
   /** Asked for results whenever the text or scope changes, and when the box opens: answer with `setResults`. */
   onQuery: (query: string, scope: OmniboxScope | null) => void;
+  /**
+   * Asked when `setResults` has no rows for a scoped box with text. The row it names is active; picking it drops the
+   * chip, keeps the text and asks again. `null` hides the list, as without it.
+   */
+  noResults?: (query: string, scope: OmniboxScope) => OmniboxNoResults | null;
   /** A row was picked (Enter or click). The box closes first. */
   onChoose: (row: R, evt: KeyboardEvent | MouseEvent) => void;
   /** The box opened or closed (Escape, a click elsewhere, a pick). */
@@ -61,7 +74,7 @@ export interface OmniboxHandle<R extends OmniboxRow = OmniboxRow> {
   isOpen(): boolean;
   scope(): OmniboxScope | null;
   setScope(scope: OmniboxScope | null): void;
-  /** Draws the result list; with no rows, the list is not shown. The first row is active. */
+  /** Draws the result list, its first row active. With no rows the list is not shown, unless `noResults` answers. */
   setResults(groups: OmniboxGroup<R>[]): void;
 }
 
@@ -84,8 +97,11 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
   input.type = "text";
   input.spellcheck = false;
   input.autocomplete = "off";
-  input.placeholder = placeholder;
-  input.setAttribute("aria-label", o.label ?? placeholder);
+  const hint = (scope: OmniboxScope | null) => {
+    input.placeholder = scope?.placeholder ?? placeholder;
+    input.setAttribute("aria-label", scope?.placeholder ?? o.label ?? placeholder);
+  };
+  hint(null);
   input.setAttribute("role", "combobox");
   input.setAttribute("aria-autocomplete", "list");
   input.setAttribute("aria-expanded", "false");
@@ -100,8 +116,10 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
   let restIcon = o.icon;
   let opened = false;
   let current: OmniboxScope | null = null;
-  let rows: { row: R; el: HTMLElement }[] = [];
+  let rows: { el: HTMLElement; pick: (evt: KeyboardEvent | MouseEvent) => void }[] = [];
   let active = -1;
+  /** The list shows the no-match line: it names the scope, so it goes when the scope does. */
+  let noMatch = false;
 
   const drawIcon = (name: string) => {
     iconEl.replaceChildren();
@@ -138,15 +156,72 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
 
   const setScope = (scope: OmniboxScope | null) => {
     current = scope;
+    hint(scope);
+    if (noMatch) {
+      reset();
+      show();
+    }
     chipSlot.replaceChildren();
-    if (scope) chip(chipSlot, scope.label, { tone: "accent", onRemove: () => { setScope(null); input.focus(); ask(); } });
+    if (scope) chip(chipSlot, scope.label, { tone: "accent", onRemove: () => widen() });
   };
 
-  const choose = (i: number, evt: KeyboardEvent | MouseEvent) => {
-    const hit = rows[i];
-    if (!hit) return;
-    close();
-    o.onChoose(hit.row, evt);
+  const reset = () => {
+    body.replaceChildren();
+    rows = [];
+    active = -1;
+    noMatch = false;
+  };
+
+  const show = () => {
+    const some = opened && rows.length > 0;
+    listEl.hidden = !some;
+    input.setAttribute("aria-expanded", String(some));
+    if (some) {
+      place();
+      setActive(0);
+    } else input.removeAttribute("aria-activedescendant");
+  };
+
+  const addRow = (row: OmniboxRow, pick: (evt: KeyboardEvent | MouseEvent) => void) => {
+    const i = rows.length;
+    const r = make(body, "div", ["hel-list-row"]);
+    r.id = `${id}-row-${i}`;
+    r.setAttribute("role", "option");
+    r.setAttribute("aria-selected", "false");
+    r.title = row.title;
+    if (row.icon) {
+      const ic = make(r, "span", ["hel-list-row-icon"]);
+      ic.setAttribute("aria-hidden", "true");
+      renderIcon(ic, row.icon);
+    }
+    make(r, "div", ["hel-list-row-title"], row.title);
+    if (row.hotkey) make(make(r, "div", ["hel-list-row-meta"]), "kbd", ["suggestion-hotkey"], row.hotkey);
+    else if (row.meta) make(r, "div", ["hel-list-row-meta"], row.meta);
+    r.addEventListener("mousemove", () => { if (active !== i) setActive(i); });
+    r.addEventListener("click", (e) => pick(e));
+    rows.push({ el: r, pick });
+  };
+
+  const heading = (text: string) => {
+    const h = make(body, "div", ["hel-omnibox-group"], text);
+    h.setAttribute("role", "presentation");
+    return h;
+  };
+
+  /** The no-match row: the chip goes, the text stays and is asked for again. */
+  const widen = () => {
+    setScope(null);
+    input.focus();
+    ask();
+  };
+
+  const addNoResults = () => {
+    const query = input.value.trim();
+    const none = opened && current && query ? o.noResults?.(query, current) : null;
+    if (!none) return;
+    noMatch = true;
+    heading(none.message).title = none.message;
+    addRow({ title: none.action, icon: "search" }, widen);
   };
 
   const close = () => {
@@ -203,7 +278,7 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
     } else if (e.key === "Enter") {
       e.preventDefault();
       e.stopPropagation();
-      choose(Math.max(active, 0), e);
+      rows[Math.max(active, 0)]?.pick(e);
     } else if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
@@ -230,39 +305,19 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
       if (opened) ask();
     },
     setResults: (groups) => {
-      body.replaceChildren();
-      rows = [];
-      active = -1;
+      reset();
       for (const g of groups) {
         if (!g.rows.length) continue;
-        if (g.title) make(body, "div", ["hel-omnibox-group"], g.title).setAttribute("role", "presentation");
+        if (g.title) heading(g.title);
         for (const row of g.rows) {
-          const i = rows.length;
-          const r = make(body, "div", ["hel-list-row"]);
-          r.id = `${id}-row-${i}`;
-          r.setAttribute("role", "option");
-          r.setAttribute("aria-selected", "false");
-          r.title = row.title;
-          if (row.icon) {
-            const ic = make(r, "span", ["hel-list-row-icon"]);
-            ic.setAttribute("aria-hidden", "true");
-            renderIcon(ic, row.icon);
-          }
-          make(r, "div", ["hel-list-row-title"], row.title);
-          if (row.hotkey) make(make(r, "div", ["hel-list-row-meta"]), "kbd", ["suggestion-hotkey"], row.hotkey);
-          else if (row.meta) make(r, "div", ["hel-list-row-meta"], row.meta);
-          r.addEventListener("mousemove", () => { if (active !== i) setActive(i); });
-          r.addEventListener("click", (e) => choose(i, e));
-          rows.push({ row, el: r });
+          addRow(row, (evt) => {
+            close();
+            o.onChoose(row, evt);
+          });
         }
       }
-      const show = opened && rows.length > 0;
-      listEl.hidden = !show;
-      input.setAttribute("aria-expanded", String(show));
-      if (show) {
-        place();
-        setActive(0);
-      } else input.removeAttribute("aria-activedescendant");
+      if (!rows.length) addNoResults();
+      show();
     },
   };
   return handle;

@@ -103,6 +103,67 @@ describe("omnibox", () => {
     expect(box.el.querySelector(".hel-chip-remove")!.getAttribute("aria-label")).toBe("Remove Notes");
   });
 
+  it("takes the hint and accessible name of its chip, and gets its own back without it", () => {
+    const box = omnibox(host(), { icon: "file", label: "Address", onQuery: () => {}, onChoose: () => {} });
+    box.open({ scope: { id: "commands", label: "Commands", placeholder: "Find a command" } });
+    expect(box.input.placeholder).toBe("Find a command");
+    expect(box.input.getAttribute("aria-label")).toBe("Find a command");
+    (box.el.querySelector(".hel-chip-remove") as HTMLElement).click();
+    expect(box.input.placeholder).toBe("Search or enter address");
+    expect(box.input.getAttribute("aria-label")).toBe("Address");
+  });
+
+  const commands = { id: "commands", label: "Commands" };
+  const noResults = (q: string) => ({ message: `No command matches “${q}”`, action: `Search everything for “${q}”` });
+  const line = (el: HTMLElement) => el.querySelector(".hel-omnibox-group")?.textContent;
+
+  it("says so when a scoped search finds nothing, and Enter searches everything for the same text", () => {
+    const onChoose = vi.fn();
+    const asked: [string, string | null][] = [];
+    const box = omnibox(host(), {
+      icon: "file",
+      noResults,
+      onChoose,
+      onQuery: (q, scope) => {
+        asked.push([q, scope?.id ?? null]);
+        box.setResults(scope ? [] : [{ rows: rows(["Search notes for “zzz”"]) }]);
+      },
+    });
+    box.open({ scope: commands, text: "zzz" });
+    expect(line(box.listEl)).toBe("No command matches “zzz”");
+    expect(box.listEl.querySelector(".is-active")!.textContent).toBe("Search everything for “zzz”");
+    key(box.input, "Enter");
+    expect(box.isOpen()).toBe(true);
+    expect(box.scope()).toBe(null);
+    expect(box.input.value).toBe("zzz");
+    expect(asked.at(-1)).toEqual(["zzz", null]);
+    expect(line(box.listEl)).toBeUndefined();
+    expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it("drops the no-match line with the chip while the wider search is still running, and a click does the same", () => {
+    const box = omnibox(host(), { icon: "file", noResults, onQuery: () => {}, onChoose: () => {} });
+    box.open({ scope: commands, text: "zzz" });
+    box.setResults([]);
+    (box.listEl.querySelector(".hel-list-row") as HTMLElement).click();
+    expect(box.scope()).toBe(null);
+    expect(box.input.value).toBe("zzz");
+    expect(box.listEl.hidden).toBe(true);
+  });
+
+  it("shows no no-match line unscoped, with an empty box, with rows or when noResults answers null", () => {
+    const box = omnibox(host(), { icon: "file", noResults: (q, s) => (s.id === "notes" ? null : noResults(q)), onQuery: () => {}, onChoose: () => {} });
+    for (const o of [{ text: "zzz" }, { scope: commands, text: "  " }, { scope: { id: "notes", label: "Notes" }, text: "zzz" }]) {
+      box.open({ scope: null, ...o });
+      box.setResults([]);
+      expect(box.listEl.hidden).toBe(true);
+    }
+    box.open({ scope: commands, text: "zzz" });
+    box.setResults([{ title: "Commands", rows: rows(["Zzz"]) }]);
+    expect(line(box.listEl)).toBe("Commands");
+    expect(box.listEl.querySelectorAll(".hel-list-row")).toHaveLength(1);
+  });
+
   it("has its styles in the design system", () => {
     const css = designSystemCss();
     for (const cls of [".hel-omnibox", ".hel-omnibox.is-open", ".hel-omnibox-icon", ".hel-omnibox-input", ".hel-omnibox-list", ".hel-omnibox-group", ".hel-omnibox-star.is-active"]) {
