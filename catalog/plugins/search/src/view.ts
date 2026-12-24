@@ -1,8 +1,10 @@
 // The search pane: the box and its icons stay at the top, the results scroll under them.
-import { ItemView, Keymap, setTooltip, type TFile, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
+import { ItemView, Keymap, setTooltip, type PaneType, type TFile, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
-import { parseQuery, type LineHit } from './query';
-import { isSession, nothingFound, pickNotes, runSearch, summary, type NoteHit } from './search';
+import { compile, parseQuery, type Matcher } from './query';
+import { drawParts, drawSaid, onPress } from './said';
+import { isSession, matches, MAX_CONVERSATIONS, nothingFound, pickNotes, runSearch, summary, type NoteHit } from './search';
+import type { Message } from './transcript';
 
 export const VIEW_TYPE = 'search';
 /** Lines drawn for one note before "Show more", so a common word in long notes stays quick to draw. */
@@ -13,6 +15,11 @@ const HOLD = 200;
 export interface SearchHost {
   sessions: boolean;
   setSessions(on: boolean): Promise<void>;
+  /** What was said in the session a note is about. Empty when it has no conversation that can be read. */
+  conversation(note: TFile, signal: AbortSignal): Promise<Message[]>;
+  hasConversation(note: TFile): boolean;
+  /** Resumes a session note's session; null when it cannot be resumed. */
+  resumer(note: TFile): (() => void) | null;
 }
 
 export class SearchView extends ItemView {
@@ -21,6 +28,11 @@ export class SearchView extends ItemView {
   private hits: NoteHit<TFile>[] = [];
   private collapsed = new Set<string>();
   private limited = false;
+  /** There are more sessions than have their conversation read. */
+  private older = false;
+  private match: Matcher = compile(parseQuery(''));
+  /** The messages shown whole. */
+  private opened = new Set<Message>();
   private run: AbortController | null = null;
   private scroll = 0;
   private topEl!: HTMLElement;
@@ -163,12 +175,17 @@ export class SearchView extends ItemView {
     }
     const run = (this.run = new AbortController());
     const all = this.app.vault.getMarkdownFiles();
+    const notes = pickNotes(all, this.host.sessions);
+    const talks = notes.filter((n) => isSession(n) && this.host.hasConversation(n));
+    const read = new Set(talks.slice(0, MAX_CONVERSATIONS));
     let fresh = false;
     /** Takes the last search's results away, once. */
     const start = () => {
       if (fresh) return;
       fresh = true;
       this.reset();
+      this.match = compile(query);
+      this.older = talks.length > read.size;
     };
     const wait = window.setTimeout(() => {
       if (run.signal.aborted || fresh) return;
@@ -176,9 +193,10 @@ export class SearchView extends ItemView {
       ui.loadingState(this.bodyEl, 'Searching…', { delayMs: 0 });
     }, HOLD);
     void runSearch({
-      notes: pickNotes(all, this.host.sessions),
+      notes,
       query,
       read: (file) => this.app.vault.cachedRead(file),
+      conversation: async (file) => (read.has(file) ? this.host.conversation(file, run.signal) : []),
       signal: run.signal,
       onHits: (hits) => {
         start();
@@ -193,7 +211,7 @@ export class SearchView extends ItemView {
       if (this.hits.length) this.drawSummary();
       else {
         this.bodyEl.empty();
-        ui.emptyState(this.bodyEl, nothingFound(query, !this.host.sessions && all.some(isSession)));
+        ui.emptyState(this.bodyEl, nothingFound(query, !this.host.sessions && all.some(isSession), this.older));
       }
       this.drawIcons();
       this.restoreScroll();
@@ -208,6 +226,8 @@ export class SearchView extends ItemView {
   private reset(): void {
     this.hits = [];
     this.limited = false;
+    this.older = false;
+    this.opened.clear();
     this.groupsEl = null;
     this.bodyEl.empty();
     this.bodyEl.scrollTop = 0;
@@ -222,7 +242,7 @@ export class SearchView extends ItemView {
   }
 
   private drawSummary(): void {
-    this.bodyEl.querySelector('.search-view-summary')?.setText(summary(this.hits, this.limited));
+    this.bodyEl.querySelector('.search-view-summary')?.setText(summary(this.hits, this.limited, this.older));
   }
 
   private addGroups(hits: NoteHit<TFile>[]): void {
@@ -235,14 +255,14 @@ export class SearchView extends ItemView {
     this.drawSummary();
   }
 
-  private drawGroup(parent: HTMLElement, { note, lines }: NoteHit<TFile>): void {
-    const { path } = note;
+  private drawGroup(parent: HTMLElement, hit: NoteHit<TFile>): void {
+    const { path, basename } = hit.note;
     const drawLines = (body: HTMLElement) => {
-      if (!body.childElementCount) this.drawLines(body, note, lines, LINES);
+      if (!body.childElementCount) this.drawLines(body, hit, LINES);
     };
     const { el, body } = ui.listGroup(parent, {
-      title: note.basename,
-      count: lines.length,
+      title: basename,
+      count: matches(hit),
       collapsed: this.collapsed.has(path),
       onToggle: (collapsed) => {
         if (collapsed) this.collapsed.add(path);
@@ -255,33 +275,40 @@ export class SearchView extends ItemView {
     if (!this.collapsed.has(path)) drawLines(body);
   }
 
-  private drawLines(body: HTMLElement, note: TFile, lines: LineHit[], max: number): void {
+  private drawLines(body: HTMLElement, hit: NoteHit<TFile>, max: number): void {
+    const { note, lines, said } = hit;
     body.empty();
-    for (const hit of lines.slice(0, max)) {
+    for (const line of lines.slice(0, max)) {
       const row = body.createDiv({ cls: 'search-view-hit', attr: { role: 'button', tabindex: '0' } });
-      for (const part of hit.parts) {
-        if (part.hit) row.createEl('mark', { text: part.text });
-        else row.appendText(part.text);
-      }
-      const open = (evt: MouseEvent | KeyboardEvent) => void this.openNote(note, hit.line, evt);
-      row.addEventListener('click', open);
+      drawParts(row, line.parts);
+      const open = (evt: MouseEvent | KeyboardEvent) => void this.openNote(note, Keymap.isModEvent(evt), line.line);
+      onPress(row, open);
       row.addEventListener('auxclick', (evt) => void (evt.button === 1 && open(evt)));
-      row.addEventListener('keydown', (evt) => {
-        if (evt.key !== 'Enter' && evt.key !== ' ') return;
-        evt.preventDefault();
-        open(evt);
-      });
     }
-    if (lines.length <= max) return;
+    let left = max - lines.length;
+    for (const one of said) {
+      if (left <= 0) break;
+      drawSaid(body, one, {
+        max: left,
+        open: this.opened.has(one.message),
+        onToggle: (open) => void (open ? this.opened.add(one.message) : this.opened.delete(one.message)),
+        mark: this.match.mark,
+        openNote: (pane) => void this.openNote(note, pane),
+        resume: this.host.resumer(note) ?? undefined,
+      });
+      left -= one.lines.length;
+    }
+    const total = matches(hit);
+    if (total <= max) return;
     const more = body.createDiv({ cls: 'search-view-more' });
-    ui.button(more, { variant: 'link', text: `Show ${lines.length - max} more`, onClick: () => this.drawLines(body, note, lines, Infinity) });
+    ui.button(more, { variant: 'link', text: `Show ${total - max} more`, onClick: () => this.drawLines(body, hit, Infinity) });
   }
 
-  private async openNote(note: TFile, line: number, evt: MouseEvent | KeyboardEvent): Promise<void> {
+  private async openNote(note: TFile, pane: PaneType | boolean, line?: number): Promise<void> {
     if (!this.app.vault.getAbstractFileByPath(note.path)) {
       ui.notice(`${note.path} is no longer in the vault.`, { kind: 'error' });
       return;
     }
-    await this.app.workspace.getLeaf(Keymap.isModEvent(evt)).openFile(note, { active: true, eState: { line } });
+    await this.app.workspace.getLeaf(pane).openFile(note, { active: true, ...(line === undefined ? {} : { eState: { line } }) });
   }
 }
