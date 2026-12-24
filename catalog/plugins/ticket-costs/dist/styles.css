@@ -1,0 +1,11 @@
+.ticket-costs-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; --hel-stat-min: 88px; --hel-table-truncate: 0; --ticket-costs-side: max(var(--size-4-3), calc((100% - var(--hel-page-readable-width)) / 2)); }
+.ticket-costs-top { flex: none; padding: var(--size-4-3) var(--ticket-costs-side) var(--size-4-2); }
+/* A hair of room above, so the first tile's ring is not cut by the scroll. */
+.ticket-costs-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--size-2-1) var(--ticket-costs-side) var(--size-4-3); }
+.ticket-costs-body > .hel-stats { margin-bottom: var(--size-4-3); }
+.ticket-costs-body .hel-table thead th { position: sticky; top: calc(-1 * var(--size-2-1)); z-index: 1; }
+.ticket-costs-body .hel-table td.is-truncate { width: 100%; }
+.ticket-costs-title { overflow: hidden; text-overflow: ellipsis; }
+.ticket-costs-body .hel-meter { margin: var(--size-2-2) 0; }
+.ticket-costs-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--interactive-accent); }
+.ticket-costs-foot { margin-top: var(--size-4-3); }
