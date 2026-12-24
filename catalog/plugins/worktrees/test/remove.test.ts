@@ -86,6 +86,8 @@ describe('one that changed while the dialog was open stays', () => {
     expect(existsSync(s.path)).toBe(true);
     expect(removals(s)).toEqual([]);
     expect(s.model.kept).toEqual([{ title: 'Work', why: expect.stringMatching(why) }]);
+    expect(s.row()?.group).not.toBe('go');
+    expect(s.row()?.reason?.detail).toMatch(why);
   });
 
   it('and the file is untouched, its row says why, and the others go', async () => {
@@ -110,6 +112,17 @@ describe('one that changed while the dialog was open stays', () => {
       await s.model.remove(go);
       expect(existsSync(s.path)).toBe(true);
       expect(s.model.kept).toHaveLength(1);
+    }
+  });
+
+  it('and so does one git fails to remove, or when git stops answering', async () => {
+    for (const broken of ['remove', 'list']) {
+      const s = setup();
+      const go = await shown(s);
+      s.deps.run = async (cmd, args, ...rest) => (args[0] === 'worktree' && args[1] === broken ? { code: 128, stdout: '', stderr: 'broken' } : s.run(cmd, args, ...rest));
+      await s.model.remove(go);
+      expect(existsSync(s.path)).toBe(true);
+      expect(s.row()).toMatchObject({ group: 'look', reason: { text: broken === 'remove' ? 'Not removed' : 'Check failed' } });
     }
   });
 

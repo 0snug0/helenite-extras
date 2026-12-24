@@ -194,8 +194,12 @@ export class Worktrees {
     for (let row = this.queue.shift(); row; row = this.queue.shift()) {
       const { path } = row.facts.w;
       const why = await this.removeOne(row).catch((e: unknown) => failed(e instanceof Error ? e.message : String(e)));
-      if (why) this.kept.push({ title: row.title, why: why.detail });
-      else {
+      if (why) {
+        this.kept.push({ title: row.title, why: why.detail });
+        // Its row says so too, until the next check.
+        const facts = this.facts.get(path);
+        if (facts && this.rows().find((r) => r.facts === facts)?.group === 'go') this.facts.set(path, { ...facts, loss: why });
+      } else {
         this.removed.add(path);
         this.facts.delete(path);
         this.sizes.delete(path);
@@ -240,9 +244,7 @@ export class Worktrees {
     // a worktree locked since then.
     if (r.code !== 0 && /containing submodules/.test(r.stderr)) r = await run('git', ['worktree', 'remove', '--force', w.path], last.main, { timeout: 0 });
     if (r.code === 0) return null;
-    const refused: Reason = { text: 'Not removed', detail: `git did not remove it: ${r.stderr.trim()}`, tone: 'warning' };
-    this.facts.set(w.path, { ...facts, loss: refused });
-    return refused;
+    return { text: 'Not removed', detail: `git did not remove it: ${r.stderr.trim()}`, tone: 'warning' };
   }
 }
 
