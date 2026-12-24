@@ -72,7 +72,7 @@ A quote whose first line is `[!note]` becomes a callout: see [Callouts](/write/f
 
 Wrap inline code in backticks: `` `npm test` ``.
 
-For a block, put three backticks on the line before and after. Name the language after the opening backticks to get syntax colouring in the editor.
+For a block, put three backticks on the line before and after. Name the language after the opening backticks to get syntax colouring in the editor, and in Reading view with the [Code colours](/write/blocks#colour-code-in-reading-view) plugin.
 
 ````markdown
 ```js
@@ -119,7 +119,7 @@ This feature has no settings.
 
 ## Limits
 
-- Code blocks are coloured in the editor. Reading view shows them in one colour.
+- Code blocks are coloured in the editor. Reading view shows them in one colour unless the [Code colours](/write/blocks#colour-code-in-reading-view) plugin is on. With it, a block with no language or one it does not know, or over 2,000 lines or 200,000 characters, stays plain.
 - Live Preview does not draw tables. They show as markdown until you switch to Reading view.
 - There are no formatting buttons or formatting hotkeys. You type the marks.
 - Reading view numbers an ordered list from 1, whatever number the first item has in the file.
