@@ -1,0 +1,3 @@
+.ticket-link { white-space: nowrap; cursor: var(--cursor-link); }
+.ticket-link .hel-status-dot { display: inline-block; margin-inline-end: var(--size-2-2); vertical-align: baseline; }
+.ticket-link:focus-visible { outline: 2px solid var(--background-modifier-border-focus); border-radius: var(--radius-s); }
