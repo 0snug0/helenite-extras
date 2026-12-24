@@ -106,7 +106,8 @@ A menu that `api.ui.menu` opens from a right-click also ends with Helenite's **N
 | `api.browser.run(action, inputs)` | The saved browser action's id in `browser`. |
 | `api.agent.ask(text)` | `agent: true`. Pastes the text into your agent session. |
 | `api.agent.complete(prompt, { model, effort })` | `agent: true`. Resolves the model's reply. One shot, no tools. |
-| `api.agent.picture(description, { saveTo })` | `pictures: true`, from a view. Resolves `{ bytes, type, saved }`: one square picture made on your Antigravity plan. `saveTo` also writes it to a path in `vault.write`, even when the view has closed. |
+| `api.agent.picture(description, { saveTo, images })` | `pictures: true`, from a view. Resolves `{ bytes, type, saved }`: one square picture made on your Antigravity plan. `saveTo` also writes it to a path in `vault.write`, even when the view has closed. `images` are paths in `vault.read` of pictures to copy people and items from; the result's `images` says how many were used. |
+| `api.agent.pictureImages` | How many `images` one call takes (3). Missing in an older Helenite, which ignores `images`. |
 | `api.inbox.set(items)`, `list()`, `open(id)`, `onChange(cb)` | `inbox` kinds. The app's own items in the Inbox, at most 200. |
 | `api.apps.call(app, name, args)` | The call in `uses.calls`. |
 | `api.calls.handle(name, fn)` | Only in the app's service script: answers a call in `provides.calls`. |
