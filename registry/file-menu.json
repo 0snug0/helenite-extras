@@ -1,0 +1,13 @@
+{
+  "id": "file-menu",
+  "name": "File menu",
+  "kind": "plugin",
+  "description": "Right-click a file to copy its path or link, duplicate it, show it in Finder or open it in its own app.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/file-menu/dist",
+  "files": [
+    "main.js",
+    "manifest.json"
+  ]
+}
