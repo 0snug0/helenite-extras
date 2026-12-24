@@ -39,6 +39,20 @@ Under **Local merge** in the queue's settings you can let Helenite land finished
 - In a repository with no remote, Helenite merges the ticket's branch into the main branch, outside the session. An optional **Check command** runs on the merged result first.
 - In a repository with a remote, the session opens a pull request and GitHub merges it once the checks the repository requires have passed. The ticket's card shows the pull request and says **CI failed** when its checks fail.
 
+### Turn on merging from a ticket
+
+A ticket can finish in a project with no remote where Helenite may not merge yet. It then goes to Needs you and asks `Let Helenite merge finished tickets into <project>?` The last task of an [initiative](/ship/queue-initiatives) asks the same about the initiative's branch.
+
+- **Turn on and merge** opens the confirmation over the ticket, `Let Helenite merge into <project>?`
+  - **Turn on** saves **Local merge** for this project only, and the ticket's session merges. Later finished tickets merge without asking.
+  - **Cancel** sends nothing. The question stays on the ticket.
+  - If merging was turned on in the meantime, no confirmation opens and the saved **Check command** is kept.
+- **Not now** leaves the ticket unmerged in Backlog. If you move it to Up next again, it may ask again.
+
+From the Claude app, **Turn on and merge** never turns merging on: the ticket stays in Needs you and says to confirm on your Mac. **Not now** works from there.
+
+A project with a remote does not ask this question. Repositories outside the project are turned on in [Queue settings](/ship/queue-settings#local-merge).
+
 ## Check UI work on screen
 
 A ticket on the **UI tweak** track, or a **Design first** ticket that changes a screen, is checked on screen before it is finished. The spec writes an **Acceptance** list into the ticket and the test stage ticks it off. Open the ticket's details to read the list or to **Add check**.
