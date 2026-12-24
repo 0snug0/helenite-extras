@@ -316,6 +316,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { ThreadOptions, Thread, ThreadEntry } from "helenite/internal/ui/src/thread";
   export { codeBlock } from "helenite/internal/ui/src/code-block";
   export type { CodeBlockOptions } from "helenite/internal/ui/src/code-block";
+  export { diff } from "helenite/internal/ui/src/diff";
+  export type { DiffLine, DiffLineKind, DiffOptions } from "helenite/internal/ui/src/diff";
   export { artwork, mediaGrid, mediaCard } from "helenite/internal/ui/src/media";
   export type { ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle } from "helenite/internal/ui/src/media";
   export { figures, rating, statTiles, sectionHeading } from "helenite/internal/ui/src/figures";
@@ -1683,6 +1685,13 @@ declare module 'helenite/internal/ui/src/omnibox' {
   export interface OmniboxScope {
       id: string;
       label: string;
+      /** The hint in the empty box, and the box's accessible name, while this chip is on. */
+      placeholder?: string;
+  }
+  /** What a scoped search that found nothing shows: a line saying so, and the text of the row that searches everything. */
+  export interface OmniboxNoResults {
+      message: string;
+      action: string;
   }
   export interface OmniboxOptions<R extends OmniboxRow = OmniboxRow> {
       /** The icon at rest (the tab's: a file, a globe, an app's). It becomes `search` while the box is open. */
@@ -1695,6 +1704,11 @@ declare module 'helenite/internal/ui/src/omnibox' {
       prefixScopes?: Record<string, OmniboxScope>;
       /** Asked for results whenever the text or scope changes, and when the box opens: answer with `setResults`. */
       onQuery: (query: string, scope: OmniboxScope | null) => void;
+      /**
+       * Asked when `setResults` has no rows for a scoped box with text. The row it names is active; picking it drops the
+       * chip, keeps the text and asks again. `null` hides the list, as without it.
+       */
+      noResults?: (query: string, scope: OmniboxScope) => OmniboxNoResults | null;
       /** A row was picked (Enter or click). The box closes first. */
       onChoose: (row: R, evt: KeyboardEvent | MouseEvent) => void;
       /** The box opened or closed (Escape, a click elsewhere, a pick). */
@@ -1720,7 +1734,7 @@ declare module 'helenite/internal/ui/src/omnibox' {
       isOpen(): boolean;
       scope(): OmniboxScope | null;
       setScope(scope: OmniboxScope | null): void;
-      /** Draws the result list; with no rows, the list is not shown. The first row is active. */
+      /** Draws the result list, its first row active. With no rows the list is not shown, unless `noResults` answers. */
       setResults(groups: OmniboxGroup<R>[]): void;
   }
   /**
@@ -1772,6 +1786,30 @@ declare module 'helenite/internal/ui/src/code-block' {
    * `textContent`. With a `title` or `onCopy` the `<pre>` sits in a frame (`hel-code-frame`) under a head that holds them.
    */
   export function codeBlock(parent: HTMLElement, code: string, o?: CodeBlockOptions): HTMLPreElement;
+}
+
+declare module 'helenite/internal/ui/src/diff' {
+  export type DiffLineKind = "same" | "added" | "removed";
+  /** One line of text, or how many unchanged lines are left out at this place. */
+  export type DiffLine = {
+      kind: DiffLineKind;
+      text: string;
+  } | {
+      kind: "gap";
+      count: number;
+  };
+  export interface DiffOptions {
+      /** The list's accessible name. Default "Changed lines". */
+      label?: string;
+      /** How many lines are drawn at first; a button under them draws as many again. Default 200. */
+      limit?: number;
+  }
+  /**
+   * The lines a change added and removed, with the unchanged ones around them. A line carries + or − as well as its
+   * colour, wraps to the width there is, and can be selected without its sign. It draws what it is given: finding what
+   * changed is the caller's job.
+   */
+  export function diff(parent: HTMLElement, all: readonly DiffLine[], o?: DiffOptions): HTMLElement;
 }
 
 declare module 'helenite/internal/ui/src/media' {

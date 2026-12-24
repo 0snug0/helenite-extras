@@ -492,7 +492,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-omnibox-location` | What it shows at rest, hidden while open. |
 | `hel-omnibox-input` | The text box (also a `hel-input`), without a box of its own. |
 | `hel-omnibox-list` | The result list under it (also a `hel-popover`), the width of the bar or of its `listAnchor`; its rows are `hel-list-row`s, `is-active` on the one Enter picks. |
-| `hel-omnibox-group` | A group's small muted title in the list. |
+| `hel-omnibox-group` | A group's small muted title in the list, or the `noResults` line; one line, cut with an ellipsis. |
 | `hel-omnibox-star` | A bookmark star beside the bar (a `clickable-icon`); `is-active` fills it in the accent colour when the location is bookmarked. |
 
 ### Modals

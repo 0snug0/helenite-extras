@@ -2496,11 +2496,11 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"code": "const bar = ui.omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
+						"code": "const bar = ui.omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  noResults: (q) => ({ message: `No command matches “${q}”`, action: `Search everything for “${q}”` }),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
 						"lang": "ts"
 					},
 					{
-						"text": "A browser address bar. At rest it shows `icon` and whatever you draw into `locationEl`, on one line; a click (or `open()`) turns it into a text box with the search icon, the text selected, and a `ui.chip` for the scope. Each change of text or scope calls `onQuery`: answer with `setResults(groups)`, which draws each group with a title (a group with no title draws only its rows, for closing rows such as \"Search … for\") and hides the list when there are no rows. Arrow keys move through every group as one list, Enter (or a click) closes the box and calls `onChoose` with the row and the event (check its modifier keys for a new tab), Escape closes it and shows the location again, and Backspace in an empty box removes the chip. A `prefixScopes` key typed first gives that scope. The list spans the bar, or `listAnchor()` when given. Put a bookmark star beside it as a `ui.button` with class `hel-omnibox-star`, `is-active` when bookmarked."
+						"text": "A browser address bar. At rest it shows `icon` and whatever you draw into `locationEl`, on one line; a click (or `open()`) turns it into a text box with the search icon, the text selected, and a `ui.chip` for the scope. Each change of text or scope calls `onQuery`: answer with `setResults(groups)`, which draws each group with a title (a group with no title draws only its rows, for closing rows such as \"Search … for\") and hides the list when there are no rows. Arrow keys move through every group as one list, Enter (or a click) closes the box and calls `onChoose` with the row and the event (check its modifier keys for a new tab), Escape closes it and shows the location again, and Backspace in an empty box removes the chip. A scope's `placeholder` is the hint and the box's accessible name while its chip is on. With `noResults(query, scope)`, a scoped search that finds nothing shows its `message` and an active row with its `action`: picking it drops the chip, keeps the text and calls `onQuery` again, without closing the box (return `null` to hide the list, as without it). Answer `setResults` once every source has answered, or the line shows while one is still searching. A `prefixScopes` key typed first gives that scope. The list spans the bar, or `listAnchor()` when given. Put a bookmark star beside it as a `ui.button` with class `hel-omnibox-star`, `is-active` when bookmarked."
 					}
 				],
 				"links": [
@@ -2518,6 +2518,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "buttons",
 						"title": "Buttons"
+					},
+					{
+						"kind": "section",
+						"id": "actions",
+						"title": "Standard actions"
 					}
 				]
 			},
@@ -7559,7 +7564,7 @@ export const EXAMPLES = [
 		"title": "ui.omnibox",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "const bar = ui.omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
+		"code": "const bar = ui.omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  noResults: (q) => ({ message: `No command matches “${q}”`, action: `Search everything for “${q}”` }),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-omnibox",
@@ -7576,7 +7581,7 @@ export const EXAMPLES = [
 		"title": "ui.omnibox",
 		"kind": "app",
 		"lang": "js",
-		"code": "import { omnibox } from \"./ui-kit.js\";\n\nconst bar = omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
+		"code": "import { omnibox } from \"./ui-kit.js\";\n\nconst bar = omnibox(headerEl, {\n  icon: 'file-text',\n  prefixScopes: { '>': { id: 'commands', label: 'Commands' } },\n  onQuery: (q, scope) => bar.setResults([\n    { title: 'Notes', rows: [{ title: 'Roadmap', icon: 'file-text', meta: 'Projects' }] },\n    { title: 'Commands', rows: [{ title: 'Split right', icon: 'terminal', hotkey: '⌘ \\\\' }] },\n    { rows: [{ title: `Search notes for “${q}”`, icon: 'search' }] },\n  ]),\n  noResults: (q) => ({ message: `No command matches “${q}”`, action: `Search everything for “${q}”` }),\n  onChoose: (row, evt) => open(row, evt),\n});\nbar.locationEl.setText('Roadmap');\nbar.open({ scope: { id: 'notes', label: 'Notes' } });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-omnibox",
