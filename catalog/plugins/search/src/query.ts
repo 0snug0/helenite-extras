@@ -35,23 +35,41 @@ export function parseQuery(text: string, matchCase = false): Query {
 
 const source = (term: string) => term.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&').replace(/ /g, '[^\\S\\r\\n]+');
 
-/** Compiles a query once for many notes. The result gives the lines to show, or none when a term is missing from the note. */
-export function matcher(query: Query): (text: string) => LineHit[] {
-  if (!query.terms.length) return () => [];
+export interface Matcher {
+  /** Which of `missing` (all terms at first) are not in this text either. */
+  missing(text: string, missing?: RegExp[]): RegExp[];
+  /** The lines of a text that hold any of the terms. */
+  lines(text: string): LineHit[];
+  /** The same text cut at every match, and not shortened. */
+  mark(text: string): Part[];
+}
+
+/** Compiles a query once for many notes. */
+export function compile(query: Query): Matcher {
   // A regular expression ignores case without changing the text's length, which lower-casing can ("İ").
   const flags = query.matchCase ? 'u' : 'iu';
   const each = query.terms.map((t) => new RegExp(source(t), flags));
-  // The longest first, so "offline" is marked whole when "off" is searched too.
-  const any = new RegExp([...query.terms].sort((a, b) => b.length - a.length).map(source).join('|'), `g${flags}`);
-  return (text) => {
-    if (!each.every((re) => re.test(text))) return [];
-    const hits: LineHit[] = [];
-    text.split(/\r?\n/).forEach((line, i) => {
-      const ranges = [...line.matchAll(any)].map((m): [number, number] => [m.index, m.index + m[0].length]);
-      if (ranges.length) hits.push({ line: i, parts: shorten(line, ranges) });
-    });
-    return hits;
+  // The longest first, so "offline" is marked whole when "off" is searched too. With no terms it matches nothing.
+  const any = new RegExp([...query.terms].sort((a, b) => b.length - a.length).map(source).join('|') || '(?!)', `g${flags}`);
+  const rangesIn = (text: string) => [...text.matchAll(any)].map((m): [number, number] => [m.index, m.index + m[0].length]);
+  return {
+    missing: (text, missing = each) => missing.filter((re) => !re.test(text)),
+    lines: (text) => {
+      const hits: LineHit[] = [];
+      text.split(/\r?\n/).forEach((line, i) => {
+        const ranges = rangesIn(line);
+        if (ranges.length) hits.push({ line: i, parts: shorten(line, ranges) });
+      });
+      return hits;
+    },
+    mark: (text) => cut(text, rangesIn(text), 0, text.length),
   };
+}
+
+/** The lines of one text to show, or none when a term is missing from it. */
+export function matcher(query: Query): (text: string) => LineHit[] {
+  const m = compile(query);
+  return (text) => (m.missing(text).length ? [] : m.lines(text));
 }
 
 /** Splits a line at its matches, cut to `MAX_SHOWN` characters around the first one. */
@@ -62,18 +80,22 @@ function shorten(line: string, ranges: [number, number][]): Part[] {
     from = wordStart(line, Math.max(from, ranges[0][0] - LEAD), ranges[0][0]);
     to = Math.min(to, Math.max(from + MAX_SHOWN, ranges[0][1]));
   }
+  const dots = (missing: string): Part[] => (missing.trim() ? [{ text: '…', hit: false }] : []);
+  return [...dots(line.slice(0, from)), ...cut(line, ranges, from, to), ...dots(line.slice(to))];
+}
+
+/** The text between `from` and `to`, cut at its matches. */
+function cut(text: string, ranges: [number, number][], from: number, to: number): Part[] {
   const parts: Part[] = [];
-  const add = (text: string, hit: boolean) => void (text && parts.push({ text, hit }));
+  const add = (piece: string, hit: boolean) => void (piece && parts.push({ text: piece, hit }));
   let at = from;
-  if (line.slice(0, from).trim()) add('…', false);
   for (const [a, b] of ranges) {
     if (a >= to) break;
-    add(line.slice(at, a), false);
-    add(line.slice(a, Math.min(b, to)), true);
+    add(text.slice(at, a), false);
+    add(text.slice(a, Math.min(b, to)), true);
     at = Math.min(b, to);
   }
-  add(line.slice(at, to), false);
-  if (line.slice(to).trim()) add('…', false);
+  add(text.slice(at, to), false);
   return parts;
 }
 
