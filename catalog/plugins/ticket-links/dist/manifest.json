@@ -1,0 +1,11 @@
+{
+  "id": "ticket-links",
+  "name": "Ticket links",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A ticket id in a note becomes a link with the ticket's status beside it.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
