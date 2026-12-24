@@ -1,0 +1,14 @@
+{
+  "name": "@helenite/note-embeds",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs note-embeds",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs note-embeds && vitest run"
+  },
+  "devDependencies": {
+    "obsidian": "1.14.4"
+  }
+}

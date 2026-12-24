@@ -1,0 +1,14 @@
+{
+  "id": "note-embeds",
+  "name": "Notes in notes",
+  "kind": "plugin",
+  "description": "A note embedded with ![[…]] shows in Reading view, and #Heading shows only that part.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/note-embeds/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}

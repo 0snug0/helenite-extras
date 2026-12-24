@@ -7,7 +7,7 @@ An embed shows something else inside the note you are writing: the text of anoth
 
 ## Where embeds are drawn
 
-Note and image embeds are drawn in **Live Preview** (image embeds in Reading view too, with a plugin: see below). App embeds are drawn in Live Preview and in Reading view. Put the cursor on an embed's line to see and edit its markdown. See [Editing modes](/write/editor).
+Note and image embeds are drawn in **Live Preview**. Reading view draws them with a plugin each: **Notes in notes** for notes, **Pictures in notes** for images. App embeds are drawn in Live Preview and in Reading view. Put the cursor on an embed's line to see and edit its markdown. See [Editing modes](/write/editor).
 
 ## Embed a note
 
@@ -18,6 +18,8 @@ Write a wikilink with an exclamation mark in front.
 ```
 
 The whole note is drawn in place, with its formatting. The name is matched the same way as a link: the note's name is enough, and a path such as `Projects/Plan` picks one of two notes with the same name. See [Links](/write/links).
+
+Reading view draws note embeds with the **Notes in notes** plugin from the [Community Hub](/build/community-hub). A line above names the note, and its arrow opens it. Notes go three deep, then show a link; a note that embeds itself shows a link. Checkboxes in an embed cannot be ticked there.
 
 If no note has that name, the embed reads `"Meeting notes" could not be found.`
 
@@ -52,7 +54,7 @@ You can write the heading or block after the note's name, as you would in a link
 ![[Meeting notes#^action-items]]
 ```
 
-Helenite accepts both forms and keeps them correct when the note is renamed, but it draws the whole note, not only that section. See Limits.
+Helenite keeps both forms correct when the note is renamed. In Reading view, with the Notes in notes plugin, `#Heading` shows that heading and what is under it, and `#^block` that one paragraph or list. Live Preview draws the whole note.
 
 ## Embed an app
 
@@ -87,8 +89,8 @@ This feature has no settings.
 
 ## Limits
 
-- **Reading view does not draw note embeds**, and draws image embeds only with the Pictures in notes plugin. Web images written as `![alt](https://…)` and app embeds do show.
-- An embed with `#Heading` or `#^block` draws the whole note.
+- Reading view draws note embeds only with the Notes in notes plugin, and image embeds only with the Pictures in notes plugin. Web images written as `![alt](https://…)` and app embeds do show.
+- In Live Preview, an embed with `#Heading` or `#^block` draws the whole note.
 - An embed cannot be resized: `![[diagram.png|300]]` does not set a width.
 - Audio, video and PDF files are not drawn as embeds.
 - An embedded note is read-only where it is embedded. Open the note to change it.
