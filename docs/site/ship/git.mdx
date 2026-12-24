@@ -73,7 +73,7 @@ The view's own filters start from these settings and are not saved.
 ## Limits
 
 - Git Manager is not included in the packaged app. It is built from the Helenite source, installed by hand as a plugin and enabled in Settings. Its own README still describes the install in terms of the removed Home vault, so check the current plugin folder before you follow it. Without it, agents can still read and create issues and pull requests through the account's Git tools.
-- It has no local Git features: no changes list, staging, commits, branch switching or worktrees. Use the [Terminal](/agents/terminal) for those. The [Work Queue](/ship/queue) creates and merges ticket branches on its own.
+- It has no local Git features: no changes list, staging, commits, branch switching or worktrees. Use the [Terminal](/agents/terminal) for those. The [Work Queue](/ship/queue) creates and merges ticket branches on its own, and [Worktrees](/ship/queue-review#clean-up-leftover-worktrees) lists the copies sessions leave behind.
 - It only reads, except **New issue** and **New pull request**.
 - Rows open in the browser. There is no diff or review view inside Helenite.
 - What it can see depends on the permissions of the connected account's token.

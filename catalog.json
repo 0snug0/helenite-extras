@@ -328,6 +328,19 @@
         "manifest.json",
         "styles.css"
       ]
+    },
+    {
+      "id": "worktrees",
+      "name": "Worktrees",
+      "kind": "plugin",
+      "description": "Lists the folders agents worked in and left behind: how large each is, what still holds it, and a button to remove those that hold nothing.",
+      "author": "Helenite",
+      "path": "catalog/plugins/worktrees/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
     }
   ]
 }
