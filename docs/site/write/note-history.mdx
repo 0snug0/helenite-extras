@@ -1,0 +1,48 @@
+---
+title: "Note history"
+description: "See every change to a note, yours or an agent's, and go back to before it."
+---
+
+Note history is a pane with the changes made to the note you are in: what you typed, and what an agent, another app or a plugin wrote. Any change can be taken back to the text from before it.
+
+## Turn it on
+
+Install **Note history** from the [plugin browser](/write/community-plugins) and turn it on. It takes one copy of every note then, and keeps changes from that moment on.
+
+## See what changed
+
+1. Open a note.
+2. Run **Note history: Show** from the [command palette](/write/command-palette), or right-click the note in the file explorer and choose **Note history**.
+3. Click a row to see its lines. A line with **+** was added and one with **−** was removed.
+
+The pane sits in the right side bar and follows the note you are in. Rows are grouped by day, newest first. The icon says where a change came from:
+
+- **Pencil**: you wrote it here. Typing is one change until you stop for five minutes.
+- **File with an arrow**: an agent, another app or a plugin wrote it. Each write is a change of its own.
+- **Clock with an arrow**: you went back to an earlier text.
+
+## Go back
+
+Click the arrow at the end of a row, **Go back to before this change**. The note gets the text it had before that change, so later changes go too.
+
+Nothing is lost by it. Typing that was not saved yet is saved first, and the text you leave is kept as a change at the top of the list. Go back from that one to undo it.
+
+## What is kept
+
+- Changes are kept for 30 days.
+- They are kept in `~/.helenite/note-history/`, in a folder for each vault. Nothing is added to the vault.
+- A note you rename or move keeps its history.
+- What changed while Helenite was closed shows as one change.
+
+## Limits
+
+- Only markdown notes have a history. [Session notes](/agents/session-notes) and notes over 1 MB do not.
+- The pane does not say which agent or app wrote a change.
+- You cannot bring back a deleted note from here. Look in the trash.
+- The history stays on this computer. For a history you can share, use git: see [Git manager](/ship/git).
+
+## Related
+
+- [Latest files](/write/latest-files)
+- [Editor](/write/editor)
+- [Community plugins](/write/community-plugins)
