@@ -3401,7 +3401,7 @@ export const GUIDES = [
 								],
 								[
 									"`pictures`",
-									"`true` to have pictures made with `api.agent.picture`. Apart from `agent`: a line of its own in the permission prompt, because it uses the limits of the user's Antigravity plan."
+									"`true` to have pictures made with `api.agent.picture`. Apart from `agent`: a line of its own in the permission prompt, because it uses the limits of the user's Antigravity plan and sends it the words and pictures the app picks."
 								],
 								[
 									"`inbox`",
@@ -3787,7 +3787,7 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"text": "`api.agent.picture(description, { saveTo })` has the Antigravity CLI (`agy`) signed in on this computer make one square picture, with no agent session. It needs `pictures: true` in `app.md`."
+						"text": "`api.agent.picture(description, { saveTo, images })` has the Antigravity CLI (`agy`) signed in on this computer make one square picture, with no agent session. It needs `pictures: true` in `app.md`."
 					},
 					{
 						"code": "const { bytes, type, saved } = await api.agent.picture(\"A red lighthouse at dusk, watercolour\", { saveTo: \"Art/lighthouse.jpg\" });\nimg.src = URL.createObjectURL(new Blob([bytes], { type }));",
@@ -3795,8 +3795,9 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"**The description** is text of at most 20,000 characters, and the only thing the app decides. The agent that reads it has the picture tool and nothing else. A picture made from anything but words, such as a file the description names, is withheld (`failed`).",
+							"**The description** is text of at most 20,000 characters. The agent that reads it has the picture tool and nothing else. A picture made with any file the app did not give in `images`, such as one the description names, is withheld (`failed`).",
 							"**`saveTo`** is a path inside `vault.write` ending in `.jpg`, `.jpeg`, `.png` or `.webp`. The picture is written there, replacing what is there, even when the view has closed meanwhile: look for the file when the app opens again. It is not converted, so go by `type` (`image/jpeg`, `image/png` or `image/webp`) and not by the extension. `saved` is `true` once it was written; when writing fails you still get the picture, with `saved: false`.",
+							"**`images`** is a list of vault paths inside `vault.read`: pictures to copy people and items from. Each must be a PNG, JPEG or WebP by its content, at most 10 MB. Everything is checked before the run, and Antigravity gets copies with plain names, never a vault path. Say in the description what to take from which (\"the woman in the first picture\"). See [Copying from earlier pictures](#copying-from-earlier-pictures).",
 							"**It takes a while**, usually under a minute and at most 4 minutes, and is never tried again by itself. Quitting Helenite ends it. The conversation stays in the user's Antigravity history."
 						]
 					},
@@ -3809,11 +3810,15 @@ export const GUIDES = [
 							"rows": [
 								[
 									"`denied`",
-									"No `pictures: true`, not approved, `saveTo` outside `vault.write`, or called from a job or a service"
+									"No `pictures: true`, not approved, `saveTo` outside `vault.write`, one of `images` outside `vault.read`, or called from a job or a service"
 								],
 								[
 									"`bad-request`",
-									"An empty or too long description, an unknown option, or another extension"
+									"An empty or too long description, an unknown option, another extension, more `images` than `pictureImages`, or one that is missing or not a picture"
+								],
+								[
+									"`too-large`",
+									"One of `images` is over 10 MB"
 								],
 								[
 									"`busy`",
@@ -3833,6 +3838,20 @@ export const GUIDES = [
 								]
 							]
 						}
+					},
+					{
+						"heading": "Copying from earlier pictures",
+						"level": 4
+					},
+					{
+						"text": "`api.agent.pictureImages` is how many `images` one call takes: 3, Antigravity's own limit. Check it first. It is missing in an older Helenite, which ignores `images` without an error and draws from the words only."
+					},
+					{
+						"code": "const images = [\"Art/ada.png\", \"Art/umbrella.png\"].slice(0, api.agent.pictureImages ?? 0);\nconst made = await api.agent.picture(\"The woman in the first picture under the umbrella in the second\", { images });\nif (images.length && made.images < images.length) api.notify(`Only ${made.images} of ${images.length} pictures were used`);",
+						"lang": "js"
+					},
+					{
+						"text": "The result has `images`, how many of the given pictures were used, only when the call gave some. It can be fewer than were given, or 0: you still get the picture, because it has already used some of the plan's limit."
 					}
 				],
 				"links": []
