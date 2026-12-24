@@ -90,6 +90,25 @@ With **Remote Control** on you can also answer from the Claude app: see [The que
   <img src="/images/ship/needs-answer.png" alt="A ticket showing the Needs your answer card with two options" />
 </Frame>
 
+## Clean up leftover worktrees
+
+A session that works on its own branch gets its own copy of the project, a git worktree, in `.claude/worktrees`. The queue starts one for each ticket, and a [chat](/agents/chat) with **Worktree** on makes one too.
+
+Once a ticket is done or dropped and its work is merged, the queue removes its worktree by itself. Others stay: those of chats, those with changes nobody committed, and those whose work it cannot find in the main branch. Each is a whole copy, often with its own installed packages, so they add up.
+
+To see what is left, install **Worktrees** from the [plugin browser](/write/community-plugins) and allow it to run commands. Then run **Worktrees: Show**, or **Worktrees: Show in right sidebar**. It lists the worktrees of the repository this project is in, with the size of each:
+
+| Group | Meaning |
+| --- | --- |
+| **Can go** | Removing it loses nothing but files git ignores |
+| **Look first** | Something is only there, its ticket is still open, or a check failed. Hover the badge for the reason |
+| **In use** | It is locked, or a session, a program or a project is open in it |
+
+1. Click **Remove** with the count at the top for all of **Can go**, or the bin on one row.
+2. Confirm. Builds, installed packages and other ignored files go for good. Every commit and branch stays.
+
+Each worktree is checked again right before it is removed. One that changed meanwhile stays, and the view says why. A worktree under **Look first** has no bin: open its ticket or its folder and decide there.
+
 ## Settings
 
 **Testing lane**, **Local merge**, **Remote Control** and **Keep the seat of a ticket that asks you** are described in [Queue settings](/ship/queue-settings).
