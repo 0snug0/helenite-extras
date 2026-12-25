@@ -1,0 +1,12 @@
+{
+  "id": "changes",
+  "name": "Changes",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "What an agent changed, file by file and line by line, in any ticket's worktree or in the project itself, before or after it is committed.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0",
+  "permissions": ["shell"]
+}
