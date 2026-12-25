@@ -4,6 +4,8 @@ import type SampleDesignSystemPlugin from '../main';
 
 /** Puts the button over `host` and its controls in `el`. Returns what removes it. */
 export function drawFloating(el: HTMLElement, plugin: SampleDesignSystemPlugin, host: HTMLElement): () => void {
+  // A part newer than the app it runs in is not there: leave its section out rather than break the page.
+  if (!ui.floatingButton) return () => {};
   let peek: FloatingPeek | null = null;
   const closePeek = () => {
     peek?.close();
