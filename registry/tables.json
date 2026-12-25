@@ -1,0 +1,14 @@
+{
+  "id": "tables",
+  "name": "Tables while editing",
+  "kind": "plugin",
+  "description": "Draw tables as tables while you edit a note, and show their markdown when you click into one. Drawing never changes the file.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/tables/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
