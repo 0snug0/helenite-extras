@@ -6,3 +6,7 @@
 .link-suggest .suggestion-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .link-suggest .suggestion-note { color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .link-suggest .suggestion-flair { display: flex; color: var(--text-faint); }
+
+/* A note link in the editor: the hand only where a click would open it. */
+.cm-scroller[data-note-link="open"] :is(.cm-hmd-internal-link, .cm-link, .cm-url):hover { cursor: var(--cursor-link); }
+.cm-scroller[data-note-link="text"] :is(.cm-hmd-internal-link, .cm-link, .cm-url):hover { cursor: text; }
