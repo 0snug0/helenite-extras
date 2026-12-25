@@ -4,6 +4,8 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { Plugin, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
+import { matchReports, shownState, type Match } from './match';
+import { queueSnapshot, tickets } from './queue';
 import { vaultName, type Report } from './report';
 import { ReportStore } from './store';
 import { fileTicket, ticketPrompt } from './ticket';
@@ -14,6 +16,7 @@ const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export default class FeedbackInboxPlugin extends Plugin implements FeedbackHost {
   reports: Report[] = [];
   names = new Map<string, string>();
+  matches = new Map<string, Match>();
   loaded = false;
   error = '';
   /** Reports whose ticket is being written, so a second click files nothing. */
@@ -23,6 +26,9 @@ export default class FeedbackInboxPlugin extends Plugin implements FeedbackHost 
   private watcher: FSWatcher | null = null;
   private pending = 0;
   private reads = 0;
+  private matching = 0;
+  /** What the matches were made from, to make them again only when it changes. */
+  private matched: { reports: string; queue: readonly unknown[] | null } = { reports: '', queue: null };
 
   async onload(): Promise<void> {
     const root = (this.app.vault as unknown as { userRoot?: string }).userRoot || join(homedir(), '.helenite');
@@ -33,7 +39,11 @@ export default class FeedbackInboxPlugin extends Plugin implements FeedbackHost 
     this.addCommand({ id: 'open', name: 'Open feedback inbox', callback: () => void this.openView() });
     // Agents write from outside this window: the watch catches that, the interval a folder made later.
     this.registerInterval(window.setInterval(() => void this.reload(), 30_000));
-    this.register(() => (window.clearTimeout(this.pending), this.watcher?.close()));
+    this.register(() => (window.clearTimeout(this.pending), window.clearTimeout(this.matching), this.watcher?.close()));
+    this.registerEvent((this.app.workspace as any).on('work-queue:changed', () => {
+      window.clearTimeout(this.matching);
+      this.matching = window.setTimeout(() => this.queueChanged(), 200);
+    }));
     this.app.workspace.onLayoutReady(() => void this.reload());
   }
 
@@ -67,12 +77,29 @@ export default class FeedbackInboxPlugin extends Plugin implements FeedbackHost 
     this.error = error;
     const first = !this.loaded;
     this.loaded = true;
-    this.badge?.set(reports.filter((r) => r.state === 'new').length);
+    this.match();
     if (first || before !== this.signature()) this.redraw();
   }
 
   private signature(): string {
-    return JSON.stringify([this.error, this.reports, [...this.names]]);
+    return JSON.stringify([this.error, this.reports, [...this.names], [...this.matches]]);
+  }
+
+  private queueChanged(): void {
+    if (!this.loaded) return;
+    const before = JSON.stringify([...this.matches]);
+    this.match();
+    if (before !== JSON.stringify([...this.matches])) this.redraw();
+  }
+
+  private match(): void {
+    const queue = queueSnapshot(this.plugin('core-work-queue'));
+    const reports = JSON.stringify(this.reports);
+    if (queue !== this.matched.queue || reports !== this.matched.reports) {
+      this.matched = { reports, queue };
+      this.matches = matchReports(this.reports, tickets(queue));
+    }
+    this.badge?.set(this.reports.filter((r) => shownState(r, this.matches.get(r.id)) === 'new').length);
   }
 
   redraw(): void {
@@ -115,6 +142,17 @@ export default class FeedbackInboxPlugin extends Plugin implements FeedbackHost 
       await this.store.mark(r, { status: 'dismissed' });
     } catch (e) {
       ui.notice(`Could not dismiss the report: ${message(e)}`, { kind: 'error' });
+    }
+    await this.reload();
+  }
+
+  /** One property in its file, so no ticket that names it moves it again. */
+  async moveBack(r: Report): Promise<void> {
+    if (this.filing.has(r.id) || r.problem) return;
+    try {
+      await this.store.mark(r, r.state === 'ticketed' ? { status: 'new', matching: 'off' } : { matching: 'off' });
+    } catch (e) {
+      ui.notice(`Could not move the report back: ${message(e)}`, { kind: 'error' });
     }
     await this.reload();
   }

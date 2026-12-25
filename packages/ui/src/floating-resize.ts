@@ -15,8 +15,6 @@ export interface FloatingResizeOptions {
   panel: HTMLElement;
   /** The element the panel floats in: it caps the size. */
   within: HTMLElement;
-  /** Which side of `within` the panel is anchored to: it grows away from it. */
-  corner: () => "start" | "end";
   size: FloatingSize;
   onResize: ((size: FloatingSize) => void) | undefined;
 }
@@ -43,11 +41,8 @@ export function floatingResize(o: FloatingResizeOptions): void {
   });
   /** The size drawn now, which a change starts from: the area may have squeezed the one asked for. */
   const drawn = (): FloatingSize => ({ width: panel.offsetWidth || wanted.width, height: panel.offsetHeight || wanted.height });
-  /** +1 where moving the pointer right widens the panel. */
-  const sign = (): number => {
-    const rtl = panel.ownerDocument.defaultView?.getComputedStyle(panel).direction === "rtl";
-    return (o.corner() === "start") !== rtl ? 1 : -1;
-  };
+  /** The handle is at the top start corner of a centred panel: it grows both ways, so the width changes by twice the move. */
+  const sign = (): number => (panel.ownerDocument.defaultView?.getComputedStyle(panel).direction === "rtl" ? 2 : -2);
   let changed = false;
   const resize = (from: FloatingSize, dx: number, dy: number): void => {
     const next = limit({ width: from.width + dx * sign(), height: from.height - dy });

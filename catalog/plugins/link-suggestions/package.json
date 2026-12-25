@@ -1,6 +1,6 @@
 {
   "name": "@helenite/link-suggestions",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,6 +9,8 @@
     "test": "node ../../../scripts/build-plugin.mjs link-suggestions && vitest run"
   },
   "devDependencies": {
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
     "obsidian": "1.14.4"
   }
 }

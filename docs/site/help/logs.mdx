@@ -69,6 +69,8 @@ Reports are filed by an agent, with the `feedback_submit` tool. Agents use it by
 
 A report is a markdown file in the `feedback` folder of your Helenite folder, at `~/.helenite/feedback/`. Its name is the time, the kind and a short form of the title, for example `20261214-093000-bug-file-explorer-misses-new-note.md`.
 
+The [Feedback inbox](https://github.com/0snug0/helenite-extras/tree/main/catalog/plugins/feedback-inbox) plugin lists these reports and turns one into a work queue ticket. A report that a ticket's description already names shows under **Ticketed** with that ticket, and **Move back to New** returns it if the ticket did not cover it.
+
 ### What a report contains
 
 - Properties: `id`, `kind` (`bug` or `feature`), `title`, `severity` for a bug (`low`, `medium` or `high`), `status: new`, `created`, `vault` and `session`.

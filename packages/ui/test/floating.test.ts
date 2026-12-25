@@ -13,17 +13,27 @@ afterEach(() => {
 });
 
 describe("floatingButton", () => {
-  it("draws each state, alone and combined, and says it to readers", () => {
+  it("shows the first state that applies and says them all in its name", () => {
     const f = floatingButton(host());
-    const has = (s: string) => f.button.querySelector(s) !== null;
-    expect([has(".hel-floating-ring"), has(".hel-floating-mark"), has(".hel-floating-pen"), has(".hel-count-badge")]).toEqual([false, false, false, false]);
-    expect(f.button.getAttribute("aria-label")).toBe("Messages");
-    f.setState({ working: true, reply: true, unsent: true });
-    expect([has(".hel-floating-ring"), has(".hel-floating-mark"), has(".hel-floating-pen")]).toEqual([true, true, true]);
-    // A question's count takes the dot's place.
-    f.setState({ reply: true, questions: 2 });
-    expect([has(".hel-floating-mark"), has(".hel-count-badge.is-danger")]).toEqual([false, true]);
-    expect(f.button.querySelector(".hel-floating-state-text")!.textContent).toBe("2 waiting for an answer, New reply");
+    const see = () => [["ask", "error", "reply", "working"].filter((x) => f.button.classList.contains(`is-${x}`)).join(" "), f.button.querySelector("[data-icon]")!.getAttribute("data-icon"), f.button.getAttribute("aria-label")];
+    expect(see()).toEqual(["", "chevron-up", "Messages"]);
+    f.setState({ working: true, unsent: true });
+    expect(see()).toEqual(["working", "chevron-up", "Working, unsent text"]);
+    f.setState({ working: true, reply: true });
+    expect(see()).toEqual(["reply", "chevrons-up", "Working, new reply"]);
+    f.setState({ reply: true, error: true });
+    expect(see()).toEqual(["error", "chevron-up", "Error, new reply"]);
+    f.setState({ working: true, error: true, questions: 2 });
+    expect(see()).toEqual(["ask", "chevron-up", "Working, 2 waiting for an answer, error"]);
+    f.button.click();
+    expect(see()).toEqual(["", "chevron-down", "Close messages"]);
+  });
+
+  it("keeps the chevron while it stays the same, so a one-time animation does not replay", () => {
+    const f = floatingButton(host(), { state: { reply: true } });
+    const svg = f.button.querySelector("svg");
+    f.setState({ reply: true, unsent: true });
+    expect(f.button.querySelector("svg")).toBe(svg);
   });
 
   it("opens and closes its panel from the button and Escape, and gives focus back", () => {
@@ -69,15 +79,13 @@ describe("floatingButton", () => {
     const style = f.panel.el.style;
     expect(style.getPropertyValue("--hel-floating-width")).toBe("400px");
     const handle = f.panel.el.querySelector(".hel-floating-resize")!;
-    // In the right corner the panel grows to the left and upward.
+    // Centred, the panel grows both ways: the width changes by twice the step.
     press(handle, "ArrowLeft");
-    expect(onResize).toHaveBeenLastCalledWith({ width: 416, height: 500 });
+    expect(onResize).toHaveBeenLastCalledWith({ width: 432, height: 500 });
     press(handle, "ArrowUp");
-    expect(onResize).toHaveBeenLastCalledWith({ width: 416, height: 516 });
-    f.setCorner("start");
-    press(handle, "ArrowLeft");
+    expect(onResize).toHaveBeenLastCalledWith({ width: 432, height: 516 });
+    press(handle, "ArrowRight");
     expect(onResize).toHaveBeenLastCalledWith({ width: 400, height: 516 });
-    expect(f.el.dataset.corner).toBe("start");
     handle.dispatchEvent(new MouseEvent("dblclick"));
     expect(onResize).toHaveBeenLastCalledWith({ width: 372, height: 440 });
   });
@@ -104,15 +112,10 @@ describe("floatingButton", () => {
     expect(designSystemCss()).toContain(".hel-chat[hidden] { display: none; }");
   });
 
-  it("puts the panel beside the button, at the whole height, in a short parent", () => {
+  it("is a centred tab, fills a narrow parent, stands still under reduced motion and keeps actions over the bubble", () => {
     const css = designSystemCss();
-    expect(css).toMatch(/@container hel-floating \(max-height: 328px\) \{[^}]*inset-block: var\(--size-4-2\); inset-inline: auto var\(--hel-floating-above\)/);
-    expect(css).toContain("@container hel-floating (max-width: 480px) and (max-height: 328px)");
-  });
-
-  it("stands the ring still under reduced motion, fills a narrow parent and keeps actions over the bubble", () => {
-    const css = designSystemCss();
-    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.hel-floating-ring \{[^}]*animation: none/);
+    expect(css).toMatch(/button\.hel-floating-button \{ inset-block-end: 0; inset-inline: 0;/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.hel-floating-button \.hel-floating-icon \{ animation: none/);
     expect(css).toContain("@container hel-floating (max-width: 480px)");
     expect(css).toMatch(/@container hel-floating-panel \(max-width: 480px\)[\s\S]*?\.hel-chat-actions \{ position: absolute/);
   });
