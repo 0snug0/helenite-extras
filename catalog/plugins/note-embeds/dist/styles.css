@@ -1,0 +1,6 @@
+.note-embeds { display: block; margin-block: var(--size-4-4); border-left: 2px solid var(--interactive-accent); padding-left: var(--size-4-3); }
+.note-embeds-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); }
+.note-embeds-head > .hel-status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-embeds-head > .hel-button { flex: none; }
+.note-embeds .markdown-embed-content > .markdown-rendered > :first-child { margin-top: 0; }
+.note-embeds .markdown-embed-content > .markdown-rendered > :last-child { margin-bottom: 0; }
