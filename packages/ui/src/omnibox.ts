@@ -1,5 +1,6 @@
 import { renderIcon } from "./icons";
 import { chip } from "./badges";
+import { button } from "./button";
 import { make } from "./states";
 
 /** One result row. `hotkey` is drawn as a `kbd.suggestion-hotkey` at the right, in place of `meta`. */
@@ -9,6 +10,16 @@ export interface OmniboxRow {
   /** A short faint text at the right: a folder, an address, "Switch to tab". */
   meta?: string;
   hotkey?: string;
+  /** Something else to do with the row: an icon button at its right, on the active row only. Shift+Delete runs it. */
+  action?: OmniboxRowAction;
+}
+
+export interface OmniboxRowAction {
+  icon: string;
+  /** The button's tooltip and accessible name. */
+  label: string;
+  /** Run without closing the box or picking the row; the box asks again when it settles. */
+  run: () => unknown;
 }
 
 /** A titled run of rows. A group with no title draws its rows only (the closing "Search … for" rows). */
@@ -116,7 +127,9 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
   let restIcon = o.icon;
   let opened = false;
   let current: OmniboxScope | null = null;
-  let rows: { el: HTMLElement; pick: (evt: KeyboardEvent | MouseEvent) => void }[] = [];
+  let rows: { el: HTMLElement; pick: (evt: KeyboardEvent | MouseEvent) => void; act?: () => void }[] = [];
+  /** The row to make active at the next draw: where the row whose action ran was. */
+  let keep = -1;
   let active = -1;
   /** The list shows the no-match line: it names the scope, so it goes when the scope does. */
   let noMatch = false;
@@ -178,7 +191,7 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
     input.setAttribute("aria-expanded", String(some));
     if (some) {
       place();
-      setActive(0);
+      setActive(Math.max(keep, 0));
     } else input.removeAttribute("aria-activedescendant");
   };
 
@@ -198,8 +211,30 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
     if (row.hotkey) make(make(r, "div", ["hel-list-row-meta"]), "kbd", ["suggestion-hotkey"], row.hotkey);
     else if (row.meta) make(r, "div", ["hel-list-row-meta"], row.meta);
     r.addEventListener("mousemove", () => { if (active !== i) setActive(i); });
+    let act: (() => void) | undefined;
+    const { action } = row;
+    if (action) {
+      let running = false;
+      act = () => {
+        if (running) return;
+        running = true;
+        void Promise.resolve()
+          .then(action.run)
+          .catch((e) => console.error(e))
+          .then(() => {
+            running = false;
+            if (!opened) return;
+            keep = i;
+            ask();
+          });
+      };
+      const b = button(r, { variant: "icon", icon: action.icon, label: action.label, onClick: (e) => { e.stopPropagation(); act!(); } });
+      b.el.classList.add("hel-omnibox-row-action");
+      // The box keeps the focus; the keyboard runs the action with Shift+Delete.
+      b.el.tabIndex = -1;
+    }
     r.addEventListener("click", (e) => pick(e));
-    rows.push({ el: r, pick });
+    rows.push({ el: r, pick, act });
   };
 
   const heading = (text: string) => {
@@ -279,6 +314,10 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
       e.preventDefault();
       e.stopPropagation();
       rows[Math.max(active, 0)]?.pick(e);
+    } else if (e.key === "Delete" && e.shiftKey && rows[active]?.act) {
+      e.preventDefault();
+      e.stopPropagation();
+      rows[active].act!();
     } else if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
@@ -318,6 +357,7 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
       }
       if (!rows.length) addNoResults();
       show();
+      keep = -1;
     },
   };
   return handle;

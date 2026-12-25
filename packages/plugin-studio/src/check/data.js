@@ -272,6 +272,7 @@ export const CLASSES = [
 	"hel-omnibox-input",
 	"hel-omnibox-list",
 	"hel-omnibox-location",
+	"hel-omnibox-row-action",
 	"hel-omnibox-scope",
 	"hel-omnibox-star",
 	"hel-option",
