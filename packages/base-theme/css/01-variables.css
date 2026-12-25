@@ -151,6 +151,7 @@ body {
   --tab-radius-active: 6px 6px 0 0;
   --tab-width: 200px;
   --tab-max-width: 320px;
+  --tab-min-width: 104px;
   --tab-outline-width: 1px;
   --tab-stacked-pane-width: 700px;
   --tab-stacked-header-width: var(--header-height);
