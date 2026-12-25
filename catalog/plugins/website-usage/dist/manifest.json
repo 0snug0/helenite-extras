@@ -1,0 +1,12 @@
+{
+  "id": "website-usage",
+  "name": "Website usage",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Shows the websites you use and, for Reddit, the posts you open and vote on. It reads the files the Helenite usage tracker browser extension writes into your vault. Nothing leaves your computer.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0",
+  "permissions": ["fs:vault"]
+}
