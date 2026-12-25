@@ -32,13 +32,25 @@ A vault's config folder is named `.helenite`. To bring an Obsidian vault's plugi
 1. Open the browser and stay on **Plugins**. Type in **Filter plugins** to narrow the list.
 2. Read the badge on the row. It is Helenite's compatibility status: **Works**, **Partly works**, **Known issues**, **Native version** (Helenite has its own version of this plugin) or **Untested**.
 3. Click **Install**. A dialog names the source repository and the status, and warns that a plugin is full-trust code. Click **Install plugin**.
-4. Click **Turn on in this project**. The plugin turns on in this vault only; to turn it on for every vault, use Settings under **You**. Helenite asks once more before a community plugin runs for the first time.
+4. Turn it on in **Settings → Plugins**, under **Community**. Under **This project** it runs in this vault only; under **You**, in every vault. In a project window, the row's **Turn on in this project** button cannot do this for a new plugin: it answers *Turn X on in Settings first*.
 
 Helenite downloads the plugin's latest GitHub release and checks it before anything is written: files come from GitHub only, each is at most 25 MB and must match the SHA-256 GitHub publishes for it, and the `id` in `manifest.json` must match the listing.
 
 A vault window can add a plugin to your folder but cannot replace one. If you already have the plugin, the row reads **Installed**.
 
 To install by hand, copy the plugin's folder (with `manifest.json` and `main.js`) into one of the plugin folders above, restart Helenite and enable the plugin in Settings.
+
+### Install several
+
+To add more than one plugin at once:
+
+1. On the **Plugins** tab, click the checklist icon right of the filter (**Install several**). The list opens in the Settings window, under **This project → Plugins**.
+2. Tick the plugins you want. Nothing is ticked at the start.
+3. Click **Install 4 and turn on** (the number follows your ticks). Each plugin is downloaded, checked and turned on in this project. One warning on the dialog covers them all.
+
+The list holds Official plugins only: not installed yet, with no failed check and naming no permissions. A plugin that names permissions is installed from its own row, so you see what it asks for.
+
+If one fails, the others still install. The dialog stays open with the failed one ticked and the reason shown; click the button again to retry. The icon is hidden when there is nothing left to offer or the registry cannot be read.
 
 ## Turn a plugin on or off
 
