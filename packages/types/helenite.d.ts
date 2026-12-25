@@ -2291,30 +2291,33 @@ declare module 'helenite/internal/ui/src/tooltip' {
 declare module 'helenite/internal/ui/src/floating' {
   import { type FloatingSize } from "helenite/internal/ui/src/floating-resize";
   import { type Tone } from "helenite/internal/ui/src/states";
-  /** The corner the button sits in; `end` (the default) is the bottom right in a left-to-right page. */
+  /** @deprecated The tab is always centred on the bottom edge. */
   export type FloatingCorner = "start" | "end";
-  /** What the button tells you. Any of them combine. */
+  /** What the tab tells you. Any of them combine; the first of `questions`, `error`, `reply`, `working` is what it shows. */
   export interface FloatingState {
-      /** A ring turns round the button (it stands still when the system asks for reduced motion). */
+      /** The chevron rises through the tab, again and again. */
       working?: boolean;
-      /** A dot: something new to read. A count of questions takes its place. */
+      /** A green double chevron, hopping once: something new to read. */
       reply?: boolean;
-      /** How many wait for an answer: a red count. */
+      /** A red chevron, shaking once: a turn ended in an error that was not read. */
+      error?: boolean;
+      /** How many wait for an answer: the tab turns red and the chevron hops. */
       questions?: number;
-      /** A pencil: something typed and not sent. */
+      /** Something typed and not sent. Only the tooltip says it. */
       unsent?: boolean;
   }
   export interface FloatingOptions {
+      /** @deprecated Ignored: the tab is centred. */
       corner?: FloatingCorner;
-      /** The button's tooltip and name while closed. Default "Messages". */
+      /** The tab's tooltip and name while closed with nothing to tell. Default "Messages". */
       label?: string;
       /** While the panel is open. Default "Close messages". */
       openLabel?: string;
-      /** The button's icon while closed. Default "message-circle"; open, it is "chevron-down". */
+      /** @deprecated Ignored: the tab shows only a chevron. */
       icon?: string;
       state?: FloatingState;
       open?: boolean;
-      /** The panel was opened or closed, by the button, Escape or `setOpen`. */
+      /** The panel was opened or closed, by the tab, Escape or `setOpen`. */
       onToggle?: (open: boolean) => void;
       /** The panel's size the caller kept. */
       size?: FloatingSize;
@@ -2369,15 +2372,15 @@ declare module 'helenite/internal/ui/src/floating' {
       setState(state: FloatingState): void;
       isOpen(): boolean;
       setOpen(open: boolean): void;
+      /** @deprecated Does nothing: the tab is centred. */
       setCorner(corner: FloatingCorner): void;
-      /** A short message beside the button, hidden while the panel is open. It replaces the one before. */
+      /** A short message above the tab, hidden while the panel is open. It replaces the one before. */
       peek(o: FloatingPeekOptions): FloatingPeek;
       destroy(): void;
   }
   /**
-   * A round button in a bottom corner of `parent`, the panel it opens above it and the peek beside it. They are never
-   * wider or taller than `parent`; in a narrow one the panel fills the width, and in a short one it stands beside the
-   * button and takes the height.
+   * A small tab centred on the bottom edge of `parent`, showing only a chevron, with the panel it opens and the peek above
+   * it. They are never wider or taller than `parent`; in a narrow one the panel fills the width.
    */
   export function floatingButton(parent: HTMLElement, o?: FloatingOptions): FloatingHandle;
 }
@@ -2393,8 +2396,6 @@ declare module 'helenite/internal/ui/src/floating-resize' {
       panel: HTMLElement;
       /** The element the panel floats in: it caps the size. */
       within: HTMLElement;
-      /** Which side of `within` the panel is anchored to: it grows away from it. */
-      corner: () => "start" | "end";
       size: FloatingSize;
       onResize: ((size: FloatingSize) => void) | undefined;
   }

@@ -673,7 +673,7 @@ export const GUIDES = [
 									"`ui.drawer`"
 								],
 								[
-									"A button that floats over the page with a small panel and a peek beside it",
+									"A small tab on the bottom edge that opens a panel, with a peek above it",
 									"`ui.floatingButton`"
 								],
 								[
@@ -2512,7 +2512,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "A round button in a bottom corner of `parent` (`corner: 'end'` or `'start'`), the panel it opens above it and the peek beside it. `setState` says what it shows, and the states combine: `working` (a turning ring, still under reduced motion), `reply` (a dot), `questions` (a red count, in place of the dot) and `unsent` (a pencil). The button and Escape open and close the panel (`onToggle`, `setOpen`). The panel has a `title` (a button when it has `onClick`), `actions` for icon buttons, a `body` that scrolls and a `foot`. It is resized by its top corner; keep what `onResize` gives and pass it back as `size`. In a parent under 480px wide it fills the width and height, and it is never taller than the parent. A chat's message actions in it sit over the bubble's corner. `peek()` shows one short message beside the button, three lines at most, with `picks` for answers; `close()` it yourself (it does not time out). `.hel-floating-picks` also lays out answer buttons inside a chat bubble. `destroy()` removes it all."
+						"text": "A small tab centred on the bottom edge of `parent`, showing only a chevron, with the panel it opens above it and the peek above the tab. `setState` says what is going on; the tab shows the first that applies: `questions` (red tab, the chevron hopping), `error` (red chevron, one shake), `reply` (a green double chevron, one hop), `working` (the chevron rising, again and again). `unsent` only shows in the tooltip, which names every state. Nothing moves under reduced motion. The tab and Escape open and close the panel (`onToggle`, `setOpen`); open, the tab is a down chevron. `corner`, `icon` and `setCorner` are kept for older callers and do nothing. The panel has a `title` (a button when it has `onClick`), `actions` for icon buttons, a `body` that scrolls and a `foot`. It is resized by its top corner, growing to both sides; keep what `onResize` gives and pass it back as `size`. In a parent under 480px wide it fills the width and height, and it is never taller than the parent. A chat's message actions in it sit over the bubble's corner. `peek()` shows one short message above the tab, three lines at most, with `picks` for answers; `close()` it yourself (it does not time out). `.hel-floating-picks` also lays out answer buttons inside a chat bubble. `destroy()` removes it all."
 					}
 				],
 				"links": [

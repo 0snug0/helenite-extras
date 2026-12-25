@@ -71,9 +71,11 @@ Forwarding does not widen the app's access. An `inherit` app can read the theme'
 | `--hel-suggest-max-height` | `300px` | How tall it grows before its list scrolls (never taller than the window) |
 | `--hel-popover-width` | `320px` | The width of a `hel-popover` (`ui.popover`'s `width` sets it) |
 | `--hel-popover-quote-max-height` | `80px` | How tall a popover's quote grows before it scrolls |
-| `--hel-floating-button` | `var(--size-4-12)` | The diameter of a `hel-floating-button`. Declared on `hel-floating`, as are the next two |
-| `--hel-floating-inset` | `var(--size-4-4)` | How far the button, panel and peek sit from the parent's edges |
-| `--hel-floating-above` | The button's size plus `var(--size-4-8)` | How far the panel sits above the bottom, and the peek from the button's side |
+| `--hel-floating-tab-width` | `var(--size-4-12)` | The width of the `hel-floating-button` tab. Declared on `hel-floating`, as are the next four |
+| `--hel-floating-tab-height` | `var(--size-4-3)` | Its height |
+| `--hel-floating-tab-raised` | `var(--size-4-4)` | Its height when pointed at or focused |
+| `--hel-floating-inset` | `var(--size-4-4)` | How far a wide panel stays from the parent's sides |
+| `--hel-floating-above` | `var(--size-4-6)` | How far the panel and the peek sit above the bottom edge |
 | `--hel-floating-width` | `372px` (`ui.floatingButton` sets it) | The width of a `hel-floating-panel` |
 | `--hel-floating-height` | `440px` (`ui.floatingButton` sets it) | Its height |
 | `--hel-toc-width` | `15rem` | The width of the list a `hel-toc.is-ticks` shows over the page |
@@ -283,18 +285,14 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 
 ### Floating button
 
-`ui.floatingButton`: a round button in a bottom corner of its parent, the panel above it and the peek beside it. `data-corner` on the layer is `end` or `start`. In a parent 480px wide or less the panel takes its whole width; in one 328px tall or less it stands beside the button and takes its whole height. Neither has a resize handle.
+`ui.floatingButton`: a small tab centred on the bottom edge of its parent, the panel and the peek above it. In a parent 480px wide or less the panel takes its whole width and has no resize handle. While closed with something to tell, the tab has `is-ask`, `is-error`, `is-reply` or `is-working`.
 
 | Class | What it is |
 | --- | --- |
 | `hel-floating-host` | Set on the parent: positions it, so the layer covers it. |
 | `hel-floating` | The layer over the parent, a size container that takes no clicks of its own, on `--layer-cover`; `is-open` while the panel is. It declares `--hel-floating-button`, `--hel-floating-inset` and `--hel-floating-above`. |
-| `hel-floating-button` | The round button, `--hel-floating-button` across, `--hel-floating-inset` from the edges. |
-| `hel-floating-icon` | Its Lucide icon. |
-| `hel-floating-ring` | The turning ring of `working`; still under reduced motion. |
-| `hel-floating-mark` | The dot of `reply`. |
-| `hel-floating-pen` | The pencil of `unsent`. |
-| `hel-floating-state-text` | The state in words, for screen readers only; describes the button. |
+| `hel-floating-button` | The tab, `--hel-floating-tab-width` by `--hel-floating-tab-height`. |
+| `hel-floating-icon` | Its chevron, which the states animate. |
 | `hel-floating-panel` | The panel, `--hel-floating-above` from the bottom, `--hel-floating-width` by `--hel-floating-height` and never larger than the parent. A chat's message actions in it sit over the bubble's corner. |
 | `hel-floating-head` | The line across its top: title, then actions. |
 | `hel-floating-title` | The title's slot. |
@@ -305,7 +303,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-floating-body` | The panel's content; scrolls. |
 | `hel-floating-foot` | Under the body, for the message box. Hidden while empty. |
 | `hel-floating-resize` | The handle at the panel's free top corner; shows on hover and keyboard focus. |
-| `hel-floating-peek` | The short message beside the button; `is-clickable` when a click on it does something. |
+| `hel-floating-peek` | The short message above the tab; `is-clickable` when a click on it does something. |
 | `hel-floating-peek-head` | The peek's status dot and title, then the caller's buttons. |
 | `hel-floating-peek-title` | The peek's title, a button when it is clickable; cut with an ellipsis. |
 | `hel-floating-peek-text` | The message, three lines at most. |

@@ -32,7 +32,7 @@ Open Settings, **Design system**, under **You**. It draws every part, live in th
 | Cards side by side that re-wrap as the pane narrows | `ui.columnGrid` |
 | A list and the item it opens, one pane with Back when narrow | `ui.masterDetail` |
 | One thing from a page, shown beside it while the page stays usable | `ui.drawer` |
-| A button that floats over the page with a small panel and a peek beside it | `ui.floatingButton` |
+| A small tab on the bottom edge that opens a panel, with a peek above it | `ui.floatingButton` |
 | A different design in a side panel or a narrow pane | `ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md) |
 | Nothing to show, loading, failed | `ui.emptyState`, `ui.loadingState`, `ui.errorState` |
 | A status | `ui.badge`, `ui.statusDot`, `ui.statusText`, `ui.countBadge` |
