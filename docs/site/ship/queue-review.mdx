@@ -119,7 +119,7 @@ To see what a worktree holds, install [Changes](/ship/git#see-what-changed-on-th
 
 - Test commands are edited only in Settings, under **You**, and only by you: agents cannot set them. A project's own window can pause and resume its own testing. A pause of every project is resumed in Settings, under **You**.
 - The Testing lane needs a git repository. A vault that is not one has no project to test.
-- With a remote, Helenite runs no check command itself: the repository's own required checks decide.
+- With a remote, Helenite runs no check command itself: the repository's own required checks decide. Where none are required, the last session of an [initiative](/ship/queue-initiatives#test-and-land-an-initiative) runs the full test suite before it lands.
 
 ## Related
 
