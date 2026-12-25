@@ -1,0 +1,2 @@
+img.note-pictures-img, .markdown-rendered .image-embed img { max-width: 100%; height: auto; }
+.note-pictures-missing { color: var(--text-muted); overflow-wrap: anywhere; }
