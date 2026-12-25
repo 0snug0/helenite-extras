@@ -1,0 +1,11 @@
+{
+  "id": "file-mentions",
+  "name": "Point at a file",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Type @ in a session's message box and pick a file or folder, instead of typing its path.",
+  "author": "Helenite",
+  "isDesktopOnly": false,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
