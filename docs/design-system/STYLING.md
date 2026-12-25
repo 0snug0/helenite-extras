@@ -435,7 +435,9 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-composer.is-card` | `layout: "card"`: one rounded box (`--hel-composer-card-radius`, `--radius-l`) holds the text and its buttons, with the input fill, hover and focus rings; the text inside gives up its own box. |
 | `hel-composer-footer` | The card's buttons, floating in its bottom right corner over the text, which runs to the card's bottom edge: the send button (an accent square, `--hel-composer-button-size` 28px) and anything a caller adds before it. The composer keeps its width in `--hel-composer-footer-width`: an editor's last line stops that far short of the right edge, and a textarea's text wraps before it. The attach button floats in the bottom left corner, with the text beside it. A card's textarea grows with its text up to `--hel-composer-max-height` (320px), then scrolls. |
 | `hel-markdown-field` | `ui.markdownField`: the Live Preview editor for markdown that is not a file, drawn as the same box as `hel-composer-host`, on its own or inside a composer. Height from `--hel-composer-rows` up to `--hel-composer-max-height` (320px). |
-| `hel-composer-send` | The send button (a `hel-button`). |
+| `hel-composer-send` | The send button (a `hel-button`). With `submitIcon` it is an accented button beside the box, the accent square in a card. |
+| `hel-composer-alternate` | The second send button (`alternate`), a plain `hel-button` after Send, with an icon and text. |
+| `hel-composer-actions` | With `alternate`, holds Send and it beside an inline box; while the alternate button shows and the composer is under 480px wide, they take a row of their own. |
 | `hel-composer-hint` | The line under the box. |
 | `hel-composer-attach` | The attach button (`onAttach`), a `clickable-icon` before the box; the composer then has `has-attach`. Muted, normal text on hover. |
 | `hel-composer-attachments` | The row of attachment chips above the box; hidden while empty. |
