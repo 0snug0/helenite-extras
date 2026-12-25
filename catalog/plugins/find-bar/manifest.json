@@ -1,9 +1,9 @@
 {
   "id": "find-bar",
   "name": "Find in note",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "1.4.0",
-  "description": "Finds words in the note you are reading or writing. Cmd+F opens a small bar, every match is marked, and Enter goes to the next.",
+  "description": "A floating version of Helenite's built-in find in note. While it is on, Cmd+F opens a small bar at the top right of the note instead of the bar under the header.",
   "author": "Helenite",
   "isDesktopOnly": false,
   "main": "main.js",
