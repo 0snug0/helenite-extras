@@ -55,7 +55,7 @@
       "id": "find-bar",
       "name": "Find in note",
       "kind": "plugin",
-      "description": "Finds words in the note you are reading or writing. Cmd+F opens a small bar, every match is marked, and Enter goes to the next.",
+      "description": "A floating version of Helenite's built-in find in note. While it is on, Cmd+F opens a small bar at the top right of the note instead of the bar under the header.",
       "author": "Helenite",
       "path": "catalog/plugins/find-bar/dist",
       "files": [

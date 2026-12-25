@@ -1,7 +1,9 @@
 // Find in note: Cmd+F finds words in the note you are reading or writing. It registers the command `editor:open-search`,
-// which already has that key.
+// which already has that key,
+// in place of Helenite's built-in bar, and gives it back when turned off.
 import type { EditorView } from '@codemirror/view';
 import { MarkdownView, Plugin } from 'obsidian';
+import { takeCommand } from './command';
 import { editorSearch } from './editing';
 import { Finder } from './finder';
 
@@ -15,7 +17,7 @@ export default class FindInNotePlugin extends Plugin {
     this.registerEvent(this.app.workspace.on('layout-change', () => this.finders.forEach((finder) => finder.follow())));
     // Plugin.addCommand would put this plugin's id in front, and the hotkey looks for this exact id.
     const { commands } = this.app as any;
-    commands.addCommand({
+    this.register(takeCommand(commands, {
       id: COMMAND,
       name: 'Find in note',
       icon: 'text-search',
@@ -25,8 +27,7 @@ export default class FindInNotePlugin extends Plugin {
         if (!checking) this.finderFor(view).open();
         return true;
       },
-    });
-    this.register(() => commands.removeCommand(COMMAND));
+    }));
     this.register(() => {
       this.finders.forEach((finder) => finder.drop());
       this.finders.clear();
