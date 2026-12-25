@@ -34,6 +34,24 @@ Tasks have no cards on the main board. Blockers and session slots apply to a tas
   <img src="/images/ship/initiative.png" alt="An initiative with its three tasks, description and activity" />
 </Frame>
 
+## Test and land an initiative
+
+Each task's session tests only what it changed. When the last task lands, the whole initiative gets one full test run, and it does not reach the main branch before that. While that happens, its card says **Full test run before it lands**.
+
+What does the full run depends on how the project lands its work:
+
+| The project | What does the full run |
+| --- | --- |
+| **Local merge**, no remote, with a **Check command** | The check command, on the merged result |
+| **Local merge**, with a remote whose main branch has required checks | Those checks, on the pull request |
+| GitHub, without **Local merge**, whose last merged pull request had checks | The checks on the initiative's pull request |
+| [Testing lane](/ship/queue-review), without **Local merge** | The lane, on the initiative's branch |
+| Any other project, or when GitHub cannot be asked | The last task's session, which runs the full test suite |
+
+- The last task's session fixes what the full run finds, also when another task caused it.
+- A run by the session counts only for the exact commit that it tested. The ticket's log names that commit.
+- An initiative that changed several repositories gets a full run in each one.
+
 ## Approve the initiative's design
 
 Once the initiative's design is approved, the queue prepares its tasks and moves the unblocked ones to Up next.
@@ -73,6 +91,9 @@ For a triage stage you can choose what it runs on: **The local model (KEV)** or 
 ## Limits
 
 - An initiative cannot contain another initiative.
+- A task that breaks something outside its own change is only found in the full test run at the end.
+- Helenite counts any check on GitHub as the full run. It cannot tell whether the checks include your tests.
+- When the session does the full run, Helenite relies on its word that the tests passed.
 - There is no separate board for an initiative's tasks: they are a list on its page.
 - Deleting one of your tracks does not move its tickets. They keep its name and follow the default track from then on.
 

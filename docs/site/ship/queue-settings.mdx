@@ -65,7 +65,7 @@ Each vault has:
 
 - **Merge finished ticket branches**: the switch. Helenite asks you to confirm before it merges into a repository for the first time.
 - **Merge method**: how GitHub merges the pull request (with a remote).
-- **Check command**: runs on the merged result before the merge, for up to 30 minutes. Optional (without a remote).
+- **Check command**: runs on the merged result before it reaches the main branch, for up to 30 minutes. It runs once for a whole [initiative](/ship/queue-initiatives#test-and-land-an-initiative). Optional (without a remote).
 - **Rebuild apps**: when a branch and the main branch both changed an app with a build step, build it from the merged source.
 - **Main branch**: the branch that ticket branches or pull requests go into.
 
