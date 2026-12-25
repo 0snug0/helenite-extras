@@ -56,6 +56,20 @@ A box that was open when you turned the plugin on gets the list once you close i
 
 Press `Cmd+F` or click **Find in chat** in the tab header to search the conversation.
 
+## Keep a reply
+
+The line that ends each turn, such as "Baked for 48s · done 10:36 AM", has two icon buttons:
+
+- **Copy reply** puts the answer's markdown on the clipboard. The answer is the last thing the agent wrote in that turn.
+- **Save to a note** opens a menu:
+  - **New note** names the note from the answer's first heading, or from its first few words when it has none.
+  - **Add to [last opened note]** adds to the note you opened last, under its name. It is left out when no note has been opened, and it never offers a session note.
+  - **Add to another note…** adds to any note you pick.
+
+Adding goes at the end of the note, after an empty line. What is saved ends with "From" and a link to the session's note. The message that confirms the save has **Open**.
+
+A stopped turn, or one with no text, has no icons. Saving a whole conversation, saving your own messages, the Chat view and saving from the terminal are not covered.
+
 ## Switch to the terminal
 
 Click **Terminal** in the tab header of a Claude Code chat. The terminal view attaches to the same process. Click **GUI** in the terminal's header to come back. A slash command that only works in the terminal says so, with a **Terminal** button.
