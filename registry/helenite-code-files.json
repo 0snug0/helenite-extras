@@ -1,5 +1,5 @@
 {
-  "id": "code-files",
+  "id": "helenite-code-files",
   "name": "Code files",
   "kind": "plugin",
   "description": "Opens a code or plain text file from your vault in a tab, read only, with line numbers and your theme's code colours. A link with a line opens there.",
@@ -7,7 +7,7 @@
   "categories": [
     "Productivity"
   ],
-  "path": "catalog/plugins/code-files/dist",
+  "path": "catalog/plugins/helenite-code-files/dist",
   "files": [
     "main.js",
     "manifest.json",

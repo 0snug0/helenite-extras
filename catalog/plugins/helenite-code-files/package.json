@@ -1,12 +1,12 @@
 {
-  "name": "@helenite/code-files",
+  "name": "@helenite/helenite-code-files",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ../../../scripts/build-plugin.mjs code-files",
+    "build": "node ../../../scripts/build-plugin.mjs helenite-code-files",
     "typecheck": "tsc --noEmit -p .",
-    "test": "node ../../../scripts/build-plugin.mjs code-files && vitest run"
+    "test": "node ../../../scripts/build-plugin.mjs helenite-code-files && vitest run"
   },
   "devDependencies": {
     "@codemirror/language": "6.13.1",
