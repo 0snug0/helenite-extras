@@ -1,0 +1,17 @@
+{
+  "name": "@helenite/file-mentions",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs file-mentions",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs file-mentions && vitest run"
+  },
+  "devDependencies": {
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.13",
+    "jsdom": "^26.0.0",
+    "obsidian": "1.14.4"
+  }
+}
