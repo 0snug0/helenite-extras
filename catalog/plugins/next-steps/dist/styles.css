@@ -1,0 +1,9 @@
+.next-steps-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; --next-steps-side: max(var(--size-4-3), calc((100% - var(--hel-page-readable-width)) / 2)); }
+.next-steps-top { flex: none; padding: var(--size-4-3) var(--next-steps-side) var(--size-4-2); }
+.next-steps-top:empty { display: none; }
+.next-steps-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--size-2-1) var(--next-steps-side) var(--size-4-3); }
+.next-steps-top:empty + .next-steps-body { padding-top: var(--size-4-3); }
+.next-steps-step { display: flex; align-items: flex-start; gap: var(--size-4-2); padding: var(--size-4-1) 0; }
+.next-steps-step > .hel-check-list { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.next-steps-step > button { flex: none; }
+.next-steps-step .hel-check-body { min-width: 0; }
