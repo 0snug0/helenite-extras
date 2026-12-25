@@ -104,6 +104,12 @@ describe("floatingButton", () => {
     expect(designSystemCss()).toContain(".hel-chat[hidden] { display: none; }");
   });
 
+  it("puts the panel beside the button, at the whole height, in a short parent", () => {
+    const css = designSystemCss();
+    expect(css).toMatch(/@container hel-floating \(max-height: 328px\) \{[^}]*inset-block: var\(--size-4-2\); inset-inline: auto var\(--hel-floating-above\)/);
+    expect(css).toContain("@container hel-floating (max-width: 480px) and (max-height: 328px)");
+  });
+
   it("stands the ring still under reduced motion, fills a narrow parent and keeps actions over the bubble", () => {
     const css = designSystemCss();
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.hel-floating-ring \{[^}]*animation: none/);

@@ -283,7 +283,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 
 ### Floating button
 
-`ui.floatingButton`: a round button in a bottom corner of its parent, the panel above it and the peek beside it. `data-corner` on the layer is `end` or `start`. In a parent 480px wide or less the panel takes its whole width and there is no resize handle.
+`ui.floatingButton`: a round button in a bottom corner of its parent, the panel above it and the peek beside it. `data-corner` on the layer is `end` or `start`. In a parent 480px wide or less the panel takes its whole width; in one 328px tall or less it stands beside the button and takes its whole height. Neither has a resize handle.
 
 | Class | What it is |
 | --- | --- |
