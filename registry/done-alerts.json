@@ -1,0 +1,13 @@
+{
+  "id": "done-alerts",
+  "name": "Tell me when done",
+  "kind": "plugin",
+  "description": "A notification on your Mac when a session you started finishes, while Helenite is not in front. Click it to open the session.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/done-alerts/dist",
+  "files": [
+    "main.js",
+    "manifest.json"
+  ]
+}
