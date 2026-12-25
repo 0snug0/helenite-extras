@@ -673,6 +673,10 @@ export const GUIDES = [
 									"`ui.drawer`"
 								],
 								[
+									"A button that floats over the page with a small panel and a peek beside it",
+									"`ui.floatingButton`"
+								],
+								[
 									"A different design in a side panel or a narrow pane",
 									"`ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md)"
 								],
@@ -863,6 +867,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "drawer",
 						"title": "Drawer"
+					},
+					{
+						"kind": "section",
+						"id": "floating-button",
+						"title": "Floating button"
 					},
 					{
 						"kind": "section",
@@ -1344,7 +1353,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
 					}
 				],
 				"links": [
@@ -2490,6 +2499,42 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "status",
 						"title": "Status, counts and chips"
+					}
+				]
+			},
+			{
+				"id": "ui-floatingbutton",
+				"title": "ui.floatingButton",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const orb = ui.floatingButton(this.app.workspace.rootSplit.containerEl, {\n  state: { working: true, questions: 1 }, size: data.size, onResize: (size) => save(size), onToggle: (open) => draw(open),\n});\norb.panel.title({ text: 'Compare the price table', tone: 'danger', statusLabel: 'Needs an answer', label: 'Switch conversation', onClick: switchTo });\nui.button(orb.panel.actions, { variant: 'icon', icon: 'plus', label: 'New conversation', onClick: start });\nconst talk = ui.chat(orb.panel.body);\nui.composer(orb.panel.foot, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'Message Claude…', onSubmit: send });\nconst peek = orb.peek({ title: 'Compare the price table', tone: 'danger', statusLabel: 'Needs an answer', text: 'Which one is right?', onClick: () => orb.setOpen(true) });\nui.button(peek.picks, { text: 'The plan', onClick: () => answer('plan') });",
+						"lang": "ts"
+					},
+					{
+						"text": "A round button in a bottom corner of `parent` (`corner: 'end'` or `'start'`), the panel it opens above it and the peek beside it. `setState` says what it shows, and the states combine: `working` (a turning ring, still under reduced motion), `reply` (a dot), `questions` (a red count, in place of the dot) and `unsent` (a pencil). The button and Escape open and close the panel (`onToggle`, `setOpen`). The panel has a `title` (a button when it has `onClick`), `actions` for icon buttons, a `body` that scrolls and a `foot`. It is resized by its top corner; keep what `onResize` gives and pass it back as `size`. In a parent under 480px wide it fills the width and height, and it is never taller than the parent. A chat's message actions in it sit over the bubble's corner. `peek()` shows one short message beside the button, three lines at most, with `picks` for answers; `close()` it yourself (it does not time out). `.hel-floating-picks` also lays out answer buttons inside a chat bubble. `destroy()` removes it all."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "floating-button",
+						"title": "Floating button"
+					},
+					{
+						"kind": "section",
+						"id": "buttons",
+						"title": "Buttons"
+					},
+					{
+						"kind": "section",
+						"id": "threads",
+						"title": "Comment threads"
+					},
+					{
+						"kind": "section",
+						"id": "composer",
+						"title": "Composer"
 					}
 				]
 			},
@@ -7586,6 +7631,38 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-floatingbutton-ui-floatingbutton",
+		"title": "ui.floatingButton",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const orb = ui.floatingButton(this.app.workspace.rootSplit.containerEl, {\n  state: { working: true, questions: 1 }, size: data.size, onResize: (size) => save(size), onToggle: (open) => draw(open),\n});\norb.panel.title({ text: 'Compare the price table', tone: 'danger', statusLabel: 'Needs an answer', label: 'Switch conversation', onClick: switchTo });\nui.button(orb.panel.actions, { variant: 'icon', icon: 'plus', label: 'New conversation', onClick: start });\nconst talk = ui.chat(orb.panel.body);\nui.composer(orb.panel.foot, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'Message Claude…', onSubmit: send });\nconst peek = orb.peek({ title: 'Compare the price table', tone: 'danger', statusLabel: 'Needs an answer', text: 'Which one is right?', onClick: () => orb.setOpen(true) });\nui.button(peek.picks, { text: 'The plan', onClick: () => answer('plan') });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-floatingbutton",
+		"links": [
+			{
+				"kind": "section",
+				"id": "floating-button",
+				"title": "Floating button"
+			},
+			{
+				"kind": "section",
+				"id": "buttons",
+				"title": "Buttons"
+			},
+			{
+				"kind": "section",
+				"id": "threads",
+				"title": "Comment threads"
+			},
+			{
+				"kind": "section",
+				"id": "composer",
+				"title": "Composer"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-omnibox-ui-omnibox",
 		"title": "ui.omnibox",
 		"kind": "plugin",
@@ -8192,5 +8269,8 @@ export const DS_SECTIONS = {
 	"armed-sticky": "Two-click buttons and sticky toolbars",
 	"omnibox": "Address bar",
 	"hero": "Hero",
-	"tooltips": "Tooltips"
+	"tooltips": "Tooltips",
+	"floating-button": "Floating button",
+	"floating-panel": "Floating panel",
+	"floating-peek": "Floating peek"
 };
