@@ -245,6 +245,20 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
 .mod-sidedock .workspace-tab-header-inner-close-button { display: none; }
 .mod-sidedock .workspace-tab-header.is-active { background-color: var(--background-modifier-hover); box-shadow: none; clip-path: none; color: var(--icon-color-focused); }
 
+/* A full strip (the app marks it `can-scroll`): a tab keeps a least width and the strip scrolls, with no bar. */
+.workspace-tab-header-container-inner.can-scroll { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: none; }
+.workspace-tab-header-container-inner.can-scroll::-webkit-scrollbar { display: none; }
+.can-scroll > .workspace-tab-header:not(.mod-pinned, .mod-sidedock *) { min-width: var(--tab-min-width); container: tab-header / inline-size; }
+.can-scroll > .workspace-tab-header.is-active:not(.mod-pinned, .mod-sidedock *) { min-width: min(calc(var(--tab-min-width) + var(--size-4-8)), 100%); }
+/* Short of room, a tab keeps its name rather than its x: only the shown tab and the one under the pointer have it. */
+@container tab-header (max-width: 139px) {
+  .workspace-tab-header:not(.is-active):not(:hover) .workspace-tab-header-inner-close-button { display: none; }
+}
+/* An edge with more tabs behind it fades. */
+.can-scroll.is-more-left { mask-image: linear-gradient(to right, transparent, black var(--size-4-8)); }
+.can-scroll.is-more-right { mask-image: linear-gradient(to left, transparent, black var(--size-4-8)); }
+.can-scroll.is-more-left.is-more-right { mask-image: linear-gradient(to right, transparent, black var(--size-4-8), black calc(100% - var(--size-4-8)), transparent); }
+
 .workspace-tab-container { flex: 1 1 0; display: flex; min-height: 0; position: relative; }
 .workspace-leaf { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; }
 .workspace-leaf-content { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; position: relative; background-color: var(--background-primary); }
