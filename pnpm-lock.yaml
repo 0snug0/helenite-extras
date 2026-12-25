@@ -61,6 +61,21 @@ importers:
         specifier: 1.14.4
         version: 1.14.4(@codemirror/state@6.7.6)(@codemirror/view@6.43.13)
 
+  catalog/plugins/file-mentions:
+    devDependencies:
+      '@codemirror/state':
+        specifier: 6.7.6
+        version: 6.7.6
+      '@codemirror/view':
+        specifier: 6.43.13
+        version: 6.43.13
+      jsdom:
+        specifier: ^26.0.0
+        version: 26.1.0
+      obsidian:
+        specifier: 1.14.4
+        version: 1.14.4(@codemirror/state@6.7.6)(@codemirror/view@6.43.13)
+
   catalog/plugins/file-menu:
     devDependencies:
       obsidian:

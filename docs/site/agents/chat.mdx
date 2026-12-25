@@ -20,7 +20,7 @@ Both open the New session box, which asks "What should we work on in" your vault
 4. Open **Advanced** for **Account**, **Runs on** (**This Mac** or **Cloud**, offered for Claude Code when the vault has a GitHub remote) and Remote Control.
 5. Press `Enter`. `Shift+Enter` adds a line. An empty box starts a session with no prompt.
 
-The box keeps your draft if you close the tab or restart the app. With Claude Code picked, type `/` to list the skills the session can call. `/ticket` followed by text files a work queue ticket and starts no session.
+The box keeps your draft if you close the tab or restart the app. With Claude Code picked, type `/` to list the skills the session can call. `/ticket` followed by text files a work queue ticket and starts no session. To name a file, see [Point at a file](#point-at-a-file).
 
 <Frame caption="The New session box.">
   <img src="/images/agents/new-session.png" alt="The box asking what to work on, with harness, model, effort and permission choices" />
@@ -35,6 +35,16 @@ To stop the turn, click **Stop** or press `Esc`. The chat shows "Stopped."
 The message box has a **Dictate** button left of **Send**. Click it and speak: the words go in at the cursor, and the words still being heard show under the box. Click it again to stop. **Send** or `Enter` while it listens waits for the last words, then sends once. `Esc` stops listening without stopping the turn. It also stops when you switch tab or project, or open the terminal. The button is grey on an ended session, and where dictation is unavailable (its tooltip says why). Dictation needs macOS 26 or later.
 
 For Claude Code, the **Model**, **Effort** and **Mode** rows under the box change the running session. Changes apply from the next message.
+
+## Point at a file
+
+With the **Point at a file** plugin from the [Community Hub](/build/community-hub), type `@` in the New session box or in a session's message box. It lists the files you had open last, and narrows to matching files and folders as you type.
+
+- `Enter`, `Tab` or a click writes the path, such as `@src/maps/lake-map.ts`. A name with a space goes in quotes.
+- `Esc` closes the list. With no match it closes by itself, and `Enter` sends as usual.
+- The path starts at the folder the session works in. A file outside that folder gets its full path.
+
+A box that was open when you turned the plugin on gets the list once you close its tab and open it again.
 
 ## Read tool calls and changes
 
