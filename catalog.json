@@ -52,6 +52,19 @@
       ]
     },
     {
+      "id": "file-mentions",
+      "name": "Point at a file",
+      "kind": "plugin",
+      "description": "Type @ in a session's message box and pick a file or folder, instead of typing its path.",
+      "author": "Helenite",
+      "path": "catalog/plugins/file-mentions/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "file-menu",
       "name": "File menu",
       "kind": "plugin",
