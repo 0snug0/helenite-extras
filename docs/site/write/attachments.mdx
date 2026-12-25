@@ -19,6 +19,14 @@ With the **Picture and video viewer** plugin from the [Community Hub](/build/com
 
 **Previous in folder** and **Next in folder**, or the left and right arrow keys, step through the folder's other files of these kinds. **Back** returns to the one before. **Open in default app** is in More options. A file that cannot be decoded says so and offers the same button.
 
+With the **Code files** plugin from the [Community Hub](/build/community-hub), a code or plain text file opens in a tab too: code, styles, scripts, logs, `.txt`, `.csv`, `.html`, `.mdx` and names with no ending such as `Makefile`.
+
+- It is read only, with line numbers, wrapped lines and your theme's code colours. **Open in default app**, in the header, is where you edit it.
+- A link with a line, such as `src/a.ts:12` in a chat, opens there with that line marked.
+- When something else changes the file, the tab shows the new text and keeps your place.
+- Cmd+F finds in the file.
+- A file over 2 MB, or one that is not text, says so instead of showing.
+
 ## Add a file to the vault
 
 1. In Finder, copy or move the file into the vault folder, or into any folder inside it.
@@ -103,6 +111,7 @@ Two settings under **Settings → General** apply to attachments as they do to n
 - Without the Pictures in notes plugin, pasting or dropping an image into a note does not save it to the vault: copy the file into the vault first, then embed it. The plugin takes picture files only, not PDFs, video or sound.
 - Dragging a file from Finder onto the file explorer does not import it.
 - Without the Picture and video viewer plugin, only notes and [data files](/write/data-files) have a viewer: opening an image, an audio file or a video shows an empty tab. A PDF shows an empty tab either way: with the **File menu** plugin from the [Community Hub](/build/community-hub), right-click it and choose **Open in default app**.
+- Without the Code files plugin, a code or text file shows an empty tab. A PDF, a spreadsheet and other files that are not text have no viewer.
 - Only images are drawn inside a note. An embed of a PDF, an audio file or a video is not played or paged: in Live Preview it shows a line saying the file could not be found, even though the file is there.
 - There is no command to list attachments that no note links to.
 
