@@ -1,6 +1,7 @@
 /* chat (ui.chat): a conversation as bubbles. The reader's own messages on the end side in an accent tint, everyone
    else's on the start side with an avatar and a name; centred system lines, dividers and folds between them. */
 .hel-chat { display: flex; flex-direction: column; gap: var(--size-4-3); min-width: 0; font-size: var(--font-ui-small); }
+.hel-chat[hidden] { display: none; }
 .hel-chat-message { position: relative; display: flex; align-items: flex-start; gap: var(--size-4-2); max-width: 85%; min-width: 0; }
 .hel-chat-message.is-end { align-self: flex-end; flex-direction: row-reverse; }
 .hel-chat-message.is-grouped { margin-block-start: calc(var(--size-4-2) * -1); }

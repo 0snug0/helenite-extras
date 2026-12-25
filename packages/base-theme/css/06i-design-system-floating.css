@@ -1,0 +1,70 @@
+/* floating button (ui.floatingButton): a round button in a bottom corner of its parent, the panel above it and the peek
+   beside it. The layer is a size container, so both stay inside the parent and the panel fills a narrow one. */
+.hel-floating-host { position: relative; }
+.hel-floating { --hel-floating-button: var(--size-4-12); --hel-floating-inset: var(--size-4-4); --hel-floating-above: calc(var(--hel-floating-button) + var(--size-4-8)); position: absolute; inset: 0; z-index: var(--layer-cover); overflow: hidden; container: hel-floating / size; pointer-events: none; }
+.hel-floating > * { position: absolute; pointer-events: auto; }
+.hel-floating button.hel-floating-button { inset-block-end: var(--hel-floating-inset); inset-inline-end: var(--hel-floating-inset); z-index: 2; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: var(--hel-floating-button); height: var(--hel-floating-button); margin: 0; padding: 0; border: var(--border-width) solid var(--background-modifier-border); border-radius: 50%; corner-shape: round; background-color: var(--background-secondary); box-shadow: var(--shadow-s); color: var(--text-normal); opacity: 1; cursor: pointer; }
+.hel-floating button.hel-floating-button:hover { background-color: var(--background-secondary-alt); color: var(--text-normal); }
+.hel-floating button.hel-floating-button:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.hel-floating-icon { display: inline-flex; }
+.hel-floating-icon svg { width: var(--icon-l); height: var(--icon-l); }
+.hel-floating-ring { position: absolute; inset: calc(var(--size-2-2) * -1); border: 2px solid transparent; border-block-start-color: var(--interactive-accent); border-radius: 50%; animation: hel-floating-turn 1.4s linear infinite; pointer-events: none; }
+@keyframes hel-floating-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hel-floating-ring { border-color: var(--interactive-accent); animation: none; } }
+.hel-floating-button > .hel-count-badge { position: absolute; inset-block-start: calc(var(--size-2-1) * -1); inset-inline-end: calc(var(--size-2-1) * -1); }
+.hel-floating-mark { position: absolute; inset-block-start: 0; inset-inline-end: 0; box-sizing: border-box; width: var(--size-4-3); height: var(--size-4-3); border: 2px solid var(--background-primary); border-radius: 50%; background-color: var(--interactive-accent); }
+.hel-floating-pen { position: absolute; inset-block-end: calc(var(--size-2-1) * -1); inset-inline-end: calc(var(--size-2-1) * -1); display: flex; padding: var(--size-2-1); border: var(--border-width) solid var(--background-modifier-border); border-radius: 50%; background-color: var(--background-primary); color: var(--text-muted); }
+.hel-floating-pen svg { width: var(--icon-xs); height: var(--icon-xs); }
+.hel-floating-state-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.hel-floating-panel, .hel-floating-peek { box-sizing: border-box; border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-l); background-color: var(--background-primary); box-shadow: var(--shadow-l); color: var(--text-normal); text-align: start; }
+.hel-floating-panel { container: hel-floating-panel / inline-size; inset-block-end: var(--hel-floating-above); inset-inline-end: var(--hel-floating-inset); display: flex; flex-direction: column; width: min(var(--hel-floating-width, 372px), calc(100cqw - 2 * var(--hel-floating-inset))); height: min(var(--hel-floating-height, 440px), calc(100cqh - var(--hel-floating-above) - var(--size-4-2))); overflow: hidden; }
+.hel-floating-panel[hidden], .hel-floating.is-open > .hel-floating-peek { display: none; }
+.hel-floating-head { display: flex; flex: none; align-items: center; gap: var(--size-2-1); min-width: 0; padding: var(--size-4-2) var(--size-4-2) var(--size-4-2) var(--size-4-3); border-block-end: var(--border-width) solid var(--background-modifier-border); }
+.hel-floating-title { flex: 1; min-width: 0; }
+.hel-floating-actions { display: flex; flex: none; align-items: center; gap: var(--size-2-1); }
+.hel-floating-name, .hel-floating button.hel-floating-name { display: flex; align-items: center; justify-content: flex-start; gap: var(--size-4-2); box-sizing: border-box; max-width: 100%; min-width: 0; height: auto; margin: 0; padding: var(--size-2-2) var(--size-2-3); border: 0; background: none; box-shadow: none; color: var(--text-normal); font-size: var(--font-ui-small); font-weight: var(--font-semibold); text-align: start; }
+.hel-floating button.hel-floating-name { cursor: pointer; }
+.hel-floating button.hel-floating-name:hover { background-color: var(--background-modifier-hover); }
+.hel-floating-name > .hel-status-dot { flex: none; }
+.hel-floating-name-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hel-floating-chevron { display: inline-flex; flex: none; color: var(--text-muted); }
+.hel-floating-chevron svg { width: var(--icon-xs); height: var(--icon-xs); }
+/* the top padding leaves room for a message's actions over its corner */
+.hel-floating-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--size-4-4) var(--size-4-3) var(--size-4-3); }
+.hel-floating-foot { flex: none; padding: 0 var(--size-4-3) var(--size-4-3); }
+.hel-floating-foot:empty, .hel-floating-picks:empty { display: none; }
+.hel-floating-picks { display: flex; flex-wrap: wrap; gap: var(--size-2-3); margin-block-start: var(--size-2-2); }
+/* in the panel a message's actions sit over the bubble's corner, so they take no width from it */
+@container hel-floating-panel (max-width: 480px) {
+  .hel-chat-message { max-width: 88%; }
+  .hel-chat-message > .hel-chat-actions { position: absolute; inset-block-start: calc(var(--size-4-4) * -1); inset-inline-end: 0; border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-s); background-color: var(--background-primary); }
+  .hel-chat-message > .hel-chat-actions:empty { display: none; }
+}
+
+.hel-floating-resize, .hel-floating button.hel-floating-resize { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: 1; width: var(--size-4-3); height: var(--size-4-3); min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: nwse-resize; touch-action: none; }
+.hel-floating-resize::after { content: ""; position: absolute; inset: var(--size-2-2) 0 0 var(--size-2-2); border-block-start: 2px solid var(--text-faint); border-inline-start: 2px solid var(--text-faint); opacity: 0; transition: opacity 120ms ease; }
+.hel-floating button.hel-floating-resize:hover { background: none; box-shadow: none; }
+.hel-floating-panel:hover > .hel-floating-resize::after, .hel-floating-resize:focus-visible::after { opacity: 1; }
+
+.hel-floating-peek { inset-block-end: var(--hel-floating-inset); inset-inline-end: var(--hel-floating-above); width: min(320px, calc(100cqw - var(--hel-floating-above) - var(--size-4-2))); max-height: calc(100cqh - var(--hel-floating-inset) - var(--size-4-2)); overflow-y: auto; padding: var(--size-4-3); font-size: var(--font-ui-small); }
+.hel-floating-peek.is-clickable { cursor: pointer; }
+.hel-floating-peek-head { display: flex; align-items: center; gap: var(--size-4-2); min-width: 0; margin-block-end: var(--size-2-2); color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.hel-floating-peek-head > .hel-status-dot { flex: none; }
+.hel-floating-peek-title, .hel-floating button.hel-floating-peek-title { display: block; flex: 1; min-width: 0; height: auto; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; overflow: hidden; color: inherit; font: inherit; text-align: start; text-overflow: ellipsis; white-space: nowrap; }
+.hel-floating button.hel-floating-peek-title:hover { background: none; box-shadow: none; }
+.hel-floating-peek-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow-wrap: anywhere; line-height: var(--line-height-normal); }
+
+/* the left corner: the panel and the peek open to the other side */
+.hel-floating[data-corner="start"] > .hel-floating-button, .hel-floating[data-corner="start"] > button.hel-floating-button, .hel-floating[data-corner="start"] > .hel-floating-panel { inset-inline: var(--hel-floating-inset) auto; }
+.hel-floating[data-corner="start"] > .hel-floating-peek { inset-inline: var(--hel-floating-above) auto; }
+.hel-floating[data-corner="start"] .hel-floating-resize { inset-inline: auto 0; cursor: nesw-resize; }
+.hel-floating[data-corner="start"] .hel-floating-resize::after { inset: var(--size-2-2) var(--size-2-2) 0 0; border-inline-start: 0; border-inline-end: 2px solid var(--text-faint); }
+
+/* a narrow parent: the panel takes its whole width and height, the peek the width beside the button */
+@container hel-floating (max-width: 480px) {
+  .hel-floating-panel, .hel-floating[data-corner] > .hel-floating-panel { inset-inline: var(--size-4-2); inset-block: var(--size-4-2) var(--hel-floating-above); width: auto; height: auto; }
+  .hel-floating-resize, .hel-floating button.hel-floating-resize { display: none; }
+  .hel-floating-peek { width: auto; inset-inline-start: var(--size-4-2); }
+  .hel-floating[data-corner="start"] > .hel-floating-peek { inset-inline-end: var(--size-4-2); }
+}
