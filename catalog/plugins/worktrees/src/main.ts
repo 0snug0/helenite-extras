@@ -63,6 +63,11 @@ export default class WorktreesPlugin extends Plugin implements ViewHost {
     else (window as any).require?.('electron')?.shell?.showItemInFolder(path);
   }
 
+  showChanges(): ((path: string) => void) | null {
+    const changes = this.plugin('changes') as { showCopy?(path: string): Promise<void> } | null | undefined;
+    return typeof changes?.showCopy === 'function' ? (path) => void changes.showCopy!(path) : null;
+  }
+
   async confirmRemove(rows: Row[]): Promise<void> {
     const one = rows.length === 1 ? rows[0]! : null;
     const { bytes, all } = total(this.model, rows);

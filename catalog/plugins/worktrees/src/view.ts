@@ -12,6 +12,8 @@ export interface ViewHost {
   model: Worktrees;
   openTicket(id: string): Promise<void>;
   showFolder(path: string): void;
+  /** Opens the Changes view on a worktree; null when that plugin is off. */
+  showChanges(): ((path: string) => void) | null;
   confirmRemove(rows: Row[]): Promise<void>;
   opened(): void;
   closed(): void;
@@ -162,9 +164,11 @@ export class WorktreesView extends ItemView {
     const { ticket, reason, group } = row;
     const { path } = row.facts.w;
     const size = model.sizes.get(path);
+    const changes = this.host.showChanges();
     const open = ticket && (() => void this.host.openTicket(ticket.id));
     const actions = [
       ...(open ? [{ id: 'ticket', icon: 'arrow-up-right', label: 'Open ticket', onClick: open }] : []),
+      ...(changes ? [{ id: 'changes', icon: 'file-diff', label: 'Show changes', onClick: () => changes(path) }] : []),
       { id: 'folder', icon: 'folder-open', label: 'Show in Finder', onClick: () => this.host.showFolder(path) },
       ...(group === 'go' ? [{ id: 'remove', icon: 'trash-2', label: 'Remove worktree', onClick: () => void this.host.confirmRemove([row]) }] : []),
     ];

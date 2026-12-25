@@ -1,7 +1,7 @@
 // The list behind the view: finds the worktrees, checks each, measures them one at a time, and removes those that can go.
-import { existsSync, statSync } from 'fs';
-import { basename, join } from 'path';
-import { gitDir, listWorktrees, type Worktree } from './git';
+import { existsSync } from 'fs';
+import { basename } from 'path';
+import { lastActive, listWorktrees, type Worktree } from './git';
 import { inUse, lookAround, type Around } from './in-use';
 import { failed, wouldLose } from './loss';
 import { runCommand, type Run } from './run';
@@ -253,17 +253,4 @@ async function look(run: Run, w: Worktree, around: () => Promise<Around>): Promi
   const [loss, active] = await Promise.all([wouldLose(run, w.path).catch((e: unknown) => failed(e instanceof Error ? e.message : String(e))), lastActive(run, w.path)]);
   const { used, unsure } = inUse(w, await around());
   return { w, name: basename(w.path), used, loss: loss ?? unsure, active };
-}
-
-/** When it was last committed in or switched: git writes its log then. */
-async function lastActive(run: Run, path: string): Promise<number | null> {
-  const dir = await gitDir(run, path);
-  for (const file of dir ? ['logs/HEAD', 'HEAD'] : []) {
-    try {
-      return statSync(join(dir!, file)).mtimeMs;
-    } catch {
-      // The next one.
-    }
-  }
-  return null;
 }

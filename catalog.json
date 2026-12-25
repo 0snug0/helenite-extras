@@ -2,6 +2,19 @@
   "version": 1,
   "entries": [
     {
+      "id": "changes",
+      "name": "Changes",
+      "kind": "plugin",
+      "description": "Shows what an agent changed, file by file and line by line, in any ticket's worktree or in the project itself, before or after it is committed.",
+      "author": "Helenite",
+      "path": "catalog/plugins/changes/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "code-colours",
       "name": "Code colours",
       "kind": "plugin",
