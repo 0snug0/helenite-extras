@@ -533,25 +533,24 @@ ui.button(row, { icon: 'info', label: 'A long tooltip wraps to the width the the
 row.createSpan({ text: 'Due Friday', attr: { title: 'Due Friday 12 December\nAssigned to Ada' } });
 row.createSpan({ text: 'Text cut short by an ellipsis shows its whole self on hover, with no title', attr: { style: 'max-width: 14em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap' } });
 } },
-{ id: "floating-button", title: "Floating button", row: false, code: "// ui.floatingButton: a round button in a bottom corner of its parent. Its states combine.\nconst row = el.createDiv();\nrow.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--size-4-3)';\nconst made = [];\nconst states = [['Nothing new', {}], ['Working', { working: true }], ['New reply', { reply: true }],\n  ['Needs an answer', { questions: 1 }], ['Unsent text', { unsent: true }],\n  ['All at once', { working: true, questions: 2, unsent: true }], ['Left corner', { reply: true }, 'start']];\nfor (const [name, state, corner] of states) {\n  const box = row.createDiv();\n  box.createDiv({ text: name }).style.cssText = 'color:var(--text-muted);font-size:var(--font-ui-smaller);text-align:center';\n  const stage = box.createDiv();\n  stage.style.cssText = 'width:calc(var(--size-4-12) * 2);height:calc(var(--size-4-12) * 2)';\n  made.push(ui.floatingButton(stage, { state, corner }));\n}\nreturn () => made.forEach((b) => b.destroy());", run: (ui, el) => {
-// ui.floatingButton: a round button in a bottom corner of its parent. Its states combine.
+{ id: "floating-button", title: "Floating button", row: false, code: "// ui.floatingButton: a tab centred on the bottom edge of its parent. It shows the first state that applies.\nconst row = el.createDiv();\nrow.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--size-4-3)';\nconst made = [];\nconst states = [['Nothing new', {}], ['Working', { working: true }], ['New reply', { reply: true }],\n  ['Error', { error: true }], ['Needs an answer', { questions: 1 }]];\nfor (const [name, state] of states) {\n  const box = row.createDiv();\n  box.createDiv({ text: name }).style.cssText = 'color:var(--text-muted);font-size:var(--font-ui-smaller);text-align:center';\n  const stage = box.createDiv();\n  stage.style.cssText = 'width:calc(var(--size-4-12) * 2);height:var(--size-4-12)';\n  made.push(ui.floatingButton(stage, { state }));\n}\nreturn () => made.forEach((b) => b.destroy());", run: (ui, el) => {
+// ui.floatingButton: a tab centred on the bottom edge of its parent. It shows the first state that applies.
 const row = el.createDiv();
 row.style.cssText = 'display:flex;flex-wrap:wrap;gap:var(--size-4-3)';
 const made = [];
 const states = [['Nothing new', {}], ['Working', { working: true }], ['New reply', { reply: true }],
-  ['Needs an answer', { questions: 1 }], ['Unsent text', { unsent: true }],
-  ['All at once', { working: true, questions: 2, unsent: true }], ['Left corner', { reply: true }, 'start']];
-for (const [name, state, corner] of states) {
+  ['Error', { error: true }], ['Needs an answer', { questions: 1 }]];
+for (const [name, state] of states) {
   const box = row.createDiv();
   box.createDiv({ text: name }).style.cssText = 'color:var(--text-muted);font-size:var(--font-ui-smaller);text-align:center';
   const stage = box.createDiv();
-  stage.style.cssText = 'width:calc(var(--size-4-12) * 2);height:calc(var(--size-4-12) * 2)';
-  made.push(ui.floatingButton(stage, { state, corner }));
+  stage.style.cssText = 'width:calc(var(--size-4-12) * 2);height:var(--size-4-12)';
+  made.push(ui.floatingButton(stage, { state }));
 }
 return () => made.forEach((b) => b.destroy());
 } },
-{ id: "floating-panel", title: "Floating panel", row: false, code: "// The button's panel: a title that switches, icon buttons, a scrolling body and a foot for the message box.\n// Drag its top corner to resize it; onResize gives the size back to keep. A narrow parent: it fills the width.\nconst stage = el.createDiv();\nstage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 12)';\nconst orb = ui.floatingButton(stage, { open: true, state: { working: true, questions: 1 }, onResize: (size) => ui.notice(size.width + ' by ' + size.height) });\nconst { panel } = orb;\npanel.title({ text: 'Rebuild the pricing page with the three new plans and the yearly discount', tone: 'danger', statusLabel: 'Needs an answer', label: 'Switch conversation', onClick: () => ui.notice('Switch') });\nui.button(panel.actions, { variant: 'icon', icon: 'arrow-up-right', label: 'Open in the Harness pane' });\nui.button(panel.actions, { variant: 'icon', icon: 'plus', label: 'New conversation' });\nconst talk = ui.chat(panel.body);\ntalk.message({ side: 'end' }).body.append('Make it look like the plan cards on the website.');\ntalk.fold({ summary: 'Edited 3 files, ran 6 commands · 4m' }).body.system('Edited pricing.md');\nconst reply = talk.message({ icon: 'bot' });\nreply.body.append('The page has the three plans. Team is 18 here and 20 on the website. Which one is right?');\nfor (const [icon, label] of [['reply', 'Reply to this'], ['thumbs-up', 'Go ahead'], ['ticket-plus', 'New ticket from this']]) ui.button(reply.actions, { variant: 'icon', icon, label });\ntalk.divider('New');\nconst ask = talk.message({ icon: 'bot' });\nask.body.append('Can I run npm run build?');\nconst picks = ask.body.createDiv({ cls: 'hel-floating-picks' });\nui.button(picks, { text: 'Allow', variant: 'primary' });\nui.button(picks, { text: 'Always' });\nui.button(picks, { text: 'Deny' });\nui.composer(panel.foot, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'Answer, or write something else', onSubmit: () => {} });\nrequestAnimationFrame(() => { panel.body.scrollTop = panel.body.scrollHeight; }); // the latest message in view\nreturn () => orb.destroy();", run: (ui, el) => {
-// The button's panel: a title that switches, icon buttons, a scrolling body and a foot for the message box.
+{ id: "floating-panel", title: "Floating panel", row: false, code: "// The tab's panel: a title that switches, icon buttons, a scrolling body and a foot for the message box.\n// Drag its top corner to resize it; onResize gives the size back to keep. A narrow parent: it fills the width.\nconst stage = el.createDiv();\nstage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 12)';\nconst orb = ui.floatingButton(stage, { open: true, state: { working: true, questions: 1 }, onResize: (size) => ui.notice(size.width + ' by ' + size.height) });\nconst { panel } = orb;\npanel.title({ text: 'Rebuild the pricing page with the three new plans and the yearly discount', tone: 'danger', statusLabel: 'Needs an answer', label: 'Switch conversation', onClick: () => ui.notice('Switch') });\nui.button(panel.actions, { variant: 'icon', icon: 'arrow-up-right', label: 'Open in the Harness pane' });\nui.button(panel.actions, { variant: 'icon', icon: 'plus', label: 'New conversation' });\nconst talk = ui.chat(panel.body);\ntalk.message({ side: 'end' }).body.append('Make it look like the plan cards on the website.');\ntalk.fold({ summary: 'Edited 3 files, ran 6 commands · 4m' }).body.system('Edited pricing.md');\nconst reply = talk.message({ icon: 'bot' });\nreply.body.append('The page has the three plans. Team is 18 here and 20 on the website. Which one is right?');\nfor (const [icon, label] of [['reply', 'Reply to this'], ['thumbs-up', 'Go ahead'], ['ticket-plus', 'New ticket from this']]) ui.button(reply.actions, { variant: 'icon', icon, label });\ntalk.divider('New');\nconst ask = talk.message({ icon: 'bot' });\nask.body.append('Can I run npm run build?');\nconst picks = ask.body.createDiv({ cls: 'hel-floating-picks' });\nui.button(picks, { text: 'Allow', variant: 'primary' });\nui.button(picks, { text: 'Always' });\nui.button(picks, { text: 'Deny' });\nui.composer(panel.foot, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'Answer, or write something else', onSubmit: () => {} });\nrequestAnimationFrame(() => { panel.body.scrollTop = panel.body.scrollHeight; }); // the latest message in view\nreturn () => orb.destroy();", run: (ui, el) => {
+// The tab's panel: a title that switches, icon buttons, a scrolling body and a foot for the message box.
 // Drag its top corner to resize it; onResize gives the size back to keep. A narrow parent: it fills the width.
 const stage = el.createDiv();
 stage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 12)';
@@ -577,23 +576,21 @@ ui.composer(panel.foot, { layout: 'card', submitIcon: 'arrow-up', placeholder: '
 requestAnimationFrame(() => { panel.body.scrollTop = panel.body.scrollHeight; }); // the latest message in view
 return () => orb.destroy();
 } },
-{ id: "floating-peek", title: "Floating peek", row: false, code: "// A peek is a few lines beside the button, with buttons that answer. In the left corner it opens to the right.\nconst made = [];\nfor (const corner of ['end', 'start']) {\n  const stage = el.createDiv();\n  stage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 5)';\n  const orb = ui.floatingButton(stage, { corner, state: { questions: 1 } });\n  made.push(orb);\n  const peek = orb.peek({\n    title: 'Compare the price table with the one on the website before the launch on Friday',\n    tone: 'danger', statusLabel: 'Needs an answer',\n    text: 'Team is 18 here and 20 on the website. The yearly price has the same gap, and the help pages still name the old plan. Which one is right, the plan or the website?',\n    onClick: () => orb.setOpen(true),\n  });\n  ui.button(peek.picks, { text: 'The plan' });\n  ui.button(peek.picks, { text: 'The website' });\n}\nreturn () => made.forEach((b) => b.destroy());", run: (ui, el) => {
-// A peek is a few lines beside the button, with buttons that answer. In the left corner it opens to the right.
+{ id: "floating-peek", title: "Floating peek", row: false, code: "// A peek is a few lines above the tab, with buttons that answer.\nconst made = [];\nconst stage = el.createDiv();\nstage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 5)';\nconst orb = ui.floatingButton(stage, { state: { questions: 1 } });\nmade.push(orb);\nconst peek = orb.peek({\n  title: 'Compare the price table with the one on the website before the launch on Friday',\n  tone: 'danger', statusLabel: 'Needs an answer',\n  text: 'Team is 18 here and 20 on the website. The yearly price has the same gap, and the help pages still name the old plan. Which one is right, the plan or the website?',\n  onClick: () => orb.setOpen(true),\n});\nui.button(peek.picks, { text: 'The plan' });\nui.button(peek.picks, { text: 'The website' });\nreturn () => made.forEach((b) => b.destroy());", run: (ui, el) => {
+// A peek is a few lines above the tab, with buttons that answer.
 const made = [];
-for (const corner of ['end', 'start']) {
-  const stage = el.createDiv();
-  stage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 5)';
-  const orb = ui.floatingButton(stage, { corner, state: { questions: 1 } });
-  made.push(orb);
-  const peek = orb.peek({
-    title: 'Compare the price table with the one on the website before the launch on Friday',
-    tone: 'danger', statusLabel: 'Needs an answer',
-    text: 'Team is 18 here and 20 on the website. The yearly price has the same gap, and the help pages still name the old plan. Which one is right, the plan or the website?',
-    onClick: () => orb.setOpen(true),
-  });
-  ui.button(peek.picks, { text: 'The plan' });
-  ui.button(peek.picks, { text: 'The website' });
-}
+const stage = el.createDiv();
+stage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 5)';
+const orb = ui.floatingButton(stage, { state: { questions: 1 } });
+made.push(orb);
+const peek = orb.peek({
+  title: 'Compare the price table with the one on the website before the launch on Friday',
+  tone: 'danger', statusLabel: 'Needs an answer',
+  text: 'Team is 18 here and 20 on the website. The yearly price has the same gap, and the help pages still name the old plan. Which one is right, the plan or the website?',
+  onClick: () => orb.setOpen(true),
+});
+ui.button(peek.picks, { text: 'The plan' });
+ui.button(peek.picks, { text: 'The website' });
 return () => made.forEach((b) => b.destroy());
 } },
 { id: "toc", title: "Table of contents", row: false, code: "const items = [\n  { id: 'brief', text: 'Brief' },\n  { id: 'who', text: 'Who they are', level: 2 },\n  { id: 'meeting', text: \"Who I'm meeting\", level: 2 },\n  { id: 'talking', text: 'Talking points', level: 2 },\n  { id: 'notes', text: 'My notes' },\n  { id: 'follow', text: 'Follow ups' },\n];\nconst row = el.createDiv({ attr: { style: 'display: flex; gap: var(--size-4-6); align-items: flex-start' } });\nconst pick = (id) => { panel.setActive(id); ticks.setActive(id); };\n// Beside a wide page: the head folds the list; Hide asks the page to draw the ticks in its place.\nconst panel = ui.toc(row.createDiv({ attr: { style: 'width: 14rem' } }), { items, active: 'meeting', onSelect: pick, onHide: () => ui.notice('Draw the ticks in its place') });\n// Beside a narrow page: one tick per entry. Hover them, or Tab into them, for the list.\nconst ticks = ui.toc(row, { items, variant: 'ticks', active: 'meeting', onSelect: pick, onShow: () => ui.notice('Draw the panel again') });", run: (ui, el) => {

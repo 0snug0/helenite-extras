@@ -1,8 +1,8 @@
-// ui.floatingButton: a button in a bottom corner of the view, with a small conversation in its panel.
+// ui.floatingButton: a tab on the bottom edge of the view, with a small conversation in its panel.
 import { ui, type FloatingPeek } from 'helenite';
 import type SampleDesignSystemPlugin from '../main';
 
-/** Puts the button over `host` and its controls in `el`. Returns what removes it. */
+/** Puts the tab over `host` and its controls in `el`. Returns what removes it. */
 export function drawFloating(el: HTMLElement, plugin: SampleDesignSystemPlugin, host: HTMLElement): () => void {
   // A part newer than the app it runs in is not there: leave its section out rather than break the page.
   if (!ui.floatingButton) return () => {};
@@ -12,8 +12,6 @@ export function drawFloating(el: HTMLElement, plugin: SampleDesignSystemPlugin, 
     peek = null;
   };
   const orb = ui.floatingButton(host, {
-    // The bottom left: the app's status bar lies over the bottom right of the window.
-    corner: 'start',
     state: { reply: true },
     size: plugin.data.panelSize,
     onResize: (size) => {
