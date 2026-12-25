@@ -1,7 +1,7 @@
 {
   "id": "find-bar",
   "name": "Find in note",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "1.4.0",
   "description": "A floating version of Helenite's built-in find in note. While it is on, Cmd+F opens a small bar at the top right of the note instead of the bar under the header.",
   "author": "Helenite",

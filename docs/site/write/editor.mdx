@@ -64,6 +64,16 @@ With the **Outline** plugin from the [Community Hub](/build/community-hub), run 
 - A tab without a note leaves the last note's outline in place.
 - Headings inside embedded notes and drawn blocks are not listed.
 
+## Fold a section
+
+With the **Fold headings** plugin from the [Community Hub](/build/community-hub), point at a heading and click the arrow in the margin. Everything up to the next heading of the same or a higher level is hidden, and the heading ends in "…". Click the arrow again to show it.
+
+- It works in Reading view, Live Preview and Source mode, and the folds stay when you switch. The file does not change.
+- **Fold all headings** and **Unfold all headings** are in the command palette and in the note's ⋮ menu. A single title at the top stays open.
+- A link, **Outline**, **Search** or **Find in note** that goes to hidden text unfolds it.
+- Folds belong to the tab: they last while you visit other notes in it, and are gone when it closes.
+- Headings inside embedded notes and drawn blocks cannot be folded.
+
 ## Find words in a note
 
 Press `Cmd+F` in a note, or choose **Find in note** in its ⋮ menu. A bar opens under the note's header, filled with the words you have selected, or else the ones you searched last.
@@ -110,7 +120,7 @@ The editor has no settings page. Two related settings live elsewhere:
 
 - There is no find and replace.
 - Bold, italic and link keys come with the [Formatting keys](/write/editor#bold-italic-and-links) plugin. Without it, type the markdown.
-- Headings and lists cannot be folded. Foldable callouts can: see [Advanced formatting](/write/formatting#fold-a-callout).
+- Headings fold only with the [Fold headings](/write/editor#fold-a-section) plugin, and lists cannot be folded. Foldable callouts can: see [Advanced formatting](/write/formatting#fold-a-callout).
 - Tables are drawn in Reading view only. In Live Preview a table stays as its markdown.
 - In Live Preview and Source mode, clicking a `[[wikilink]]` puts the cursor in it. Open the link from Reading view. See [Links](/write/links).
 - Reading view draws `![[embeds]]` only with a plugin. See [Embeds](/write/embeds).

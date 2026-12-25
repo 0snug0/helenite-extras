@@ -6,6 +6,8 @@ import { EDGE, type Place, type Report } from './place';
 
 /** A note is drawn in many small changes: wait for a pause. */
 const SETTLE_MS = 80;
+/** Sent from the text a match is in before going there: the Fold headings plugin unfolds the section around it. */
+const REVEAL = 'helenite-reveal';
 
 export class ReadingPlace implements Place {
   private page: PageText | null = null;
@@ -124,7 +126,9 @@ export class ReadingPlace implements Place {
 
   private circle(): void {
     const now = this.matches[this.at];
-    this.marks.circle(now && this.page ? this.page.range(now) : null);
+    const range = now && this.page ? this.page.range(now) : null;
+    // In a folded section there is nothing to put a ring around until you go to the match.
+    this.marks.circle(range?.startContainer.parentElement?.closest('[inert]') ? null : range);
   }
 
   /** Brings the match on screen, in the middle unless it is well in view already. */
@@ -132,6 +136,7 @@ export class ReadingPlace implements Place {
     const now = this.matches[this.at];
     if (!now || !this.page) return this.circle();
     const range = this.page.range(now);
+    range.startContainer.parentElement!.dispatchEvent(new CustomEvent(REVEAL, { bubbles: true }));
     for (let el = range.startContainer.parentElement; el && this.root.contains(el); el = el.parentElement) {
       if (el.scrollWidth <= el.clientWidth || !/auto|scroll/.test(getComputedStyle(el).overflowX)) continue;
       const box = el.getBoundingClientRect();
