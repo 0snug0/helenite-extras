@@ -195,11 +195,11 @@ function fakeClaude(bin) {
 export function makeDemo(work) {
   const p = paths(work);
   for (const [file, text] of Object.entries(notes)) write(p.vault, file, text);
-  write(p.vault, '.helenite/appearance.json', { theme: 'obsidian' });
+  write(p.vault, '.helenite/config.json', { appearance: { theme: 'obsidian' } });
   write(p.vault, '.helenite/app.json', { livePreview: true, defaultViewMode: 'source' });
   // Agents are kept in the home vault.
   for (const [name, text] of Object.entries(agents)) write(p.home, `.helenite/Agents/${name}.md`, text);
-  write(p.home, '.helenite/appearance.json', { theme: 'obsidian' });
+  write(p.home, '.helenite/config.json', { appearance: { theme: 'obsidian' } });
   // The repository's own apps (run `pnpm build` first): their permission prompt and pages are in the pictures.
   for (const app of ['Community Hub', 'Design System', 'Plugin Studio']) {
     const from = fileURLToPath(new URL(`../../Apps/${app}`, import.meta.url));
