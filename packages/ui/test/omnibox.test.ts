@@ -62,6 +62,23 @@ describe("omnibox", () => {
     expect(box.input.getAttribute("aria-expanded")).toBe("false");
   });
 
+  it("draws a second line with its matches marked, and leaves a row without one as it was", () => {
+    const box = omnibox(host(), { icon: "file", onQuery: () => {}, onChoose: () => {} });
+    box.open({ text: "new compost" });
+    box.setResults([{ title: "Notes", rows: [
+      { title: "Compost log", meta: "Garden", sub: "A new compost <heap>", subMatches: [[2, 5], [4, 5], [6, 13], [18, 99]] },
+      { title: "Plain", meta: "Garden" },
+    ] }]);
+    const [log, plain] = [...box.listEl.querySelectorAll<HTMLElement>(".hel-list-row")];
+    expect(log.classList.contains("has-sub")).toBe(true);
+    const sub = log.querySelector(".hel-list-row-sub")!;
+    expect(sub.textContent).toBe("A new compost <heap>");
+    expect([...sub.querySelectorAll(".suggestion-highlight")].map((m) => m.textContent)).toEqual(["new", "compost", "p>"]);
+    expect(log.title).toBe("Compost log\nA new compost <heap>");
+    expect(plain.outerHTML).not.toContain("sub");
+    expect(plain.title).toBe("Plain");
+  });
+
   it("Escape closes and shows the location again", () => {
     const box = omnibox(host(), { icon: "file", onQuery: () => {}, onChoose: () => {} });
     box.open({ text: "x" });

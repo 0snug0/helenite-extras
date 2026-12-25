@@ -1703,6 +1703,10 @@ declare module 'helenite/internal/ui/src/omnibox' {
       /** A short faint text at the right: a folder, an address, "Switch to tab". */
       meta?: string;
       hotkey?: string;
+      /** A second line under the title, faint and cut with an ellipsis: the line of a note that matched. */
+      sub?: string;
+      /** The parts of `sub` to mark as matches: [start, end) pairs, in order, as `prepareSimpleSearch` gives them. */
+      subMatches?: [number, number][];
       /** Something else to do with the row: an icon button at its right, on the active row only. Shift+Delete runs it. */
       action?: OmniboxRowAction;
   }

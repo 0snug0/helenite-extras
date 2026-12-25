@@ -10,6 +10,10 @@ export interface OmniboxRow {
   /** A short faint text at the right: a folder, an address, "Switch to tab". */
   meta?: string;
   hotkey?: string;
+  /** A second line under the title, faint and cut with an ellipsis: the line of a note that matched. */
+  sub?: string;
+  /** The parts of `sub` to mark as matches: [start, end) pairs, in order, as `prepareSimpleSearch` gives them. */
+  subMatches?: [number, number][];
   /** Something else to do with the row: an icon button at its right, on the active row only. Shift+Delete runs it. */
   action?: OmniboxRowAction;
 }
@@ -90,6 +94,20 @@ export interface OmniboxHandle<R extends OmniboxRow = OmniboxRow> {
 }
 
 let omniboxCounter = 0;
+
+/** Writes `text` into `el`, the matched parts in the suggestion lists' `suggestion-highlight`. */
+function drawMatches(el: HTMLElement, text: string, matches: [number, number][]): void {
+  let at = 0;
+  for (const [from, to] of matches) {
+    const start = Math.max(from, at);
+    const end = Math.min(to, text.length);
+    if (end <= start) continue;
+    el.append(text.slice(at, start));
+    make(el, "span", ["suggestion-highlight"], text.slice(start, end));
+    at = end;
+  }
+  el.append(text.slice(at));
+}
 
 /**
  * A browser address bar: at rest it shows an icon and a location; a click turns it into a text box with grouped results
@@ -201,7 +219,7 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
     r.id = `${id}-row-${i}`;
     r.setAttribute("role", "option");
     r.setAttribute("aria-selected", "false");
-    r.title = row.title;
+    r.title = row.sub ? `${row.title}\n${row.sub}` : row.title;
     if (row.icon) {
       const ic = make(r, "span", ["hel-list-row-icon"]);
       ic.setAttribute("aria-hidden", "true");
@@ -210,6 +228,10 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
     make(r, "div", ["hel-list-row-title"], row.title);
     if (row.hotkey) make(make(r, "div", ["hel-list-row-meta"]), "kbd", ["suggestion-hotkey"], row.hotkey);
     else if (row.meta) make(r, "div", ["hel-list-row-meta"], row.meta);
+    if (row.sub) {
+      r.classList.add("has-sub");
+      drawMatches(make(r, "div", ["hel-list-row-sub"]), row.sub, row.subMatches ?? []);
+    }
     r.addEventListener("mousemove", () => { if (active !== i) setActive(i); });
     let act: (() => void) | undefined;
     const { action } = row;
