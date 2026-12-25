@@ -250,3 +250,113 @@ describe("composer card layout", () => {
     expect(styling).toContain("| `hel-composer-footer` |");
   });
 });
+
+describe("composer alternate send", () => {
+  const make = (extra: Partial<Parameters<typeof composer>[1]> = {}, result: unknown = undefined) => {
+    const onSubmit = vi.fn();
+    const other = vi.fn(() => result);
+    const c = composer(host(), { onSubmit, submitIcon: "arrow-up", submitOn: "mod-enter", ...extra, alternate: { icon: "arrow-up", label: "Up next", emptyLabel: "Move to Up next", tooltip: "Send and move", onSubmit: other } });
+    const send = c.el.querySelector<HTMLButtonElement>(".hel-composer-send")!;
+    const type = (v: string) => {
+      c.input.value = v;
+      c.input.dispatchEvent(new Event("input"));
+    };
+    const enter = (init: KeyboardEventInit) => c.input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true, ...init }));
+    return { c, onSubmit, other, send, alt: c.alternate!, type, enter };
+  };
+
+  it("is absent by default, and Send stays a direct child of the box", () => {
+    const c = composer(host(), { onSubmit: () => {} });
+    expect(c.alternate).toBeNull();
+    expect(c.el.querySelector(".hel-composer-actions")).toBeNull();
+    expect(c.el.querySelector(".hel-composer-send")!.parentElement).toBe(c.el);
+  });
+
+  it("stands after an accented icon Send", () => {
+    const { send, alt } = make();
+    expect(send.parentElement!.className).toBe("hel-composer-actions");
+    expect(send.nextElementSibling).toBe(alt);
+    expect(send.classList.contains("is-primary")).toBe(true);
+    expect(send.getAttribute("aria-label")).toBe("Send");
+  });
+
+  it("goes after Send in a card's footer", () => {
+    const { c, send, alt } = make({ layout: "card" });
+    expect([...c.footer!.children]).toEqual([send, alt]);
+  });
+
+  it("says what a press does: move only while the box is empty", () => {
+    const { c, alt, type } = make();
+    const icon = alt.querySelector<HTMLElement>(".hel-button-icon")!;
+    expect(alt.textContent).toBe("Move to Up next");
+    expect(icon.hidden).toBe(true);
+    expect(alt.hasAttribute("aria-label")).toBe(false);
+    type("hi");
+    expect(alt.textContent).toBe("Up next");
+    expect(icon.hidden).toBe(false);
+    expect(alt.getAttribute("aria-label")).toBe("Send and move");
+    c.clear();
+    expect(alt.textContent).toBe("Move to Up next");
+    // Text put back without an event shows once the box is pointed at or focused.
+    c.input.value = "kept";
+    c.el.dispatchEvent(new Event("pointerenter"));
+    expect(alt.textContent).toBe("Up next");
+  });
+
+  it("sends the text its own way and clears, and runs on an empty box too", () => {
+    const { c, alt, other, onSubmit, type } = make();
+    alt.click();
+    expect(other).toHaveBeenCalledWith("");
+    type("go");
+    alt.click();
+    expect(other).toHaveBeenLastCalledWith("go");
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(c.input.value).toBe("");
+  });
+
+  it("keeps the text when nothing was sent, and is busy with Send until it settles", async () => {
+    const { c, alt, send, type } = make({}, Promise.resolve(false));
+    type("go");
+    alt.click();
+    expect(send.disabled).toBe(true);
+    expect(alt.disabled).toBe(true);
+    await tick();
+    expect(c.input.value).toBe("go");
+    expect(alt.disabled).toBe(false);
+  });
+
+  it("Cmd/Ctrl+click Send and Cmd/Ctrl+Shift+Enter run it; Send and Cmd+Enter only send", () => {
+    for (const submitOn of ["enter", "mod-enter"] as const) {
+      const { send, other, onSubmit, type, enter } = make({ submitOn });
+      type("a");
+      send.dispatchEvent(new MouseEvent("click", { metaKey: true }));
+      type("b");
+      send.dispatchEvent(new MouseEvent("click", { ctrlKey: true }));
+      type("c");
+      enter({ metaKey: true, shiftKey: true });
+      expect(other.mock.calls).toEqual([["a"], ["b"], ["c"]]);
+      expect(onSubmit).not.toHaveBeenCalled();
+      type("d");
+      enter({ metaKey: true });
+      type("e");
+      send.click();
+      expect(onSubmit.mock.calls).toEqual([["d"], ["e"]]);
+    }
+  });
+
+  it("hidden, the click and the key do what they do without it", () => {
+    const { send, alt, other, onSubmit, type, enter } = make();
+    alt.hidden = true;
+    type("a");
+    send.dispatchEvent(new MouseEvent("click", { metaKey: true }));
+    type("b");
+    enter({ metaKey: true, shiftKey: true });
+    expect(other).not.toHaveBeenCalled();
+    expect(onSubmit.mock.calls).toEqual([["a"], ["b"]]);
+  });
+
+  it("has its rules and STYLING.md rows", () => {
+    for (const cls of [".hel-composer-actions", ".hel-composer-alternate[hidden]", "@container (max-width: 480px) { .hel-composer-actions"]) expect(css).toContain(cls);
+    for (const name of ["`hel-composer-actions`", "`hel-composer-alternate`"]) expect(styling).toContain(`| ${name} |`);
+  });
+});
