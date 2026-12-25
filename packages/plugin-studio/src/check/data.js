@@ -107,6 +107,8 @@ export const CLASSES = [
 	"hel-code-title",
 	"hel-column-grid",
 	"hel-composer",
+	"hel-composer-actions",
+	"hel-composer-alternate",
 	"hel-composer-attach",
 	"hel-composer-attachment",
 	"hel-composer-attachment-icon",

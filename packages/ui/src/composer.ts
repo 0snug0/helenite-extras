@@ -28,6 +28,19 @@ export interface ComposerAttachment {
   data?: unknown;
 }
 
+/** A second way to send, on a button after Send, such as "send, and move it on". */
+export interface ComposerAlternate {
+  icon?: string;
+  /** The button's text. */
+  label: string;
+  /** Its text, drawn without the icon, while the box is empty with no attachment, for when pressing it then sends nothing. */
+  emptyLabel?: string;
+  /** The tooltip and accessible name while there is something to send. */
+  tooltip?: string;
+  /** Gets the text, which may be empty. Clearing and keeping the text go as for `ComposerOptions.onSubmit`. */
+  onSubmit: (text: string, attachments?: ComposerAttachment[]) => unknown;
+}
+
 export interface ComposerOptions {
   /**
    * Builds the text box in place of the plain textarea (appended to the composer by the callback), such as an editor.
@@ -53,6 +66,11 @@ export interface ComposerOptions {
    * resolving to) `false` means nothing was sent and keeps the text, as a throw does.
    */
   onSubmit: (text: string, attachments?: ComposerAttachment[]) => unknown;
+  /**
+   * Adds a button after Send that sends another way; Cmd/Ctrl+click on Send and Cmd/Ctrl+Shift+Enter do the same. Hide
+   * it (`ComposerHandle.alternate.hidden`) where it does not apply: Send and the keys then behave as without it.
+   */
+  alternate?: ComposerAlternate;
   /**
    * Turns on attachments: an attach button beside the box that calls this and adds what it returns as chips. The chips
    * go to `onSubmit` and are cleared with the text. Without it there is no button; `addAttachment` still works.
@@ -84,8 +102,10 @@ export interface ComposerHandle {
   /** Adds an attachment chip; returns a function that removes it. */
   addAttachment(a: ComposerAttachment): () => void;
   attachments(): ComposerAttachment[];
-  /** With `layout: "card"`, the buttons in the box's bottom right corner; the send button is its last child. */
+  /** With `layout: "card"`, the buttons in the box's bottom right corner; the send button is its last child, or comes before `alternate`. */
   footer: HTMLElement | null;
+  /** The button of `alternate`, or null without one. Set `hidden` on it. */
+  alternate: HTMLButtonElement | null;
 }
 
 /** A multiline text box with a send button. Empty (or blank) text is not sent, unless `allowEmpty` or it has an attachment. */
@@ -124,12 +144,14 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
     x.el.classList.add("hel-composer-attachment-remove");
     attached.push(a);
     chips.hidden = false;
+    relabel();
     const remove = (): void => {
       const i = attached.indexOf(a);
       if (i < 0) return;
       attached.splice(i, 1);
       chip.remove();
       chips.hidden = attached.length === 0;
+      relabel();
     };
     x.el.addEventListener("click", () => {
       remove();
@@ -155,8 +177,25 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
     });
   }
   const label = o.submitLabel ?? "Send";
-  const send = button(footer ?? el, o.submitIcon ? { variant: "icon", icon: o.submitIcon, label } : { text: label, variant: "primary" });
+  // Where the two send buttons stand together beside the box; in a card both are in the footer.
+  const actions = footer ?? (o.alternate ? make(el, "div", ["hel-composer-actions"]) : el);
+  // An icon Send is the accent square in a card's corner, and an accented button beside an inline box.
+  const send = button(actions, o.submitIcon ? { variant: card ? "icon" : "primary", icon: o.submitIcon, label } : { text: label, variant: "primary" });
   send.el.classList.add("hel-composer-send");
+  const alternate = o.alternate ? button(actions, { text: o.alternate.label, icon: o.alternate.icon }) : null;
+  alternate?.el.classList.add("hel-composer-alternate");
+  /** The alternate button says what a press would do now. */
+  const relabel = (): void => {
+    if (!alternate || !o.alternate) return;
+    const { emptyLabel, tooltip } = o.alternate;
+    const empty = emptyLabel !== undefined && !input.value.trim() && !attached.length;
+    alternate.setText(empty ? emptyLabel : o.alternate.label);
+    const icon = alternate.el.querySelector<HTMLElement>(".hel-button-icon");
+    if (icon) icon.hidden = empty;
+    if (tooltip && !empty) alternate.el.setAttribute("aria-label", tooltip);
+    else alternate.el.removeAttribute("aria-label");
+  };
+  relabel();
   if (footer) measureFooter(el, footer);
   if (o.hint !== undefined) {
     const hint = make(el, "div", ["hel-composer-hint"], o.hint);
@@ -171,20 +210,23 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
     // Read-only while busy, so text typed during a send is not wiped when the box clears.
     input.readOnly = b;
     send.setBusy(b);
+    alternate?.setBusy(b);
   };
   const clear = (): void => {
     input.value = "";
     for (const chip of chips.querySelectorAll(".hel-composer-attachment")) chip.remove();
     attached.length = 0;
     chips.hidden = true;
+    relabel();
   };
-  const submit = (): void => {
+  const submit = (other?: ComposerAlternate): void => {
+    const to = (other ?? o) as { onSubmit: (text: string, attachments?: ComposerAttachment[]) => unknown };
     const text = input.value;
-    if (busy || (!text.trim() && !o.allowEmpty && !attached.length)) return;
+    if (busy || (!text.trim() && !other && !o.allowEmpty && !attached.length)) return;
     let result: unknown;
     try {
       // The attachments are passed only when there are some, so a caller that ignores them sees its old one-argument call.
-      result = attached.length ? o.onSubmit(text, [...attached]) : (o.onSubmit as (text: string) => unknown)(text);
+      result = attached.length ? to.onSubmit(text, [...attached]) : (to.onSubmit as (text: string) => unknown)(text);
     } catch (err) {
       console.error(err);
       return;
@@ -206,6 +248,8 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
     }
   };
   if (o.slashCommands) slashMenu(el, input, o.slashCommands);
+  /** Whether there is an alternate send to run: there is one and it is shown. */
+  const offered = (): boolean => !!alternate && !alternate.el.hidden;
   // An IME's Enter confirms its text, not the message: tracked by the composition events too, as some engines report
   // isComposing false on that keydown.
   let composing = false;
@@ -214,12 +258,23 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   input.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || e.isComposing || composing) return;
     const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.shiftKey && offered()) {
+      e.preventDefault();
+      return submit(o.alternate);
+    }
     if (o.submitOn === "mod-enter" ? !mod : e.shiftKey) return;
     e.preventDefault();
     submit();
   });
-  send.el.addEventListener("click", submit);
-  return { el, input, setBusy, focus: () => input.focus(), clear, addAttachment, attachments: () => [...attached], footer };
+  send.el.addEventListener("click", (e) => submit((e.metaKey || e.ctrlKey) && offered() ? o.alternate : undefined));
+  if (alternate) {
+    alternate.el.addEventListener("click", () => submit(o.alternate));
+    input.addEventListener("input", relabel);
+    // A caller can put text back in the box without an event.
+    el.addEventListener("pointerenter", relabel);
+    el.addEventListener("focusin", relabel);
+  }
+  return { el, input, setBusy, focus: () => input.focus(), clear, addAttachment, attachments: () => [...attached], footer, alternate: alternate?.el ?? null };
 }
 
 /**

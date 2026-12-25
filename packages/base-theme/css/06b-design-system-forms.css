@@ -343,6 +343,12 @@
 .hel-composer-input { width: 100%; height: auto; padding: var(--size-4-1) var(--size-4-2); box-sizing: border-box; resize: vertical; font-family: inherit; font-size: var(--font-ui-small); }
 :where(textarea.hel-composer-input) { color: var(--text-normal); background-color: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow); border-radius: var(--input-radius); }
 .hel-composer-hint { grid-column: 1 / -1; font-size: var(--font-ui-smaller); color: var(--text-faint); }
+/* Send and the alternate send beside an inline box; in a narrow one, a row of their own while both show. */
+.hel-composer:has(> .hel-composer-actions) { container-type: inline-size; }
+.hel-composer-actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--size-2-3); }
+.hel-composer-alternate { display: inline-flex; align-items: center; gap: var(--size-2-2); }
+.hel-composer-alternate[hidden], .hel-composer-alternate > [hidden] { display: none; }
+@container (max-width: 480px) { .hel-composer-actions:has(> .hel-composer-alternate:not([hidden])) { grid-column: 1 / -1; } }
 /* A custom input (createInput): what it added is drawn as the textarea's box; an editor inside gives up its own box, sizes and scrolling to it */
 .hel-composer > .hel-composer-host, .markdown-source-view.hel-markdown-field { box-sizing: border-box; min-width: 0; height: auto; min-height: calc(var(--hel-composer-rows, 3) * 1.5em + 2 * var(--size-4-1)); max-height: var(--hel-composer-max-height, 320px); overflow-y: auto; padding: var(--size-4-1) var(--size-4-2); font-family: inherit; font-size: var(--font-ui-small); line-height: 1.5; color: var(--text-normal); background-color: var(--background-modifier-form-field); border: 0; box-shadow: var(--input-shadow); border-radius: var(--input-radius); cursor: text; outline: none; transition: box-shadow 0.12s ease-in-out; }
 .hel-composer > .hel-composer-host:hover:not(:focus-within), .markdown-source-view.hel-markdown-field:hover:not(:focus-within) { box-shadow: var(--input-shadow-hover); }

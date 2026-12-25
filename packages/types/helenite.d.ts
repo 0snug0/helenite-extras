@@ -1350,6 +1350,18 @@ declare module 'helenite/internal/ui/src/composer' {
       /** Whatever the caller needs back on submit, such as a path or a File. */
       data?: unknown;
   }
+  /** A second way to send, on a button after Send, such as "send, and move it on". */
+  export interface ComposerAlternate {
+      icon?: string;
+      /** The button's text. */
+      label: string;
+      /** Its text, drawn without the icon, while the box is empty with no attachment, for when pressing it then sends nothing. */
+      emptyLabel?: string;
+      /** The tooltip and accessible name while there is something to send. */
+      tooltip?: string;
+      /** Gets the text, which may be empty. Clearing and keeping the text go as for `ComposerOptions.onSubmit`. */
+      onSubmit: (text: string, attachments?: ComposerAttachment[]) => unknown;
+  }
   export interface ComposerOptions {
       /**
        * Builds the text box in place of the plain textarea (appended to the composer by the callback), such as an editor.
@@ -1375,6 +1387,11 @@ declare module 'helenite/internal/ui/src/composer' {
        * resolving to) `false` means nothing was sent and keeps the text, as a throw does.
        */
       onSubmit: (text: string, attachments?: ComposerAttachment[]) => unknown;
+      /**
+       * Adds a button after Send that sends another way; Cmd/Ctrl+click on Send and Cmd/Ctrl+Shift+Enter do the same. Hide
+       * it (`ComposerHandle.alternate.hidden`) where it does not apply: Send and the keys then behave as without it.
+       */
+      alternate?: ComposerAlternate;
       /**
        * Turns on attachments: an attach button beside the box that calls this and adds what it returns as chips. The chips
        * go to `onSubmit` and are cleared with the text. Without it there is no button; `addAttachment` still works.
@@ -1405,8 +1422,10 @@ declare module 'helenite/internal/ui/src/composer' {
       /** Adds an attachment chip; returns a function that removes it. */
       addAttachment(a: ComposerAttachment): () => void;
       attachments(): ComposerAttachment[];
-      /** With `layout: "card"`, the buttons in the box's bottom right corner; the send button is its last child. */
+      /** With `layout: "card"`, the buttons in the box's bottom right corner; the send button is its last child, or comes before `alternate`. */
       footer: HTMLElement | null;
+      /** The button of `alternate`, or null without one. Set `hidden` on it. */
+      alternate: HTMLButtonElement | null;
   }
   /** A multiline text box with a send button. Empty (or blank) text is not sent, unless `allowEmpty` or it has an attachment. */
   export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandle;

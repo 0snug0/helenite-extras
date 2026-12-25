@@ -2342,6 +2342,9 @@ export const GUIDES = [
 						"text": "A text box with a send button. `submitOn: 'enter'` (default) sends on Enter; `'mod-enter'` sends on Cmd/Ctrl+Enter and leaves Enter for new lines. Blank text is not sent. When `onSubmit` returns a promise, the composer is busy until it settles. The box is cleared once `onSubmit` returns or its promise resolves; when it throws or rejects, or returns (or resolves to) `false` because nothing was sent, the text stays. An IME's Enter never sends. `allowEmpty: true` sends an empty box too, for a send button that starts something whose text is optional. Other options: `rows` (3), `submitLabel` (\"Send\"), `submitIcon` (an icon button instead of a text one). The handle has `input`, `setBusy`, `focus` and `clear`."
 					},
 					{
+						"text": "`alternate: { label, icon?, emptyLabel?, tooltip?, onSubmit }` adds a second button after Send that sends another way, such as \"send, and move the ticket on\". Cmd/Ctrl+click on Send and Cmd/Ctrl+Shift+Enter run it too. It takes an empty box, and while the box is empty it reads `emptyLabel` (without the icon) when you give one. Set `box.alternate.hidden` where it does not apply: Send and the keys then do what they do without it."
+					},
+					{
 						"text": "`createInput: (parent) => field` puts another text box in place of the textarea, such as a markdown editor. The callback appends it to `parent` and returns the element that has `value`, `readOnly`, `selectionStart` and `setSelectionRange` and fires `input` and `keydown`. What it appended is drawn as the box (`hel-composer-host`): the textarea's rings and text, at least `rows` lines tall and scrolling past `--hel-composer-max-height` (320px), with a CodeMirror editor's own box reset and image embeds as `--hel-composer-thumb-size` (52px) thumbnails. Showing a placeholder is the caller's job, and so is keeping an editor from inserting a line on the Enter that sends."
 					},
 					{
