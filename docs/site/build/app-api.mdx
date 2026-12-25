@@ -56,6 +56,7 @@ Every app must report its screens with `api.view.page`. Never draw a Back button
 | `api.secrets.status()` | Resolves a map of each declared secret name to whether it is set. |
 | `api.secrets.prompt(name)` | Opens Helenite's own dialog to save a declared secret. Resolves `true` when saved. |
 | `api.secrets.import(name)` | Fills a secret from the keychain item its `from` names. |
+| `api.secrets.signIn(name)` | A declared secret with `https://login.salesforce.com` in its `hosts`, and a view. Signs in to Salesforce in the browser and saves the refresh token. Resolves `true` when saved. See [Sign in to Salesforce](#sign-in-to-salesforce). |
 
 `api.net.fetch` runs in Helenite's main process, so CORS does not apply. To send a secret, write `{{secret:NAME}}` in the URL, a header or a string body. Helenite fills it in, only for the hosts the secret is bound to:
 
@@ -67,6 +68,43 @@ const r = await api.net.fetch({
 ```
 
 There is no call that reads a secret's value.
+
+### Sign in to Salesforce
+
+`api.secrets.signIn(name)` opens Salesforce's sign-in in the user's browser and stores the refresh token in the secret you name. The app never sees the token. Salesforce is the only sign-in there is.
+
+Put `https://login.salesforce.com` in the manifest's `net` and in the secret's `hosts`:
+
+```json
+"net": ["https://login.salesforce.com"],
+"secrets": [{ "name": "SALESFORCE_REFRESH_TOKEN", "hosts": ["https://login.salesforce.com"] }]
+```
+
+```js
+// An older Helenite does not have the call.
+if (typeof api.secrets.signIn === "function") {
+  try {
+    const saved = await api.secrets.signIn("SALESFORCE_REFRESH_TOKEN");
+    if (saved) api.ui.notice("Signed in to Salesforce", { kind: "success" });
+  } catch (err) {
+    api.ui.notice(err.message, { kind: "error" });
+  }
+}
+```
+
+| Result | When |
+|---|---|
+| `true` | The token is saved. |
+| `false` | The user cancelled, 5 minutes passed, or a newer sign-in replaced this one. Only one runs at a time. Closing the browser tab is not noticed, so the call then waits for the 5 minutes. |
+| Rejects with `failed` | It could not run: the browser did not open, port 2576 is in use, or Salesforce answered with an error or sent no refresh token. Show `err.message`. |
+| Rejects with `denied` | The secret is not declared or not bound to `https://login.salesforce.com`, or the call came from a job or a service. |
+| Rejects with `unavailable` | There is no browser to open. |
+
+Unless it resolves `true`, the secret is unchanged. A published app cannot use the call.
+
+Helenite uses its own OAuth client id. To use your own, set `salesforceClientId` in the app's settings; that Salesforce app's callback URL must be `http://localhost:2576/`.
+
+Afterwards send the token with `{{secret:SALESFORCE_REFRESH_TOKEN}}` in `api.net.fetch`, for example in a `grant_type=refresh_token` request to `https://login.salesforce.com/services/oauth2/token`. That request needs the client id the user signed in with.
 
 ## The workspace
 

@@ -3667,8 +3667,12 @@ export const GUIDES = [
 									"the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. Resolves `{ status, headers, text, json }`; add `as: \"bytes\"` for the body as a `Uint8Array` (up to 10 MB, code `too-large`; a status of 400 or more always rejects; not in a published app)."
 								],
 								[
-									"`api.secrets.status()`, `api.secrets.prompt(name)`",
-									"a declared secret. There is no way to read a secret's value."
+									"`api.secrets.status()`, `api.secrets.prompt(name)`, `api.secrets.import(name)`",
+									"a declared secret; `import` also needs its `from`, the keychain item it copies (`false` when there is no such item). There is no way to read a secret's value."
+								],
+								[
+									"`api.secrets.signIn(name)`",
+									"a declared secret with `https://login.salesforce.com` in its `hosts` (and so in `net`), and only from a view; any other secret, a job or a service is refused with `denied`, and a published app never has it. Opens Salesforce's sign-in (the only one there is) in the system browser and stores the refresh token in the secret; the app never sees it. The OAuth client id is the app's `salesforceClientId` setting, else Helenite's own. Resolves `true` when saved; `false` when cancelled, after 5 minutes, or when a newer sign-in replaced it (one at a time; closing the browser tab is not noticed). Rejects with `failed` and a message to show when the browser did not open, port 2576 is in use, or Salesforce answered with an error or sent no refresh token, and with `unavailable` where there is no browser to open. Unless it is `true` the secret is unchanged. Then use the token as `{{secret:NAME}}` in `api.net.fetch`, for example with `grant_type=refresh_token`. An older Helenite lacks it: check `typeof api.secrets.signIn === \"function\"`."
 								],
 								[
 									"`api.workspace.openNote(path, { newTab, background })`",
