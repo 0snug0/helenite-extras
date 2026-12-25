@@ -35,7 +35,7 @@ Live Preview hides the markdown marks on a line until you put the cursor there. 
 - `**bold**`, `*italic*`, `~~strikethrough~~`, `==highlight==` and `` `code` `` show without their marks.
 - Heading `#` marks and quote `>` marks are hidden.
 - List dashes become bullets, and `- [ ]` becomes a checkbox you can click.
-- Links show their text only. Click a web link to open it.
+- Links show their text only. Click a web link to open it. A link to a note opens this way with the [Link suggestions](/write/links#open-links-while-you-edit) plugin.
 - Images, `![[embeds]]`, callouts, `$math$` and horizontal rules are drawn in place.
 - A code fence whose language is one of the [special code blocks](/write/blocks) is drawn as its result.
 - The properties block at the top becomes a form. See [Properties and boards](/write/properties).
@@ -44,7 +44,7 @@ Move the cursor into any of these to see and edit the markdown again. A drawn ca
 
 ## What Source mode shows
 
-Source mode shows every character of the file, with syntax colouring and nothing hidden or drawn. The properties block shows as raw YAML. Use it to fix markup that Live Preview keeps drawing over. Hold `Cmd` and click a web link to open it.
+Source mode shows every character of the file, with syntax colouring and nothing hidden or drawn. The properties block shows as raw YAML. Use it to fix markup that Live Preview keeps drawing over. Hold `Cmd` and click a web link to open it, or a link to a note with [Link suggestions](/write/links#open-links-while-you-edit).
 
 ## What Reading view shows
 
@@ -122,7 +122,7 @@ The editor has no settings page. Two related settings live elsewhere:
 - Bold, italic and link keys come with the [Formatting keys](/write/editor#bold-italic-and-links) plugin. Without it, type the markdown.
 - Headings fold only with the [Fold headings](/write/editor#fold-a-section) plugin, and lists cannot be folded. Foldable callouts can: see [Advanced formatting](/write/formatting#fold-a-callout).
 - Tables are drawn in Reading view only. In Live Preview a table stays as its markdown.
-- In Live Preview and Source mode, clicking a `[[wikilink]]` puts the cursor in it. Open the link from Reading view. See [Links](/write/links).
+- Without the [Link suggestions](/write/links#open-links-while-you-edit) plugin, clicking a `[[wikilink]]` in Live Preview or Source mode puts the cursor in it, and you open it from Reading view. See [Links](/write/links).
 - Reading view draws `![[embeds]]` only with a plugin. See [Embeds](/write/embeds).
 
 ## Related

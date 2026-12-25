@@ -7,7 +7,7 @@ Links turn separate notes into one body of knowledge. Helenite reads the two lin
 
 ## Where links open
 
-Internal links open from **Reading view**: click one to follow it. In Live Preview and Source mode a click on a `[[wikilink]]` puts the cursor in it, so you can edit it. Press `Cmd+E` to switch to Reading view. Web links open from Live Preview too. See [Editing modes](/write/editor).
+Internal links open from **Reading view**: click one to follow it. In Live Preview and Source mode a click on a `[[wikilink]]` puts the cursor in it, so you can edit it. Press `Cmd+E` to switch to Reading view, or install [Link suggestions](#open-links-while-you-edit) to open them from the editor. Web links open from Live Preview too. See [Editing modes](/write/editor).
 
 ## Link to a note
 
@@ -106,6 +106,24 @@ Install **Link suggestions** from the [plugin browser](/write/community-plugins)
 
 The list stays closed in code and after `![[`. It does not offer block links.
 
+## Open links while you edit
+
+With **Link suggestions** installed, a link to a note works in the editor too: `[[Note]]`, `[[Note|text]]`, `[[Note#Heading]]`, `[[#Heading]]` and `[text](Note.md)`.
+
+| You do | Live Preview | Source mode |
+| --- | --- | --- |
+| Click | Opens the note in this tab | Puts the cursor there |
+| `Cmd`-click, or the middle button | Opens it in a tab behind this one | The same |
+| `Cmd`+`Shift`-click | Opens it in a new tab, in front | The same |
+| `Cmd`+`Option`-click | Opens it to the right | The same |
+| Click a link the cursor is already in | Moves the cursor | Moves the cursor |
+
+- The pointer is a hand over a link that a click would open.
+- Back returns to the note you were writing.
+- To change a link in Live Preview, click beside it or move the cursor in with the arrow keys. Its markdown shows, and clicks edit it.
+- A click on a link to a note that does not exist only moves the cursor. `Cmd`-click makes the note.
+- `Shift`-click and dragging still select.
+
 ## Rename a note without breaking links
 
 When you rename or move a note in Helenite, every link to it is rewritten: wikilinks, markdown links, embeds and links inside properties. Each link keeps its style, its `#heading` or `#^block` part and its display text. Moving or renaming a folder updates the links to every note inside it.
@@ -132,7 +150,7 @@ Turn it off to leave links as they are when a note is renamed or moved.
 
 - **A list of backlinks comes from a plugin, and there is no graph view.** Without [Linked from](#see-what-links-to-a-note), no view lists the notes that link to the one you are in.
 - **Link suggestions come from a plugin.** Without [Link suggestions](#suggest-links-as-you-type), typing `[[` does not offer note names.
-- Wikilinks do not open with a click in Live Preview or Source mode.
+- Without [Link suggestions](#open-links-while-you-edit), links to notes do not open with a click in Live Preview or Source mode. With it, links in message boxes and tickets still do not.
 - Renaming a heading or changing a block id does not update the links that point at it.
 - Renaming a file outside Helenite, in Finder or with git, does not update links.
 - There is no setting in the app to choose between wikilinks and markdown links for links that Helenite writes. It writes wikilinks with the shortest unique name.
