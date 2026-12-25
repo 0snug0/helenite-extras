@@ -223,6 +223,8 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
   border-radius: var(--tab-radius);
 }
 .workspace-tab-header:not(.is-active) .workspace-tab-header-inner:hover { background-color: var(--background-modifier-hover); }
+/* Several tabs selected (Cmd+click, Shift+click): the shown tab keeps its own look, the others are tinted. */
+.workspace-tab-header.is-selected:not(.is-active) .workspace-tab-header-inner { background-color: var(--background-modifier-active-hover); color: var(--text-normal); }
 .workspace-tab-header:not(.is-active) + .workspace-tab-header:not(.is-active)::before {
   content: ""; position: absolute; left: 0; top: 30%; height: 40%; width: 1px; background-color: var(--tab-divider-color);
 }
