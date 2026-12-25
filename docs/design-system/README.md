@@ -60,7 +60,7 @@ Supported ranges: an exact `x.y.z`, `>=x.y.z`, and `^x.y.z`. For `0.y.z`, `^0.1.
 
 ## Parts
 
-The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
+The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
 
 ### ui.button
 
@@ -583,6 +583,22 @@ talk.divider('Session 7cd13873 took over');
 ```
 
 A conversation drawn as chat, for talk between the user and agents. `message()` adds a bubble: `side: 'end'` is the reader's own (right, accent tint, no name), the default `start` side has an avatar (`icon`, a Lucide name) and `author` and `meta` above the bubble. `grouped` continues the message above by the same author with no avatar or name. Draw the text into `body`, a status under it into `foot`, chips into `head`, and icon buttons (with tooltips) into `actions`, which show on hover or focus. `quote(text, onClick)` puts a one-line quote of what the message answers above the bubble. `system(text)` is a centred muted line; `tone: 'warning'` adds a warning icon and colour. `divider(text)` is a rule with text in the middle. `fold({ summary, more })` is a centred row whose button opens `body`, a chat of its own. Like `ui.thread` it does not update itself: empty it and redraw.
+
+### ui.floatingButton
+
+```ts
+const orb = ui.floatingButton(this.app.workspace.rootSplit.containerEl, {
+  state: { working: true, questions: 1 }, size: data.size, onResize: (size) => save(size), onToggle: (open) => draw(open),
+});
+orb.panel.title({ text: 'Compare the price table', tone: 'danger', statusLabel: 'Needs an answer', label: 'Switch conversation', onClick: switchTo });
+ui.button(orb.panel.actions, { variant: 'icon', icon: 'plus', label: 'New conversation', onClick: start });
+const talk = ui.chat(orb.panel.body);
+ui.composer(orb.panel.foot, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'Message Claude…', onSubmit: send });
+const peek = orb.peek({ title: 'Compare the price table', tone: 'danger', statusLabel: 'Needs an answer', text: 'Which one is right?', onClick: () => orb.setOpen(true) });
+ui.button(peek.picks, { text: 'The plan', onClick: () => answer('plan') });
+```
+
+A round button in a bottom corner of `parent` (`corner: 'end'` or `'start'`), the panel it opens above it and the peek beside it. `setState` says what it shows, and the states combine: `working` (a turning ring, still under reduced motion), `reply` (a dot), `questions` (a red count, in place of the dot) and `unsent` (a pencil). The button and Escape open and close the panel (`onToggle`, `setOpen`). The panel has a `title` (a button when it has `onClick`), `actions` for icon buttons, a `body` that scrolls and a `foot`. It is resized by its top corner; keep what `onResize` gives and pass it back as `size`. In a parent under 480px wide it fills the width and height, and it is never taller than the parent. A chat's message actions in it sit over the bubble's corner. `peek()` shows one short message beside the button, three lines at most, with `picks` for answers; `close()` it yourself (it does not time out). `.hel-floating-picks` also lays out answer buttons inside a chat bubble. `destroy()` removes it all.
 
 ### ui.omnibox
 
