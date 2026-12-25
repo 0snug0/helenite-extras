@@ -244,6 +244,12 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
 .workspace-tab-header.mod-pinned .workspace-tab-header-inner-title,
 .workspace-tab-header.mod-pinned .workspace-tab-header-inner-close-button,
 .workspace-tab-header.mod-pinned .workspace-tab-header-status-container { display: none; }
+/* A tab paired with one in another pane (`is-paired`): a link in the accent colour. Pinned, its own icon and then the link. */
+.workspace-tab-header-pair { display: none; color: var(--text-accent); --icon-size: var(--icon-xs); }
+.workspace-tab-header.is-paired .workspace-tab-header-status-container { align-items: center; gap: var(--size-4-1); }
+.workspace-tab-header.is-paired .workspace-tab-header-status-container > .workspace-tab-header-pair { display: flex; }
+.workspace-tab-header.mod-pinned.is-paired .workspace-tab-header-status-container { display: flex; }
+.workspace-tab-header.mod-pinned.is-paired .workspace-tab-header-status-container > :not(.workspace-tab-header-pair) { display: none; }
 /* Sidedock tabs are icon-only */
 .mod-sidedock .workspace-tab-header { width: auto; flex: 0 0 auto; border-radius: var(--clickable-icon-radius); padding: 0; margin: var(--size-2-2) 1px; }
 .mod-sidedock .workspace-tab-header-container-inner { padding: var(--size-2-2) 0; align-items: center; }
@@ -260,6 +266,10 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
 /* Short of room, a tab keeps its name rather than its x: only the shown tab and the one under the pointer have it. */
 @container tab-header (max-width: 139px) {
   .workspace-tab-header:not(.is-active):not(:hover) .workspace-tab-header-inner-close-button { display: none; }
+  /* The link takes the place of the tab's icon. */
+  .workspace-tab-header.is-paired .workspace-tab-header-inner-icon,
+  .workspace-tab-header.is-paired .workspace-tab-header-status-container > .workspace-tab-header-pair { display: none; }
+  .workspace-tab-header.is-paired .workspace-tab-header-inner > .workspace-tab-header-pair { display: flex; --icon-size: var(--icon-s); }
 }
 /* An edge with more tabs behind it fades. */
 .can-scroll.is-more-left { mask-image: linear-gradient(to right, transparent, black var(--size-4-8)); }
