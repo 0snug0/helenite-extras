@@ -14,6 +14,8 @@ export interface Report {
   vault: string;
   session: string;
   ticket: string;
+  /** False once moved back to New: tickets that name it no longer move it. */
+  matching: boolean;
   body: string;
   /** Why the file cannot be marked, or '' when it can. */
   problem: string;
@@ -71,6 +73,7 @@ export function parseReport(id: string, path: string, text: string): Report {
     vault: fields.vault ?? '',
     session: fields.session && fields.session !== 'unknown' ? fields.session : '',
     ticket: fields.ticket ?? '',
+    matching: fields.matching !== 'off',
     body,
     problem: fm === 'open' ? 'Its frontmatter is never closed, so it cannot be marked. Fix the file first.' : '',
   };
@@ -108,7 +111,7 @@ export function age(created: number, now: number): string {
 /** A project id (`recipes-1a2b3c`) as a name, when the registry does not know it. */
 export const vaultName = (id: string, names: ReadonlyMap<string, string>): string => names.get(id) ?? id.replace(/-[0-9a-f]{6}$/, '');
 
-export function details(r: Report, names: ReadonlyMap<string, string>): string {
+export function details(r: Report, names: ReadonlyMap<string, string>, ticket = r.ticket): string {
   const kind = r.kind === 'bug' ? 'Bug' : r.kind === 'feature' ? 'Request' : 'Report';
-  return [kind, r.severity, r.vault && vaultName(r.vault, names), r.ticket].filter(Boolean).join(' · ');
+  return [kind, r.severity, r.vault && vaultName(r.vault, names), ticket].filter(Boolean).join(' · ');
 }
