@@ -393,5 +393,8 @@ input.hel-omnibox-input, input.hel-omnibox-input:hover, input.hel-omnibox-input:
 /* A row's own action: on the active row only, its room kept on the others, and no taller than the row's text. */
 .hel-omnibox-list .hel-omnibox-row-action { flex: none; margin: calc(-1 * var(--size-2-2)) 0; visibility: hidden; }
 .hel-omnibox-list .hel-list-row.is-active > .hel-omnibox-row-action { visibility: visible; }
+/* A row with a second line: its button beside both lines, and the line keeps its width as rows become active. */
+.hel-omnibox-list .hel-list-row.has-sub > .hel-omnibox-row-action { grid-column: 7; grid-row: 1 / span 2; margin-inline-start: var(--size-4-2); }
+.hel-omnibox-list .hel-list-row.has-sub > .hel-list-row-sub { margin-inline-end: 0; }
 .hel-omnibox-star.is-active { color: var(--text-accent); }
 .hel-omnibox-star.is-active svg { fill: currentColor; }

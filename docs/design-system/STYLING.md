@@ -528,7 +528,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-omnibox-scope` | Where the scope chip (a `hel-chip`, `is-accent`) sits before the text. |
 | `hel-omnibox-location` | What it shows at rest, hidden while open. |
 | `hel-omnibox-input` | The text box (also a `hel-input`), without a box of its own. |
-| `hel-omnibox-list` | The result list under it (also a `hel-popover`), the width of the bar or of its `listAnchor`; its rows are `hel-list-row`s, `is-active` on the one Enter picks. |
+| `hel-omnibox-list` | The result list under it (also a `hel-popover`), the width of the bar or of its `listAnchor`; its rows are `hel-list-row`s, `is-active` on the one Enter picks. A row with a second line is `has-sub`, the line a `hel-list-row-sub` with its matches in `suggestion-highlight`. |
 | `hel-omnibox-row-action` | A result row's own icon button (`action`, with a tooltip), at its right; shown on the active row only, its room kept on the others. |
 | `hel-omnibox-group` | A group's small muted title in the list, or the `noResults` line; one line, cut with an ellipsis. |
 | `hel-omnibox-star` | A bookmark star beside the bar (a `clickable-icon`); `is-active` fills it in the accent colour when the location is bookmarked. |

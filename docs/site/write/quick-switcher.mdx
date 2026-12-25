@@ -47,17 +47,27 @@ With the box empty you see your bookmarks, then up to eight recent places.
 
 ## Search inside your notes
 
-The **Search** plugin finds words in the text of your notes. It is not built in: install it from the plugin browser and turn it on (see [Community plugins](/write/community-plugins)).
+Notes can also be found by the words in their text.
 
-1. Press `Cmd+Shift+F`, or type in the address bar and choose **Search notes for “…”**. The **Search** pane opens in the left sidebar.
-2. Type your words. A note is listed when it contains all of them, in any order. Put a phrase in `"quotes"` to keep it together.
-3. Click a line to open its note. `Cmd+click` opens it in a new tab.
+1. Press `Cmd+Shift+F` (**Search the text of notes**). The address bar opens with a **Note text** chip. Or type in the address bar and choose **Search notes for “…”**: your words stay in the box.
+2. Type your words. A note is listed when its name and text hold all of them, in any order, ignoring case.
+3. Press Enter to open the note at the line shown. `Cmd+Enter` and `Cmd+Option+Enter` open it in a new tab or to the right.
 
-Results are grouped by note, with the last changed note first. The icons beside the box match case, include agent sessions, and collapse all the groups. Agent sessions (the `Chats` folder) are left out until you turn their icon on, and that choice is remembered.
+Each note has one row, with the line that matches best. Notes with your words in their name come first, then the last changed. A note's properties, PDFs and canvases are not searched.
+
+When nothing matches, **Search everything for “…”** looks for the same words in names, tabs, apps and commands.
+
+### A pane that keeps the results open
+
+The **Search** plugin lists every matching line in a pane in the left sidebar. It is not built in: install it from the plugin browser and turn it on (see [Community plugins](/write/community-plugins)). While it is on, `Cmd+Shift+F` and **Search notes for “…”** open its pane instead of the address bar.
+
+- Put a phrase in `"quotes"` to keep it together.
+- Click a line to open its note. `Cmd+click` opens it in a new tab.
+- The icons beside the box match case, include agent sessions, and collapse all the groups. Agent sessions (the `Chats` folder) are left out until you turn their icon on, and that choice is remembered.
 
 With the sessions icon on, Search also finds what you and the agent said in past Claude Code sessions, not only what their notes hold. A person or robot icon shows who said a line. Click the line to read the whole message, with icons to open the session note and to resume the session; click it again to fold it. The conversations of the newest 500 sessions are searched, and tool output is left out.
 
-A search stops at 200 notes and says so: add a word to narrow it. In the work queue board, `Cmd+Shift+F` searches tickets instead.
+A search in the pane stops at 200 notes and says so: add a word to narrow it. In the work queue board, `Cmd+Shift+F` searches tickets instead.
 
 ## Bookmark a place
 
@@ -73,8 +83,7 @@ The address bar has no settings of its own. The search engine behind **Search th
 
 ## Limits
 
-- The switcher matches names, aliases and paths. To search the text inside notes, use the [Search plugin](#search-inside-your-notes).
-- The row **Search notes for “…”** needs a search plugin, such as [Search](#search-inside-your-notes). Without one it does nothing.
+- The switcher matches names, aliases and paths. To search the text inside notes, press [`Cmd+Shift+F`](#search-inside-your-notes).
 - `Cmd+L` focuses the address bar only when no text is selected in a note. With a selection it runs **Ask agent about selection** instead.
 - Tabs in a sidebar or in the Harness pane keep a plain header without a search box.
 - A narrowed list shows at most 50 rows.
