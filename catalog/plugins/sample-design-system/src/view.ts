@@ -76,7 +76,7 @@ export class SampleView extends ItemView {
     this.watch?.refresh();
   }
 
-  /** Redraws what shows the plugin's data, after a drag if one is under way. The Inputs page holds what the user typed, so it is left alone. */
+  /** Redraws what shows the plugin's data, after a drag if one is under way. The Inputs and Dialogs pages hold what the user typed or opened, so they are left alone. */
   refresh(): void {
     if (this.dragging) {
       this.stale = true;
@@ -85,7 +85,8 @@ export class SampleView extends ItemView {
     this.drawHeader();
     this.tabs?.setBadge('items', this.plugin.data.items.length);
     // Right after opening there is no page yet.
-    if (this.page !== 'inputs' || !this.tabs?.el.nextElementSibling) this.drawPage();
+    const keeps = this.page === 'inputs' || this.page === 'dialogs';
+    if (!keeps || !this.tabs?.el.nextElementSibling) this.drawPage();
   }
 
   private hold(dragging: boolean): void {
@@ -124,6 +125,6 @@ export class SampleView extends ItemView {
     else if (this.page === 'inputs') this.leavePage = drawInputs(page, this.app);
     else if (this.page === 'status') drawStatus(page);
     else if (this.page === 'cards') this.leavePage = drawCards(page);
-    else drawDialogs(page, this.plugin);
+    else this.leavePage = drawDialogs(page, this.plugin, this.containerEl);
   }
 }
