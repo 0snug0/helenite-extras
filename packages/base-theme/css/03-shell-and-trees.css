@@ -217,6 +217,11 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
   clip-path: inset(-2px -2px 0 -2px);
 }
 .workspace-tabs.mod-active .workspace-tab-header.is-active { color: var(--tab-text-color-focused-active-current); }
+/* The pane the tab keys act on; set only when more than one pane is on screen. */
+.workspace-tabs.is-tab-target .workspace-tab-header.is-active::after {
+  content: ""; position: absolute; top: 0; left: var(--size-2-3); right: var(--size-2-3); height: var(--size-2-1);
+  border-radius: var(--size-2-1); background-color: var(--interactive-accent);
+}
 .workspace-tab-header-inner {
   display: flex; align-items: center; gap: var(--size-2-3); width: 100%; min-width: 0;
   padding: 0 var(--size-2-3) var(--size-2-2);
