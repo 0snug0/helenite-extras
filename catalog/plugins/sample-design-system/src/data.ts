@@ -1,5 +1,5 @@
 // The plugin's saved data. The sample keeps a small list of items so every part has something real to show.
-import type { VaultScope } from 'helenite';
+import type { FloatingSize, VaultScope } from 'helenite';
 
 export type Status = 'todo' | 'doing' | 'done';
 export type Kind = 'note' | 'link';
@@ -16,6 +16,8 @@ export interface Data {
   items: Item[];
   density: 'compact' | 'detailed';
   scope: VaultScope;
+  /** The floating panel's size, once the user changed it. */
+  panelSize?: FloatingSize;
 }
 
 export const STATUSES: { id: Status; text: string; tone: 'default' | 'accent' | 'success' }[] = [
@@ -44,5 +46,6 @@ export function readData(saved: unknown): Data {
     items: items.map((i) => ({ ...i, status: i.status ?? 'todo', pinned: i.pinned ?? false })),
     density: s.density ?? 'detailed',
     scope: s.scope ?? 'all',
+    panelSize: s.panelSize,
   };
 }
