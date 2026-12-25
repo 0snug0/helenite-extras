@@ -1703,6 +1703,15 @@ declare module 'helenite/internal/ui/src/omnibox' {
       /** A short faint text at the right: a folder, an address, "Switch to tab". */
       meta?: string;
       hotkey?: string;
+      /** Something else to do with the row: an icon button at its right, on the active row only. Shift+Delete runs it. */
+      action?: OmniboxRowAction;
+  }
+  export interface OmniboxRowAction {
+      icon: string;
+      /** The button's tooltip and accessible name. */
+      label: string;
+      /** Run without closing the box or picking the row; the box asks again when it settles. */
+      run: () => unknown;
   }
   /** A titled run of rows. A group with no title draws its rows only (the closing "Search … for" rows). */
   export interface OmniboxGroup<R extends OmniboxRow = OmniboxRow> {
@@ -2363,7 +2372,8 @@ declare module 'helenite/internal/ui/src/floating' {
   }
   /**
    * A round button in a bottom corner of `parent`, the panel it opens above it and the peek beside it. They are never
-   * wider or taller than `parent`; in a narrow one the panel fills the width.
+   * wider or taller than `parent`; in a narrow one the panel fills the width, and in a short one it stands beside the
+   * button and takes the height.
    */
   export function floatingButton(parent: HTMLElement, o?: FloatingOptions): FloatingHandle;
 }

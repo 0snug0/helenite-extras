@@ -170,4 +170,35 @@ describe("omnibox", () => {
       expect(css).toContain(cls);
     }
   });
+
+  it("gives a row's action a button and Shift+Delete, keeps the box open and asks again", async () => {
+    const run = vi.fn();
+    const onChoose = vi.fn();
+    let asked = 0;
+    const box = omnibox(host(), { icon: "file", onQuery: () => { asked++; }, onChoose });
+    const set = (title: string): OmniboxRow => ({ title, action: { icon: "trash-2", label: "Delete this set", run: () => run(title) } });
+    const draw = (titles: string[]) => box.setResults([{ title: "Tab sets", rows: titles.map(set) }, { rows: rows(["Plain"]) }]);
+    const shift = () => box.input.dispatchEvent(new KeyboardEvent("keydown", { key: "Delete", shiftKey: true, bubbles: true }));
+    box.open();
+    draw(["a", "b", "c"]);
+    const buttons = box.listEl.querySelectorAll<HTMLButtonElement>(".hel-omnibox-row-action");
+    expect(buttons).toHaveLength(3);
+    expect(buttons[0].getAttribute("aria-label")).toBe("Delete this set");
+    buttons[1].click();
+    await vi.waitFor(() => expect(asked).toBe(2));
+    expect(run).toHaveBeenLastCalledWith("b");
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(box.isOpen()).toBe(true);
+    // The row that moved into its place is active.
+    draw(["a", "c"]);
+    expect(box.listEl.querySelector(".is-active")!.textContent).toBe("c");
+    shift();
+    await vi.waitFor(() => expect(asked).toBe(3));
+    expect(run).toHaveBeenLastCalledWith("c");
+    // A row without an action leaves the key to the text box.
+    draw(["a"]);
+    key(box.input, "ArrowDown");
+    expect(shift()).toBe(true);
+    expect(run).toHaveBeenCalledTimes(2);
+  });
 });
