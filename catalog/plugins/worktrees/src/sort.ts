@@ -58,6 +58,13 @@ const isClosed = (t: Ticket) => t.status === 'done' || t.status === 'dropped';
 /** The ticket id a folder's name starts with, in lower case, or null. */
 export const ticketId = (name: string): string | null => /^([a-z][a-z0-9]*-\d+)-/.exec(name.toLowerCase())?.[1] ?? null;
 
+/** The tickets a folder's name may mean, the one that counts first: two projects can each have a ticket with the same id, and the open one counts. */
+export function ticketsOf(name: string, tickets: Tickets | null): readonly Ticket[] {
+  const id = ticketId(name);
+  const found = (id && tickets?.get(id)) || [];
+  return [...found].sort((a, b) => Number(isClosed(a)) - Number(isClosed(b)));
+}
+
 const SESSION = /\bsession ([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\b/gi;
 /** Every session the ticket names. */
 function sessionsOf(t: Ticket): string[] {
@@ -68,9 +75,8 @@ function sessionsOf(t: Ticket): string[] {
 /** `tickets` and `sessions` are null when they cannot be told. */
 export function sortOne(facts: Facts, tickets: Tickets | null, sessions: ReadonlySet<string> | null, now: number): Row {
   const id = ticketId(facts.name);
-  const found = (id && tickets?.get(id)) || [];
-  // Two projects can each have a ticket with the same id: the open one counts.
-  const ticket = found.find((t) => !isClosed(t)) ?? found[0];
+  const found = ticketsOf(facts.name, tickets);
+  const ticket = found[0];
   const row = (group: Group, reasons: Reason[]): Row => {
     const when = group === 'use' ? 'now' : facts.active === null ? '' : ago(facts.active, now);
     const what = ticket ? [ticket.id, STATUS[ticket.status] ?? ticket.status] : [id ? id.toUpperCase() : 'No ticket'];

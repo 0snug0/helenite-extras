@@ -8,6 +8,8 @@ The folders agents worked in and left behind: how large each is, what still hold
 
 Each worktree is checked again right before `git worktree remove`; one that changed meanwhile stays, and the view says why. Branches are never deleted. Removing may free less than the sizes add up to, as copies can share files on disk.
 
+With the [Changes](../changes/README.md) plugin on, each row has an icon that shows what changed in that worktree.
+
 Titles and status come from Helenite's **Work queue** plugin. A folder belongs to a ticket when its name starts with the ticket's id and a hyphen. When the queue is off or has no such ticket, the folder is never under Can go.
 
 It asks for the `shell` permission: it runs `git`, `lsof`, `find` and `du`, on this computer only.

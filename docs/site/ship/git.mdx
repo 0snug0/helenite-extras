@@ -51,6 +51,19 @@ The branch must already be pushed to the provider. Git Manager does not push.
 
 Click **Refresh** in the view, or run **Git Manager: Refresh**. Lists also refresh in the background on the **Refresh interval**. If a refresh fails, the view keeps the older list and says **Showing older data**.
 
+## See what changed on this computer
+
+**Changes** is a plugin of its own. It shows what an agent changed, file by file and line by line, with no pull request and no GitHub or GitLab account needed.
+
+1. Install **Changes** from the [plugin browser](/write/community-plugins) and allow it to run commands. It only reads.
+2. Run **Changes: Show**, or **Changes: Show in right sidebar**.
+3. Pick a copy of the project at the top. A ticket's worktree shows everything since it left the main branch, committed or not. **This project: not committed**, the last one, shows what is not committed in the project itself.
+4. Click a file to see its lines. A line with **+** was added and one with **−** was removed.
+
+The icon before a file says whether it is new, changed, deleted or renamed. Files that are not text, such as pictures, are listed but do not open. Files git ignores are left out.
+
+The list does not update while an agent works. Click **Read again** at the top right. Back and Forward go between the copies you picked.
+
 ## Settings
 
 | Setting | What it changes | Default |
@@ -73,9 +86,9 @@ The view's own filters start from these settings and are not saved.
 ## Limits
 
 - Git Manager is not included in the packaged app. It is built from the Helenite source, installed by hand as a plugin and enabled in Settings. Its own README still describes the install in terms of the removed Home vault, so check the current plugin folder before you follow it. Without it, agents can still read and create issues and pull requests through the account's Git tools.
-- It has no local Git features: no changes list, staging, commits, branch switching or worktrees. Use the [Terminal](/agents/terminal) for those. The [Work Queue](/ship/queue) creates and merges ticket branches on its own, and [Worktrees](/ship/queue-review#clean-up-leftover-worktrees) lists the copies sessions leave behind.
+- It has no local Git features: no staging, commits or branch switching. Use the [Terminal](/agents/terminal) for those. To see what changed in this project or in a ticket's worktree, use [Changes](#see-what-changed-on-this-computer). The [Work Queue](/ship/queue) creates and merges ticket branches on its own, and [Worktrees](/ship/queue-review#clean-up-leftover-worktrees) lists the copies sessions leave behind.
 - It only reads, except **New issue** and **New pull request**.
-- Rows open in the browser. There is no diff or review view inside Helenite.
+- Rows open in the browser. Git Manager shows no lines of a pull request, and Helenite has no view to review one.
 - What it can see depends on the permissions of the connected account's token.
 
 ## Related

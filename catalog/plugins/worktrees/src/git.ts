@@ -1,4 +1,6 @@
 // The little of git that the list of worktrees reads.
+import { statSync } from 'fs';
+import { join } from 'path';
 import type { Run } from './run';
 
 export interface Worktree {
@@ -50,4 +52,17 @@ export async function isAncestor(run: Run, dir: string, commit: string, of: stri
 export async function gitDir(run: Run, dir: string): Promise<string | null> {
   const r = await run('git', ['rev-parse', '--absolute-git-dir'], dir);
   return r.code === 0 ? r.stdout.replace(/\n$/, '') : null;
+}
+
+/** When it was last committed in or switched: git writes its log then. */
+export async function lastActive(run: Run, path: string): Promise<number | null> {
+  const dir = await gitDir(run, path);
+  for (const file of dir ? ['logs/HEAD', 'HEAD'] : []) {
+    try {
+      return statSync(join(dir!, file)).mtimeMs;
+    } catch {
+      // The next one.
+    }
+  }
+  return null;
 }

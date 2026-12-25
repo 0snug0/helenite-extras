@@ -1,0 +1,14 @@
+{
+  "id": "changes",
+  "name": "Changes",
+  "kind": "plugin",
+  "description": "Shows what an agent changed, file by file and line by line, in any ticket's worktree or in the project itself, before or after it is committed.",
+  "author": "Helenite",
+  "categories": ["Developer tools"],
+  "path": "catalog/plugins/changes/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
