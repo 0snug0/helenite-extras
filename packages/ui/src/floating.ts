@@ -99,7 +99,8 @@ let ids = 0;
 
 /**
  * A round button in a bottom corner of `parent`, the panel it opens above it and the peek beside it. They are never
- * wider or taller than `parent`; in a narrow one the panel fills the width.
+ * wider or taller than `parent`; in a narrow one the panel fills the width, and in a short one it stands beside the
+ * button and takes the height.
  */
 export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): FloatingHandle {
   parent.classList.add("hel-floating-host");

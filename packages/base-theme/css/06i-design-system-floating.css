@@ -68,3 +68,15 @@
   .hel-floating-peek { width: auto; inset-inline-start: var(--size-4-2); }
   .hel-floating[data-corner="start"] > .hel-floating-peek { inset-inline-end: var(--size-4-2); }
 }
+
+/* a short parent: under 328px the panel above the button would be shorter than its smallest (240px), so it stands beside
+   the button and takes the parent's whole height */
+@container hel-floating (max-height: 328px) {
+  .hel-floating-panel, .hel-floating[data-corner] > .hel-floating-panel { inset-block: var(--size-4-2); inset-inline: auto var(--hel-floating-above); width: min(var(--hel-floating-width, 372px), calc(100cqw - var(--hel-floating-above) - var(--size-4-2))); height: auto; }
+  .hel-floating[data-corner="start"] > .hel-floating-panel { inset-inline: var(--hel-floating-above) auto; }
+  .hel-floating-resize, .hel-floating button.hel-floating-resize { display: none; }
+}
+@container hel-floating (max-width: 480px) and (max-height: 328px) {
+  .hel-floating-panel, .hel-floating[data-corner] > .hel-floating-panel { inset-inline: var(--size-4-2) var(--hel-floating-above); width: auto; }
+  .hel-floating[data-corner="start"] > .hel-floating-panel { inset-inline: var(--hel-floating-above) var(--size-4-2); }
+}
