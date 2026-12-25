@@ -71,6 +71,11 @@ Forwarding does not widen the app's access. An `inherit` app can read the theme'
 | `--hel-suggest-max-height` | `300px` | How tall it grows before its list scrolls (never taller than the window) |
 | `--hel-popover-width` | `320px` | The width of a `hel-popover` (`ui.popover`'s `width` sets it) |
 | `--hel-popover-quote-max-height` | `80px` | How tall a popover's quote grows before it scrolls |
+| `--hel-floating-button` | `var(--size-4-12)` | The diameter of a `hel-floating-button`. Declared on `hel-floating`, as are the next two |
+| `--hel-floating-inset` | `var(--size-4-4)` | How far the button, panel and peek sit from the parent's edges |
+| `--hel-floating-above` | The button's size plus `var(--size-4-8)` | How far the panel sits above the bottom, and the peek from the button's side |
+| `--hel-floating-width` | `372px` (`ui.floatingButton` sets it) | The width of a `hel-floating-panel` |
+| `--hel-floating-height` | `440px` (`ui.floatingButton` sets it) | Its height |
 | `--hel-toc-width` | `15rem` | The width of the list a `hel-toc.is-ticks` shows over the page |
 | `--hel-toc-indent` | `var(--size-4-3)` | How far each level of a `hel-toc` entry sits in from the one above |
 | `--hel-toc-tick-width` | `14px` | A level-1 tick; each level below is 3px shorter, and the active one 4px longer |
@@ -275,6 +280,36 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-popover-body` | The popover's content; scrolls when the popover is capped. |
 | `hel-popover-quote` | The `<blockquote>` of the `quote` option: muted text as written behind a hairline rail, scrolling past `--hel-popover-quote-max-height`. |
 | `hel-popover-footer` | The footer slot (`PopoverHandle.footer`): a strip under the body with a hairline above and a wash. Hidden while empty. |
+
+### Floating button
+
+`ui.floatingButton`: a round button in a bottom corner of its parent, the panel above it and the peek beside it. `data-corner` on the layer is `end` or `start`. In a parent 480px wide or less the panel takes its whole width and there is no resize handle.
+
+| Class | What it is |
+| --- | --- |
+| `hel-floating-host` | Set on the parent: positions it, so the layer covers it. |
+| `hel-floating` | The layer over the parent, a size container that takes no clicks of its own, on `--layer-cover`; `is-open` while the panel is. It declares `--hel-floating-button`, `--hel-floating-inset` and `--hel-floating-above`. |
+| `hel-floating-button` | The round button, `--hel-floating-button` across, `--hel-floating-inset` from the edges. |
+| `hel-floating-icon` | Its Lucide icon. |
+| `hel-floating-ring` | The turning ring of `working`; still under reduced motion. |
+| `hel-floating-mark` | The dot of `reply`. |
+| `hel-floating-pen` | The pencil of `unsent`. |
+| `hel-floating-state-text` | The state in words, for screen readers only; describes the button. |
+| `hel-floating-panel` | The panel, `--hel-floating-above` from the bottom, `--hel-floating-width` by `--hel-floating-height` and never larger than the parent. A chat's message actions in it sit over the bubble's corner. |
+| `hel-floating-head` | The line across its top: title, then actions. |
+| `hel-floating-title` | The title's slot. |
+| `hel-floating-actions` | The icon buttons at the end of the head. |
+| `hel-floating-name` | The title: a status dot, the text and, when it is a button, a chevron. |
+| `hel-floating-name-text` | The title's text, cut with an ellipsis. |
+| `hel-floating-chevron` | The chevron of a clickable title. |
+| `hel-floating-body` | The panel's content; scrolls. |
+| `hel-floating-foot` | Under the body, for the message box. Hidden while empty. |
+| `hel-floating-resize` | The handle at the panel's free top corner; shows on hover and keyboard focus. |
+| `hel-floating-peek` | The short message beside the button; `is-clickable` when a click on it does something. |
+| `hel-floating-peek-head` | The peek's status dot and title, then the caller's buttons. |
+| `hel-floating-peek-title` | The peek's title, a button when it is clickable; cut with an ellipsis. |
+| `hel-floating-peek-text` | The message, three lines at most. |
+| `hel-floating-picks` | A wrapping row of answer buttons, in the peek or in a chat bubble. Hidden while empty. |
 
 ### Table of contents
 

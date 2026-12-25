@@ -1,8 +1,10 @@
 // Everything that opens over the page: modals, popovers, menus and notices, and the standard actions.
 import { ui, type ActionId, type MenuItemSpec } from 'helenite';
 import type SampleDesignSystemPlugin from '../main';
+import { drawFloating } from './floating';
 
-export function drawDialogs(el: HTMLElement, plugin: SampleDesignSystemPlugin): void {
+/** `host` is what the floating button sits over. Returns what removes it. */
+export function drawDialogs(el: HTMLElement, plugin: SampleDesignSystemPlugin, host: HTMLElement): () => void {
   const { app } = plugin;
 
   const modals = ui.toolbar(ui.settings.section(el, 'Modals'), { label: 'Modals' });
@@ -76,9 +78,12 @@ export function drawDialogs(el: HTMLElement, plugin: SampleDesignSystemPlugin): 
     onClick: () => void ui.notice('2 items need review.', { action: { text: 'Review', onClick: () => void ui.notice('Reviewing.') } }),
   });
 
+  const leave = drawFloating(el, plugin, host);
+
   // A standard action has its icon, label and look already. `delete` and `remove` ask first.
   const actions = ui.toolbar(ui.settings.section(el, 'Standard actions'), { label: 'Standard actions' });
   for (const id of Object.keys(ui.STANDARD_ACTIONS) as ActionId[]) {
     ui.action(actions, id, { app, subject: 'Example', onClick: () => void ui.notice(ui.STANDARD_ACTIONS[id].label) });
   }
+  return leave;
 }
