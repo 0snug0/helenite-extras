@@ -1,0 +1,7 @@
+.worktrees-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; --worktrees-side: max(var(--size-4-3), calc((100% - var(--hel-page-readable-width)) / 2)); }
+.worktrees-top { flex: none; display: flex; align-items: center; gap: var(--size-4-2); min-height: var(--input-height); padding: var(--size-4-3) var(--worktrees-side) var(--size-4-2); }
+.worktrees-top:empty { display: none; }
+.worktrees-summary { flex: 1; min-width: 0; color: var(--text-muted); font-size: var(--font-ui-small); font-variant-numeric: tabular-nums; }
+.worktrees-top > button { flex: none; }
+.worktrees-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--size-2-1) var(--worktrees-side) var(--size-4-3); }
+.worktrees-top:empty + .worktrees-body { padding-top: var(--size-4-3); }
