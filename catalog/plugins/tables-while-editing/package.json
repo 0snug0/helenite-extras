@@ -1,12 +1,12 @@
 {
-  "name": "@helenite/tables",
+  "name": "@helenite/tables-while-editing",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ../../../scripts/build-plugin.mjs tables",
+    "build": "node ../../../scripts/build-plugin.mjs tables-while-editing",
     "typecheck": "tsc --noEmit -p .",
-    "test": "node ../../../scripts/build-plugin.mjs tables && vitest run"
+    "test": "node ../../../scripts/build-plugin.mjs tables-while-editing && vitest run"
   },
   "devDependencies": {
     "@codemirror/language": "6.13.1",

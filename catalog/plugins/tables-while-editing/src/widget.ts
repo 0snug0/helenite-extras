@@ -34,7 +34,7 @@ export class TableWidget extends WidgetType {
     });
     MarkdownRenderer.render(this.app, drawable(this.text), el, this.path, component).then(
       () => cm.requestMeasure(),
-      (e: unknown) => console.error('tables: could not draw a table', e),
+      (e: unknown) => console.error('tables-while-editing: could not draw a table', e),
     );
     for (const cell of Array.from(el.querySelectorAll('th, td'))) if (cell.textContent === EMPTY) cell.textContent = '';
     return el;

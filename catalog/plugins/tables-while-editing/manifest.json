@@ -1,14 +1,11 @@
 {
-  "id": "tables",
+  "id": "tables-while-editing",
   "name": "Tables while editing",
-  "kind": "plugin",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
   "description": "Draw tables as tables while you edit a note, and show their markdown when you click into one. Drawing never changes the file.",
   "author": "Helenite",
-  "categories": ["Productivity"],
-  "path": "catalog/plugins/tables/dist",
-  "files": [
-    "main.js",
-    "manifest.json",
-    "styles.css"
-  ]
+  "isDesktopOnly": false,
+  "main": "main.js",
+  "helenite": "^0.1.0"
 }
