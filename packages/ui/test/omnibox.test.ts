@@ -52,6 +52,28 @@ describe("omnibox", () => {
     expect(box.isOpen()).toBe(false);
   });
 
+  it("brings a group's heading into view with its first row, and the top of the list with the first", () => {
+    const box = omnibox(host(), { icon: "terminal", onQuery: () => {}, onChoose: () => {} });
+    box.open();
+    box.setResults([
+      { title: "Recent", rows: rows(["One", "Two"]) },
+      { title: "All commands", rows: rows(["Three", "Four"]) },
+    ]);
+    const body = box.listEl.querySelector<HTMLElement>(".hel-popover-body")!;
+    const seen: string[] = [];
+    for (const el of body.children as HTMLCollectionOf<HTMLElement>) el.scrollIntoView = () => void seen.push(el.textContent!);
+    key(box.input, "ArrowUp");
+    expect(seen).toEqual(["Four"]);
+    key(box.input, "ArrowUp");
+    expect(seen).toEqual(["Four", "Three", "All commands"]);
+    key(box.input, "ArrowDown");
+    body.scrollTop = 40;
+    seen.length = 0;
+    key(box.input, "ArrowDown");
+    expect(seen).toEqual(["One"]);
+    expect(body.scrollTop).toBe(0);
+  });
+
   it("draws a hotkey as a kbd and hides an empty list", () => {
     const box = omnibox(host(), { icon: "terminal", onQuery: () => {}, onChoose: () => {} });
     box.open();

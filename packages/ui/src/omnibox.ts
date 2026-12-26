@@ -170,6 +170,10 @@ export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, 
     now.el.setAttribute("aria-selected", "true");
     input.setAttribute("aria-activedescendant", now.el.id);
     now.el.scrollIntoView?.({ block: "nearest" });
+    // "nearest" stops at the row: a group's first row brings its heading with it, the first row the top of the list.
+    const above = now.el.previousElementSibling;
+    if (active === 0) body.scrollTop = 0;
+    else if (above?.classList.contains("hel-omnibox-group")) above.scrollIntoView?.({ block: "nearest" });
   };
 
   const place = () => {
