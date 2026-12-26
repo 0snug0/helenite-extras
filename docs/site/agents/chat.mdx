@@ -74,6 +74,19 @@ A stopped turn, or one with no text, has no icons. Saving a whole conversation, 
 
 Click **Terminal** in the tab header of a Claude Code chat. The terminal view attaches to the same process. Click **GUI** in the terminal's header to come back. A slash command that only works in the terminal says so, with a **Terminal** button.
 
+## Finish a session
+
+When a session you started has done what you asked, it calls the `session_done` tool. Its tab's dot turns into a check, and a line above the message box says **Done** and how many files are not committed, with two buttons:
+
+- **Commit and close** asks the session to commit its work the way the project does. The tab closes only when nothing is left uncommitted; otherwise the line says how many files still are.
+- **Close** closes the tab without committing.
+
+In the session's own worktree every uncommitted file counts. In the project folder only the files the session edited count.
+
+Closing archives the session. The notice has **Undo** to bring it back.
+
+**Finish session** in the tab's right-click menu, and in the command list, shows the same line at any time. Sending a message takes the line away. Only a session you started yourself gets this; a ticket's session and a saved agent's session do not. See [IDE and MCP bridge](/agents/ide).
+
 ## See where a session came from
 
 **Show details** in the tab header opens the session details: where the session came from (a ticket, for example), its code and its time. It is a rail on the right when the chat is wide and a strip above the chat when it is narrow. The buttons there are **Open ticket**, **Open pull request** and **Terminal in the worktree**.
