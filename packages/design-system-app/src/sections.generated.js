@@ -445,6 +445,13 @@ const weeks = [3, 5, 1, 2, 0].map((value, i) => ({ key: 'W' + (44 + i), value, t
 const chart = ui.barChart(el, { label: 'Films per week', labels: 'all', buckets: weeks, onSelect: (b) => ui.notice(b.title) });
 chart.style.flexBasis = '100%';
 } },
+{ id: "chart-target", title: "Bar chart with a target", row: false, code: "const runs = [2.4, 2.1, 3.6, 5.2, 0, 2.8, 4.1, 2.2];\nconst buckets = runs.map((value, i) => ({ key: (4 + i) + ' Dec', value, title: (4 + i) + ' Dec: ' + (value ? value + ' minutes on average' : 'no runs') }));\n// a dashed line at the target; bars above it (or above `over`) take the warning colour\nconst chart = ui.barChart(el, { label: 'Full test run, minutes', buckets, target: { value: 3, label: 'target 3m00' } });\nchart.style.flexBasis = '100%';", run: (ui, el) => {
+const runs = [2.4, 2.1, 3.6, 5.2, 0, 2.8, 4.1, 2.2];
+const buckets = runs.map((value, i) => ({ key: (4 + i) + ' Dec', value, title: (4 + i) + ' Dec: ' + (value ? value + ' minutes on average' : 'no runs') }));
+// a dashed line at the target; bars above it (or above `over`) take the warning colour
+const chart = ui.barChart(el, { label: 'Full test run, minutes', buckets, target: { value: 3, label: 'target 3m00' } });
+chart.style.flexBasis = '100%';
+} },
 { id: "armed-sticky", title: "Two-click buttons and sticky toolbars", row: true, code: "// armed: the first click of a two-click delete has happened, the second one does it\nui.button(el, { text: 'Delete', armed: true });\nui.button(el, { variant: 'icon', icon: 'check', label: 'Click again to confirm', armed: true });\nconst slot = el.createSpan({ attr: { 'data-demo': 'remove' } });\nconst draw = (armed) => {\n  slot.empty();\n  return ui.button(slot, {\n    variant: 'icon', icon: armed ? 'check' : 'x', label: armed ? 'Click again to remove' : 'Remove', armed,\n    onClick: () => {\n      if (armed) ui.notice('Removed');\n      draw(!armed).el.focus();\n    },\n  });\n};\ndraw(false);\n// sticky: the toolbar stays at the top of the pane that scrolls it\nconst pane = el.createDiv({ attr: { style: 'flex-basis: 100%; max-height: 140px; overflow-y: auto' } });\nconst nav = ui.toolbar(pane, { label: 'Library', sticky: true });\nfor (const text of ['Movies', 'TV', 'Diary']) ui.button(nav, { text });\nfor (let i = 1; i <= 8; i++) pane.createEl('p', { text: 'Row ' + i + ': scroll, and the toolbar stays.' });", run: (ui, el) => {
 // armed: the first click of a two-click delete has happened, the second one does it
 ui.button(el, { text: 'Delete', armed: true });

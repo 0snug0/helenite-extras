@@ -164,7 +164,8 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-bar-chart` | `ui.barChart`: a column chart, the plot over its axis labels. |
 | `hel-bar-chart-plot` | The columns on their baseline (`role="img"`, named by the label; `--hel-bar-chart-height`). |
 | `hel-bar-chart-col` | One bucket's column, as tall as the plot, with `data-key` and the tooltip. |
-| `hel-bar-chart-bar` | The bar in a non-zero column; its height is the share of the largest value, never under 2px (`--hel-bar-chart-color`). |
+| `hel-bar-chart-bar` | The bar in a non-zero column; its height is the share of the largest value (or of `target`, if that is larger), never under 2px (`--hel-bar-chart-color`). |
+| `hel-bar-chart-target` | The dashed line of `target`, with its label at the right end. The chart is `has-target`; a column above the target (or `over`) is `is-over`, its bar in `--color-orange`. |
 | `hel-bar-chart-axis` | The first and last bucket's labels under the baseline; left out when there are no buckets. |
 | `hel-error` | `ui.errorState`, with its retry button. Finesse: centered is a panel with an 8% `--text-error` wash inside a 30% `--text-error` ring (`--hel-card-radius`); the text wraps and the retry button follows it. Variants: `is-inline`, `is-pane`, both unboxed. |
 | `hel-error-text` | The message inside `hel-error`; wraps long text. |

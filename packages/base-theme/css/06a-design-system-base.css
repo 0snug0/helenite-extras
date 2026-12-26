@@ -232,6 +232,11 @@ button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srg
 .hel-bar-chart-plot { display: flex; align-items: flex-end; gap: 2px; height: var(--hel-bar-chart-height, 110px); border-bottom: 1px solid var(--background-modifier-border); }
 .hel-bar-chart-col { display: flex; flex: 1 1 0; flex-direction: column; justify-content: flex-end; min-width: 1px; height: 100%; }
 .hel-bar-chart-bar { min-height: 2px; border-radius: 2px 2px 0 0; background-color: var(--hel-bar-chart-color, var(--interactive-accent)); }
+.hel-bar-chart-col.is-over .hel-bar-chart-bar { background-color: var(--color-orange, var(--text-warning)); }
+/* The margin holds the label of a line at the very top. */
+.hel-bar-chart.has-target .hel-bar-chart-plot { position: relative; margin-top: calc(var(--font-ui-smaller) * 1.5); }
+.hel-bar-chart-target { position: absolute; inset-inline: 0; border-top: 1px dashed var(--text-faint); pointer-events: none; }
+.hel-bar-chart-target > span { position: absolute; inset-inline-end: 0; bottom: 1px; max-width: 100%; overflow: hidden; padding-inline-start: var(--size-2-2); background-color: var(--background-primary); color: var(--text-muted); font-size: var(--font-ui-smaller); line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
 .hel-bar-chart-axis { display: flex; justify-content: space-between; gap: var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-smaller); }
 /* Finesse status text: medium weight so a status reads as a status, in the tone's text colour. */
 .hel-status-text { font-size: var(--font-ui-small); font-weight: var(--font-medium, 500); color: var(--text-muted); }

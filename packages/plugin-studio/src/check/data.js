@@ -10,6 +10,7 @@ export const CLASSES = [
 	"hel-bar-chart-bar",
 	"hel-bar-chart-col",
 	"hel-bar-chart-plot",
+	"hel-bar-chart-target",
 	"hel-board",
 	"hel-board-card",
 	"hel-board-card-actions",
