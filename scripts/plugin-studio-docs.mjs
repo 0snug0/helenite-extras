@@ -32,7 +32,7 @@ export const GUIDES = [
 
 /** The Design System app's sections (`helenite-app design-system section=<id>`), by id, with their titles. */
 export const DS_SECTIONS = {
-	buttons: "Buttons", actions: "Standard actions", segmented: "Segmented control", menus: "Menus", modals: "Modals",
+	buttons: "Buttons", actions: "Standard actions", segmented: "Segmented control", "project-filter": "Project filter", menus: "Menus", modals: "Modals",
 	tables: "Tables", states: "States", badges: "Badges and status dots", notices: "Notices", controls: "Form controls",
 	tabs: "Tabs and toolbar", status: "Status, counts and chips", avatars: "Avatars", swatches: "Swatches",
 	"picker-grids": "Icon and colour grids", callouts: "Callouts", cards: "Cards", disclosure: "Disclosure cards",
@@ -52,7 +52,7 @@ export const DS_SECTIONS = {
 /** A part's name (as `ui.<name>` in a plugin or `<name>` from ui-kit in an app) to the Design System section that shows it. */
 export const PARTS = {
 	omnibox: "omnibox", floatingButton: "floating-button", hero: "hero", tooltip: "tooltips", installTooltips: "tooltips", showTooltip: "tooltips", hideTooltip: "tooltips",
-	button: "buttons", action: "actions", STANDARD_ACTIONS: "actions", copyText: "copy-text", segmented: "segmented",
+	button: "buttons", action: "actions", STANDARD_ACTIONS: "actions", copyText: "copy-text", segmented: "segmented", projectFilter: "project-filter",
 	menu: "menus", moreButton: "menus", menuButton: "menus", splitButton: "menus", confirm: "modals", prompt: "modals", choose: "modals", form: "modals", promptSecret: "secret-prompt",
 	dialog: "plugin-only", modal: "modals", table: "tables", emptyState: "states", loadingState: "states", loadingLine: "loading-line", errorState: "states",
 	badge: "badges", statusDot: "badges", notice: "notices", field: "controls", textInput: "controls", searchInput: "controls",

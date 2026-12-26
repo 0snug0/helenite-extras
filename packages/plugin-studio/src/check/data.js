@@ -272,6 +272,8 @@ export const CLASSES = [
 	"hel-omnibox-row-action",
 	"hel-omnibox-scope",
 	"hel-omnibox-star",
+	"hel-only-here",
+	"hel-only-here-line",
 	"hel-option",
 	"hel-option-detail",
 	"hel-option-none",
@@ -313,6 +315,9 @@ export const CLASSES = [
 	"hel-preview-window",
 	"hel-progress",
 	"hel-progress-fill",
+	"hel-project-filter",
+	"hel-project-filter-chevron",
+	"hel-project-filter-icon",
 	"hel-pulse",
 	"hel-rating",
 	"hel-rating-base",
@@ -392,8 +397,7 @@ export const CLASSES = [
 	"hel-toolbar-end",
 	"hel-tooltip",
 	"hel-vault-scope",
-	"hel-vault-scope-list",
-	"hel-vault-scope-note"
+	"hel-vault-scope-list"
 ];
 export const VARIABLES = [
 	"--hel-art-ratio",
@@ -571,6 +575,7 @@ export const PARTS = {
 	"STANDARD_ACTIONS": "actions",
 	"copyText": "copy-text",
 	"segmented": "segmented",
+	"projectFilter": "project-filter",
 	"menu": "menus",
 	"moreButton": "menus",
 	"menuButton": "menus",

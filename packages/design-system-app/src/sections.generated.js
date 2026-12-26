@@ -21,6 +21,18 @@ ui.segmented(el, {
   onChange: (v) => {},
 });
 } },
+{ id: "project-filter", title: "Project filter", row: true, code: "// Keeps no state: draw it again with the new value. In an app, keep the value in the page (api.view.page).\nconst filter = ui.toolbar(el, { label: 'Which projects' });\nconst draw = (value) => {\n  filter.replaceChildren();\n  ui.projectFilter(filter, { project: 'Garden', value, onChange: draw });\n};\ndraw('this');\n// a long name is cut; the tooltip says it whole\nui.projectFilter(el, { project: 'Allotment and garden planning 2027', value: 'this', onChange: () => {} });\nui.projectFilter(el, { readOnly: true }); // a page that always covers every project", run: (ui, el) => {
+// Keeps no state: draw it again with the new value. In an app, keep the value in the page (api.view.page).
+const filter = ui.toolbar(el, { label: 'Which projects' });
+const draw = (value) => {
+  filter.replaceChildren();
+  ui.projectFilter(filter, { project: 'Garden', value, onChange: draw });
+};
+draw('this');
+// a long name is cut; the tooltip says it whole
+ui.projectFilter(el, { project: 'Allotment and garden planning 2027', value: 'this', onChange: () => {} });
+ui.projectFilter(el, { readOnly: true }); // a page that always covers every project
+} },
 { id: "actions", title: "Standard actions", row: true, code: "for (const id of ['back', 'close', 'reset', 'useDefault', 'editInSettings', 'configure', 'turnOff', 'delete', 'open', 'remove', 'add', 'moveUp', 'moveDown', 'reconnect', 'copy']) {\n  // delete and remove ask first in a host confirm, naming the subject (\"Delete Example? This cannot be undone.\")\n  ui.action(el, id, { onClick: () => ui.notice(id), subject: 'Example' });\n}\nui.action(el, 'reset', { onClick: () => {}, variant: 'icon', label: 'Reset hotkey' }); // any action as an icon button", run: (ui, el) => {
 for (const id of ['back', 'close', 'reset', 'useDefault', 'editInSettings', 'configure', 'turnOff', 'delete', 'open', 'remove', 'add', 'moveUp', 'moveDown', 'reconnect', 'copy']) {
   // delete and remove ask first in a host confirm, naming the subject ("Delete Example? This cannot be undone.")
@@ -942,10 +954,10 @@ el.append(ui.calendarStrip({
   onSelect: (day, events) => ui.notice(day + ': ' + events.length + ' events'),
 }).el);
 } },
-{ id: "plugin-only", title: "Plugin-only parts", row: false, code: "// Two families stay in the helenite module that plugins use:\nui.callout(el, { tone: 'info', text: 'ui.dialog draws a plugin\\'s own content in a modal. An app frame cannot draw outside itself, so it sends the host a modal spec instead: ui.confirm, ui.prompt, ui.choose, ui.form and ui.modal.' });\nui.callout(el, { tone: 'info', text: 'ui.settings.* (sections, summary and sub-page rows, settings cards, vault scope) are rows in Helenite\\'s Settings window, built on Obsidian\\'s Setting. An app has no settings tab; use ui.field, ui.toggle, ui.dropdown and ui.card.' });\nui.callout(el, { tone: 'info', text: 'ui.markdownField is the app\\'s own markdown editor, so only a plugin has it. An app takes markdown in ui.textInput({ multiline: true }).' });\nui.button(el, { text: 'See them in Settings, Design system', variant: 'link', onClick: () => ui.notice('Open Settings, then Design system') });", run: (ui, el) => {
+{ id: "plugin-only", title: "Plugin-only parts", row: false, code: "// Two families stay in the helenite module that plugins use:\nui.callout(el, { tone: 'info', text: 'ui.dialog draws a plugin\\'s own content in a modal. An app frame cannot draw outside itself, so it sends the host a modal spec instead: ui.confirm, ui.prompt, ui.choose, ui.form and ui.modal.' });\nui.callout(el, { tone: 'info', text: 'ui.settings.* (sections, summary and sub-page rows, settings cards, which projects may use a thing, set only for this project) are rows in Helenite\\'s Settings window, built on Obsidian\\'s Setting. An app has no settings tab; use ui.field, ui.toggle, ui.dropdown and ui.card.' });\nui.callout(el, { tone: 'info', text: 'ui.markdownField is the app\\'s own markdown editor, so only a plugin has it. An app takes markdown in ui.textInput({ multiline: true }).' });\nui.button(el, { text: 'See them in Settings, Design system', variant: 'link', onClick: () => ui.notice('Open Settings, then Design system') });", run: (ui, el) => {
 // Two families stay in the helenite module that plugins use:
 ui.callout(el, { tone: 'info', text: 'ui.dialog draws a plugin\'s own content in a modal. An app frame cannot draw outside itself, so it sends the host a modal spec instead: ui.confirm, ui.prompt, ui.choose, ui.form and ui.modal.' });
-ui.callout(el, { tone: 'info', text: 'ui.settings.* (sections, summary and sub-page rows, settings cards, vault scope) are rows in Helenite\'s Settings window, built on Obsidian\'s Setting. An app has no settings tab; use ui.field, ui.toggle, ui.dropdown and ui.card.' });
+ui.callout(el, { tone: 'info', text: 'ui.settings.* (sections, summary and sub-page rows, settings cards, which projects may use a thing, set only for this project) are rows in Helenite\'s Settings window, built on Obsidian\'s Setting. An app has no settings tab; use ui.field, ui.toggle, ui.dropdown and ui.card.' });
 ui.callout(el, { tone: 'info', text: 'ui.markdownField is the app\'s own markdown editor, so only a plugin has it. An app takes markdown in ui.textInput({ multiline: true }).' });
 ui.button(el, { text: 'See them in Settings, Design system', variant: 'link', onClick: () => ui.notice('Open Settings, then Design system') });
 } },

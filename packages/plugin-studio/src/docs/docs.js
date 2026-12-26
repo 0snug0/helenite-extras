@@ -785,8 +785,20 @@ export const GUIDES = [
 									"`ui.menu`, `ui.moreButton`, `ui.menuButton`"
 								],
 								[
+									"Which projects a page shows, when it holds more than one",
+									"`ui.projectFilter` (`readOnly: true` when it always covers all)"
+								],
+								[
 									"A settings page",
-									"`ui.settings.section`, `summaryRow`, `subpageRow`, `card`, `vaultScope`, `scopeBar`"
+									"`ui.settings.section`, `summaryRow`, `subpageRow`, `card`, `scopeBar`"
+								],
+								[
+									"A setting one project may change",
+									"`ui.settings.onlyHere` on its row"
+								],
+								[
+									"Which projects may use something",
+									"`ui.settings.vaultScope`"
 								]
 							]
 						}
@@ -1002,6 +1014,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "menus",
 						"title": "Menus"
+					},
+					{
+						"kind": "section",
+						"id": "project-filter",
+						"title": "Project filter"
 					}
 				]
 			},
@@ -1425,6 +1442,30 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "segmented",
 						"title": "Segmented control"
+					}
+				]
+			},
+			{
+				"id": "ui-projectfilter",
+				"title": "ui.projectFilter",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "ui.projectFilter(header, { project: 'Garden', value: state.scope, onChange: (scope) => go({ scope }) }); // 'this' | 'all'\nui.projectFilter(header, { readOnly: true }); // a page that always covers every project",
+						"lang": "ts"
+					},
+					{
+						"text": "Which projects a page shows, for a view that holds more than one: a button with a folder icon and the project's name, or a folders icon and \"All projects\". It opens a menu with the two, the current one checked. Put it first in the header (first in the second row when narrow); the whole page follows it. It looks the same at every width: a long name is cut with an ellipsis and its tooltip says it whole."
+					},
+					{
+						"text": "It keeps no state. `onChange` gets the other choice: keep it in the view's state (`leaf.setViewState`), so Back and Forward walk it, and draw the filter again with the new `value`. `readOnly: true` draws a plain \"All projects\" label in the filter's place, for a page that cannot be narrowed. Returns the element."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "project-filter",
+						"title": "Project filter"
 					}
 				]
 			},
@@ -3073,14 +3114,21 @@ export const GUIDES = [
 						"text": "`subpageRow` opens a drill-in page with a Back button and fills it with `render` each time it opens. `openSubpage(app, title, render)` does the same without a row. `scopeBar` is the \"Editing: Home / Vault Defaults\" switch for a setting that has both layers."
 					},
 					{
-						"code": "const c = ui.settings.card(containerEl, { name: 'Claude Code', desc: 'claude', icon: 'terminal', status: { text: 'Installed', tone: 'success' } });\nc.head.addDropdown((d) => d.addOption('a', 'A'));   // the head is a Setting\nc.setStatus({ text: 'Not found on this computer', tone: 'warning' });\nui.settings.vaultScope(c.body, {\n  value: policy, vaults: [{ id: 'work', name: 'Work' }, { id: 'old', name: 'Archive', disabled: 'Closed vault' }],\n  homeNote: true, confirmAll: () => ui.confirm(app, { title: 'Allow all vaults', message: 'Let every vault use it?', action: 'Allow all' }),\n  onChange: (v) => save(v),   // 'all' | 'none' | { only: ids } | { except: ids }\n});",
+						"code": "const c = ui.settings.card(containerEl, { name: 'Claude Code', desc: 'claude', icon: 'terminal', status: { text: 'Installed', tone: 'success' } });\nc.head.addDropdown((d) => d.addOption('a', 'A'));   // the head is a Setting\nc.setStatus({ text: 'Not found on this computer', tone: 'warning' });\nui.settings.vaultScope(c.body, {\n  value: policy, vaults: [{ id: 'work', name: 'Work' }, { id: 'old', name: 'Archive', disabled: 'Closed vault' }],\n  confirmAll: () => ui.confirm(app, { title: 'Allow all projects', message: 'Let every project use it?', action: 'Allow all' }),\n  onChange: (v) => save(v),   // 'all' | 'none' | { only: ids } | { except: ids }\n});",
 						"lang": "ts"
 					},
 					{
 						"text": "`card` is a bordered card for a settings tab: its `head` is a `Setting` with the icon, name, description and an optional status line (`setStatus(null)` removes it), and `body` is for more rows."
 					},
 					{
-						"text": "`vaultScope` is the row that says which vaults may use something: a dropdown of Allow all, Only these vaults, All except these vaults and Not available in vaults, and for a list, a check list of the vaults under it. `kinds` picks and orders the choices; add `'all-off'` to offer \"Allow all, off by default\" (every vault may use it, but it is off until a vault turns it on). The labels are fixed, so every page says the same thing. A new list starts from the vaults allowed today; from `'all-off'`, \"Only these vaults\" starts from the vaults marked `on: true` (where it is on today), so vaults where it is only off by default stay out. \"Only these vaults\" with nothing to list shows an empty list and calls `onChange` only once a vault is ticked. `confirmAll` is asked before Allow all, and a no puts the dropdown back. A vault's `disabled` is the reason it cannot be changed, shown under its name. `homeNote` adds \"Home can always use it.\" above the list. `inline: true` draws the dropdown and the list straight into the element you pass (a table cell, or a card's `head.controlEl`) instead of in a settings row of its own; the handle's `row` is then `null`. `disabled` (and `setDisabled`) shows the scope without letting it change, for something that is always allowed. `setValue` shows a value without calling `onChange`; a value whose kind is not in `kinds` is ignored."
+						"text": "`vaultScope` is the row that says which projects may use something (the API keeps the older word, vault): a dropdown of All projects, Only these projects, All projects except and No projects, and for a list, a check list of the projects under it (\"No projects yet.\" when there are none). The row's name is \"Projects\" unless you pass `name`, and its description says whether projects added later are included. `kinds` picks and orders the choices; add `'all-off'` to offer \"All projects, off until turned on\" (every project may use it, but it is off until a project turns it on). The labels are fixed, so every page says the same thing. A new list starts from the projects allowed today; from `'all-off'`, \"Only these projects\" starts from the ones marked `on: true` (where it is on today), so projects where it is only off by default stay out. \"Only these projects\" with nothing to list shows an empty list and calls `onChange` only once a project is ticked. `confirmAll` is asked before All projects, and a no puts the dropdown back. A project's `disabled` is the reason it cannot be changed, shown under its name. `homeNote` does nothing any more. `inline: true` draws the dropdown and the list straight into the element you pass (a table cell, or a card's `head.controlEl`) instead of in a settings row of its own; the handle's `row` is then `null`. `disabled` (and `setDisabled`) shows the scope without letting it change, for something that is always allowed. `setValue` shows a value without calling `onChange`; a value whose kind is not in `kinds` is ignored."
+					},
+					{
+						"code": "const row = new ui.settings.row(rows).setName('Search engine').setDesc('For words that are not an address.');\nrow.addDropdown((d) => d.addOptions(engines).setValue(value));\nconst here = ui.settings.onlyHere(row, {\n  project: 'Garden', on: isSetHere, all: 'DuckDuckGo',   // all: the value for all projects, as the row would show it\n  onChange: async (on) => { await (on ? setHere(value) : removeHere()); redraw(); },\n});\nhere.update({ on: false, all: 'Kagi' });   // or change it in place",
+						"lang": "ts"
+					},
+					{
+						"text": "`onlyHere` is for a setting that is for all projects but that one project may change. It puts a folder icon before the row's control: pressed, the row is set only for this project (\"Only in Garden. All projects: DuckDuckGo\" is added under the description, which stays), pressed again it goes back to the value for all projects. The icon shows while the row is hovered or the icon has focus, and always when the row is set only here or is narrow. The icon is busy while the promise `onChange` returns runs. Never draw a switch between two copies of a settings page."
 					}
 				],
 				"links": [
@@ -6372,6 +6420,41 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-projectfilter-ui-projectfilter",
+		"title": "ui.projectFilter",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.projectFilter(header, { project: 'Garden', value: state.scope, onChange: (scope) => go({ scope }) }); // 'this' | 'all'\nui.projectFilter(header, { readOnly: true }); // a page that always covers every project",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-projectfilter",
+		"links": [
+			{
+				"kind": "section",
+				"id": "project-filter",
+				"title": "Project filter"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-projectfilter-ui-projectfilter-app",
+		"title": "ui.projectFilter",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { projectFilter } from \"./ui-kit.js\";\n\nprojectFilter(header, { project: 'Garden', value: state.scope, onChange: (scope) => go({ scope }) }); // 'this' | 'all'\nprojectFilter(header, { readOnly: true }); // a page that always covers every project",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-projectfilter",
+		"links": [
+			{
+				"kind": "section",
+				"id": "project-filter",
+				"title": "Project filter"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-table-ui-table",
 		"title": "ui.table",
 		"kind": "plugin",
@@ -8067,7 +8150,7 @@ export const EXAMPLES = [
 		"title": "ui.settings",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "const c = ui.settings.card(containerEl, { name: 'Claude Code', desc: 'claude', icon: 'terminal', status: { text: 'Installed', tone: 'success' } });\nc.head.addDropdown((d) => d.addOption('a', 'A'));   // the head is a Setting\nc.setStatus({ text: 'Not found on this computer', tone: 'warning' });\nui.settings.vaultScope(c.body, {\n  value: policy, vaults: [{ id: 'work', name: 'Work' }, { id: 'old', name: 'Archive', disabled: 'Closed vault' }],\n  homeNote: true, confirmAll: () => ui.confirm(app, { title: 'Allow all vaults', message: 'Let every vault use it?', action: 'Allow all' }),\n  onChange: (v) => save(v),   // 'all' | 'none' | { only: ids } | { except: ids }\n});",
+		"code": "const c = ui.settings.card(containerEl, { name: 'Claude Code', desc: 'claude', icon: 'terminal', status: { text: 'Installed', tone: 'success' } });\nc.head.addDropdown((d) => d.addOption('a', 'A'));   // the head is a Setting\nc.setStatus({ text: 'Not found on this computer', tone: 'warning' });\nui.settings.vaultScope(c.body, {\n  value: policy, vaults: [{ id: 'work', name: 'Work' }, { id: 'old', name: 'Archive', disabled: 'Closed vault' }],\n  confirmAll: () => ui.confirm(app, { title: 'Allow all projects', message: 'Let every project use it?', action: 'Allow all' }),\n  onChange: (v) => save(v),   // 'all' | 'none' | { only: ids } | { except: ids }\n});",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-settings",
@@ -8081,6 +8164,23 @@ export const EXAMPLES = [
 				"kind": "section",
 				"id": "modals",
 				"title": "Modals"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-settings-ui-settings-2-2",
+		"title": "ui.settings",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const row = new ui.settings.row(rows).setName('Search engine').setDesc('For words that are not an address.');\nrow.addDropdown((d) => d.addOptions(engines).setValue(value));\nconst here = ui.settings.onlyHere(row, {\n  project: 'Garden', on: isSetHere, all: 'DuckDuckGo',   // all: the value for all projects, as the row would show it\n  onChange: async (on) => { await (on ? setHere(value) : removeHere()); redraw(); },\n});\nhere.update({ on: false, all: 'Kagi' });   // or change it in place",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-settings",
+		"links": [
+			{
+				"kind": "section",
+				"id": "plugin-only",
+				"title": "Plugin-only parts"
 			}
 		]
 	},
@@ -8287,6 +8387,7 @@ export const DS_SECTIONS = {
 	"buttons": "Buttons",
 	"actions": "Standard actions",
 	"segmented": "Segmented control",
+	"project-filter": "Project filter",
 	"menus": "Menus",
 	"modals": "Modals",
 	"tables": "Tables",

@@ -121,6 +121,9 @@ The base theme's look comes from Finesse UI (Community, CC BY 4.0). Most of it i
 | `hel-split-menu` | That list, drawn inside the dialog (also a `menu`). |
 | `hel-button-icon` | The icon slot inside a button. Hidden when empty. |
 | `hel-button-text` | The text slot inside a button. |
+| `hel-project-filter` | `ui.projectFilter`: a `hel-button` with its icon, the project's name (a `hel-button-text`, cut with an ellipsis) and a chevron, at most 16em wide. `is-readonly` on the plain "All projects" label, which is a `hel-status-text`. |
+| `hel-project-filter-icon` | The folders icon of the read-only label. |
+| `hel-project-filter-chevron` | The chevron at the button's end. |
 | `hel-segmented` | The group of a `ui.segmented` control. |
 | `hel-segmented-label` | The group's label, such as "Editing:". |
 | `hel-segment` | One option in the group. `aria-pressed="true"` marks the chosen one. |
@@ -569,8 +572,9 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-scope-bar-hint` | The hint at the bar's end: where a change goes ("Changes apply to Home only.", "Changes apply to every vault that has not set its own."). |
 | `hel-settings-card` | `ui.settings.card`: a `hel-card` with no fill whose first child is a `setting-item` (the head; its icon is a `hel-card-icon` in the name, its status a `hel-status-text` under the description), then the `hel-card-body`. |
 | `hel-vault-scope` | `ui.settings.vaultScope`: its `setting-item` row (with a `dropdown`) and the list under it. Not drawn with `inline: true`, where the `dropdown` and the list go straight into the given element. |
-| `hel-vault-scope-list` | The vault list: a `hel-check-list`, on a rail (`--hel-vault-scope-rail`) under its row. Has the `hidden` attribute while the scope is all or none. |
-| `hel-vault-scope-note` | A line in the list ("Home can always use it.", "No other vaults yet."). Also `setting-item-description`. |
+| `hel-vault-scope-list` | The project list: a `hel-check-list` (or a `hel-empty` line), on a rail (`--hel-vault-scope-rail`) under its row. Has the `hidden` attribute while the scope is all or none. |
+| `hel-only-here` | The folder icon `ui.settings.onlyHere` puts first in a row's control. Transparent until the row is hovered or the icon has focus; always shown when set only here (`is-active`) and in a row under 440px. |
+| `hel-only-here-line` | "Only in Garden. All projects: On", under the row's description while it is set only here. Also `setting-item-description`. |
 | `setting-item is-disabled` | A settings row turned off with `setDisabled(true)` (`ui.settings.row`, or Obsidian's `Setting`). Finesse: the name and description are at 50% and the controls take no pointer input. `setDisabled` also disables the row's own components, which draw their disabled look; a control added to `controlEl` by hand has to be disabled by its owner, so the keyboard skips it too. |
 | `setting-item is-wrapping` | A settings row with wide controls (a value box and its buttons): when narrow they drop under the name and description, which would otherwise be squeezed. Add it with `setClass('is-wrapping')`. |
 
