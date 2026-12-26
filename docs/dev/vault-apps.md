@@ -68,6 +68,7 @@ What it does, for people reading the note.
 | `views` | At least one, each with an `id`, a `title` and an `icon`. `entry` (default `view.js`) and `style` are paths inside the app folder; `placement` is any of `tab`, `embed`, `sidebar`, `dock` (default `[tab]`). |
 | `theme` | `inherit` (default) or `isolate`: whether the frame loads the user's theme and snippets ([themes.md](./themes.md#what-reaches-vault-apps)). Anything else is an error. |
 | `net` | Bare origins (`https://host:port`) the app may fetch from, matched exactly. |
+| `embeds` | Exact `https` origins whose pages the app may show in an `<iframe>`, such as `["https://www.youtube-nocookie.com"]` ([Showing a web site](#showing-a-web-site)). No `http`, wildcard or path. |
 | `vault.read`, `vault.write` | Globs of vault paths the app may read and write. |
 | `secrets` | Names in UPPER_SNAKE, each bound to `hosts` from `net`: the only places the value is ever sent. |
 | `settings` | Values the app reads from `api.settings`, each with a `default` and a `label`. |
@@ -169,7 +170,7 @@ const result = await api.apps.call("downloads", "request", { title: "Heat", year
 
 **Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the vault's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the vault root. A consumer depends on the package by name with `"*"` (`"@vault/downloads-api": "*"`): npm has no `workspace:*`.
 
-The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `pictures`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
+The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `embeds`, `vault`, `secrets`, `connectors`, `data`, `agent`, `pictures`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
 
 ### Background jobs
 
@@ -355,11 +356,11 @@ The kit's reference is `packages/ui-kit/README.md`, and the parts are in [docs/d
 
 ## The sandbox
 
-Each view runs in an `<iframe sandbox="allow-scripts allow-forms">` with an opaque origin, under a content security policy set for that app (an app the user [allowed something](#opt-in-permissions) runs on its own origin instead):
+Each view runs in an `<iframe sandbox="allow-scripts allow-forms">` with an opaque origin, under a content security policy set for that app (an app the user [allowed something](#opt-in-permissions), or one that [shows a web site](#showing-a-web-site), runs on its own origin instead):
 
 - Scripts load only from the app's own folder and Helenite's frame host (no inline scripts, no `eval`); styles likewise, plus inline styles. `code: true` adds `blob:` modules ([below](#running-code-the-app-builds)).
 - No network from the frame (`connect-src 'none'`): `fetch`, XHR and WebSockets are blocked. Use `api.net.fetch`.
-- `<form onsubmit>` runs, but no form is ever sent (`form-action 'none'`). No plugins (`object-src`) and no nested frames.
+- `<form onsubmit>` runs, but no form is ever sent (`form-action 'none'`). No plugins (`object-src`), and no nested frames except pages of the sites in [`embeds`](#showing-a-web-site).
 - Images, audio and video only from `data:`, `blob:` and the origins in `net`. Fonts only from `data:` and the app's own folder.
 - [Web workers](#fonts-and-web-workers) from the app's own files and `blob:`. A worker has the frame's limits: no network, no `eval`.
 - No Node, no `require`, no access to the host page's DOM, no popups, and no `localStorage`. Use `api.store`.
@@ -385,6 +386,28 @@ The policy is built in `packages/apps-runtime/src/host/frame.ts`. Background job
 | Crypto, canvas, Web Audio | as on any web page |
 
 Not there yet: showing a file in Finder, the user's location, and USB, serial, Bluetooth and HID devices.
+
+### Showing a web site
+
+An app can show pages of a site it names, such as YouTube's player:
+
+```yaml
+embeds: ["https://www.youtube-nocookie.com"]
+```
+
+```js
+const player = document.createElement("iframe");
+player.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+player.allow = "autoplay; fullscreen; encrypted-media";
+dialog.append(player); // player.remove() stops the video
+```
+
+- **Which sites:** each entry is an exact `https` origin, as the browser writes it: lowercase, no path, no trailing `/`, no `*`. Every other site stays blocked, and a page cannot move its frame to one.
+- **The user approves them** with the app's other permissions, on the line "Show web pages from". Adding a site asks again. Allowing a site is as much trust as `net`: the app can pass it data in the page's address.
+- **What the page can do:** start a video by itself and go full screen. It cannot open windows, replace Helenite's page or reach the app's `api`. So a link such as "Watch on YouTube" does nothing: offer your own with `api.workspace.openUrl`.
+- **What the site sees:** `https://helenite.app/` as the page that shows it (the `Referer` of the frame's request). YouTube refuses to play without one. It never sees the app, project or notes.
+- **The app itself** then runs on its own origin, so `localStorage` works in it. Its own `requestFullscreen` still needs the `fullscreen` permission.
+- Embedded sites work in views only, not in jobs, services or [published apps](./publishing.md).
 
 ### Fonts and web workers
 
