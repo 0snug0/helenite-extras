@@ -50,7 +50,7 @@ body {
  *   hel-field, hel-toggle, hel-tabs, hel-toolbar     hel-callout, hel-card
  *   hel-check-list, hel-choice-list, hel-list-row, hel-list-group, hel-composer, hel-kv
  *   hel-modal, hel-modal-actions, hel-notice (is-info, is-success, is-error), hel-pane-header
- *   hel-section, hel-summary-row (is-clickable), hel-subpage, hel-settings-card, hel-scope-bar
+ *   hel-section, hel-summary-row (is-clickable), hel-subpage, hel-settings-card, hel-project-filter
  *
  * Every class, with what it is, is in docs/design-system/STYLING.md. Select by the hel- class and an is- variant;
  * never by Obsidian's class alone (.mod-cta matches every Obsidian button, not just Helenite's).

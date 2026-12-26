@@ -181,7 +181,7 @@ class MySettingTab extends PluginSettingTab {
 }
 ```
 
-The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which vaults may use something) and `scopeBar` (the Home / Vault Defaults switch). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options.
+The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (a setting one project may change). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options.
 
 ## Commands and the ribbon
 

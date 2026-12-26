@@ -8,19 +8,14 @@ const styling = readFileSync(resolve(__dirname, "../../../docs/design-system/STY
 const block = css.slice(css.indexOf("/* settings: sub-pages"), css.indexOf("/* notice variants"));
 
 describe("Finesse settings parts", () => {
-  it("styles the sub-page header, Back, summary rows, scope bar and vault-scope list", () => {
-    for (const sel of [".hel-subpage-header", ".hel-subpage-back", ".hel-subpage-title", ".hel-summary-row.is-clickable:hover", ".hel-summary-row.is-clickable:has(:focus-visible)", ".hel-scope-bar.is-defaults", ".hel-scope-bar-hint", ".hel-vault-scope-list"]) expect(block).toContain(sel);
+  it("styles the sub-page header, Back, summary rows and vault-scope list", () => {
+    for (const sel of [".hel-subpage-header", ".hel-subpage-back", ".hel-subpage-title", ".hel-summary-row.is-clickable:hover", ".hel-summary-row.is-clickable:has(:focus-visible)", ".hel-vault-scope-list"]) expect(block).toContain(sel);
   });
 
   it("keeps the sub-page header on screen while the page scrolls, over a hairline token", () => {
     expect(block).toMatch(/\.hel-subpage-header \{[^}]*position: sticky;/);
     expect(block).toContain("var(--hel-subpage-header-border, var(--background-modifier-border))");
     expect(block).toContain("var(--hel-subpage-header-bg, var(--background-primary))");
-  });
-
-  it("draws the scope bar with the Finesse ring, and an accent wash while it edits the Vault Defaults", () => {
-    expect(block).toMatch(/\.hel-scope-bar \{[^}]*box-shadow: var\(--hel-ring\)/);
-    expect(block).toContain("var(--hel-scope-bar-defaults-bg, hsla(var(--interactive-accent-hsl), 0.08))");
   });
 
   it("uses tokens only, so light and dark follow the theme", () => {
@@ -41,6 +36,6 @@ describe("Finesse settings parts", () => {
   });
 
   it("STYLING.md has a row for each new class and variable", () => {
-    for (const name of ["`hel-subpage-back`", "`hel-scope-bar-hint`", "`--hel-subpage-header-bg`", "`--hel-subpage-header-border`", "`--hel-summary-row-radius`", "`--hel-scope-bar-bg`", "`--hel-scope-bar-defaults-bg`", "`--hel-vault-scope-rail`"]) expect(styling).toContain(`| ${name} |`);
+    for (const name of ["`hel-subpage-back`", "`--hel-subpage-header-bg`", "`--hel-subpage-header-border`", "`--hel-summary-row-radius`", "`--hel-vault-scope-rail`"]) expect(styling).toContain(`| ${name} |`);
   });
 });

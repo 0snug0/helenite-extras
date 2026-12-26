@@ -19,6 +19,15 @@ These rules apply to every Helenite plugin, vault app and theme, wherever it is 
 - Keep every hand-written source file under 500 lines. Run `npm run check:size` (or `pnpm check:size`) and see the [code rules](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/code-rules.md).
 - Edit sources, never a built `main.js` or `view.js`.
 
+### Projects
+
+- Two words only: **All projects** and the project's name.
+- Most screens need no control: a screen that holds one project's things says nothing about projects. Add one only when a screen holds more than one project.
+- Seeing: the project filter, `ui.projectFilter` (`projectFilter` from `@helenite/ui-kit` in an app), first in the header, or first in the second row when narrow. The whole page follows it. A page that always covers every project shows its read-only form (`readOnly: true`).
+- Settings: a setting is for all projects. Declare in the manifest (`helenite.settings`) what one project may change; Helenite draws the icon. A row you store yourself takes `ui.settings.onlyHere`. Never draw a switch.
+- Access: which projects may use something is `ui.settings.vaultScope`.
+- Never build your own version of these three. `design-check` flags one (rule `projects`).
+
 ## Before you say it is done
 
 - Run the design check: Plugin Studio's Check page in Helenite, or `node scripts/design-check.mjs <folder>` in a `helenite-extras` checkout. Fix what it finds.

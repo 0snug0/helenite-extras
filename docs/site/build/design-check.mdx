@@ -57,6 +57,7 @@ It exits with 0 when it finds nothing, 1 with findings and 2 on bad usage. A ter
 | `unknown` | A `hel-` class or `--hel-` variable the design system does not have | The closest name. Your own names do not start with `hel-` |
 | `tooltip` | A tooltip drawn by hand: `role="tooltip"`, or a class named like a tip placed with `position: fixed` or `absolute` | A `title` or an icon button's `aria-label`; `showTooltip` from the UI kit; `setTooltip` in a plugin |
 | `back` | A Back button drawn in an app: a button whose text is "Back" or starts "Back to", an icon-only `chevron-left` or `arrow-left` button, or a call to `history.back()` or `router.back()` | Report each screen with `api.view.page` and let the tab's Back and Forward walk it |
+| `projects` | A switch between projects built by hand: a segmented control or dropdown whose options are old words such as "All vaults", or "You" next to "This project"; a toggle named with one; a call to the retired `ui.settings.scopeBar` | `ui.projectFilter` for which projects a page shows, `helenite.settings` in the manifest for a setting one project may change, `ui.settings.vaultScope` for which projects may use something |
 
 ## Rules for themes
 

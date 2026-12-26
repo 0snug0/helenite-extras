@@ -40,8 +40,8 @@ One `section` per group in the outline. Sentence-case names; every row gets a `s
 | Several on/off from a list | `subpageRow` → `ui.checkList` |
 | A list of records (saved queries, rules, mappings) | `subpageRow` whose page has `ui.table` with `ui.action(…, 'add')` above and `ui.action(…, 'delete', { app, subject, onClick })` per row; edit a record with `ui.form` |
 | A secret (API key) | `.addText` with `inputEl.type = 'password'`; Shareable plugins that talk to a service should use an account type instead |
-| Which vaults get a feature (Home plugin) | `ui.settings.vaultScope` in a `ui.settings.card` |
-| Home default vs this vault (per-vault settings) | `ui.settings.scopeBar` at the top, plus `helenite.settings` tags in the manifest |
+| Which projects may use a feature | `ui.settings.vaultScope` in a `ui.settings.card` |
+| A setting one project may change | Tag its key `overridable` in the manifest's `helenite.settings`; Helenite draws the icon. A row you store yourself: `ui.settings.onlyHere`. Never a switch |
 | A status or summary that opens detail | `ui.settings.summaryRow(sec, { name, desc, onClick, chevron: true })` |
 | A destructive action (clear cache, reset) | `.addButton` → `ui.confirm(app, { …, danger: true })`; a reset row at the bottom for Shareable |
 | Help or a warning about a group | `ui.callout` at the top of the section |
