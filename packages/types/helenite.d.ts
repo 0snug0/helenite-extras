@@ -1560,6 +1560,15 @@ declare module 'helenite/internal/ui/src/bar-chart' {
       labels?: "ends" | "all";
       /** Makes each column with a value a button, to list what is behind it. */
       onSelect?: (bucket: BarChartBucket) => void;
+      /** A goal, drawn as a dashed line at `value` with `label` at its right end. A value of zero or less, or non-finite, draws none. */
+      target?: BarChartTarget;
+  }
+  export interface BarChartTarget {
+      value: number;
+      /** The text on the line ("target 3m00"), also part of the chart's accessible name. */
+      label: string;
+      /** Bars above this take the warning colour. Default `value`. */
+      over?: number;
   }
   /** A column chart: one column per bucket, scaled to the largest, the first and last bucket named under the baseline. */
   export function barChart(parent: HTMLElement, o: BarChartOptions): HTMLElement;

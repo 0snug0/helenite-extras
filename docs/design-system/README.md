@@ -224,6 +224,12 @@ ui.barChart(el, {
 
 A column chart: one column per bucket, in the order given, scaled to the largest value. A non-zero bucket always shows (at least 2px tall); zero, negative or non-finite values draw no bar. `title` is the column's tooltip and `key` its `data-key`; the first and last `key` are written under the baseline. `label` names the chart for screen readers (it is an `img`, so the columns are not read: put the figures that matter in text or a `ui.table` beside it). Returns the element. It does not update: redraw it when the data changes.
 
+`target: { value, label, over? }` draws a dashed line at `value` with `label` at its right end, and the scale always leaves room for it. Bars above `over` (default `value`) take the warning colour. The label is part of the chart's accessible name.
+
+```ts
+ui.barChart(el, { label: 'Full test run', buckets, target: { value: 180, label: 'target 3m00' } });
+```
+
 A sortable table: mark columns `sortable`, pass `sort: { key, dir }` and `onSort(key)`; you sort the rows and redraw (or `setSort` and `setRows`). `fixed` with a `width` on each column keeps columns still as rows change, `minWidth` scrolls the table sideways in a narrow pane, `align: 'end'` is for numbers, `truncate` cuts a long column. `rowLevel` with a `tree` column draws a tree, and `rowMuted` dims rows. A bar chart's `onSelect` makes each column with a value a button, `labels: 'all'` names every column and a bucket's `muted` marks one not reached yet.
 
 ### ui.artwork, ui.mediaGrid, ui.mediaCard

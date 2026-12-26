@@ -62,6 +62,42 @@ describe("barChart", () => {
   });
 });
 
+describe("barChart target", () => {
+  const target = { value: 3, label: "target 3m" };
+  const over = (el: HTMLElement) => cols(el).map((c) => c.classList.contains("is-over"));
+  const line = (el: HTMLElement) => el.querySelector<HTMLElement>(".hel-bar-chart-target");
+
+  it("draws a labelled line and marks the bars above it", () => {
+    const c = barChart(host(), { label: "Runs", buckets: days(2, 3, 6), target });
+    expect(line(c)!.style.bottom).toBe("50%");
+    expect(line(c)!.textContent).toBe("target 3m");
+    expect(over(c)).toEqual([false, false, true]);
+    expect(c.classList.contains("has-target")).toBe(true);
+    expect(c.querySelector(".hel-bar-chart-plot")!.getAttribute("aria-label")).toBe("Runs, target 3m");
+  });
+
+  it("keeps room for a line above every bar", () => {
+    const c = barChart(host(), { label: "x", buckets: days(1, 2), target: { value: 4, label: "t" } });
+    expect(heights(c)).toEqual(["25%", "50%"]);
+    expect(line(c)!.style.bottom).toBe("100%");
+  });
+
+  it("takes `over` as the warning bound, and never marks a muted bucket", () => {
+    const c = barChart(host(), { label: "x", buckets: [...days(4, 6), { key: "next", value: 9, muted: true }], target: { ...target, over: 5 } });
+    expect(over(c)).toEqual([false, true, false]);
+  });
+
+  it("is as without one when there is no usable target", () => {
+    for (const t of [undefined, { value: 0, label: "t" }, { value: NaN, label: "t" }]) {
+      const c = barChart(host(), { label: "x", buckets: days(2, 4), target: t });
+      expect(line(c)).toBeNull();
+      expect(c.className).toBe("hel-bar-chart");
+      expect(over(c)).toEqual([false, false]);
+      expect(c.querySelector(".hel-bar-chart-plot")!.getAttribute("aria-label")).toBe("x");
+    }
+  });
+});
+
 describe("Finesse bar chart styling", () => {
   it("stands the columns on a baseline, in the accent colour", () => {
     expect(rule(".hel-bar-chart-plot")).toContain("height: var(--hel-bar-chart-height, 110px)");
@@ -87,6 +123,6 @@ describe("Finesse bar chart styling", () => {
   });
 
   it("STYLING.md has a row for each class and variable", () => {
-    for (const name of ["`hel-bar-chart`", "`hel-bar-chart-plot`", "`hel-bar-chart-col`", "`hel-bar-chart-bar`", "`hel-bar-chart-axis`", "`--hel-bar-chart-height`", "`--hel-bar-chart-color`"]) expect(styling).toContain(`| ${name} |`);
+    for (const name of ["`hel-bar-chart`", "`hel-bar-chart-plot`", "`hel-bar-chart-col`", "`hel-bar-chart-bar`", "`hel-bar-chart-target`", "`hel-bar-chart-axis`", "`--hel-bar-chart-height`", "`--hel-bar-chart-color`"]) expect(styling).toContain(`| ${name} |`);
   });
 });

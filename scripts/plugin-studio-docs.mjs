@@ -44,7 +44,7 @@ export const DS_SECTIONS = {
 	"calendar-strip": "Calendar strip", "plugin-only": "Plugin-only parts", "copy-text": "Copy to clipboard",
 	"secret-prompt": "Secret prompt", "loading-line": "Loading line", "pane-context": "Pane context",
 	"watch-format": "Width formats", artwork: "Artwork", "state-variants": "Empty and error variants",
-	"table-sort": "Sorting and tree tables", "chart-select": "Clickable bar chart", "armed-sticky": "Two-click buttons and sticky toolbars",
+	"table-sort": "Sorting and tree tables", "chart-select": "Clickable bar chart", "chart-target": "Bar chart with a target", "armed-sticky": "Two-click buttons and sticky toolbars",
 	omnibox: "Address bar", hero: "Hero", tooltips: "Tooltips",
 	"floating-button": "Floating button", "floating-panel": "Floating panel", "floating-peek": "Floating peek",
 };
