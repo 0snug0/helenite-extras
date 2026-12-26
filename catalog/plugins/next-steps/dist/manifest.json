@@ -1,0 +1,11 @@
+{
+  "id": "next-steps",
+  "name": "Next steps",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "One list of what finished work queue tickets left for you to do, ticked off as you go.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
