@@ -114,6 +114,8 @@
 
 /* Notices (the tooltip look is in 06g-design-system-tooltip.css, so app frames get it too) */
 .notice-container { position: fixed; top: var(--size-4-8); right: var(--size-4-3); z-index: var(--layer-notice); display: flex; flex-direction: column; gap: var(--size-4-2); }
+/* Clear of the buttons Windows draws in the corner. */
+.mod-windows .notice-container { top: calc(var(--header-height) + var(--size-4-1)); }
 .notice { background-color: var(--background-modifier-message); color: var(--text-on-accent-inverted); padding: var(--size-4-3) var(--size-4-4); border-radius: var(--radius-m); font-size: var(--font-ui-small); box-shadow: var(--shadow-s); max-width: 320px; }
 .theme-dark .notice { color: #eee; }
 

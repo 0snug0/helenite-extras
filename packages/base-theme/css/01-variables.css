@@ -381,3 +381,12 @@ body {
   --bases-table-header-icon-display: flex;
   --bases-toolbar-opacity: 1;
 }
+
+/* Windows: the menu button stands over the rail in place of the traffic lights, and Windows draws its three buttons over
+   the right end of the top row. `titlebar-area-*` only reaches a window's own page; a vault is a view inside its window,
+   so it takes the buttons' width, 3 x 46px. In full screen there are none (`is-fullscreen` is set on <html>). */
+body.mod-windows {
+  --frame-left-space: calc(var(--ribbon-width) + var(--size-2-2));
+  --frame-right-space: calc(100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, calc(100vw - 138px)));
+}
+.is-fullscreen body.mod-windows { --frame-right-space: 0px; }
