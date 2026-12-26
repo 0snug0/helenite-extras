@@ -1,0 +1,23 @@
+/* Bookmark bar: one row over the main area, just under the tab strips. The panes along the top leave its height free
+   below their strip (`mod-bookmark-gap`), so their content starts under it. It lies over the dividers between them
+   (z-index 6) and under a side bar peeking out (29 and up). */
+.workspace > .workspace-bookmark-bar {
+  grid-area: centre; align-self: start; position: relative; z-index: 7;
+  display: flex; align-items: center; gap: var(--size-2-1);
+  box-sizing: border-box; min-width: 0; height: var(--size-4-8); margin-top: var(--header-height); padding: 0 var(--size-4-2);
+  background-color: var(--background-primary); border-bottom: var(--divider-width) solid var(--divider-color);
+  font-size: var(--font-ui-smaller); white-space: nowrap; overflow: hidden;
+  --icon-size: var(--icon-xs); --icon-stroke: var(--icon-xs-stroke-width);
+  -webkit-app-region: no-drag;
+}
+.workspace-tabs.mod-bookmark-gap > .workspace-tab-header-container { margin-bottom: var(--size-4-8); }
+.workspace-bookmark-bar > .clickable-icon { flex: none; gap: var(--size-2-2); color: var(--text-muted); font-size: inherit; }
+.workspace-bookmark-bar > .clickable-icon:is(:hover, .has-active-menu) { background-color: var(--background-modifier-hover); color: var(--text-normal); }
+.workspace-bookmark-bar > .clickable-icon:focus-visible { outline: none; box-shadow: var(--hel-ring-focus); }
+.workspace-bookmark-bar > .clickable-icon.is-overflow { display: none; }
+.workspace-bookmark-name { max-width: calc(var(--size-4-12) * 3); overflow: hidden; text-overflow: ellipsis; }
+/* A deleted note's bookmark stays dimmed under the pointer too. */
+.workspace-bookmark-bar > .workspace-bookmark.is-missing, .menu-item.is-missing { opacity: 0.45; }
+.workspace-bookmark-bar > .workspace-bookmark-more { margin-inline-start: auto; }
+.workspace-bookmark-empty { min-width: 0; padding: 0 var(--size-2-2); overflow: hidden; text-overflow: ellipsis; color: var(--text-faint); }
+.workspace-bookmark-chevron { display: flex; }
