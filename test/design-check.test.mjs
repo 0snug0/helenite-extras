@@ -516,3 +516,48 @@ test('back: other buttons, text that only starts with Back, pagers, one kept wit
   ].join('\n')), []);
   assert.deepEqual(found('main.ts', 'ui.button(el, { text: "Back", onClick: close });', 'plugin'), []);
 });
+
+test('projects: a switch between projects built by hand fails, and the finding names the part to use', () => {
+  const lists = [
+    'ui.segmented(bar, { value: "me", options: [{ value: "me", text: "You" }, { value: "here", text: "This project" }], onChange });',
+    'ui.dropdown(bar, { options: [{ value: "here", text: "This vault" }, { value: "all", text: "All vaults" }] });',
+    'const SCOPES = [{ value: "here", text: "This project" }, { value: "all", text: "All projects" }];',
+    'row.addDropdown((d) => d.addOption("all", "All vaults").addOption("some", "Some"));',
+    'row.addDropdown((d) => d.addOptions({ mine: "Yours", here: "This project" }));',
+    'ui.segmented(bar, { options: ["This project", "Everywhere"].map((text) => ({ value: text, text })) });',
+    'ui.toggle(bar, { value: all, label: "All projects", onChange });',
+    'new Setting(el).setName("All vaults").setDesc("x").addToggle((t) => t.setValue(true));',
+    'ui.settings.scopeBar(el, { editingDefaults: false, onChange });',
+  ];
+  assert.deepEqual(js(lists.join('\n'), 'plugin'), lists.map((_, i) => `projects@${i + 1}`));
+  const use = (code, kind = 'plugin') => only('view.js', code, kind).use;
+  assert.match(use(lists[2]).text, /ui\.projectFilter/);
+  assert.deepEqual(use(lists[2]).ds, { page: 'components', section: 'project-filter' });
+  assert.match(use(lists[2], 'app').text, /projectFilter from \.\/ui-kit\.js/);
+  assert.match(use(lists[0]).text, /helenite\.settings/);
+  assert.match(use(lists[3]).text, /ui\.settings\.vaultScope/);
+  assert.match(use(lists[7]).text, /ui\.settings\.vaultScope/);
+  assert.match(only('view.js', lists[8], 'plugin').message, /retired/);
+  assert.deepEqual(found('view.jsx', 'const F = () => <Segmented options={[{ value: "a", text: "This vault" }, { value: "b", text: "All vaults" }]} />;'), ['projects@1']);
+});
+
+test('projects: the parts, one such word among others, a choice list, other names and one kept with a reason pass', () => {
+  assert.deepEqual(js([
+    'ui.projectFilter(bar, { project: "This project", value: "all", onChange });',
+    'ui.projectFilter(bar, { readOnly: true });',
+    'ui.settings.onlyHere(row, { project: "Garden", on: true, all: "Name", onChange });',
+    'ui.settings.vaultScope(card.body, { value: "all", vaults, onChange });',
+    'ui.segmented(bar, { options: [{ value: "you", text: "You" }, { value: "agent", text: "Agent" }] });',
+    'ui.dropdown(bar, { options: [{ value: "all", text: "All projects" }, { value: "a", text: "Garden" }] });',
+    'ui.dropdown(bar, { options: [{ value: "v", text: "This vault" }, { value: "f", text: "This folder" }] });',
+    'const WHERE = [{ value: "v", text: "This vault", detail: "For its notes." }, { value: "h", text: "All vaults", detail: "For any." }];',
+    'const rows = [{ text: "This vault" }, { text: "All vaults" }];',
+    'ui.toggle(bar, { value: true, label: "Open on startup" });',
+    'new Setting(el).setName("This project")',
+    'new Setting(el).setName("Wrap lines").addToggle((t) => t.setValue(true));',
+    'if (who === "You" || who === "This project") ui.notice("All projects");',
+    'this.scopeBar(el);',
+    '// hel-ignore projects: it picks where a file is saved, not what is shown',
+    'ui.dropdown(bar, { options: [{ value: "v", text: "This vault" }, { value: "a", text: "All vaults" }] });',
+  ].join('\n'), 'plugin'), []);
+});

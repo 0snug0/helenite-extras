@@ -467,7 +467,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which vaults may use something) and `scopeBar` (the Home / Vault Defaults switch). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options."
+						"text": "The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (a setting one project may change). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options."
 					}
 				],
 				"links": [
@@ -790,11 +790,11 @@ export const GUIDES = [
 								],
 								[
 									"A settings page",
-									"`ui.settings.section`, `summaryRow`, `subpageRow`, `card`, `scopeBar`"
+									"`ui.settings.section`, `summaryRow`, `subpageRow`, `card`"
 								],
 								[
 									"A setting one project may change",
-									"`ui.settings.onlyHere` on its row"
+									"`helenite.settings` in the manifest; `ui.settings.onlyHere` on a row you store yourself"
 								],
 								[
 									"Which projects may use something",
@@ -1149,6 +1149,11 @@ export const GUIDES = [
 									"`tooltip`",
 									"A tooltip drawn by hand: an element given `role=\"tooltip\"`, or a class named like a tip (`.my-tip`, `.card-tooltip`) placed with `position: fixed` or `absolute`",
 									"A `title` or an icon button's `aria-label`, which an app frame and the host show as Helenite's tooltip; `showTooltip` from `@helenite/ui-kit` for a label at a place; `setTooltip` in a plugin"
+								],
+								[
+									"`projects`",
+									"A switch between projects built by hand: a segmented control or dropdown whose options are the old words (\"All vaults\", or two of \"You\", \"Yours\", \"This vault\", \"This project\", \"All projects\"), a toggle named with one, or a call to the retired `ui.settings.scopeBar`",
+									"`ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something"
 								]
 							]
 						}
@@ -1159,6 +1164,16 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "responsive",
 						"title": "Responsive layouts"
+					},
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
+					},
+					{
+						"kind": "section",
+						"id": "project-filter",
+						"title": "Project filter"
 					},
 					{
 						"kind": "section",
@@ -3107,11 +3122,11 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"code": "const rows = ui.settings.section(containerEl, 'Items');          // heading + container; put rows in the container\nui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description\nnew ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting\nui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });\nui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });\nui.settings.scopeBar(containerEl, { editingDefaults: false, onChange: (d) => setScope(d) });",
+						"code": "const rows = ui.settings.section(containerEl, 'Items');          // heading + container; put rows in the container\nui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description\nnew ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting\nui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });\nui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });",
 						"lang": "ts"
 					},
 					{
-						"text": "`subpageRow` opens a drill-in page with a Back button and fills it with `render` each time it opens. `openSubpage(app, title, render)` does the same without a row. `scopeBar` is the \"Editing: Home / Vault Defaults\" switch for a setting that has both layers."
+						"text": "`subpageRow` opens a drill-in page with a Back button and fills it with `render` each time it opens. `openSubpage(app, title, render)` does the same without a row."
 					},
 					{
 						"code": "const c = ui.settings.card(containerEl, { name: 'Claude Code', desc: 'claude', icon: 'terminal', status: { text: 'Installed', tone: 'success' } });\nc.head.addDropdown((d) => d.addOption('a', 'A'));   // the head is a Setting\nc.setStatus({ text: 'Not found on this computer', tone: 'warning' });\nui.settings.vaultScope(c.body, {\n  value: policy, vaults: [{ id: 'work', name: 'Work' }, { id: 'old', name: 'Archive', disabled: 'Closed vault' }],\n  confirmAll: () => ui.confirm(app, { title: 'Allow all projects', message: 'Let every project use it?', action: 'Allow all' }),\n  onChange: (v) => save(v),   // 'all' | 'none' | { only: ids } | { except: ids }\n});",
@@ -5461,6 +5476,10 @@ export const GUIDES = [
 									"The title never hides action buttons. At most 2 visible actions, then a `...` menu. The primary link (for example Open in Gmail) sits at the far right and never moves. The `...` menu closes on click-away and looks like a button."
 								],
 								[
+									"Projects",
+									"Two words only: \"All projects\" and the project's name. No control unless the screen holds more than one project. Then `ui.projectFilter` is first in the header (first in the second row when narrow) and the whole page follows it. A setting one project may change has the folder icon Helenite draws, never a switch; which projects may use something is `ui.settings.vaultScope` (`design-check` flags one built by hand)."
+								],
+								[
 									"Lists",
 									"List pane wide enough to read. Clicking a row selects it. Overdue rows are red, with no tag. Inline actions are icons, such as dismiss. Nothing is clipped."
 								],
@@ -5517,6 +5536,16 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "tooltips",
 						"title": "Tooltips"
+					},
+					{
+						"kind": "section",
+						"id": "project-filter",
+						"title": "Project filter"
+					},
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
 					}
 				]
 			},
@@ -8133,7 +8162,7 @@ export const EXAMPLES = [
 		"title": "ui.settings",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "const rows = ui.settings.section(containerEl, 'Items');          // heading + container; put rows in the container\nui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description\nnew ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting\nui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });\nui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });\nui.settings.scopeBar(containerEl, { editingDefaults: false, onChange: (d) => setScope(d) });",
+		"code": "const rows = ui.settings.section(containerEl, 'Items');          // heading + container; put rows in the container\nui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description\nnew ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting\nui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });\nui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-settings",

@@ -1,7 +1,7 @@
 # Design-system audit: what still hand-builds UI
 
 Branch `claude/design-system`, read-only survey (2026-11-18). Paths are relative to the repo root. "DS" = the design system:
-`@helenite/ui` (`packages/ui/src`), the host parts in `packages/obsidian-api/src/ui/design/` and `src/ui/scope-bar.ts`,
+`@helenite/ui` (`packages/ui/src`), the host parts in `packages/obsidian-api/src/ui/design/`,
 exposed as `ui` from `helenite` (`packages/obsidian-api/src/helenite-module.ts`). Sizes: S = under an hour, mostly a
 swap; M = a few hours, some restructuring or test updates; L = a day or more, or blocked on a missing part.
 
@@ -19,7 +19,6 @@ Existing parts referenced below, with their definitions:
 | `ui.notice` | packages/obsidian-api/src/ui/design/notice.ts:3 |
 | `ui.action`, `STANDARD_ACTIONS` | packages/obsidian-api/src/ui/design/actions.ts:21 / :9 |
 | `ui.settings.section / summaryRow / subpageRow / openSubpage` | packages/obsidian-api/src/ui/design/settings.ts:14 / :26 / :46 / :53 |
-| `ui.settings.scopeBar` | packages/obsidian-api/src/ui/scope-bar.ts:4 |
 | ui-kit (frame only): `tabs`, `textInput`, `searchInput`, `select`, `checkbox`, `field`, `toolbar`, `picker`, `cardGrid` | packages/ui-kit/src/components/tabs.ts:7, controls.ts:3/17/22/29/36/44, picker.ts:10, cards.ts:33 |
 
 Note on imports: only plugins can `import { ui } from 'helenite'`. `packages/accounts-ui`, `packages/connectors`,

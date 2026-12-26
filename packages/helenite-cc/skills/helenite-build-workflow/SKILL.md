@@ -29,6 +29,7 @@ Checklist, every screen:
 - **Figures:** a row of headline numbers stays on one line; if it cannot, one per line, label then value.
 - **Tooltips:** fully readable at any pane width. They wrap to the viewport (`max-width: min(28em, calc(100vw - 8px))`) and stay 4 px inside every edge, going above when there is no room below. Never cut at the app's border. Use `title` or `aria-label` (every app frame shows them as `ui.tooltip`), `showTooltip` from `@helenite/ui-kit` for a label at a place, `setTooltip` in a plugin; never draw your own.
 - **Header:** the title never hides action buttons. Show at most 2 actions, then a `...` menu. The primary link sits at the far right and never moves. The `...` menu closes on click-away and looks like a button.
+- **Projects:** two words only, "All projects" and the project's name, and no control unless the screen holds more than one project. Then `ui.projectFilter` is first in the header and the whole page follows it. A setting one project may change is declared in the manifest (`helenite.settings`); access is `ui.settings.vaultScope`. Never build your own switch.
 - **Lists:** the list pane is wide enough to read. Clicking a row selects it. Overdue rows are red, with no tag. Inline actions are icons. Nothing is clipped.
 - **Alignment:** text columns are left-aligned in every row.
 - **Status:** severity is colored dots, not words. Sources are shown as logos. Status is shown with Lucide icons, never emoji (example: `circle-check` for done, `circle-x` for failed, not a check or cross emoji).

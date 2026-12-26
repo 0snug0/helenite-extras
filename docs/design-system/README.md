@@ -869,10 +869,9 @@ ui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keycha
 new ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting
 ui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });
 ui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });
-ui.settings.scopeBar(containerEl, { editingDefaults: false, onChange: (d) => setScope(d) });
 ```
 
-`subpageRow` opens a drill-in page with a Back button and fills it with `render` each time it opens. `openSubpage(app, title, render)` does the same without a row. `scopeBar` is the "Editing: Home / Vault Defaults" switch for a setting that has both layers.
+`subpageRow` opens a drill-in page with a Back button and fills it with `render` each time it opens. `openSubpage(app, title, render)` does the same without a row.
 
 ```ts
 const c = ui.settings.card(containerEl, { name: 'Claude Code', desc: 'claude', icon: 'terminal', status: { text: 'Installed', tone: 'success' } });

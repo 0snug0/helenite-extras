@@ -9,6 +9,7 @@ import { declarations, parseCss } from "./css.js";
 import { HOLE, jsxTags, lex, lineAt, walk } from "./js.js";
 import * as rules from "./rules.js";
 import { backButtons, backCall } from "./back.js";
+import { projectSwitches } from "./project-switch.js";
 import { tooltipRoles, tooltipRule } from "./tooltip.js";
 
 export const { RULES } = rules;
@@ -163,6 +164,8 @@ function checkCode(path, text, kind, add, comments) {
 	if (kind === "app") backButtons(tokens, add);
 	// Hover text comes from the design system's tooltip, not one drawn by hand (tooltip.js).
 	tooltipRoles(tokens, add);
+	// Which projects something covers is shown with the design system's parts (project-switch.js).
+	projectSwitches(tokens, kind, add);
 
 	walk(tokens, {
 		call(frame, k) {

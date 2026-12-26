@@ -54,9 +54,28 @@ export class SampleSettingTab extends PluginSettingTab {
       },
     });
 
-    // Helenite draws this bar above a Home plugin's page by itself, so a plugin rarely needs to. This one is a demo.
-    const scope = ui.settings.section(el, 'Scope bar', { desc: 'For a page that edits both Home and the Vault Defaults.' });
-    ui.settings.scopeBar(scope, { editingDefaults: false, onChange: () => {} });
+    this.renderProjects(ui.settings.section(el, 'Projects', { desc: 'Demo values: nothing is saved.' }));
+
+    // Do not copy this: the bar is retired. The line goes once the Helenite that draws nothing for it is out (HELENITE-790).
+    // hel-ignore projects: tests of the Helenite before that one still look for the bar
+    ui.settings.scopeBar(el, { editingDefaults: false, onChange: () => {} });
+  }
+
+  /** The two parts that say which project. `?.`: a Helenite from before December 2026 does not have them. */
+  private renderProjects(rows: HTMLElement): void {
+    const filter = new ui.settings.row(rows).setName('Project filter').setDesc('First in the header of a page that holds more than one project.');
+    const drawFilter = (value: 'this' | 'all'): void => {
+      filter.controlEl.empty();
+      ui.projectFilter?.(filter.controlEl, { project: 'Garden', value, onChange: drawFilter });
+    };
+    drawFilter('this');
+
+    // A plugin's own settings need no code for this: tag their keys in the manifest's `helenite.settings`.
+    const sort = new ui.settings.row(rows)
+      .setName('Sort by')
+      .setDesc('The folder icon sets this row for one project only.')
+      .addDropdown((d) => d.addOptions({ name: 'Name', due: 'Due date' }));
+    const here = ui.settings.onlyHere?.(sort, { project: 'Garden', on: true, all: 'Name', onChange: (on) => here?.update({ on, all: 'Name' }) });
   }
 
   private renderItems(page: HTMLElement, onChange: () => void): void {

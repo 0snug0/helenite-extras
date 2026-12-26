@@ -31,7 +31,7 @@ Copy `dist/manifest.json` and `dist/main.js` into `<vault>/.helenite/plugins/sam
 | `src/pages/dialogs.ts` | `confirm`, `prompt`, `choose`, `form`, `dialog`, `popover`, `menu`, `menuButton`, `action`, `STANDARD_ACTIONS` |
 | `src/pages/floating.ts` | `floatingButton`, with `chat` and `composer` in its panel |
 | `src/item-parts.ts` | `table`, a delete `action`, a menu's items, `dialog` with a side panel |
-| `src/settings.ts` | `settings.section`, `row`, `summaryRow`, `subpageRow`, `openSubpage`, `card`, `vaultScope`, `scopeBar` |
+| `src/settings.ts` | `settings.section`, `row`, `summaryRow`, `subpageRow`, `openSubpage`, `card`, `vaultScope`, `onlyHere`, `projectFilter` |
 
 Every part and its options are in [docs/design-system](../../../docs/design-system/README.md).
 

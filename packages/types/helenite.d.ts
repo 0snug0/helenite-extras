@@ -3204,10 +3204,11 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/settings' {
 
 declare module 'helenite/internal/obsidian-api/src/ui/scope-bar' {
   /**
-   * "Editing: Home | Vault Defaults": which layer a plugin's settings page edits. Home is pressed unless `editingDefaults`.
-   * The bar is `is-defaults` while it edits the Vault Defaults, and a hint at its end says where a change goes.
+   * Retired with the Home vault: it was the "Editing: Home | Vault Defaults" bar. It draws nothing, never calls `onChange`
+   * and warns once, so a plugin that still calls it keeps loading. The element it returns is not in the page.
+   * @deprecated Declare in the manifest's `helenite.settings` what one project may change; Helenite draws the icon.
    */
-  export function scopeBar(parent: HTMLElement, o: {
+  export function scopeBar(parent: HTMLElement, _o?: {
       editingDefaults: boolean;
       onChange: (editingDefaults: boolean) => void;
   }): HTMLElement;
