@@ -140,6 +140,15 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
 }
 .side-dock-actions.mod-vault .side-dock-ribbon-action:hover { background-color: color-mix(in srgb, var(--vault-color) 30%, transparent); color: var(--vault-color); }
 .side-dock-ribbon-action { --icon-size: var(--icon-l); --icon-stroke: var(--icon-l-stroke-width); }
+/* Where you are: the main area's page is filled, with a bar on the rail's edge; a panel showing in a side bar is only brighter.
+   The vault zone keeps its project's colour, and a shortcut a colour of its own. */
+.side-dock-ribbon-action { position: relative; }
+.side-dock-ribbon-action.is-here, .side-dock-ribbon-action.is-showing { color: var(--icon-color-active, var(--text-normal)); opacity: var(--icon-opacity-active, 1); }
+.side-dock-ribbon-action.is-here { background-color: var(--background-modifier-hover); }
+.side-dock-ribbon-action.is-here::before { content: ''; position: absolute; left: calc(1px - var(--size-4-2)); top: 20%; bottom: 20%; width: 3px; border-radius: 0 var(--radius-s) var(--radius-s) 0; background-color: var(--interactive-accent); }
+.side-dock-actions.mod-vault .side-dock-ribbon-action.is-here, .side-dock-actions.mod-vault .side-dock-ribbon-action.is-showing { background-color: color-mix(in srgb, var(--vault-color) 30%, transparent); }
+.side-dock-actions.mod-vault .side-dock-ribbon-action.is-here:not(.has-color), .side-dock-actions.mod-vault .side-dock-ribbon-action.is-showing:not(.has-color) { color: var(--vault-color); }
+.side-dock-actions.mod-vault .side-dock-ribbon-action.is-here::before { background-color: var(--vault-color); }
 .sidebar-toggle-button { display: flex; align-items: center; height: var(--header-height); }
 
 /* Title-row toggles: the left toggle stays beside the traffic lights whether the sidebar is open,
