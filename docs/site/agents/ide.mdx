@@ -41,6 +41,7 @@ The server is named `helenite`. Each session gets its own address on `localhost`
 | Accounts | `accounts_list`, mail tools, calendar tools | Search, read, draft and file mail; list and change calendar events. | Only for services the vault was granted |
 | Git | `git_repos`, `git_tree`, `git_file`, `git_branch_create`, `git_commit_file`, and tools for issues and pull requests | Read repositories, create a branch, commit a file, open and comment on issues and pull requests. | Only for a GitHub or GitLab account the vault was granted |
 | Agents | `agents_capabilities`, `agents_propose`, `agent_run` | Design and propose a saved agent, or start another agent. | `agent_run` only for an agent with **May start** set |
+| Session | `session_done` | Tell Helenite the session has done what you asked. Its tab shows **Done** with **Commit and close** and **Close**. See [Finishing a session](/agents/chat#finish-a-session). | Only a session you started yourself, not a ticket's or a saved agent's |
 | Feedback | `feedback_submit` | File a bug report or feature request for Helenite's developers. | Always |
 
 Mail has no tool that sends: an agent saves a draft for you to review. Its trash tool only moves mail to Trash.
