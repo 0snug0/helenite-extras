@@ -1,0 +1,37 @@
+.view-content.code-files { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.code-files-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.code-files-body > .cm-editor { flex: 1; min-height: 0; font-size: var(--font-ui-small); color: var(--code-normal); }
+.code-files .cm-editor.cm-focused { outline: none; }
+.code-files .cm-scroller { padding: 0; font-family: var(--font-monospace); line-height: var(--line-height-normal); }
+.code-files .cm-content { padding: var(--size-4-2) 0; min-width: 0; }
+.code-files .cm-line { padding-inline: 0 var(--size-4-3); overflow-wrap: anywhere; }
+.code-files .cm-gutters { background: var(--background-primary); border: none; color: var(--text-faint); }
+.code-files .cm-lineNumbers .cm-gutterElement { min-width: 4em; padding-inline: var(--size-4-1) var(--size-4-3); text-align: end; }
+.code-files .cm-line.code-files-target, .code-files .cm-gutterElement.code-files-target { background: var(--background-modifier-hover); }
+.code-files .cm-gutterElement.code-files-target { color: var(--text-normal); }
+.code-files .tok-comment { color: var(--code-comment); }
+.code-files .tok-keyword { color: var(--code-keyword); }
+.code-files .tok-string, .code-files .tok-string2 { color: var(--code-string); }
+.code-files .tok-number, .code-files .tok-atom, .code-files .tok-bool, .code-files .tok-literal { color: var(--code-value); }
+.code-files .tok-variableName.tok-definition, .code-files .tok-macroName, .code-files .tok-labelName { color: var(--code-function); }
+.code-files .tok-propertyName, .code-files .tok-attributeName { color: var(--code-property); }
+.code-files .tok-tagName, .code-files .tok-deleted { color: var(--code-tag); }
+.code-files .tok-typeName, .code-files .tok-className, .code-files .tok-meta { color: var(--code-important); }
+.code-files .tok-operator { color: var(--code-operator); }
+.code-files .tok-punctuation { color: var(--code-punctuation); }
+.code-files .tok-inserted { color: var(--code-string); }
+
+/* Find: across the top of the file, above the text. */
+.code-files .cm-panels { background: var(--background-primary); color: var(--text-normal); }
+.code-files .cm-panels.cm-panels-top { border-bottom: var(--border-width) solid var(--background-modifier-border); }
+.code-files-find { display: flex; align-items: center; gap: var(--size-4-1); padding: var(--size-4-1) var(--size-4-3); font-family: var(--font-interface); }
+.code-files-find > .hel-input { flex: 1; min-width: 0; max-width: 340px; width: auto; }
+.code-files-find > button { flex: none; }
+.code-files-find-count { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.code-files-find-count:empty { display: none; }
+.code-files .cm-searchMatch { border-radius: var(--radius-s); background: var(--text-highlight-bg); }
+.code-files .cm-searchMatch-selected { outline: 2px solid var(--interactive-accent); }
+.code-files .cm-selectionBackground, .code-files .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground { background: var(--text-selection); }
+.code-files-find-count { margin-inline: var(--size-4-1); }
+.code-files-body > :not(.cm-editor) { padding: var(--size-4-3); }
+.code-files .cm-selectionMatch { background: var(--background-modifier-hover); }
