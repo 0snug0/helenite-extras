@@ -167,7 +167,8 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
 .workspace-tabs.mod-popout-right-space > .workspace-tab-header-container { padding-right: calc(var(--frame-right-space) + var(--size-4-2)); }
 /* Too narrow for that room, the + goes too (after the tabs) instead of running under the buttons Windows draws. */
 .mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-container-inner { flex-shrink: 1000; }
-.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-new-tab { min-width: 0; overflow: hidden; }
+.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-new-tab { min-width: 0; padding: 0; overflow: hidden; }
+.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-new-tab > * { margin: 0 var(--size-2-2); }
 
 /* Splits */
 .workspace-split { display: flex; position: relative; min-width: 0; min-height: 0; }
