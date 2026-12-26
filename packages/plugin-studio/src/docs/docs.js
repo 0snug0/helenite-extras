@@ -3428,6 +3428,10 @@ export const GUIDES = [
 									"Bare origins (`https://host:port`) the app may fetch from, matched exactly."
 								],
 								[
+									"`embeds`",
+									"Exact `https` origins whose pages the app may show in an `<iframe>`, such as `[\"https://www.youtube-nocookie.com\"]` ([Showing a web site](#showing-a-web-site)). No `http`, wildcard or path."
+								],
+								[
 									"`vault.read`, `vault.write`",
 									"Globs of vault paths the app may read and write."
 								],
@@ -3596,7 +3600,7 @@ export const GUIDES = [
 						"text": "**Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the vault's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the vault root. A consumer depends on the package by name with `\"*\"` (`\"@vault/downloads-api\": \"*\"`): npm has no `workspace:*`."
 					},
 					{
-						"text": "The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `vault`, `secrets`, `connectors`, `data`, `agent`, `pictures`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again."
+						"text": "The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `embeds`, `vault`, `secrets`, `connectors`, `data`, `agent`, `pictures`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again."
 					}
 				],
 				"links": []
@@ -4229,13 +4233,13 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Each view runs in an `<iframe sandbox=\"allow-scripts allow-forms\">` with an opaque origin, under a content security policy set for that app (an app the user [allowed something](#opt-in-permissions) runs on its own origin instead):"
+						"text": "Each view runs in an `<iframe sandbox=\"allow-scripts allow-forms\">` with an opaque origin, under a content security policy set for that app (an app the user [allowed something](#opt-in-permissions), or one that [shows a web site](#showing-a-web-site), runs on its own origin instead):"
 					},
 					{
 						"list": [
 							"Scripts load only from the app's own folder and Helenite's frame host (no inline scripts, no `eval`); styles likewise, plus inline styles. `code: true` adds `blob:` modules ([below](#running-code-the-app-builds)).",
 							"No network from the frame (`connect-src 'none'`): `fetch`, XHR and WebSockets are blocked. Use `api.net.fetch`.",
-							"`<form onsubmit>` runs, but no form is ever sent (`form-action 'none'`). No plugins (`object-src`) and no nested frames.",
+							"`<form onsubmit>` runs, but no form is ever sent (`form-action 'none'`). No plugins (`object-src`), and no nested frames except pages of the sites in [`embeds`](#showing-a-web-site).",
 							"Images, audio and video only from `data:`, `blob:` and the origins in `net`. Fonts only from `data:` and the app's own folder.",
 							"[Web workers](#fonts-and-web-workers) from the app's own files and `blob:`. A worker has the frame's limits: no network, no `eval`.",
 							"No Node, no `require`, no access to the host page's DOM, no popups, and no `localStorage`. Use `api.store`.",
@@ -4333,6 +4337,35 @@ export const GUIDES = [
 						"title": "Menus"
 					}
 				]
+			},
+			{
+				"id": "showing-a-web-site",
+				"title": "Showing a web site",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "An app can show pages of a site it names, such as YouTube's player:"
+					},
+					{
+						"code": "embeds: [\"https://www.youtube-nocookie.com\"]",
+						"lang": "yaml"
+					},
+					{
+						"code": "const player = document.createElement(\"iframe\");\nplayer.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;\nplayer.allow = \"autoplay; fullscreen; encrypted-media\";\ndialog.append(player); // player.remove() stops the video",
+						"lang": "js"
+					},
+					{
+						"list": [
+							"**Which sites:** each entry is an exact `https` origin, as the browser writes it: lowercase, no path, no trailing `/`, no `*`. Every other site stays blocked, and a page cannot move its frame to one.",
+							"**The user approves them** with the app's other permissions, on the line \"Show web pages from\". Adding a site asks again. Allowing a site is as much trust as `net`: the app can pass it data in the page's address.",
+							"**What the page can do:** start a video by itself and go full screen. It cannot open windows, replace Helenite's page or reach the app's `api`. So a link such as \"Watch on YouTube\" does nothing: offer your own with `api.workspace.openUrl`.",
+							"**What the site sees:** `https://helenite.app/` as the page that shows it (the `Referer` of the frame's request). YouTube refuses to play without one. It never sees the app, project or notes.",
+							"**The app itself** then runs on its own origin, so `localStorage` works in it. Its own `requestFullscreen` still needs the `fullscreen` permission.",
+							"Embedded sites work in views only, not in jobs, services or [published apps](./publishing.md)."
+						]
+					}
+				],
+				"links": []
 			},
 			{
 				"id": "fonts-and-web-workers",
