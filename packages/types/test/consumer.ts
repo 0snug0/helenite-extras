@@ -2,7 +2,7 @@
 import { ui, version } from 'helenite';
 import type { ButtonOptions, Field, MenuItemSpec, ActionId } from 'helenite';
 import type { DropdownHandle, FieldHandle, Tone, ToggleHandle } from 'helenite';
-import type { TableHandle, CardHandle, DisclosureHandle, CheckListHandle, FieldValues, MeterOptions, BarChartOptions, Thread, ThreadEntry, BoardCardHandle, AvatarOptions, SwatchOptions, PopoverHandle } from 'helenite';
+import type { TableHandle, CardHandle, DisclosureHandle, CheckListHandle, FieldValues, MeterOptions, BarChartOptions, Thread, ThreadEntry, BoardCardHandle, AvatarOptions, SwatchOptions, PopoverHandle, ProjectFilterValue, OnlyHereHandle } from 'helenite';
 
 ui.button(document.body, { text: 'x' });
 const v: string = version;
@@ -134,7 +134,13 @@ const sc: SettingsCardHandle = ui.settings.card(document.body, { name: 'Claude C
 sc.head.setDesc('claude');
 sc.setStatus(null);
 const scope: VaultScope = { except: ['a'] };
-ui.settings.vaultScope(sc.body, { value: scope, vaults: [{ id: 'a', name: 'A', disabled: 'Off', on: true }], kinds: ['all', 'all-off', 'only'], homeNote: true, onChange: (v: VaultScope) => v }).setValue('none');
+ui.settings.vaultScope(sc.body, { value: scope, vaults: [{ id: 'a', name: 'A', disabled: 'Off', on: true }], kinds: ['all', 'all-off', 'only'], onChange: (v: VaultScope) => v }).setValue('none');
+ui.projectFilter(document.body, { project: 'Garden', value: 'this', onChange: (v: ProjectFilterValue) => v });
+ui.projectFilter(document.body, { readOnly: true });
+// @ts-expect-error: a filter that can change needs the project, its value and onChange.
+ui.projectFilter(document.body, { value: 'all' });
+const here: OnlyHereHandle = ui.settings.onlyHere(sc.head, { project: 'Garden', on: true, all: 'On', onChange: async (on: boolean) => on });
+here.update({ on: false, all: 'Off' });
 const inlineScope = ui.settings.vaultScope(sc.head.controlEl, { value: 'all-off', vaults: [], inline: true, disabled: true, onChange: () => undefined });
 inlineScope.setDisabled(false);
 // @ts-expect-error: row is null when inline.

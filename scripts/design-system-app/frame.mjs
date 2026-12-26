@@ -7,13 +7,14 @@ export const PLUGIN_ONLY = ["settings", "settings-cards", "dialogs", "suggesters
 
 /** Demos drawn in a wrapping row (buttons, badges and the like). */
 export const ROWS = new Set([
-	"buttons", "actions", "segmented", "menus", "modals", "badges", "notices", "status", "avatars", "swatches", "figures",
+	"buttons", "actions", "segmented", "project-filter", "menus", "modals", "badges", "notices", "status", "avatars", "swatches", "figures",
 	"armed-sticky", "frame-dialog", "popovers", "copy-text", "secret-prompt",
 ]);
 
 /** Demos only the app has, each `demos/<id>.js`, placed after the gallery section `after` (`null`: at the end). */
 export const APP_DEMOS = [
 	{ id: "copy-text", title: "Copy to clipboard", after: "actions" },
+	{ id: "project-filter", title: "Project filter", after: "segmented" },
 	{ id: "secret-prompt", title: "Secret prompt", after: "modals" },
 	{ id: "badges", title: "Badges and status dots", after: "states" },
 	{ id: "loading-line", title: "Loading line", after: "states" },

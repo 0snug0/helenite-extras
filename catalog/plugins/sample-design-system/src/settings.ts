@@ -47,8 +47,7 @@ export class SampleSettingTab extends PluginSettingTab {
     ui.settings.vaultScope(card.body, {
       value: plugin.data.scope,
       vaults: [{ id: 'work', name: 'Work' }, { id: 'notes', name: 'Notes' }, { id: 'old', name: 'Archive', disabled: 'Closed vault' }],
-      homeNote: true,
-      confirmAll: () => ui.confirm(this.app, { title: 'Allow all vaults', message: 'Let every vault use item sync?', action: 'Allow all' }),
+      confirmAll: () => ui.confirm(this.app, { title: 'Allow all projects', message: 'Let every project use item sync?', action: 'Allow all' }),
       onChange: (scope) => {
         plugin.data.scope = scope;
         void plugin.save();

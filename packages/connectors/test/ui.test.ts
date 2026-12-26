@@ -114,14 +114,14 @@ const access = (key: string) => document.querySelector<HTMLElement>(`[data-acces
 const pick = (s: HTMLSelectElement, v: string) => { s.value = v; s.dispatchEvent(new Event('change')); };
 
 describe('Settings → Secrets under You', () => {
-  it('each secret row shows its owner and set state, then a Vaults row with the policy labels', async () => {
+  it('each secret row shows its owner and set state, then a row with the policy choices', async () => {
     await makeYours();
     const r = row('Radarr API key');
     expect(r.dataset.secret).toBe('connector:radarr/RADARR_API_KEY');
     expect(desc(r)).toBe('RADARR_API_KEY · Radarr · required · set');
     expect(buttons(r)).toEqual(['Replace', 'Remove']);
     const sel = access('connector:radarr/RADARR_API_KEY').querySelector('select')!;
-    expect(Array.from(sel.options).map((o) => o.textContent)).toEqual(['Allow all', 'Only these vaults', 'All except these vaults', 'Not available in vaults']);
+    expect(Array.from(sel.options).map((o) => o.value)).toEqual(['all', 'only', 'except', 'none']);
     expect(sel.value).toBe('all');
   });
 

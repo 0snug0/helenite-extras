@@ -9,17 +9,18 @@ declare module 'helenite' {
   export const ui: typeof heleniteModule.ui;
   /** What waits on the user: mount it cut down to your own items, or publish your own kinds of item to it. */
   export const inbox: typeof heleniteModule.inbox;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
-  import { avatar, badge, barChart, board, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, chat, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
+  import { avatar, badge, barChart, board, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, chat, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
   import { menu, menuButton, moreButton } from 'helenite/internal/obsidian-api/src/ui/design/menu';
   import { densityAction, paneHeader } from 'helenite/internal/obsidian-api/src/ui/design/pane-header';
   import { vaultScope } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
+  import { onlyHere } from 'helenite/internal/obsidian-api/src/ui/design/only-here';
   import { popover } from 'helenite/internal/obsidian-api/src/ui/design/popover';
   import { drawer } from 'helenite/internal/obsidian-api/src/ui/design/drawer';
   import { floatingButton } from 'helenite/internal/obsidian-api/src/ui/design/floating';
@@ -29,7 +30,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { scopeBar } from 'helenite/internal/obsidian-api/src/ui/scope-bar';
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
   import { inbox } from 'helenite/internal/obsidian-api/src/inbox';
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, } from 'helenite/internal/ui/src/index';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, } from 'helenite/internal/ui/src/index';
   export type { ConfirmOptions, PromptOptions, ChooseOptions, FormOptions } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   export type { DialogOptions, DialogAction, DialogContext, DialogSidePanel } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   export type { MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -38,6 +39,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   export type { ActionId, ActionOptions } from 'helenite/internal/obsidian-api/src/ui/design/actions';
   export type { PaneHeaderAction } from 'helenite/internal/obsidian-api/src/ui/design/pane-header';
   export type { SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus } from 'helenite/internal/obsidian-api/src/ui/design/settings';
+  export type { OnlyHereOptions, OnlyHereState, OnlyHereHandle } from 'helenite/internal/obsidian-api/src/ui/design/only-here';
   export type { VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
   export type { InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, } from 'helenite/internal/obsidian-api/src/inbox';
   export const HELENITE_VERSION = "0.1.0";
@@ -47,6 +49,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       button: typeof button;
       splitButton: typeof splitButton;
       segmented: typeof segmented;
+      projectFilter: typeof projectFilter;
       table: typeof table;
       emptyState: typeof emptyState;
       errorState: typeof errorState;
@@ -132,6 +135,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           scopeBar: typeof scopeBar;
           card: typeof settingsCard;
           vaultScope: typeof vaultScope;
+          onlyHere: typeof onlyHere;
           tip: typeof tip;
       };
   }>;
@@ -146,6 +150,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           button: typeof button;
           splitButton: typeof splitButton;
           segmented: typeof segmented;
+          projectFilter: typeof projectFilter;
           table: typeof table;
           emptyState: typeof emptyState;
           errorState: typeof errorState;
@@ -231,6 +236,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
               scopeBar: typeof scopeBar;
               card: typeof settingsCard;
               vaultScope: typeof vaultScope;
+              onlyHere: typeof onlyHere;
               tip: typeof tip;
           };
       }>;
@@ -258,6 +264,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { ButtonOptions, ButtonHandle, ButtonVariant } from "helenite/internal/ui/src/button";
   export { splitButton, joinMenu } from "helenite/internal/ui/src/split-button";
   export type { SplitButtonOptions } from "helenite/internal/ui/src/split-button";
+  export { projectFilter } from "helenite/internal/ui/src/project-filter";
+  export type { ProjectFilterOptions, ProjectFilterValue } from "helenite/internal/ui/src/project-filter";
   export { segmented } from "helenite/internal/ui/src/segmented";
   export type { SegmentedOptions } from "helenite/internal/ui/src/segmented";
   export { table } from "helenite/internal/ui/src/table";
@@ -447,6 +455,29 @@ declare module 'helenite/internal/ui/src/menu' {
       x: number;
       y: number;
   }, o?: MenuOpenOptions): void;
+}
+
+declare module 'helenite/internal/ui/src/project-filter' {
+  /** Which projects a view shows: the one it is open in, or every one. */
+  export type ProjectFilterValue = "this" | "all";
+  export type ProjectFilterOptions = {
+      /** The name of the project the view is open in. */
+      project: string;
+      value: ProjectFilterValue;
+      /** A choice other than `value` was picked. Move there (a view keeps it in its state) and draw again. */
+      onChange: (v: ProjectFilterValue) => void;
+      readOnly?: false;
+  }
+  /** For a page that always covers every project: a plain "All projects" label where the filter would be. */
+   | {
+      readOnly: true;
+  };
+  export const ALL_PROJECTS = "All projects";
+  /**
+   * Which projects a page shows: a button with a folder and the project's name, or folders and "All projects", that opens
+   * a menu with the two. It keeps no state: it shows `value` until it is drawn again. Put it first in the header.
+   */
+  export function projectFilter(parent: HTMLElement, o: ProjectFilterOptions): HTMLElement;
 }
 
 declare module 'helenite/internal/ui/src/segmented' {
@@ -2691,8 +2722,8 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/pane-header' {
 declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
   /**
-   * Which vaults may use a thing: every vault, every vault but off until a vault turns it on (`'all-off'`), none, only a
-   * list, or all but a list. Home always may.
+   * Which projects may use a thing: every one, every one but off until a project turns it on (`'all-off'`), none, only a
+   * list, or all but a list.
    */
   export type VaultScope = 'all' | 'all-off' | 'none' | {
       only: string[];
@@ -2702,12 +2733,12 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
   export type VaultScopeKind = 'all' | 'all-off' | 'none' | 'only' | 'except';
   export const VAULT_SCOPE_LABELS: Record<VaultScopeKind, string>;
   export interface VaultScopeOptions {
-      /** The row's name ("Vaults"). */
+      /** The row's name ("Projects"). */
       name?: string;
       value: VaultScope;
       /**
-       * The vaults to list (not Home). `disabled` is the reason a vault cannot be changed, shown under its name. `on` says the
-       * thing is on in that vault today; only a switch to "Only these vaults" away from `'all-off'` reads it.
+       * The projects to list. `disabled` is the reason one cannot be changed, shown under its name. `on` says the thing is on
+       * in that project today; only a switch to "Only these projects" away from `'all-off'` reads it.
        */
       vaults: {
           id: string;
@@ -2721,9 +2752,9 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
       inline?: boolean;
       /** Shows the scope without letting it change (a harness that is always allowed). */
       disabled?: boolean;
-      /** Says above the list that Home can always use it. */
+      /** @deprecated Does nothing: there is no Home to name. */
       homeNote?: boolean;
-      /** Asked before switching to "Allow all"; on false the choice goes back. */
+      /** Asked before switching to "All projects"; on false the choice goes back. */
       confirmAll?: () => Promise<boolean>;
       onChange: (v: VaultScope) => void;
   }
@@ -2735,9 +2766,9 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
       setDisabled(d: boolean): void;
   }
   /**
-   * A settings row with a dropdown of who may use a thing and, for a vault list, a check list of the vaults under it.
-   * A new list starts from the vaults allowed today; switching to "Only these vaults" away from `'all-off'` starts from the
-   * vaults where it is `on`. "Only these vaults" with none to list shows the list without calling `onChange` until one is
+   * A settings row with a dropdown of which projects may use a thing and, for a list, a check list of the projects under it.
+   * A new list starts from the projects allowed today; switching to "Only these projects" away from `'all-off'` starts from
+   * the ones where it is `on`. "Only these projects" with none to list shows the list without calling `onChange` until one is
    * ticked.
    */
   export function vaultScope(parent: HTMLElement, o: VaultScopeOptions): VaultScopeHandle;
@@ -2989,6 +3020,38 @@ declare module 'helenite/internal/obsidian-api/src/ui/components/text' {
       onChanged(): void;
       updateSample(): void;
   }
+}
+
+declare module 'helenite/internal/obsidian-api/src/ui/design/only-here' {
+  export interface OnlyHereState {
+      /** The row has a value of its own in this project. */
+      on: boolean;
+      /** The value all projects have, as the row would show it ("On", "DuckDuckGo"). Said while `on`. */
+      all: string;
+  }
+  export interface OnlyHereOptions extends OnlyHereState {
+      /** This project's name. */
+      project: string;
+      /**
+       * The icon was pressed: `true` sets the row only for this project (copy the value there), `false` goes back to the value
+       * for all projects. The icon is busy while a returned promise runs. Then draw the row again, or call `update`.
+       */
+      onChange: (on: boolean) => unknown;
+  }
+  export interface OnlyHereHandle {
+      /** The folder icon. */
+      el: HTMLButtonElement;
+      /** Shows another state, without calling `onChange`. */
+      update(s: OnlyHereState): void;
+  }
+  /**
+   * Puts the folder icon first in a settings row's control and, while the row is set only here, says so under its
+   * description, which stays. The icon shows while the row is hovered or the icon has focus; always when set or narrow.
+   */
+  export function onlyHere(row: {
+      descEl: HTMLElement;
+      controlEl: HTMLElement;
+  }, o: OnlyHereOptions): OnlyHereHandle;
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/design/popover' {

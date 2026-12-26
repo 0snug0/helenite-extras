@@ -4,6 +4,8 @@ export { button } from "./button";
 export type { ButtonOptions, ButtonHandle, ButtonVariant } from "./button";
 export { splitButton, joinMenu } from "./split-button";
 export type { SplitButtonOptions } from "./split-button";
+export { projectFilter } from "./project-filter";
+export type { ProjectFilterOptions, ProjectFilterValue } from "./project-filter";
 export { segmented } from "./segmented";
 export type { SegmentedOptions } from "./segmented";
 export { table } from "./table";

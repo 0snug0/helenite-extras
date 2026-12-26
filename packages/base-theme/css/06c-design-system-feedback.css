@@ -175,7 +175,15 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 /* vault scope: the vault list under its row, on a hairline rail so it reads as the row's detail */
 .hel-vault-scope-list { padding: 0 0 var(--size-4-3) var(--size-4-3); margin-inline-start: var(--size-2-2); border-inline-start: 2px solid var(--hel-vault-scope-rail, var(--background-modifier-border)); }
 .hel-vault-scope-list[hidden] { display: none; }
-.hel-vault-scope-note { padding-top: 0; margin: 0 0 var(--size-4-2); }
+/* only-here row (ui.settings.onlyHere): the folder icon waits for the row's hover or its own focus, and always shows when
+   set, in a narrow row and where nothing hovers. It keeps its place, so the control never moves. */
+.setting-item:has(> .setting-item-control > .hel-only-here) { container-type: inline-size; }
+.hel-only-here { opacity: 0; }
+.setting-item:hover > .setting-item-control > .hel-only-here { opacity: var(--icon-opacity); }
+.setting-item > .setting-item-control > .hel-only-here:is(:hover, :focus-visible, .is-active) { opacity: 1; }
+.hel-only-here-line { color: var(--text-accent); }
+@container (max-width: 440px) { .setting-item-control > .hel-only-here { opacity: var(--icon-opacity); } }
+@media (hover: none) { .setting-item-control > .hel-only-here { opacity: var(--icon-opacity); } }
 /* disabled settings row (`Setting.setDisabled`): the name and description fade and the controls take no pointer. Only the
    text fades here, as the controls draw their own disabled look. */
 .setting-item.is-disabled > .setting-item-info { opacity: 0.5; cursor: default; }

@@ -60,7 +60,10 @@ Open Settings, **Design system**, under **You**. It draws every part, live in th
 | Your own modal content | `ui.dialog` |
 | Tell the user something happened | `ui.notice`, not a modal |
 | A context menu | `ui.menu`, `ui.moreButton`, `ui.menuButton` |
-| A settings page | `ui.settings.section`, `summaryRow`, `subpageRow`, `card`, `vaultScope`, `scopeBar` |
+| Which projects a page shows, when it holds more than one | `ui.projectFilter` (`readOnly: true` when it always covers all) |
+| A settings page | `ui.settings.section`, `summaryRow`, `subpageRow`, `card`, `scopeBar` |
+| A setting one project may change | `ui.settings.onlyHere` on its row |
+| Which projects may use something | `ui.settings.vaultScope` |
 
 ## Copy
 
