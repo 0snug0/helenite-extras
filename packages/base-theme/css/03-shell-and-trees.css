@@ -156,11 +156,19 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
    bottom-panel and right-sidebar toggles live top-right. */
 .workspace > .workspace-corner-toggle { position: absolute; top: 0; z-index: 3; display: flex; align-items: center; gap: var(--size-2-1); height: var(--header-height); -webkit-app-region: no-drag; }
 .workspace > .workspace-corner-toggle.mod-left { left: var(--frame-left-space); z-index: 31; }
-.workspace > .workspace-corner-toggle.mod-right { right: var(--size-4-2); }
+.workspace > .workspace-corner-toggle.mod-right { right: calc(var(--frame-right-space) + var(--size-4-2)); }
+/* The app menu (Windows), centred over the rail. */
+.workspace > .workspace-corner-toggle.mod-menu { left: 0; z-index: 31; justify-content: center; width: var(--ribbon-width); }
 .workspace-corner-toggle .clickable-icon.is-active { color: var(--icon-color-active, var(--text-normal)); }
 .workspace-tabs.mod-top-left-space > .workspace-tab-header-container { padding-left: calc(var(--frame-left-space) + 36px - var(--ribbon-width)); }
-.workspace-tabs.mod-top-right-space > .workspace-tab-header-container { padding-right: 72px; }
-.workspace-tabs.mod-bookmarks-space > .workspace-tab-header-container { padding-right: calc(72px + var(--size-4-8)); }
+.workspace-tabs.mod-top-right-space > .workspace-tab-header-container { padding-right: calc(var(--frame-right-space) + 72px); }
+.workspace-tabs.mod-bookmarks-space > .workspace-tab-header-container { padding-right: calc(var(--frame-right-space) + 72px + var(--size-4-8)); }
+/* A popout has no toggles: only the window's own buttons. */
+.workspace-tabs.mod-popout-right-space > .workspace-tab-header-container { padding-right: calc(var(--frame-right-space) + var(--size-4-2)); }
+/* Too narrow for that room, the + goes too (after the tabs) instead of running under the buttons Windows draws. */
+.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-container-inner { flex-shrink: 1000; }
+.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-new-tab { min-width: 0; padding: 0; overflow: hidden; }
+.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-new-tab > * { margin: 0 var(--size-2-2); }
 
 /* Splits */
 .workspace-split { display: flex; position: relative; min-width: 0; min-height: 0; }
