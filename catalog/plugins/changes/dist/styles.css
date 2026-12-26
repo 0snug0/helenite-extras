@@ -1,0 +1,19 @@
+.changes-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; --changes-side: max(var(--size-4-3), calc((100% - var(--hel-page-readable-width)) / 2)); }
+.changes-top { flex: none; display: flex; flex-direction: column; gap: var(--size-4-2); padding: var(--size-4-3) var(--changes-side) var(--size-4-2); }
+.changes-bar { display: flex; align-items: center; gap: var(--size-4-2); }
+.changes-bar > select { flex: 0 1 auto; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.changes-bar > .changes-again { flex: none; margin-inline-start: auto; }
+.changes-sum { display: flex; gap: var(--size-4-3); color: var(--text-muted); font-size: var(--font-ui-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.changes-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--size-4-2); padding: var(--size-2-1) var(--changes-side) var(--size-4-3); }
+.changes-body > * { flex: none; }
+.changes-more { align-self: flex-start; }
+.changes-note { color: var(--text-muted); font-size: var(--font-ui-small); overflow-wrap: anywhere; }
+.changes-view .hel-disclosure-lead > span { display: inline-flex; color: var(--icon-color); }
+.changes-view .hel-disclosure-lead svg { width: var(--icon-s); height: var(--icon-s); }
+/* hel-ignore restyle: a path is not a title; in a list of files bold paths shout (docs/design/heleniteex-134.md) */
+.changes-view .hel-disclosure .hel-card-title { font-weight: var(--font-normal); }
+/* The counts stay on show while a file is open, and are read whole beside a path of any length. */
+.changes-view .hel-disclosure > .hel-card-head > .hel-disclosure-heading { flex-wrap: nowrap; }
+.changes-view .hel-disclosure > .hel-card-head .hel-disclosure-summary:not(:empty) { display: block; flex: none; margin-inline-start: auto; }
+.changes-view .hel-disclosure.changes-closed > .hel-card-head { cursor: default; }
+.changes-code { font-family: var(--font-monospace); }
