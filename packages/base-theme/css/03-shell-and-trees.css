@@ -165,8 +165,9 @@ body:not(.native-scrollbars) ::-webkit-scrollbar-thumb:active { background-color
 .workspace-tabs.mod-bookmarks-space > .workspace-tab-header-container { padding-right: calc(var(--frame-right-space) + 72px + var(--size-4-8)); }
 /* A popout has no toggles: only the window's own buttons. */
 .workspace-tabs.mod-popout-right-space > .workspace-tab-header-container { padding-right: calc(var(--frame-right-space) + var(--size-4-2)); }
-/* Too narrow for that room, the strip is cut off instead of running under the buttons Windows draws. */
-.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container { overflow-x: clip; overflow-clip-margin: content-box; }
+/* Too narrow for that room, the + goes too (after the tabs) instead of running under the buttons Windows draws. */
+.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-container-inner { flex-shrink: 1000; }
+.mod-windows .workspace-tabs:is(.mod-top-right-space, .mod-popout-right-space) > .workspace-tab-header-container > .workspace-tab-header-new-tab { min-width: 0; overflow: hidden; }
 
 /* Splits */
 .workspace-split { display: flex; position: relative; min-width: 0; min-height: 0; }
