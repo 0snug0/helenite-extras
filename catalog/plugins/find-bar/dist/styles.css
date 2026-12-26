@@ -1,0 +1,23 @@
+/* The bar sits over the top right of the note. In a narrow pane it takes the whole width and the note starts below it. */
+.find-bar-frame { position: relative; z-index: var(--layer-popover); flex: none; container: find-bar / inline-size; }
+.find-bar-frame > .cm-panels.cm-panels-top { border: none; background: none; color: inherit; }
+.markdown-reading-view:has(> .find-bar-frame) { display: flex; flex-direction: column; }
+.markdown-reading-view:has(> .find-bar-frame) > .markdown-preview-view { position: relative; flex: 1 1 0; min-height: 0; }
+.find-bar { position: absolute; top: var(--size-4-2); right: var(--size-4-3); display: flex; align-items: center; gap: var(--size-4-1); box-sizing: border-box; width: 340px; padding: var(--size-4-1) var(--size-4-2); border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-m); background: var(--background-primary); box-shadow: var(--shadow-s); font-family: var(--font-interface); }
+.find-bar > .hel-input { flex: 1; width: auto; min-width: 0; }
+.find-bar > button { flex: none; }
+.find-bar-count { flex: none; margin-inline: var(--size-4-1); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.find-bar-count:empty { display: none; }
+@container find-bar (max-width: 480px) {
+  .find-bar { position: static; width: auto; margin: var(--size-4-2) var(--size-4-3) 0; }
+}
+
+/* The matches, and a ring around the one you are on. */
+::highlight(find-bar) { background-color: var(--text-highlight-bg); color: var(--text-normal); }
+.markdown-source-view.mod-cm6 .cm-editor .cm-searchMatch { border-radius: var(--radius-s); background-color: var(--text-highlight-bg); color: var(--text-normal); }
+.markdown-source-view.mod-cm6 .cm-editor .cm-searchMatch-selected, .find-bar-ring > div { border-radius: var(--radius-s); outline: 2px solid var(--interactive-accent); }
+/* While you type in the bar the ring says where you are: the editor's selection would cover the word. */
+.markdown-source-view.mod-cm6:has(> .find-bar-frame) > .cm-editor:not(.cm-focused) .cm-selectionLayer { visibility: hidden; }
+.find-bar-ring { position: absolute; top: 0; left: 0; width: 0; height: 0; contain: layout size style; pointer-events: none; }
+.find-bar-ring > div { position: absolute; }
+.markdown-reading-view > .markdown-preview-view:focus { outline: none; }
