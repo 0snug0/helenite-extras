@@ -63,21 +63,21 @@ The range is either the whole value or, when `helenite` is an object, its `versi
 
 Any other form is unreadable. When the range is unreadable or not met, Helenite does not load the plugin and shows a notice saying why. Without a range, it loads on every version. The running version is `version` from `helenite` (`0.1.0` today). The check is in `packages/obsidian-api/src/helenite-range.ts`.
 
-### `helenite.settings`: per-vault settings
+### `helenite.settings`: what one project may change
 
-Your plugin keeps your settings in `data.json` in its folder. A vault can override some of them; Helenite stores those keys in `<vault>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key.
+A setting is for all projects, and is kept in `data.json` in your plugin's folder. One project can have its own value for some of them; Helenite stores those keys in `<project>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key.
 
-To say which keys a vault may change, tag them:
+To say which keys one project may change, tag them:
 
 ```json
 { "helenite": { "settings": { "*": "overridable", "apiKey": "global", "lastFolder": { "scope": "vault", "label": "Last folder" } } } }
 ```
 
-- `global`: one value for every vault.
-- `overridable`: your value, unless a vault overrides it (the default for untagged keys, set with `"*"`).
-- `vault`: each vault has its own.
+- `global`: one value for all projects.
+- `overridable`: the value for all projects, unless a project sets its own. Its row on your settings page gets the folder icon that does so ([Settings tabs](#settings-tabs)).
+- `vault`: each project has its own.
 
-A plugin without `helenite.settings` still works: a vault either uses your settings or keeps a separate copy of its own.
+`"*"` is for every key you do not name. A plugin without `helenite.settings` still works: a project either follows all of its settings or keeps a separate copy of them all.
 
 ### `helenite.accounts`: account types
 
@@ -172,7 +172,9 @@ class MySettingTab extends PluginSettingTab {
     const { containerEl } = this;
     containerEl.empty();
     const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows
-    new Setting(general).setName('Sync').addToggle((t) => t.setValue(true));  // Obsidian's Setting; ui.settings.row is the same class
+    const sync = new Setting(general).setName('Sync')                 // Obsidian's Setting; ui.settings.row is the same class
+      .addToggle((t) => t.setValue(this.plugin.settings.sync).onChange((v) => { this.plugin.settings.sync = v; void this.plugin.saveData(this.plugin.settings); }));
+    ui.settings.saves(sync, this.plugin, 'sync', true);               // the row edits the saved key `sync`, which starts as true
     ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button
       name: 'Items', desc: '3 items', title: 'Items',
       render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),
@@ -181,7 +183,9 @@ class MySettingTab extends PluginSettingTab {
 }
 ```
 
-The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (a setting one project may change). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options.
+`ui.settings.saves(row, plugin, key, initial)` says which saved key a row edits. Call it after the row has its control. When the manifest's `helenite.settings` tags the key `overridable` and a project is open, Helenite draws the folder icon that sets it only for that project, and the line that says so. You save with `saveData` as always: Helenite sends the key to the right file. A tab made with `getSettingDefinitions` needs nothing: each `control.key` is its saved key.
+
+The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (the same folder icon, for a row your plugin stores itself). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options.
 
 ## Commands and the ribbon
 

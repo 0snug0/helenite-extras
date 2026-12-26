@@ -62,7 +62,7 @@ Open Settings, **Design system**, under **You**. It draws every part, live in th
 | A context menu | `ui.menu`, `ui.moreButton`, `ui.menuButton` |
 | Which projects a page shows, when it holds more than one | `ui.projectFilter` (`readOnly: true` when it always covers all) |
 | A settings page | `ui.settings.section`, `summaryRow`, `subpageRow`, `card` |
-| A setting one project may change | `helenite.settings` in the manifest; `ui.settings.onlyHere` on a row you store yourself |
+| A setting one project may change | `helenite.settings` in the manifest and `ui.settings.saves` on its row; `ui.settings.onlyHere` on a row you store yourself |
 | Which projects may use something | `ui.settings.vaultScope` |
 
 ## Copy
@@ -101,7 +101,7 @@ It reads the code as text, so it misses what is built at run time (an element ma
 | `restyle` | A rule that changes the look (colour, background, border, radius, shadow, font, padding, height) of a `.hel-*` class or of a bare control element | A part's option or a `--hel-*` variable; a look no part has goes into the design system. Layout is yours |
 | `unknown` | A `hel-` class or `--hel-` variable the design system does not have | The closest name; your own names do not start with `hel-` |
 | `tooltip` | A tooltip drawn by hand: an element given `role="tooltip"`, or a class named like a tip (`.my-tip`, `.card-tooltip`) placed with `position: fixed` or `absolute` | A `title` or an icon button's `aria-label`, which an app frame and the host show as Helenite's tooltip; `showTooltip` from `@helenite/ui-kit` for a label at a place; `setTooltip` in a plugin |
-| `projects` | A switch between projects built by hand: a segmented control or dropdown whose options are the old words ("All vaults", or two of "You", "Yours", "This vault", "This project", "All projects"), a toggle named with one, or a call to the retired `ui.settings.scopeBar` | `ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something |
+| `projects` | A switch between projects built by hand: a segmented control or dropdown whose options are the old words ("All vaults", or two of "You", "Yours", "This vault", "This project", "All projects"), a toggle named with one, or a call to the retired `ui.settings.scopeBar` | `ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest with `ui.settings.saves`, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something |
 
 ### Rules for themes
 

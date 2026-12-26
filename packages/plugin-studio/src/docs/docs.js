@@ -329,15 +329,15 @@ export const GUIDES = [
 				"links": []
 			},
 			{
-				"id": "helenite-settings-per-vault-settings",
-				"title": "`helenite.settings`: per-vault settings",
+				"id": "helenite-settings-what-one-project-may-change",
+				"title": "`helenite.settings`: what one project may change",
 				"level": 3,
 				"blocks": [
 					{
-						"text": "Your plugin keeps your settings in `data.json` in its folder. A vault can override some of them; Helenite stores those keys in `<vault>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key."
+						"text": "A setting is for all projects, and is kept in `data.json` in your plugin's folder. One project can have its own value for some of them; Helenite stores those keys in `<project>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key."
 					},
 					{
-						"text": "To say which keys a vault may change, tag them:"
+						"text": "To say which keys one project may change, tag them:"
 					},
 					{
 						"code": "{ \"helenite\": { \"settings\": { \"*\": \"overridable\", \"apiKey\": \"global\", \"lastFolder\": { \"scope\": \"vault\", \"label\": \"Last folder\" } } } }",
@@ -345,13 +345,13 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"`global`: one value for every vault.",
-							"`overridable`: your value, unless a vault overrides it (the default for untagged keys, set with `\"*\"`).",
-							"`vault`: each vault has its own."
+							"`global`: one value for all projects.",
+							"`overridable`: the value for all projects, unless a project sets its own. Its row on your settings page gets the folder icon that does so ([Settings tabs](#settings-tabs)).",
+							"`vault`: each project has its own."
 						]
 					},
 					{
-						"text": "A plugin without `helenite.settings` still works: a vault either uses your settings or keeps a separate copy of its own."
+						"text": "`\"*\"` is for every key you do not name. A plugin without `helenite.settings` still works: a project either follows all of its settings or keeps a separate copy of them all."
 					}
 				],
 				"links": []
@@ -463,11 +463,14 @@ export const GUIDES = [
 						"text": "Use `PluginSettingTab` as in Obsidian, and draw the page with the `ui.settings` parts so it matches Helenite's own settings:"
 					},
 					{
-						"code": "import { Plugin, PluginSettingTab, Setting } from 'obsidian';\nimport { ui } from 'helenite';\n\nclass MySettingTab extends PluginSettingTab {\n  display(): void {\n    const { containerEl } = this;\n    containerEl.empty();\n    const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows\n    new Setting(general).setName('Sync').addToggle((t) => t.setValue(true));  // Obsidian's Setting; ui.settings.row is the same class\n    ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button\n      name: 'Items', desc: '3 items', title: 'Items',\n      render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),\n    });\n  }\n}",
+						"code": "import { Plugin, PluginSettingTab, Setting } from 'obsidian';\nimport { ui } from 'helenite';\n\nclass MySettingTab extends PluginSettingTab {\n  display(): void {\n    const { containerEl } = this;\n    containerEl.empty();\n    const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows\n    const sync = new Setting(general).setName('Sync')                 // Obsidian's Setting; ui.settings.row is the same class\n      .addToggle((t) => t.setValue(this.plugin.settings.sync).onChange((v) => { this.plugin.settings.sync = v; void this.plugin.saveData(this.plugin.settings); }));\n    ui.settings.saves(sync, this.plugin, 'sync', true);               // the row edits the saved key `sync`, which starts as true\n    ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button\n      name: 'Items', desc: '3 items', title: 'Items',\n      render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),\n    });\n  }\n}",
 						"lang": "ts"
 					},
 					{
-						"text": "The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (a setting one project may change). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options."
+						"text": "`ui.settings.saves(row, plugin, key, initial)` says which saved key a row edits. Call it after the row has its control. When the manifest's `helenite.settings` tags the key `overridable` and a project is open, Helenite draws the folder icon that sets it only for that project, and the line that says so. You save with `saveData` as always: Helenite sends the key to the right file. A tab made with `getSettingDefinitions` needs nothing: each `control.key` is its saved key."
+					},
+					{
+						"text": "The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (the same folder icon, for a row your plugin stores itself). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options."
 					}
 				],
 				"links": [
@@ -794,7 +797,7 @@ export const GUIDES = [
 								],
 								[
 									"A setting one project may change",
-									"`helenite.settings` in the manifest; `ui.settings.onlyHere` on a row you store yourself"
+									"`helenite.settings` in the manifest and `ui.settings.saves` on its row; `ui.settings.onlyHere` on a row you store yourself"
 								],
 								[
 									"Which projects may use something",
@@ -1153,7 +1156,7 @@ export const GUIDES = [
 								[
 									"`projects`",
 									"A switch between projects built by hand: a segmented control or dropdown whose options are the old words (\"All vaults\", or two of \"You\", \"Yours\", \"This vault\", \"This project\", \"All projects\"), a toggle named with one, or a call to the retired `ui.settings.scopeBar`",
-									"`ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something"
+									"`ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest with `ui.settings.saves`, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something"
 								]
 							]
 						}
@@ -3139,11 +3142,18 @@ export const GUIDES = [
 						"text": "`vaultScope` is the row that says which projects may use something (the API keeps the older word, vault): a dropdown of All projects, Only these projects, All projects except and No projects, and for a list, a check list of the projects under it (\"No projects yet.\" when there are none). The row's name is \"Projects\" unless you pass `name`, and its description says whether projects added later are included. `kinds` picks and orders the choices; add `'all-off'` to offer \"All projects, off until turned on\" (every project may use it, but it is off until a project turns it on). The labels are fixed, so every page says the same thing. A new list starts from the projects allowed today; from `'all-off'`, \"Only these projects\" starts from the ones marked `on: true` (where it is on today), so projects where it is only off by default stay out. \"Only these projects\" with nothing to list shows an empty list and calls `onChange` only once a project is ticked. `confirmAll` is asked before All projects, and a no puts the dropdown back. A project's `disabled` is the reason it cannot be changed, shown under its name. `homeNote` does nothing any more. `inline: true` draws the dropdown and the list straight into the element you pass (a table cell, or a card's `head.controlEl`) instead of in a settings row of its own; the handle's `row` is then `null`. `disabled` (and `setDisabled`) shows the scope without letting it change, for something that is always allowed. `setValue` shows a value without calling `onChange`; a value whose kind is not in `kinds` is ignored."
 					},
 					{
+						"code": "const row = new ui.settings.row(rows).setName('Links open in').addDropdown((d) => d.addOptions(places).setValue(data.linksOpen).onChange(save));\nui.settings.saves(row, plugin, 'linksOpen', 'helenite');\nui.settings.saves(heading, plugin, 'hidden', [], { text: (v) => `${v.length} hidden` });   // a value the row does not say itself",
+						"lang": "ts"
+					},
+					{
+						"text": "`saves` says which key of the plugin's saved data a row edits; call it once the row has its control. The manifest's `helenite.settings` decides the rest: an `overridable` key gets the folder icon of `onlyHere` while a project is open, and a `global` or `vault` one does not. The plugin keeps saving with `saveData`, and Helenite writes each key to the file it belongs in. `initial` is the value the plugin uses while nothing is saved. The value for all projects is written as the row shows it: On or Off, the option's text in the row's dropdown, else the value; `text` says it for anything else, such as a list. When several rows edit one saved value, put it on their heading. Returns the row."
+					},
+					{
 						"code": "const row = new ui.settings.row(rows).setName('Search engine').setDesc('For words that are not an address.');\nrow.addDropdown((d) => d.addOptions(engines).setValue(value));\nconst here = ui.settings.onlyHere(row, {\n  project: 'Garden', on: isSetHere, all: 'DuckDuckGo',   // all: the value for all projects, as the row would show it\n  onChange: async (on) => { await (on ? setHere(value) : removeHere()); redraw(); },\n});\nhere.update({ on: false, all: 'Kagi' });   // or change it in place",
 						"lang": "ts"
 					},
 					{
-						"text": "`onlyHere` is for a setting that is for all projects but that one project may change. It puts a folder icon before the row's control: pressed, the row is set only for this project (\"Only in Garden. All projects: DuckDuckGo\" is added under the description, which stays), pressed again it goes back to the value for all projects. The icon shows while the row is hovered or the icon has focus, and always when the row is set only here or is narrow. The icon is busy while the promise `onChange` returns runs. Never draw a switch between two copies of a settings page."
+						"text": "`onlyHere` is the icon alone, for a setting your plugin does not keep with `saveData`: one that is for all projects but that one project may change. It puts a folder icon before the row's control: pressed, the row is set only for this project (\"Only in Garden. All projects: DuckDuckGo\" is added under the description, which stays), pressed again it goes back to the value for all projects. The icon shows while the row is hovered or the icon has focus, and always when the row is set only here or is narrow. The icon is busy while the promise `onChange` returns runs. Never draw a switch between two copies of a settings page."
 					}
 				],
 				"links": [
@@ -6241,7 +6251,7 @@ export const EXAMPLES = [
 		"title": "Settings tabs",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "import { Plugin, PluginSettingTab, Setting } from 'obsidian';\nimport { ui } from 'helenite';\n\nclass MySettingTab extends PluginSettingTab {\n  display(): void {\n    const { containerEl } = this;\n    containerEl.empty();\n    const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows\n    new Setting(general).setName('Sync').addToggle((t) => t.setValue(true));  // Obsidian's Setting; ui.settings.row is the same class\n    ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button\n      name: 'Items', desc: '3 items', title: 'Items',\n      render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),\n    });\n  }\n}",
+		"code": "import { Plugin, PluginSettingTab, Setting } from 'obsidian';\nimport { ui } from 'helenite';\n\nclass MySettingTab extends PluginSettingTab {\n  display(): void {\n    const { containerEl } = this;\n    containerEl.empty();\n    const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows\n    const sync = new Setting(general).setName('Sync')                 // Obsidian's Setting; ui.settings.row is the same class\n      .addToggle((t) => t.setValue(this.plugin.settings.sync).onChange((v) => { this.plugin.settings.sync = v; void this.plugin.saveData(this.plugin.settings); }));\n    ui.settings.saves(sync, this.plugin, 'sync', true);               // the row edits the saved key `sync`, which starts as true\n    ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button\n      name: 'Items', desc: '3 items', title: 'Items',\n      render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),\n    });\n  }\n}",
 		"guide": "plugins",
 		"guideTitle": "Plugins",
 		"section": "settings-tabs",
@@ -8198,6 +8208,23 @@ export const EXAMPLES = [
 	},
 	{
 		"id": "parts-ui-settings-ui-settings-2-2",
+		"title": "ui.settings",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const row = new ui.settings.row(rows).setName('Links open in').addDropdown((d) => d.addOptions(places).setValue(data.linksOpen).onChange(save));\nui.settings.saves(row, plugin, 'linksOpen', 'helenite');\nui.settings.saves(heading, plugin, 'hidden', [], { text: (v) => `${v.length} hidden` });   // a value the row does not say itself",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-settings",
+		"links": [
+			{
+				"kind": "section",
+				"id": "plugin-only",
+				"title": "Plugin-only parts"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-settings-ui-settings-2-2-2",
 		"title": "ui.settings",
 		"kind": "plugin",
 		"lang": "ts",
