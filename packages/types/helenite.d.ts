@@ -2768,8 +2768,8 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
   /**
    * A settings row with a dropdown of which projects may use a thing and, for a list, a check list of the projects under it.
    * A new list starts from the projects allowed today; switching to "Only these projects" away from `'all-off'` starts from
-   * the ones where it is `on`. "Only these projects" with none to list shows the list without calling `onChange` until one is
-   * ticked.
+   * the ones where it is `on`. "Only these projects" with none to list is saved as an empty list when every project could use
+   * the thing; from `'none'` or `'all-off'` it shows the list without calling `onChange` until one is ticked.
    */
   export function vaultScope(parent: HTMLElement, o: VaultScopeOptions): VaultScopeHandle;
 }

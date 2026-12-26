@@ -93,15 +93,15 @@ const homeRows = (): SecretEntry[] => [
   { scope: 'harness:chat', owner: 'Chat providers', name: 'ANTHROPIC_API_KEY', label: 'ANTHROPIC_API_KEY', required: false, isSet: true, managed: false, class: 'shared', policy: { only: [A] } },
   { scope: 'provider:google', owner: 'Google OAuth client', name: 'GOOGLE_CLIENT_ID', label: 'Client ID', required: false, isSet: false, managed: false, class: 'home' },
 ];
-const makeYours = async () => {
+const makeYours = async (rowsIn = homeRows(), vaults = [{ uuid: A, name: 'Alpha' }, { uuid: B, name: 'Beta' }]) => {
   const writes: [string, unknown][] = [];
   const store = new Map<string, string>();
   const secrets = { has: (s: string, n: string) => store.has(`${s}/${n}`), get: () => null, set: (s: string, n: string, v: string) => void store.set(`${s}/${n}`, v), delete: (s: string, n: string) => void store.delete(`${s}/${n}`) };
-  let list = homeRows();
+  let list = rowsIn;
   await show({
     secrets, canManage: true, entries: () => list,
     policy: {
-      vaults: () => [{ uuid: A, name: 'Alpha' }, { uuid: B, name: 'Beta' }],
+      vaults: () => vaults,
       set: (key, p) => {
         writes.push([key, p]);
         list = list.map((r) => (`${r.scope}/${r.name}` === key ? { ...r, policy: p ?? 'all' } : r));
@@ -113,7 +113,7 @@ const makeYours = async () => {
 const access = (key: string) => document.querySelector<HTMLElement>(`[data-access="${key}"]`)!;
 const pick = (s: HTMLSelectElement, v: string) => { s.value = v; s.dispatchEvent(new Event('change')); };
 
-describe('Settings → Secrets under You', () => {
+describe('Settings → Secrets in the Settings window', () => {
   it('each secret row shows its owner and set state, then a row with the policy choices', async () => {
     await makeYours();
     const r = row('Radarr API key');
@@ -125,7 +125,7 @@ describe('Settings → Secrets under You', () => {
     expect(sel.value).toBe('all');
   });
 
-  it('an unshared secret shows "Not shared" in place of a Vaults row and stays typeable', async () => {
+  it('an unshared secret shows "Not shared" in place of a Projects row and stays typeable', async () => {
     const { store } = await makeYours();
     const g = row('Client ID');
     expect(access('provider:google/GOOGLE_CLIENT_ID')).toBeNull();
@@ -135,7 +135,7 @@ describe('Settings → Secrets under You', () => {
     expect(store.get('provider:google/GOOGLE_CLIENT_ID')).toBe('id-1');
   });
 
-  it('changing the dropdown writes the policy; a vault list shows a checkbox per vault', async () => {
+  it('changing the dropdown writes the policy; a list shows a checkbox per project', async () => {
     const { writes } = await makeYours();
     pick(access('connector:radarr/RADARR_API_KEY').querySelector('select')!, 'none');
     expect(writes.pop()).toEqual(['connector:radarr/RADARR_API_KEY', 'none']);
@@ -147,32 +147,50 @@ describe('Settings → Secrets under You', () => {
     expect(writes.pop()).toEqual(['harness:chat/ANTHROPIC_API_KEY', { only: [A, B] }]);
   });
 
-  it('Allow all writes no policy entry (null resets it)', async () => {
+  it('opening the page writes nothing, and each stored policy reads back as its own choice', async () => {
+    const stored = ['all', 'none', { only: [A] }, { only: [] }, { except: [B] }] as const;
+    const { writes } = await makeYours(stored.map((policy, i) => ({ ...homeRows()[0]!, name: `K${i}`, policy: policy as SecretEntry['policy'] })));
+    expect(stored.map((_, i) => access(`connector:radarr/K${i}`).querySelector('select')!.value)).toEqual(['all', 'none', 'only', 'only', 'except']);
+    expect(writes).toEqual([]);
+  });
+
+  it('Only these projects with none ticked never saves as All projects', async () => {
+    const { writes } = await makeYours();
+    access('harness:chat/ANTHROPIC_API_KEY').querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
+    expect(writes.pop()).toEqual(['harness:chat/ANTHROPIC_API_KEY', { only: [] }]);
+    document.body.innerHTML = '';
+    const none = await makeYours(homeRows(), []);
+    pick(access('connector:radarr/RADARR_API_KEY').querySelector('select')!, 'only');
+    expect(none.writes).toEqual([['connector:radarr/RADARR_API_KEY', { only: [] }]]);
+  });
+
+  it('All projects writes no policy entry (null resets it)', async () => {
     const { writes } = await makeYours();
     pick(access('harness:chat/ANTHROPIC_API_KEY').querySelector('select')!, 'all');
     expect(writes.pop()).toEqual(['harness:chat/ANTHROPIC_API_KEY', null]);
   });
 });
 
-describe('Settings → Secrets under You with an unreadable policy file', () => {
+describe('Settings → Secrets in the Settings window with an unreadable policy file', () => {
   it('shows one warning saying so', async () => {
     const secrets = { has: () => false, get: () => null, set: () => {}, delete: () => {} };
     await show({ secrets, canManage: true, entries: homeRows, policy: { vaults: () => [], set: () => {}, unreadable: () => true } });
     const warnings = Array.from(document.querySelectorAll('[data-unreadable]'));
-    expect(warnings.map((w) => w.textContent)).toEqual(["The vault access file can't be read. Change any secret's Vaults setting to rewrite it."]);
+    expect(warnings.map((w) => w.textContent)).toEqual(["The file that says which projects may use each secret can't be read, so no project can. Change Projects on any secret to rewrite it."]);
   });
 });
 
 describe('Settings → Secrets in a project', () => {
-  it('shows a read-only Shared with this project section and an editable This vault section', async () => {
+  it('shows a read-only section shared with it and an editable one of its own, both by its name', async () => {
     const rowsIn: SecretEntry[] = [
       { scope: 'aaaa1111/downloadrr', owner: 'Downloadrr', name: 'EXTRA', label: 'Extra', required: true, isSet: false, managed: false, class: 'vault' },
       { scope: 'connector:radarr', owner: 'Radarr', name: 'RADARR_API_KEY', label: 'Radarr API key', required: true, isSet: true, managed: false, class: 'shared' },
     ];
     const secrets = { has: () => false, get: () => null, set: () => {}, delete: () => {} };
-    await show({ secrets, canManage: false, entries: () => rowsIn });
-    expect(headings().indexOf('Shared with this project')).toBeGreaterThan(-1);
-    expect(headings().indexOf('This vault')).toBeGreaterThan(headings().indexOf('Shared with this project'));
+    const tab = await show({ secrets, canManage: false, entries: () => rowsIn });
+    const project = tab.app.vault.getName();
+    expect(headings().indexOf(`Shared with ${project}`)).toBeGreaterThan(-1);
+    expect(headings().indexOf(`Only in ${project}`)).toBeGreaterThan(headings().indexOf(`Shared with ${project}`));
     const shared = row('Radarr API key');
     expect(desc(shared)).toContain('set');
     expect(shared.querySelectorAll('input, button, select').length).toBe(0);
