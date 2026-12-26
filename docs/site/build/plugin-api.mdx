@@ -75,7 +75,7 @@ These take `app` first and return a promise.
 
 ## Settings pages
 
-`ui.settings` holds the parts of a settings tab: `section` (a heading and a container for rows), `row` (Obsidian's `Setting`), `summaryRow`, `subpageRow`, `openSubpage`, `card`, `vaultScope` (which projects may use something) and `onlyHere` (a setting one project may change).
+`ui.settings` holds the parts of a settings tab: `section` (a heading and a container for rows), `row` (Obsidian's `Setting`), `summaryRow`, `subpageRow`, `openSubpage`, `card`, `vaultScope` (which projects may use something) `saves` (which saved key a row edits, so a project can set it for itself) and `onlyHere` (the same icon, for a row you store yourself).
 
 ```ts
 const general = ui.settings.section(containerEl, 'General');

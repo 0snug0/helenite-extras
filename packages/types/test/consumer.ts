@@ -141,6 +141,7 @@ ui.projectFilter(document.body, { readOnly: true });
 ui.projectFilter(document.body, { value: 'all' });
 const here: OnlyHereHandle = ui.settings.onlyHere(sc.head, { project: 'Garden', on: true, all: 'On', onChange: async (on: boolean) => on });
 here.update({ on: false, all: 'Off' });
+ui.settings.saves(sc.head, { app: {}, manifest: { id: 'x' } }, 'hidden', [], { text: (v) => String(v) }).setName('Hidden');
 const inlineScope = ui.settings.vaultScope(sc.head.controlEl, { value: 'all-off', vaults: [], inline: true, disabled: true, onChange: () => undefined });
 inlineScope.setDisabled(false);
 // @ts-expect-error: row is null when inline.

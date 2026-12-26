@@ -21,6 +21,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { densityAction, paneHeader } from 'helenite/internal/obsidian-api/src/ui/design/pane-header';
   import { vaultScope } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
   import { onlyHere } from 'helenite/internal/obsidian-api/src/ui/design/only-here';
+  import { saves } from 'helenite/internal/obsidian-api/src/ui/design/saves';
   import { popover } from 'helenite/internal/obsidian-api/src/ui/design/popover';
   import { drawer } from 'helenite/internal/obsidian-api/src/ui/design/drawer';
   import { floatingButton } from 'helenite/internal/obsidian-api/src/ui/design/floating';
@@ -135,6 +136,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           scopeBar: typeof scopeBar;
           card: typeof settingsCard;
           vaultScope: typeof vaultScope;
+          saves: typeof saves;
           onlyHere: typeof onlyHere;
           tip: typeof tip;
       };
@@ -236,6 +238,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
               scopeBar: typeof scopeBar;
               card: typeof settingsCard;
               vaultScope: typeof vaultScope;
+              saves: typeof saves;
               onlyHere: typeof onlyHere;
               tip: typeof tip;
           };
@@ -3052,6 +3055,32 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/only-here' {
       descEl: HTMLElement;
       controlEl: HTMLElement;
   }, o: OnlyHereOptions): OnlyHereHandle;
+}
+
+declare module 'helenite/internal/obsidian-api/src/ui/design/saves' {
+  export interface SavesOptions {
+      /** A value in words, where the row's own control does not say it (an object, or one entry of a list). */
+      text?: (value: unknown) => string;
+  }
+  /** The parts of a settings row this uses: a `Setting`, or a card's head. */
+  export interface SavedRow {
+      settingEl: HTMLElement;
+      descEl: HTMLElement;
+      controlEl: HTMLElement;
+  }
+  /** Each row with an icon under `el` shows how its setting stands now. Returns whether there is one. */
+  export function refreshSaved(el: Element): boolean;
+  /**
+   * Says that `row` edits the setting `plugin` saves as `key`. Call it once the row has its control. When the manifest's
+   * `helenite.settings` lets one project change the key, and a project is open, the row gets the folder icon that sets it
+   * only there. `initial` is the value the plugin uses while nothing is saved. Returns the row.
+   */
+  export function saves<R extends SavedRow>(row: R, plugin: {
+      app: any;
+      manifest: {
+          id: string;
+      };
+  }, key: string, initial: unknown, o?: SavesOptions): R;
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/design/popover' {

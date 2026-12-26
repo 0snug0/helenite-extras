@@ -6,5 +6,8 @@
   "description": {{descriptionJson}},
   "author": "",
   "isDesktopOnly": false,
-  "helenite": "{{helenite}}"
+  "helenite": {
+    "version": "{{helenite}}",
+    "settings": { "*": "overridable" }
+  }
 }
