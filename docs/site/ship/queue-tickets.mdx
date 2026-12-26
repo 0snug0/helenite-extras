@@ -92,6 +92,17 @@ A waiting `P3` or `P4` ticket is taken as one level more urgent after it has wai
 
 The queue takes tickets in this order: tickets you asked to **Start now**, then by priority, then by their place in the lane, then by id number. Drag a card up or down in **Up next** to change its place among tickets of the same priority.
 
+## Line up several tickets by asking Claude
+
+In a session you started, name the tickets you want worked, for example "put the calendar tickets in Up next". Claude asks once, on one permission card titled, for example, **Move 5 tickets to Up next?** Helenite writes the card from the tickets themselves and lists them in the order the queue would start them.
+
+- **Allow** moves them all, as your own move. **Deny** moves none, and what you type goes back to Claude, for example "leave out 36". There is no "always": each list is asked about.
+- One question takes up to 30 tickets of this project.
+- An initiative's **Backlog** tasks move with it, and a task's Backlog initiative, with its other Backlog tasks, moves with the task. The card lists those too.
+- Only tickets in **Backlog** move. The others, and any that changed after the card was drawn, stay, and Claude says which and why. If none can move, you are not asked.
+- When you follow the session from the Claude app, the card waits in Helenite, in the session and the Inbox. You cannot answer it by text either.
+- Saved agents and ticket sessions cannot do this.
+
 ## Block a ticket on another
 
 Open the ticket and fill in **Blocked by** with ticket ids, separated by commas. The queue starts the ticket once they are done. If a blocker is dropped it stops blocking, and the session first checks that the ticket is still needed.
@@ -118,7 +129,7 @@ Tracks, **Runs on** presets and aging are set in [Queue settings](/ship/queue-se
 ## Limits
 
 - `/ticket` creates tickets only from your own sessions. A session that an agent started does not get that tool.
-- Status is not a field. Only the board, the ticket's menu and the queue move a ticket.
+- Status is not a field. The board, the ticket's menu and the queue move a ticket. Claude moves Backlog tickets to **Up next** only [after you allow it](#line-up-several-tickets-by-asking-claude), or starts one ticket you name.
 - A ticket made from another device always starts in Backlog.
 
 ## Related
