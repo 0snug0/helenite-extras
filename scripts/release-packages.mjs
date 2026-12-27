@@ -11,6 +11,7 @@
 // keep resolving src/*.ts: only a packed copy uses dist/.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -66,7 +67,10 @@ export function buildDist(dir) {
     exclude: ['src/**/*.test.ts'],
   }, null, 2));
   try {
-    execFileSync(join(root, 'node_modules/.bin/tsc'), ['-p', config], { cwd: pkgDir, stdio: 'inherit' });
+    // TypeScript's own entry, run with this Node: node_modules/.bin/tsc is a shell script, which Windows cannot execute.
+    const tsPackage = createRequire(join(root, 'package.json')).resolve('typescript/package.json');
+    const tsc = join(dirname(tsPackage), JSON.parse(readFileSync(tsPackage, 'utf8')).bin.tsc);
+    execFileSync(process.execPath, [tsc, '-p', config], { cwd: pkgDir, stdio: 'inherit' });
   } finally {
     rmSync(config, { force: true });
   }

@@ -7,7 +7,8 @@
 // author does not have, except the stand-ins in OPAQUE.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -37,11 +38,15 @@ writeFileSync(tsconfig, JSON.stringify({
     isolatedModules: false,
     rootDir: root,
     outDir: out,
+    newLine: 'lf',
     paths: Object.fromEntries(Object.entries(PACKAGES).map(([name, p]) => [name, [join(root, `${p}.ts`)]])),
   },
   files: [join(root, `${ENTRY}.ts`)],
 }));
-execFileSync(join(root, 'node_modules/.bin/tsc'), ['-p', tsconfig], { stdio: 'inherit' });
+// TypeScript's own entry, run with this Node: node_modules/.bin/tsc is a shell script, which Windows cannot execute.
+const tsPackage = createRequire(join(root, 'package.json')).resolve('typescript/package.json');
+const tsc = join(dirname(tsPackage), JSON.parse(readFileSync(tsPackage, 'utf8')).bin.tsc);
+execFileSync(process.execPath, [tsc, '-p', tsconfig], { stdio: 'inherit' });
 
 const idOf = (key) => `helenite/internal/${key.replace(/^(extras\/)?packages\//, '')}`;
 const blocks = new Map();
@@ -49,7 +54,8 @@ const blocks = new Map();
 function resolveKey(spec, fromKey) {
   if (spec in PACKAGES) return PACKAGES[spec];
   if (!spec.startsWith('.')) throw new Error(`${fromKey}.d.ts imports "${spec}", which plugin authors do not have`);
-  const base = relative(root, resolve(root, dirname(fromKey), spec));
+  // Keys are written with `/` (PACKAGES, OPAQUE, blocks): relative() gives `\` on Windows.
+  const base = relative(root, resolve(root, dirname(fromKey), spec)).split(sep).join('/');
   if (base in OPAQUE) return base;
   for (const key of [base, `${base}/index`]) if (existsSync(join(out, `${key}.d.ts`))) return key;
   throw new Error(`${fromKey}.d.ts: cannot find the declarations of "${spec}"`);
