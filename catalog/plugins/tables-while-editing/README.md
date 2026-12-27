@@ -1,5 +1,7 @@
 # Tables while editing
 
+**Retired.** Helenite now draws tables itself while you edit, so this is no longer in the catalog. Only an older Helenite needs it.
+
 Draws tables as tables while you edit a note in Live Preview, with their links and bold text. The file is never changed by drawing.
 
 - Click a cell and the table turns into its markdown, with the cursor at the end of that cell. An empty cell works too. Move the cursor out and the table is drawn again.
