@@ -3,11 +3,11 @@ title: "Latest files"
 description: "The files you opened last and the files that changed last, newest first."
 ---
 
-Latest files is a pane with two lists: the files you opened most recently, and the files in the vault that changed most recently. Use it to get back to what you were working on, or to see what an agent just wrote.
+Latest files is a pane with two lists: the files you opened most recently, and the files in the project that changed most recently. Use it to get back to what you were working on, or to see what an agent just wrote.
 
 ## Open it
 
-The **Latest files** pane is in the left sidebar when a vault opens, as a tab with a clock icon. If you closed it, run **Latest files: Show** from the [command palette](/write/command-palette).
+The **Latest files** pane is in the left sidebar when a project opens, as a tab with a clock icon. If you closed it, run **Latest files: Show** from the [command palette](/write/command-palette).
 
 <Frame caption="The Latest files pane.">
   <img src="/images/write/latest-files.png" alt="The Opened list with each note, its folder and when it was opened" />
@@ -55,7 +55,7 @@ Projects/*/drafts
 - A pattern with no `*` matches that exact file, or everything in that folder.
 - `*` stands for any run of characters. A pattern that matches a folder also leaves out what is inside it.
 
-Patterns are matched against the path from the vault folder, and they apply to both tabs.
+Patterns are matched against the path from the project folder, and they apply to both tabs.
 
 ## Settings
 
@@ -64,13 +64,13 @@ Under **Settings → Latest files**:
 - **Number of files**: how many rows each tab shows. The default is 30.
 - **Excluded paths**: the patterns described above. Empty by default.
 
-The page shows under both **You** and **This project** in Settings. See [Settings](/write/settings).
+Its settings are on the **Latest files** page in Settings. See [Settings](/write/settings).
 
 ## Limits
 
 - Files in folders whose name starts with a dot, and agent question files, never appear.
 - The Opened list keeps the last 200 files you opened. Older ones drop off, whatever **Number of files** says.
-- The Opened history is kept per vault. It does not follow you to another vault.
+- The Opened history is kept per project. It does not follow you to another project.
 - There is no way to pin a file or to clear the history from the pane.
 - The Modified tab uses the file's modification time. Copying or syncing a file with another tool can change that time without changing the content.
 

@@ -10,7 +10,7 @@ async function manager(s) {
 const settings = (name, tab) => ({
   name: `agents/${name}`,
   async run(s, n) {
-    const page = await openSettings(s, tab, 'You');
+    const page = await openSettings(s, tab);
     await s.shot(n, { page, of: SETTINGS_PANES });
   },
 });
@@ -48,10 +48,10 @@ export const agents = [
       await manager(s);
       await s.click('.mod-root .hel-list-row, .mod-root [role=button]', 'Garden helper');
       await s.sleep(1500);
-      // Editing a shared agent offers a copy for this vault; the copy opens in the editor.
+      // Editing a shared agent offers a copy for this project; the copy opens in the editor.
       await s.click('.mod-root [aria-label="Edit agent"]');
       await s.sleep(1500);
-      await s.click('.mod-root button', 'Copy for this vault');
+      await s.click('.mod-root button', 'Copy for this project');
       await s.sleep(2000);
       await s.click('.mod-root [aria-label="Edit agent"]');
       await s.sleep(1500);

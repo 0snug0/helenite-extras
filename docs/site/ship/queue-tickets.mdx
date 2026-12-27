@@ -5,7 +5,7 @@ description: "Draft a ticket, set its priority and decide what runs first."
 
 A ticket is one piece of work: a title, a description and a few properties that tell the queue how to run it. You can type a rough prompt and let an agent draft the ticket, or fill in the whole form yourself. Its priority, its blockers and its place in **Up next** decide when it runs.
 
-A ticket's id is the vault's name in capitals plus a number, for example `MYVAULT-12`.
+A ticket's id is the project's name in capitals plus a number, for example `MYPROJECT-12`.
 
 ## Open it
 
@@ -39,7 +39,7 @@ Click **Advanced** in the dialog. The form is filled in from your prompt:
 | **Priority** | `P0` to `P5`. |
 | **Runs on** | The harness, model and effort of the session that works it. |
 | **Initiative** | Makes the ticket a goal that owns tasks. See [Initiatives and tracks](/ship/queue-initiatives). |
-| **Offer to** | Offers the ticket to another vault, which can accept or decline it. |
+| **Offer to** | Offers the ticket to another project, which can accept or decline it. |
 
 **Back to the prompt** returns to the first step and keeps what you typed.
 
@@ -51,9 +51,9 @@ Click **Advanced** in the dialog. The form is filled in from your prompt:
 
 ```text
 /ticket Add a CSV export to the bookmarks app
-/ticket update MYVAULT-12 also cover the empty state
-/ticket ask MYVAULT-12 what is it waiting on?
-/ticket status MYVAULT-12
+/ticket update MYPROJECT-12 also cover the empty state
+/ticket ask MYPROJECT-12 what is it waiting on?
+/ticket status MYPROJECT-12
 ```
 
 - With text, Helenite drafts and files the ticket as the dialog's add button does. With no text, it opens **New ticket**.

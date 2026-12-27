@@ -89,7 +89,7 @@ height: 220
 ````
 
 - Optional `title:` and `height:` (pixels, 80 to 1200) lines first, then the markup. Without `height` the box fits its content.
-- It must be self-contained. There is no network, so no CDN scripts, web fonts, remote images or `fetch`; inline everything, and use `data:` URLs or inline SVG for images. It cannot read the vault or call Helenite, and it cannot navigate.
+- It must be self-contained. There is no network, so no CDN scripts, web fonts, remote images or `fetch`; inline everything, and use `data:` URLs or inline SVG for images. It cannot read the project or call Helenite, and it cannot navigate.
 - Put all code in `<script>` blocks in the markup. Inline handlers (`onclick="…"`), `eval`, `new Function` and scripts created at run time do not run; wire events with `el.onclick = () => …` or `addEventListener` inside a `<script>`. Building markup with `innerHTML` is fine. At most 30 scripts.
 - The theme's CSS variables are available (`--background-primary`, `--background-secondary`, `--background-modifier-border`, `--text-normal`, `--text-muted`, `--interactive-accent`, `--text-on-accent`), and `button`, `input` and body text are already styled. Use them so the demo matches light and dark themes.
 - Keep it under about 60 lines and about one idea. Fake the data. It is an illustration, not the feature; say so if it differs from what will be built.
@@ -97,7 +97,7 @@ height: 220
 
 ## mockup
 
-HTML of a Helenite screen as it will be built, drawn with the app's own stylesheets: the theme and its tokens, the design-system parts (`hel-*`) and every loaded plugin's CSS. Write it with the classes the build will use and it looks like the build, in light and dark. It runs in the same locked-down frame as `concept`, with the same rules for scripts and no network, vault or navigation.
+HTML of a Helenite screen as it will be built, drawn with the app's own stylesheets: the theme and its tokens, the design-system parts (`hel-*`) and every loaded plugin's CSS. Write it with the classes the build will use and it looks like the build, in light and dark. It runs in the same locked-down frame as `concept`, with the same rules for scripts and no network, project or navigation.
 
 ````
 ```mockup

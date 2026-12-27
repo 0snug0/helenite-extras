@@ -89,7 +89,7 @@ height: 220
 - Optional header lines come first: `title:` and `height:` (pixels, from 80 to 1200). Without `height` the box fits its content. The header ends at the first line that is neither.
 - Then the markup. Put all code in `script` elements in the markup. Inline handlers such as `onclick="…"`, `eval`, `new Function` and scripts created at run time do not run. Wire events with `el.onclick = …` or `addEventListener`.
 - It must be self-contained. There is no network, so a `script` with a `src` is removed and remote fonts, images and `fetch` fail. Use `data:` URLs or inline SVG for images.
-- It cannot read the vault, call Helenite or navigate.
+- It cannot read the project, call Helenite or navigate.
 - The theme's CSS variables are available, for example `--background-primary`, `--background-secondary`, `--background-modifier-border`, `--text-normal`, `--text-muted`, `--interactive-accent` and `--text-on-accent`. Buttons, inputs and body text are already styled, so the demo matches light and dark themes.
 - The card's **Restart** button loads the demo again.
 - Select text in a concept or mockup and click **Comment on this**, or right-click it, to comment on it. The quote names the block, for example `Mockup "Export dialog": Markdown`. Only the selected text crosses out of the frame.

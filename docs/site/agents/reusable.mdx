@@ -5,7 +5,7 @@ description: "Save a named agent with its model, limits and instructions, then r
 
 A reusable agent is a saved setup for a session: a name and purpose, what it runs on, the model and permission mode, what it may do, its limits and its instructions. Make one for work you repeat, such as triaging an inbox folder or reviewing tickets, then run it with one click or give it [triggers](/agents/triggers) so it starts on its own. Features use agents too: the [Work Queue](/ship/queue) does its tickets as the built-in **Queue worker**.
 
-Each agent is one markdown note in your Helenite folder, `~/.helenite/Agents`, and the note's name is the agent's name. Every vault shares the same set.
+Each agent is one markdown note in your Helenite folder, `~/.helenite/Agents`, and the note's name is the agent's name. Every project shares the same set.
 
 ## Open it
 
@@ -50,23 +50,23 @@ Open an agent and click **Edit agent** (the pencil). The editor groups its field
 
 | Group | Fields |
 | --- | --- |
-| Basics | **Name**, **Purpose**, **Runs on**, **Vault** |
+| Basics | **Name**, **Purpose**, **Runs on**, **Project** |
 | **Enforced by Helenite** | **Actions**, **May start**, **Browser**, **Triggers**, **Sessions at once**, **Hours**, **Triggered starts an hour**, **Autonomy** |
 | **Enforced by Claude Code** | **Permission mode**, **Tools always allowed**, **Tools never allowed**, **Remote Control** |
 | **Model** | **Model**, **Effort** |
 | **Advice only** | **Instructions**, with **Write** and **Preview** |
 
-- **Vault** is the vault its sessions run in. Not set, **Run now** starts where you press it, and a schedule waits until you pick one.
+- **Project** is the project its sessions run in. Not set, **Run now** starts where you press it, and a schedule waits until you pick one.
 - **Actions** are what it may do in Helenite's features, such as closing a ticket.
 - **May start** lists other agents it may start with the `agent_run` tool.
-- **Sessions at once** caps its running sessions across every vault. **Hours** is when it may start work, such as 22:00 to 07:00.
+- **Sessions at once** caps its running sessions across every project. **Hours** is when it may start work, such as 22:00 to 07:00.
 - Add a tool rule under **Add a rule**, or drag one from the **Palette**, which has common rules such as `Read`, `Bash(git push:*)` and `Bash(rm:*)`.
 
 Click **Save**. See [Permissions](/agents/permissions) for what each limit means.
 
 ## Run an agent
 
-Open the agent and click **Run now** (the play icon). A session starts as that agent, in its vault. With no prompt of its own, it is told "Run your instructions now."
+Open the agent and click **Run now** (the play icon). A session starts as that agent, in its project. With no prompt of its own, it is told "Run your instructions now."
 
 The drawer lists the agent's runs, each with a status such as **Running**, **Succeeded**, **Failed** or **Waiting for you**. Click a run for its details. The arrow icon on a run opens its session. A run that a trigger left waiting says why, when it expires, and has **Run** and **Dismiss**. A missed schedule and its catch-up run show as one run.
 
@@ -81,9 +81,9 @@ Helenite seeds two agents:
 
 You can change them. **Reset to default** puts one back, and **Restore built-in agents** in the list's menu rewrites any you deleted.
 
-## Share an agent or keep it to one vault
+## Share an agent or keep it to one project
 
-Agents are shared by every vault, so a change to one reaches them all. From a vault you can change only the agents whose **Vault** is that vault. For a shared agent you get **Copy for this vault**, which saves a copy without triggers, and a button to change shared agents under **You** in Settings.
+Agents are shared by every project, so a change to one reaches them all. From a project you can change only the agents whose **Project** is that project. For a shared agent you get **Copy for this project**, which saves a copy without triggers, and a button to change shared agents in Settings.
 
 ## The agent note
 
@@ -118,8 +118,8 @@ In **Settings**, under **Agents**:
 
 | Setting | What it does |
 | --- | --- |
-| **Pause all triggers** | No agent starts on a trigger until you turn it off. **Run now** still works. Shown under **You**. |
-| **Always allowed** | What agents in this vault do without asking. See [Permissions](/agents/permissions). |
+| **Pause all triggers** | No agent starts on a trigger until you turn it off. **Run now** still works. |
+| **Always allowed** | What agents in this project do without asking. See [Permissions](/agents/permissions). |
 
 ## Limits
 

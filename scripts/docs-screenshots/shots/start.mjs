@@ -1,4 +1,4 @@
-// Get started: the first-run wizard, the new and convert vault dialogs, the rail, a note and the plugin trust prompt.
+// Get started: the first-run wizard, the new and convert project dialogs, the rail, a note and the plugin trust prompt.
 
 const DIALOG = ['.hel-modal', '.modal'];
 const WIZARD = ['.mod-root .workspace-leaf.mod-active'];
@@ -55,10 +55,14 @@ export const start = [
   {
     name: 'start/trust-prompt',
     async run(s, n) {
-      // Turning it on is what asks, wherever that is done from.
+      // A project that turns on its own plugin waits for your yes on a card in Settings.
       await s.eval(() => void window.app.plugins.enablePluginAndSave('word-goal'));
-      await s.page.waitFor('.hel-modal, .modal', 'Word Goal');
-      await s.shot(n, { of: DIALOG });
+      await s.sleep(1500);
+      await s.command('app:open-settings');
+      const page = await s.target((t) => t.type === 'page' && t.title === 'Settings');
+      await s.size(1100, 720, page);
+      await page.waitFor('.hel-approval-cards', 'word-goal');
+      await s.shot(n, { page, of: ['.hel-approval-cards'], pad: 12 });
     },
   },
 ];

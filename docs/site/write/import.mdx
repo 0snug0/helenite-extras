@@ -9,20 +9,20 @@ For a short walkthrough, see [Bring your Obsidian vault](/start/import).
 
 ## Open it
 
-- To convert a vault, run **New vault** from the [command palette](/write/command-palette) and choose **Convert an Obsidian vault**.
-- To convert views, keys and jobs in a vault that is already open, run **Import Obsidian vault as Helenite vault**.
+- To convert a project, run **New project** from the [command palette](/write/command-palette) and choose **Convert an Obsidian vault**.
+- To convert views, keys and jobs in a project that is already open, run **Import Obsidian vault as Helenite project**.
 
 ## Convert an Obsidian vault
 
-1. Run **New vault**.
+1. Run **New project**.
 2. Under **Start from**, choose **Convert an Obsidian vault** and click **Continue**.
 3. In **Obsidian vault**, type the folder's path or click **Choose…**. Helenite scans the folder and lists what it found:
    - **Will be turned on**: the community plugins and the theme that come along.
    - **Need a Helenite version**: enabled plugins that are not copied. If a local model is set up, some carry a guess, `(likely looks only)` or `(likely built in)`.
    - **Can become Helenite apps or jobs**: counts of views, environment files and jobs the importer can convert later.
-4. Click **Convert vault**.
+4. Click **Convert project**.
 
-The vault opens. If it has an agent harness, the first session is asked to finish the conversion with you, one step at a time. Helenite refuses a folder with no `.obsidian` folder, and one that already has a `.helenite` folder.
+The project opens. If it has an agent harness, the first session is asked to finish the conversion with you, one step at a time. Helenite refuses a folder with no `.obsidian` folder, and one that already has a `.helenite` folder.
 
 ## What is read from .obsidian
 
@@ -38,7 +38,7 @@ Helenite reads these and writes the result into `.helenite`. It never writes ins
 
 The works-as-is list is Dataview, Tasks, Advanced Tables, Outliner, Templater, Style Settings, Admonition, Recent Files, Tag Wrangler, Linter, Omnisearch and Git. See [Community plugins](/write/community-plugins) for how each one is measured.
 
-The three settings files are folded into one file, `.helenite/config.json`. Only values that differ from your own settings are kept, so the vault follows yours for the rest. See [Settings](/write/settings).
+The three settings files are folded into one file, `.helenite/config.json`. Only values that differ from your own settings are kept, so the project follows yours for the rest. See [Settings](/write/settings).
 
 ## What is not carried over
 
@@ -50,19 +50,19 @@ The three settings files are folded into one file, `.helenite/config.json`. Only
 
 ## Turn DataviewJS views, keys and jobs into apps
 
-1. Open the converted vault and run **Import Obsidian vault as Helenite vault**.
+1. Open the converted project and run **Import Obsidian vault as Helenite project**.
 2. Helenite reads the notes and shows a review dialog with two lists, **Apps** and **launchd jobs**. Untick what you do not want and click **Import**.
-3. If the vault has a `.env` file, a second dialog, **Move keys to the keychain?**, lists its keys. Tick the ones to store and click **Move selected to keychain**.
+3. If the project has a `.env` file, a second dialog, **Move keys to the keychain?**, lists its keys. Tick the ones to store and click **Move selected to keychain**.
 
 - **Apps**: every folder that a note loads with `dv.view("folder")` becomes an app under `Apps/`. Items that need a manual port are listed in the app's `app.md`.
-- **launchd jobs**: launch agents that mention the vault's path become jobs in an app's manifest.
+- **launchd jobs**: launch agents that mention the project's path become jobs in an app's manifest.
 - **Keys**: secrets go to the system keychain. Values are never shown, and the `.env` file is not changed.
 
 Helenite then writes a report to `.helenite/import-report.md`. It lists the notes that still call `dv.view`, with the `helenite-app` block to use instead. Those notes are not edited. The import only adds files, so you can run it again.
 
 ## Open the folder without converting
 
-In **New vault**, **Open a vault** opens any folder, an Obsidian vault included. It creates a `.helenite` folder and reads nothing from `.obsidian`. Choose this when you only want the notes.
+In **New project**, **Open a project** opens any folder, an Obsidian vault included. It creates a `.helenite` folder and reads nothing from `.obsidian`. Choose this when you only want the notes.
 
 ## Settings
 
@@ -70,7 +70,7 @@ This feature has no settings.
 
 ## Limits
 
-- Conversion runs once per folder. Running it again means deleting `.helenite`, and with it everything Helenite stored for the vault.
+- Conversion runs once per folder. Running it again means deleting `.helenite`, and with it everything Helenite stored for the project.
 - The scan for the review screen reads at most 2,000 notes, and the importer at most 20,000.
 - Settings changed in Obsidian afterwards do not reach Helenite, and the reverse.
 - Job import reads macOS launch agents only, from `~/Library/LaunchAgents`. Helenite is packaged for macOS.
@@ -80,6 +80,6 @@ This feature has no settings.
 - [Bring your Obsidian vault](/start/import)
 - [Coming from Obsidian](/help/obsidian)
 - [Community plugins](/write/community-plugins)
-- [Vaults](/write/vaults)
+- [Projects](/write/vaults)
 - [Micro-apps](/build/apps)
 - [Jobs and secrets](/build/app-jobs)

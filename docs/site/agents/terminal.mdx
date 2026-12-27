@@ -3,7 +3,7 @@ title: "Terminal"
 description: "A real terminal in the Harness pane, for a shell or an agent's own terminal UI, that keeps running when you close the app."
 ---
 
-The terminal is a real pseudo-terminal drawn with xterm.js, in a tab of the Harness pane. Use it for a plain shell in your vault's folder, or to see an agent's own terminal UI instead of the chat. The processes run under a background terminal daemon, not under the window, so a terminal keeps running while you move around the app and after Helenite quits.
+The terminal is a real pseudo-terminal drawn with xterm.js, in a tab of the Harness pane. Use it for a plain shell in your project's folder, or to see an agent's own terminal UI instead of the chat. The processes run under a background terminal daemon, not under the window, so a terminal keeps running while you move around the app and after Helenite quits.
 
 ## Open it
 
@@ -14,7 +14,7 @@ The terminal is a real pseudo-terminal drawn with xterm.js, in a tab of the Harn
 
 ## Run a shell
 
-**Terminal: New shell** starts your login shell (`$SHELL`, else `/bin/zsh`) in the vault's folder. A shell is not an agent session: it has no session note and gets none of Helenite's tools.
+**Terminal: New shell** starts your login shell (`$SHELL`, else `/bin/zsh`) in the project's folder. A shell is not an agent session: it has no session note and gets none of Helenite's tools.
 
 To have agent sessions open in the terminal instead of the chat, turn off **Open sessions as a chat**. **Terminal: New agent session (no dialog)** starts a session of the default harness without the New session box.
 
@@ -43,21 +43,21 @@ The tab header of an agent session also has **GUI**, **Find in terminal** and **
 
 Terminals and work queue tickets keep running when Helenite quits. To see or stop them:
 
-1. Open **Settings** and switch to **You**.
+1. Open **Settings** and choose **Claude & harnesses**.
 2. Open **Claude & harnesses** and scroll to **Background sessions**.
 3. Click **Stop** beside a row, or **Stop all** under **Stop everything**.
 
-With nothing running, the section says "Nothing is running in the background". From a vault's own settings the rows are read-only, with a button that takes you to **You**.
+With nothing running, the section says "Nothing is running in the background". The daemons serve all projects.
 
 ## Start sessions from the phone
 
-**Start sessions from the phone** keeps `claude remote-control` running for this vault, so the Claude app can start Claude Code sessions here while your Mac is on.
+**Start sessions from the phone** keeps `claude remote-control` running for this project, so the Claude app can start Claude Code sessions here while your Mac is on.
 
 1. In **Settings**, under **Claude & harnesses**, open **Start sessions from the phone**.
-2. Turn on **Let the Claude app start sessions in this vault**. **Status** shows the server's state.
-3. Set **Run in** (**Their own worktree** or **The vault folder**), **At most** (1, 2, 4, 8 or 16 sessions at once) and **Permission mode** (**Ask (default)**, **Accept edits**, **Plan** or **Auto**).
+2. Turn on **Let the Claude app start sessions in this project**. **Status** shows the server's state.
+3. Set **Run in** (**Their own worktree** or **The project folder**), **At most** (1, 2, 4, 8 or 16 sessions at once) and **Permission mode** (**Ask (default)**, **Accept edits**, **Plan** or **Auto**).
 
-The defaults are off, their own worktree, 4 sessions and Ask. Outside a git repository, sessions share the vault folder.
+The defaults are off, their own worktree, 4 sessions and Ask. Outside a git repository, sessions share the project folder.
 
 ## Settings
 

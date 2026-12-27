@@ -102,7 +102,7 @@ await api.net.fetch({
 
 ## Settings
 
-**Settings → Secrets** lists every secret an app or connector declares. Type a value to save it or remove it there. Values are stored in the system keychain, and Helenite never shows a saved value again. Where a secret is shared between vaults, its row also has a **Vaults** setting that says which vaults may use it.
+**Settings → Secrets** lists every secret an app or connector declares. Type a value to save it or remove it there. Values are stored in the system keychain, and Helenite never shows a saved value again. Where a secret is shared between projects, its row also has a **Projects** setting that says which projects may use it.
 
 Jobs have no settings beyond their manifest keys.
 
@@ -110,7 +110,7 @@ Jobs have no settings beyond their manifest keys.
 
 - In the app's current source, nothing starts declared jobs on their schedule. The scheduler (interval and timeout handling, one run at a time per job) exists as code, but the app does not start it. The headless `job` command is wired into the app's binary, but no job runtime is registered for it, so it answers that the app runtime is not available in this build. Treat `jobs` and `agentJobs` as a declaration the user approves, and trigger the work from a view until that changes.
 - The manifest accepts `every` only. Cron expressions and vault-event triggers are not read from `app.md`.
-- A job gets none of the opt-in permissions (camera, any website, folders outside the vault), cannot send a system notification and cannot reveal a file in Finder.
+- A job gets none of the opt-in permissions (camera, any website, folders outside the project), cannot send a system notification and cannot reveal a file in Finder.
 - An agent job can never use `Bash`.
 - There is no way for an app to read a secret's value, and a host dialog field cannot be a secret field.
 - If the system keychain is unavailable, secrets cannot be saved.

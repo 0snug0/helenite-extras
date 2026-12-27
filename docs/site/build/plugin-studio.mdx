@@ -13,7 +13,7 @@ Plugin Studio is a micro-app that gathers what you need to build for Helenite: t
 - It has five pages, as tabs at the top: **Guides**, **Examples**, **Create**, **Check** and **Publish**.
 - Every page, guide, form step and checked project is a screen of its own, so the tab's Back and Forward buttons walk them.
 
-The first time, Helenite asks you to approve what it reads: manifests and code files in the vault, one website (the Hub's list) and your agent session.
+The first time, Helenite asks you to approve what it reads: manifests and code files in the project, one website (the Hub's list) and your agent session.
 
 <Frame caption="Plugin Studio, Create, step 1.">
   <img src="/images/build/plugin-studio-create.png" alt="Plugin Studio, Create, step 1." />
@@ -34,7 +34,7 @@ The first time, Helenite asks you to approve what it reads: manifests and code f
 3. For a kind you picked, give its name and purpose, then the details it needs: for a plugin, who it is for, where it runs, what it adds and its settings; for an app, how it is built and where it shows.
 4. On the last step choose **Quick Create** to hand the brief to your agent session now, or **+ Work Queue** to file it as an initiative that is designed and built in the background.
 
-Without an agent, copy the command the form shows and run it in the vault's folder. It uses [create-helenite](/build/create). Projects land here:
+Without an agent, copy the command the form shows and run it in the project's folder. It uses [create-helenite](/build/create). Projects land here:
 
 | Kind | Where |
 |---|---|
@@ -44,7 +44,7 @@ Without an agent, copy the command the form shows and run it in the vault's fold
 
 ## Check a project
 
-**Check** runs the [design check](/build/design-check) on the vault's projects and shows, file by file and line by line, where one drifts from the design system. Each finding says what to use instead and opens it in the Design System app. It reads the apps in `Apps/` and the projects in `Projects/`.
+**Check** runs the [design check](/build/design-check) on the project's projects and shows, file by file and line by line, where one drifts from the design system. Each finding says what to use instead and opens it in the Design System app. It reads the apps in `Apps/` and the projects in `Projects/`.
 
 ## Publish to the Community Hub
 
@@ -72,8 +72,8 @@ Plugin Studio has no settings. Its permissions are fixed by its manifest: it rea
 
 ## Limits
 
-- It writes nothing in the vault. Your agent, or the command you run, creates the files.
-- It cannot read the vault's config folder, so a theme installed under `.helenite/themes/` is checked from a terminal instead.
+- It writes nothing in the project. Your agent, or the command you run, creates the files.
+- It cannot read the project's config folder, so a theme installed under `.helenite/themes/` is checked from a terminal instead.
 - Create's two buttons need an agent session. See [Start an agent session](/start/first-agent).
 - The check reads code as text, so it misses what is built at run time.
 

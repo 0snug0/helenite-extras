@@ -1,6 +1,6 @@
-# Vault apps
+# Project apps
 
-A vault app is a small app that lives in a vault, as a folder of plain files: a manifest, ES modules and CSS. Helenite runs each view in a sandboxed frame and gives it a capability `api` for the vault, storage, the network and the workspace, limited to what its manifest declares and the user approved. Use an app when you want a dashboard or tool inside a vault that is safe to share; use a plugin when you need the whole Obsidian API.
+A project app is a small app that lives in a project, as a folder of plain files: a manifest, ES modules and CSS. Helenite runs each view in a sandboxed frame and gives it a capability `api` for the project, storage, the network and the workspace, limited to what its manifest declares and the user approved. Use an app when you want a dashboard or tool inside a project that is safe to share; use a plugin when you need the whole Obsidian API.
 
 Start from the template: `node packages/create-helenite/bin.mjs my-app --template app --name "My App"`. It writes `app.md`, `view.js`, `view.css` and `ui-kit.js`.
 
@@ -19,16 +19,16 @@ Helenite finds every folder under `<vault>/Apps` with an `app.md` and watches it
 
 ### More app folders
 
-A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`):
+A project can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the project's config folder (`.helenite/`):
 
 ```json
 { "folders": ["extras/Apps"] }
 ```
 
-Each listed folder is scanned the same way as `Apps/`: one level deep, every subfolder with an `app.md`. Nothing outside `Apps/` is scanned unless it is listed. The helenite repository lists `extras/Apps`, so the apps of helenite-extras show up there from the submodule, and the same folder is `Apps/` when helenite-extras is opened as a vault on its own: no copies.
+Each listed folder is scanned the same way as `Apps/`: one level deep, every subfolder with an `app.md`. Nothing outside `Apps/` is scanned unless it is listed. The helenite repository lists `extras/Apps`, so the apps of helenite-extras show up there from the submodule, and the same folder is `Apps/` when helenite-extras is opened as a project on its own: no copies.
 
-- A listed folder must be a vault-relative path whose real path (symlinks followed) is inside the vault. An absolute path, one with `..` that climbs out, a hidden folder, or a link that leads outside the vault is refused, with an error in the Apps pane.
-- An app folder under `Apps/` or a listed folder may be a symlink, followed only when it resolves inside the vault. Saving a file where a linked app really lives reloads it.
+- A listed folder must be a vault-relative path whose real path (symlinks followed) is inside the project. An absolute path, one with `..` that climbs out, a hidden folder, or a link that leads outside the project is refused, with an error in the Apps pane.
+- An app folder under `Apps/` or a listed folder may be a symlink, followed only when it resolves inside the project. Saving a file where a linked app really lives reloads it.
 - Two apps with the same id: the one in `Apps/` (or in the folder listed first) loads, the other is reported as `duplicate app id <id>: … is skipped`.
 - Approvals and secrets are filed per folder. An app from `Apps/` keeps `<vault>/<id>`; one from a listed folder is filed as `<vault>/<id>@<folder>`, so an app that takes the same id from another folder is asked again and never sees another app's keys. Per-app storage (`.helenite/apps/<id>`) is by id.
 - The Apps pane tags an app from a listed folder with that folder, and "App info" shows its path. Embeds and deep links name the app by id, wherever it lives.
@@ -66,10 +66,10 @@ What it does, for people reading the note.
 | `id` | Lowercase letters, digits and hyphens, starting with a letter (`^[a-z][a-z0-9-]{1,40}$`). |
 | `name`, `version`, `description` | Shown to the user. |
 | `views` | At least one, each with an `id`, a `title` and an `icon`. `entry` (default `view.js`) and `style` are paths inside the app folder; `placement` is any of `tab`, `embed`, `sidebar`, `dock` (default `[tab]`). |
-| `theme` | `inherit` (default) or `isolate`: whether the frame loads the user's theme and snippets ([themes.md](./themes.md#what-reaches-vault-apps)). Anything else is an error. |
+| `theme` | `inherit` (default) or `isolate`: whether the frame loads the user's theme and snippets ([themes.md](./themes.md#what-reaches-project-apps)). Anything else is an error. |
 | `net` | Bare origins (`https://host:port`) the app may fetch from, matched exactly. |
 | `embeds` | Exact `https` origins whose pages the app may show in an `<iframe>`, such as `["https://www.youtube-nocookie.com"]` ([Showing a web site](#showing-a-web-site)). No `http`, wildcard or path. |
-| `vault.read`, `vault.write` | Globs of vault paths the app may read and write. |
+| `vault.read`, `vault.write` | Globs of project paths the app may read and write. |
 | `secrets` | Names in UPPER_SNAKE, each bound to `hosts` from `net`: the only places the value is ever sent. |
 | `settings` | Values the app reads from `api.settings`, each with a `default` and a `label`. |
 | `connectors`, `data` | Connector ids and data contract ids the app uses through `api.connectors.<id>` and `api.data`. |
@@ -80,7 +80,7 @@ What it does, for people reading the note.
 | `jobs` | [Background jobs](#background-jobs): `id`, `entry`, `every` (`30s`, `15m`, `2h`, `1d`), `timeout` (`120s` when left out). |
 | `agentJobs` | Headless agent runs. Declared and shown in the permission prompt, but Helenite does not run them yet. |
 | `trust` | Only `sandboxed` is supported. |
-| `provides`, `uses` | Links to other apps in the vault: files and code the app shares, and what it takes from others ([Links between apps](#links-between-apps)). |
+| `provides`, `uses` | Links to other apps in the project: files and code the app shares, and what it takes from others ([Links between apps](#links-between-apps)). |
 
 ### Links between apps
 
@@ -114,7 +114,7 @@ uses:
 
 | Key | Meaning |
 | --- | --- |
-| `provides.files.<name>` | A vault JSON file the app owns. `path` is vault-relative, ends in `.json`, with no glob and no `..`. `schema` is a JSON Schema file inside the app, in the same subset as agent-job schemas (`type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `anyOf`). `write` is `owner` (the default: only this app writes), `shared` (this app and every app that uses it) or `outside` (no app writes; a script does). |
+| `provides.files.<name>` | A project JSON file the app owns. `path` is vault-relative, ends in `.json`, with no glob and no `..`. `schema` is a JSON Schema file inside the app, in the same subset as agent-job schemas (`type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `anyOf`). `write` is `owner` (the default: only this app writes), `shared` (this app and every app that uses it) or `outside` (no app writes; a script does). |
 | `provides.api.<name>` | A code package in the app's folder (`package`, a folder with a `package.json` that has a `name`), plus the `net` origins and `secrets` (same form as top-level `secrets`, bound to hosts in this `net`) it needs. |
 | `uses.files`, `uses.api` | Contracts of other apps, named `<app>.<name>`. |
 | `uses.opens` | App ids it may open with `api.workspace.openApp`. An app may always open itself. |
@@ -168,7 +168,7 @@ const result = await api.apps.call("downloads", "request", { title: "Heat", year
 - **Nesting:** a service may call other apps, at most 3 calls deep. A call back into an app already in the chain is refused, so two apps cannot loop.
 - **Errors** reject with `err.code`: `not-granted`, `not-installed`, `invalid-args`, `invalid-result`, `timeout` or `failed` (the handler threw; its message is kept). The caller decides what to show.
 
-**Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the vault's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the vault root. A consumer depends on the package by name with `"*"` (`"@vault/downloads-api": "*"`): npm has no `workspace:*`.
+**Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the project's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the project root. A consumer depends on the package by name with `"*"` (`"@vault/downloads-api": "*"`): npm has no `workspace:*`.
 
 The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `embeds`, `vault`, `secrets`, `connectors`, `data`, `agent`, `pictures`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again.
 
@@ -191,9 +191,9 @@ export default async function run(api, { log, job }) {
 }
 ```
 
-- **When it runs.** While Helenite is open and has the vault loaded, every `every`, counted from the end of the last run. The first run comes one interval after the vault opened (or the app was approved), not at once, and a run missed while Helenite was closed is not made up for: a job with `every: 1d` runs only if Helenite stays open that long. A job without `every` does not run by itself.
+- **When it runs.** While Helenite is open and has the project loaded, every `every`, counted from the end of the last run. The first run comes one interval after the project opened (or the app was approved), not at once, and a run missed while Helenite was closed is not made up for: a job with `every: 1d` runs only if Helenite stays open that long. A job without `every` does not run by itself.
 - **Only when approved.** Nothing runs until the user approved the app's permissions, which list its jobs. A change to them (a new `every` is one) stops the jobs until the user approved it. Denying the app stops a run that is going.
-- **One at a time.** A job never overlaps itself, and a vault open in two windows runs it once. A run that passes its `timeout` is stopped, and the next one starts afresh.
+- **One at a time.** A job never overlaps itself, and a project open in two windows runs it once. A run that passes its `timeout` is stopped, and the next one starts afresh.
 - **Where it runs.** In a hidden, sandboxed window of its own, like a [service](#runtime-calls), with the app's `api`, permissions and `api.store`. There is no page to draw on, and none of the [opt-in permissions](#opt-in-permissions). `api.settings` is read again for each run, and `api.view.placement` is `job`. Calls made after the run ended are refused, so `await` everything.
 - **Between runs.** A job that runs every 5 minutes or more often keeps its window, so module variables may still be there on the next run, or may not: keep what matters in `api.store`. Other jobs get a new window for each run.
 - **New code.** A rebuild, a reload or a changed file is used from the next run on.
@@ -257,7 +257,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.inbox.set(items)` | `inbox: { kinds }`; replaces the app's own items in the user's inbox (publisher `app:<id>`): `[{ id, kind, title, sub?, tone?, toneLabel?, tag?, created?, params? }]`, at most 200. An item whose `kind` is not declared is refused (`undeclared-kind`); an app cannot set another publisher's items. They are kept until it sets them again or the app is gone. Open in the inbox comes back to the app through `api.view.onNavigate` with the item's `params`. |
 | `api.inbox.list()`, `api.inbox.open(id)`, `api.inbox.onChange(cb)` | `inbox: { kinds }`; `list()` gives only the app's own items and the questions of sessions it started; `open(id)` opens one (a question in the answer dialog); `onChange(cb)` returns an unsubscribe. |
 | `api.workspace.openInbox()` | `inbox: { kinds }`; opens the Inbox view cut down to this app's items (no other filter). |
-| `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#vault-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
+| `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#project-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
 
 Every call is a message to the host, checked against the manifest in the main process. A refused call rejects with an error. The frame-side api is `packages/apps-runtime/src/sandbox/api.js`, and the checks are in `packages/apps-runtime/src/main/broker.ts`.
 
@@ -272,7 +272,7 @@ img.src = URL.createObjectURL(new Blob([bytes], { type }));
 
 - **The description** is text of at most 20,000 characters. The agent that reads it has the picture tool and nothing else. A picture made with any file the app did not give in `images`, such as one the description names, is withheld (`failed`).
 - **`saveTo`** is a path inside `vault.write` ending in `.jpg`, `.jpeg`, `.png` or `.webp`. The picture is written there, replacing what is there, even when the view has closed meanwhile: look for the file when the app opens again. It is not converted, so go by `type` (`image/jpeg`, `image/png` or `image/webp`) and not by the extension. `saved` is `true` once it was written; when writing fails you still get the picture, with `saved: false`.
-- **`images`** is a list of vault paths inside `vault.read`: pictures to copy people and items from. Each must be a PNG, JPEG or WebP by its content, at most 10 MB. Everything is checked before the run, and Antigravity gets copies with plain names, never a vault path. Say in the description what to take from which ("the woman in the first picture"). See [Copying from earlier pictures](#copying-from-earlier-pictures).
+- **`images`** is a list of project paths inside `vault.read`: pictures to copy people and items from. Each must be a PNG, JPEG or WebP by its content, at most 10 MB. Everything is checked before the run, and Antigravity gets copies with plain names, never a project path. Say in the description what to take from which ("the woman in the first picture"). See [Copying from earlier pictures](#copying-from-earlier-pictures).
 - **It takes a while**, usually under a minute and at most 4 minutes, and is never tried again by itself. Quitting Helenite ends it. The conversation stays in the user's Antigravity history.
 
 | `err.code` | When |
@@ -321,7 +321,7 @@ One app can have many pages. The host gives a view string params, and the app de
 
   Keys are a letter then up to 40 letters, digits, `_` and `-`; values are 1 to 200 characters of `[\w.:/-]`; at most 10 params. `view` and `height` are the embed's own options and never params. Anything that does not fit is dropped, not an error (`packages/apps-runtime/src/host/embed.ts`).
 
-A deep link is a request from whoever wrote the note or called `openApp`, so an app must treat params as read-only input: open a page, focus or highlight an item, never change a service or the vault because of them.
+A deep link is a request from whoever wrote the note or called `openApp`, so an app must treat params as read-only input: open a page, focus or highlight an item, never change a service or the project because of them.
 
 Every `openApp(id, { params })` on an open tab is forwarded to the app, even with the same params as last time (the user may have navigated inside the app since); a call without `params` only reveals the tab. The tab does not remember the params: after the frame has them they are dropped from its saved state, so a restored tab reopens on the page the app itself remembers (the shell keeps it per placement as `shell:last:<placement>`; embeds do not touch it).
 
@@ -352,7 +352,7 @@ The multi-page shell (a nav bar, one pane per page kept alive, an error pane wit
 
 A lifted frame can draw anything, so the host keeps it from passing for Helenite. It draws its own 32px strip across the top of the window, "From <app name> · <app id>" with the app's icon, and the frame starts below it. The strip is in the host page, outside the frame, so the app cannot cover, hide or restyle it. It goes when the frame is put back or the view closes.
 
-The kit's reference is `packages/ui-kit/README.md`, and the parts are in [docs/design-system/README.md](../design-system/README.md#vault-apps).
+The kit's reference is `packages/ui-kit/README.md`, and the parts are in [docs/design-system/README.md](../design-system/README.md#project-apps).
 
 ## The sandbox
 
@@ -378,7 +378,7 @@ The policy is built in `packages/apps-runtime/src/host/frame.ts`. Background job
 | Print, save a file | `api.ui.print`, `api.ui.saveFile` |
 | Tell the user something while they are in another program | `api.ui.systemNotification` (the `notifications` permission) |
 | Copy text or a PNG image, open a link | `api.ui.copy`, any `<a href="https://…">`, `window.open(webLink)` on a click, `api.workspace.openUrl` |
-| Images, PDFs and other binary files in the vault | `api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs |
+| Images, PDFs and other binary files in the project | `api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs |
 | Images, PDFs and other binary downloads | `api.net.fetch({ url, as: "bytes" })` resolves a `Uint8Array`, up to 10 MB |
 | Storage | `api.store` |
 | Your own font files | `@font-face { src: url("./fonts/mine.woff2") }` ([below](#fonts-and-web-workers)) |
@@ -446,7 +446,7 @@ permissions: [camera, microphone]
 | `popups` | open web pages without a click | `window.open` |
 | `storage` | keep data in browser storage, separate for each app | `localStorage`, IndexedDB |
 | `eval` | run code it builds from text | `eval`, `new Function` |
-| `folders` | open a folder outside the vault that the user picks | `api.files.pickFolder()`, then `list`, `read`, `write` |
+| `folders` | open a folder outside the project that the user picks | `api.files.pickFolder()`, then `list`, `read`, `write` |
 
 `api.permissions.query(name)` answers `"granted"`, `"denied"` or `"prompt"` without asking; `api.permissions.request(name)` asks. Allowing one reloads the view (not for `clipboard`, `notifications`, `popups` and `folders`), so ask early or keep what the user typed in `api.store`. Never available: Helenite's own window, Node, and another app's data.
 
@@ -460,7 +460,7 @@ if (!sent) api.ui.notice("Water the ferns"); // Helenite is in front, so nothing
 
 - The first line is always `<App name>: <title>`. `title` is 1 to 80 characters; `body` is optional, up to 200, and may run over several lines. The icon is Helenite's.
 - It resolves `true` when shown and `false` while a Helenite window has focus. At most 5 a minute per app.
-- Clicking it brings Helenite forward, shows the vault and opens the app.
+- Clicking it brings Helenite forward, shows the project and opens the app.
 - Only an open app view can send one, not a job or a service. If macOS has notifications turned off for Helenite, nothing appears and the app cannot tell.
 - Errors (`err.code`): `denied`, `invalid-spec`, `notification-rate`, `unavailable`.
 

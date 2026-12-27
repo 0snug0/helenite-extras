@@ -1,6 +1,6 @@
 # Code rules
 
-Helenite's code is written as modules. These rules apply everywhere Helenite code lives: the app, its plugins, this repository, and every plugin, theme and vault app made with `create-helenite`.
+Helenite's code is written as modules. These rules apply everywhere Helenite code lives: the app, its plugins, this repository, and every plugin, theme and project app made with `create-helenite`.
 
 ## The rules
 
@@ -24,6 +24,6 @@ To change a rule, change `rules/code-rules.json` once. `MAX_LINES=300 node scrip
 ## Splitting a file that is too long
 
 - CSS: split into numbered parts (`06a-…`, `06b-…`); the build concatenates them in name order.
-- A vault app: put each page in `src/pages/`, shared helpers in `src/lib/`, and keep `App` to the shell and routing.
+- A project app: put each page in `src/pages/`, shared helpers in `src/lib/`, and keep `App` to the shell and routing.
 - A generated file over the limit is fine; split the source it comes from if that is over the limit.
-- A build whose output lands in a vault writes that first line itself, as the `create-helenite` templates do (`banner` in `vite.config.mjs` and `build.mjs`). A project made before they did needs the same line added.
+- A build whose output lands in a project writes that first line itself, as the `create-helenite` templates do (`banner` in `vite.config.mjs` and `build.mjs`). A project made before they did needs the same line added.

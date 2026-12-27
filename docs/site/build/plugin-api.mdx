@@ -101,7 +101,7 @@ A filter has `sources` (`chat`, `ticket`, `agent`, `app`), `ticketIds`, `agentId
 | `name`, `version`, `description`, `author` | Shown in Settings. Command names are prefixed with `name` |
 | `helenite` | A version range, or an object with `version`, `settings`, `accounts` and `inbox` |
 | `helenite.version` | `0.1.0` (exact), `>=0.1.0`, or a caret range such as `^0.1.0`. Outside the range, the plugin is not loaded |
-| `helenite.settings` | Which settings keys a vault may override: each `global`, `overridable` or `vault`; `"*"` sets the default |
+| `helenite.settings` | Which settings keys a project may override: each `global`, `overridable` or `vault`; `"*"` sets the default |
 | `helenite.accounts` | An account type the plugin adds, with a second entry script |
 | `helenite.inbox` | `{ kinds: [...] }`: the kinds of item the plugin may publish to the Inbox |
 | `permissions` | `fs:vault`, `net:` and a host, `shell`, `agent:tools` |

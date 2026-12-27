@@ -17,7 +17,7 @@ Helenite has no phone app today, so "phone" means the layout is ready for one.
 | `main` | A tab, a split, a popout window | Wide, unless split narrow | The wide layout |
 | `sidebar` (`side`: `left` or `right`) | A side panel | About 300px wide, tall | The whole view, rearranged |
 | `bottom` | The bottom dock | Wide, short | The wide layout, scrolling |
-| `embed` | A vault app inside a note | The note's width, the app's own height | The layout that fits, or a widget |
+| `embed` | A project app inside a note | The note's width, the app's own height | The layout that fits, or a widget |
 
 ## Responsive layouts
 
@@ -55,7 +55,7 @@ class FilmsView extends ItemView {
 
 The default formats are `narrow` (below 480px), `medium` and `wide` (from 760px), and `formats` names your own. `render` runs only when the format changes (and on `redraw()`, for new data), not on every pixel. A redraw replaces what it drew, so keep what the user typed, selected or opened in your own state and draw from it. Options: [the part reference](../design-system/README.md#uiresponsive-uiwatchformat-uicolumngrid).
 
-A vault app uses the same parts from `ui-kit.js`: `responsive(root, { render })`. An `app-vite` app has `useFormat()` (Preact) or `watchFormat` from `./helenite/`.
+A project app uses the same parts from `ui-kit.js`: `responsive(root, { render })`. An `app-vite` app has `useFormat()` (Preact) or `watchFormat` from `./helenite/`.
 
 ## Ask which pane the view is in
 
@@ -135,7 +135,7 @@ The core Work queue plugin shows both apart: the full board at any width, with i
 
 A widget is a small view designed size by size, for a side panel or a note, that opens the full view on a click. Sizes are Small (about 300 × 160px, one thing at a glance), Medium (about 300 × 280px, plus one table or chart) and Large (the whole side panel, with tabs). It is built from what Helenite has today:
 
-| You want | Vault app | Plugin |
+| You want | Project app | Plugin |
 | --- | --- | --- |
 | A widget in the side panel | A second view in `app.md` (`id: widget`, `placement: [sidebar, embed]`) | A second view type opened in the right sidebar, with a command to add it |
 | A sized widget in a note | The `helenite-app <id>` fence with `view: widget`, `size:`, `height:` | A code block, with the size and options in its body |
@@ -147,7 +147,7 @@ A widget is a small view designed size by size, for a side panel or a note, that
 
 The rules for designing one and the recipes are in the agent skill's [widgets.md](../../packages/helenite-cc/skills/helenite-plugin-creator/widgets.md).
 
-## Vault apps
+## Project apps
 
 An app's frame is told its placement, not the side: `paneContext` and `watchPane` from `ui-kit.js` give the same `Pane`, with `side: null`. A reactive app lists them all in the manifest (`placement: [tab, sidebar, embed]`, see [vault-apps.md](./vault-apps.md)).
 

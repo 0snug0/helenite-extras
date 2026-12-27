@@ -25,7 +25,7 @@ There are five kinds:
 | Kind | Fields | Fires when |
 | --- | --- | --- |
 | **On schedule** | **Daily at** (`09:30`), **Every** (`6h`), **Cron** (`0 9 * * 1-5`), **Missed runs** | The time comes. Set at least one of the three; with several, the soonest wins. |
-| **File in its project** | **Files** (a glob such as `Inbox/**`), **When** (**Created**, **Changed**, **Deleted** or **Renamed**) | A matching file in the agent's vault changes that way. |
+| **File in its project** | **Files** (a glob such as `Inbox/**`), **When** (**Created**, **Changed**, **Deleted** or **Renamed**) | A matching file in the agent's project changes that way. |
 | **Ticket status** | **Moves to** | A work queue ticket moves to that status: `backlog`, `ready`, `preparing`, `eng-ready`, `doing`, `testing`, `review`, `done` or `dropped`. |
 | **Session ends** | **Agent** | A session of the agent you pick ends. |
 | **Helenite starts** | none | The app opens. |
@@ -75,7 +75,7 @@ It is always one catch-up run, however many times were missed.
 
 ## Pause triggers
 
-- **Pause all triggers** stops every agent's triggers. It is in the Agent manager, and in **Settings**, **Agents**, under **You**. **Run now** still works.
+- **Pause all triggers** stops every agent's triggers. It is in the Agent manager, and in **Settings**, **Agents**. **Run now** still works.
 - An agent that reaches its hourly cap is paused on its own. You get a notice, and its page shows "Its triggers are paused: they reached the hourly cap." with **Resume**.
 
 ## Why a trigger did not start a run
@@ -106,8 +106,8 @@ A scheduled run that could not start is said out loud in a notice.
 - Triggers need Helenite open. Nothing runs them in the background when the app is closed.
 - An agent has at most 20 triggers.
 - An agent on a local model cannot have triggers.
-- A schedule on an agent with no **Vault** waits until you pick one. The Inbox shows it as **Needs a project**.
-- A file trigger watches the agent's own vault only.
+- A schedule on an agent with no **Project** waits until you pick one. The Inbox shows it as **Needs a project**.
+- A file trigger watches the agent's own project only.
 
 ## Related
 

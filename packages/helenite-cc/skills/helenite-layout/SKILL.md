@@ -5,10 +5,10 @@ description: Helenite workspace and dock layout, per-vault layouts, and the tool
 
 # Workspace and layout
 
-Helenite follows the Obsidian workspace model: a centre editor area (tabs and splits), a left sidebar, a right sidebar and a bottom dock (terminals). **Layout is per vault**: a change made in a vault does not affect Home.
+Helenite follows the Obsidian workspace model: a centre editor area (tabs and splits), a left sidebar, a right sidebar and a bottom dock (terminals). **Layout is per project**: a change made in one project does not affect the others.
 
 Tools (all `mcp__helenite__*`):
-- `helenite_context`: the vault, layout tree, enabled plugins and apps (with scopes), and the active view. Call it first when a request depends on the current state.
+- `helenite_context`: the project, layout tree, enabled plugins and apps (with scopes), and the active view. Call it first when a request depends on the current state.
 - `workspace_open`: `{kind: file|view|app, path|viewType|appId, dock?: center|left|right|bottom, split?: none|vertical|horizontal, newTab?}`. `kind` is always required; an app opens in your session's own check tab, as with `app_open`; adding `url` opens that web page in the built-in browser instead (only when agents may use the browser).
 - `workspace_layout`: no arguments returns the layout tree; `patch` changes it.
 - `view_screenshot`: look at a leaf or dock to verify the result.
