@@ -1154,6 +1154,11 @@ export const GUIDES = [
 									"A `title` or an icon button's `aria-label`, which an app frame and the host show as Helenite's tooltip; `showTooltip` from `@helenite/ui-kit` for a label at a place; `setTooltip` in a plugin"
 								],
 								[
+									"`words`",
+									"“vault” in a label, sentence or manifest name or description (not an id, a path, a log call or “Obsidian vault”)",
+									"“project”, the project's name or “All projects”"
+								],
+								[
 									"`projects`",
 									"A switch between projects built by hand: a segmented control or dropdown whose options are the old words (\"All vaults\", or two of \"You\", \"Yours\", \"This vault\", \"This project\", \"All projects\"), a toggle named with one, or a call to the retired `ui.settings.scopeBar`",
 									"`ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest with `ui.settings.saves`, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something"

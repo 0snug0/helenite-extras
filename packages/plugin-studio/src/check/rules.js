@@ -4,7 +4,7 @@
 import { CLASSES, PARTS, PREFIXES, TOKENS, VARIABLES } from "./data.js";
 import { ownNames, subject } from "./css.js";
 
-export const RULES = ["colour", "spacing", "radius", "font", "control", "restyle", "window-width", "unknown", "root-var", "part-colour", "obsidian-class", "back", "tooltip", "projects", "ignore"];
+export const RULES = ["colour", "spacing", "radius", "font", "control", "restyle", "window-width", "unknown", "root-var", "part-colour", "obsidian-class", "back", "tooltip", "projects", "words", "ignore"];
 
 /** Overriding variables is a theme's job: only these are checked in one. */
 export const THEME_RULES = ["unknown", "root-var", "part-colour", "obsidian-class"];
@@ -39,14 +39,14 @@ function named(name, kind, options = "") {
 	const o = options && `(${options})`;
 	if (kind === "plugin") return `ui.${name}${o}`;
 	if (kind === "app") return `${name}${o} from ./ui-kit.js`;
-	return `ui.${name}${o} in a plugin, ${name} from ./ui-kit.js in a vault app`;
+	return `ui.${name}${o} in a plugin, ${name} from ./ui-kit.js in a project app`;
 }
 const part = (name, kind, options) => ({ text: `Use ${named(name, kind, options)}`, ds: sectionPage(PARTS[name]) });
 function modal(kind, name) {
 	const app = "api.ui.modal(…), or frameDialog from ./ui-kit.js";
 	if (kind === "app") return { text: `Use ${app}`, ds: sectionPage("frame-dialog") };
 	const plugin = `ui.${name}(…)`;
-	return { text: kind === "plugin" ? `Use ${plugin}` : `Use ${plugin} in a plugin; ${app} in a vault app`, ds: sectionPage(PARTS[name]) };
+	return { text: kind === "plugin" ? `Use ${plugin}` : `Use ${plugin} in a plugin; ${app} in a project app`, ds: sectionPage(PARTS[name]) };
 }
 
 export const CONTROLS = ["button", "input", "select", "textarea", "table", "dialog"];

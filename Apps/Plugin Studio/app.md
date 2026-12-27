@@ -3,7 +3,7 @@ helenite-app: 1
 id: plugin-studio
 name: "Plugin Studio"
 version: 0.3.0
-description: "Guides, copyable examples, a form that makes a new Helenite plugin, vault app or theme, publishing to the Community Hub, and a design-system check that reads your projects' code (CSS, JavaScript, TypeScript, manifests), linked to the Design System app."
+description: "Guides, copyable examples, a form that makes a new Helenite plugin, project app or theme, publishing to the Community Hub, and a design-system check that reads your projects' code (CSS, JavaScript, TypeScript, manifests), linked to the Design System app."
 theme: inherit
 # Create hands its brief to your agent session (api.agent.ask). The app writes nothing in the vault.
 agent: true

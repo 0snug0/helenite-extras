@@ -9,7 +9,7 @@ import { Kit } from "../kit.jsx";
 
 const KINDS = [
 	{ value: "plugin", text: "Plugins" },
-	{ value: "app", text: "Vault apps" },
+	{ value: "app", text: "Project apps" },
 	{ value: "theme", text: "Themes" },
 ];
 const kindOf = (k) => (KINDS.some((o) => o.value === k) ? k : "plugin");
@@ -39,7 +39,7 @@ export default function Examples({ api, params, go, open }) {
 		}
 		for (const e of shown) {
 			const c = card(page, { title: e.title });
-			statusText(c.head, e.derived ? `From ${e.guideTitle}, as a vault app` : `From ${e.guideTitle}`, "muted");
+			statusText(c.head, e.derived ? `From ${e.guideTitle}, as a project app` : `From ${e.guideTitle}`, "muted");
 			snippet(c.body, e.code, { label: "Example", title: langName(e.lang) });
 			designLinks(c.footer, e.links, { api });
 			const read = button(c.footer, { text: "Read in guide", icon: "book-open", variant: "link", onClick: () => open("guides", { guide: e.guide, section: e.section }) });

@@ -3,7 +3,7 @@ helenite-app: 1
 id: home
 name: Work Home
 version: 0.1.0
-description: "A work vault's home page: today's schedule with Prep, follow-ups to send, email to triage, customers met and the weekly review, from the vault's notes."
+description: "A work project's home page: today's schedule with Prep, follow-ups to send, email to triage, customers met and the weekly review, from the project's notes."
 theme: inherit
 views:
   - id: main
@@ -69,7 +69,7 @@ settings:
   partnerDomains: { default: "", label: "Partners' email domains, comma-separated (a meeting with only them is a Partner meeting)" }
   customerColumns: { default: "", label: "Extra Customers columns, as field:label pairs separated by commas" }
   chatLabel: { default: "Slack", label: "What chat drafts are called" }
-  bridgeHelp: { default: "Install the Work Bridge plugin in this vault and turn it on in Settings, Community plugins. It serves the requests in System/Requests.", label: "How to start Work Bridge (shown when it is not running)" }
+  bridgeHelp: { default: "Install the Work Bridge plugin in this project and turn it on in Settings, Community plugins. It serves the requests in System/Requests.", label: "How to start Work Bridge (shown when it is not running)" }
 ---
 # Work Home
 

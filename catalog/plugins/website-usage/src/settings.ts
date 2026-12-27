@@ -39,7 +39,7 @@ export class UsageSettingTab extends PluginSettingTab {
     ui.button(del.controlEl, { text: 'Delete…', variant: 'danger', onClick: () => this.deleteAll() });
 
     const setup = ui.settings.section(el, 'Set up the extension');
-    for (const [i, step] of ['Install the Helenite usage tracker extension in Chrome (load it unpacked from browser-extensions/usage-tracker/dist).', 'Open its options and pick this vault\'s “Website Usage” folder when Chrome asks.', 'Browse as usual. This page and the Website usage view fill in as events are written.'].entries()) {
+    for (const [i, step] of ['Install the Helenite usage tracker extension in Chrome (load it unpacked from browser-extensions/usage-tracker/dist).', 'Open its options and pick this project\'s “Website Usage” folder when Chrome asks.', 'Browse as usual. This page and the Website usage view fill in as events are written.'].entries()) {
       new ui.settings.row(setup).setName(`${i + 1}. ${step}`);
     }
     el.scrollTop = top;

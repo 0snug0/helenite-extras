@@ -56,7 +56,7 @@ class LetterboxdSettingTab extends PluginSettingTab {
     this.containerEl.empty();
     new ui.settings.row(this.containerEl)
       .setName('Account label')
-      .setDesc('The Letterboxd account to read, exactly as listed in Settings, Accounts. The vault must be granted "Read diary" on it.')
+      .setDesc('The Letterboxd account to read, exactly as listed in Settings, Accounts. The project must be granted "Read diary" on it.')
       .addText((t) => t.setPlaceholder('Letterboxd (me)').setValue(this.plugin.settings.accountLabel).onChange(async (v) => {
         this.plugin.settings.accountLabel = v;
         await this.plugin.saveData(this.plugin.settings);

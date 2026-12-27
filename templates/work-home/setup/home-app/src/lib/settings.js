@@ -54,7 +54,7 @@ export const DEFAULTS = {
 	// optional sections and words
 	customerColumns: "",
 	chatLabel: "Slack",
-	bridgeHelp: "Install the Work Bridge plugin in this vault and turn it on in Settings, Community plugins. It serves the requests in System/Requests.",
+	bridgeHelp: "Install the Work Bridge plugin in this project and turn it on in Settings, Community plugins. It serves the requests in System/Requests.",
 };
 
 /** The settings in effect: the defaults with the vault's values over them (an empty value keeps the default). */

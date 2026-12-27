@@ -15,6 +15,7 @@ const { check, kindOf, wanted, sources, RULES } = await mod('index.js');
 const data = await mod('data.js');
 
 const run = (path, text, kind = 'app') => check({ kind, files: [{ path, text }] });
+const projectRule = (f) => f.startsWith('projects');
 /** `rule@line` of each finding. */
 const found = (path, text, kind) => run(path, text, kind).findings.map((f) => `${f.rule}@${f.line}`);
 const css = (text, kind) => found('view.css', text, kind);
@@ -529,16 +530,17 @@ test('projects: a switch between projects built by hand fails, and the finding n
     'new Setting(el).setName("All vaults").setDesc("x").addToggle((t) => t.setValue(true));',
     'ui.settings.scopeBar(el, { editingDefaults: false, onChange });',
   ];
-  assert.deepEqual(js(lists.join('\n'), 'plugin'), lists.map((_, i) => `projects@${i + 1}`));
-  const use = (code, kind = 'plugin') => only('view.js', code, kind).use;
+  assert.deepEqual(js(lists.join('\n'), 'plugin').filter(projectRule), lists.map((_, i) => `projects@${i + 1}`));
+  const one = (code, kind = 'plugin') => { const all = run('view.js', code, kind).findings.filter((f) => f.rule === 'projects'); assert.equal(all.length, 1); return all[0]; };
+  const use = (code, kind) => one(code, kind).use;
   assert.match(use(lists[2]).text, /ui\.projectFilter/);
   assert.deepEqual(use(lists[2]).ds, { page: 'components', section: 'project-filter' });
   assert.match(use(lists[2], 'app').text, /projectFilter from \.\/ui-kit\.js/);
   assert.match(use(lists[0]).text, /helenite\.settings/);
   assert.match(use(lists[3]).text, /ui\.settings\.vaultScope/);
   assert.match(use(lists[7]).text, /ui\.settings\.vaultScope/);
-  assert.match(only('view.js', lists[8], 'plugin').message, /retired/);
-  assert.deepEqual(found('view.jsx', 'const F = () => <Segmented options={[{ value: "a", text: "This vault" }, { value: "b", text: "All vaults" }]} />;'), ['projects@1']);
+  assert.match(one(lists[8]).message, /retired/);
+  assert.deepEqual(found('view.jsx', 'const F = () => <Segmented options={[{ value: "a", text: "This vault" }, { value: "b", text: "All vaults" }]} />;').filter(projectRule), ['projects@1']);
 });
 
 test('projects: the parts, one such word among others, a choice list, other names and one kept with a reason pass', () => {
@@ -559,5 +561,16 @@ test('projects: the parts, one such word among others, a choice list, other name
     'this.scopeBar(el);',
     '// hel-ignore projects: it picks where a file is saved, not what is shown',
     'ui.dropdown(bar, { options: [{ value: "v", text: "This vault" }, { value: "a", text: "All vaults" }] });',
+  ].join('\n'), 'plugin').filter(projectRule), []);
+});
+
+test('words: text people read says project, not vault', () => {
+  assert.deepEqual(js([
+    'new Notice("This vault is closed");', 'row.setName("Vault folder");', 'el.createDiv({ text: `${n} vaults share it` });',
+  ].join('\n'), 'plugin').filter((f) => f.startsWith('words')), ['words@1', 'words@2', 'words@3']);
+  assert.deepEqual(js([
+    'const id = "vault-switcher:open"; const scope = "fs:vault";', 'console.warn("the vault did not load");',
+    'ui.notice("Import your Obsidian vault first");', 'const p = `<vault>/Apps/x`;', 'if (mode === "this vault") run();',
   ].join('\n'), 'plugin'), []);
+  assert.deepEqual(found('manifest.json', '{\n  "id": "vault-x",\n  "description": "Files in your vault."\n}', 'plugin'), ['words@3']);
 });

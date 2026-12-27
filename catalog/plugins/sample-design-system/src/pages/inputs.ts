@@ -38,7 +38,7 @@ export function drawInputs(el: HTMLElement, app: App): () => void {
   const lists = ui.settings.section(el, 'Lists to pick from');
   ui.checkList(ui.field(lists, { label: 'Show kinds', fill: true }).control, {
     options: [
-      { value: 'note', text: 'Notes', detail: 'Markdown files in this vault' },
+      { value: 'note', text: 'Notes', detail: 'Markdown files in this project' },
       { value: 'link', text: 'Links' },
       { value: 'file', text: 'Files', detail: 'Not supported yet', disabled: true },
     ],
