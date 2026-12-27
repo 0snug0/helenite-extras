@@ -1,6 +1,6 @@
 # The design system
 
-Helenite's UI is built from a set of parts: buttons, tables, form controls, modals, settings rows and so on. Plugins get them from the `helenite` module, vault apps from `@helenite/ui-kit`. Use them instead of your own markup: they look right in every theme, carry Obsidian's own classes so theme styles still apply, and handle focus, keyboard and screen readers.
+Helenite's UI is built from a set of parts: buttons, tables, form controls, modals, settings rows and so on. Plugins get them from the `helenite` module, project apps from `@helenite/ui-kit`. Use them instead of your own markup: they look right in every theme, carry Obsidian's own classes so theme styles still apply, and handle focus, keyboard and screen readers.
 
 ```ts
 import { ui } from 'helenite';
@@ -8,13 +8,13 @@ import { ui } from 'helenite';
 ui.button(el, { text: 'Save', variant: 'primary', onClick: save });
 ```
 
-A DataviewJS view (`dv.view`) in a Helenite vault gets them the same way, with `const { ui } = require("helenite");`. Obsidian has no such module.
+A DataviewJS view (`dv.view`) in a Helenite project gets them the same way, with `const { ui } = require("helenite");`. Obsidian has no such module.
 
 Every part is `name(parent, options)` and returns a handle (modals take `app` first and return a promise). The full reference, with every option and handle method, is [docs/design-system/README.md](../design-system/README.md). Every class and `--hel-*` variable is in [STYLING.md](../design-system/STYLING.md).
 
 ## See them live
 
-Open Settings, **Design system**, under **You**. It draws every part, live in the current theme, next to the code that drew it. It is the quickest way to pick a part, and to check a theme ([themes.md](./themes.md)).
+Open Settings, **Design system**. It draws every part, live in the current theme, next to the code that drew it. It is the quickest way to pick a part, and to check a theme ([themes.md](./themes.md)).
 
 ## Which part for what
 
@@ -62,23 +62,23 @@ Open Settings, **Design system**, under **You**. It draws every part, live in th
 | A context menu | `ui.menu`, `ui.moreButton`, `ui.menuButton` |
 | Which projects a page shows, when it holds more than one | `ui.projectFilter` (`readOnly: true` when it always covers all) |
 | A settings page | `ui.settings.section`, `summaryRow`, `subpageRow`, `card` |
-| A setting one project may change | `helenite.settings` in the manifest; `ui.settings.onlyHere` on a row you store yourself |
+| A setting one project may change | `helenite.settings` in the manifest and `ui.settings.saves` on its row; `ui.settings.onlyHere` on a row you store yourself |
 | Which projects may use something | `ui.settings.vaultScope` |
 
 ## Copy
 
-- A modal's title is a verb phrase ("Rename note", "Add a vault"), and its action button repeats the verb ("Rename", "Add vault"). Never "OK".
+- A modal's title is a verb phrase ("Rename note", "Add a project"), and its action button repeats the verb ("Rename", "Add project"). Never "OK".
 - Escape and a click on the backdrop cancel.
 - Deleting always asks first and says it cannot be undone; `ui.action(el, 'delete', { app, subject, onClick })` does that for you.
 - Sentence case, and name the thing ("Delete Notes", not "Delete").
 
-## In vault apps
+## In project apps
 
 `@helenite/ui-kit` re-exports the parts that draw into the page with the same signatures, and adds overlays (`confirm`, `prompt`, `choose`, `form`, `menu`, `notice`) drawn by the host through the app's `api`. Not all of those work yet; see [vault-apps.md](./vault-apps.md#the-ui-kit).
 
 ## Check a project
 
-A checker says where a plugin, vault app or theme drifts from the design system, and what to use instead. Plugin Studio's **Check** page shows it for the projects in the open vault; the same rules run from a terminal, from a helenite-extras checkout:
+A checker says where a plugin, project app or theme drifts from the design system, and what to use instead. Plugin Studio's **Check** page shows it for the projects in the open project; the same rules run from a terminal, from a helenite-extras checkout:
 
 ```
 node scripts/design-check.mjs <folder>... [--json] [--kind plugin|app|theme|code]
@@ -101,7 +101,8 @@ It reads the code as text, so it misses what is built at run time (an element ma
 | `restyle` | A rule that changes the look (colour, background, border, radius, shadow, font, padding, height) of a `.hel-*` class or of a bare control element | A part's option or a `--hel-*` variable; a look no part has goes into the design system. Layout is yours |
 | `unknown` | A `hel-` class or `--hel-` variable the design system does not have | The closest name; your own names do not start with `hel-` |
 | `tooltip` | A tooltip drawn by hand: an element given `role="tooltip"`, or a class named like a tip (`.my-tip`, `.card-tooltip`) placed with `position: fixed` or `absolute` | A `title` or an icon button's `aria-label`, which an app frame and the host show as Helenite's tooltip; `showTooltip` from `@helenite/ui-kit` for a label at a place; `setTooltip` in a plugin |
-| `projects` | A switch between projects built by hand: a segmented control or dropdown whose options are the old words ("All vaults", or two of "You", "Yours", "This vault", "This project", "All projects"), a toggle named with one, or a call to the retired `ui.settings.scopeBar` | `ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something |
+| `words` | “vault” in a label, sentence or manifest name or description (not an id, a path, a log call or “Obsidian vault”) | “project”, the project's name or “All projects” |
+| `projects` | A switch between projects built by hand: a segmented control or dropdown whose options are the old words ("All vaults", or two of "You", "Yours", "This vault", "This project", "All projects"), a toggle named with one, or a call to the retired `ui.settings.scopeBar` | `ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest with `ui.settings.saves`, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something |
 
 ### Rules for themes
 

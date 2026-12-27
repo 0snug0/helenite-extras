@@ -21,7 +21,7 @@ The long form, with limits and error codes for each call, is [vault-apps.md](htt
 |---|---|
 | `api.version` | The API version, `1`. |
 | `api.app` | `{ id, name, version }` of the app. |
-| `api.settings` | The app's settings from its manifest, with the vault's values. Frozen. |
+| `api.settings` | The app's settings from its manifest, with the project's values. Frozen. |
 | `api.view.id`, `api.view.placement` | The view, and where it is: `tab`, `embed`, `sidebar`, `dock` or `job`. |
 | `api.view.params` | The params the view was opened with. A frozen object, empty when there are none. |
 
@@ -45,7 +45,7 @@ Every app must report its screens with `api.view.page`. Never draw a Back button
 | `api.vault.list(glob)` | `vault.read`. |
 | `api.notes.query({ from, where })` | `vault.read`. Resolves a list of `{ path, basename, frontmatter, mtime }`. |
 | `api.notes.update(path, patch)` | `vault.write`. Patches a note's properties. `null` deletes a key. |
-| `api.files.pickFolder()`, `api.files.list`, `api.files.read`, `api.files.write` | The `folders` permission. A folder outside the vault that the user picks. Files up to 10 MB. |
+| `api.files.pickFolder()`, `api.files.list`, `api.files.read`, `api.files.write` | The `folders` permission. A folder outside the project that the user picks. Files up to 10 MB. |
 
 ## Storage, network and secrets
 

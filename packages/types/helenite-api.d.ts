@@ -132,12 +132,8 @@ declare module 'obsidian' {
       setPolicy(id: string, policy: MatrixRow['policy'], keepOn?: string[]): Promise<{ pinned: number; failed: string[] } | false>;
       /** Same contract as setGlobalEnabled; rejects in Home. */
       setVaultOverride(id: string, value: Override | null): Promise<boolean>;
-      /** What the host draws around the plugin's settings page; null when it draws nothing. */
-      getSettingsView(id: string):
-        | { where: 'home'; bar: true; editingDefaults: boolean; rows: { key: string; label: string; home: unknown; defaults: unknown }[] }
-        | { where: 'vault'; tagged: true; entries: ({ key: string; label: string; state: 'default' | 'vault'; value: unknown } | { key: string; label: string; state: 'tied' })[] }
-        | { where: 'vault'; tagged: false; separate: boolean }
-        | null;
+      /** In a project: whether it keeps all the settings of a plugin that declares none to itself; null for any other. */
+      separateSettings(id: string): boolean | null;
       /** In a vault: the key follows the Default again. Reloads the plugin. */
       resetSetting(id: string, key: string): Promise<void>;
       setSeparateSettings(id: string, on: boolean): Promise<void>;

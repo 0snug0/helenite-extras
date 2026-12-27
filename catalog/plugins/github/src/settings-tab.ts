@@ -4,7 +4,7 @@ import type GithubPlugin from './main';
 import type { PrState } from './parse';
 import type { VaultOverride } from './settings';
 
-const SOURCE_VAULT = 'Override for this vault.';
+const SOURCE_VAULT = 'Override for this project.';
 const SOURCE_GLOBAL = 'Global default.';
 
 export class GithubSettingTab extends PluginSettingTab {
@@ -26,7 +26,7 @@ export class GithubSettingTab extends PluginSettingTab {
       row.addExtraButton((b) =>
         b
           .setIcon(over ? 'rotate-ccw' : 'pin')
-          .setTooltip(over ? 'Reset to the global default' : 'Override in this vault')
+          .setTooltip(over ? 'Reset to the global default' : 'Override in this project')
           .onClick(async () => {
             await p.writeOverride(key, over ? undefined : (s[key] as never));
             this.display();
@@ -38,10 +38,10 @@ export class GithubSettingTab extends PluginSettingTab {
     const repo = ui.settings.section(containerEl, 'Repository');
     sourced(
       new Setting(repo).setName('Repository folder').addText((t) =>
-        t.setPlaceholder('Vault folder').setValue(s.repoPath).onChange(async (v) => p.setValue('repoPath', v.trim())),
+        t.setPlaceholder('Project folder').setValue(s.repoPath).onChange(async (v) => p.setValue('repoPath', v.trim())),
       ),
       'repoPath',
-      'Empty uses this vault’s folder.',
+      'Empty uses this project’s folder.',
     );
     new Setting(repo)
       .setName('GitHub repository')
@@ -54,7 +54,7 @@ export class GithubSettingTab extends PluginSettingTab {
       );
     new Setting(repo)
       .setName('GitHub account')
-      .setDesc('The account label from Settings, Accounts, turned on for this vault. Empty uses the only one available. No token is stored here.')
+      .setDesc('The account label from Settings, Accounts, turned on for this project. Empty uses the only one available. No token is stored here.')
       .addText((t) =>
         t.setPlaceholder('Personal').setValue(s.accountLabel).onChange(async (v) => {
           s.accountLabel = v.trim();

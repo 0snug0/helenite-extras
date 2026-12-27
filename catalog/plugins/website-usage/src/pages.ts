@@ -70,7 +70,7 @@ export function drawOverview(el: HTMLElement, h: PageHost, hasData: boolean): vo
   if (!hasData) {
     const empty = el.createDiv({ cls: 'website-usage-empty' });
     ui.emptyState(empty, 'No usage recorded yet.');
-    empty.createDiv({ cls: 'website-usage-steps', text: '1. Install the Helenite usage extension. 2. In its options, pick this vault\'s “Website Usage” folder.' });
+    empty.createDiv({ cls: 'website-usage-steps', text: '1. Install the Helenite usage extension. 2. In its options, pick this project\'s “Website Usage” folder.' });
     ui.button(empty, { text: 'Open the extension steps', variant: 'primary', onClick: h.openSettings });
     return;
   }

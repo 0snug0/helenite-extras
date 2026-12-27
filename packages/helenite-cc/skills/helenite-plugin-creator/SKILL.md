@@ -18,8 +18,8 @@ From the prompt, the `[Helenite]` context line and `helenite_context`, fill in e
 | Row | Choices |
 | --- | --- |
 | Audience | **Just me** or **Shareable** (see below) |
-| Kind | Plugin; or something lighter: an Apps launcher entry (`apps_add_entry`) for "quick access to X", a vault app for sandboxed UI in one vault (`helenite-apps`) |
-| Scope | **This vault** (`<vault>/.helenite/plugins/<id>/`, `plugin_scaffold` scope `vault`), **Home** (all vaults, scope `global`), or **Home with per-vault settings** (scope `global`) |
+| Kind | Plugin; or something lighter: an Apps launcher entry (`apps_add_entry`) for "quick access to X", a project app for sandboxed UI in one project (`helenite-apps`) |
+| Scope | **The project's name**, such as "Garden" (`<vault>/.helenite/plugins/<id>/`, `plugin_scaffold` scope `vault`), **All projects** (scope `global`), or **All projects, settings per project** (scope `global`) |
 | Account | None, uses an existing account (`app.accounts.call`), or adds an account type (`accounts.js`, see `catalog/plugins/sample-letterboxd-account/README.md`) |
 | Surfaces | Code block (`registerMarkdownCodeBlockProcessor`), post processor (inline syntax), view, command, ribbon icon, status bar item, settings tab, modal |
 | Screens | **Reactive** (recommended and the default: the whole plugin at any width, side bar included), **Desktop only** (760px and wider, a tab only, `isDesktopOnly: true`) or **Mobile only** (one column designed for a phone, centred on wider screens) |
@@ -30,7 +30,7 @@ From the prompt, the `[Helenite]` context line and `helenite_context`, fill in e
 
 Defaults that are usually **known**, so do not ask:
 - No external service mentioned → Account: none. A query/render/editor plugin (dataviewjs-like, kanban, calendar) never needs the accounts feature.
-- Tied to this vault's notes, folders or apps → Scope: this vault. A generic capability → Home.
+- Tied to this project's notes, folders or apps → Scope: this project, under its name. A generic capability → all projects.
 - Rendering a fenced block → Surface: code block, plus a settings tab if it has options.
 - Screens → Reactive, unless the user says otherwise. Pick Desktop only only if they are sure.
 - Widgets → none, unless asked. When the idea is a value worth a glance (a score, a count, the next event, a status), mark it **unclear** and propose one.
@@ -46,8 +46,8 @@ If **every** row is known, skip to step 3 and say what you assumed in one line. 
 
 | | Just me | Shareable |
 | --- | --- | --- |
-| Form | single `main.js` via `plugin_scaffold` | TypeScript project: `node <create-helenite>/bin.mjs <dir> --template plugin` (skill helenite-app-frameworks says where `<create-helenite>` is; keep the project outside the vault), then `npm install && npm run build` and copy `dist/` into the plugins folder |
-| Edge cases | happy path; fail with a `ui.notice`, not a crash | empty vault, missing files, bad input, huge vaults, unload mid-render, mobile/narrow panes |
+| Form | single `main.js` via `plugin_scaffold` | TypeScript project: `node <create-helenite>/bin.mjs <dir> --template plugin` (skill helenite-app-frameworks says where `<create-helenite>` is; keep its source outside the folder Helenite opened), then `npm install && npm run build` and copy `dist/` into the plugins folder |
+| Edge cases | happy path; fail with a `ui.notice`, not a crash | empty project, missing files, bad input, huge projects, unload mid-render, mobile/narrow panes |
 | Manifest | id, name, version, minAppVersion | plus `description`, `author`, a `helenite` range, `permissions` declared honestly |
 | Settings | defaults hard-wired where nobody would change them | every option the user could reasonably want, each with a description; a reset row |
 | Obsidian | Helenite only, `import { ui } from 'helenite'` | ask in the wizard whether it should also run in Obsidian; if yes, guard `require('helenite')` in a `try` |
@@ -88,7 +88,7 @@ A cut-down view is only ever a **widget**. For each widget size, plan what it sh
 
 Turn the settings list into a page plan before writing code, using the mapping in [settings-ui.md](settings-ui.md). The plan is a short outline: sections, each row with its part, key, type and default. For more than about eight settings, or for lists of records, push detail into `ui.settings.subpageRow` pages rather than one long page. Show the outline in the session note (`Plan`); do not ask for approval unless the user wanted to review it.
 
-If Scope is **Home with per-vault settings**, tag each key in `manifest.json` under `helenite.settings` (`global`, `overridable` or `vault`) and say which in the outline.
+If Scope is **All projects, settings per project**, tag each key in `manifest.json` under `helenite.settings` (`global`, `overridable` or `vault`) and say which in the outline.
 
 ## 4. Build and check
 

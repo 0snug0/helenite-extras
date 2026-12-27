@@ -6,13 +6,13 @@ type Events = ConnectorAccounts['calendarEvents'];
 export const calendar = defineConnector({
   id: 'calendar',
   name: 'Calendar',
-  description: 'Read-only events merged from the calendar accounts granted to this vault. Manage in Settings → Accounts.',
+  description: 'Read-only events merged from the calendar accounts granted to this project. Manage in Settings → Accounts.',
   secrets: [],
   settings: {},
   hosts: () => [],
   client(ctx: ConnectorContext) {
     const need = (): ConnectorAccounts => {
-      if (!ctx.accounts) throw new Error("Accounts aren't available in this vault");
+      if (!ctx.accounts) throw new Error("Accounts aren't available in this project");
       return ctx.accounts;
     };
     return {

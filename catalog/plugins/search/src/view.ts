@@ -306,7 +306,7 @@ export class SearchView extends ItemView {
 
   private async openNote(note: TFile, pane: PaneType | boolean, line?: number): Promise<void> {
     if (!this.app.vault.getAbstractFileByPath(note.path)) {
-      ui.notice(`${note.path} is no longer in the vault.`, { kind: 'error' });
+      ui.notice(`${note.path} is no longer in the project.`, { kind: 'error' });
       return;
     }
     await this.app.workspace.getLeaf(pane).openFile(note, { active: true, ...(line === undefined ? {} : { eState: { line } }) });

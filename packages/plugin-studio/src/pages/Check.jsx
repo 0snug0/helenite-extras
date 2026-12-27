@@ -6,7 +6,7 @@ import { Kit, useStored } from "../kit.jsx";
 import { checkProject, findProjects } from "./check/run.js";
 import { drawReport, drawTerminal } from "./check/report.js";
 
-const KIND = { plugin: "plugin", app: "vault app", theme: "theme", code: "code" };
+const KIND = { plugin: "plugin", app: "project app", theme: "theme", code: "code" };
 
 export default function Check({ api, params, go, open, store }) {
 	const [saved, save, loaded] = useStored(store, "project", null);

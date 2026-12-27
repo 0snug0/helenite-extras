@@ -25,7 +25,7 @@ function api(app: App): GitApi {
 /** A message a person can act on for what the account call threw. */
 function explainApi(e: unknown): Error {
   const text = e instanceof Error ? e.message : String(e);
-  if (/not allowed|not granted|no account|denied/i.test(text)) return new Error(`${text} Turn the GitHub account on for this vault (Settings, Accounts) and check the account in the GitHub settings.`);
+  if (/not allowed|not granted|no account|denied/i.test(text)) return new Error(`${text} Turn the GitHub account on for this project (Settings, Accounts) and check the account in the GitHub settings.`);
   return e instanceof Error ? e : new Error(text);
 }
 

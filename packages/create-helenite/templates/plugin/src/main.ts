@@ -55,15 +55,17 @@ class GreetingsSettingTab extends PluginSettingTab {
     containerEl.empty();
     const general = ui.settings.section(containerEl, 'General');
     // Obsidian's Setting works as usual; ui.settings.row is the same class.
-    new Setting(general)
+    const hello = new Setting(general)
       .setName('Say hello on startup')
-      .setDesc('Show the first greeting when the vault opens.')
+      .setDesc('Show the first greeting when the project opens.')
       .addToggle((t) =>
         t.setValue(this.plugin.settings.helloOnStart).onChange(async (on) => {
           this.plugin.settings.helloOnStart = on;
           await this.plugin.save();
         }),
       );
+    // The saved key this row edits. The manifest's `helenite.settings` lets one project have its own value: Helenite draws the folder icon.
+    ui.settings.saves(hello, this.plugin, 'helloOnStart', false);
     const count = this.plugin.settings.greetings.length;
     ui.settings.subpageRow(this.app, general, {
       name: 'Greetings',

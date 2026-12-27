@@ -43,7 +43,7 @@ export function sourceOf(entry) {
 export function installText(entry) {
 	const where = { plugin: "Plugins", app: "Apps", theme: "Themes" }[entry.kind];
 	if (where && !(entry.kind === "app" && entry.repo)) return `To install: in Helenite, open Community plugins, choose ${where} and search “${entry.name}”.`;
-	const folder = entry.kind === "app" ? "a new folder under your vault's Apps folder" : "your vault";
+	const folder = entry.kind === "app" ? "a new folder under your project's Apps folder" : "your project";
 	return `Helenite cannot install this yet. To install: download the files of the latest release on GitHub and copy them into ${folder}.`;
 }
 

@@ -21,7 +21,7 @@ An entry in the Community Hub has two cards, **Security** and **Health**. Use th
 
 | Row | Values | What it means |
 |---|---|---|
-| **Asks for** | **Nothing**, or a list such as **Full access**, **Shell**, **Files**, **Runs code**, **Vault files**, **Reads notes**, **Writes notes**, **Connectors**, **Agent** | What the manifest declares, each with what it reaches, plus what the code uses without declaring it |
+| **Asks for** | **Nothing**, or a list such as **Full access**, **Shell**, **Files**, **Runs code**, **Project files**, **Reads notes**, **Writes notes**, **Connectors**, **Agent** | What the manifest declares, each with what it reaches, plus what the code uses without declaring it |
 | **Network and secrets** | **None declared, none found**, or **Network** with its hosts and **Secrets** with their names | The hosts and secret names declared, and network use found in the code |
 | **Checks** | **Passed**, or a count such as "1 failed, 2 warnings" | The findings of the automated checks, listed under the row |
 | **Vulnerable dependencies** | **None**, the packages with a known advisory, or **Not checked** | The lockfile's packages, looked up on osv.dev |
@@ -32,7 +32,7 @@ An entry in the Community Hub has two cards, **Security** and **Health**. Use th
 
 For a plugin this comes from `permissions` in `manifest.json`. For an app it comes from `app.md`: its `permissions`, the notes it may read or write, and its connectors. A plugin with no `permissions` shows **Full access**, with a warning at the top of the entry.
 
-The scan also reads the code for use of the network, the shell, the file system, `eval` and the vault's files. Anything it finds that the manifest does not cover is added as "found in the code, not declared", and counts as an **Undeclared use** warning.
+The scan also reads the code for use of the network, the shell, the file system, `eval` and the project's files. Anything it finds that the manifest does not cover is added as "found in the code, not declared", and counts as an **Undeclared use** warning.
 
 To improve it: declare `permissions` in a plugin, and only the ones the code uses. In an app, ask only for the notes and permissions it needs.
 

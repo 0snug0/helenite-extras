@@ -75,7 +75,7 @@ These take `app` first and return a promise.
 
 ## Settings pages
 
-`ui.settings` holds the parts of a settings tab: `section` (a heading and a container for rows), `row` (Obsidian's `Setting`), `summaryRow`, `subpageRow`, `openSubpage`, `card`, `vaultScope` (which projects may use something) and `onlyHere` (a setting one project may change).
+`ui.settings` holds the parts of a settings tab: `section` (a heading and a container for rows), `row` (Obsidian's `Setting`), `summaryRow`, `subpageRow`, `openSubpage`, `card`, `vaultScope` (which projects may use something) `saves` (which saved key a row edits, so a project can set it for itself) and `onlyHere` (the same icon, for a row you store yourself).
 
 ```ts
 const general = ui.settings.section(containerEl, 'General');
@@ -101,7 +101,7 @@ A filter has `sources` (`chat`, `ticket`, `agent`, `app`), `ticketIds`, `agentId
 | `name`, `version`, `description`, `author` | Shown in Settings. Command names are prefixed with `name` |
 | `helenite` | A version range, or an object with `version`, `settings`, `accounts` and `inbox` |
 | `helenite.version` | `0.1.0` (exact), `>=0.1.0`, or a caret range such as `^0.1.0`. Outside the range, the plugin is not loaded |
-| `helenite.settings` | Which settings keys a vault may override: each `global`, `overridable` or `vault`; `"*"` sets the default |
+| `helenite.settings` | Which settings keys a project may override: each `global`, `overridable` or `vault`; `"*"` sets the default |
 | `helenite.accounts` | An account type the plugin adds, with a second entry script |
 | `helenite.inbox` | `{ kinds: [...] }`: the kinds of item the plugin may publish to the Inbox |
 | `permissions` | `fs:vault`, `net:` and a host, `shell`, `agent:tools` |

@@ -38,7 +38,7 @@ export default async function mount(host, ctx) {
 	const s = api.settings ?? {};
 	const urls = keyValue(services.body, URLS.map(([key, label]) => ({ key: label, value: String(s[key] ?? "") })));
 	URLS.forEach(([key], i) => { const row = urls.children[i]; row.classList.add("media-settings-url"); row.dataset.setting = key; });
-	statusText(services.body, "Read-only here: an app cannot change its own settings. To change one, edit .helenite/apps/media/settings.json in the vault (the file Helenite reads app settings from) and reopen the app.");
+	statusText(services.body, "Read-only here: an app cannot change its own settings. To change one, edit .helenite/apps/media/settings.json in the project (the file Helenite reads app settings from) and reopen the app.");
 
 	let health = {};
 	const errors = new Map();   // secret name -> message of its last failed prompt, cleared on the next attempt

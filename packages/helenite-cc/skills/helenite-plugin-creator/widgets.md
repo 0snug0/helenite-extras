@@ -25,7 +25,7 @@ Build only the sizes asked for.
 
 ## What works today
 
-| You want | Vault app | Plugin |
+| You want | Project app | Plugin |
 | --- | --- | --- |
 | A widget in the side panel | A second view in `app.md`; the full view stays first and offers "Add to side panel" | A second view type in the right sidebar, with a command to add it |
 | A sized widget in a note | The `helenite-app <id>` fence with `view: widget`, `size:`, `height:` | A code block, with the size and options in its body |
@@ -43,7 +43,7 @@ These need new support in the Helenite app. They do not exist, so do not use or 
 4. A host-drawn form for a widget's options.
 5. Per-widget options kept for a side-panel app view: its params are dropped after load, and `api.store` is shared by every copy.
 
-## Recipe: vault app
+## Recipe: project app
 
 Add a view to `views` in `app.md`, **after** the full view (the first view is the one that opens by default), with the same `entry` (and `style`):
 

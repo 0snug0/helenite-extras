@@ -24,7 +24,7 @@ In Helenite, an app's view gets its `api` from the app host. On the web, a small
 | In Helenite | On the web |
 |---|---|
 | The tab's Back and Forward walk the app's screens | The route follows the address bar, so the browser's Back and Forward do |
-| `api.store` is the app's store in the vault | `api.store` is the browser's `localStorage`, per visitor and per browser |
+| `api.store` is the app's store in the project | `api.store` is the browser's `localStorage`, per visitor and per browser |
 | `api.vault.read`, `api.vault.list` and `api.notes.query` read your notes | They read a read-only copy of the notes, when the page was published with one. Without it there are no notes |
 | `api.workspace.openUrl` opens a link | It opens the link in the browser |
 | The theme is yours | Light or dark follows the phone's system setting |

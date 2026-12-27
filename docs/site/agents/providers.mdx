@@ -20,7 +20,7 @@ Click **Stop** to interrupt a reply. **Open session note** opens the note the ch
 
 ## Set up Claude API
 
-1. In **Settings**, switch to **You** and open **Claude & harnesses**.
+1. In **Settings**, open **Claude & harnesses**.
 2. Open the closed group **Chat providers (optional)** and find the **Claude API** card.
 3. Store your key in **Settings**, **Secrets**, under the name `ANTHROPIC_API_KEY`. The card shows **Key: ANTHROPIC_API_KEY** with "set" or "not set", and **Edit in Secrets** takes you there.
 4. Change **Model** if you want another one. The default is `claude-opus-5-5`.
@@ -63,12 +63,12 @@ You never type a key on this page. The card only shows the key's name and whethe
 | **Default chat provider** | What a new chat uses. | Claude API |
 | **Chat folder** | Where chat session notes are saved. | `Chats` |
 
-Under **You**, each provider card also has the same vault choice as a harness: **Allow all**, **Only these vaults** or **Not available in vaults**. A card reads **Ready**, **Off**, **Not set up** or **Not in use**. A vault's own page shows the cards read-only.
+Each provider card also has the same project choice as a harness: **All projects**, **Only these projects** or **No projects**. A card reads **Ready**, **Off**, **Not set up** or **Not in use**.
 
 ## Limits
 
 - A chat in the Chat view cannot be resumed as a Claude Code session. Start a new chat.
-- Lite is a chat, not a coding agent: it can read, list and write vault files and ask you questions, but it has no shell, no edit tool and no MCP tools.
+- Lite is a chat, not a coding agent: it can read, list and write project files and ask you questions, but it has no shell, no edit tool and no MCP tools.
 - The ACP presets run commands that must already be installed and signed in. The Codex preset uses `npx`, so it needs Node.js.
 - The Chat view is a separate, simpler view than the session chat in the Harness pane. It has no terminal behind it to switch to.
 

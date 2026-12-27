@@ -59,7 +59,7 @@ export async function openDesignSystem(api, params) {
 	try {
 		await api.workspace.openApp(DESIGN_SYSTEM, { params });
 	} catch {
-		kit.notice("The Design System app is not in this vault. It ships in helenite-extras under Apps/Design System.", { kind: "error" });
+		kit.notice("The Design System app is not in this project. It ships in helenite-extras under Apps/Design System.", { kind: "error" });
 	}
 }
 

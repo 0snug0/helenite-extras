@@ -62,7 +62,7 @@ export function drawTerminal(page, project, repo) {
 	const script = `node ${repo}scripts/design-check.mjs`;
 	const c = card(page, { title: "From a terminal", icon: "terminal", prose: true });
 	if (project) {
-		h(c.body, "p", "The same check, run from the vault's folder. To keep a finding, write hel-ignore <rule>: reason in a comment on its line or the line above.");
+		h(c.body, "p", "The same check, run from the project's folder. To keep a finding, write hel-ignore <rule>: reason in a comment on its line or the line above.");
 		snippet(c.body, `${script} ${quote(project.folder)}`, { label: "Command" });
 	}
 	callout(c.body, { text: "Installed themes are not listed: no app may read .helenite/. Check one with this command, with its folder's name.", tone: "info" });

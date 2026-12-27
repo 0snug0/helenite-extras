@@ -5,13 +5,13 @@
 import { AUDIENCES, SCOPES, SCREENS, SURFACES, WIDGET_SIZES, quote, textOf } from "./model.js";
 import { finishCommand, rebuildCommand, scaffoldArgs, sourceDir } from "./commands.js";
 
-const NOUN = { plugin: "plugin", app: "vault app", theme: "theme" };
+const NOUN = { plugin: "plugin", app: "project app", theme: "theme" };
 /** The guides, on GitHub: the vault need not hold helenite-extras. */
 const ONLINE = "https://github.com/0snug0/helenite-extras/blob/main/";
 const GUIDE = { plugin: "docs/dev/plugins.md", app: "docs/dev/vault-apps.md", theme: "docs/dev/themes.md" };
 /** The create-helenite that comes with Helenite, which the agent's skills locate. */
 const TOOL = "<create-helenite>";
-const scaffoldStep = (p) => `From the vault's folder, scaffold it with the create-helenite built into Helenite (the helenite-app-frameworks skill says where \`${TOOL}\` is) and these flags (do not write the project's files from nothing):\n\n${fence(`node ${TOOL}/bin.mjs ${scaffoldArgs(p)}`)}`;
+const scaffoldStep = (p) => `From the project's folder, scaffold it with the create-helenite built into Helenite (the helenite-app-frameworks skill says where \`${TOOL}\` is) and these flags (do not write the project's files from nothing):\n\n${fence(`node ${TOOL}/bin.mjs ${scaffoldArgs(p)}`)}`;
 const fence = (text) => `\`\`\`sh\n${text}\n\`\`\``;
 
 /** The screens choice and what it makes the agent build. */
@@ -118,7 +118,7 @@ export function briefTask(p) {
 		finish(p),
 		`Run the design-system check and fix its findings:\n\n${fence(checked)}`,
 	].map((s, i) => `${i + 1}. ${s}`);
-	return `Create a Helenite ${NOUN[p.kind]} in this vault, then make it do what is described.
+	return `Create a Helenite ${NOUN[p.kind]} in this project, then make it do what is described.
 
 Before you build anything, ask me what is still unclear and draw it as mockups in Designs/${p.name}.md, then wait for my approval (steps 5 and 6 of the helenite-idea skill). What is filled in below is already answered: do not ask it again.
 

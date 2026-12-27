@@ -65,7 +65,7 @@ export const letterboxd = defineConnector({
   hosts: () => [ORIGIN],
   provides: { watchlist: { list: 'listWatchlist' } },
   client(ctx: ConnectorContext) {
-    const page = async (path: string) => (await request('letterboxd', ctx, { url: `${ORIGIN}${path}`, headers: { Accept: 'text/html,application/xml', 'User-Agent': 'Helenite/0.1 (personal vault app)' } })).text;
+    const page = async (path: string) => (await request('letterboxd', ctx, { url: `${ORIGIN}${path}`, headers: { Accept: 'text/html,application/xml', 'User-Agent': 'Helenite/0.1 (personal project app)' } })).text;
     const user = (u?: string) => {
       const name = (u ?? String(ctx.settings.LETTERBOXD_USER ?? '')).trim();
       if (!/^[A-Za-z0-9_-]+$/.test(name)) throw new Error('letterboxd: set LETTERBOXD_USER to a username');

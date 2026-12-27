@@ -8,11 +8,11 @@ The model is KEV (`kev:*`, a decision model), and only KEV: no other local model
 models judge and write too poorly, so Helenite never has a local model write text either: specs, ticket drafts and
 anything else written go to Claude. An optional [writer](#writing-text) is still there for plugins.
 
-To see it working, install the demo vault: `node demos/local-llm/install.mjs` (see `demos/local-llm/README.md`).
+To see it working, install the demo project: `node demos/local-llm/install.mjs` (see `demos/local-llm/README.md`).
 
 ## Asking
 
-From a plugin (any vault):
+From a plugin (any project):
 
 ```ts
 const d = await window.helenite.localLlm.decide({
@@ -117,8 +117,8 @@ echo '{"question":"Is this plugin only cosmetic?","options":[{"id":"yes","descri
 
 ## Settings
 
-They are stored in `~/.helenite/local-llm.json`. You edit them in Settings, under **You** → **Claude & harnesses** → Local
-model, and on the last step of the setup wizard; under This project the page shows what you chose
+They are stored in `~/.helenite/local-llm.json`. You edit them in Settings, under **Claude & harnesses** → Local
+model, and on the last step of the setup wizard; a project's window shows what you chose
 (`plugins/core-terminal/src/local-model.ts`):
 
 - `enabled`: off until the user turns it on. The wizard offers it switched on when a model is found.
@@ -128,7 +128,7 @@ model, and on the last step of the setup wizard; under This project the page sho
 
 ## First use
 
-The New vault wizard's Obsidian scan asks about each plugin that needs a Helenite version and marks the ones the
+The New project wizard's Obsidian scan asks about each plugin that needs a Helenite version and marks the ones the
 model reads as "likely looks only" or "likely built in" (`apps/desktop/src/main/home/obsidian-hints.ts`). The scan
 shows at once; the hints fill in when they arrive.
 

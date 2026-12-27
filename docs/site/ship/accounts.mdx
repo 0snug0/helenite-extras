@@ -1,20 +1,17 @@
 ---
 title: "Accounts"
-description: "Connect GitHub, GitLab, Google, iCloud, AWS, GCP and mail once, and choose which vaults may use each."
+description: "Connect GitHub, GitLab, Google, iCloud, AWS, GCP and mail once, and choose which projects may use each."
 ---
 
-An account is a connection to an outside service that you set up once in Helenite. Plugins, apps and agents in the vaults you choose can then use it without ever handling the secret: the token or sign-in stays in the app's main process. Use accounts to let an agent read your pull requests, an app show your calendar, or a session use one cloud profile and no other.
+An account is a connection to an outside service that you set up once in Helenite. Plugins, apps and agents in the projects you choose can then use it without ever handling the secret: the token or sign-in stays in the app's main process. Use accounts to let an agent read your pull requests, an app show your calendar, or a session use one cloud profile and no other.
 
 ## Open it
 
-Open **Settings** and choose **Accounts**.
-
-- Under **You**, the page lists every account and decides which projects may use each.
-- Under **This project**, the page lists the accounts available to this project. See [Settings](/write/settings).
+Open **Settings** and choose **Accounts**. The page lists every account and decides which projects may use each. See [Settings](/write/settings).
 
 ## Add an account
 
-1. Under **You**, click **Add account** and pick a type.
+1. Click **Add account** and pick a type.
 2. Fill in the type's form (see the table), and give the account a **Label**, for example `Work GitHub`.
 3. Connect. The account appears as a card with its status: **Connected**, **Needs reconnect** or **Error**.
 
@@ -25,44 +22,37 @@ Open **Settings** and choose **Accounts**.
 | **Google** | A sign-in through your own OAuth client, and the **Services**: **Mail**, **Calendar** | Gmail and Google Calendar |
 | **Apple** (iCloud) | **Email**, an **App-specific password**, and the **Services** | iCloud Mail and Calendar |
 | **IMAP** | **Email**, **Password**, **IMAP host**, **Port**, **Use TLS**, and an optional **CalDAV URL** (needed for Calendar) | Any mail server |
-| **AWS** | A profile picked from `~/.aws` | The AWS CLI in the vaults you choose |
-| **GCP** | **Sign in with gcloud** | The gcloud CLI in the vaults you choose |
+| **AWS** | A profile picked from `~/.aws` | The AWS CLI in the projects you choose |
+| **GCP** | **Sign in with gcloud** | The gcloud CLI in the projects you choose |
 
 For GitHub and GitLab, the **Permissions** list says what the token is asked to be able to do: **Code: read**, **Issues: read**, **Pull requests: read**, **Issues: create, comment, edit, close**, **Pull requests: open and comment**, and **Code: read and write, including pushing to any branch**, which is marked high risk. Give the token only the permissions you tick. **Replace token** swaps in a new one later.
 
 For Google, **Allow changes** is off by default: Helenite can read mail, create drafts and read the calendar. On, it can also label, archive and trash mail, and create, edit and delete events.
 
-## Choose which vaults may use an account
+## Choose which projects may use an account
 
-Under **You**, each account card has:
+Each account card has a **Projects** picker:
 
-- **All vaults**: every vault may use it, including vaults you create later.
-- **Vaults**: tick the vaults that may use it. Unticking one vault under **All vaults** turns it into a list of today's vaults, so later vaults are no longer included.
+- **All projects**: every project may use it, including projects you add later.
+- **All projects, off until turned on**: for a project that has to ask for it.
+- **Only these projects**: tick the projects that may use it. Projects you add later are not included.
+- **All projects except**: every project but the ones you tick, including projects you add later.
+- **No projects**: no project may use it.
 
-A vault you give an account to gets full access to it: everything its credential can do. There is nothing finer to pick per vault, so limit what the credential itself can do.
+A project you give an account to gets full access to it: everything its credential can do. There is nothing finer to pick per project, so limit what the credential itself can do.
 
-## Use accounts in one project
+## Keep a cloud profile to chosen projects
 
-Under **This project**, the **Accounts** page lets you:
+An AWS profile or a gcloud sign-in on your computer can normally be used by any program, so by any project.
 
-- **Connect your own account**: add an account that only this vault may use. AWS and GCP accounts can only be added under **You**.
-- **Remove from this vault**: this vault can no longer use the account. Only Settings under **You** can give it back.
-- **Delete account**: for an account this vault connected and still manages.
+- **AWS**: **Move and enforce** moves the profile out of `~/.aws` so only the projects you choose can use it. A backup is saved next to the original. **Add without enforcing** lists it but leaves it usable everywhere. When you remove the account you can put the profile back.
+- **GCP**: **Also sign this account out of your default gcloud** does the same for a gcloud sign-in. Until you do, any project can use that identity.
 
-To change which projects may use an account, use the button that opens **Accounts** under **You**.
-
-## Keep a cloud profile to chosen vaults
-
-An AWS profile or a gcloud sign-in on your computer can normally be used by any program, so by any vault.
-
-- **AWS**: **Move and enforce** moves the profile out of `~/.aws` so only the vaults you choose can use it. A backup is saved next to the original. **Add without enforcing** lists it but leaves it usable everywhere. When you remove the account you can put the profile back.
-- **GCP**: **Also sign this account out of your default gcloud** does the same for a gcloud sign-in. Until you do, any vault can use that identity.
-
-This stops other vaults from using the identity through the CLIs' normal routes. It does not stop a program running as you from reading Helenite's files.
+This stops other projects from using the identity through the CLIs' normal routes. It does not stop a program running as you from reading Helenite's files.
 
 ## Set up a Google OAuth client
 
-A Google account signs in through your own Google OAuth client. You create it once, in Google Cloud Console, and every Google account you add uses it. Helenite asks for it on the **Connect Google** page: in Settings, under **You**, open **Accounts → Add account → Google**.
+A Google account signs in through your own Google OAuth client. You create it once, in Google Cloud Console, and every Google account you add uses it. Helenite asks for it on the **Connect Google** page: in Settings, open **Accounts → Add account → Google**.
 
 <Steps>
 <Step title="Create a Google Cloud project">
@@ -103,15 +93,15 @@ While the consent screen is in **Testing**, Google signs you out every 7 days, a
 ## Remove or reconnect an account
 
 - **Reconnect** signs in again when an account shows **Needs reconnect**.
-- **Remove** deletes the stored sign-in, and every vault loses access.
+- **Remove** deletes the stored sign-in, and every project loses access.
 
 ## Settings
 
-The **Account types** section under **You** has one switch per built-in type: GitHub, GitLab, Google, Apple, AWS, GCP and IMAP. A type that is turned off keeps its accounts, but they cannot be used and no new one can be added.
+The **Account types** section has one switch per built-in type: GitHub, GitLab, Google, Apple, AWS, GCP and IMAP. A type that is turned off keeps its accounts, but they cannot be used and no new one can be added.
 
 ## Limits
 
-- Access is all or nothing per vault: a vault with an account can do everything its credential can.
+- Access is all or nothing per project: a project with an account can do everything its credential can.
 - Enforcing an AWS or GCP identity is a guard rail, not a sandbox.
 - A Google client in **Testing** signs you out every 7 days.
 - Community plugins can add their own account types. Such an account can be reconnected and removed only while its plugin is loaded.
@@ -121,5 +111,5 @@ The **Account types** section under **You** has one switch per built-in type: Gi
 - [Git manager](/ship/git)
 - [Connectors](/build/connectors)
 - [Permissions](/agents/permissions)
-- [Vaults](/write/vaults)
+- [Projects](/write/vaults)
 - [Usage and logs](/ship/usage)

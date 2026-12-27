@@ -8,7 +8,7 @@ import { LOGO_ICON, LOGO_SVG } from './logo';
 
 const ORIGIN = 'https://letterboxd.com';
 const USERNAME = /^[A-Za-z0-9_-]+$/;
-const HEADERS = { Accept: 'text/html,application/xml', 'User-Agent': 'Helenite/0.1 (personal vault app)' };
+const HEADERS = { Accept: 'text/html,application/xml', 'User-Agent': 'Helenite/0.1 (personal project app)' };
 
 export interface DiaryEntry { title: string; year: number | null; rating: number | null; watchedDate: string | null; rewatch: boolean; link: string }
 export interface WatchlistFilm { slug: string; title: string }

@@ -1,9 +1,9 @@
 ---
 title: "Publishing and addresses"
-description: "Open a vault or an app at a web address, served by your computer or by Helenite."
+description: "Open a project or an app at a web address, served by your computer or by Helenite."
 ---
 
-Publishing puts a vault, a folder of notes or an app at a web address, for anyone or only the people you invite. You choose where it is served from: your own computer while Helenite is open, or Helenite's servers, which keep a copy up when your computer is off. Who may open it is on [Access and domains](/build/publish-access).
+Publishing puts a project, a folder of notes or an app at a web address, for anyone or only the people you invite. You choose where it is served from: your own computer while Helenite is open, or Helenite's servers, which keep a copy up when your computer is off. Who may open it is on [Access and domains](/build/publish-access).
 
 <Note>
   `helenite.app` is not switched on yet, so no `helenite.app` address below works until it is. Publishing to this computer or your local network does not need it.
@@ -17,7 +17,7 @@ Open **Settings → Publishing**, or run the command **Publishing: Open publishi
 
 | | This computer | Helenite (hosted) |
 |---|---|---|
-| What you can publish | A vault or folder, or an app | An app or a site |
+| What you can publish | A project or folder, or an app | An app or a site |
 | Address | `username.helenite.app/name` | `name-username.helenite.app` |
 | While your computer is off | Offline | Still up |
 | Where your content is | Only on your computer; visits pass through | A copy is stored by Helenite |
@@ -43,11 +43,11 @@ Open **Settings → Publishing**, or run the command **Publishing: Open publishi
   <img src="/images/build/publishing.png" alt="The Publishing page with the server switch, account, reach and address" />
 </Frame>
 
-## Publish a vault or an app from this computer
+## Publish a project or an app from this computer
 
-1. Under **Published**, choose **Publish this vault** or **Publish an app**.
+1. Under **Published**, choose **Publish this project** or **Publish an app**.
 2. Give it a **Title**, which visitors see.
-3. For a vault, pick **Folders** to publish only those, or none for the whole vault. Settings folders and `Apps` are never published.
+3. For a project, pick **Folders** to publish only those, or none for the whole project. Settings folders and `Apps` are never published.
 4. For an app, pick the **App**. It runs for visitors with the permissions you gave it on this computer.
 5. Set **Visitors can** to **View** or **Edit**. Edit lets them change notes through the app and use its network access, with your saved keys.
 6. Pick **Who can see it** and choose **Publish**.
@@ -57,7 +57,7 @@ Each published row has buttons for **Who can see it**, **Copy link**, **Open as 
 ## Publish a hosted app or site
 
 1. **Publish an app**, then **Served from: Helenite**.
-2. Pick the **Name**. It starts as the vault's name. The address is shown as you type.
+2. Pick the **Name**. It starts as the project's name. The address is shown as you type.
 3. Pick **Who can see it**: Anyone, Everyone I invited, Chosen people, or Only me.
 4. Check **What is uploaded** (**Show files** lists them). The eye button previews it in your browser, from your computer.
 5. **Publish**.
@@ -68,12 +68,12 @@ The `...` menu has **Open as me**, **Who can see it**, **Deployments** (the last
 
 ### Sites
 
-A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the vault. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app. See [create-helenite](/build/create#export-a-docs-site-or-website-as-static-pages).
+A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the project. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app. See [create-helenite](/build/create#export-a-docs-site-or-website-as-static-pages).
 
 ## What is uploaded
 
 - The app's own files.
-- A read-only copy of the Markdown notes its `vault.read` permission names, with their properties. Other files it reads (`.json`, `.csv`, images in the vault) are not copied.
+- A read-only copy of the Markdown notes its `vault.read` permission names, with their properties. Other files it reads (`.json`, `.csv`, images in the project) are not copied.
 - The app's saved settings.
 
 Config folders, dot files and files that look like secrets are never uploaded. The copy is encrypted where it is stored, but not end to end: Helenite's servers can read it. Do not publish an app that reads notes you would not put on a server.

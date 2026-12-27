@@ -1,10 +1,10 @@
 # Publishing
 
-The [Community Hub](https://0snug0.github.io/helenite-extras/) lists plugins, vault apps and themes, and shows what each one asks for. A listing is one file, `registry/<id>.json` in [helenite-extras](https://github.com/0snug0/helenite-extras), added by pull request. Sharing without listing means sharing the folder (below). The packages a project builds on (`@helenite/types`, `ui`, `ui-kit`, `connectors` and `create-helenite`) are on npm, published by every helenite-extras release.
+The [Community Hub](https://0snug0.github.io/helenite-extras/) lists plugins, project apps and themes, and shows what each one asks for. A listing is one file, `registry/<id>.json` in [helenite-extras](https://github.com/0snug0/helenite-extras), added by pull request. Sharing without listing means sharing the folder (below). The packages a project builds on (`@helenite/types`, `ui`, `ui-kit`, `connectors` and `create-helenite`) are on npm, published by every helenite-extras release.
 
 ## Before you submit
 
-- Publish a GitHub release of your repository with the files attached: `manifest.json` and `main.js` (and `styles.css`) for a plugin, `manifest.json` and `theme.css` for a theme, `app.md`, `view.js` and `view.css` for a vault app. The Hub reads the latest release.
+- Publish a GitHub release of your repository with the files attached: `manifest.json` and `main.js` (and `styles.css`) for a plugin, `manifest.json` and `theme.css` for a theme, `app.md`, `view.js` and `view.css` for a project app. The Hub reads the latest release.
 - Build the project: the checks read the built files.
 - Add a license file, and declare `permissions` for a plugin that needs only a few.
 
@@ -69,8 +69,8 @@ Open a pull request that adds `"deprecated": true` to `registry/<id>.json`. The 
 
 Share the built `dist/` folder (`main.js`, `manifest.json`, and `styles.css` if you have one), for example as a zip or a release asset in your repository. The person installing it unpacks it into a plugins folder named after the id and restarts Helenite:
 
-- `~/.helenite/plugins/<id>/` for every vault, or
-- `<vault>/.helenite/plugins/<id>/` for one vault,
+- `~/.helenite/plugins/<id>/` for every project, or
+- `<vault>/.helenite/plugins/<id>/` for one project,
 
 then turns it on in Settings, Plugins.
 
@@ -87,7 +87,7 @@ A plugin that guards its `require('helenite')` ([plugins.md](./plugins.md#runnin
 
 Share the theme's folder (`manifest.json` and `theme.css`). It installs into `~/.helenite/themes/<Theme name>/` or `<vault>/.helenite/themes/<Theme name>/`, and in Obsidian into `<vault>/.obsidian/themes/<Theme name>/`. The folder's name is what Settings, Appearance lists.
 
-## A vault app
+## A project app
 
 Share the app's folder (`app.md`, `view.js`, `view.css`, `ui-kit.js` and anything else it imports; an app built with Vite shares `app.md` and its `build/`, where the kit is already bundled into `view.js`). It installs into `<vault>/Apps/<Name>/`. The user approves its permissions when it first opens, so declare only what it uses.
 

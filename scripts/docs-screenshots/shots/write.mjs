@@ -1,9 +1,9 @@
 import { openSettings, SETTINGS_PANES } from '../studio.mjs';
 
-const settings = (name, tab, scope = 'This project') => ({
+const settings = (name, tab) => ({
   name: `write/${name}`,
   async run(s, n) {
-    const page = await openSettings(s, tab, scope);
+    const page = await openSettings(s, tab);
     await s.shot(n, { page, of: SETTINGS_PANES });
   },
 });

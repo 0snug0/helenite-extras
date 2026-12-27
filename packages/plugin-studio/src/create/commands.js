@@ -47,7 +47,7 @@ export function openSteps(p) {
 	if (p.kind === "plugin") {
 		return [
 			"Restart Helenite: it finds a new plugin folder when it starts.",
-			`Open Settings, Community plugins, and switch ${p.name} on for this vault. Helenite asks first, because the new plugin declares no permissions.`,
+			`Open Settings, Community plugins, and switch ${p.name} on for this project. Helenite asks first, because the new plugin declares no permissions.`,
 			`Run “${p.name}: Say hello” from the command palette.`,
 		];
 	}

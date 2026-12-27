@@ -68,7 +68,7 @@ test('idea skill recommends a kind, asks a wizard, draws mockups and waits for a
   const addendum = readFileSync(join(root, 'prompts/addendum.md'), 'utf8');
   assert.match(addendum, /Load the skill helenite-idea FIRST/);
   assert.match(addendum, /The word "app" does not pick the kind/);
-  assert.doesNotMatch(addendum, /is a vault app/);
+  assert.doesNotMatch(addendum, /is a project app/);
   for (const s of ['helenite-app-frameworks', 'helenite-plugin-creator', 'helenite-build-workflow']) {
     assert.match(readFileSync(join(root, 'skills', s, 'SKILL.md'), 'utf8'), /helenite-idea/, s);
   }
@@ -81,7 +81,7 @@ test('idea skill hands an approved design to the work queue as an initiative wit
   assert.match(queue, /\*\*Approved decisions\*\*[\s\S]*\*\*Rules every task follows\*\*/);
   assert.match(queue, /`parent: <initiative id>`, `priority: 3`/);
   assert.match(queue, /a `model`, `blockers`/);
-  for (const table of ['Vault app task', 'Plugin task', 'Theme task']) {
+  for (const table of ['Project app task', 'Plugin task', 'Theme task']) {
     assert.match(queue, new RegExp(`\\| ${table} \\| Blocked by \\|[\\s\\S]*?\\| Final check:[^\\n]*\\| every other task \\|`), table);
   }
   assert.match(queue, /Leave it all in Backlog/);

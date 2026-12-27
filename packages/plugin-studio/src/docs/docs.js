@@ -13,7 +13,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "You do not have to know what to make. In any vault, open a chat and type what you want, such as \"I want to track my movies\". Your agent recommends a plugin, a vault app or a theme and says why, asks a few questions, draws it in a note under `Designs/`, and builds it once you approve. The **Plugin Studio** app offers the same: on its Create page, keep **Not sure yet**."
+						"text": "You do not have to know what to make. In any project, open a chat and type what you want, such as \"I want to track my movies\". Your agent recommends a plugin, a project app or a theme and says why, asks a few questions, draws it in a note under `Designs/`, and builds it once you approve. The **Plugin Studio** app offers the same: on its Create page, keep **Not sure yet**."
 					},
 					{
 						"text": "To write a plugin yourself, carry on below."
@@ -33,7 +33,7 @@ export const GUIDES = [
 						"text": "The `sh` blocks on this page are run, in order, by the app's `plugins/core-build/test/create-helenite.test.ts`, so they stay correct. (The test starts no app: it loads the plugin into the test harness instead, and links `npm install`'s packages from the repository instead of downloading them.)"
 					},
 					{
-						"text": "The **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a vault app or a theme, by handing your agent a brief or showing the command to run."
+						"text": "The **Plugin Studio** app does the scaffolding from a form: its Create page makes a plugin, a project app or a theme, by handing your agent a brief or showing the command to run."
 					}
 				],
 				"links": []
@@ -92,7 +92,7 @@ export const GUIDES = [
 						"lang": "sh"
 					},
 					{
-						"text": "This is the dev build. It runs on throwaway copies of the repository's fixture vaults in `apps/desktop/.dev-vaults`, with your folder at `apps/desktop/.dev-vaults/user`, and keeps its app data in `~/.helenite-dev`. Your real folder (`~/.helenite`) and vaults are not touched. It makes `.dev-vaults` the first time; quit it once the window is up."
+						"text": "This is the dev build. It runs on throwaway copies of the repository's fixture projects in `apps/desktop/.dev-vaults`, with your folder at `apps/desktop/.dev-vaults/user`, and keeps its app data in `~/.helenite-dev`. Your real folder (`~/.helenite`) and projects are not touched. It makes `.dev-vaults` the first time; quit it once the window is up."
 					}
 				],
 				"links": []
@@ -107,7 +107,7 @@ export const GUIDES = [
 						"lang": "sh"
 					},
 					{
-						"text": "Your plugins live in `~/.helenite/plugins/<id>/` (in the dev build, `apps/desktop/.dev-vaults/user/plugins/<id>/`), and every vault can use them. A plugin for one vault only goes in `<vault>/.helenite/plugins/<id>/`."
+						"text": "Your plugins live in `~/.helenite/plugins/<id>/` (in the dev build, `apps/desktop/.dev-vaults/user/plugins/<id>/`), and every project can use them. A plugin for one project only goes in `<vault>/.helenite/plugins/<id>/`."
 					}
 				],
 				"links": []
@@ -122,15 +122,15 @@ export const GUIDES = [
 						"lang": "sh"
 					},
 					{
-						"text": "In a vault window:"
+						"text": "In a project window:"
 					},
 					{
 						"list": [
-							"Open Settings (`Cmd+,`), choose **You** at the top of the sidebar, then **Plugins**. \"Hello Helenite\" is under **Community**.",
+							"Open Settings (`Cmd+,`), choose **Plugins**. \"Hello Helenite\" is under **Installed**.",
 							"Switch it on. That is your yes to it: a plugin that declares no `permissions` runs with full access (see [plugins.md](./plugins.md#permissions)). Until then, Helenite says that a setting asks for more access, because the plugin is new.",
 							"Open the command palette (`Cmd+P`) and run **Hello Helenite: Say hello**. A notice says \"Hello from Hello Helenite!\".",
 							"Click the smiley icon in the left rail. A form asks for a greeting; **Add greeting** saves it.",
-							"In Settings, **Plugins**, the arrow button on the Hello Helenite row opens its settings page in the vault window: a General section with a toggle and a **Greetings** row. The row opens a sub-page with a table of greetings, a Delete button per row (it asks first) and an Add button."
+							"In Settings, **Plugins**, the arrow button on the Hello Helenite row opens its settings page in the project window: a General section with a toggle and a **Greetings** row. The row opens a sub-page with a table of greetings, a Delete button per row (it asks first) and an Add button."
 						]
 					}
 				],
@@ -206,11 +206,11 @@ export const GUIDES = [
 							"rows": [
 								[
 									"`~/.helenite/plugins/<id>/`",
-									"Your plugins. Every vault can use them: your on/off applies to every vault that has not set its own."
+									"Your plugins. Every project can use them."
 								],
 								[
 									"`<vault>/.helenite/plugins/<id>/`",
-									"One vault's own copy. In that vault it wins over your plugin with the same id."
+									"One project's own copy. In that project it wins over your plugin with the same id."
 								],
 								[
 									"`plugins/core-*` in the repository",
@@ -220,7 +220,7 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "Turn a plugin on in Settings, **Plugins**, under **Built in** or **Community**. The switch at the top of Settings chooses whose value you set: **You** (your own on/off) or **This project** (the vault's, saved in `<vault>/.helenite/config.json` only where it differs from yours). Under You, the **In every project** row lists every community plugin in every vault."
+						"text": "Turn a plugin on in Settings, **Plugins**, under **Built in** or **Installed**. The switch is for all projects; the folder icon on its row sets it only for one, which is saved in `<vault>/.helenite/config.json` only where it differs. A plugin that only one project has is listed under the project's name."
 					},
 					{
 						"text": "Helenite reads the plugin folders at startup, so a new folder needs a restart. After that, an enabled plugin reloads by itself when its `main.js`, `manifest.json` or `styles.css` changes."
@@ -234,7 +234,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Each open vault has its own window content and its own `app`, as in Obsidian. A plugin of yours that is on in three vaults therefore runs three times, once per vault, each with that vault's `this.app`. Use `onload` and `onunload` as in Obsidian, and register what you add (`this.registerEvent`, `this.register`, `this.addCommand`, `this.registerView`) so that turning the plugin off, or a hot reload, removes it."
+						"text": "Each open project has its own window content and its own `app`, as in Obsidian. A plugin of yours that is on in three projects therefore runs three times, once per project, each with that project's `this.app`. Use `onload` and `onunload` as in Obsidian, and register what you add (`this.registerEvent`, `this.register`, `this.addCommand`, `this.registerView`) so that turning the plugin off, or a hot reload, removes it."
 					},
 					{
 						"text": "Loading a plugin evaluates `main.js` as CommonJS with a `require` that serves `obsidian`, `helenite`, `moment`, the CodeMirror and Lezer packages Obsidian shares with plugins (one copy, the host's; the list is in `apps/desktop/src/renderer/host-require.ts`), and Node's and Electron's modules. Bundle everything else, and keep those external. The template's `build.mjs` does this with esbuild, as does `plugins/core-build/build.mjs` for the plugins in this repository."
@@ -329,15 +329,25 @@ export const GUIDES = [
 				"links": []
 			},
 			{
-				"id": "helenite-settings-per-vault-settings",
-				"title": "`helenite.settings`: per-vault settings",
+				"id": "helenite-settings-what-one-project-may-change",
+				"title": "`helenite.settings`: what one project may change",
 				"level": 3,
 				"blocks": [
 					{
-						"text": "Your plugin keeps your settings in `data.json` in its folder. A vault can override some of them; Helenite stores those keys in `<vault>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key."
+						"text": "Two words only: **All projects** and the project's name. Most screens need no control. Which part answers which question:"
 					},
 					{
-						"text": "To say which keys a vault may change, tag them:"
+						"list": [
+							"Which projects a screen **shows**, when it holds more than one: `ui.projectFilter`, first in the header.",
+							"Whether one project may **change** a setting: the manifest below and `ui.settings.saves` on its row. Helenite draws the folder icon. Never draw a switch.",
+							"Which projects may **use** something: `ui.settings.vaultScope`."
+						]
+					},
+					{
+						"text": "A setting is for all projects, and is kept in `data.json` in your plugin's folder. One project can have its own value for some of them; Helenite stores those keys in `<project>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key."
+					},
+					{
+						"text": "To say which keys one project may change, tag them:"
 					},
 					{
 						"code": "{ \"helenite\": { \"settings\": { \"*\": \"overridable\", \"apiKey\": \"global\", \"lastFolder\": { \"scope\": \"vault\", \"label\": \"Last folder\" } } } }",
@@ -345,16 +355,27 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"`global`: one value for every vault.",
-							"`overridable`: your value, unless a vault overrides it (the default for untagged keys, set with `\"*\"`).",
-							"`vault`: each vault has its own."
+							"`global`: one value for all projects.",
+							"`overridable`: the value for all projects, unless a project sets its own. Its row on your settings page gets the folder icon that does so ([Settings tabs](#settings-tabs)).",
+							"`vault`: each project has its own."
 						]
 					},
 					{
-						"text": "A plugin without `helenite.settings` still works: a vault either uses your settings or keeps a separate copy of its own."
+						"text": "`\"*\"` is for every key you do not name. A plugin without `helenite.settings` still works: a project either follows all of its settings or keeps a separate copy of them all."
 					}
 				],
-				"links": []
+				"links": [
+					{
+						"kind": "section",
+						"id": "project-filter",
+						"title": "Project filter"
+					},
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
+					}
+				]
 			},
 			{
 				"id": "helenite-accounts-account-types",
@@ -362,10 +383,10 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"text": "A plugin can also add an account type (a service whose accounts vaults can be allowed to use). That uses a second entry, `accounts.js`, declared under `helenite.accounts`. See `catalog/plugins/sample-letterboxd-account/README.md`."
+						"text": "A plugin can also add an account type (a service whose accounts projects can be allowed to use). That uses a second entry, `accounts.js`, declared under `helenite.accounts`. See `catalog/plugins/sample-letterboxd-account/README.md`."
 					},
 					{
-						"text": "Access is all or nothing per account and vault: a vault that you let use an account may call every method the type declares. Helenite enforces that with the type's `hosts`, not with capabilities:"
+						"text": "Access is all or nothing per account and project: a project that you let use an account may call every method the type declares. Helenite enforces that with the type's `hosts`, not with capabilities:"
 					},
 					{
 						"list": [
@@ -463,11 +484,14 @@ export const GUIDES = [
 						"text": "Use `PluginSettingTab` as in Obsidian, and draw the page with the `ui.settings` parts so it matches Helenite's own settings:"
 					},
 					{
-						"code": "import { Plugin, PluginSettingTab, Setting } from 'obsidian';\nimport { ui } from 'helenite';\n\nclass MySettingTab extends PluginSettingTab {\n  display(): void {\n    const { containerEl } = this;\n    containerEl.empty();\n    const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows\n    new Setting(general).setName('Sync').addToggle((t) => t.setValue(true));  // Obsidian's Setting; ui.settings.row is the same class\n    ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button\n      name: 'Items', desc: '3 items', title: 'Items',\n      render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),\n    });\n  }\n}",
+						"code": "import { Plugin, PluginSettingTab, Setting } from 'obsidian';\nimport { ui } from 'helenite';\n\nclass MySettingTab extends PluginSettingTab {\n  display(): void {\n    const { containerEl } = this;\n    containerEl.empty();\n    const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows\n    const sync = new Setting(general).setName('Sync')                 // Obsidian's Setting; ui.settings.row is the same class\n      .addToggle((t) => t.setValue(this.plugin.settings.sync).onChange((v) => { this.plugin.settings.sync = v; void this.plugin.saveData(this.plugin.settings); }));\n    ui.settings.saves(sync, this.plugin, 'sync', true);               // the row edits the saved key `sync`, which starts as true\n    ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button\n      name: 'Items', desc: '3 items', title: 'Items',\n      render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),\n    });\n  }\n}",
 						"lang": "ts"
 					},
 					{
-						"text": "The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (a setting one project may change). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options."
+						"text": "`ui.settings.saves(row, plugin, key, initial)` says which saved key a row edits. Call it after the row has its control. When the manifest's `helenite.settings` tags the key `overridable` and a project is open, Helenite draws the folder icon that sets it only for that project, and the line that says so. You save with `saveData` as always: Helenite sends the key to the right file. A tab made with `getSettingDefinitions` needs nothing: each `control.key` is its saved key."
+					},
+					{
+						"text": "The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (the same folder icon, for a row your plugin stores itself). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options."
 					}
 				],
 				"links": [
@@ -497,7 +521,7 @@ export const GUIDES = [
 						"text": "`this.addCommand({ id: 'say-hello', name: 'Say hello', callback })` registers `<plugin id>:say-hello`, shown in the command palette as \"<plugin name>: Say hello\". Users can bind a hotkey to it in Settings, Hotkeys."
 					},
 					{
-						"text": "`this.addRibbonIcon(icon, title, callback)` adds a button to the left rail. Helenite's rail groups icons: your plugins' icons at the top, and the icons of plugins on only in this vault (a vault's own copy, or one turned on here while off by default) next to the vault's circle."
+						"text": "`this.addRibbonIcon(icon, title, callback)` adds a button to the left rail. Helenite's rail groups icons: your plugins' icons at the top, and the icons of plugins on only in this project (a project's own copy, or one turned on here while off by default) next to the project's circle."
 					}
 				],
 				"links": []
@@ -508,7 +532,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "`loadData()` and `saveData()` read and write the plugin's `data.json`, with the vault layering above for your plugins. `loadData()` resolves to `null` on the first run, so merge it with your defaults (the template's `src/settings.ts` shows one way). A vault's own copy of a plugin keeps its `data.json` in its own folder."
+						"text": "`loadData()` and `saveData()` read and write the plugin's `data.json`, with the project layering above for your plugins. `loadData()` resolves to `null` on the first run, so merge it with your defaults (the template's `src/settings.ts` shows one way). A project's own copy of a plugin keeps its `data.json` in its own folder."
 					}
 				],
 				"links": []
@@ -524,7 +548,7 @@ export const GUIDES = [
 					{
 						"list": [
 							"**Core plugins** ship with Helenite and are trusted.",
-							"**Plugins that declare `permissions`** are Helenite plugins. When the user turns one on, Helenite lists what it asks for and asks to allow it, and asks again whenever the list changes. The permissions are `fs:vault` (read and write files in this vault), `net:<host>` (connect to a host, `*.example.com` or `*` allowed), `shell` (run commands) and `agent:tools` (register and call tools for the AI agent). An unknown or malformed entry stops the plugin from loading.",
+							"**Plugins that declare `permissions`** are Helenite plugins. When the user turns one on, Helenite lists what it asks for and asks to allow it, and asks again whenever the list changes. The permissions are `fs:vault` (read and write files in this project), `net:<host>` (connect to a host, `*.example.com` or `*` allowed), `shell` (run commands) and `agent:tools` (register and call tools for the AI agent). An unknown or malformed entry stops the plugin from loading.",
 							"**Plugins without `permissions`** are treated as Obsidian community plugins: they run with full access, and turning one on shows a warning (\"Enable My Plugin?\", with **Enable anyway**) once per version."
 						]
 					},
@@ -533,7 +557,7 @@ export const GUIDES = [
 						"lang": "json"
 					},
 					{
-						"text": "What was granted is kept as a guard (`app.plugins.getPermissionGuard(id)`, with `checkNet(url)` and `require(permission)`). Helenite does not yet route every plugin API through the guard, so treat `permissions` as an honest declaration the user approves, not as a sandbox. Vault apps are the sandboxed option ([vault-apps.md](./vault-apps.md)). The code is in `packages/plugin-permissions`."
+						"text": "What was granted is kept as a guard (`app.plugins.getPermissionGuard(id)`, with `checkNet(url)` and `require(permission)`). Helenite does not yet route every plugin API through the guard, so treat `permissions` as an honest declaration the user approves, not as a sandbox. Project apps are the sandboxed option ([vault-apps.md](./vault-apps.md)). The code is in `packages/plugin-permissions`."
 					}
 				],
 				"links": []
@@ -576,14 +600,14 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Helenite's UI is built from a set of parts: buttons, tables, form controls, modals, settings rows and so on. Plugins get them from the `helenite` module, vault apps from `@helenite/ui-kit`. Use them instead of your own markup: they look right in every theme, carry Obsidian's own classes so theme styles still apply, and handle focus, keyboard and screen readers."
+						"text": "Helenite's UI is built from a set of parts: buttons, tables, form controls, modals, settings rows and so on. Plugins get them from the `helenite` module, project apps from `@helenite/ui-kit`. Use them instead of your own markup: they look right in every theme, carry Obsidian's own classes so theme styles still apply, and handle focus, keyboard and screen readers."
 					},
 					{
 						"code": "import { ui } from 'helenite';\n\nui.button(el, { text: 'Save', variant: 'primary', onClick: save });",
 						"lang": "ts"
 					},
 					{
-						"text": "A DataviewJS view (`dv.view`) in a Helenite vault gets them the same way, with `const { ui } = require(\"helenite\");`. Obsidian has no such module."
+						"text": "A DataviewJS view (`dv.view`) in a Helenite project gets them the same way, with `const { ui } = require(\"helenite\");`. Obsidian has no such module."
 					},
 					{
 						"text": "Every part is `name(parent, options)` and returns a handle (modals take `app` first and return a promise). The full reference, with every option and handle method, is [docs/design-system/README.md](../design-system/README.md). Every class and `--hel-*` variable is in [STYLING.md](../design-system/STYLING.md)."
@@ -607,7 +631,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Open Settings, **Design system**, under **You**. It draws every part, live in the current theme, next to the code that drew it. It is the quickest way to pick a part, and to check a theme ([themes.md](./themes.md))."
+						"text": "Open Settings, **Design system**. It draws every part, live in the current theme, next to the code that drew it. It is the quickest way to pick a part, and to check a theme ([themes.md](./themes.md))."
 					}
 				],
 				"links": []
@@ -794,7 +818,7 @@ export const GUIDES = [
 								],
 								[
 									"A setting one project may change",
-									"`helenite.settings` in the manifest; `ui.settings.onlyHere` on a row you store yourself"
+									"`helenite.settings` in the manifest and `ui.settings.saves` on its row; `ui.settings.onlyHere` on a row you store yourself"
 								],
 								[
 									"Which projects may use something",
@@ -1029,7 +1053,7 @@ export const GUIDES = [
 				"blocks": [
 					{
 						"list": [
-							"A modal's title is a verb phrase (\"Rename note\", \"Add a vault\"), and its action button repeats the verb (\"Rename\", \"Add vault\"). Never \"OK\".",
+							"A modal's title is a verb phrase (\"Rename note\", \"Add a project\"), and its action button repeats the verb (\"Rename\", \"Add project\"). Never \"OK\".",
 							"Escape and a click on the backdrop cancel.",
 							"Deleting always asks first and says it cannot be undone; `ui.action(el, 'delete', { app, subject, onClick })` does that for you.",
 							"Sentence case, and name the thing (\"Delete Notes\", not \"Delete\")."
@@ -1045,8 +1069,8 @@ export const GUIDES = [
 				]
 			},
 			{
-				"id": "in-vault-apps",
-				"title": "In vault apps",
+				"id": "in-project-apps",
+				"title": "In project apps",
 				"level": 2,
 				"blocks": [
 					{
@@ -1077,7 +1101,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A checker says where a plugin, vault app or theme drifts from the design system, and what to use instead. Plugin Studio's **Check** page shows it for the projects in the open vault; the same rules run from a terminal, from a helenite-extras checkout:"
+						"text": "A checker says where a plugin, project app or theme drifts from the design system, and what to use instead. Plugin Studio's **Check** page shows it for the projects in the open project; the same rules run from a terminal, from a helenite-extras checkout:"
 					},
 					{
 						"code": "node scripts/design-check.mjs <folder>... [--json] [--kind plugin|app|theme|code]",
@@ -1151,9 +1175,14 @@ export const GUIDES = [
 									"A `title` or an icon button's `aria-label`, which an app frame and the host show as Helenite's tooltip; `showTooltip` from `@helenite/ui-kit` for a label at a place; `setTooltip` in a plugin"
 								],
 								[
+									"`words`",
+									"“vault” in a label, sentence or manifest name or description (not an id, a path, a log call or “Obsidian vault”)",
+									"“project”, the project's name or “All projects”"
+								],
+								[
 									"`projects`",
 									"A switch between projects built by hand: a segmented control or dropdown whose options are the old words (\"All vaults\", or two of \"You\", \"Yours\", \"This vault\", \"This project\", \"All projects\"), a toggle named with one, or a call to the retired `ui.settings.scopeBar`",
-									"`ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something"
+									"`ui.projectFilter` for which projects a page shows; `helenite.settings` in the manifest with `ui.settings.saves`, or `ui.settings.onlyHere`, for a setting one project may change; `ui.settings.vaultScope` for which projects may use something"
 								]
 							]
 						}
@@ -1289,7 +1318,7 @@ export const GUIDES = [
 						"text": "For restyling, see [STYLING.md](./STYLING.md). A working plugin that uses every part, with no stylesheet of its own, is in [catalog/plugins/sample-design-system](../../catalog/plugins/sample-design-system/README.md)."
 					},
 					{
-						"text": "New to building for Helenite? Start with the developer guide, [docs/dev](../dev/README.md): it scaffolds a plugin, theme or vault app (`node packages/create-helenite/bin.mjs`) and explains where these parts fit."
+						"text": "New to building for Helenite? Start with the developer guide, [docs/dev](../dev/README.md): it scaffolds a plugin, theme or project app (`node packages/create-helenite/bin.mjs`) and explains where these parts fit."
 					}
 				],
 				"links": []
@@ -1969,7 +1998,7 @@ export const GUIDES = [
 								[
 									"`dropdown(parent, { options: [{ value, text }], groups?: [{ label, options }], value?, label?, compact?, onChange? })`",
 									"`{ el, setValue, setDisabled }`",
-									"Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. `groups` adds choices under headings after `options` (which may be empty or hold ungrouped choices first, such as \"All\"): native `<optgroup>`s, shown in the menu as a non-clickable heading above each group's choices (a menu item with `heading: true`); a group with no options is skipped, and `value`, `setValue` and `onChange` work across groups. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a vault app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list."
+									"Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. `groups` adds choices under headings after `options` (which may be empty or hold ungrouped choices first, such as \"All\"): native `<optgroup>`s, shown in the menu as a non-clickable heading above each group's choices (a menu item with `heading: true`); a group with no options is skipped, and `value`, `setValue` and `onChange` work across groups. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a project app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list."
 								],
 								[
 									"`slider(parent, { min, max, step?, value, label, onChange })`",
@@ -2130,8 +2159,8 @@ export const GUIDES = [
 				]
 			},
 			{
-				"id": "ui-tooltip-vault-apps-and-web-pages",
-				"title": "ui.tooltip (vault apps and web pages)",
+				"id": "ui-tooltip-project-apps-and-web-pages",
+				"title": "ui.tooltip (project apps and web pages)",
 				"level": 3,
 				"blocks": [
 					{
@@ -2139,7 +2168,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "Helenite's hover label where the host's `setTooltip` does not reach. Every vault app frame installs it before the app loads (except an embed, whose frame is only as tall as its content, so the browser's own `title` stays there): any `title`, an icon-only button's `aria-label` (a `button`, `[role=button]` or `.clickable-icon` with no text), a `data-tip` and text cut short by an ellipsis or a line clamp show it half a second after the pointer rests, and at once when moving straight on from another. `data-tip=\"\"` turns an element's tip off. A plugin uses `setTooltip`; the host's tooltip there behaves the same."
+						"text": "Helenite's hover label where the host's `setTooltip` does not reach. Every project app frame installs it before the app loads (except an embed, whose frame is only as tall as its content, so the browser's own `title` stays there): any `title`, an icon-only button's `aria-label` (a `button`, `[role=button]` or `.clickable-icon` with no text), a `data-tip` and text cut short by an ellipsis or a line clamp show it half a second after the pointer rests, and at once when moving straight on from another. `data-tip=\"\"` turns an element's tip off. A plugin uses `setTooltip`; the host's tooltip there behaves the same."
 					},
 					{
 						"text": "It has the theme's `.tooltip` look (in `design-system.css`, so a frame has it too), wraps to `min(var(--tooltip-max-width), 100vw - 8px)`, stays 4 px inside every edge of the viewport and goes above its target when there is no room below, so it is never cut at the frame's or pane's border. There is one tip per document, shared by every copy of the part (the frame's and the one an app bundles): showing one replaces the other."
@@ -2445,7 +2474,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "Source code as written: a `<pre>` in the monospace font that never wraps (a long line scrolls sideways) and can be selected; the keyboard can focus it to scroll. The text is never read as HTML. `label` is its accessible name (\"Code\" by default). Set `textContent` to change what it shows. To cap a long file, give it a `max-height`, and it scrolls both ways. `title` (a language, \"Command\") and `onCopy` put the code in a frame under a head that shows the title and, with `onCopy`, a Copy icon button at its end; the function gets the code shown and does the copying (in a vault app, ui-kit's `copyText`). It still returns the `<pre>`."
+						"text": "Source code as written: a `<pre>` in the monospace font that never wraps (a long line scrolls sideways) and can be selected; the keyboard can focus it to scroll. The text is never read as HTML. `label` is its accessible name (\"Code\" by default). Set `textContent` to change what it shows. To cap a long file, give it a `max-height`, and it scrolls both ways. `title` (a language, \"Command\") and `onCopy` put the code in a frame under a head that shows the title and, with `onCopy`, a Copy icon button at its end; the function gets the code shown and does the copying (in a project app, ui-kit's `copyText`). It still returns the `<pre>`."
 					}
 				],
 				"links": [
@@ -2763,7 +2792,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "`ui.menu` opens at a mouse event or an `{ x, y }` point, in the event's document (else the active one); `doc` names the document to draw in, for a popout or the Settings window. `onHide` runs when the menu closes, however it closes (before a chosen item's `onClick`). It returns a handle with the menu's `el` and `hide()`. An item can be `checked` (a check mark; `false` marks an option that is off) and have a `tooltip`. Both are host-only: a vault app's bridge menu (`@helenite/ui-kit`) ignores them. `moreButton` and `menuButton` open their menu under the button, in the button's document. `menuButton` is a text button (`variant` as for `ui.button`)."
+						"text": "`ui.menu` opens at a mouse event or an `{ x, y }` point, in the event's document (else the active one); `doc` names the document to draw in, for a popout or the Settings window. `onHide` runs when the menu closes, however it closes (before a chosen item's `onClick`). It returns a handle with the menu's `el` and `hide()`. An item can be `checked` (a check mark; `false` marks an option that is off) and have a `tooltip`. Both are host-only: a project app's bridge menu (`@helenite/ui-kit`) ignores them. `moreButton` and `menuButton` open their menu under the button, in the button's document. `menuButton` is a text button (`variant` as for `ui.button`)."
 					}
 				],
 				"links": [
@@ -2846,7 +2875,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "Which pane a view is in, so it can draw the design that fits. A `Pane` is `{ region, side, compact, width }`: `region` is `main`, `sidebar`, `bottom` or `embed`; `side` is `left` or `right` in a side panel (null in a vault app, which is not told); `compact` is true in a side panel and anywhere narrower than `compactBelow` (400px; `0` for side panels only). `watchPane` calls back, with the new pane and the previous one, only when `region`, `side` or `compact` changes; a hidden view keeps its last design. Its handle has `pane`, `refresh()` and `stop()`. Both read the element's surroundings only, so they work in `@helenite/ui-kit` too. Patterns for the two designs are in [panes.md](../dev/panes.md)."
+						"text": "Which pane a view is in, so it can draw the design that fits. A `Pane` is `{ region, side, compact, width }`: `region` is `main`, `sidebar`, `bottom` or `embed`; `side` is `left` or `right` in a side panel (null in a project app, which is not told); `compact` is true in a side panel and anywhere narrower than `compactBelow` (400px; `0` for side panels only). `watchPane` calls back, with the new pane and the previous one, only when `region`, `side` or `compact` changes; a hidden view keeps its last design. Its handle has `pane`, `refresh()` and `stop()`. Both read the element's surroundings only, so they work in `@helenite/ui-kit` too. Patterns for the two designs are in [panes.md](../dev/panes.md)."
 					}
 				],
 				"links": [
@@ -2953,7 +2982,7 @@ export const GUIDES = [
 						"text": "**In a plugin** pass `page: this.contentEl`: the drawer then stays in that view, below its header. Without it a plugin's drawer would cover all of Helenite, so it throws. Destroy it when the view closes (`this.register(() => d.destroy())`). An older Helenite has no `ui.drawer`: check that it exists before calling it."
 					},
 					{
-						"text": "**In a vault app** import `drawer` from `@helenite/ui-kit` and leave `page` out: its page is its frame, and the room is `padding-right` on `<html>`, so an app whose `html`, `body` and root are `height: 100%` keeps its layout. Its styles come with `ui-kit.css`. In a note the frame grows to show the whole drawer."
+						"text": "**In a project app** import `drawer` from `@helenite/ui-kit` and leave `page` out: its page is its frame, and the room is `padding-right` on `<html>`, so an app whose `html`, `body` and root are `height: 100%` keeps its layout. Its styles come with `ui-kit.css`. In a note the frame grows to show the whole drawer."
 					}
 				],
 				"links": [
@@ -3043,7 +3072,7 @@ export const GUIDES = [
 								[
 									"`editInSettings`",
 									"Icon: arrow-up-right",
-									"Sending the user to where a setting under You is changed"
+									"Sending the user to where a setting is changed in Settings"
 								],
 								[
 									"`configure`",
@@ -3093,7 +3122,7 @@ export const GUIDES = [
 								[
 									"`copy`",
 									"Icon: copy",
-									"Copying a snippet or value to the clipboard (in a vault app, call `copyText(text)` from its `onClick`)"
+									"Copying a snippet or value to the clipboard (in a project app, call `copyText(text)` from its `onClick`)"
 								]
 							]
 						}
@@ -3136,14 +3165,21 @@ export const GUIDES = [
 						"text": "`card` is a bordered card for a settings tab: its `head` is a `Setting` with the icon, name, description and an optional status line (`setStatus(null)` removes it), and `body` is for more rows."
 					},
 					{
-						"text": "`vaultScope` is the row that says which projects may use something (the API keeps the older word, vault): a dropdown of All projects, Only these projects, All projects except and No projects, and for a list, a check list of the projects under it (\"No projects yet.\" when there are none). The row's name is \"Projects\" unless you pass `name`, and its description says whether projects added later are included. `kinds` picks and orders the choices; add `'all-off'` to offer \"All projects, off until turned on\" (every project may use it, but it is off until a project turns it on). The labels are fixed, so every page says the same thing. A new list starts from the projects allowed today; from `'all-off'`, \"Only these projects\" starts from the ones marked `on: true` (where it is on today), so projects where it is only off by default stay out. \"Only these projects\" with nothing to list shows an empty list and calls `onChange` only once a project is ticked. `confirmAll` is asked before All projects, and a no puts the dropdown back. A project's `disabled` is the reason it cannot be changed, shown under its name. `homeNote` does nothing any more. `inline: true` draws the dropdown and the list straight into the element you pass (a table cell, or a card's `head.controlEl`) instead of in a settings row of its own; the handle's `row` is then `null`. `disabled` (and `setDisabled`) shows the scope without letting it change, for something that is always allowed. `setValue` shows a value without calling `onChange`; a value whose kind is not in `kinds` is ignored."
+						"text": "`vaultScope` is the row that says which projects may use something (the API keeps the older word, project): a dropdown of All projects, Only these projects, All projects except and No projects, and for a list, a check list of the projects under it (\"No projects yet.\" when there are none). The row's name is \"Projects\" unless you pass `name`, and its description says whether projects added later are included. `kinds` picks and orders the choices; add `'all-off'` to offer \"All projects, off until turned on\" (every project may use it, but it is off until a project turns it on). The labels are fixed, so every page says the same thing. A new list starts from the projects allowed today; from `'all-off'`, \"Only these projects\" starts from the ones marked `on: true` (where it is on today), so projects where it is only off by default stay out. \"Only these projects\" with nothing to list shows an empty list and calls `onChange` only once a project is ticked. `confirmAll` is asked before All projects, and a no puts the dropdown back. A project's `disabled` is the reason it cannot be changed, shown under its name. `homeNote` does nothing any more. `inline: true` draws the dropdown and the list straight into the element you pass (a table cell, or a card's `head.controlEl`) instead of in a settings row of its own; the handle's `row` is then `null`. `disabled` (and `setDisabled`) shows the scope without letting it change, for something that is always allowed. `setValue` shows a value without calling `onChange`; a value whose kind is not in `kinds` is ignored."
+					},
+					{
+						"code": "const row = new ui.settings.row(rows).setName('Links open in').addDropdown((d) => d.addOptions(places).setValue(data.linksOpen).onChange(save));\nui.settings.saves(row, plugin, 'linksOpen', 'helenite');\nui.settings.saves(heading, plugin, 'hidden', [], { text: (v) => `${v.length} hidden` });   // a value the row does not say itself",
+						"lang": "ts"
+					},
+					{
+						"text": "`saves` says which key of the plugin's saved data a row edits; call it once the row has its control. The manifest's `helenite.settings` decides the rest: an `overridable` key gets the folder icon of `onlyHere` while a project is open, and a `global` or `vault` one does not. The plugin keeps saving with `saveData`, and Helenite writes each key to the file it belongs in. `initial` is the value the plugin uses while nothing is saved. The value for all projects is written as the row shows it: On or Off, the option's text in the row's dropdown, else the value; `text` says it for anything else, such as a list. When several rows edit one saved value, put it on their heading. Returns the row."
 					},
 					{
 						"code": "const row = new ui.settings.row(rows).setName('Search engine').setDesc('For words that are not an address.');\nrow.addDropdown((d) => d.addOptions(engines).setValue(value));\nconst here = ui.settings.onlyHere(row, {\n  project: 'Garden', on: isSetHere, all: 'DuckDuckGo',   // all: the value for all projects, as the row would show it\n  onChange: async (on) => { await (on ? setHere(value) : removeHere()); redraw(); },\n});\nhere.update({ on: false, all: 'Kagi' });   // or change it in place",
 						"lang": "ts"
 					},
 					{
-						"text": "`onlyHere` is for a setting that is for all projects but that one project may change. It puts a folder icon before the row's control: pressed, the row is set only for this project (\"Only in Garden. All projects: DuckDuckGo\" is added under the description, which stays), pressed again it goes back to the value for all projects. The icon shows while the row is hovered or the icon has focus, and always when the row is set only here or is narrow. The icon is busy while the promise `onChange` returns runs. Never draw a switch between two copies of a settings page."
+						"text": "`onlyHere` is the icon alone, for a setting your plugin does not keep with `saveData`: one that is for all projects but that one project may change. It puts a folder icon before the row's control: pressed, the row is set only for this project (\"Only in Garden. All projects: DuckDuckGo\" is added under the description, which stays), pressed again it goes back to the value for all projects. The icon shows while the row is hovered or the icon has focus, and always when the row is set only here or is narrow. The icon is busy while the promise `onChange` returns runs. Never draw a switch between two copies of a settings page."
 					}
 				],
 				"links": [
@@ -3201,12 +3237,12 @@ export const GUIDES = [
 				]
 			},
 			{
-				"id": "vault-apps",
-				"title": "Vault apps",
+				"id": "project-apps",
+				"title": "Project apps",
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Vault apps (the sandboxed micro-apps that live in the vault) get the same parts from the package `@helenite/ui-kit`, not from `helenite`:"
+						"text": "Project apps (the sandboxed micro-apps that live in the project) get the same parts from the package `@helenite/ui-kit`, not from `helenite`:"
 					},
 					{
 						"code": "import { button, segmented, table, emptyState, badge, statusDot, field, textInput, toggle, dropdown, tabs, callout, card, disclosure, listRow, mediaCard, cardGrid, picker, setBridge, confirm, prompt, choose, form, menu, notice } from '@helenite/ui-kit';",
@@ -3382,8 +3418,8 @@ export const GUIDES = [
 				"blocks": [
 					{
 						"list": [
-							"A modal's title is a verb phrase: \"Rename note\", \"Add a vault\", \"Discard changes\". Not \"Confirm\" or \"Are you sure?\".",
-							"The action button repeats the verb: Rename, Add vault, Discard. Never \"OK\".",
+							"A modal's title is a verb phrase: \"Rename note\", \"Add a project\", \"Discard changes\". Not \"Confirm\" or \"Are you sure?\".",
+							"The action button repeats the verb: Rename, Add project, Discard. Never \"OK\".",
 							"Escape and a click on the backdrop mean cancel.",
 							"Deleting always asks first, and the modal says it cannot be undone. Removing asks first too, without saying that.",
 							"Use sentence case. Name the thing (\"Delete Notes\", not \"Delete\")."
@@ -3396,7 +3432,7 @@ export const GUIDES = [
 	},
 	{
 		"id": "vault-apps",
-		"title": "Vault apps",
+		"title": "Project apps",
 		"file": "docs/dev/vault-apps.md",
 		"kind": "app",
 		"sections": [
@@ -3406,7 +3442,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A vault app is a small app that lives in a vault, as a folder of plain files: a manifest, ES modules and CSS. Helenite runs each view in a sandboxed frame and gives it a capability `api` for the vault, storage, the network and the workspace, limited to what its manifest declares and the user approved. Use an app when you want a dashboard or tool inside a vault that is safe to share; use a plugin when you need the whole Obsidian API."
+						"text": "A project app is a small app that lives in a project, as a folder of plain files: a manifest, ES modules and CSS. Helenite runs each view in a sandboxed frame and gives it a capability `api` for the project, storage, the network and the workspace, limited to what its manifest declares and the user approved. Use an app when you want a dashboard or tool inside a project that is safe to share; use a plugin when you need the whole Obsidian API."
 					},
 					{
 						"text": "Start from the template: `node packages/create-helenite/bin.mjs my-app --template app --name \"My App\"`. It writes `app.md`, `view.js`, `view.css` and `ui-kit.js`."
@@ -3435,19 +3471,19 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"text": "A vault can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the vault's config folder (`.helenite/`):"
+						"text": "A project can load apps from other folders too, for example a repository mounted inside it. List them in `app-folders.json` in the project's config folder (`.helenite/`):"
 					},
 					{
 						"code": "{ \"folders\": [\"extras/Apps\"] }",
 						"lang": "json"
 					},
 					{
-						"text": "Each listed folder is scanned the same way as `Apps/`: one level deep, every subfolder with an `app.md`. Nothing outside `Apps/` is scanned unless it is listed. The helenite repository lists `extras/Apps`, so the apps of helenite-extras show up there from the submodule, and the same folder is `Apps/` when helenite-extras is opened as a vault on its own: no copies."
+						"text": "Each listed folder is scanned the same way as `Apps/`: one level deep, every subfolder with an `app.md`. Nothing outside `Apps/` is scanned unless it is listed. The helenite repository lists `extras/Apps`, so the apps of helenite-extras show up there from the submodule, and the same folder is `Apps/` when helenite-extras is opened as a project on its own: no copies."
 					},
 					{
 						"list": [
-							"A listed folder must be a vault-relative path whose real path (symlinks followed) is inside the vault. An absolute path, one with `..` that climbs out, a hidden folder, or a link that leads outside the vault is refused, with an error in the Apps pane.",
-							"An app folder under `Apps/` or a listed folder may be a symlink, followed only when it resolves inside the vault. Saving a file where a linked app really lives reloads it.",
+							"A listed folder must be a vault-relative path whose real path (symlinks followed) is inside the project. An absolute path, one with `..` that climbs out, a hidden folder, or a link that leads outside the project is refused, with an error in the Apps pane.",
+							"An app folder under `Apps/` or a listed folder may be a symlink, followed only when it resolves inside the project. Saving a file where a linked app really lives reloads it.",
 							"Two apps with the same id: the one in `Apps/` (or in the folder listed first) loads, the other is reported as `duplicate app id <id>: … is skipped`.",
 							"Approvals and secrets are filed per folder. An app from `Apps/` keeps `<vault>/<id>`; one from a listed folder is filed as `<vault>/<id>@<folder>`, so an app that takes the same id from another folder is asked again and never sees another app's keys. Per-app storage (`.helenite/apps/<id>`) is by id.",
 							"The Apps pane tags an app from a listed folder with that folder, and \"App info\" shows its path. Embeds and deep links name the app by id, wherever it lives.",
@@ -3491,7 +3527,7 @@ export const GUIDES = [
 								],
 								[
 									"`theme`",
-									"`inherit` (default) or `isolate`: whether the frame loads the user's theme and snippets ([themes.md](./themes.md#what-reaches-vault-apps)). Anything else is an error."
+									"`inherit` (default) or `isolate`: whether the frame loads the user's theme and snippets ([themes.md](./themes.md#what-reaches-project-apps)). Anything else is an error."
 								],
 								[
 									"`net`",
@@ -3503,7 +3539,7 @@ export const GUIDES = [
 								],
 								[
 									"`vault.read`, `vault.write`",
-									"Globs of vault paths the app may read and write."
+									"Globs of project paths the app may read and write."
 								],
 								[
 									"`secrets`",
@@ -3547,7 +3583,7 @@ export const GUIDES = [
 								],
 								[
 									"`provides`, `uses`",
-									"Links to other apps in the vault: files and code the app shares, and what it takes from others ([Links between apps](#links-between-apps))."
+									"Links to other apps in the project: files and code the app shares, and what it takes from others ([Links between apps](#links-between-apps))."
 								]
 							]
 						}
@@ -3586,7 +3622,7 @@ export const GUIDES = [
 							"rows": [
 								[
 									"`provides.files.<name>`",
-									"A vault JSON file the app owns. `path` is vault-relative, ends in `.json`, with no glob and no `..`. `schema` is a JSON Schema file inside the app, in the same subset as agent-job schemas (`type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `anyOf`). `write` is `owner` (the default: only this app writes), `shared` (this app and every app that uses it) or `outside` (no app writes; a script does)."
+									"A project JSON file the app owns. `path` is vault-relative, ends in `.json`, with no glob and no `..`. `schema` is a JSON Schema file inside the app, in the same subset as agent-job schemas (`type`, `enum`, `const`, `properties`, `required`, `additionalProperties`, `items`, `minItems`, `maxItems`, `minimum`, `maximum`, `minLength`, `maxLength`, `pattern`, `anyOf`). `write` is `owner` (the default: only this app writes), `shared` (this app and every app that uses it) or `outside` (no app writes; a script does)."
 								],
 								[
 									"`provides.api.<name>`",
@@ -3667,7 +3703,7 @@ export const GUIDES = [
 						]
 					},
 					{
-						"text": "**Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the vault's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the vault root. A consumer depends on the package by name with `\"*\"` (`\"@vault/downloads-api\": \"*\"`): npm has no `workspace:*`."
+						"text": "**Packages are npm workspaces.** When any app provides `api`, Helenite makes sure the project's root `package.json` lists `Apps/*` and `Apps/*/api` under `workspaces` (it adds missing entries and never removes any), and the build runs one `npm install` at the project root. A consumer depends on the package by name with `\"*\"` (`\"@vault/downloads-api\": \"*\"`): npm has no `workspace:*`."
 					},
 					{
 						"text": "The parser is `packages/apps-runtime/src/manifest/parse.ts`, and `packages/apps-runtime/src/manifest/schema.json` is the JSON Schema. The first time an app opens, and whenever its permissions change (trust, `net`, `embeds`, `vault`, `secrets`, `connectors`, `data`, `agent`, `pictures`, `inbox` kinds, `code`, jobs, and the resolved `provides` / `uses`), Helenite asks the user to approve them. A denied app stays closed until the user reviews its permissions again."
@@ -3693,9 +3729,9 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"**When it runs.** While Helenite is open and has the vault loaded, every `every`, counted from the end of the last run. The first run comes one interval after the vault opened (or the app was approved), not at once, and a run missed while Helenite was closed is not made up for: a job with `every: 1d` runs only if Helenite stays open that long. A job without `every` does not run by itself.",
+							"**When it runs.** While Helenite is open and has the project loaded, every `every`, counted from the end of the last run. The first run comes one interval after the project opened (or the app was approved), not at once, and a run missed while Helenite was closed is not made up for: a job with `every: 1d` runs only if Helenite stays open that long. A job without `every` does not run by itself.",
 							"**Only when approved.** Nothing runs until the user approved the app's permissions, which list its jobs. A change to them (a new `every` is one) stops the jobs until the user approved it. Denying the app stops a run that is going.",
-							"**One at a time.** A job never overlaps itself, and a vault open in two windows runs it once. A run that passes its `timeout` is stopped, and the next one starts afresh.",
+							"**One at a time.** A job never overlaps itself, and a project open in two windows runs it once. A run that passes its `timeout` is stopped, and the next one starts afresh.",
 							"**Where it runs.** In a hidden, sandboxed window of its own, like a [service](#runtime-calls), with the app's `api`, permissions and `api.store`. There is no page to draw on, and none of the [opt-in permissions](#opt-in-permissions). `api.settings` is read again for each run, and `api.view.placement` is `job`. Calls made after the run ended are refused, so `await` everything.",
 							"**Between runs.** A job that runs every 5 minutes or more often keeps its window, so module variables may still be there on the next run, or may not: keep what matters in `api.store`. Other jobs get a new window for each run.",
 							"**New code.** A rebuild, a reload or a changed file is used from the next run on.",
@@ -3875,7 +3911,7 @@ export const GUIDES = [
 								],
 								[
 									"`api.settings`, `api.app`, `api.view`",
-									"nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#vault-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`."
+									"nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#project-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`."
 								]
 							]
 						}
@@ -3923,7 +3959,7 @@ export const GUIDES = [
 						"list": [
 							"**The description** is text of at most 20,000 characters. The agent that reads it has the picture tool and nothing else. A picture made with any file the app did not give in `images`, such as one the description names, is withheld (`failed`).",
 							"**`saveTo`** is a path inside `vault.write` ending in `.jpg`, `.jpeg`, `.png` or `.webp`. The picture is written there, replacing what is there, even when the view has closed meanwhile: look for the file when the app opens again. It is not converted, so go by `type` (`image/jpeg`, `image/png` or `image/webp`) and not by the extension. `saved` is `true` once it was written; when writing fails you still get the picture, with `saved: false`.",
-							"**`images`** is a list of vault paths inside `vault.read`: pictures to copy people and items from. Each must be a PNG, JPEG or WebP by its content, at most 10 MB. Everything is checked before the run, and Antigravity gets copies with plain names, never a vault path. Say in the description what to take from which (\"the woman in the first picture\"). See [Copying from earlier pictures](#copying-from-earlier-pictures).",
+							"**`images`** is a list of project paths inside `vault.read`: pictures to copy people and items from. Each must be a PNG, JPEG or WebP by its content, at most 10 MB. Everything is checked before the run, and Antigravity gets copies with plain names, never a project path. Say in the description what to take from which (\"the woman in the first picture\"). See [Copying from earlier pictures](#copying-from-earlier-pictures).",
 							"**It takes a while**, usually under a minute and at most 4 minutes, and is never tried again by itself. Quitting Helenite ends it. The conversation stays in the user's Antigravity history."
 						]
 					},
@@ -4029,7 +4065,7 @@ export const GUIDES = [
 						"text": "Keys are a letter then up to 40 letters, digits, `_` and `-`; values are 1 to 200 characters of `[\\w.:/-]`; at most 10 params. `view` and `height` are the embed's own options and never params. Anything that does not fit is dropped, not an error (`packages/apps-runtime/src/host/embed.ts`)."
 					},
 					{
-						"text": "A deep link is a request from whoever wrote the note or called `openApp`, so an app must treat params as read-only input: open a page, focus or highlight an item, never change a service or the vault because of them."
+						"text": "A deep link is a request from whoever wrote the note or called `openApp`, so an app must treat params as read-only input: open a page, focus or highlight an item, never change a service or the project because of them."
 					},
 					{
 						"text": "Every `openApp(id, { params })` on an open tab is forwarded to the app, even with the same params as last time (the user may have navigated inside the app since); a call without `params` only reveals the tab. The tab does not remember the params: after the frame has them they are dropped from its saved state, so a restored tab reopens on the page the app itself remembers (the shell keeps it per placement as `shell:last:<placement>`; embeds do not touch it)."
@@ -4286,7 +4322,7 @@ export const GUIDES = [
 						"text": "A lifted frame can draw anything, so the host keeps it from passing for Helenite. It draws its own 32px strip across the top of the window, \"From <app name> · <app id>\" with the app's icon, and the frame starts below it. The strip is in the host page, outside the frame, so the app cannot cover, hide or restyle it. It goes when the frame is put back or the view closes."
 					},
 					{
-						"text": "The kit's reference is `packages/ui-kit/README.md`, and the parts are in [docs/design-system/README.md](../design-system/README.md#vault-apps)."
+						"text": "The kit's reference is `packages/ui-kit/README.md`, and the parts are in [docs/design-system/README.md](../design-system/README.md#project-apps)."
 					}
 				],
 				"links": [
@@ -4365,7 +4401,7 @@ export const GUIDES = [
 									"`api.ui.copy`, any `<a href=\"https://…\">`, `window.open(webLink)` on a click, `api.workspace.openUrl`"
 								],
 								[
-									"Images, PDFs and other binary files in the vault",
+									"Images, PDFs and other binary files in the project",
 									"`api.vault.readBytes(path)` / `writeBytes(path, bytes, { ifVersion })`, up to 10 MB, inside the app's `vault` globs"
 								],
 								[
@@ -4542,7 +4578,7 @@ export const GUIDES = [
 								],
 								[
 									"`folders`",
-									"open a folder outside the vault that the user picks",
+									"open a folder outside the project that the user picks",
 									"`api.files.pickFolder()`, then `list`, `read`, `write`"
 								]
 							]
@@ -4563,7 +4599,7 @@ export const GUIDES = [
 						"list": [
 							"The first line is always `<App name>: <title>`. `title` is 1 to 80 characters; `body` is optional, up to 200, and may run over several lines. The icon is Helenite's.",
 							"It resolves `true` when shown and `false` while a Helenite window has focus. At most 5 a minute per app.",
-							"Clicking it brings Helenite forward, shows the vault and opens the app.",
+							"Clicking it brings Helenite forward, shows the project and opens the app.",
 							"Only an open app view can send one, not a job or a service. If macOS has notifications turned off for Helenite, nothing appears and the app cannot tell.",
 							"Errors (`err.code`): `denied`, `invalid-spec`, `notification-rate`, `unavailable`."
 						]
@@ -4684,7 +4720,7 @@ export const GUIDES = [
 								],
 								[
 									"`embed`",
-									"A vault app inside a note",
+									"A project app inside a note",
 									"The note's width, the app's own height",
 									"The layout that fits, or a widget"
 								]
@@ -4739,7 +4775,7 @@ export const GUIDES = [
 						"text": "The default formats are `narrow` (below 480px), `medium` and `wide` (from 760px), and `formats` names your own. `render` runs only when the format changes (and on `redraw()`, for new data), not on every pixel. A redraw replaces what it drew, so keep what the user typed, selected or opened in your own state and draw from it. Options: [the part reference](../design-system/README.md#uiresponsive-uiwatchformat-uicolumngrid)."
 					},
 					{
-						"text": "A vault app uses the same parts from `ui-kit.js`: `responsive(root, { render })`. An `app-vite` app has `useFormat()` (Preact) or `watchFormat` from `./helenite/`."
+						"text": "A project app uses the same parts from `ui-kit.js`: `responsive(root, { render })`. An `app-vite` app has `useFormat()` (Preact) or `watchFormat` from `./helenite/`."
 					}
 				],
 				"links": [
@@ -4929,7 +4965,7 @@ export const GUIDES = [
 						"table": {
 							"head": [
 								"You want",
-								"Vault app",
+								"Project app",
 								"Plugin"
 							],
 							"rows": [
@@ -4971,8 +5007,8 @@ export const GUIDES = [
 				"links": []
 			},
 			{
-				"id": "vault-apps",
-				"title": "Vault apps",
+				"id": "project-apps",
+				"title": "Project apps",
 				"level": 2,
 				"blocks": [
 					{
@@ -5027,7 +5063,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Helenite loads Obsidian themes and CSS snippets. A theme written for Obsidian works, and a theme written for Helenite can also style the design-system parts and vault apps."
+						"text": "Helenite loads Obsidian themes and CSS snippets. A theme written for Obsidian works, and a theme written for Helenite can also style the design-system parts and project apps."
 					},
 					{
 						"text": "Start from the template: `node packages/create-helenite/bin.mjs my-theme --template theme --name \"My Theme\"`. It writes `manifest.json` and a `theme.css` that sets Obsidian's variables for light and dark, sets the `--hel-*` variables, and lists the public classes."
@@ -5064,10 +5100,10 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "`<config>` is `~/.helenite` for your own and `<vault>/.helenite` for a vault. When it loads the chosen theme and snippets, Helenite looks in the vault's folder first, then in yours, so a theme or snippet in your folder works in every vault."
+						"text": "`<config>` is `~/.helenite` for your own and `<vault>/.helenite` for a project. When it loads the chosen theme and snippets, Helenite looks in the project's folder first, then in yours, so a theme or snippet in your folder works in every project."
 					},
 					{
-						"text": "Pick a theme under **Themes** in Settings, **Appearance**, for **You** or for **This project**; the list has the themes of both folders. The snippet switches show under This project and list the vault's own `snippets` folder; to turn on a snippet from your folder, name it in `enabledCssSnippets`. The choice is saved in the `appearance` section of `config.json` (`cssTheme`, `enabledCssSnippets`); a vault's `config.json` overrides yours key by key. Edits to `config.json` apply at once. Edits to `theme.css` do not: pick another theme and back, or restart. The loader is `packages/obsidian-api/src/custom-css.ts`."
+						"text": "Pick a theme under **Themes** in Settings, **Appearance**, for all projects, or only for one with the folder icon on the row; the list has the themes of both folders. The snippet switches list the project's own `snippets` folder; to turn on a snippet from your folder, name it in `enabledCssSnippets`. The choice is saved in the `appearance` section of `config.json` (`cssTheme`, `enabledCssSnippets`); a project's `config.json` overrides yours key by key. Edits to `config.json` apply at once. Edits to `theme.css` do not: pick another theme and back, or restart. The loader is `packages/obsidian-api/src/custom-css.ts`."
 					}
 				],
 				"links": []
@@ -5185,7 +5221,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Open Settings, **Design system** (under **You**). It draws every part in the current theme, so one page shows the effect of your variables and class rules on all of them. Switch \"Base color scheme\" to check light and dark."
+						"text": "Open Settings, **Design system**. It draws every part in the current theme, so one page shows the effect of your variables and class rules on all of them. Switch \"Base color scheme\" to check light and dark."
 					},
 					{
 						"text": "To compare screenshots before and after a change, see [testing.md](./testing.md#screenshots)."
@@ -5194,12 +5230,12 @@ export const GUIDES = [
 				"links": []
 			},
 			{
-				"id": "what-reaches-vault-apps",
-				"title": "What reaches vault apps",
+				"id": "what-reaches-project-apps",
+				"title": "What reaches project apps",
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A vault app runs in a sandboxed frame with its own document. The frame loads, in order: the app base stylesheet, the design-system stylesheet, the app's `view.css`, then the theme and the enabled snippets. The host's resolved theme variables are set on the frame's `body`, so the app's variables match the host exactly. When the user changes the theme or a snippet, open app frames update."
+						"text": "A project app runs in a sandboxed frame with its own document. The frame loads, in order: the app base stylesheet, the design-system stylesheet, the app's `view.css`, then the theme and the enabled snippets. The host's resolved theme variables are set on the frame's `body`, so the app's variables match the host exactly. When the user changes the theme or a snippet, open app frames update."
 					},
 					{
 						"list": [
@@ -5285,7 +5321,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "`plugins/core-build/test/harness.ts` runs a real Helenite `App` (the same `packages/obsidian-api` the desktop app runs) in vitest's jsdom environment, on a vault in a temp folder. It loads plugins through the real plugin loader, with `obsidian` and `helenite` served as in the app. It lives in the repository and is not packaged, so use it from a checkout."
+						"text": "`plugins/core-build/test/harness.ts` runs a real Helenite `App` (the same `packages/obsidian-api` the desktop app runs) in vitest's jsdom environment, on a project in a temp folder. It loads plugins through the real plugin loader, with `obsidian` and `helenite` served as in the app. It lives in the repository and is not packaged, so use it from a checkout."
 					},
 					{
 						"table": {
@@ -5296,11 +5332,11 @@ export const GUIDES = [
 							"rows": [
 								[
 									"`makeApp(files?, hostModules?, seedDir?)`",
-									"A new initialised `App` on a temp vault with these files (or a copy of `seedDir`). Returns `{ app, vaultPath }`."
+									"A new initialised `App` on a temp project with these files (or a copy of `seedDir`). Returns `{ app, vaultPath }`."
 								],
 								[
 									"`loadBuiltPlugin(app, id)`",
-									"Copies `plugins/<id>/dist` into the vault's plugins folder (core plugins load as core) and enables it."
+									"Copies `plugins/<id>/dist` into the project's plugins folder (core plugins load as core) and enables it."
 								],
 								[
 									"`tick(ms)`",
@@ -5353,7 +5389,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The compatibility harness in `compat/` drives the real app (Electron) on scratch vaults with scratch user data, and diffs screenshots against baselines. It is not a workspace member; install it once with `pnpm --dir compat install`."
+						"text": "The compatibility harness in `compat/` drives the real app (Electron) on scratch projects with scratch user data, and diffs screenshots against baselines. It is not a workspace member; install it once with `pnpm --dir compat install`."
 					},
 					{
 						"list": [
@@ -5373,7 +5409,7 @@ export const GUIDES = [
 						]
 					},
 					{
-						"text": "The vault apps' own end-to-end checks (frames, CSP, theme forwarding) are in `packages/apps-runtime/e2e` and `apps/desktop`'s `pnpm --dir apps/desktop e2e`."
+						"text": "The project apps' own end-to-end checks (frames, CSP, theme forwarding) are in `packages/apps-runtime/e2e` and `apps/desktop`'s `pnpm --dir apps/desktop e2e`."
 					}
 				],
 				"links": []
@@ -5406,7 +5442,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Common problems in Helenite apps, from real work on the Home and Inbox apps:"
+						"text": "Common problems in Helenite apps, from real work on two dashboard apps:"
 					},
 					{
 						"list": [
@@ -5426,9 +5462,9 @@ export const GUIDES = [
 					{
 						"list": [
 							"**Start.** Load the skill for what you are building (`helenite-apps`, `helenite-app-frameworks` or `helenite-plugins`). Read the ticket and any earlier notes first.",
-							"**Put each part where it belongs.** A vault app is `Apps/<Name>/` (`src/` is committed; `build/` and `node_modules/` are git-ignored; Helenite builds it on Reload and after a merge) and a vault plugin is `<configDir>/plugins/<id>/`. A queue ticket session runs in a git worktree: it creates and edits all of them in its worktree, commits and merges, and never writes into the vault's own checkout. A chat session with no ticket writes into the vault itself (the root in the `[Helenite]` context line or `helenite_context`). A plugin project's source stays outside the vault. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
+							"**Put each part where it belongs.** A project app is `Apps/<Name>/` (`src/` is committed; `build/` and `node_modules/` are git-ignored; Helenite builds it on Reload and after a merge) and a project plugin is `<configDir>/plugins/<id>/`. A queue ticket session runs in a git worktree: it creates and edits all of them in its worktree, commits and merges, and never writes into the project's own checkout. A chat session with no ticket writes into the project itself (the root in the `[Helenite]` context line or `helenite_context`). A plugin project's source stays outside the project. Code in a git repository (Helenite, a published plugin) is built on a ticket branch.",
 							"**Apply the checklist as you build.** It is cheaper to build it in than to fix it after.",
-							"**Make it live.** Reload the app or plugin. Helenite loads from the vault, not from a branch, so a ticket session builds and tests in its worktree, then merges first (`queue_merge`). When the answer says the ticket stays in Doing, Helenite has merged and built: check it live.",
+							"**Make it live.** Reload the app or plugin. Helenite loads from the project, not from a branch, so a ticket session builds and tests in its worktree, then merges first (`queue_merge`). When the answer says the ticket stays in Doing, Helenite has merged and built: check it live.",
 							"**Check the result.** Take a screenshot of each screen you touched (`view_screenshot`, or `scratch_shot` in a hidden test copy of Helenite, which also shows work that is not merged yet), walk them with Back and Forward, and read `plugin_logs` for the app or plugin. Say which checklist rows you verified and what the logs showed. Never answer an app's permission prompt for the user. If something is wrong, fix it and merge again.",
 							"**Close the ticket** with a note that lists the checklist rows verified and ends with what the user needs to do next, or \"Nothing for you to do\" ([Closing a queue ticket](../../rules/build-rules.md#closing-a-queue-ticket))."
 						]
@@ -5574,7 +5610,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The [Community Hub](https://0snug0.github.io/helenite-extras/) lists plugins, vault apps and themes, and shows what each one asks for. A listing is one file, `registry/<id>.json` in [helenite-extras](https://github.com/0snug0/helenite-extras), added by pull request. Sharing without listing means sharing the folder (below). The packages a project builds on (`@helenite/types`, `ui`, `ui-kit`, `connectors` and `create-helenite`) are on npm, published by every helenite-extras release."
+						"text": "The [Community Hub](https://0snug0.github.io/helenite-extras/) lists plugins, project apps and themes, and shows what each one asks for. A listing is one file, `registry/<id>.json` in [helenite-extras](https://github.com/0snug0/helenite-extras), added by pull request. Sharing without listing means sharing the folder (below). The packages a project builds on (`@helenite/types`, `ui`, `ui-kit`, `connectors` and `create-helenite`) are on npm, published by every helenite-extras release."
 					}
 				],
 				"links": []
@@ -5586,7 +5622,7 @@ export const GUIDES = [
 				"blocks": [
 					{
 						"list": [
-							"Publish a GitHub release of your repository with the files attached: `manifest.json` and `main.js` (and `styles.css`) for a plugin, `manifest.json` and `theme.css` for a theme, `app.md`, `view.js` and `view.css` for a vault app. The Hub reads the latest release.",
+							"Publish a GitHub release of your repository with the files attached: `manifest.json` and `main.js` (and `styles.css`) for a plugin, `manifest.json` and `theme.css` for a theme, `app.md`, `view.js` and `view.css` for a project app. The Hub reads the latest release.",
 							"Build the project: the checks read the built files.",
 							"Add a license file, and declare `permissions` for a plugin that needs only a few."
 						]
@@ -5745,8 +5781,8 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"`~/.helenite/plugins/<id>/` for every vault, or",
-							"`<vault>/.helenite/plugins/<id>/` for one vault,"
+							"`~/.helenite/plugins/<id>/` for every project, or",
+							"`<vault>/.helenite/plugins/<id>/` for one project,"
 						]
 					},
 					{
@@ -5781,8 +5817,8 @@ export const GUIDES = [
 				"links": []
 			},
 			{
-				"id": "a-vault-app",
-				"title": "A vault app",
+				"id": "a-project-app",
+				"title": "A project app",
 				"level": 2,
 				"blocks": [
 					{
@@ -5819,7 +5855,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Helenite's code is written as modules. These rules apply everywhere Helenite code lives: the app, its plugins, this repository, and every plugin, theme and vault app made with `create-helenite`."
+						"text": "Helenite's code is written as modules. These rules apply everywhere Helenite code lives: the app, its plugins, this repository, and every plugin, theme and project app made with `create-helenite`."
 					}
 				],
 				"links": []
@@ -5887,9 +5923,9 @@ export const GUIDES = [
 					{
 						"list": [
 							"CSS: split into numbered parts (`06a-…`, `06b-…`); the build concatenates them in name order.",
-							"A vault app: put each page in `src/pages/`, shared helpers in `src/lib/`, and keep `App` to the shell and routing.",
+							"A project app: put each page in `src/pages/`, shared helpers in `src/lib/`, and keep `App` to the shell and routing.",
 							"A generated file over the limit is fine; split the source it comes from if that is over the limit.",
-							"A build whose output lands in a vault writes that first line itself, as the `create-helenite` templates do (`banner` in `vite.config.mjs` and `build.mjs`). A project made before they did needs the same line added."
+							"A build whose output lands in a project writes that first line itself, as the `create-helenite` templates do (`banner` in `vite.config.mjs` and `build.mjs`). A project made before they did needs the same line added."
 						]
 					}
 				],
@@ -5915,7 +5951,7 @@ export const GUIDES = [
 						"text": "The model is KEV (`kev:*`, a decision model), and only KEV: no other local model is asked a decision. Small local models judge and write too poorly, so Helenite never has a local model write text either: specs, ticket drafts and anything else written go to Claude. An optional [writer](#writing-text) is still there for plugins."
 					},
 					{
-						"text": "To see it working, install the demo vault: `node demos/local-llm/install.mjs` (see `demos/local-llm/README.md`)."
+						"text": "To see it working, install the demo project: `node demos/local-llm/install.mjs` (see `demos/local-llm/README.md`)."
 					}
 				],
 				"links": []
@@ -5926,7 +5962,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "From a plugin (any vault):"
+						"text": "From a plugin (any project):"
 					},
 					{
 						"code": "const d = await window.helenite.localLlm.decide({\n  question: 'What kind of Obsidian plugin is \"Style Settings\"?',\n  options: [\n    { id: 'needs-port', description: 'Adds a feature of its own, or works on notes or data' },\n    { id: 'cosmetic', description: 'Changes nothing but appearance' },\n  ],\n  context: 'Description: Adjust theme CSS variables.',\n  fallback: 'needs-port',\n});\n// d.choice, d.source ('model' | 'fallback'), d.why, d.confidence?, d.ms",
@@ -6055,7 +6091,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "They are stored in `~/.helenite/local-llm.json`. You edit them in Settings, under **You** → **Claude & harnesses** → Local model, and on the last step of the setup wizard; under This project the page shows what you chose (`plugins/core-terminal/src/local-model.ts`):"
+						"text": "They are stored in `~/.helenite/local-llm.json`. You edit them in Settings, under **Claude & harnesses** → Local model, and on the last step of the setup wizard; a project's window shows what you chose (`plugins/core-terminal/src/local-model.ts`):"
 					},
 					{
 						"list": [
@@ -6073,7 +6109,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The New vault wizard's Obsidian scan asks about each plugin that needs a Helenite version and marks the ones the model reads as \"likely looks only\" or \"likely built in\" (`apps/desktop/src/main/home/obsidian-hints.ts`). The scan shows at once; the hints fill in when they arrive."
+						"text": "The New project wizard's Obsidian scan asks about each plugin that needs a Helenite version and marks the ones the model reads as \"likely looks only\" or \"likely built in\" (`apps/desktop/src/main/home/obsidian-hints.ts`). The scan shows at once; the hints fill in when they arrive."
 					}
 				],
 				"links": []
@@ -6104,7 +6140,7 @@ export const GUIDES = [
 	},
 	{
 		"id": "app-platforms",
-		"title": "The platform for vault apps",
+		"title": "The platform for project apps",
 		"file": "docs/dev/app-platforms.md",
 		"kind": "app",
 		"sections": [
@@ -6114,7 +6150,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "Vault apps are built with **Vite**, with Preact as the framework. This page records why, so the question is settled in one place (HELENITE-532)."
+						"text": "Project apps are built with **Vite**, with Preact as the framework. This page records why, so the question is settled in one place (HELENITE-532)."
 					}
 				],
 				"links": []
@@ -6125,7 +6161,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A vault app is three files: `view.js` (one ES module, everything bundled in), `view.css` and `app.md`. A sandboxed frame loads them with `connect-src 'none'` and runs scripts only from the app's own origin. Every screen goes through the route (`api.view.page`), so the tab's Back and Forward buttons work. A website-style app also wants a second output: plain HTML that search engines can read and any static host can serve."
+						"text": "A project app is three files: `view.js` (one ES module, everything bundled in), `view.css` and `app.md`. A sandboxed frame loads them with `connect-src 'none'` and runs scripts only from the app's own origin. Every screen goes through the route (`api.view.page`), so the tab's Back and Forward buttons work. A website-style app also wants a second output: plain HTML that search engines can read and any static host can serve."
 					}
 				],
 				"links": []
@@ -6143,7 +6179,7 @@ export const GUIDES = [
 								"Static web export",
 								"Size of a starter",
 								"Agent ergonomics",
-								"build into the vault app's build/ folder, ui-kit, theme variables"
+								"build into the project app's build/ folder, ui-kit, theme variables"
 							],
 							"rows": [
 								[
@@ -6160,7 +6196,7 @@ export const GUIDES = [
 									"Native: its main strength",
 									"Small per page",
 									"New `.astro` syntax, two ways to do each thing",
-									"ui-kit only inside islands. building into the vault app's build/ folder needs a custom integration"
+									"ui-kit only inside islands. building into the project app's build/ folder needs a custom integration"
 								],
 								[
 									"Next.js / Remix (static export)",
@@ -6204,7 +6240,7 @@ export const GUIDES = [
 						"list": [
 							"**Vite stays the platform.** Astro, Next/Remix and SvelteKit all fight the single-module frame and the tab's Back and Forward buttons.",
 							"**No new framework adapter.** Preact already offers React's API at a fraction of React's size. Svelte and Solid would each need the `Part` glue and their own `src/helenite/` bindings. Adding an adapter stays cheap: it is a folder under `templates/app-vite/adapters/`.",
-							"**Web export only for content apps.** `npm run build:web` exists for `app-site` and `app-docs`, whose pages need no vault data. An `app-vite` app reads notes, so drawing it at build time would show an empty app."
+							"**Web export only for content apps.** `npm run build:web` exists for `app-site` and `app-docs`, whose pages need no project data. An `app-vite` app reads notes, so drawing it at build time would show an empty app."
 						]
 					}
 				],
@@ -6216,12 +6252,12 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "`npm run build:web` runs `vite build`, then `scripts/build-web.mjs`. That script mounts the built `view.js` in jsdom with the web shim's `api` (`src/web/web.js`) for each page, and writes `web/` in the project, never in the vault:"
+						"text": "`npm run build:web` runs `vite build`, then `scripts/build-web.mjs`. That script mounts the built `view.js` in jsdom with the web shim's `api` (`src/web/web.js`) for each page, and writes `web/` in the project, never in the project:"
 					},
 					{
 						"list": [
 							"`index.html` for each page (`/`, `/pricing/`, ...), holding the page already drawn, so it reads without script and can be indexed. Buttons that go to a page (`data-href`) are written as plain links.",
-							"`view.js` and `view.css` (the files the vault gets), and `web.js`, which mounts the app live over the drawn page. The route follows the address bar through `history`, `openUrl` opens a link, `store` is `localStorage`, and there are no notes, unless a `data.json` note copy sits beside it (a hosted vault app): `vault.read`, `vault.list` and `notes.query` then answer from it, and writes are refused.",
+							"`view.js` and `view.css` (the files the project gets), and `web.js`, which mounts the app live over the drawn page. The route follows the address bar through `history`, `openUrl` opens a link, `store` is `localStorage`, and there are no notes, unless a `data.json` note copy sits beside it (a hosted project app): `vault.read`, `vault.list` and `notes.query` then answer from it, and writes are refused.",
 							"`helenite.css`: the design system, the base theme's variables, the menu and a page base. Light or dark follows the visitor's system (`prefers-color-scheme`), in this file only, so the app's own CSS still uses theme variables alone.",
 							"Lucide icons beyond ui-kit's own set come from the `lucide` package at build time and are embedded in each page."
 						]
@@ -6241,7 +6277,7 @@ export const EXAMPLES = [
 		"title": "Settings tabs",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "import { Plugin, PluginSettingTab, Setting } from 'obsidian';\nimport { ui } from 'helenite';\n\nclass MySettingTab extends PluginSettingTab {\n  display(): void {\n    const { containerEl } = this;\n    containerEl.empty();\n    const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows\n    new Setting(general).setName('Sync').addToggle((t) => t.setValue(true));  // Obsidian's Setting; ui.settings.row is the same class\n    ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button\n      name: 'Items', desc: '3 items', title: 'Items',\n      render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),\n    });\n  }\n}",
+		"code": "import { Plugin, PluginSettingTab, Setting } from 'obsidian';\nimport { ui } from 'helenite';\n\nclass MySettingTab extends PluginSettingTab {\n  display(): void {\n    const { containerEl } = this;\n    containerEl.empty();\n    const general = ui.settings.section(containerEl, 'General');      // a heading and a container for its rows\n    const sync = new Setting(general).setName('Sync')                 // Obsidian's Setting; ui.settings.row is the same class\n      .addToggle((t) => t.setValue(this.plugin.settings.sync).onChange((v) => { this.plugin.settings.sync = v; void this.plugin.saveData(this.plugin.settings); }));\n    ui.settings.saves(sync, this.plugin, 'sync', true);               // the row edits the saved key `sync`, which starts as true\n    ui.settings.subpageRow(this.app, general, {                        // a row that opens a page with a Back button\n      name: 'Items', desc: '3 items', title: 'Items',\n      render: (page) => ui.table(page, { columns: [{ key: 'name', title: 'Name', cell: (r) => r.name }], rows: items }),\n    });\n  }\n}",
 		"guide": "plugins",
 		"guideTitle": "Plugins",
 		"section": "settings-tabs",
@@ -7269,14 +7305,14 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
-		"id": "parts-ui-tooltip-vault-apps-and-web-pages-ui-tooltip-vault-apps-and-web-pages",
-		"title": "ui.tooltip (vault apps and web pages)",
+		"id": "parts-ui-tooltip-project-apps-and-web-pages-ui-tooltip-project-apps-and-web-pages",
+		"title": "ui.tooltip (project apps and web pages)",
 		"kind": "app",
 		"lang": "ts",
 		"code": "import { installTooltips, showTooltip, hideTooltip } from '@helenite/ui-kit';\nel.title = 'Due Friday';                       // nothing else: every app frame already shows it\nshowTooltip(card, 'Standup\\n09:30 to 09:45', { owner: grid });   // a label at a place, at once\nhideTooltip(document, grid);",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
-		"section": "ui-tooltip-vault-apps-and-web-pages",
+		"section": "ui-tooltip-project-apps-and-web-pages",
 		"links": [
 			{
 				"kind": "section",
@@ -8201,6 +8237,23 @@ export const EXAMPLES = [
 		"title": "ui.settings",
 		"kind": "plugin",
 		"lang": "ts",
+		"code": "const row = new ui.settings.row(rows).setName('Links open in').addDropdown((d) => d.addOptions(places).setValue(data.linksOpen).onChange(save));\nui.settings.saves(row, plugin, 'linksOpen', 'helenite');\nui.settings.saves(heading, plugin, 'hidden', [], { text: (v) => `${v.length} hidden` });   // a value the row does not say itself",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-settings",
+		"links": [
+			{
+				"kind": "section",
+				"id": "plugin-only",
+				"title": "Plugin-only parts"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-settings-ui-settings-2-2-2",
+		"title": "ui.settings",
+		"kind": "plugin",
+		"lang": "ts",
 		"code": "const row = new ui.settings.row(rows).setName('Search engine').setDesc('For words that are not an address.');\nrow.addDropdown((d) => d.addOptions(engines).setValue(value));\nconst here = ui.settings.onlyHere(row, {\n  project: 'Garden', on: isSetHere, all: 'DuckDuckGo',   // all: the value for all projects, as the row would show it\n  onChange: async (on) => { await (on ? setHere(value) : removeHere()); redraw(); },\n});\nhere.update({ on: false, all: 'Kagi' });   // or change it in place",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
@@ -8236,14 +8289,14 @@ export const EXAMPLES = [
 		]
 	},
 	{
-		"id": "parts-vault-apps-vault-apps",
-		"title": "Vault apps",
+		"id": "parts-project-apps-project-apps",
+		"title": "Project apps",
 		"kind": "app",
 		"lang": "ts",
 		"code": "export default (root, api) => {\n  setBridge(api);\n  // ...\n};\n\nconst ok = await confirm({ title: 'Discard changes', message: 'Discard the changes to this note?', action: 'Discard', danger: true });\nconst name = await prompt({ title: 'Rename note', label: 'Name', value: note.name, action: 'Rename' });\nconst pick = await choose({ title: 'Pick a template', options: [{ value: 'blank', text: 'Blank' }] });\nconst v = await form({ title: 'Add a vault', action: 'Add vault', fields: [{ id: 'path', kind: 'text', label: 'Path' }] });\nawait menu([{ title: 'Rename', onClick: rename }], { x: e.clientX, y: e.clientY });\nnotice('Imported 12 notes');",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
-		"section": "vault-apps",
+		"section": "project-apps",
 		"links": [
 			{
 				"kind": "section",
@@ -8269,7 +8322,7 @@ export const EXAMPLES = [
 		"lang": "js",
 		"code": "import { button, setBridge } from \"./ui-kit.js\";\n\nexport default async function mount(root, api) {\n  setBridge(api);\n  button(root, { text: \"Refresh\", onClick: () => load() });\n  return () => { /* stop timers, close sockets */ };\n}",
 		"guide": "vault-apps",
-		"guideTitle": "Vault apps",
+		"guideTitle": "Project apps",
 		"section": "the-view",
 		"links": [
 			{
@@ -8286,7 +8339,7 @@ export const EXAMPLES = [
 		"lang": "js",
 		"code": "await api.permissions.request(\"notifications\"); // on a click, while the user is looking\nconst sent = await api.ui.systemNotification(\"Water the ferns\", \"Last watered 6 days ago.\");\nif (!sent) api.ui.notice(\"Water the ferns\"); // Helenite is in front, so nothing was shown",
 		"guide": "vault-apps",
-		"guideTitle": "Vault apps",
+		"guideTitle": "Project apps",
 		"section": "opt-in-permissions",
 		"links": [
 			{
@@ -8341,14 +8394,14 @@ export const EXAMPLES = [
 		]
 	},
 	{
-		"id": "panes-vault-apps-vault-apps",
-		"title": "Vault apps",
+		"id": "panes-project-apps-project-apps",
+		"title": "Project apps",
 		"kind": "app",
 		"lang": "js",
 		"code": "import { paneContext, watchPane } from \"./ui-kit.js\";\n\nexport default function mount(root, api) {\n  let watch;\n  const render = () => {\n    root.replaceChildren();\n    if ((watch?.pane ?? paneContext(root)).compact) drawList(root);\n    else drawGrid(root);\n  };\n  watch = watchPane(root, render);\n  render();\n  return () => watch.stop();\n}",
 		"guide": "panes",
 		"guideTitle": "Designing for panes",
-		"section": "vault-apps",
+		"section": "project-apps",
 		"links": [
 			{
 				"kind": "section",

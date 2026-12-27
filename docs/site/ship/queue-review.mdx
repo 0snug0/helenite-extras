@@ -13,9 +13,9 @@ When a work session finishes a ticket, the change still has to be tested, checke
 
 ## Turn on the Testing lane for a project
 
-A project here is a vault whose folder is a git repository. The lane is on for a project once it has a test command.
+A project here is a project whose folder is a git repository. The lane is on for a project once it has a test command.
 
-1. In **Settings**, under **You**, open **Work queue** and then **Testing lane**. See [Queue settings](/ship/queue-settings).
+1. In **Settings**, open **Work queue** and then **Testing lane**. See [Queue settings](/ship/queue-settings).
 2. Under the project's name, fill in **Test command**. An empty command turns the lane off for that project.
 3. The other commands and limits are optional: see [Queue settings](/ship/queue-settings).
 
@@ -117,8 +117,8 @@ To see what a worktree holds, install [Changes](/ship/git#see-what-changed-on-th
 
 ## Limits
 
-- Test commands are edited only in Settings, under **You**, and only by you: agents cannot set them. A project's own window can pause and resume its own testing. A pause of every project is resumed in Settings, under **You**.
-- The Testing lane needs a git repository. A vault that is not one has no project to test.
+- Test commands are edited only in Settings, and only by you: agents cannot set them. A project's own window can pause and resume its own testing. A pause of all projects is resumed in Settings.
+- The Testing lane needs a git repository. A project that is not one has no project to test.
 - With a remote, Helenite runs no check command itself: the repository's own required checks decide. Where none are required, the last session of an [initiative](/ship/queue-initiatives#test-and-land-an-initiative) runs the full test suite before it lands.
 
 ## Related
