@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateCatalog } from '../scripts/catalog.mjs';
@@ -69,9 +69,12 @@ test("the Media app's file list is the folder's files", () => {
   assert.deepEqual([...entry.files].sort(), walk(dir).sort());
 });
 
-test('every catalog plugin has an entry, under its manifest id', () => {
+// A retired plugin keeps its folder and its registry entry, which says `deprecated`, and leaves the catalog.
+test('every catalog plugin has an entry, under its manifest id, unless retired', () => {
   for (const d of readdirSync(join(root, 'catalog/plugins'))) {
     const m = JSON.parse(readFileSync(join(root, 'catalog/plugins', d, 'manifest.json'), 'utf8'));
+    const file = join(root, 'registry', `${m.id}.json`);
+    if (existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).deprecated) continue;
     assert.ok(catalog.entries.some((e) => e.id === m.id && e.kind === 'plugin'), `no entry for ${m.id}`);
   }
 });

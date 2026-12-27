@@ -2,9 +2,10 @@
   "id": "tables-while-editing",
   "name": "Tables while editing",
   "kind": "plugin",
-  "description": "Draw tables as tables while you edit a note, and show their markdown when you click into one. Drawing never changes the file.",
+  "description": "Retired: Helenite now draws tables itself while you edit, so you can turn this off. Only an older Helenite needs it.",
   "author": "Helenite",
   "categories": ["Productivity"],
+  "deprecated": true,
   "path": "catalog/plugins/tables-while-editing/dist",
   "files": [
     "main.js",
