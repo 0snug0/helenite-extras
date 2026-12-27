@@ -42,7 +42,7 @@ A new or changed gallery demo follows by itself. What a frame needs differently 
 
 ## Not shown
 
-`ui.dialog` and `ui.settings.*` exist only in the `helenite` module that plugins use: a frame cannot draw its own content in a host modal (it sends a spec: `confirm`, `prompt`, `choose`, `form`, `modal`), and settings rows belong to Helenite's Settings window. The "Plugin-only parts" demo says so; see them in Home's Settings, Design system.
+`ui.dialog` and `ui.settings.*` exist only in the `helenite` module that plugins use: a frame cannot draw its own content in a host modal (it sends a spec: `confirm`, `prompt`, `choose`, `form`, `modal`), and settings rows belong to Helenite's Settings window. The "Plugin-only parts" demo says so; see them in Settings, Design system.
 
 ## Install it
 

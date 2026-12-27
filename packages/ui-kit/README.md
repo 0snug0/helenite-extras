@@ -42,7 +42,7 @@ The `helenite` module's standard-action parts, for frames:
 
 | Call | Draws |
 | --- | --- |
-| `action(parent, id, { onClick, label?, variant?, subject?, title?, message?, confirmText? })` | A standard action from `STANDARD_ACTIONS` (`back`, `close`, `reset`, `useDefault`, `editInHome`, `configure`, `turnOff`, `delete`, `open`, `remove`, `add`, `moveUp`, `moveDown`, `reconnect`, `copy`) with its icon, label and variant. `delete` and `remove` need a `subject` and ask in a host `confirm` first ("Delete <subject>? This cannot be undone.") |
+| `action(parent, id, { onClick, label?, variant?, subject?, title?, message?, confirmText? })` | A standard action from `STANDARD_ACTIONS` (`back`, `close`, `reset`, `useDefault`, `editInSettings`, `configure`, `turnOff`, `delete`, `open`, `remove`, `add`, `moveUp`, `moveDown`, `reconnect`, `copy`) with its icon, label and variant. `delete` and `remove` need a `subject` and ask in a host `confirm` first ("Delete <subject>? This cannot be undone.") |
 | `moreButton(parent, items, label?)` | An icon button (`more-horizontal`) that opens `items()` as a host menu under it |
 | `menuButton(parent, { text, items, variant? })` | A text button with a chevron (`is-menu`, `aria-haspopup="menu"`) that opens `items()` under it |
 | `paneHeader(contentEl, actions)`, `densityAction(density, onChange)` | The icon-button row at the top of a pane, and its one line / two lines toggle. Same functions as `ui.paneHeader` and `ui.densityAction` |

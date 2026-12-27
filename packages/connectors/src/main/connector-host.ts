@@ -14,9 +14,9 @@ export interface SecretEntry {
   isSet: boolean;
   /** Managed secrets (OAuth tokens) are written by a connect flow, not typed in. */
   managed: boolean;
-  /** Who owns it: Home only, shared from Home (policy-gated in vaults), or one vault's own. Absent means the vault's own. */
+  /** Who owns it: the Settings window only, shared with projects (policy-gated), or one project's own. Absent means the project's own. */
   class?: 'home' | 'shared' | 'vault';
-  /** Home's Vaults policy for a shared secret; sent to Home only. */
+  /** The access policy of a shared secret; sent to the Settings window only. */
   policy?: SecretVaultsPolicy;
 }
 

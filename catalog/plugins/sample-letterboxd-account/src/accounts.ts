@@ -1,5 +1,5 @@
 // The account-type entry of the sample plugin (`helenite.accounts.main`). It loads in every window while the plugin
-// is enabled in Home. The type is declared in manifest.json (that is what main trusts); this code supplies the connect
+// is turned on for all projects. The type is declared in manifest.json (that is what main trusts); this code supplies the connect
 // form and the methods. Letterboxd's public RSS and watchlist pages need no secret, so the account holds a username
 // and nothing else.
 import { addIcon, Plugin, removeIcon, type AccountTypeDef, type AccountView, type CallContext, type ConnectContext } from 'obsidian';

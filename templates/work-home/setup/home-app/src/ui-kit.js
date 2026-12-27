@@ -2703,7 +2703,6 @@ var STANDARD_ACTIONS = {
   close: { icon: "x", label: "Close", variant: "icon" },
   reset: { icon: "rotate-ccw", label: "Reset", variant: "link" },
   useDefault: { icon: "undo-2", label: "Use Default", variant: "link" },
-  editInHome: { icon: "home", label: "Edit in Home", variant: "link" },
   configure: { icon: "settings", label: "Configure", variant: "icon" },
   turnOff: { icon: "power", label: "Turn off", variant: "icon" },
   delete: { icon: "trash-2", label: "Delete", variant: "danger" },
