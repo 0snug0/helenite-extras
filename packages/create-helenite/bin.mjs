@@ -92,7 +92,7 @@ function parseArgs(argv) {
       out.dryRun = true;
       continue;
     }
-    if (a === '--app-dir' || a.startsWith('--app-dir=')) fail("--app-dir is gone: create it in the app's own folder (<vault>/Apps/<Name>); its build writes into build/ there.");
+    if (a === '--app-dir' || a.startsWith('--app-dir=')) fail("--app-dir is gone: create it in the app's own folder (<project>/Apps/<Name>); its build writes into build/ there.");
     const m = /^--(template|name|id|description|framework|adopt|style|design-system|packages-version|packages)(?:=(.*))?$/.exec(a);
     if (m) {
       const value = m[2] ?? argv[++i];
