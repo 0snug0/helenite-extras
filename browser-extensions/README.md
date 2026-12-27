@@ -6,5 +6,5 @@ An extension with a `package.json` here is a pnpm workspace package (`browser-ex
 
 ## Extensions
 
-- [`usage-tracker`](usage-tracker/README.md): records website usage into a vault folder for the Website usage plugin. It is a pnpm workspace package (`browser-extensions/*`).
+- [`usage-tracker`](usage-tracker/README.md): records website usage into a project folder for the Website usage plugin. It is a pnpm workspace package (`browser-extensions/*`).
 - `cf-autoclicker`: a single script with no build.
