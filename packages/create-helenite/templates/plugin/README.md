@@ -30,7 +30,7 @@ npm run submit     # checks it and lists it on the Community Hub (docs/dev/publi
 Copy `dist/` into a plugins folder and restart Helenite:
 
 - All projects: `~/.helenite/plugins/{{id}}/`
-- One vault only: `<vault>/.helenite/plugins/{{id}}/`
+- One project only: `<project>/.helenite/plugins/{{id}}/`
 
 Then turn it on in Settings, Community plugins. Helenite reloads an enabled plugin by itself when its `main.js`, `manifest.json` or `styles.css` changes, so after that, copying a new build is enough.
 
