@@ -55,10 +55,6 @@ export class SampleSettingTab extends PluginSettingTab {
     });
 
     this.renderProjects(ui.settings.section(el, 'Projects', { desc: 'Demo values: nothing is saved.' }));
-
-    // Do not copy this: the bar is retired. The line goes once the Helenite that draws nothing for it is out (HELENITE-790).
-    // hel-ignore projects: tests of the Helenite before that one still look for the bar
-    ui.settings.scopeBar(el, { editingDefaults: false, onChange: () => {} });
   }
 
   /** The two parts that say which project. `?.`: a Helenite from before December 2026 does not have them. */
