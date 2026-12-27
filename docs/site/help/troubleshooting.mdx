@@ -23,27 +23,27 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Cause.** The setup wizard hit an error while it was loading. The text after **Setup could not start:** says what.
 
-**Try.** Quit Helenite and open it again. Then open Settings, switch to **You**, choose **Setup** and select **Run setup again**.
+**Try.** Quit Helenite and open it again. Then open Settings, choose **Setup** and select **Run setup again**.
 
-## Vaults
+## Projects
 
-### That folder is already a vault
+### That folder is already a project
 
-**Cause.** The folder is on Helenite's vault list already, or it has a `.helenite` folder.
+**Cause.** The folder is on Helenite's project list already, or it has a `.helenite` folder.
 
-**Try.** Switch to it with Cmd+Shift+O. If it is not on the list, open the **New vault** dialog and choose **Open a vault**.
+**Try.** Switch to it with Cmd+Shift+O. If it is not on the list, open the **New project** dialog and choose **Open a project**.
 
 ### That folder is where Helenite keeps your settings
 
-**Cause.** A vault cannot live inside `~/.helenite`, the folder for your own settings, plugins and queue.
+**Cause.** A project cannot live inside `~/.helenite`, the folder for your own settings, plugins and queue.
 
 **Try.** Pick a location outside `~/.helenite`.
 
 ### Remove from Helenite is greyed out
 
-**Cause.** A vault that is open cannot be removed or deleted. That includes the vault of the window you opened Settings from, and one open in another window.
+**Cause.** A project that is open cannot be removed or deleted. That includes the project of the window you opened Settings from, and one open in another window.
 
-**Try.** Close the vault's window, or switch to another vault. Then open Settings, switch to **You** and choose **Projects**.
+**Try.** Close the project's window, or switch to another project. Then open Settings and choose **Projects**.
 
 ## Plugins
 
@@ -55,7 +55,7 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 ### A community plugin asks before it turns on
 
-**Cause.** This is the trust prompt, not a fault. An Obsidian community plugin runs with full access to your vault, your files and your computer, and Helenite cannot limit it.
+**Cause.** This is the trust prompt, not a fault. An Obsidian community plugin runs with full access to your project, your files and your computer, and Helenite cannot limit it.
 
 **Try.** Choose **Enable anyway** only for a plugin you trust. Otherwise cancel.
 
@@ -109,7 +109,7 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Cause.** The harness is not installed, or it is not on the `PATH` Helenite sees.
 
-**Try.** Install it. Then open Settings, switch to **You**, choose **Setup**, select **Check agent tools** and then **Check again**. If you have just installed it, quit Helenite and open it again.
+**Try.** Install it. Then open Settings, choose **Setup**, select **Check agent tools** and then **Check again**. If you have just installed it, quit Helenite and open it again.
 
 ### Node.js was not found
 
@@ -127,7 +127,7 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Cause.** A plain shell, or a harness without MCP support, does not get the tools. In a company setup, a managed MCP policy for Claude Code may also block Helenite's server.
 
-**Try.** Make Claude Code, Codex, Antigravity or OpenCode the default harness. Run **Check agent tools** (Settings, **You**, **Setup**) and read the **Managed MCP policy** row: it names the address to ask your administrator to allow.
+**Try.** Make Claude Code, Codex, Antigravity or OpenCode the default harness. Run **Check agent tools** (Settings, **Setup**) and read the **Managed MCP policy** row: it names the address to ask your administrator to allow.
 
 ### Not starting tickets: the folder is not trusted
 
@@ -139,7 +139,7 @@ Find the heading that matches what you see. Each entry gives the cause and what 
 
 **Cause.** This is by design. Terminals and tickets run in background services so that quitting does not end your work. The services stop by themselves after 10 minutes with nothing running and no app connected.
 
-**Try.** To stop them now, open Settings and find **Background sessions**. They serve every project, so they are stopped under **You**: from **This project**, the **Stop them under You** button takes you there.
+**Try.** To stop them now, open Settings and find **Background sessions**. They serve all projects, so stopping them stops them everywhere.
 
 ## Publishing
 

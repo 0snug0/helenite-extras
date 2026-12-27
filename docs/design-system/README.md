@@ -6,7 +6,7 @@ To see every part running, open **Settings, Design system**. Each part is shown 
 
 For restyling, see [STYLING.md](./STYLING.md). A working plugin that uses every part, with no stylesheet of its own, is in [catalog/plugins/sample-design-system](../../catalog/plugins/sample-design-system/README.md).
 
-New to building for Helenite? Start with the developer guide, [docs/dev](../dev/README.md): it scaffolds a plugin, theme or vault app (`node packages/create-helenite/bin.mjs`) and explains where these parts fit.
+New to building for Helenite? Start with the developer guide, [docs/dev](../dev/README.md): it scaffolds a plugin, theme or project app (`node packages/create-helenite/bin.mjs`) and explains where these parts fit.
 
 ## Types
 
@@ -320,7 +320,7 @@ ui.searchInput(el, { placeholder: 'Filter plugins', onSearch: (q) => filter(q) }
 | `field(parent, { label, hint?, inline?, fill? })` | `{ el, control, setError(msg \| null), setHint(text) }` | A control keeps its own width unless `fill: true`: then a text box, dropdown or search box fills the slot (sharing the row with a button drawn beside it), and a multiline box, choice list, check list or picker grid gets a row of its own. Use it for paths, links and lists. `setError` shows the message and marks the control invalid; `null` clears it. `setHint` changes the hint (adding one if the field had none). |
 | `textInput(parent, { value?, placeholder?, secret?, type?, label?, onInput?, onEnter?, multiline?, rows?, code? })` | the `<input>` (a `<textarea>` with `multiline`) | `type` is `text` (default), `number`, `date` or `month`; `date` and `month` draw the browser's picker and give `YYYY-MM-DD` or `YYYY-MM` (`""` while incomplete, and no placeholder shows). `secret` hides the text. `multiline: true` makes a box of several lines (`rows`, default 3) for a longer answer; Enter starts a new line there and `onEnter` is not called. Add `code: true` for source code: monospace, never wrapped, no spelling help (Tab still moves focus). |
 | `toggle(parent, { value, label, disabled?, hideLabel?, onChange? })` | `{ el, setValue, setDisabled }` | Obsidian's switch (`checkbox-container`) with its label; Space and Enter flip it. `setValue` does not call `onChange`. `hideLabel` keeps the label as the switch's accessible name without showing it, for a row that shows the name elsewhere. |
-| `dropdown(parent, { options: [{ value, text }], groups?: [{ label, options }], value?, label?, compact?, onChange? })` | `{ el, setValue, setDisabled }` | Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. `groups` adds choices under headings after `options` (which may be empty or hold ungrouped choices first, such as "All"): native `<optgroup>`s, shown in the menu as a non-clickable heading above each group's choices (a menu item with `heading: true`); a group with no options is skipped, and `value`, `setValue` and `onChange` work across groups. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a vault app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list. |
+| `dropdown(parent, { options: [{ value, text }], groups?: [{ label, options }], value?, label?, compact?, onChange? })` | `{ el, setValue, setDisabled }` | Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. `groups` adds choices under headings after `options` (which may be empty or hold ungrouped choices first, such as "All"): native `<optgroup>`s, shown in the menu as a non-clickable heading above each group's choices (a menu item with `heading: true`); a group with no options is skipped, and `value`, `setValue` and `onChange` work across groups. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a project app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list. |
 | `slider(parent, { min, max, step?, value, label, onChange })` | the `<input type="range">` | `onChange` runs as it moves. |
 | `searchInput(parent, { placeholder?, value?, delayMs?, onSearch })` | the `<input>` | In Obsidian's `search-input-container`, with a clear button (a keyboard button too). Typing waits `delayMs` (120) before `onSearch`; Enter, the clear button and Escape (which empties the box) search at once. |
 
@@ -382,7 +382,7 @@ Options: `title`, `icon`, `label` (its accessible name when there is no title), 
 
 Focus moves into it (to its first control, unless you focus one yourself); `focus: false` leaves focus where it is, for a peek that opens on hover. Escape, a click outside it and `close()` close it, and focus goes back to `returnFocus`, or to what had it before, unless the user has moved it elsewhere. Clicks on its anchor, a menu or a suggestion list do not count as outside, so an anchor button decides itself what a second click does. One popover is open at a time. `onClose` gets why: `'escape'`, `'outside'` or `'close'`.
 
-### ui.tooltip (vault apps and web pages)
+### ui.tooltip (project apps and web pages)
 
 ```ts
 import { installTooltips, showTooltip, hideTooltip } from '@helenite/ui-kit';
@@ -391,7 +391,7 @@ showTooltip(card, 'Standup\n09:30 to 09:45', { owner: grid });   // a label at a
 hideTooltip(document, grid);
 ```
 
-Helenite's hover label where the host's `setTooltip` does not reach. Every vault app frame installs it before the app loads (except an embed, whose frame is only as tall as its content, so the browser's own `title` stays there): any `title`, an icon-only button's `aria-label` (a `button`, `[role=button]` or `.clickable-icon` with no text), a `data-tip` and text cut short by an ellipsis or a line clamp show it half a second after the pointer rests, and at once when moving straight on from another. `data-tip=""` turns an element's tip off. A plugin uses `setTooltip`; the host's tooltip there behaves the same.
+Helenite's hover label where the host's `setTooltip` does not reach. Every project app frame installs it before the app loads (except an embed, whose frame is only as tall as its content, so the browser's own `title` stays there): any `title`, an icon-only button's `aria-label` (a `button`, `[role=button]` or `.clickable-icon` with no text), a `data-tip` and text cut short by an ellipsis or a line clamp show it half a second after the pointer rests, and at once when moving straight on from another. `data-tip=""` turns an element's tip off. A plugin uses `setTooltip`; the host's tooltip there behaves the same.
 
 It has the theme's `.tooltip` look (in `design-system.css`, so a frame has it too), wraps to `min(var(--tooltip-max-width), 100vw - 8px)`, stays 4 px inside every edge of the viewport and goes above its target when there is no room below, so it is never cut at the frame's or pane's border. There is one tip per document, shared by every copy of the part (the frame's and the one an app bundles): showing one replaces the other.
 
@@ -543,7 +543,7 @@ code.textContent = next;
 ui.codeBlock(el, 'npm run build', { label: 'Command', title: 'Shell', onCopy: (text) => navigator.clipboard.writeText(text) });
 ```
 
-Source code as written: a `<pre>` in the monospace font that never wraps (a long line scrolls sideways) and can be selected; the keyboard can focus it to scroll. The text is never read as HTML. `label` is its accessible name ("Code" by default). Set `textContent` to change what it shows. To cap a long file, give it a `max-height`, and it scrolls both ways. `title` (a language, "Command") and `onCopy` put the code in a frame under a head that shows the title and, with `onCopy`, a Copy icon button at its end; the function gets the code shown and does the copying (in a vault app, ui-kit's `copyText`). It still returns the `<pre>`.
+Source code as written: a `<pre>` in the monospace font that never wraps (a long line scrolls sideways) and can be selected; the keyboard can focus it to scroll. The text is never read as HTML. `label` is its accessible name ("Code" by default). Set `textContent` to change what it shows. To cap a long file, give it a `max-height`, and it scrolls both ways. `title` (a language, "Command") and `onCopy` put the code in a frame under a head that shows the title and, with `onCopy`, a Copy icon button at its end; the function gets the code shown and does the copying (in a project app, ui-kit's `copyText`). It still returns the `<pre>`.
 
 ### ui.diff
 
@@ -725,7 +725,7 @@ ui.moreButton(el, () => [{ title: 'Rename', onClick: rename }]);  // "..." icon 
 ui.menuButton(el, { text: 'Add permission…', items: () => addable.map((c) => ({ title: c, onClick: () => add(c) })) });
 ```
 
-`ui.menu` opens at a mouse event or an `{ x, y }` point, in the event's document (else the active one); `doc` names the document to draw in, for a popout or the Settings window. `onHide` runs when the menu closes, however it closes (before a chosen item's `onClick`). It returns a handle with the menu's `el` and `hide()`. An item can be `checked` (a check mark; `false` marks an option that is off) and have a `tooltip`. Both are host-only: a vault app's bridge menu (`@helenite/ui-kit`) ignores them. `moreButton` and `menuButton` open their menu under the button, in the button's document. `menuButton` is a text button (`variant` as for `ui.button`).
+`ui.menu` opens at a mouse event or an `{ x, y }` point, in the event's document (else the active one); `doc` names the document to draw in, for a popout or the Settings window. `onHide` runs when the menu closes, however it closes (before a chosen item's `onClick`). It returns a handle with the menu's `el` and `hide()`. An item can be `checked` (a check mark; `false` marks an option that is off) and have a `tooltip`. Both are host-only: a project app's bridge menu (`@helenite/ui-kit`) ignores them. `moreButton` and `menuButton` open their menu under the button, in the button's document. `menuButton` is a text button (`variant` as for `ui.button`).
 
 ### ui.notice
 
@@ -758,7 +758,7 @@ this.register(() => watch.stop());
 if (ui.paneContext(this.contentEl).compact) drawList();
 ```
 
-Which pane a view is in, so it can draw the design that fits. A `Pane` is `{ region, side, compact, width }`: `region` is `main`, `sidebar`, `bottom` or `embed`; `side` is `left` or `right` in a side panel (null in a vault app, which is not told); `compact` is true in a side panel and anywhere narrower than `compactBelow` (400px; `0` for side panels only). `watchPane` calls back, with the new pane and the previous one, only when `region`, `side` or `compact` changes; a hidden view keeps its last design. Its handle has `pane`, `refresh()` and `stop()`. Both read the element's surroundings only, so they work in `@helenite/ui-kit` too. Patterns for the two designs are in [panes.md](../dev/panes.md).
+Which pane a view is in, so it can draw the design that fits. A `Pane` is `{ region, side, compact, width }`: `region` is `main`, `sidebar`, `bottom` or `embed`; `side` is `left` or `right` in a side panel (null in a project app, which is not told); `compact` is true in a side panel and anywhere narrower than `compactBelow` (400px; `0` for side panels only). `watchPane` calls back, with the new pane and the previous one, only when `region`, `side` or `compact` changes; a hidden view keeps its last design. Its handle has `pane`, `refresh()` and `stop()`. Both read the element's surroundings only, so they work in `@helenite/ui-kit` too. Patterns for the two designs are in [panes.md](../dev/panes.md).
 
 ### ui.responsive, ui.watchFormat, ui.columnGrid
 
@@ -816,7 +816,7 @@ It takes the focus on opening. Escape in it calls `onClose`, unless something in
 
 **In a plugin** pass `page: this.contentEl`: the drawer then stays in that view, below its header. Without it a plugin's drawer would cover all of Helenite, so it throws. Destroy it when the view closes (`this.register(() => d.destroy())`). An older Helenite has no `ui.drawer`: check that it exists before calling it.
 
-**In a vault app** import `drawer` from `@helenite/ui-kit` and leave `page` out: its page is its frame, and the room is `padding-right` on `<html>`, so an app whose `html`, `body` and root are `height: 100%` keeps its layout. Its styles come with `ui-kit.css`. In a note the frame grows to show the whole drawer.
+**In a project app** import `drawer` from `@helenite/ui-kit` and leave `page` out: its page is its frame, and the room is `padding-right` on `<html>`, so an app whose `html`, `body` and root are `height: 100%` keeps its layout. Its styles come with `ui-kit.css`. In a note the frame grows to show the whole drawer.
 
 ### ui.densityAction
 
@@ -843,7 +843,7 @@ ui.action(cell, 'delete', { app, subject: 'Notes', onClick: remove }); // asks t
 | `close` | Icon: x | Closing a panel |
 | `reset` | Link: Reset | Putting a setting back to how it started |
 | `useDefault` | Link: Use Default | Dropping an override so the default applies |
-| `editInSettings` | Icon: arrow-up-right | Sending the user to where a setting under You is changed |
+| `editInSettings` | Icon: arrow-up-right | Sending the user to where a setting is changed in Settings |
 | `configure` | Icon: settings | Opening a thing's options |
 | `turnOff` | Icon: power | Disabling a thing without deleting it |
 | `delete` | Danger: Delete | Removing a thing for good |
@@ -853,7 +853,7 @@ ui.action(cell, 'delete', { app, subject: 'Notes', onClick: remove }); // asks t
 | `moveUp` | Icon: arrow up | Moving an item up in an ordered list |
 | `moveDown` | Icon: arrow down | Moving an item down |
 | `reconnect` | Primary: Reconnect | Signing a connection in again |
-| `copy` | Icon: copy | Copying a snippet or value to the clipboard (in a vault app, call `copyText(text)` from its `onClick`) |
+| `copy` | Icon: copy | Copying a snippet or value to the clipboard (in a project app, call `copyText(text)` from its `onClick`) |
 
 `delete` and `remove` need `app` and `subject`, and always confirm with a danger modal: "Delete X? This cannot be undone." or "Remove X?". Only your `onClick` runs on a yes. Change the copy with `title`, `message` and `confirmText` (the modal's action button), for example a delete that moves to the trash: `{ title: 'Move Ideas.md to the trash', message: 'Move Ideas.md to the trash?', confirmText: 'Move to trash' }`.
 
@@ -886,7 +886,7 @@ ui.settings.vaultScope(c.body, {
 
 `card` is a bordered card for a settings tab: its `head` is a `Setting` with the icon, name, description and an optional status line (`setStatus(null)` removes it), and `body` is for more rows.
 
-`vaultScope` is the row that says which projects may use something (the API keeps the older word, vault): a dropdown of All projects, Only these projects, All projects except and No projects, and for a list, a check list of the projects under it ("No projects yet." when there are none). The row's name is "Projects" unless you pass `name`, and its description says whether projects added later are included. `kinds` picks and orders the choices; add `'all-off'` to offer "All projects, off until turned on" (every project may use it, but it is off until a project turns it on). The labels are fixed, so every page says the same thing. A new list starts from the projects allowed today; from `'all-off'`, "Only these projects" starts from the ones marked `on: true` (where it is on today), so projects where it is only off by default stay out. "Only these projects" with nothing to list shows an empty list and calls `onChange` only once a project is ticked. `confirmAll` is asked before All projects, and a no puts the dropdown back. A project's `disabled` is the reason it cannot be changed, shown under its name. `homeNote` does nothing any more. `inline: true` draws the dropdown and the list straight into the element you pass (a table cell, or a card's `head.controlEl`) instead of in a settings row of its own; the handle's `row` is then `null`. `disabled` (and `setDisabled`) shows the scope without letting it change, for something that is always allowed. `setValue` shows a value without calling `onChange`; a value whose kind is not in `kinds` is ignored.
+`vaultScope` is the row that says which projects may use something (the API keeps the older word, project): a dropdown of All projects, Only these projects, All projects except and No projects, and for a list, a check list of the projects under it ("No projects yet." when there are none). The row's name is "Projects" unless you pass `name`, and its description says whether projects added later are included. `kinds` picks and orders the choices; add `'all-off'` to offer "All projects, off until turned on" (every project may use it, but it is off until a project turns it on). The labels are fixed, so every page says the same thing. A new list starts from the projects allowed today; from `'all-off'`, "Only these projects" starts from the ones marked `on: true` (where it is on today), so projects where it is only off by default stay out. "Only these projects" with nothing to list shows an empty list and calls `onChange` only once a project is ticked. `confirmAll` is asked before All projects, and a no puts the dropdown back. A project's `disabled` is the reason it cannot be changed, shown under its name. `homeNote` does nothing any more. `inline: true` draws the dropdown and the list straight into the element you pass (a table cell, or a card's `head.controlEl`) instead of in a settings row of its own; the handle's `row` is then `null`. `disabled` (and `setDisabled`) shows the scope without letting it change, for something that is always allowed. `setValue` shows a value without calling `onChange`; a value whose kind is not in `kinds` is ignored.
 
 ```ts
 const row = new ui.settings.row(rows).setName('Links open in').addDropdown((d) => d.addOptions(places).setValue(data.linksOpen).onChange(save));
@@ -918,9 +918,9 @@ ui.emptyState(page, 'Nothing here yet.');
 
 A view's content has no padding of its own. `hel-page` pads it and keeps cards, disclosure cards, centered empty and error states, stat tiles and media grids from touching what is around them, in the page and in its `ui.settings.section`s. A view that is a board uses `hel-board-page` instead (see `ui.board`).
 
-## Vault apps
+## Project apps
 
-Vault apps (the sandboxed micro-apps that live in the vault) get the same parts from the package `@helenite/ui-kit`, not from `helenite`:
+Project apps (the sandboxed micro-apps that live in the project) get the same parts from the package `@helenite/ui-kit`, not from `helenite`:
 
 ```ts
 import { button, segmented, table, emptyState, badge, statusDot, field, textInput, toggle, dropdown, tabs, callout, card, disclosure, listRow, mediaCard, cardGrid, picker, setBridge, confirm, prompt, choose, form, menu, notice } from '@helenite/ui-kit';
@@ -979,8 +979,8 @@ Prefer a standard action (`ui.action`) to a hand-made button whenever one of the
 
 ## Copy rules
 
-- A modal's title is a verb phrase: "Rename note", "Add a vault", "Discard changes". Not "Confirm" or "Are you sure?".
-- The action button repeats the verb: Rename, Add vault, Discard. Never "OK".
+- A modal's title is a verb phrase: "Rename note", "Add a project", "Discard changes". Not "Confirm" or "Are you sure?".
+- The action button repeats the verb: Rename, Add project, Discard. Never "OK".
 - Escape and a click on the backdrop mean cancel.
 - Deleting always asks first, and the modal says it cannot be undone. Removing asks first too, without saying that.
 - Use sentence case. Name the thing ("Delete Notes", not "Delete").

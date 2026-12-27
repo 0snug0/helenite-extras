@@ -18,7 +18,7 @@ None of them has a hotkey by default. Give them one under [Hotkeys](/write/hotke
 
 ## Write a template
 
-1. Create a folder named `Templates` in the vault folder.
+1. Create a folder named `Templates` in the project folder.
 2. Create a note in it, such as `Templates/Meeting.md`.
 3. Write the text you want to reuse. Put variables where the title, date or time should go.
 
@@ -55,7 +55,7 @@ The template's text is inserted at the cursor, with its variables filled in. If 
 
 ## Open today's daily note
 
-Run **Daily notes: Open today's daily note**. If the note for today does not exist, Helenite creates it and opens it in the current tab. With the default options the note is named by the date, such as `2026-03-14.md`, and goes in the vault folder.
+Run **Daily notes: Open today's daily note**. If the note for today does not exist, Helenite creates it and opens it in the current tab. With the default options the note is named by the date, such as `2026-03-14.md`, and goes in the project folder.
 
 **Open previous daily note** and **Open next daily note** move to the nearest earlier or later daily note that exists. They do not create notes for the days between.
 
@@ -65,7 +65,7 @@ Set `template` in the daily notes options, described below, to the path of a not
 
 ## Settings
 
-There is no tab for these in the Settings window. Each has a JSON file in the vault's config folder (`.helenite`). Create the file if it is not there. Helenite reads it when the vault opens, so close and reopen the vault after you change it.
+There is no tab for these in the Settings window. Each has a JSON file in the project's config folder (`.helenite`). Create the file if it is not there. Helenite reads it when the project opens, so close and reopen the project after you change it.
 
 `.helenite/templates.json`:
 
@@ -92,7 +92,7 @@ There is no tab for these in the Settings window. Each has a JSON file in the va
 ```
 
 - `format`: the note's name, as a date format. Default `YYYY-MM-DD`. A format with a slash, such as `YYYY/MM/YYYY-MM-DD`, puts notes in dated subfolders.
-- `folder`: the folder for daily notes. Default: the vault folder.
+- `folder`: the folder for daily notes. Default: the project folder.
 - `template`: the note to start each daily note from. Default: none.
 
 ## Limits

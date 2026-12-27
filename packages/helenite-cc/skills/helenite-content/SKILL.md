@@ -1,6 +1,6 @@
 ---
 name: helenite-content
-description: Minimal working syntax for notes in a Helenite vault, covering callouts, Mermaid, embeds, properties, Canvas, Dataview, DataviewJS, Tasks, Kanban, Meta Bind, Buttons and Templater. Use when writing a note that uses a plugin or rich markdown, or offering the user layout choices.
+description: Minimal working syntax for notes in a Helenite project, covering callouts, Mermaid, embeds, properties, Canvas, Dataview, DataviewJS, Tasks, Kanban, Meta Bind, Buttons and Templater. Use when writing a note that uses a plugin or rich markdown, or offering the user layout choices.
 ---
 
 # Content syntax

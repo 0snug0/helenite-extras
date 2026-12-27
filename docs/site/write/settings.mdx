@@ -3,43 +3,42 @@ title: "Settings"
 description: "Every tab of the Settings window, in the order the app shows them, and what each setting changes."
 ---
 
-Settings is a window of its own. It holds your options, the options of the vault you opened it from, and a page for every plugin that has options. Settings calls a vault a project. This page lists its pages in sidebar order.
+Settings is a window of its own. It holds one list of pages: your options, a page for every plugin that has options, and the pages only the project you opened it from has. This page lists them in sidebar order.
 
 ## Open it
 
 - Press Cmd+, or run **Open settings** from the [command palette](/write/command-palette).
 - Click the **Settings** button on the left ribbon.
-- With no vault open, click **Settings** on the **Open a folder** screen. This window has only your settings.
+- With no project open, click **Settings** on the **Open a folder** screen. This window has no pages under a project's name.
 
-Each vault has its own Settings window. The sidebar groups pages under **Options**, **Core plugins** and **Community plugins**.
+Each project has its own Settings window. The sidebar groups pages under **Options**, **Core plugins**, **Community plugins** and, last, the project's name.
 
-## You and This project
+## All projects and one project
 
-A switch at the top of the window chooses whose settings the pages edit. The window opens on **This project**.
+A setting applies to all projects. Where a project may differ, the row has a folder icon. Above each such page a line says whom a change reaches: **Changes apply to all projects, unless a row is set only for Garden.**
 
-- **You** edits your own settings. Every vault follows them unless it sets its own value. They are saved in `config.json` in your Helenite folder, `~/.helenite`.
-- **This project** edits this vault only. Each row shows the value in use and where it comes from: **From your settings** or **Changed for this project**. A changed row has a **Use your value** button that drops the vault's own value.
+- Point at a row, or move to it with the keyboard, and the folder icon shows before the control. In a narrow window it always shows.
+- Click the icon (**Set only for Garden**) to give this project a value of its own. It starts as a copy of the value all projects have. The row then keeps its description and adds **Only in Garden. All projects:** with the value the others have.
+- Click the icon again (**Use the value for all projects**) to drop the project's value.
 
-A vault's values are saved in `.helenite/config.json` in the vault, which holds only what differs from yours. The vault's value wins over yours, and yours wins over the built-in one.
+A row without the icon is the same for all projects, or, in the project's own section or page, belongs to that project alone.
 
-Some pages show under one side only. What every vault shares, such as accounts and secrets, is changed under **You**. See [Vaults](/write/vaults).
+The values for all projects are saved in `config.json` in your Helenite folder, `~/.helenite`. A project's own values are saved in `.helenite/config.json` inside it, which holds only what differs. See [Projects](/write/vaults).
 
 ## General
 
-Under **This project**, **Project** shows the vault's **Name** and **Location**. Under **You**, **About** shows the **Version**.
-
 Under **Files and links**:
 
-- **Default location for new notes**: **Vault folder** (default), **Same folder as current file** or **In the folder specified below**.
+- **Default location for new notes**: **Project folder** (default), **Same folder as current file** or **In the folder specified below**.
 - **Folder to create new notes in**: the folder for the third choice. Shown only when it is picked.
 - **Automatically update internal links**: rewrites links when a file is renamed or moved. On by default. See [Links](/write/links).
 - **Confirm file deletion**: asks before a file is deleted. On by default.
-- **Deleted files**: **Move to system trash** (default), **Move to vault .trash folder** or **Permanently delete**. See [File explorer](/write/files).
+- **Deleted files**: **Move to system trash** (default), **Move to project .trash folder** or **Permanently delete**. See [File explorer](/write/files).
 
-Under **This project**, **Git** has one switch, **Keep Helenite and agent files out of git**. While it is on, Helenite keeps a block of rules in the vault's `.gitignore` up to date.
+**About** shows the **Version**.
 
 <Frame caption="Settings, General.">
-  <img src="/images/write/settings-general.png" alt="The General page with the project's name and folder, and how files and links behave" />
+  <img src="/images/write/settings-general.png" alt="The General page, with how files and links behave and the app's version" />
 </Frame>
 
 ## Appearance
@@ -47,13 +46,14 @@ Under **This project**, **Git** has one switch, **Keep Helenite and agent files 
 - **Base color scheme**: **Adapt to system** (default), **Dark** or **Light**.
 - **Themes**: a theme from the themes folder, or **None (built-in)**.
 - **Font size**: the text size, 12 to 24. The default is 16.
-- **CSS snippets**: one switch for each `.css` file in the vault's `.helenite/snippets` folder. Shown under **This project** only.
+- **Readable line width**: keeps note text in a centred column.
+- **CSS snippets**: one switch for each `.css` file in the project's `.helenite/snippets` folder.
 
 See [Appearance](/write/appearance).
 
 ## Plugins
 
-One switch for each plugin, in two sections: **Built in** and **Community**. Under **You** the switch is your choice for every vault. Under **This project** it is this vault's choice. Under **You**, **In every project** opens a table of every community plugin in every vault. See [Built-in plugins](/write/core-plugins) and [Community plugins](/write/community-plugins).
+One switch for each plugin, under **Built in** and **Installed**. A plugin that only this project has is listed last, under the project's name. A switch applies to all projects unless you set it only here with the folder icon. See [Built-in plugins](/write/core-plugins) and [Community plugins](/write/community-plugins).
 
 <Frame caption="Settings, Plugins.">
   <img src="/images/write/settings-plugins.png" alt="The Plugins page with a switch for each built-in plugin" />
@@ -71,28 +71,15 @@ See [Terminal](/agents/terminal) and [AI Harness](/agents/harness).
 
 ## Hotkeys
 
-Lists every command with its hotkey. Type in **Filter commands…** to find one, then set, change or remove its keys. It shows under both **You** and **This project**. See [Hotkeys](/write/hotkeys).
-
-## New tab
-
-What an empty tab shows. Shown under **This project** only. See [Tabs, splits and sidebars](/write/workspace).
-
-- **Style**: **List** or **Search (like a browser home page)**.
-- **Show the logo** and **Show the title**: show or hide each.
-- **Title**: your own title. Empty uses "No file is open".
-- **Buttons**: a switch each for **Create new note**, **Open a file** and **Start a new chat**, then your own. **Add a command** and **Add a link** add more.
+Lists every command with its hotkey. Type in **Filter commands…** to find one, then set, change or remove its keys. See [Hotkeys](/write/hotkeys).
 
 ## Accounts
 
-Under **You**: the accounts you connected, the vaults each one may be used in, and **Account types**. See [Accounts](/ship/accounts).
+The accounts you connected, the projects that may use each, and **Account types**. See [Accounts](/ship/accounts).
 
 ## Secrets
 
-The names of the secrets saved for the vault and its apps. Set or delete each; values go to the system keychain and are never shown again. Under **You** it also sets which vaults may use a secret. See [Jobs and secrets](/build/app-jobs).
-
-## Data sources
-
-Shown when Settings is open for a vault. Sets which connector answers each kind of data the vault's notes ask for, such as calendar events or mail. See [Connectors](/build/connectors).
+The names of the secrets your apps and plugins ask for. Set or delete each, and pick under **Projects** which projects may use it. Values go to the system keychain and are never shown again. See [Jobs and secrets](/build/app-jobs).
 
 ## Design system
 
@@ -100,11 +87,11 @@ A page of every interface part Helenite's design system offers. See [Design Syst
 
 ## Projects
 
-Shown under **You**. Lists every vault Helenite knows, each with a button to remove it from Helenite and one to delete it. Close an open vault first. See [Vaults](/write/vaults).
+Lists every project Helenite knows, each with a button to remove it from Helenite and one to delete it. Close an open project first. See [Projects](/write/vaults).
 
 ## Agent inbox
 
-This and the pages below are under **Core plugins** in the sidebar. A built-in plugin's page shows under both **You** and **This project** unless it says otherwise.
+This and the pages below are under **Core plugins** in the sidebar.
 
 - **Notify when Helenite is not focused**: a system notification when an agent needs your input.
 - **Open questions in a dialog**: shows a waiting question over the app; a ticket's question opens its ticket. Off, you go to it in its chat or tab.
@@ -121,7 +108,7 @@ The list of agents, with **New agent** and **Open Agent manager**. See [Reusable
 
 ## Browser
 
-Sections from **This vault** and **Browsing** to **Extensions** and **Stored data**. Extensions, scripts and stored data are shared, so they change under **You**. See [Browser settings](/ship/browser-settings).
+Sections **Browsing**, **Automation**, **Extensions** and **User scripts and styles**, then a section with the project's name for what only it has: agent access, sign-ins, actions, bookmarks and history. See [Browser settings](/ship/browser-settings).
 
 ## Files
 
@@ -147,25 +134,44 @@ Sections **Server**, **Published**, **People** and **Sign-in**. See [Publishing 
 
 ## Setup
 
-Shown under **You**.
-
-- **Run setup again**: goes through harnesses, the harness policy and your settings again.
+- **Run setup again**: goes through harnesses, the harness policy and the settings for all projects again.
 - **Agent tools**: checks that agent sessions get Helenite's tools. See [Agent tools setup](/agents/setup).
 
 ## Work queue
 
-**Queue running**, **Sessions at once per repository**, **Worker agent**, **Manager agent** and the rest of the queue's options. Under **You**, every vault follows them unless it sets its own. See [Queue settings](/ship/queue-settings).
+**Queue running**, **Sessions at once per repository**, **Worker agent**, **Manager agent** and the rest of the queue's options. A project may set some of them only for itself. See [Queue settings](/ship/queue-settings).
+
+## The project's pages
+
+The last group in the sidebar is named after the project. It is not there when no project is open.
+
+### Project
+
+The project's **Name** and **Location**, the **Folders** you work on in it, and under **Git** one switch, **Keep Helenite and agent files out of git**. While it is on, Helenite keeps a block of rules in the project's `.gitignore` up to date.
+
+### Data sources
+
+Which connector answers each kind of data the project's notes ask for, such as calendar events or mail. See [Connectors](/build/connectors).
+
+### New tab
+
+What an empty tab shows. See [Tabs, splits and sidebars](/write/workspace).
+
+- **Style**: **List** or **Search (like a browser home page)**.
+- **Show the logo** and **Show the title**: show or hide each.
+- **Title**: your own title. Empty uses "No file is open".
+- **Buttons**: a switch each for **Create new note**, **Open a file** and **Start a new chat**, then your own. **Add a command** and **Add a link** add more.
 
 ## Limits
 
 - There is no Editor page, and no control for the attachment folder. See [Attachments](/write/attachments).
-- Templates and Daily notes have no page. Their options are files in the vault's `.helenite` folder. See [Templates and Daily notes](/write/templates).
+- Templates and Daily notes have no page. Their options are files in the project's `.helenite` folder. See [Templates and Daily notes](/write/templates).
 - Accounts and secrets are never written to a `config.json`.
-- A community plugin's own settings page opens in the vault's window, not in the Settings window.
+- A community plugin's own settings page opens in the project's window, not in the Settings window. It says **Only in** the project's name at the top.
 
 ## Related
 
-- [Vaults](/write/vaults)
+- [Projects](/write/vaults)
 - [Built-in plugins](/write/core-plugins)
 - [Community plugins](/write/community-plugins)
 - [Hotkeys](/write/hotkeys)

@@ -10,14 +10,14 @@ A session opens as a chat in the Harness pane. For Claude Code, the chat is a vi
 - Press `Cmd+Shift+N`, or run **Terminal: New agent session…** from the [command palette](/write/command-palette).
 - Click **+** in the Harness pane. Right-click the **+** for **New chat session** and **New terminal**.
 
-Both open the New session box, which asks "What should we work on in" your vault.
+Both open the New session box, which asks "What should we work on in" your project.
 
 ## Start a session
 
 1. Type a task in the box. Paste a screenshot to attach it; it shows as a thumbnail in the text.
 2. Pick the harness from the menu under the box. Harnesses that are not installed are greyed, with a link to how to install each.
 3. Set **Model**, **Effort** and **Permissions**. For Claude Code in a git repository, turn on **Worktree** to have it work on its own branch in `.claude/worktrees`.
-4. Open **Advanced** for **Account**, **Runs on** (**This Mac** or **Cloud**, offered for Claude Code when the vault has a GitHub remote) and Remote Control.
+4. Open **Advanced** for **Account**, **Runs on** (**This Mac** or **Cloud**, offered for Claude Code when the project has a GitHub remote) and Remote Control.
 5. Press `Enter`. `Shift+Enter` adds a line. An empty box starts a session with no prompt.
 
 The box keeps your draft if you close the tab or restart the app. With Claude Code picked, type `/` to list the skills the session can call. `/ticket` followed by text files a work queue ticket and starts no session. To name a file, see [Point at a file](#point-at-a-file).
@@ -111,7 +111,7 @@ Under **Usage**, **Show session**, **Show weekly** and **Show context** choose w
 - Only a Claude Code chat has the **Terminal** switch and the Model, Effort and Mode rows.
 - A session started with Remote Control opens in the terminal, not as a chat.
 - A session that has ended cannot take a message. The chat says to open it in the terminal to resume it; you can also resume it from the Sessions list.
-- **Cloud** needs a vault with a GitHub remote.
+- **Cloud** needs a project with a GitHub remote.
 - Helenite is packaged for macOS.
 
 ## Related

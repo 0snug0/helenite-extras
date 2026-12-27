@@ -1,9 +1,9 @@
 ---
 title: "Embeds"
-description: "Show another note, an image or a vault app inside a note."
+description: "Show another note, an image or a project app inside a note."
 ---
 
-An embed shows something else inside the note you are writing: the text of another note, an image from your vault, or a live vault app. The embedded thing is not copied. The note holds one line that points at it, so when the original changes, the embed changes with it.
+An embed shows something else inside the note you are writing: the text of another note, an image from your project, or a live project app. The embedded thing is not copied. The note holds one line that points at it, so when the original changes, the embed changes with it.
 
 ## Where embeds are drawn
 
@@ -25,13 +25,13 @@ If no note has that name, the embed reads `"Meeting notes" could not be found.`
 
 <Note>
 
-The first time a note is embedded after you open the vault, the embed can show as not found for a moment. Move the cursor onto the line and off again to draw it.
+The first time a note is embedded after you open the project, the embed can show as not found for a moment. Move the cursor onto the line and off again to draw it.
 
 </Note>
 
 ## Embed an image
 
-Embed an image file from the vault the same way, with its extension.
+Embed an image file from the project the same way, with its extension.
 
 ```markdown
 ![[diagram.png]]
@@ -58,7 +58,7 @@ Helenite keeps both forms correct when the note is renamed. In Reading view, wit
 
 ## Embed an app
 
-A vault app can run inside a note. Use a code fence with the language `helenite-app` and the app's id after it.
+A project app can run inside a note. Use a code fence with the language `helenite-app` and the app's id after it.
 
 ````markdown
 ```helenite-app media

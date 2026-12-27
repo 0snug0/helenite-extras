@@ -1,6 +1,6 @@
 # Example: a dataviewjs-like plugin
 
-Prompt: "Create a dataviewjs-like plugin for the media vault."
+Prompt: "Create a dataviewjs-like plugin for the media project."
 
 ## Brief after step 1
 
@@ -8,14 +8,14 @@ Prompt: "Create a dataviewjs-like plugin for the media vault."
 | --- | --- | --- |
 | Audience | ? | unclear: ask |
 | Kind | Plugin (new rendering, not a launcher entry or app) | known |
-| Scope | This vault (built for the media vault's notes) | known |
+| Scope | media (built for the media project's notes) | known |
 | Account | None (reads only local notes) | known |
 | Surfaces | Code block `helenite-js`; optional inline `$= …` post processor; settings tab | known |
 | Settings | Proposed below | partly: ask which groups |
 | Permissions | `fs:vault` if Shareable; none needed for Just me | follows audience |
 | Form | Follows audience | follows audience |
 
-The scope is simple even though the build is big: one vault, no account, no per-vault layering. The complexity is in the settings and the query API, which is what the wizard should spend its questions on.
+The scope is simple even though the build is big: one project, no account, no per-vault layering. The complexity is in the settings and the query API, which is what the wizard should spend its questions on.
 
 ## Proposed settings (what Dataview's JS side exposes, trimmed)
 
@@ -39,5 +39,5 @@ Register in `onload` with `this.registerMarkdownCodeBlockProcessor(settings.bloc
 
 ## Just me vs Shareable here
 
-- **Just me:** single `main.js`, the three API calls the user's notes need, settings General + Rendering. Done when a sample note in the media vault (for example a table of watched films by rating) renders and logs are clean.
+- **Just me:** single `main.js`, the three API calls the user's notes need, settings General + Rendering. Done when a sample note in the media project (for example a table of watched films by rating) renders and logs are clean.
 - **Shareable:** TypeScript project, the full API above with types, all settings groups plus a reset row, `fs:vault` permission, `helenite` range, a test for `pages()` filtering and error rendering, a README with the syntax and every setting.

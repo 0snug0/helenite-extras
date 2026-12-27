@@ -3,7 +3,7 @@ title: "Quick switcher and address bar"
 description: "Jump to a note, a tab, an app, a command or a web page, and bookmark the places you return to."
 ---
 
-Every tab in the main area has an address bar in its header. It shows where the tab is, such as `Projects / Plan`, and it is also one search box for notes, open tabs, apps, commands, web pages and vaults. The quick switcher is that same box narrowed to notes: the fastest way to open or create a note by name.
+Every tab in the main area has an address bar in its header. It shows where the tab is, such as `Projects / Plan`, and it is also one search box for notes, open tabs, apps, commands, web pages and projects. The quick switcher is that same box narrowed to notes: the fastest way to open or create a note by name.
 
 ## Open it
 
@@ -33,7 +33,7 @@ Type a name that no note has. The last row reads **Create “name”**. Choose i
 
 ## Search everything from the address bar
 
-Click the address bar and type. Results come in groups, in this order: **Bookmarks**, **Open tabs**, **Notes**, **Apps**, **Commands**, **Web** and **Vaults**. Each group shows its best five matches.
+Click the address bar and type. Results come in groups, in this order: **Bookmarks**, **Open tabs**, **Notes**, **Apps**, **Commands**, **Web** and **Projects**. Each group shows its best five matches.
 
 - An open tab is marked **Switch to tab**. Choosing it goes to that tab instead of opening the note twice.
 - Type a web address to get **Go to example.com** as the first row. Any other text ends with **Search the web for “…”**. Both open in the [web browser](/ship/browser).
@@ -42,7 +42,7 @@ Click the address bar and type. Results come in groups, in this order: **Bookmar
 With the box empty you see your bookmarks, then up to eight recent places.
 
 <Frame caption="The address bar groups what it finds.">
-  <img src="/images/write/address-bar.png" alt="The address bar's results grouped under Notes, Commands and Vaults" />
+  <img src="/images/write/address-bar.png" alt="The address bar's results grouped under Notes, Commands and Projects" />
 </Frame>
 
 ## Search inside your notes
@@ -83,7 +83,7 @@ A row of your bookmarks under the tabs. It is off until you turn it on with `Cmd
 - Bookmarks that do not fit are behind the `»` button at the right.
 - A renamed note keeps its bookmark. A deleted note is dimmed and says **Note deleted**.
 
-When the window is too short, the bar makes way for the page and a **Bookmarks** button appears at the top right. It opens the same list, and so does `Cmd+Shift+B`. Sidebars, the Harness pane and separate windows have no bar. Each vault has its own bookmarks.
+When the window is too short, the bar makes way for the page and a **Bookmarks** button appears at the top right. It opens the same list, and so does `Cmd+Shift+B`. Sidebars, the Harness pane and separate windows have no bar. Each project has its own bookmarks.
 
 ## Reload a tab
 
@@ -91,7 +91,7 @@ The **Reload** button sits after the Back and Forward arrows. A note reads its f
 
 ## Settings
 
-The address bar has no settings of its own. The search engine behind **Search the web for “…”** is set in [Browser settings](/ship/browser-settings). Bookmarks are saved per vault, in `omnibox-bookmarks.json` in the vault's config folder.
+The address bar has no settings of its own. The search engine behind **Search the web for “…”** is set in [Browser settings](/ship/browser-settings). Bookmarks are saved per project, in `omnibox-bookmarks.json` in the project's config folder.
 
 ## Limits
 

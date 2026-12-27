@@ -21,7 +21,7 @@ You can write notes without any of the agent tools.
 
 A build that is not notarized by Apple does not open on a double-click. Right-click the app and choose **Open** the first time.
 
-macOS asks for some permissions only when you first use the feature that needs them: the microphone when you dictate a prompt, and the camera, location or Bluetooth when a vault app you allowed asks for one.
+macOS asks for some permissions only when you first use the feature that needs them: the microphone when you dictate a prompt, and the camera, location or Bluetooth when a project app you allowed asks for one.
 
 ## Go through setup
 
@@ -29,13 +29,13 @@ The first launch opens a window titled **Open a folder** and shows a setup wizar
 
 1. **Default harness.** Helenite lists the agent CLIs it found under **Found on this computer**. Pick the one that opens by default in the Harness pane. **Scan again** looks once more after you install one. **Browse all harnesses** shows the ones that are not installed, with a link to install each. **Add a custom harness command** takes a name and a command of your own. **Plain shell** is always available.
 2. **Harness policy.** Under **Which harnesses can projects use?**, turn each harness on or off for all projects. Then choose what happens **When a new harness is installed or added later**: **Allow in all projects** or **Ask me in Settings first**.
-3. **Your settings.** These are defaults for every project. Choose the **Appearance** (**System**, **Dark** or **Light**) and **Where new projects are created**. The default is a folder named `Helenite` in your home folder.
-4. **Local model.** Optional. Helenite can use a small model on your computer for background choices, such as sorting plugins when a vault opens. It never writes or chats. If no local model is available, the step says so and you continue.
+3. **All projects.** Defaults that every project starts with; each project can set its own. Choose the **Appearance** (**System**, **Dark** or **Light**) and **Where new projects are created**. The default is a folder named `Helenite` in your home folder.
+4. **Local model.** Optional. Helenite can use a small model on your computer for background choices, such as sorting plugins when a project opens. It never writes or chats. If no local model is available, the step says so and you continue.
 5. **Agent tools.** Helenite checks that agent sessions will get its tools. Each row shows **Ready**, **Check** or **Needs a fix**, and a row that needs something has a button for it. **Check again** runs the checks once more.
 
 After **Finish**, the **Setup complete** page lists what was configured: the default harness, the agents allowed, where new projects go, and anything in agent tools that still needs a look.
 
-When you close it, the window shows **Open a folder** with three buttons: **Open folder**, **New folder** and **Settings**. Any folder can be a project. Helenite opens on this screen whenever no vault is open.
+When you close it, the window shows **Open a folder** with three buttons: **Open folder**, **New folder** and **Settings**. Any folder can be a project. Helenite opens on this screen whenever no project is open.
 
 <Frame caption="The setup wizard opens on the first run.">
   <img src="/images/start/setup-wizard.png" alt="The setup wizard's Default harness step, listing the agent CLIs it found" />
@@ -47,17 +47,16 @@ When you close it, the window shows **Open a folder** with three buttons: **Open
 
 ## Run setup again
 
-Setup changes what every vault shares, so it is under **You** in Settings.
+Setup changes what all projects share.
 
 1. Open **Settings** (Cmd+,).
-2. Set the switch at the top to **You**.
-3. Choose **Setup**, then select **Run setup again**. The wizard opens over the settings page.
+2. Choose **Setup**, then select **Run setup again**. The wizard opens over the settings page.
 
 To check only the agent tools, select **Check agent tools** on the same settings page. The check changes nothing unless you press one of its fix buttons.
 
 ## Updates
 
-Helenite does not update itself yet. To update, quit Helenite and replace the app in Applications with a newer copy. Your vaults and your settings are not inside the app, so replacing it leaves them alone.
+Helenite does not update itself yet. To update, quit Helenite and replace the app in Applications with a newer copy. Your projects and your settings are not inside the app, so replacing it leaves them alone.
 
 Terminals and running tickets live in background services that outlast the app. They keep running when you quit, and the next launch reconnects to them. See [Troubleshooting](/help/troubleshooting#a-terminal-or-ticket-keeps-running-after-you-quit) for how to stop them.
 
@@ -65,11 +64,11 @@ Terminals and running tickets live in background services that outlast the app. 
 
 - macOS only. There is no Windows or Linux build.
 - No automatic updates.
-- Setup runs only in the first-launch window and in Settings under **You**. The commands **Run setup again** and **Check agent tools** are not offered in a vault's own window.
+- Setup runs only in the first-launch window and in Settings. The commands **Run setup again** and **Check agent tools** are not offered in a project's own window.
 
 ## Next step
 
-[Create or open a vault](/start/vault).
+[Create or open a project](/start/vault).
 
 ## Related
 

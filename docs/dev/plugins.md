@@ -8,17 +8,17 @@ The quickest start is the template: `node packages/create-helenite/bin.mjs my-pl
 
 | Folder | Scope |
 | --- | --- |
-| `~/.helenite/plugins/<id>/` | Your plugins. Every vault can use them: your on/off applies to every vault that has not set its own. |
-| `<vault>/.helenite/plugins/<id>/` | One vault's own copy. In that vault it wins over your plugin with the same id. |
+| `~/.helenite/plugins/<id>/` | Your plugins. Every project can use them. |
+| `<vault>/.helenite/plugins/<id>/` | One project's own copy. In that project it wins over your plugin with the same id. |
 | `plugins/core-*` in the repository | Core plugins, shipped with Helenite. |
 
-Turn a plugin on in Settings, **Plugins**, under **Built in** or **Community**. The switch at the top of Settings chooses whose value you set: **You** (your own on/off) or **This project** (the vault's, saved in `<vault>/.helenite/config.json` only where it differs from yours). Under You, the **In every project** row lists every community plugin in every vault.
+Turn a plugin on in Settings, **Plugins**, under **Built in** or **Installed**. The switch is for all projects; the folder icon on its row sets it only for one, which is saved in `<vault>/.helenite/config.json` only where it differs. A plugin that only one project has is listed under the project's name.
 
 Helenite reads the plugin folders at startup, so a new folder needs a restart. After that, an enabled plugin reloads by itself when its `main.js`, `manifest.json` or `styles.css` changes.
 
 ## Lifecycle
 
-Each open vault has its own window content and its own `app`, as in Obsidian. A plugin of yours that is on in three vaults therefore runs three times, once per vault, each with that vault's `this.app`. Use `onload` and `onunload` as in Obsidian, and register what you add (`this.registerEvent`, `this.register`, `this.addCommand`, `this.registerView`) so that turning the plugin off, or a hot reload, removes it.
+Each open project has its own window content and its own `app`, as in Obsidian. A plugin of yours that is on in three projects therefore runs three times, once per project, each with that project's `this.app`. Use `onload` and `onunload` as in Obsidian, and register what you add (`this.registerEvent`, `this.register`, `this.addCommand`, `this.registerView`) so that turning the plugin off, or a hot reload, removes it.
 
 Loading a plugin evaluates `main.js` as CommonJS with a `require` that serves `obsidian`, `helenite`, `moment`, the CodeMirror and Lezer packages Obsidian shares with plugins (one copy, the host's; the list is in `apps/desktop/src/renderer/host-require.ts`), and Node's and Electron's modules. Bundle everything else, and keep those external. The template's `build.mjs` does this with esbuild, as does `plugins/core-build/build.mjs` for the plugins in this repository.
 
@@ -65,6 +65,12 @@ Any other form is unreadable. When the range is unreadable or not met, Helenite 
 
 ### `helenite.settings`: what one project may change
 
+Two words only: **All projects** and the project's name. Most screens need no control. Which part answers which question:
+
+- Which projects a screen **shows**, when it holds more than one: `ui.projectFilter`, first in the header.
+- Whether one project may **change** a setting: the manifest below and `ui.settings.saves` on its row. Helenite draws the folder icon. Never draw a switch.
+- Which projects may **use** something: `ui.settings.vaultScope`.
+
 A setting is for all projects, and is kept in `data.json` in your plugin's folder. One project can have its own value for some of them; Helenite stores those keys in `<project>/.helenite/plugin-settings/<id>.json` and layers them on top when the plugin calls `loadData()`. Your code calls `loadData()` and `saveData()` as usual, and Helenite routes each key.
 
 To say which keys one project may change, tag them:
@@ -81,9 +87,9 @@ To say which keys one project may change, tag them:
 
 ### `helenite.accounts`: account types
 
-A plugin can also add an account type (a service whose accounts vaults can be allowed to use). That uses a second entry, `accounts.js`, declared under `helenite.accounts`. See `catalog/plugins/sample-letterboxd-account/README.md`.
+A plugin can also add an account type (a service whose accounts projects can be allowed to use). That uses a second entry, `accounts.js`, declared under `helenite.accounts`. See `catalog/plugins/sample-letterboxd-account/README.md`.
 
-Access is all or nothing per account and vault: a vault that you let use an account may call every method the type declares. Helenite enforces that with the type's `hosts`, not with capabilities:
+Access is all or nothing per account and project: a project that you let use an account may call every method the type declares. Helenite enforces that with the type's `hosts`, not with capabilities:
 
 - `hosts` is the guard. Main limits every request a method makes (including each redirect hop) to the type's `hosts`, and fills `{{secret:NAME}}` placeholders from the account's secrets.
 - `capabilities` in `accountTypes` are labels only (an `id`, a `label`, a `risk` shown in Settings). They grant and refuse nothing, and methods may map to them for display.
@@ -191,25 +197,25 @@ The other settings parts are `summaryRow` (a row with a one-line summary), `open
 
 `this.addCommand({ id: 'say-hello', name: 'Say hello', callback })` registers `<plugin id>:say-hello`, shown in the command palette as "<plugin name>: Say hello". Users can bind a hotkey to it in Settings, Hotkeys.
 
-`this.addRibbonIcon(icon, title, callback)` adds a button to the left rail. Helenite's rail groups icons: your plugins' icons at the top, and the icons of plugins on only in this vault (a vault's own copy, or one turned on here while off by default) next to the vault's circle.
+`this.addRibbonIcon(icon, title, callback)` adds a button to the left rail. Helenite's rail groups icons: your plugins' icons at the top, and the icons of plugins on only in this project (a project's own copy, or one turned on here while off by default) next to the project's circle.
 
 ## Data
 
-`loadData()` and `saveData()` read and write the plugin's `data.json`, with the vault layering above for your plugins. `loadData()` resolves to `null` on the first run, so merge it with your defaults (the template's `src/settings.ts` shows one way). A vault's own copy of a plugin keeps its `data.json` in its own folder.
+`loadData()` and `saveData()` read and write the plugin's `data.json`, with the project layering above for your plugins. `loadData()` resolves to `null` on the first run, so merge it with your defaults (the template's `src/settings.ts` shows one way). A project's own copy of a plugin keeps its `data.json` in its own folder.
 
 ## Permissions
 
 Helenite sorts plugins by what their manifest says:
 
 - **Core plugins** ship with Helenite and are trusted.
-- **Plugins that declare `permissions`** are Helenite plugins. When the user turns one on, Helenite lists what it asks for and asks to allow it, and asks again whenever the list changes. The permissions are `fs:vault` (read and write files in this vault), `net:<host>` (connect to a host, `*.example.com` or `*` allowed), `shell` (run commands) and `agent:tools` (register and call tools for the AI agent). An unknown or malformed entry stops the plugin from loading.
+- **Plugins that declare `permissions`** are Helenite plugins. When the user turns one on, Helenite lists what it asks for and asks to allow it, and asks again whenever the list changes. The permissions are `fs:vault` (read and write files in this project), `net:<host>` (connect to a host, `*.example.com` or `*` allowed), `shell` (run commands) and `agent:tools` (register and call tools for the AI agent). An unknown or malformed entry stops the plugin from loading.
 - **Plugins without `permissions`** are treated as Obsidian community plugins: they run with full access, and turning one on shows a warning ("Enable My Plugin?", with **Enable anyway**) once per version.
 
 ```json
 { "permissions": ["fs:vault", "net:api.example.com"] }
 ```
 
-What was granted is kept as a guard (`app.plugins.getPermissionGuard(id)`, with `checkNet(url)` and `require(permission)`). Helenite does not yet route every plugin API through the guard, so treat `permissions` as an honest declaration the user approves, not as a sandbox. Vault apps are the sandboxed option ([vault-apps.md](./vault-apps.md)). The code is in `packages/plugin-permissions`.
+What was granted is kept as a guard (`app.plugins.getPermissionGuard(id)`, with `checkNet(url)` and `require(permission)`). Helenite does not yet route every plugin API through the guard, so treat `permissions` as an honest declaration the user approves, not as a sandbox. Project apps are the sandboxed option ([vault-apps.md](./vault-apps.md)). The code is in `packages/plugin-permissions`.
 
 ## Running in Obsidian too
 

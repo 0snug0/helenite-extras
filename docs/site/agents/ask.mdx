@@ -19,7 +19,7 @@ Everything that waits is also listed in the [Inbox](/agents/inbox).
 ## Answer a choice question
 
 1. Read the context at the top of the card. It says why the agent asks.
-2. Pick an option. Press `1` to `9` to pick by number. An option can show a preview, rendered with your vault's plugins, and one can be marked as recommended.
+2. Pick an option. Press `1` to `9` to pick by number. An option can show a preview, rendered with your project's plugins, and one can be marked as recommended.
 3. If none fits, type in the **Other…** field when the question has one.
 4. Click **Submit**, or press `Enter`.
 
@@ -81,9 +81,9 @@ In **Settings**, under **Agent inbox**:
 ## Limits
 
 - In a session followed with Remote Control, `ask` and `wizard` are refused, because their cards do not show on the phone. The agent asks with `AskUserQuestion` instead, which shows in both places; the first answer wins. A ticket's design review is the exception and stays a Helenite card.
-- A question from another vault switches you to that vault to answer.
+- A question from another project switches you to that project to answer.
 - Only Claude Code's own questions and plans are caught by hooks. Other harnesses ask through the `ask` and `wizard` tools.
-- A design review needs the document to exist in the vault.
+- A design review needs the document to exist in the project.
 
 ## Related
 

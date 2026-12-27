@@ -7,18 +7,18 @@ Helenite can open an Obsidian vault where it is. Your notes are not moved, copie
 
 ## Before you start
 
-- The conversion only adds a `.helenite` folder beside `.obsidian`. A backup is still a good habit before any tool touches a vault you care about.
-- Know where the vault's folder is. It is the folder that contains `.obsidian`.
+- The conversion only adds a `.helenite` folder beside `.obsidian`. A backup is still a good habit before any tool touches a project you care about.
+- Know where the project's folder is. It is the folder that contains `.obsidian`.
 
-## Convert the vault
+## Convert the project
 
-1. Open the **…** menu in the left rail and choose **New vault…**, or run the command **New vault**.
+1. Open the **…** menu in the left rail and choose **New project…**, or run the command **New project**.
 2. Choose **Convert an Obsidian vault**, then **Continue**.
-3. Type the folder's path in **Obsidian vault**, or select **Choose…** and pick it. Helenite scans the vault.
+3. Type the folder's path in **Obsidian vault**, or select **Choose…** and pick it. Helenite scans the project.
 4. Read what the scan found (see below).
-5. Select **Convert vault**.
+5. Select **Convert project**.
 
-Helenite adds the vault to its list. The folder is now both an Obsidian vault and a Helenite vault.
+Helenite adds the project to its list. The folder is now both an Obsidian vault and a Helenite project.
 
 ## Read what the scan found
 
@@ -49,21 +49,21 @@ Everything else stays where it was. If the conversion fails part way, nothing is
 
 ## Convert views, keys and jobs
 
-If the scan counted views, environment files or jobs, convert them once the vault is open:
+If the scan counted views, environment files or jobs, convert them once the project is open:
 
-1. Open the converted vault.
-2. Run the command **Import Obsidian vault as Helenite vault**.
-3. In the dialog, tick the apps and jobs to import and select **Import**. Apps are written to `Apps/` in the vault. Your notes, `.obsidian` and your DataviewJS files are not changed.
-4. If the vault has a `.env` file, a second dialog asks **Move keys to the keychain?** Tick the keys to store and select **Move selected to keychain**, or cancel. The `.env` file is not changed or deleted.
+1. Open the converted project.
+2. Run the command **Import Obsidian vault as Helenite project**.
+3. In the dialog, tick the apps and jobs to import and select **Import**. Apps are written to `Apps/` in the project. Your notes, `.obsidian` and your DataviewJS files are not changed.
+4. If the project has a `.env` file, a second dialog asks **Move keys to the keychain?** Tick the keys to store and select **Move selected to keychain**, or cancel. The `.env` file is not changed or deleted.
 
 A notice at the end says how many apps were imported and where the report is. An app that needs manual work says so in its `app.md`.
 
-You can also ask an agent to do this. Start a session in the vault and ask it to finish converting the vault: the guide in `.helenite/skills` tells it to explain each item and ask before each step.
+You can also ask an agent to do this. Start a session in the project and ask it to finish converting the project: the guide in `.helenite/skills` tells it to explain each item and ask before each step.
 
 ## Limits
 
 - **That folder isn't an Obsidian vault** means the folder has no `.obsidian` folder. Pick the folder one level up or down.
-- **That folder is already a Helenite vault** means it has a `.helenite` folder. Use **Open a vault** in the same dialog.
+- **That folder is already a Helenite project** means it has a `.helenite` folder. Use **Open a project** in the same dialog.
 - Plugins outside the list Helenite expects to work are left off. You can install and try them later: see [Community plugins](/write/community-plugins).
 - Obsidian Sync, Publish, Canvas files and saved workspaces have no counterpart in Helenite.
 - Settings you change in Helenite afterwards are saved in `.helenite`, so they do not flow back to Obsidian, and the other way round.
