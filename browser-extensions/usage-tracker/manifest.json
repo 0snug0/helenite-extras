@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Helenite usage tracker",
   "version": "0.1.0",
-  "description": "Records which sites you use and, on Reddit, the posts you open and vote on, into a folder in your vault. Nothing leaves your computer.",
+  "description": "Records which sites you use and, on Reddit, the posts you open and vote on, into a folder in your project. Nothing leaves your computer.",
   "permissions": [
     "storage",
     "idle",

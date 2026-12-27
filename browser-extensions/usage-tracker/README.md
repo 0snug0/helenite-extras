@@ -1,12 +1,12 @@
 # Helenite usage tracker (browser extension)
 
-Records which sites you use and, on Reddit, the posts you open and vote on, into a folder in your vault. The Helenite plugin **Website usage** (`catalog/plugins/website-usage`) reads that folder. Nothing is sent anywhere: the extension has no network code and no host permission beyond `reddit.com` (other sites only when you press Learn this site, one site at a time).
+Records which sites you use and, on Reddit, the posts you open and vote on, into a folder in your project. The Helenite plugin **Website usage** (`catalog/plugins/website-usage`) reads that folder. Nothing is sent anywhere: the extension has no network code and no host permission beyond `reddit.com` (other sites only when you press Learn this site, one site at a time).
 
 ## Install (Chrome)
 
 1. `pnpm --filter @helenite/usage-tracker-extension build`
 2. Open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `browser-extensions/usage-tracker/dist`.
-3. Open the extension's options and choose your vault's `Website Usage` folder (or the vault itself; the folder is made inside it).
+3. Open the extension's options and choose your project's `Website Usage` folder (or the project folder itself; the folder is made inside it).
 4. Turn on the **Website usage** plugin in Helenite and allow its `fs:vault` permission.
 
 ## What it saves
