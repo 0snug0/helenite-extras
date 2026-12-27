@@ -1,6 +1,6 @@
 # Settings: from a list to a page
 
-Draw plugin settings with `ui.settings` parts and Obsidian's `Setting` (`ui.settings.row` is the same class) so the page matches Helenite's own. Full options: `docs/design-system/README.md#uisettings`; live examples: Settings, **Design system** in Home.
+Draw plugin settings with `ui.settings` parts and Obsidian's `Setting` (`ui.settings.row` is the same class) so the page matches Helenite's own. Full options: `docs/design-system/README.md#uisettings`; live examples: Settings, **Design system**.
 
 ## Page structure
 

@@ -24,8 +24,8 @@ export const AUDIENCES = [
 
 /** Where a plugin is installed (helenite-plugin-creator, "Scope"). */
 export const SCOPES = [
-	{ value: "vault", text: "This vault", detail: "Tied to this vault's notes, folders or apps." },
-	{ value: "home", text: "Home (every vault)", detail: "A generic capability, with settings that can differ per vault." },
+	{ value: "vault", text: "This project", detail: "Tied to this project's notes, folders or apps." },
+	{ value: "home", text: "All projects", detail: "A generic capability, with settings that can differ per project." },
 ];
 
 /** What a plugin adds to Helenite (helenite-plugin-creator, "Surfaces"). The first one picked chooses plugin_scaffold's template. */

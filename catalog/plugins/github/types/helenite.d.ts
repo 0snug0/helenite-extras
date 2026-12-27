@@ -7,24 +7,30 @@ declare module 'helenite' {
   export const version: typeof heleniteModule.version;
   /** Helenite's design-system parts. */
   export const ui: typeof heleniteModule.ui;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/helenite-module';
+  /** What waits on the user: mount it cut down to your own items, or publish your own kinds of item to it. */
+  export const inbox: typeof heleniteModule.inbox;
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
-  import { avatar, badge, barChart, board, button, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, thread, threadText, toc, toggle, toolbar, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid } from 'helenite/internal/ui/src/index';
+  import { avatar, badge, barChart, board, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, table, tabs, textInput, chat, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
   import { menu, menuButton, moreButton } from 'helenite/internal/obsidian-api/src/ui/design/menu';
   import { densityAction, paneHeader } from 'helenite/internal/obsidian-api/src/ui/design/pane-header';
   import { vaultScope } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
+  import { onlyHere } from 'helenite/internal/obsidian-api/src/ui/design/only-here';
   import { popover } from 'helenite/internal/obsidian-api/src/ui/design/popover';
+  import { drawer } from 'helenite/internal/obsidian-api/src/ui/design/drawer';
+  import { floatingButton } from 'helenite/internal/obsidian-api/src/ui/design/floating';
   import { notice } from 'helenite/internal/obsidian-api/src/ui/design/notice';
   import { action } from 'helenite/internal/obsidian-api/src/ui/design/actions';
-  import { card as settingsCard, openSubpage, section, subpageRow, summaryRow } from 'helenite/internal/obsidian-api/src/ui/design/settings';
+  import { card as settingsCard, openSubpage, section, subpageRow, summaryRow, tip } from 'helenite/internal/obsidian-api/src/ui/design/settings';
   import { scopeBar } from 'helenite/internal/obsidian-api/src/ui/scope-bar';
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, } from 'helenite/internal/ui/src/index';
+  import { inbox } from 'helenite/internal/obsidian-api/src/inbox';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, } from 'helenite/internal/ui/src/index';
   export type { ConfirmOptions, PromptOptions, ChooseOptions, FormOptions } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   export type { DialogOptions, DialogAction, DialogContext, DialogSidePanel } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   export type { MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -33,13 +39,17 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   export type { ActionId, ActionOptions } from 'helenite/internal/obsidian-api/src/ui/design/actions';
   export type { PaneHeaderAction } from 'helenite/internal/obsidian-api/src/ui/design/pane-header';
   export type { SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus } from 'helenite/internal/obsidian-api/src/ui/design/settings';
+  export type { OnlyHereOptions, OnlyHereState, OnlyHereHandle } from 'helenite/internal/obsidian-api/src/ui/design/only-here';
   export type { VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
+  export type { InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, } from 'helenite/internal/obsidian-api/src/inbox';
   export const HELENITE_VERSION = "0.1.0";
   /** The running Helenite version, compared against a manifest's `"helenite"` range. */
   export const version: string;
   export const ui: Readonly<{
       button: typeof button;
+      splitButton: typeof splitButton;
       segmented: typeof segmented;
+      projectFilter: typeof projectFilter;
       table: typeof table;
       emptyState: typeof emptyState;
       errorState: typeof errorState;
@@ -62,6 +72,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       tabs: typeof tabs;
       toolbar: typeof toolbar;
       callout: typeof callout;
+      hero: typeof hero;
       card: typeof card;
       disclosure: typeof disclosure;
       popover: typeof popover;
@@ -74,8 +85,12 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       markdownField: typeof markdownField;
       keyValue: typeof keyValue;
       codeBlock: typeof codeBlock;
+      diff: typeof diff;
       meter: typeof meter;
       barChart: typeof barChart;
+      chat: typeof chat;
+      floatingButton: typeof floatingButton;
+      omnibox: typeof omnibox;
       thread: typeof thread;
       threadText: typeof threadText;
       board: typeof board;
@@ -109,6 +124,8 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       responsive: typeof responsive;
       watchFormat: typeof watchFormat;
       columnGrid: typeof columnGrid;
+      masterDetail: typeof masterDetail;
+      drawer: typeof drawer;
       settings: {
           section: typeof section;
           row: typeof Setting;
@@ -118,14 +135,22 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           scopeBar: typeof scopeBar;
           card: typeof settingsCard;
           vaultScope: typeof vaultScope;
+          onlyHere: typeof onlyHere;
+          tip: typeof tip;
       };
   }>;
-  /** What `require('helenite')` returns to a plugin. Frozen, with `ui`, `ui.settings` and `ui.STANDARD_ACTIONS`. */
+  export { inbox };
+  /**
+   * What `require('helenite')` returns to a plugin. Frozen, with `ui`, `ui.settings` and `ui.STANDARD_ACTIONS`; `inbox` is
+   * frozen too and keeps its state to itself (the Agent inbox plugin attaches to it).
+   */
   export const heleniteModule: Readonly<{
       version: string;
       ui: Readonly<{
           button: typeof button;
+          splitButton: typeof splitButton;
           segmented: typeof segmented;
+          projectFilter: typeof projectFilter;
           table: typeof table;
           emptyState: typeof emptyState;
           errorState: typeof errorState;
@@ -148,6 +173,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           tabs: typeof tabs;
           toolbar: typeof toolbar;
           callout: typeof callout;
+          hero: typeof hero;
           card: typeof card;
           disclosure: typeof disclosure;
           popover: typeof popover;
@@ -160,8 +186,12 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           markdownField: typeof markdownField;
           keyValue: typeof keyValue;
           codeBlock: typeof codeBlock;
+          diff: typeof diff;
           meter: typeof meter;
           barChart: typeof barChart;
+          chat: typeof chat;
+          floatingButton: typeof floatingButton;
+          omnibox: typeof omnibox;
           thread: typeof thread;
           threadText: typeof threadText;
           board: typeof board;
@@ -195,6 +225,8 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           responsive: typeof responsive;
           watchFormat: typeof watchFormat;
           columnGrid: typeof columnGrid;
+          masterDetail: typeof masterDetail;
+          drawer: typeof drawer;
           settings: {
               section: typeof section;
               row: typeof Setting;
@@ -204,7 +236,23 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
               scopeBar: typeof scopeBar;
               card: typeof settingsCard;
               vaultScope: typeof vaultScope;
+              onlyHere: typeof onlyHere;
+              tip: typeof tip;
           };
+      }>;
+      inbox: Readonly<{
+          readonly available: boolean;
+          mount: (el: HTMLElement, o?: import("helenite/internal/obsidian-api/src/inbox").InboxMountOptions) => import("helenite/internal/obsidian-api/src/inbox").InboxHandle;
+          items(filter?: import("helenite/internal/obsidian-api/src/inbox").InboxFilter): import("helenite/internal/obsidian-api/src/inbox").InboxItem[];
+          open(publisher: string, id: string): Promise<boolean>;
+          openView(filter?: import("helenite/internal/obsidian-api/src/inbox").InboxFilter): Promise<boolean>;
+          onChange(cb: () => void): () => void;
+          publish(p: import("helenite/internal/obsidian-api/src/inbox").InboxProvider): () => void;
+          host: Readonly<{
+              attach(b: import("helenite/internal/obsidian-api/src/inbox").InboxBackend): () => void;
+              providers: () => import("helenite/internal/obsidian-api/src/inbox").InboxProvider[];
+              onProviders(cb: () => void): () => void;
+          }>;
       }>;
   }>;
 }
@@ -214,6 +262,10 @@ declare module 'helenite/internal/ui/src/index' {
   export type { IconRenderer } from "helenite/internal/ui/src/icons";
   export { button } from "helenite/internal/ui/src/button";
   export type { ButtonOptions, ButtonHandle, ButtonVariant } from "helenite/internal/ui/src/button";
+  export { splitButton, joinMenu } from "helenite/internal/ui/src/split-button";
+  export type { SplitButtonOptions } from "helenite/internal/ui/src/split-button";
+  export { projectFilter } from "helenite/internal/ui/src/project-filter";
+  export type { ProjectFilterOptions, ProjectFilterValue } from "helenite/internal/ui/src/project-filter";
   export { segmented } from "helenite/internal/ui/src/segmented";
   export type { SegmentedOptions } from "helenite/internal/ui/src/segmented";
   export { table } from "helenite/internal/ui/src/table";
@@ -224,8 +276,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions } from "helenite/internal/ui/src/badges";
   export { field } from "helenite/internal/ui/src/field";
   export type { FieldOptions, FieldHandle } from "helenite/internal/ui/src/field";
-  export { textInput, searchInput, slider } from "helenite/internal/ui/src/inputs";
-  export type { TextInputOptions, SearchInputOptions, SliderOptions } from "helenite/internal/ui/src/inputs";
+  export { textInput, searchInput, slider, sliderFill, sliderValue } from "helenite/internal/ui/src/inputs";
+  export type { TextInputOptions, SearchInputOptions, SliderOptions, SliderValue } from "helenite/internal/ui/src/inputs";
   export { toggle } from "helenite/internal/ui/src/toggle";
   export type { ToggleOptions, ToggleHandle } from "helenite/internal/ui/src/toggle";
   export { dropdown, selectMenu } from "helenite/internal/ui/src/dropdown";
@@ -236,10 +288,14 @@ declare module 'helenite/internal/ui/src/index' {
   export { drawFields } from "helenite/internal/ui/src/fields";
   export type { Field, FieldValues, DrawnFields } from "helenite/internal/ui/src/fields";
   export { callout } from "helenite/internal/ui/src/callout";
+  export { hero } from "helenite/internal/ui/src/hero";
+  export type { HeroOptions, HeroHandle } from "helenite/internal/ui/src/hero";
   export type { CalloutOptions, CalloutHandle, CalloutTone } from "helenite/internal/ui/src/callout";
   export { popover } from "helenite/internal/ui/src/popover";
   export { toc } from "helenite/internal/ui/src/toc";
   export type { TocItem, TocVariant, TocOptions, TocHandle } from "helenite/internal/ui/src/toc";
+  export { breadcrumbs } from "helenite/internal/ui/src/breadcrumbs";
+  export type { BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle } from "helenite/internal/ui/src/breadcrumbs";
   export type { PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle } from "helenite/internal/ui/src/popover";
   export { card } from "helenite/internal/ui/src/card";
   export type { CardOptions, CardHandle, CardTone } from "helenite/internal/ui/src/card";
@@ -250,7 +306,7 @@ declare module 'helenite/internal/ui/src/index' {
   export { choiceList } from "helenite/internal/ui/src/choice-list";
   export type { ChoiceOption, ChoiceListOptions, ChoiceListSingleOptions, ChoiceListMultiOptions, ChoiceListHandle } from "helenite/internal/ui/src/choice-list";
   export { listRow, listGroup } from "helenite/internal/ui/src/list-row";
-  export type { ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions } from "helenite/internal/ui/src/list-row";
+  export type { ListRowOptions, ListRowElement, ListRowPicture, ListRowAction, ListRowChip, ListGroupOptions } from "helenite/internal/ui/src/list-row";
   export { composer } from "helenite/internal/ui/src/composer";
   export type { ComposerOptions, ComposerHandle, ComposerField, ComposerAttachment, SlashCommand } from "helenite/internal/ui/src/composer";
   export { board } from "helenite/internal/ui/src/board";
@@ -265,10 +321,16 @@ declare module 'helenite/internal/ui/src/index' {
   export type { SwatchOptions, SwatchKind } from "helenite/internal/ui/src/swatch";
   export { pickerGrid } from "helenite/internal/ui/src/picker-grid";
   export type { PickerOption, PickerGridOptions, PickerGridHandle } from "helenite/internal/ui/src/picker-grid";
+  export { chat } from "helenite/internal/ui/src/chat";
+  export { omnibox } from "helenite/internal/ui/src/omnibox";
+  export type { OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle } from "helenite/internal/ui/src/omnibox";
+  export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions } from "helenite/internal/ui/src/chat";
   export { thread, threadText } from "helenite/internal/ui/src/thread";
   export type { ThreadOptions, Thread, ThreadEntry } from "helenite/internal/ui/src/thread";
   export { codeBlock } from "helenite/internal/ui/src/code-block";
   export type { CodeBlockOptions } from "helenite/internal/ui/src/code-block";
+  export { diff } from "helenite/internal/ui/src/diff";
+  export type { DiffLine, DiffLineKind, DiffOptions } from "helenite/internal/ui/src/diff";
   export { artwork, mediaGrid, mediaCard } from "helenite/internal/ui/src/media";
   export type { ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle } from "helenite/internal/ui/src/media";
   export { figures, rating, statTiles, sectionHeading } from "helenite/internal/ui/src/figures";
@@ -291,6 +353,16 @@ declare module 'helenite/internal/ui/src/index' {
   export type { ResponsiveOptions, ResponsiveHandle } from "helenite/internal/ui/src/responsive";
   export { columnGrid } from "helenite/internal/ui/src/column-grid";
   export type { ColumnGridOptions } from "helenite/internal/ui/src/column-grid";
+  export { masterDetail } from "helenite/internal/ui/src/master-detail";
+  export type { MasterDetailOptions, MasterDetailHandle } from "helenite/internal/ui/src/master-detail";
+  export { drawer } from "helenite/internal/ui/src/drawer";
+  export type { DrawerOptions, DrawerHandle } from "helenite/internal/ui/src/drawer";
+  export { installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, TOOLTIP_DELAY } from "helenite/internal/ui/src/tooltip";
+  export type { TooltipRect, TooltipInstallOptions } from "helenite/internal/ui/src/tooltip";
+  export { floatingButton } from "helenite/internal/ui/src/floating";
+  export type { FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle } from "helenite/internal/ui/src/floating";
+  export { FLOATING_PANEL_SIZE } from "helenite/internal/ui/src/floating-resize";
+  export type { FloatingSize } from "helenite/internal/ui/src/floating-resize";
 }
 
 declare module 'helenite/internal/ui/src/icons' {
@@ -325,13 +397,101 @@ declare module 'helenite/internal/ui/src/button' {
   export function button(parent: HTMLElement, o: ButtonOptions): ButtonHandle;
 }
 
+declare module 'helenite/internal/ui/src/split-button' {
+  import type { ButtonHandle, ButtonOptions } from "helenite/internal/ui/src/button";
+  import type { MenuItemSpec } from "helenite/internal/ui/src/menu";
+  export interface SplitButtonOptions extends Pick<ButtonOptions, "text" | "icon" | "disabled" | "onClick"> {
+      variant?: "default" | "primary";
+      /** The other ways of doing it, in the arrow's menu. */
+      items: MenuItemSpec[];
+      /** The arrow's tooltip and accessible name ("More ways to allow"). */
+      label: string;
+  }
+  /**
+   * Joins an arrow to a button that is already drawn: the arrow opens `items` under it. For the parts that draw their own
+   * buttons (a dialog's action row); use `splitButton` otherwise. Returns the arrow.
+   */
+  export function joinMenu(main: HTMLButtonElement, items: MenuItemSpec[], label: string): HTMLButtonElement;
+  /** A button with an arrow joined to it: the button does the usual thing, the arrow's menu the others. */
+  export function splitButton(parent: HTMLElement, o: SplitButtonOptions): ButtonHandle & {
+      more: HTMLButtonElement;
+  };
+}
+
+declare module 'helenite/internal/ui/src/menu' {
+  export type MenuItemSpec = {
+      title: string;
+      icon?: string;
+      danger?: boolean;
+      disabled?: boolean;
+      /**
+       * A heading above the items that follow (a dropdown group's label): not clickable, never checked. Pass it with
+       * `disabled: true` and a no-op `onClick`, so a menu that does not style headings shows it as a greyed row.
+       */
+      heading?: boolean;
+      /**
+       * A check mark when true; false marks an item that can be checked but is not (a menu of options, one or more on).
+       * The helenite module's `ui.menu` draws it, and so does ui-kit's bridge menu (vault apps), through the host.
+       */
+      checked?: boolean;
+      /** Shown on hover. Host-only: ui-kit's bridge menu ignores it. */
+      tooltip?: string;
+      onClick: () => unknown;
+  } | "separator";
+  /** Where a menu opens, besides its point: the document to draw in (a popout's), and a least width (a dropdown's own). */
+  export interface MenuOpenOptions {
+      doc?: Document;
+      width?: number;
+  }
+  /** Opens a context menu at a mouse event or a point (client coordinates in the parent's document). */
+  export type MenuRenderer = (items: MenuItemSpec[], at: MouseEvent | {
+      x: number;
+      y: number;
+  }, o?: MenuOpenOptions) => void;
+  /** Host runtimes install the menu a part opens (the helenite module's `ui.menu`, or ui-kit's bridge menu). */
+  export function setMenuRenderer(fn: MenuRenderer | null): void;
+  /** Opens a menu through the installed renderer. Without one (a bare test or preview), nothing opens. */
+  export function openMenu(items: MenuItemSpec[], at: MouseEvent | {
+      x: number;
+      y: number;
+  }, o?: MenuOpenOptions): void;
+}
+
+declare module 'helenite/internal/ui/src/project-filter' {
+  /** Which projects a view shows: the one it is open in, or every one. */
+  export type ProjectFilterValue = "this" | "all";
+  export type ProjectFilterOptions = {
+      /** The name of the project the view is open in. */
+      project: string;
+      value: ProjectFilterValue;
+      /** A choice other than `value` was picked. Move there (a view keeps it in its state) and draw again. */
+      onChange: (v: ProjectFilterValue) => void;
+      readOnly?: false;
+  }
+  /** For a page that always covers every project: a plain "All projects" label where the filter would be. */
+   | {
+      readOnly: true;
+  };
+  export const ALL_PROJECTS = "All projects";
+  /**
+   * Which projects a page shows: a button with a folder and the project's name, or folders and "All projects", that opens
+   * a menu with the two. It keeps no state: it shows `value` until it is drawn again. Put it first in the header.
+   */
+  export function projectFilter(parent: HTMLElement, o: ProjectFilterOptions): HTMLElement;
+}
+
 declare module 'helenite/internal/ui/src/segmented' {
+  export interface SegmentedOption<T extends string> {
+      value: T;
+      text: string;
+      /** A Lucide icon name. With one, the segment shows only the icon, and `text` becomes its accessible name and tooltip. */
+      icon?: string;
+  }
   export interface SegmentedOptions<T extends string> {
       label?: string;
-      options: {
-          value: T;
-          text: string;
-      }[];
+      /** Names a group that has no visible `label`. */
+      ariaLabel?: string;
+      options: SegmentedOption<T>[];
       value: T;
       onChange: (v: T) => void;
   }
@@ -539,7 +699,8 @@ declare module 'helenite/internal/ui/src/inputs' {
       placeholder?: string;
       /** A password-style input whose text is hidden. */
       secret?: boolean;
-      type?: "text" | "number";
+      /** `date` and `month` draw the browser's picker; the value is `YYYY-MM-DD` or `YYYY-MM`, or "" while incomplete. */
+      type?: "text" | "number" | "date" | "month";
       /** The accessible name, when there is no visible label (a field's label names it otherwise). */
       label?: string;
       onInput?: (v: string) => void;
@@ -574,7 +735,21 @@ declare module 'helenite/internal/ui/src/inputs' {
       value: number;
       label: string;
       onChange: (v: number) => void;
+      /** Shows the current value just before the track, kept up to date as it moves. A function formats it. */
+      showValue?: boolean | ((v: number) => string);
   }
+  /** Sets `--hel-fill` (0% to 100%) so the track can show the part before the thumb filled. */
+  export function sliderFill(el: HTMLInputElement): void;
+  export interface SliderValue {
+      el: HTMLElement;
+      /** Re-reads the slider: its value, and the readout's width from its limits. */
+      update(): void;
+  }
+  /**
+   * The current value of a range slider, placed just before it. Its width fits the longest value the limits allow,
+   * so the track does not move as the number grows. Call `update` after the value or limits change.
+   */
+  export function sliderValue(slider: HTMLInputElement, format?: (v: number) => string): SliderValue;
   /** Obsidian's range slider, its track filled up to the thumb. `onChange` runs as it moves. */
   export function slider(parent: HTMLElement, o: SliderOptions): HTMLInputElement;
 }
@@ -586,6 +761,8 @@ declare module 'helenite/internal/ui/src/toggle' {
       disabled?: boolean;
       /** Names the switch without showing the label (a row that shows the name elsewhere). */
       hideLabel?: boolean;
+      /** A muted line under the label that says what the switch does; it describes the switch to a screen reader. */
+      hint?: string;
       /** Draws it as a small checkbox pill ("✓ Worktree") for a row of compact options, in place of the switch. */
       pill?: boolean;
       onChange?: (v: boolean) => void;
@@ -604,9 +781,18 @@ declare module 'helenite/internal/ui/src/toggle' {
 
 declare module 'helenite/internal/ui/src/dropdown' {
   export interface DropdownOptions<T extends string> {
+      /** The choices; they come first, so they may be empty or hold ungrouped ones (such as "All"). */
       options: {
           value: T;
           text: string;
+      }[];
+      /** Choices under headings, after `options`: native `<optgroup label>`s, and a heading in the menu. A group with no options is skipped. */
+      groups?: {
+          label: string;
+          options: {
+              value: T;
+              text: string;
+          }[];
       }[];
       value?: T;
       /** The accessible name, when there is no visible label (a field's label names it otherwise). */
@@ -754,6 +940,31 @@ declare module 'helenite/internal/ui/src/callout' {
   export function callout(parent: HTMLElement, o: CalloutOptions): CalloutHandle;
 }
 
+declare module 'helenite/internal/ui/src/hero' {
+  import { type ButtonHandle, type ButtonOptions } from "helenite/internal/ui/src/button";
+  export interface HeroOptions {
+      /** The page's headline: one short sentence. Drawn as the page's `h1`. */
+      title: string;
+      /** One line under the title, in muted text. */
+      lead?: string;
+      /** The buttons under the lead, in order: the first is usually `variant: "primary"`. */
+      actions?: ButtonOptions[];
+  }
+  export interface HeroHandle {
+      el: HTMLElement;
+      /** The action row, to add more controls into (empty and hidden when there are none). */
+      actions: HTMLElement;
+      buttons: ButtonHandle[];
+      setTitle(t: string): void;
+      setLead(t: string): void;
+  }
+  /**
+   * The opening section of a page (a landing page, a site's home): a title, a one-line lead and an action row, centred.
+   * In a narrow pane the title steps down a size and the actions stack full width.
+   */
+  export function hero(parent: HTMLElement, o: HeroOptions): HeroHandle;
+}
+
 declare module 'helenite/internal/ui/src/popover' {
   /** What a popover opens at: an element, a point, or a rectangle such as a caret's (client coordinates). */
   export type PopoverAnchor = Element | {
@@ -778,6 +989,8 @@ declare module 'helenite/internal/ui/src/popover' {
       side?: "bottom" | "top";
       /** The width in px. Default `--hel-popover-width` (320px). */
       width?: number;
+      /** Whether focus moves into it once it opens. Default true; false for a peek that opens on hover and leaves focus where it is. */
+      focus?: boolean;
       /** Where focus goes when it closes. Default: what had focus when it opened. */
       returnFocus?: HTMLElement | null;
       /** The document to draw in. By default an element anchor's own. */
@@ -813,6 +1026,11 @@ declare module 'helenite/internal/ui/src/toc' {
       id: string;
       text: string;
       level?: number;
+      /**
+       * A group row: it shows a chevron and folds the deeper entries that follow it, up to the next entry at its own level
+       * or above. Choosing it folds or unfolds; it does not call `onSelect`.
+       */
+      group?: boolean;
   }
   /**
    * `panel`: a "Contents" list beside the page, with a head that folds it. `ticks`: a thin column of ticks for a narrow
@@ -831,6 +1049,10 @@ declare module 'helenite/internal/ui/src/toc' {
       /** What the list says when `items` is empty. Default "No entries". */
       empty?: string;
       onSelect?: (id: string) => void;
+      /** The ids of the groups that start folded. A group holding the active entry is open whatever this says. */
+      collapsedGroups?: string[];
+      /** Called after a group row is folded or unfolded by the reader, so you can keep the state (and hand it back as `collapsedGroups`). */
+      onGroupToggle?: (id: string, collapsed: boolean) => void;
       /**
        * Called when the head is clicked with the state asked for. With it, nothing changes until you call `setCollapsed`;
        * without it, the head folds and unfolds the panel itself.
@@ -847,9 +1069,38 @@ declare module 'helenite/internal/ui/src/toc' {
       setActive(id: string | null): void;
       setVariant(variant: TocVariant): void;
       setCollapsed(collapsed: boolean): void;
+      setCollapsedGroups(ids: string[]): void;
   }
   /** A table of contents: a foldable panel beside the page, or a column of ticks that shows the list on hover. */
   export function toc(parent: HTMLElement, o: TocOptions): TocHandle;
+}
+
+declare module 'helenite/internal/ui/src/breadcrumbs' {
+  /** One step of the trail. The last one given is the page the reader is on. */
+  export interface BreadcrumbItem {
+      id: string;
+      text: string;
+      /** Never shortened, whatever the width: the other steps give way instead. For a short name, such as a chapter number. */
+      keep?: boolean;
+  }
+  export interface BreadcrumbsOptions {
+      /** The trail from the top down; the last item is the current page. */
+      items: BreadcrumbItem[];
+      /** Called with the id of an earlier item when it is chosen. Without it the earlier items are plain text. */
+      onSelect?: (id: string) => void;
+      /** The trail's accessible name. Default "Breadcrumbs". */
+      label?: string;
+  }
+  export interface BreadcrumbsHandle {
+      el: HTMLElement;
+      setItems(items: BreadcrumbItem[]): void;
+  }
+  /**
+   * Where a page sits: one line of steps with a chevron between them. The last step is the current page and is not a
+   * button; the earlier ones give way first when the line is short, the last one is cut only once they are at their minimum,
+   * a `keep` step never is, and every step carries its whole text as its `title`.
+   */
+  export function breadcrumbs(parent: HTMLElement, o: BreadcrumbsOptions): BreadcrumbsHandle;
 }
 
 declare module 'helenite/internal/ui/src/card' {
@@ -1029,13 +1280,40 @@ declare module 'helenite/internal/ui/src/list-row' {
       /** The tooltip. Default: the text, so a cut chip can still be read. */
       title?: string;
   }
+  /** A small square picture at the start of a row: a person, a thing. Decoration, so say who or what it is in the title. */
+  export interface ListRowPicture {
+      /** The picture, filling the square and cropped from the top. Without one, or when it does not load, `icon` shows. */
+      url?: string;
+      /** Stands in on a quiet background: no picture, a hidden one, or one that has not arrived yet. */
+      icon: string;
+  }
+  /** What `listRow` returns. */
+  export type ListRowElement = HTMLElement & {
+      /** Puts the picture of a `picture` row in place later, or takes it away (`undefined`). The row itself is not redrawn. */
+      setPicture(url?: string): void;
+  };
   export interface ListRowOptions {
       title: string;
       icon?: string;
+      /** A small square picture in the place of `icon`. Set it later with the row's `setPicture`. */
+      picture?: ListRowPicture;
+      /** Colour tone for the leading `icon` (`accent`, `success`, `warning`, `danger`). */
+      iconTone?: Tone;
+      /** Turns the leading `icon` slowly (for a running state, such as `loader-circle`). */
+      spin?: boolean;
+      /** Accessible label for the leading `icon` when it carries state (sets `role="img"` and `aria-label`). */
+      iconLabel?: string;
       /** A short faint line after the title (a time, a folder). */
       meta?: string;
       /** A second, faint line under the title (details). Gives the row two lines. */
       sub?: string;
+      /**
+       * The most lines `sub` may take (default 1); more text ends in an ellipsis. Above 1 the picture or icon stands at
+       * the top beside the title and `sub` is muted, to be read. A row with `actions` always keeps room for them.
+       */
+      subLines?: number;
+      /** The row's hover text. Default: the title. Pass the whole of a `sub` that may be cut. */
+      tooltip?: string;
       /** A small label after the title ("not installed"). */
       tag?: string;
       /** A toned badge with words after the title (a CI result, "Failing"). `title` is its tooltip, default the text. */
@@ -1074,7 +1352,7 @@ declare module 'helenite/internal/ui/src/list-row' {
       obsidianClass?: "tree-item" | "nav-file-title";
   }
   /** A row in a sidebar pane list. Returns the row. */
-  export function listRow(parent: HTMLElement, o: ListRowOptions): HTMLElement;
+  export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement;
   export interface ListGroupOptions {
       title: string;
       count?: number;
@@ -1087,40 +1365,6 @@ declare module 'helenite/internal/ui/src/list-row' {
       el: HTMLElement;
       body: HTMLElement;
   };
-}
-
-declare module 'helenite/internal/ui/src/menu' {
-  export type MenuItemSpec = {
-      title: string;
-      icon?: string;
-      danger?: boolean;
-      disabled?: boolean;
-      /**
-       * A check mark when true; false marks an item that can be checked but is not (a menu of options, one or more on).
-       * The helenite module's `ui.menu` draws it, and so does ui-kit's bridge menu (vault apps), through the host.
-       */
-      checked?: boolean;
-      /** Shown on hover. Host-only: ui-kit's bridge menu ignores it. */
-      tooltip?: string;
-      onClick: () => unknown;
-  } | "separator";
-  /** Where a menu opens, besides its point: the document to draw in (a popout's), and a least width (a dropdown's own). */
-  export interface MenuOpenOptions {
-      doc?: Document;
-      width?: number;
-  }
-  /** Opens a context menu at a mouse event or a point (client coordinates in the parent's document). */
-  export type MenuRenderer = (items: MenuItemSpec[], at: MouseEvent | {
-      x: number;
-      y: number;
-  }, o?: MenuOpenOptions) => void;
-  /** Host runtimes install the menu a part opens (the helenite module's `ui.menu`, or ui-kit's bridge menu). */
-  export function setMenuRenderer(fn: MenuRenderer | null): void;
-  /** Opens a menu through the installed renderer. Without one (a bare test or preview), nothing opens. */
-  export function openMenu(items: MenuItemSpec[], at: MouseEvent | {
-      x: number;
-      y: number;
-  }, o?: MenuOpenOptions): void;
 }
 
 declare module 'helenite/internal/ui/src/composer' {
@@ -1143,6 +1387,18 @@ declare module 'helenite/internal/ui/src/composer' {
       icon?: string;
       /** Whatever the caller needs back on submit, such as a path or a File. */
       data?: unknown;
+  }
+  /** A second way to send, on a button after Send, such as "send, and move it on". */
+  export interface ComposerAlternate {
+      icon?: string;
+      /** The button's text. */
+      label: string;
+      /** Its text, drawn without the icon, while the box is empty with no attachment, for when pressing it then sends nothing. */
+      emptyLabel?: string;
+      /** The tooltip and accessible name while there is something to send. */
+      tooltip?: string;
+      /** Gets the text, which may be empty. Clearing and keeping the text go as for `ComposerOptions.onSubmit`. */
+      onSubmit: (text: string, attachments?: ComposerAttachment[]) => unknown;
   }
   export interface ComposerOptions {
       /**
@@ -1169,6 +1425,11 @@ declare module 'helenite/internal/ui/src/composer' {
        * resolving to) `false` means nothing was sent and keeps the text, as a throw does.
        */
       onSubmit: (text: string, attachments?: ComposerAttachment[]) => unknown;
+      /**
+       * Adds a button after Send that sends another way; Cmd/Ctrl+click on Send and Cmd/Ctrl+Shift+Enter do the same. Hide
+       * it (`ComposerHandle.alternate.hidden`) where it does not apply: Send and the keys then behave as without it.
+       */
+      alternate?: ComposerAlternate;
       /**
        * Turns on attachments: an attach button beside the box that calls this and adds what it returns as chips. The chips
        * go to `onSubmit` and are cleared with the text. Without it there is no button; `addAttachment` still works.
@@ -1199,8 +1460,10 @@ declare module 'helenite/internal/ui/src/composer' {
       /** Adds an attachment chip; returns a function that removes it. */
       addAttachment(a: ComposerAttachment): () => void;
       attachments(): ComposerAttachment[];
-      /** With `layout: "card"`, the buttons in the box's bottom right corner; the send button is its last child. */
+      /** With `layout: "card"`, the buttons in the box's bottom right corner; the send button is its last child, or comes before `alternate`. */
       footer: HTMLElement | null;
+      /** The button of `alternate`, or null without one. Set `hidden` on it. */
+      alternate: HTMLButtonElement | null;
   }
   /** A multiline text box with a send button. Empty (or blank) text is not sent, unless `allowEmpty` or it has an attachment. */
   export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandle;
@@ -1328,6 +1591,15 @@ declare module 'helenite/internal/ui/src/bar-chart' {
       labels?: "ends" | "all";
       /** Makes each column with a value a button, to list what is behind it. */
       onSelect?: (bucket: BarChartBucket) => void;
+      /** A goal, drawn as a dashed line at `value` with `label` at its right end. A value of zero or less, or non-finite, draws none. */
+      target?: BarChartTarget;
+  }
+  export interface BarChartTarget {
+      value: number;
+      /** The text on the line ("target 3m00"), also part of the chart's accessible name. */
+      label: string;
+      /** Bars above this take the warning colour. Default `value`. */
+      over?: number;
   }
   /** A column chart: one column per bucket, scaled to the largest, the first and last bucket named under the baseline. */
   export function barChart(parent: HTMLElement, o: BarChartOptions): HTMLElement;
@@ -1400,6 +1672,160 @@ declare module 'helenite/internal/ui/src/picker-grid' {
   export function pickerGrid<T>(parent: HTMLElement, o: PickerGridOptions<T>): PickerGridHandle<T>;
 }
 
+declare module 'helenite/internal/ui/src/chat' {
+  export interface ChatMessageOptions {
+      /** `end` is the reader's own message (right, accent bubble, no name); `start` (default) is anyone else's. */
+      side?: "start" | "end";
+      /** Who said it, above the bubble on the `start` side. */
+      author?: string;
+      /** A Lucide icon for the avatar beside a `start` message, such as `bot` or `cog`. */
+      icon?: string;
+      /** When, beside the author (or under the bubble on the `end` side). */
+      meta?: string;
+      /** `warning` tints the bubble, for a message that needs the reader. */
+      tone?: "default" | "warning";
+      /** Carries on from the message just above by the same author: no avatar or name, a smaller gap. */
+      grouped?: boolean;
+  }
+  export interface ChatMessage {
+      el: HTMLElement;
+      /** The line above the bubble (author, time and any chips); empty on the `end` side and on a grouped message. */
+      head: HTMLElement;
+      /** The bubble: draw the message's text into it. */
+      body: HTMLElement;
+      /** The muted line under the bubble, for a status such as "Sent". */
+      foot: HTMLElement;
+      /** Icon buttons shown beside the bubble on hover or focus, such as Reply. */
+      actions: HTMLElement;
+      /** A one-line quote of what this message answers, above the bubble; `onClick` goes to it. */
+      quote(text: string, onClick?: () => void): HTMLElement;
+  }
+  export interface ChatFold {
+      el: HTMLElement;
+      /** The button that opens and closes it. */
+      toggle: HTMLButtonElement;
+      /** What it hides: a chat of its own, drawn into like the outer one. */
+      body: Chat;
+      setOpen(open: boolean): void;
+      isOpen(): boolean;
+  }
+  export interface ChatFoldOptions {
+      /** The row's text when closed, such as "Started session 32dda9af · Moved to Doing". */
+      summary: string;
+      /** The button's text, such as "3 more" or "5 progress notes"; the summary alone opens it when omitted. */
+      more?: string;
+      open?: boolean;
+      onToggle?(open: boolean): void;
+  }
+  export interface Chat {
+      el: HTMLElement;
+      /** Adds a message bubble. */
+      message(o?: ChatMessageOptions): ChatMessage;
+      /** A centred muted line for something that happened; `warning` marks one the reader should see. */
+      system(text: string, o?: {
+          tone?: "default" | "warning";
+          icon?: string;
+      }): HTMLElement;
+      /** A line across the chat with text in the middle, such as "Session 7cd13873 took over". */
+      divider(text: string): HTMLElement;
+      /** A centred row that opens to show what it folds away. */
+      fold(o: ChatFoldOptions): ChatFold;
+  }
+  /** A conversation drawn as chat: bubbles on two sides, centred system lines, dividers and folds. */
+  export function chat(parent: HTMLElement): Chat;
+}
+
+declare module 'helenite/internal/ui/src/omnibox' {
+  /** One result row. `hotkey` is drawn as a `kbd.suggestion-hotkey` at the right, in place of `meta`. */
+  export interface OmniboxRow {
+      title: string;
+      icon?: string;
+      /** A short faint text at the right: a folder, an address, "Switch to tab". */
+      meta?: string;
+      hotkey?: string;
+      /** A second line under the title, faint and cut with an ellipsis: the line of a note that matched. */
+      sub?: string;
+      /** The parts of `sub` to mark as matches: [start, end) pairs, in order, as `prepareSimpleSearch` gives them. */
+      subMatches?: [number, number][];
+      /** Something else to do with the row: an icon button at its right, on the active row only. Shift+Delete runs it. */
+      action?: OmniboxRowAction;
+  }
+  export interface OmniboxRowAction {
+      icon: string;
+      /** The button's tooltip and accessible name. */
+      label: string;
+      /** Run without closing the box or picking the row; the box asks again when it settles. */
+      run: () => unknown;
+  }
+  /** A titled run of rows. A group with no title draws its rows only (the closing "Search … for" rows). */
+  export interface OmniboxGroup<R extends OmniboxRow = OmniboxRow> {
+      title?: string;
+      rows: R[];
+  }
+  /** A chip at the start of the box that narrows what is searched (Notes, Commands…). */
+  export interface OmniboxScope {
+      id: string;
+      label: string;
+      /** The hint in the empty box, and the box's accessible name, while this chip is on. */
+      placeholder?: string;
+  }
+  /** What a scoped search that found nothing shows: a line saying so, and the text of the row that searches everything. */
+  export interface OmniboxNoResults {
+      message: string;
+      action: string;
+  }
+  export interface OmniboxOptions<R extends OmniboxRow = OmniboxRow> {
+      /** The icon at rest (the tab's: a file, a globe, an app's). It becomes `search` while the box is open. */
+      icon: string;
+      /** Shown only in an empty box. Default "Search or enter address". */
+      placeholder?: string;
+      /** The box's accessible name. Default the placeholder. */
+      label?: string;
+      /** Typed first in an unscoped box, gives that scope ("`>`" → Commands). */
+      prefixScopes?: Record<string, OmniboxScope>;
+      /** Asked for results whenever the text or scope changes, and when the box opens: answer with `setResults`. */
+      onQuery: (query: string, scope: OmniboxScope | null) => void;
+      /**
+       * Asked when `setResults` has no rows for a scoped box with text. The row it names is active; picking it drops the
+       * chip, keeps the text and asks again. `null` hides the list, as without it.
+       */
+      noResults?: (query: string, scope: OmniboxScope) => OmniboxNoResults | null;
+      /** A row was picked (Enter or click). The box closes first. */
+      onChoose: (row: R, evt: KeyboardEvent | MouseEvent) => void;
+      /** The box opened or closed (Escape, a click elsewhere, a pick). */
+      onOpenChange?: (open: boolean) => void;
+      /** The element whose width the list spans. Default the box itself. */
+      listAnchor?: () => HTMLElement | null;
+  }
+  export interface OmniboxOpenOptions {
+      scope?: OmniboxScope | null;
+      /** The text to start with, selected. Default empty. */
+      text?: string;
+  }
+  export interface OmniboxHandle<R extends OmniboxRow = OmniboxRow> {
+      el: HTMLElement;
+      iconEl: HTMLElement;
+      /** What the box shows at rest (the location): fill it. Hidden while open. */
+      locationEl: HTMLElement;
+      input: HTMLInputElement;
+      listEl: HTMLElement;
+      setIcon(name: string): void;
+      open(o?: OmniboxOpenOptions): void;
+      close(): void;
+      isOpen(): boolean;
+      scope(): OmniboxScope | null;
+      setScope(scope: OmniboxScope | null): void;
+      /** Draws the result list, its first row active. With no rows the list is not shown, unless `noResults` answers. */
+      setResults(groups: OmniboxGroup<R>[]): void;
+  }
+  /**
+   * A browser address bar: at rest it shows an icon and a location; a click turns it into a text box with grouped results
+   * under it. Arrow keys move through every group as one list, Enter picks, Escape puts the location back, and Backspace
+   * in an empty box removes the scope chip.
+   */
+  export function omnibox<R extends OmniboxRow = OmniboxRow>(parent: HTMLElement, o: OmniboxOptions<R>): OmniboxHandle<R>;
+}
+
 declare module 'helenite/internal/ui/src/thread' {
   export interface ThreadOptions {
       /** How many levels of replies indent; deeper ones stay level with the level above. Default 3. */
@@ -1441,6 +1867,30 @@ declare module 'helenite/internal/ui/src/code-block' {
    * `textContent`. With a `title` or `onCopy` the `<pre>` sits in a frame (`hel-code-frame`) under a head that holds them.
    */
   export function codeBlock(parent: HTMLElement, code: string, o?: CodeBlockOptions): HTMLPreElement;
+}
+
+declare module 'helenite/internal/ui/src/diff' {
+  export type DiffLineKind = "same" | "added" | "removed";
+  /** One line of text, or how many unchanged lines are left out at this place. */
+  export type DiffLine = {
+      kind: DiffLineKind;
+      text: string;
+  } | {
+      kind: "gap";
+      count: number;
+  };
+  export interface DiffOptions {
+      /** The list's accessible name. Default "Changed lines". */
+      label?: string;
+      /** How many lines are drawn at first; a button under them draws as many again. Default 200. */
+      limit?: number;
+  }
+  /**
+   * The lines a change added and removed, with the unchanged ones around them. A line carries + or − as well as its
+   * colour, wraps to the width there is, and can be selected without its sign. It draws what it is given: finding what
+   * changed is the caller's job.
+   */
+  export function diff(parent: HTMLElement, all: readonly DiffLine[], o?: DiffOptions): HTMLElement;
 }
 
 declare module 'helenite/internal/ui/src/media' {
@@ -1536,6 +1986,8 @@ declare module 'helenite/internal/ui/src/figures' {
       extra?: string;
       /** The heading's level: 1 for a page title, 2 (default) for a section, 3 for a part of one. */
       level?: 1 | 2 | 3;
+      /** A Lucide icon before the title (where a group of rows comes from), muted. */
+      icon?: string;
   }
   export interface SectionHeadingHandle {
       el: HTMLElement;
@@ -1573,6 +2025,7 @@ declare module 'helenite/internal/ui/src/month-grid' {
 }
 
 declare module 'helenite/internal/ui/src/key-value' {
+  import { type Tone } from "helenite/internal/ui/src/states";
   export interface KeyValueRow {
       key: string;
       /** Text, a list of items, or a node drawn as given. */
@@ -1583,6 +2036,14 @@ declare module 'helenite/internal/ui/src/key-value' {
       isNew?: (item: string) => boolean;
       /** The new items' tone: `accent` (the default) or `warning`, for something to look at twice (a permission being added). */
       newTone?: "accent" | "warning";
+      /**
+       * Flags a list item with a badge of its own, for a state other than "new" (a provider that is "not installed"). The
+       * item takes the tone as a class (`is-warning`). Checked before `isNew`; a flagged item is not also marked new.
+       */
+      flag?: (item: string) => {
+          text: string;
+          tone: Tone;
+      } | undefined;
   }
   /** A definition list: a key and its value per row. */
   export function keyValue(parent: HTMLElement, rows: KeyValueRow[]): HTMLElement;
@@ -1728,6 +2189,263 @@ declare module 'helenite/internal/ui/src/column-grid' {
   export function columnGrid(parent: HTMLElement, o?: ColumnGridOptions): HTMLElement;
 }
 
+declare module 'helenite/internal/ui/src/master-detail' {
+  import { type ButtonHandle } from "helenite/internal/ui/src/button";
+  export interface MasterDetailOptions {
+      /** From this width of the block itself (px) the list and the item sit side by side; below it one shows at a time. Default 600. */
+      splitFrom?: number;
+      /** The list pane's width when side by side, px. Default 280. */
+      masterWidth?: number;
+      /** Starts with an item open. */
+      open?: boolean;
+      /**
+       * Back was pressed (one pane at a time, an item open). The caller goes back: `setOpen(false)`, or `history.back()`
+       * when each item is a page in the browser's or the tab's history.
+       */
+      onBack: () => void;
+      /** The layout changed: `true` when one pane shows at a time. */
+      onLayout?: (single: boolean) => void;
+  }
+  export interface MasterDetailHandle {
+      /** `hel-master-detail`, with `data-layout` `split` or `single` and `is-open` while an item is open. */
+      el: HTMLElement;
+      /** Above the list, outside its scroll: the list's title and actions. Hidden while empty. */
+      masterHeader: HTMLElement;
+      /** The list. Scrolls on its own; its scroll is kept while an item covers it. */
+      master: HTMLElement;
+      /** Above the item, outside its scroll: Back (only when one pane shows), then the item's title and actions. */
+      detailHeader: HTMLElement;
+      /** The open item. Scrolls on its own. */
+      detail: HTMLElement;
+      /** The Back button at the start of `detailHeader`; shown only when one pane shows and an item is open. */
+      back: ButtonHandle;
+      /** One pane at a time (the block is narrower than `splitFrom`). */
+      readonly single: boolean;
+      readonly open: boolean;
+      /** Whether an item is open: when one pane shows, the item replaces the list (and the list's scroll comes back with it). */
+      setOpen(open: boolean): void;
+      /** Measures again now. */
+      refresh(): void;
+      stop(): void;
+  }
+  /**
+   * A list and the item it opens. Side by side when the block is wide enough; narrower, the list fills it and opening an
+   * item replaces the list, with a Back button in the item's header. The layout follows the block's own width, not the
+   * window's, so it works in a side panel as well as a full page.
+   */
+  export function masterDetail(parent: HTMLElement, o: MasterDetailOptions): MasterDetailHandle;
+}
+
+declare module 'helenite/internal/ui/src/drawer' {
+  export interface DrawerOptions {
+      /** The accessible name: what the drawer shows ("Mara Voss"). */
+      label: string;
+      /** Escape was pressed in the drawer and nothing in it used the key. The part does not close itself: call `destroy()`. */
+      onClose: () => void;
+      /** The width beside the page, px. Default 400. With `resizable`, the width it opens at: pass the one you kept. */
+      width?: number;
+      /**
+       * A handle on the left edge resizes it: drag, the Left and Right arrows, or a double-click for the default 400. The
+       * width runs from 400 to the pane's width less 360. No handle while the drawer covers the page.
+       */
+      resizable?: boolean;
+      /** A resize by the user ended at this width, px: keep it and pass it back as `width`. */
+      onResize?: (width: number) => void;
+      /** From this width of the pane (px) the drawer sits beside the page; below it the drawer covers the page. Default 760. */
+      besideFrom?: number;
+      /**
+       * A plugin's own view (`this.contentEl`): the drawer stays within that view's area. Needed in a plugin, whose document
+       * is all of Helenite. A vault app leaves it out: its page is its whole frame.
+       */
+      page?: HTMLElement;
+  }
+  export interface DrawerHandle {
+      /** `hel-drawer`, with `data-layout` `beside` or `cover`. */
+      el: HTMLElement;
+      /** Stays in place: the title first (it wraps), then icon buttons. Not drawn while empty. */
+      head: HTMLElement;
+      /** The content. Scrolls on its own. */
+      body: HTMLElement;
+      /** Beside the page (`true`) or covering it. */
+      readonly beside: boolean;
+      /** Removes the drawer and all it changed on the page. Give the focus back afterwards. */
+      destroy(): void;
+  }
+  /**
+   * A panel at the right edge that shows one thing from the page it was opened from. In a wide pane the page makes room and
+   * stays usable; in a narrow one the drawer covers it. It follows the pane's width live, keeping its content, scroll and
+   * focus. One is open at a time on a page: a second replaces the first.
+   */
+  export function drawer(o: DrawerOptions): DrawerHandle;
+}
+
+declare module 'helenite/internal/ui/src/tooltip' {
+  /** How long the pointer rests on something before its tooltip shows, in ms. */
+  export const TOOLTIP_DELAY = 500;
+  export interface TooltipRect {
+      left: number;
+      width: number;
+      top: number;
+      bottom: number;
+  }
+  export interface TooltipInstallOptions {
+      /** The wait before a tip shows, in ms. Default {@link TOOLTIP_DELAY}. */
+      delay?: number;
+  }
+  /**
+   * Where a tip of size `tip` goes for a target at `target` in a view of size `view` (all px): below and centred, above
+   * when there is no room below, and at least 4 px inside every edge. A tip wider or taller than the view starts at 4.
+   */
+  export function tooltipPosition(target: TooltipRect, tip: {
+      width: number;
+      height: number;
+  }, view: {
+      width: number;
+      height: number;
+  }, gap?: number): {
+      left: number;
+      top: number;
+      above: boolean;
+  };
+  /** The text `el` gives: `data-tip`, else its title (or the title it lent), else an icon-only button's aria-label. */
+  export function tooltipText(el: Element): string;
+  /**
+   * Shows `text` for `at` (an element, or a viewport rectangle) in the document's one tip, replacing any other. `owner`
+   * marks who showed it, so {@link hideTooltip} with the same owner hides only its own. No text hides the tip.
+   */
+  export function showTooltip(at: Element | TooltipRect, text: string, opts?: {
+      document?: Document;
+      owner?: unknown;
+  }): HTMLElement | null;
+  /** Hides the document's tip; given `owner`, only when that owner showed it (one caller never hides another's tip). */
+  export function hideTooltip(doc?: Document, owner?: unknown): void;
+  /**
+   * Shows a tooltip for everything under `root` (an element or a whole document): any `title`, `data-tip`, icon-only
+   * button's `aria-label`, and text cut short by an ellipsis, with no code per element. `data-tip=""` turns an
+   * element's tip off, and a tip another caller showed with {@link showTooltip} and an owner is not replaced. Returns what stops it. A
+   * document gets one install: a second (another copy of this part) does nothing and returns a no-op.
+   */
+  export function installTooltips(root: Document | Element, opts?: TooltipInstallOptions): () => void;
+}
+
+declare module 'helenite/internal/ui/src/floating' {
+  import { type FloatingSize } from "helenite/internal/ui/src/floating-resize";
+  import { type Tone } from "helenite/internal/ui/src/states";
+  /** @deprecated The tab is always centred on the bottom edge. */
+  export type FloatingCorner = "start" | "end";
+  /** What the tab tells you. Any of them combine; the first of `questions`, `error`, `reply`, `working` is what it shows. */
+  export interface FloatingState {
+      /** The chevron rises through the tab, again and again. */
+      working?: boolean;
+      /** A green double chevron, hopping once: something new to read. */
+      reply?: boolean;
+      /** A red chevron, shaking once: a turn ended in an error that was not read. */
+      error?: boolean;
+      /** How many wait for an answer: the tab turns red and the chevron hops. */
+      questions?: number;
+      /** Something typed and not sent. Only the tooltip says it. */
+      unsent?: boolean;
+  }
+  export interface FloatingOptions {
+      /** @deprecated Ignored: the tab is centred. */
+      corner?: FloatingCorner;
+      /** The tab's tooltip and name while closed with nothing to tell. Default "Messages". */
+      label?: string;
+      /** While the panel is open. Default "Close messages". */
+      openLabel?: string;
+      /** @deprecated Ignored: the tab shows only a chevron. */
+      icon?: string;
+      state?: FloatingState;
+      open?: boolean;
+      /** The panel was opened or closed, by the tab, Escape or `setOpen`. */
+      onToggle?: (open: boolean) => void;
+      /** The panel's size the caller kept. */
+      size?: FloatingSize;
+      /** The user changed the panel's size: keep it and pass it back as `size`. */
+      onResize?: (size: FloatingSize) => void;
+  }
+  export interface FloatingTitle {
+      text: string;
+      /** A status dot before the text; `statusLabel` is what it means. */
+      tone?: Tone;
+      pulse?: boolean;
+      statusLabel?: string;
+      /** Makes the title a button with a chevron, to switch what the panel shows; `label` is its tooltip. */
+      onClick?: (e: MouseEvent) => void;
+      label?: string;
+  }
+  export interface FloatingPanel {
+      el: HTMLElement;
+      /** The line across the top: the title, then `actions`. */
+      head: HTMLElement;
+      /** Icon buttons at the end of the head, each with a label. */
+      actions: HTMLElement;
+      /** Scrolls. Draw the conversation into it. */
+      body: HTMLElement;
+      /** Stays at the foot, for the message box. Not shown while empty. */
+      foot: HTMLElement;
+      /** Draws the title again. */
+      title(o: FloatingTitle): void;
+  }
+  export interface FloatingPeekOptions {
+      title: string;
+      tone?: Tone;
+      statusLabel?: string;
+      /** Three lines at most, the rest cut with an ellipsis. */
+      text: string;
+      /** A click on it, outside its buttons. It also opens nothing by itself: call `setOpen(true)` to open the panel. */
+      onClick?: () => void;
+  }
+  export interface FloatingPeek {
+      el: HTMLElement;
+      /** The line with the status and title; a button of the caller's, such as Dismiss, goes after them. */
+      head: HTMLElement;
+      /** Buttons that answer it. Not shown while empty. */
+      picks: HTMLElement;
+      close(): void;
+  }
+  export interface FloatingHandle {
+      /** The layer over the parent: it takes no clicks of its own. */
+      el: HTMLElement;
+      button: HTMLButtonElement;
+      panel: FloatingPanel;
+      setState(state: FloatingState): void;
+      isOpen(): boolean;
+      setOpen(open: boolean): void;
+      /** @deprecated Does nothing: the tab is centred. */
+      setCorner(corner: FloatingCorner): void;
+      /** A short message above the tab, hidden while the panel is open. It replaces the one before. */
+      peek(o: FloatingPeekOptions): FloatingPeek;
+      destroy(): void;
+  }
+  /**
+   * A small tab centred on the bottom edge of `parent`, showing only a chevron, with the panel it opens and the peek above
+   * it. They are never wider or taller than `parent`; in a narrow one the panel fills the width.
+   */
+  export function floatingButton(parent: HTMLElement, o?: FloatingOptions): FloatingHandle;
+}
+
+declare module 'helenite/internal/ui/src/floating-resize' {
+  export interface FloatingSize {
+      width: number;
+      height: number;
+  }
+  /** The panel's size when the caller kept none, and the smallest it is dragged to. */
+  export const FLOATING_PANEL_SIZE: FloatingSize;
+  export interface FloatingResizeOptions {
+      panel: HTMLElement;
+      /** The element the panel floats in: it caps the size. */
+      within: HTMLElement;
+      size: FloatingSize;
+      onResize: ((size: FloatingSize) => void) | undefined;
+  }
+  /**
+   * The handle at the panel's free top corner: drag it, use the arrow keys, or double-click for the default size. CSS
+   * keeps the panel inside its area whatever size is asked for, and hides the handle where the panel fills the width.
+   */
+  export function floatingResize(o: FloatingResizeOptions): void;
+}
+
 declare module 'helenite/internal/obsidian-api/src/ui/design/modals' {
   import type { Field, FieldValues } from 'helenite/internal/ui/src/index';
   import type { AnyApp } from 'helenite/internal/obsidian-api/src/ui/helpers';
@@ -1831,7 +2549,8 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
       setError(msg: string | null): void;
       /**
        * The button whose id is `id` (`'cancel'` for Cancel), to change its text, disable it, or hide it (`el.hidden`), for
-       * a dialog whose steps change its buttons. A button disabled here stays disabled after the dialog is busy.
+       * a dialog whose steps change its buttons. A button disabled here stays disabled after the dialog is busy. `null` for
+       * an action in the `...` menu (`menu: true`): it has no button.
        */
       button(id: string): ButtonHandle | null;
       /**
@@ -1851,6 +2570,29 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
       variant?: ButtonVariant;
       /** Set as the button's `data-action`, for tests and snippets (the Cancel button's is `cancel`). */
       id?: string;
+      /** A Lucide icon before the text; for a `menu` action, the menu item's icon. */
+      icon?: string;
+      /**
+       * Only the icon (`icon` is needed), drawn at the start of the action row (`hel-modal-actions-start`); `text` becomes
+       * its tooltip and accessible name. For an action people come for that has no room for its words (Start now).
+       */
+      iconOnly?: boolean;
+      /**
+       * In the `...` menu (`data-action="more"`, "More actions", at the start of the row) instead of the row, for actions
+       * used less often. `variant: 'danger'` makes it a warning item, after a separator. The item runs as a button does
+       * (the `...` button busy, the error line, `ctx.close`), but cannot answer a `userAnswer` dialog. No `...` without one.
+       */
+      menu?: boolean;
+      /**
+       * Other ways of doing it: the button gets an arrow joined to it (as `ui.splitButton`) that lists them. Not for a
+       * `menu` or `iconOnly` action. A choice may answer a `userAnswer` dialog, on the user's own click, as a button does.
+       */
+      choices?: {
+          text: string;
+          onClick: (ctx: DialogContext<T>) => unknown;
+      }[];
+      /** The arrow's tooltip and accessible name ("More options" without it). */
+      choicesLabel?: string;
       /**
        * Runs on click. The dialog stays open until it calls `ctx.close(v)`. A returned promise keeps the dialog busy (this
        * button busy, the others disabled) until it settles; a throw or rejection shows its message and re-enables them.
@@ -1862,9 +2604,19 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
       title: string;
       /** An icon before the title (a connect form's account type). */
       icon?: string;
+      /**
+       * For a dialog opened from another dialog (a task from its initiative): an icon-only Back button (`arrow-left`) before
+       * the title, after `icon`. `label` is its tooltip and accessible name ("Back to HELENITE-449 Initiative workflow").
+       * `onClick` closes the dialog with a value the caller tells apart from a cancel, then the caller reopens the one it came
+       * from. Leave it out when there is nothing to go back to. Escape, the backdrop and Cancel still cancel, never go back.
+       */
+      back?: {
+          label: string;
+          onClick: (ctx: DialogContext<T>) => unknown;
+      };
       /** Draws the body. May return a cleanup, run when the dialog closes (however it closes). */
       render: (body: HTMLElement, ctx: DialogContext<T>) => void | (() => void);
-      /** The buttons after Cancel, in order. */
+      /** The buttons after Cancel, in order (icon-only ones at the start of the row), and the `...` menu's items (`menu`). */
       actions?: DialogAction<T>[];
       /** The cancel button's text ("Cancel"); `false` for none. Escape and the backdrop cancel either way. */
       cancel?: string | false;
@@ -1970,8 +2722,8 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/pane-header' {
 declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
   /**
-   * Which vaults may use a thing: every vault, every vault but off until a vault turns it on (`'all-off'`), none, only a
-   * list, or all but a list. Home always may.
+   * Which projects may use a thing: every one, every one but off until a project turns it on (`'all-off'`), none, only a
+   * list, or all but a list.
    */
   export type VaultScope = 'all' | 'all-off' | 'none' | {
       only: string[];
@@ -1981,12 +2733,12 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
   export type VaultScopeKind = 'all' | 'all-off' | 'none' | 'only' | 'except';
   export const VAULT_SCOPE_LABELS: Record<VaultScopeKind, string>;
   export interface VaultScopeOptions {
-      /** The row's name ("Vaults"). */
+      /** The row's name ("Projects"). */
       name?: string;
       value: VaultScope;
       /**
-       * The vaults to list (not Home). `disabled` is the reason a vault cannot be changed, shown under its name. `on` says the
-       * thing is on in that vault today; only a switch to "Only these vaults" away from `'all-off'` reads it.
+       * The projects to list. `disabled` is the reason one cannot be changed, shown under its name. `on` says the thing is on
+       * in that project today; only a switch to "Only these projects" away from `'all-off'` reads it.
        */
       vaults: {
           id: string;
@@ -2000,9 +2752,9 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
       inline?: boolean;
       /** Shows the scope without letting it change (a harness that is always allowed). */
       disabled?: boolean;
-      /** Says above the list that Home can always use it. */
+      /** @deprecated Does nothing: there is no Home to name. */
       homeNote?: boolean;
-      /** Asked before switching to "Allow all"; on false the choice goes back. */
+      /** Asked before switching to "All projects"; on false the choice goes back. */
       confirmAll?: () => Promise<boolean>;
       onChange: (v: VaultScope) => void;
   }
@@ -2014,10 +2766,10 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/vault-scope' {
       setDisabled(d: boolean): void;
   }
   /**
-   * A settings row with a dropdown of who may use a thing and, for a vault list, a check list of the vaults under it.
-   * A new list starts from the vaults allowed today; switching to "Only these vaults" away from `'all-off'` starts from the
-   * vaults where it is `on`. "Only these vaults" with none to list shows the list without calling `onChange` until one is
-   * ticked.
+   * A settings row with a dropdown of which projects may use a thing and, for a list, a check list of the projects under it.
+   * A new list starts from the projects allowed today; switching to "Only these projects" away from `'all-off'` starts from
+   * the ones where it is `on`. "Only these projects" with none to list is saved as an empty list when every project could use
+   * the thing; from `'none'` or `'all-off'` it shows the list without calling `onChange` until one is ticked.
    */
   export function vaultScope(parent: HTMLElement, o: VaultScopeOptions): VaultScopeHandle;
 }
@@ -2147,6 +2899,7 @@ declare module 'helenite/internal/obsidian-api/src/ui/components/color' {
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/components/controls' {
+  import { type SliderValue } from 'helenite/internal/ui/src/index';
   import { ValueComponent } from 'helenite/internal/obsidian-api/src/ui/components/base';
   export class ToggleComponent extends ValueComponent<boolean> {
       toggleEl: HTMLElement;
@@ -2172,13 +2925,21 @@ declare module 'helenite/internal/obsidian-api/src/ui/components/controls' {
       setValue(value: string): this;
       onChange(callback: (value: string) => any): this;
   }
+  /**
+   * Obsidian's slider, with its current value shown just before the track (`valueEl`) and the track filled up to the
+   * thumb. Both follow the thumb as it moves. `onChange` runs on release unless `setInstant(true)`.
+   */
   export class SliderComponent extends ValueComponent<number> {
       sliderEl: HTMLInputElement;
+      valueEl: HTMLElement;
       instant: boolean;
       changeCallback: ((value: number) => any) | null;
       displayFormat: ((value: number) => string) | null;
       dynamicTooltip: boolean;
+      readout: SliderValue;
       constructor(containerEl: HTMLElement);
+      /** The readout, the track fill and the tooltip, from the slider's value and limits. */
+      private refresh;
       private updateTooltip;
       setDisabled(disabled: boolean): this;
       setInstant(instant: boolean): this;
@@ -2261,6 +3022,38 @@ declare module 'helenite/internal/obsidian-api/src/ui/components/text' {
   }
 }
 
+declare module 'helenite/internal/obsidian-api/src/ui/design/only-here' {
+  export interface OnlyHereState {
+      /** The row has a value of its own in this project. */
+      on: boolean;
+      /** The value all projects have, as the row would show it ("On", "DuckDuckGo"). Said while `on`. */
+      all: string;
+  }
+  export interface OnlyHereOptions extends OnlyHereState {
+      /** This project's name. */
+      project: string;
+      /**
+       * The icon was pressed: `true` sets the row only for this project (copy the value there), `false` goes back to the value
+       * for all projects. The icon is busy while a returned promise runs. Then draw the row again, or call `update`.
+       */
+      onChange: (on: boolean) => unknown;
+  }
+  export interface OnlyHereHandle {
+      /** The folder icon. */
+      el: HTMLButtonElement;
+      /** Shows another state, without calling `onChange`. */
+      update(s: OnlyHereState): void;
+  }
+  /**
+   * Puts the folder icon first in a settings row's control and, while the row is set only here, says so under its
+   * description, which stays. The icon shows while the row is hovered or the icon has focus; always when set or narrow.
+   */
+  export function onlyHere(row: {
+      descEl: HTMLElement;
+      controlEl: HTMLElement;
+  }, o: OnlyHereOptions): OnlyHereHandle;
+}
+
 declare module 'helenite/internal/obsidian-api/src/ui/design/popover' {
   import type { PopoverAnchor, PopoverHandle, PopoverOptions } from 'helenite/internal/ui/src/index';
   /**
@@ -2268,6 +3061,18 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/popover' {
    * under it. The scope's parent is the one below, so hotkeys behave as they did.
    */
   export function popover(at: PopoverAnchor | null, o?: PopoverOptions): PopoverHandle;
+}
+
+declare module 'helenite/internal/obsidian-api/src/ui/design/drawer' {
+  import type { DrawerHandle, DrawerOptions } from 'helenite/internal/ui/src/index';
+  /** `ui.drawer`: the design-system part with a key scope, so its Escape comes before that of a modal under it. */
+  export function drawer(o: DrawerOptions): DrawerHandle;
+}
+
+declare module 'helenite/internal/obsidian-api/src/ui/design/floating' {
+  import type { FloatingHandle, FloatingOptions } from 'helenite/internal/ui/src/index';
+  /** `ui.floatingButton`: the design-system part with a key scope, so Escape closes an open panel before a modal under it. */
+  export function floatingButton(parent: HTMLElement, o?: FloatingOptions): FloatingHandle;
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/design/notice' {
@@ -2283,8 +3088,17 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/notice' {
           text: string;
           onClick: () => unknown;
       };
+      /** More than one button after the text (after `action`), each as `action`: such as Answer and Later. */
+      actions?: {
+          text: string;
+          onClick: () => unknown;
+      }[];
       /** Runs when the notice itself is clicked (which also hides it). */
       onClick?: () => void;
+      /** Hover text for the whole notice, for when `text` summarises something longer. */
+      title?: string;
+      /** `bottom` shows it centred over the bottom of the window, wrapping at 520 px; the default is the top-right stack. */
+      placement?: 'top' | 'bottom';
   }
   export interface NoticeHandle {
       hide(): void;
@@ -2302,6 +3116,11 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/actions' {
   export interface ActionOptions {
       onClick: () => unknown;
       label?: string;
+      /**
+       * The visible words, when they differ from `label` (then the accessible name and tooltip): `useDefault` beside a
+       * setting shows its icon and the default value ("40"), its label saying what it does ("Use default (40)").
+       */
+      text?: string;
       /** `'icon'` draws the action as an icon button, its label the accessible name (a reset beside a hotkey). */
       variant?: 'icon';
       /** `delete` and `remove`: the app, for the confirm modal. */
@@ -2325,14 +3144,22 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/settings' {
   export interface SubpageLink {
       name: string;
       desc: string;
+      /** Hover text on the row's info icon: the detail behind a short description. */
+      tip?: string;
       /** The sub-page's header. */
       title: string;
       /** Fills the sub-page's body each time it opens. */
       render: (page: HTMLElement) => void;
   }
+  /**
+   * The shared info icon after a row's name: `text` shows on hover and on focus (the standard tooltip, within half a second, with
+   * an aria-label), so the row's description can stay one short line. Appended to `parent`; nothing when `text` is empty.
+   */
+  export function tip(parent: HTMLElement, text: string | undefined): HTMLElement | null;
   /** A heading row (with `desc` as its description, when given), then the `div.hel-section` to put the section's rows in. */
   export function section(parent: HTMLElement, heading: string, o?: {
       desc?: string;
+      tip?: string;
   }): HTMLElement;
   /**
    * A settings row with a name and a one-line summary, optionally a trailing chevron. With `onClick` the whole row is
@@ -2341,6 +3168,7 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/settings' {
   export function summaryRow(parent: HTMLElement, o: {
       name: string;
       desc: string;
+      tip?: string;
       onClick?: () => void;
       chevron?: boolean;
       chevronTitle?: string;
@@ -2376,11 +3204,166 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/settings' {
 
 declare module 'helenite/internal/obsidian-api/src/ui/scope-bar' {
   /**
-   * "Editing: Home | Vault Defaults": which layer a plugin's settings page edits. Home is pressed unless `editingDefaults`.
-   * The bar is `is-defaults` while it edits the Vault Defaults, and a hint at its end says where a change goes.
+   * Retired with the Home vault: it was the "Editing: Home | Vault Defaults" bar. It draws nothing, never calls `onChange`
+   * and warns once, so a plugin that still calls it keeps loading. The element it returns is not in the page.
+   * @deprecated Declare in the manifest's `helenite.settings` what one project may change; Helenite draws the icon.
    */
-  export function scopeBar(parent: HTMLElement, o: {
+  export function scopeBar(parent: HTMLElement, _o?: {
       editingDefaults: boolean;
       onChange: (editingDefaults: boolean) => void;
   }): HTMLElement;
+}
+
+declare module 'helenite/internal/obsidian-api/src/inbox' {
+  import type { Tone } from 'helenite/internal/ui/src/index';
+  /** Who started the session an item came from: a chat, the Work queue for a ticket, an agent, or an app. */
+  export type InboxSource = 'chat' | 'ticket' | 'agent' | 'app';
+  export interface InboxOrigin {
+      source: InboxSource;
+      ticketId?: string;
+      agentId?: string;
+      appId?: string;
+      /** What started an agent: a trigger (`schedule`, `vault.file`, ...), or `agent` (then `callerId` says which). */
+      trigger?: string;
+      callerId?: string;
+  }
+  /** A waiting agent question, as the agent bridge reports it. */
+  export interface InboxAsk {
+      sessionId: string;
+      notePath: string;
+      blockId: string;
+      kind: string;
+      title: string;
+      count: number;
+      vaultId?: string;
+      created?: string;
+      askPath?: string;
+      docPath?: string;
+      docHidden?: boolean;
+      origin?: InboxOrigin;
+  }
+  /** An icon button on a row: a Lucide icon, its tooltip, what it does. */
+  export interface InboxRowAction {
+      icon: string;
+      label: string;
+      onClick(): void;
+  }
+  /** How an item is answered: an agent question (drawn as its answer card), or the publisher's own open and row actions. */
+  export type InboxAnswer = {
+      ask: InboxAsk;
+  } | {
+      open(): void;
+      actions?: InboxRowAction[];
+  };
+  /** One thing that waits on the user, whoever it comes from. */
+  export interface InboxItem {
+      /** Unique within its publisher. */
+      id: string;
+      /** `core-agent-inbox` for agent questions, a plugin id, or `app:<id>`. */
+      publisher: string;
+      /** `question`, `permission`, or a kind the publisher declared (`ticket`, `agent-proposal`, ...). */
+      kind: string;
+      /** Where it came from; the inbox groups and filters by it. Left out: it shows under Chats. */
+      origin?: InboxOrigin;
+      sessionId?: string;
+      vaultId?: string;
+      /** ISO time; the inbox lists oldest first, items without one after those with one. */
+      created?: string;
+      title: string;
+      /** A second line under the title. */
+      sub?: string;
+      /** The row's dot. */
+      tone?: Tone;
+      /** What the dot means, read out and shown as its tooltip ("Out of retries"). */
+      toneLabel?: string;
+      /** The small label after the title; the kind's label when left out. */
+      tag?: string;
+      answer: InboxAnswer;
+  }
+  /**
+   * Which items to show. Fields are combined with AND, the values inside one field with OR; a field left out or empty
+   * matches everything, so `{}` is the whole inbox. A plain object, so a view can keep it in its state.
+   */
+  export interface InboxFilter {
+      /** `origin.source`; an item without an origin is a chat's. */
+      sources?: InboxSource[];
+      ticketIds?: string[];
+      agentIds?: string[];
+      appIds?: string[];
+      sessionIds?: string[];
+      publishers?: string[];
+      kinds?: string[];
+      /** `this` (the default): items of this vault and items that name none. `all`: every vault's. */
+      vault?: 'this' | 'all';
+  }
+  export interface InboxKind {
+      id: string;
+      label: string; /** Lucide. */
+      icon?: string;
+  }
+  /** What a plugin publishes: the items it owns, read again whenever it says they changed. */
+  export interface InboxProvider {
+      /** The publishing plugin's id. Its kinds must be listed in its manifest, under `"helenite": { "inbox": { "kinds": [...] } }`. */
+      id: string;
+      /** Shown in the inbox's settings; the plugin's name when left out. */
+      name?: string;
+      kinds: InboxKind[];
+      items(): InboxItem[];
+      onChange(cb: () => void): () => void;
+  }
+  export interface InboxMountOptions {
+      filter?: InboxFilter;
+      /** `dialog` (the default): a question opens in the answer dialog over the app. `inline`: its answer card is in the row. */
+      answer?: 'dialog' | 'inline';
+      /** `groups`: under Chats, Tickets, Agents and Apps headings. `flat` (the default): one list, for a single source. */
+      layout?: 'groups' | 'flat';
+      /** The line shown when nothing matches; nothing at all when left out. */
+      empty?: string;
+  }
+  export interface InboxHandle {
+      setFilter(filter: InboxFilter): void;
+      /** How many rows it shows. */
+      count(): number;
+      onCount(cb: (n: number) => void): () => void;
+      /** Empties the element and lets go of everything. */
+      destroy(): void;
+  }
+  /** What the Agent inbox plugin hands the facade when it loads. */
+  export interface InboxBackend {
+      mount(el: HTMLElement, o: InboxMountOptions): InboxHandle;
+      /** Every item `filter` selects, questions and published items, oldest first (mutes not applied). */
+      items?(filter: InboxFilter): InboxItem[];
+      /** Opens an item: a question in the answer dialog (or where it was asked), a published item through its own open. */
+      open?(publisher: string, id: string): boolean | Promise<boolean>;
+      /** The Inbox view, cut down to `filter`. */
+      openView?(filter: InboxFilter): void | Promise<void>;
+      /** Called once per change of what the inbox holds. */
+      subscribe?(cb: () => void): () => void;
+  }
+  function mount(el: HTMLElement, o?: InboxMountOptions): InboxHandle;
+  /** Plugins reach the inbox through this, not through another plugin's instance. */
+  export const inbox: Readonly<{
+      /** True while the Agent inbox plugin is on. */
+      readonly available: boolean;
+      /** Shows the inbox in `el`, cut down to `filter`. Draws nothing while the Agent inbox is off. */
+      mount: typeof mount;
+      /** What waits on the user that `filter` selects, oldest first. Empty while the Agent inbox is off. */
+      items(filter?: InboxFilter): InboxItem[];
+      /** Opens one item: a question in the answer dialog, a published item through its own open. False when it is not there. */
+      open(publisher: string, id: string): Promise<boolean>;
+      /** Opens the Inbox view cut down to `filter`. False while the Agent inbox is off. */
+      openView(filter?: InboxFilter): Promise<boolean>;
+      /** Called whenever what the inbox holds changes (and when the Agent inbox is turned on or off). */
+      onChange(cb: () => void): () => void;
+      /** Adds a provider's items to the inbox. Returns what takes them away again. */
+      publish(p: InboxProvider): () => void;
+      /** For the Agent inbox plugin, which draws the inbox. Other plugins use `mount` and `publish`. */
+      host: Readonly<{
+          /** Becomes the inbox; every mount draws. Returns what detaches it (every mount empties). A second one takes over. */
+          attach(b: InboxBackend): () => void;
+          /** The providers published now, in the order they were published. */
+          providers: () => InboxProvider[];
+          onProviders(cb: () => void): () => void;
+      }>;
+  }>;
 }

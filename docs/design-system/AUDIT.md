@@ -86,7 +86,7 @@ their `new Notice` calls (vault-switcher main.ts:73, :82; app-host main.ts:41, :
 | `ConnectModal`: hosts a type's connect form | add-account-modal.ts:30-64 | missing `ui.dialog` (custom body) | M |
 | `ConfirmRemoveModal` | add-account-modal.ts:67-82 | `ui.confirm` danger | S |
 | `ConfirmModal` (yes/no) | add-account-modal.ts:85-115 | `ui.confirm` | S |
-| Vault-tab buttons: Open Home settings / Add account / Remove | vault-tab.ts:20, :24, :68 | `ui.action('editInHome')`, `ui.button` primary, `remove` action | S |
+| Vault-tab buttons: Open all-projects settings / Add account / Remove | vault-tab.ts:20, :24, :68 | `ui.button` link, `ui.button` primary, `remove` action | S |
 | Empty texts in vault tab | vault-tab.ts:33, :46 | `ui.emptyState` inline | S |
 | Git connect form: capability checkboxes | git.ts:66-74 | missing `ui.checkList` | M |
 | Git token: password `Setting.addText` + Connect CTA + validation notices | git.ts:85-112 | missing `ui.field` / `ui.textInput({secret})`; validation via `ui.form` once it supports `message` + `multi` | M |
@@ -167,7 +167,7 @@ No UI of their own; they use `packages/accounts-ui/src/git.ts` (above). Only the
 | Vault scope: dropdown All/Off/Specific + toggle per vault | harness-cards.ts:41-67 | missing `ui.settings.vaultScope` | M |
 | "Edit in Secrets" action link (`helenite-setting-action`) | harness-cards.ts:96-97 | `ui.button` link variant (or a new `editIn` action) | S |
 | Pending approvals: Approve CTA / Deny buttons | home-harnesses-tab.ts:58-66 | `ui.button` primary + default | S |
-| "Open in Home" button | home-harnesses-tab.ts:84 | `ui.action('editInHome')` | S |
+| "Open in all-projects settings" button | home-harnesses-tab.ts:84 | `ui.button` link | S |
 | `RequestHarnessModal`: 3 text fields + submit | request-harness-modal.ts:17-49 | `ui.form` | S |
 | Empty/error text | home-harnesses-tab.ts:47; settings.ts:65; harness-cards.ts:66 | `ui.emptyState` / `ui.errorState` inline | S |
 | Find bar: raw input + 3 clickable-icon buttons | search-bar.ts:9-15 | missing `ui.searchInput` + `ui.button` icon | S |
@@ -217,7 +217,7 @@ No UI of their own; they use `packages/accounts-ui/src/git.ts` (above). Only the
 
 | Hand-built | Where | Replace with | Size |
 | --- | --- | --- | --- |
-| Div-grid table (Command / Home / All vaults) | home-table.ts:20-32, styles.css:4-7 | `ui.table` | M |
+| Div-grid table (Command / All projects / All vaults) | home-table.ts:20-32, styles.css:4-7 | `ui.table` | M |
 | Search box via `Setting.addSearch` | tab.ts:42 | missing `ui.searchInput` | S |
 | Reset icon (`rotate-ccw`) as `ExtraButtonComponent` | tab.ts:107 | `ui.action('reset')` (icon, not link: needs a variant option) | S |
 | Hotkey chips `.setting-hotkey` with delete × | tab.ts:93-99 | keep (Obsidian-native class; themes style it) | - |
@@ -340,8 +340,8 @@ fallback from the README if the parts are ever made available there. Not counted
 
 | Hand-built | Where | Replace with | Size |
 | --- | --- | --- | --- |
-| Home summary `<table>` (Setting / Home / Vault Defaults, `is-different` rows) | ui/override-list.ts:87-97 | `ui.table` | S |
-| "text · link" action links (Reset, Use Defaults again, Edit in Home) | ui/override-list.ts:43-49, :109-120 | `ui.action('reset' / 'useDefault' / 'editInHome')` | S |
+| Summary `<table>` (Setting / All projects / defaults, `is-different` rows) | ui/override-list.ts:87-97 | `ui.table` | S |
+| "text · link" action links (Reset, Use Defaults again, edit-in-settings) | ui/override-list.ts:43-49, :109-120 | `ui.action('reset' / 'useDefault')` | S |
 | Notices | ui/override-list.ts:35, :60; plugin-settings-host.ts:118 | `ui.notice` | S |
 | Notice with an inline action link | plugin-separate-notice.ts:5-14 | `ui.notice` with missing `action` option | S |
 | `ConfirmationModal` / `ConfirmationButton` (Obsidian API compat) | ui/confirmation.ts:6, :52 | keep: public Obsidian API surface | - |
@@ -569,7 +569,7 @@ vault-picker.ts:23 (menu form).
 
 ```ts
 settings.vaultScope(parent, o: { name?: string; value: 'all' | 'none' | { only: string[] } | { except: string[] }; vaults: { id: string; name: string; disabled?: string }[];
-  kinds?: ('all' | 'none' | 'only' | 'except')[]; homeNote?: boolean; confirmAll?: () => Promise<boolean>; onChange: (v) => void }): { row: Setting; setValue(v): void }
+  kinds?: ('all' | 'none' | 'only' | 'except')[]; confirmAll?: () => Promise<boolean>; onChange: (v) => void }): { row: Setting; setValue(v): void }
 ```
 Classes: `hel-vault-scope`, `hel-vault-scope-list` (built on `checkList`), `hel-vault-scope-note`.
 

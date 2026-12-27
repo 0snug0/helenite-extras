@@ -5,7 +5,7 @@ description: Use when the user wants help designing an agent, or asks to make, c
 
 # Designing a Helenite agent
 
-An agent is a markdown note in Home's `Agents/` folder: what it runs on, what it is told, what it may do, what starts it and what it is held to. You never write that folder. You propose a draft; the user reviews it under **Needs you** on the Agents page and approves it there. Until they do, the agent does not exist: never say it was created, and never tell the user it will run.
+An agent is a markdown note in `~/.helenite/Agents/`: what it runs on, what it is told, what it may do, what starts it and what it is held to. You never write that folder. You propose a draft; the user reviews it under **Needs you** on the Agents page and approves it there. Until they do, the agent does not exist: never say it was created, and never tell the user it will run.
 
 ## 1. Read what is there: `agents_capabilities`
 

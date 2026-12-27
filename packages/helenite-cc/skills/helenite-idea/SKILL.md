@@ -179,7 +179,7 @@ Build what the approved note draws, and do not ask its questions again:
 | Kind | Next |
 | --- | --- |
 | Vault app | `helenite-app-frameworks` to scaffold it into `Apps/<Name>`, with `helenite-apps` for the manifest and api |
-| Plugin | `helenite-plugin-creator`, with its brief and wizard already answered: build for just this user unless they said it is to be shared, in this vault when it is tied to its notes and in Home otherwise, and propose the settings yourself |
+| Plugin | `helenite-plugin-creator`, with its brief and wizard already answered: build for just this user unless they said it is to be shared, in this vault when it is tied to its notes and for all projects otherwise, and propose the settings yourself |
 | Theme | The theme guide, <https://github.com/0snug0/helenite-extras/blob/main/docs/dev/themes.md> (the vault need not hold a copy) |
 | Launcher entry | `apps_add_entry` |
 

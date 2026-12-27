@@ -9,7 +9,7 @@ declare module 'obsidian' {
     locked: boolean;
     override: Override | null;
     globalDefault: boolean;
-    /** False only in a vault Home's policy does not allow. */
+    /** False only in a project the plugin's access policy does not allow. */
     allowed: boolean;
   }
   interface MatrixCell {
@@ -17,10 +17,10 @@ declare module 'obsidian' {
     override: Override | null;
     ownSettings: boolean;
     reason: Enablement['reason'];
-    /** The manifest's version that applies in that vault; its `source` is 'vault' when a local copy shadows a Home plugin. */
+    /** The manifest's version that applies in that vault; its `source` is 'vault' when a local copy shadows an all-projects plugin. */
     version: string;
     source: 'core' | 'home' | 'vault';
-    /** Vault-local copies only: the vault lists the id in its own community-plugins.json, so it is on whatever Home says. */
+    /** Vault-local copies only: the vault lists the id in its own community-plugins.json, so it is on whatever the all-projects setting says. */
     listed?: boolean;
   }
   interface MatrixRow {
@@ -38,7 +38,7 @@ declare module 'obsidian' {
   interface PluginMatrix {
     vaults: { id: string; name: string }[];
     plugins: MatrixRow[];
-    /** Home's plugin access file can't be read: plugins follow their previous settings until one is changed. */
+    /** The plugin access file can't be read: plugins follow their previous settings until one is changed. */
     policyUnreadable?: boolean;
   }
   interface Command {
@@ -126,11 +126,11 @@ declare module 'obsidian' {
       /** Per plugin, the keys this start's settings migration left only in data.json.bak; empty on later starts. */
       readonly migrationNotes: Readonly<Record<string, readonly string[]>>;
       getEnablement(id: string): Enablement | null;
-      /** Home only (rejects in a vault with "Change this in Home"): sets Home's own on/off. Resolves true when applied, false only when the trust gate refused (nothing saved). Read the resulting state from getEnablement. */
+      /** Settings window only (rejects in a project window): sets the all-projects on/off. Resolves true when applied, false only when the trust gate refused (nothing saved). Read the resulting state from getEnablement. */
       setGlobalEnabled(id: string, on: boolean): Promise<boolean>;
-      /** Home only (rejects in a vault): writes the plugin's policy; main first pins the `keepOn` vaults (registry ids) that would lose it. Resolves main's pin result when applied (`failed`: vaults it could not keep on), false only when the trust gate refused (nothing saved). */
+      /** Settings window only: writes the plugin's policy; main first pins the `keepOn` vaults (registry ids) that would lose it. Resolves main's pin result when applied (`failed`: vaults it could not keep on), false only when the trust gate refused (nothing saved). */
       setPolicy(id: string, policy: MatrixRow['policy'], keepOn?: string[]): Promise<{ pinned: number; failed: string[] } | false>;
-      /** Same contract as setGlobalEnabled; rejects in Home. */
+      /** Same contract as setGlobalEnabled; rejects in the Settings window. */
       setVaultOverride(id: string, value: Override | null): Promise<boolean>;
       /** What the host draws around the plugin's settings page; null when it draws nothing. */
       getSettingsView(id: string):
@@ -142,7 +142,7 @@ declare module 'obsidian' {
       resetSetting(id: string, key: string): Promise<void>;
       setSeparateSettings(id: string, on: boolean): Promise<void>;
       isEditingDefaults(id: string): boolean;
-      /** Home only: the plugin's page edits its Vault Defaults (on) or Home's value (off). Reloads the plugin. */
+      /** Settings window only: the plugin's page edits its defaults for projects (on) or its own value (off). Reloads the plugin. */
       setEditingDefaults(id: string, on: boolean): Promise<void>;
     };
     customCss: {
@@ -152,7 +152,7 @@ declare module 'obsidian' {
       setCssEnabledStatus(snippet: string, enabled: boolean): void;
       requestLoadSnippets(): void;
       requestLoadTheme(): void;
-      /** Re-reads appearance.json (own over the Vault Defaults) and applies it; writes nothing. */
+      /** Re-reads appearance.json (own over the all-projects defaults) and applies it; writes nothing. */
       load(): Promise<void>;
     };
     isDarkMode(): boolean;
@@ -189,7 +189,7 @@ declare module 'obsidian' {
     isConfigExplicit(key: string): boolean;
     /** Writes the keys changed through setConfig now, instead of after the save debounce. */
     saveConfig(): Promise<void>;
-    /** Home's `helenite-defaults/<name>.json`; `{}` in Home itself, or when missing or unparsable. */
+    /** `~/.helenite/helenite-defaults/<name>.json`; `{}` in the Settings window, or when missing or unparsable. */
     readDefaultsFile(name: string): Record<string, unknown>;
   }
 }
@@ -218,12 +218,12 @@ declare global {
   /** `window.helenite.home`, from the desktop preload. */
   interface HeleniteHomeApi {
     settings(): Promise<import('@helenite/harnesses').HomeSettings>;
-    /** Home only. */
+    /** Settings window only. */
     setSettings(patch: Partial<import('@helenite/harnesses').HomeSettings>): Promise<import('@helenite/harnesses').HomeSettings>;
     setup(): Promise<import('@helenite/harnesses').SetupState>;
-    /** Home only. */
+    /** Settings window only. */
     saveSetup(s: import('@helenite/harnesses').SetupState): Promise<void>;
-    /** Home only. */
+    /** Settings window only. */
     completeSetup(): Promise<void>;
     /** The error text to show, or null when the vault can be created. */
     validateVault(v: import('@helenite/harnesses').NewVault): Promise<string | null>;
@@ -248,7 +248,7 @@ declare global {
     /** What would answer a decision now, and why not when nothing would. `fresh` looks for runtimes again. */
     status(fresh?: boolean): Promise<import('@helenite/local-llm').LocalLlmStatus>;
     settings(): Promise<import('@helenite/local-llm').LocalLlmSettings>;
-    /** Home only. */
+    /** Settings window only. */
     setSettings(patch: Partial<import('@helenite/local-llm').LocalLlmSettings>): Promise<import('@helenite/local-llm').LocalLlmSettings>;
     /** Picks one option. `fallback` answers (source 'fallback') when the model is off, missing, slow, unsure or not allowed by the power rule. */
     decide<T extends string>(req: import('@helenite/local-llm').DecisionRequest<T>): Promise<import('@helenite/local-llm').Decision<T>>;
@@ -258,9 +258,9 @@ declare global {
   interface HeleniteSettingsApi {
     /** Vaults that follow the Default for this key. */
     followers(file: import('@helenite/obsidian-api/settings-layers').DefaultsFile, key: string): Promise<{ id: string; name: string }[]>;
-    /** Home only. Pins the `keep` followers to `old`, then writes the Default (value undefined removes it). */
+    /** Settings window only. Pins the `keep` followers to `old`, then writes the Default (value undefined removes it). */
     setDefault(req: { file: import('@helenite/obsidian-api/settings-layers').DefaultsFile; key: string; value: unknown; keep: string[]; old?: unknown }): Promise<{ pinned: number; failed: string[] }>;
-    /** Read-only: Home's values, the Vault Defaults and each vault's own values, for `keys` only. In a vault, only that vault unless `all`. */
+    /** Read-only: your values, the defaults for projects and each project's own values, for `keys` only. In a project window, only that project unless `all`. */
     matrix(keys: string[], opts?: { all?: boolean }): Promise<{ keys: string[]; home: Record<string, unknown>; defaults: Record<string, unknown>; vaults: { id: string; name: string; own: Record<string, unknown> }[] }>;
   }
 
@@ -276,14 +276,14 @@ declare global {
     policy(): Promise<import('@helenite/harnesses').HarnessPolicy>;
     /** Harnesses the calling vault may launch. */
     allowed(): Promise<import('@helenite/harnesses').HarnessDef[]>;
-    /** Asks Home to allow a vault-defined harness; it waits for approval. */
+    /** Asks the user to allow a project-defined harness; it waits for approval. */
     request(def: import('@helenite/harnesses').HarnessDef): Promise<void>;
-    /** Home only: rejects with "Only Home can change harnesses" elsewhere. */
+    /** Settings window only: rejects with "Only the Settings window can change harnesses" elsewhere. */
     setPolicy(p: import('@helenite/harnesses').HarnessPolicy): Promise<void>;
     approve(id: string, scope: import('@helenite/harnesses').HarnessScope): Promise<void>;
     deny(id: string): Promise<void>;
     onChange(cb: () => void): () => void;
-    /** Home created this vault: launch the default harness. `sessionNote` false means a plain tab, never a session note. */
+    /** Helenite created this project: launch the default harness. `sessionNote` false means a plain tab, never a session note. */
     onLaunchDefault(cb: (o: { sessionNote: boolean; prompt?: string }) => void): () => void;
   }
 }

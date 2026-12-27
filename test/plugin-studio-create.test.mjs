@@ -141,7 +141,7 @@ test('the form has a step per screen, and a step past a wrong field shows that f
 
 test('a plugin brief is the plugin-creator brief: known rows answered, the rest marked unclear', () => {
   const shared = brief(project({ name: 'Queries', surfaces: ['view', 'code-block'], settings: 'Date format\nEmpty text' }));
-  for (const part of ['| Audience | Shareable |', '| Scope | This vault |', '| Surfaces | Code block, View |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
+  for (const part of ['| Audience | Shareable |', '| Scope | This project |', '| Surfaces | Code block, View |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
   const mine = brief(project({ name: 'Queries', audience: 'just-me', scope: 'home', surfaces: ['view'] }));
   for (const part of ['| Audience | Just me |', '| Surfaces | View |', '| Settings | propose them yourself','plugin_scaffold {id: "queries", name: "Queries", scope: "global", template: "sidebar-view"}', 'plugin_reload']) assert.ok(mine.includes(part), part);
   assert.ok(brief(project({ name: 'Queries' })).includes('| Surfaces | unclear: decide from the description |'));

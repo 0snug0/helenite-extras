@@ -333,11 +333,11 @@ const next = into === 'Apps' && (args.template === 'app' || args.template === 'a
     '  npm test',
     local ? '  (@helenite/types comes from this Helenite, not npm.)' : '  npm update @helenite/types   # takes newer Helenite types',
     '',
-    `Then copy dist/ into <Home>/.obsidian/plugins/${id}/ (or <vault>/.helenite/plugins/${id}/),`,
+    `Then copy dist/ into ~/.helenite/plugins/${id}/ (all projects) or <project>/.helenite/plugins/${id}/,`,
     'restart Helenite and turn the plugin on in Settings, Community plugins.',
   ],
   theme: [
-    `  Copy ${shown}/ to <Home>/.obsidian/themes/${name}/ (or <vault>/.helenite/themes/${name}/),`,
+    `  Copy ${shown}/ to ~/.helenite/themes/${name}/ (all projects) or <project>/.helenite/themes/${name}/,`,
     `  then pick "${name}" in Settings, Appearance.`,
   ],
   app: [

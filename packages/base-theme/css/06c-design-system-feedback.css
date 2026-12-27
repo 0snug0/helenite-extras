@@ -139,7 +139,7 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 /* settings: sub-pages, summary rows, scope bar */
 /* Finesse settings (no Finesse counterpart; built from its tokens): a sticky sub-page header on a hairline, summary rows
    that wash on hover with a faint chevron that nudges right, and a scope bar drawn as a ringed banner that takes an accent
-   wash while it edits the Vault Defaults. The setting-item classes stay, so themes that style them still apply. */
+   wash while it edits the defaults for all projects. The setting-item classes stay, so themes that style them still apply. */
 .vertical-tab-content-container.has-subpage > :not(.hel-subpage) { display: none; }
 .hel-subpage-header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--size-4-2); padding: var(--size-4-2) 0 var(--size-4-3); margin-bottom: var(--size-4-2); background-color: var(--hel-subpage-header-bg, var(--background-primary)); border-bottom: 1px solid var(--hel-subpage-header-border, var(--background-modifier-border)); }
 .hel-subpage-header > .hel-subpage-back { flex: none; margin-inline-start: calc(-1 * var(--size-2-3)); border-radius: var(--hel-control-radius, 6px); }
