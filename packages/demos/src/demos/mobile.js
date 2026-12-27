@@ -13,7 +13,7 @@ export default {
 	label: "A concept: one app on web and iPhone, with a ticket filed from the phone",
 	title: "One app, two screens",
 	subtitle: "Concept: a chores app for web and iPhone",
-	rail: { title: "Vault", items: ["Chores", "Work queue"], active: "Chores" },
+	rail: { title: "Project", items: ["Chores", "Work queue"], active: "Chores" },
 	steps: [
 		...typeIn({ id: "ask", kind: "message", side: "end", text: "Make a chore app for the web and iPhone" }, { caption: "Ask for one app", ms: 240, rest: 1200 }),
 		{

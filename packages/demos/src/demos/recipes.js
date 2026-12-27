@@ -12,7 +12,7 @@ export default {
 	label: "Asking Helenite for a recipe and keeping track of what was cooked",
 	title: "Dinner, sorted",
 	subtitle: "Make a recipe and keep track of it",
-	rail: { title: "Vault", items: ["Recipes", "Cooked"], active: "Recipes" },
+	rail: { title: "Project", items: ["Recipes", "Cooked"], active: "Recipes" },
 	steps: [
 		...typeIn({ id: "ask", kind: "message", side: "end", text: "Dinner from chicken, rice and broccoli?" }, { caption: "Ask for dinner with what you have", ms: 260, rest: 1200 }),
 		{ ms: 2200, caption: "The agent writes the recipe", add: [{ id: "wrote", kind: "system", icon: "circle-check", text: "Saved Chicken rice bowl to Recipes" }] },

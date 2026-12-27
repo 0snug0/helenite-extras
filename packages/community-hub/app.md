@@ -3,7 +3,7 @@ helenite-app: 1
 id: community-hub
 name: "Community Hub"
 version: 0.1.0
-description: "Browse the Helenite plugins, vault apps and themes in the registry, and see what each one asks for before you install it."
+description: "Browse the Helenite plugins, project apps and themes in the registry, and see what each one asks for before you install it."
 theme: inherit
 # The Hub's list (index.json) and screenshots come from the registry's own site. No note is read or written.
 net: ["https://0snug0.github.io"]

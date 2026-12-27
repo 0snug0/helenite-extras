@@ -22,6 +22,7 @@ These rules apply to every Helenite plugin, vault app and theme, wherever it is 
 ### Projects
 
 - Two words only: **All projects** and the project's name.
+- Text people read says "project", never "vault": labels, tooltips, commands, notices, errors and manifest descriptions. Ids, file formats, the plugin API and logs keep `vault`, and so does what Obsidian names itself. `design-check` flags one (rule `words`).
 - Most screens need no control: a screen that holds one project's things says nothing about projects. Add one only when a screen holds more than one project.
 - Seeing: the project filter, `ui.projectFilter` (`projectFilter` from `@helenite/ui-kit` in an app), first in the header, or first in the second row when narrow. The whole page follows it. A page that always covers every project shows its read-only form (`readOnly: true`).
 - Settings: a setting is for all projects. Declare in the manifest (`helenite.settings`) what one project may change, and name each row's key with `ui.settings.saves`; Helenite draws the icon. A row you store yourself takes `ui.settings.onlyHere`. Never draw a switch.

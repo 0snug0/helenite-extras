@@ -51,9 +51,9 @@ export function writeDataFile(vaultRoot: string, f: DataFile): void {
 
 // A contract path must be a relative path that stays inside the vault and crosses no symlink.
 function readContractFile(vaultRoot: string, rel: string): string {
-  if (!rel || path.isAbsolute(rel) || rel.includes('\0')) throw new Error('path must be inside the vault');
+  if (!rel || path.isAbsolute(rel) || rel.includes('\0')) throw new Error('path must be inside the project');
   const parts = rel.split(/[\\/]+/);
-  if (parts.some((p) => p === '..')) throw new Error('path must be inside the vault');
+  if (parts.some((p) => p === '..')) throw new Error('path must be inside the project');
   let cur = vaultRoot;
   for (const part of parts) {
     if (!part || part === '.') continue;

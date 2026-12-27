@@ -12,7 +12,7 @@ export function drawStatus(el: HTMLElement): void {
   });
 
   const callouts = ui.settings.section(el, 'Callouts');
-  ui.callout(callouts, { tone: 'info', text: 'Items are saved in this vault.' });
+  ui.callout(callouts, { tone: 'info', text: 'Items are saved in this project.' });
   ui.callout(callouts, { tone: 'accent', text: '2 items are waiting for you.', action: { text: 'Review', onClick: () => void ui.notice('Nothing to review.') } });
   ui.callout(callouts, { tone: 'success', text: 'Everything is up to date.' });
   ui.callout(callouts, { tone: 'warning', text: 'This link has not been checked for a month.' });

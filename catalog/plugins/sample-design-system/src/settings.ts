@@ -46,7 +46,7 @@ export class SampleSettingTab extends PluginSettingTab {
     ui.action(card.head.controlEl, 'reconnect', { onClick: () => card.setStatus({ text: 'Connected', tone: 'success' }) });
     ui.settings.vaultScope(card.body, {
       value: plugin.data.scope,
-      vaults: [{ id: 'work', name: 'Work' }, { id: 'notes', name: 'Notes' }, { id: 'old', name: 'Archive', disabled: 'Closed vault' }],
+      vaults: [{ id: 'work', name: 'Work' }, { id: 'notes', name: 'Notes' }, { id: 'old', name: 'Archive', disabled: 'Closed project' }],
       confirmAll: () => ui.confirm(this.app, { title: 'Allow all projects', message: 'Let every project use item sync?', action: 'Allow all' }),
       onChange: (scope) => {
         plugin.data.scope = scope;

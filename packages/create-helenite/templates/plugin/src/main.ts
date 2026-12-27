@@ -57,7 +57,7 @@ class GreetingsSettingTab extends PluginSettingTab {
     // Obsidian's Setting works as usual; ui.settings.row is the same class.
     const hello = new Setting(general)
       .setName('Say hello on startup')
-      .setDesc('Show the first greeting when the vault opens.')
+      .setDesc('Show the first greeting when the project opens.')
       .addToggle((t) =>
         t.setValue(this.plugin.settings.helloOnStart).onChange(async (on) => {
           this.plugin.settings.helloOnStart = on;

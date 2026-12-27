@@ -14,7 +14,7 @@ export default {
 	label: "Asking Helenite for the kids' week of sports and activities",
 	title: "Who is where",
 	subtitle: "The kids' week of sports and activities",
-	rail: { title: "Vault", items: ["Daily note", "Kids week"], active: "Daily note" },
+	rail: { title: "Project", items: ["Daily note", "Kids week"], active: "Daily note" },
 	steps: [
 		...typeIn({ id: "ask", kind: "message", side: "end", text: "Show the kids' sports and activities this week" }, { caption: "Ask for the kids' week", ms: 260, rest: 1200 }),
 		{

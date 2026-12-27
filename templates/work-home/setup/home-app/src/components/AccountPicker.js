@@ -38,7 +38,7 @@ export function pickerRows({ names, remote = [], query }) {
 	return rows;
 }
 
-const SOURCE_LABEL = { vault: "In your vault", salesforce: "Salesforce", typed: "As typed" };
+const SOURCE_LABEL = { vault: "In your project", salesforce: "Salesforce", typed: "As typed" };
 
 /**
  * Opens the picker under `anchor`. `search(query)` resolves Salesforce matches (`[{ name }]`) and may reject (no bridge);

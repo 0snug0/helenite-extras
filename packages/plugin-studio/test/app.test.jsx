@@ -108,8 +108,8 @@ describe("Plugin Studio", () => {
 		await clickButton("Work Queue");
 		expect(tab.asked[0]).toContain("queue_add once");
 		expect(tab.asked[0]).toContain("kind: \"initiative\"");
-		expect(tab.asked[0]).toContain("title: Make the vault app Reading list");
-		expect(tab.asked[0]).toContain("Create a Helenite vault app");
+		expect(tab.asked[0]).toContain("title: Make the project app Reading list");
+		expect(tab.asked[0]).toContain("Create a Helenite project app");
 		expect(tab.asked[0]).toContain("--template app-vite");
 	});
 

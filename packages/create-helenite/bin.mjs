@@ -69,7 +69,7 @@ function parseSubmit(argv) {
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]… [--yes]\nCreate an app in the vault\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]… [--yes]\nCreate an app in the project\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -92,7 +92,7 @@ function parseArgs(argv) {
       out.dryRun = true;
       continue;
     }
-    if (a === '--app-dir' || a.startsWith('--app-dir=')) fail("--app-dir is gone: create the project in the vault's app folder (<vault>/Apps/<Name>); its build writes into build/ there.");
+    if (a === '--app-dir' || a.startsWith('--app-dir=')) fail("--app-dir is gone: create it in the app's own folder (<vault>/Apps/<Name>); its build writes into build/ there.");
     const m = /^--(template|name|id|description|framework|adopt|style|design-system|packages-version|packages)(?:=(.*))?$/.exec(a);
     if (m) {
       const value = m[2] ?? argv[++i];
@@ -351,12 +351,12 @@ const next = into === 'Apps' && (args.template === 'app' || args.template === 'a
   'app-docs': [
     ...viteNext(),
     '  Write pages in content/ (docs.json and .mdx); npm run dev rebuilds on every save and Helenite reloads the app.',
-    '  npm run build:web writes the same pages as a static website into web/ (not into the vault), for any static host.',
+    '  npm run build:web writes the same pages as a static website into web/ (not into the project), for any static host.',
   ],
   'app-site': [
     ...viteNext(),
     '  Write pages in content/ (site.json and .mdx); npm run dev rebuilds on every save and Helenite reloads the app.',
-    '  npm run build:web writes the site as static HTML into web/ (not into the vault), for any static host.',
+    '  npm run build:web writes the site as static HTML into web/ (not into the project), for any static host.',
   ],
   'app-pages': [
     `  Copy ${shown}/ to <vault>/Apps/${name}/, approve its permissions,`,

@@ -15,7 +15,7 @@ export default {
 	label: "Keeping track of a household's chores and bills, then sharing it as a web page",
 	title: "The house, on one page",
 	subtitle: "Chores and bills the family can see",
-	rail: { title: "Vault", items: ["Chores", "Bills"], active: "Chores" },
+	rail: { title: "Project", items: ["Chores", "Bills"], active: "Chores" },
 	steps: [
 		...typeIn({ id: "ask", kind: "message", side: "end", text: "Make a tracker for chores and bills" }, { caption: "Ask for a chore and bill tracker", ms: 260, rest: 1400 }),
 		{ ms: 2200, caption: "The agent builds it", add: [{ id: "made", kind: "system", icon: "circle-check", text: "Built the Chores tracker" }] },
