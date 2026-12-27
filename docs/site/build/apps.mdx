@@ -1,15 +1,15 @@
 ---
 title: "Micro-apps"
-description: "Small apps that live in a vault, run in a sandbox and ask before they read a note or call a service."
+description: "Small apps that live in a project, run in a sandbox and ask before they read a note or call a service."
 ---
 
-A micro-app (a vault app) is a folder of plain files in your vault: a manifest called `app.md`, a script and a stylesheet. Helenite runs each of its views in a sandboxed frame with no network and no direct access to your files. The app asks for what it needs through an `api` object, and you approve the list before it opens. Use an app for a dashboard, a tracker or a tool made from your notes. Use a [plugin](/build/plugins) when you need the whole Obsidian API.
+A micro-app (a project app) is a folder of plain files in your project: a manifest called `app.md`, a script and a stylesheet. Helenite runs each of its views in a sandboxed frame with no network and no direct access to your files. The app asks for what it needs through an `api` object, and you approve the list before it opens. Use an app for a dashboard, a tracker or a tool made from your notes. Use a [plugin](/build/plugins) when you need the whole Obsidian API.
 
 [Open Plugin Studio](helenite://app/plugin-studio)
 
 ## Open it
 
-- Run **Apps: Show apps** to open the Apps pane, which lists the vault's apps and pinned entries.
+- Run **Apps: Show apps** to open the Apps pane, which lists the project's apps and pinned entries.
 - Run **Apps: Open app…** to pick an app and open it in a tab.
 - Embed one in a note (below).
 
@@ -17,9 +17,9 @@ A micro-app (a vault app) is a folder of plain files in your vault: a manifest c
   <img src="/images/build/apps-pane.png" alt="The Apps pane." />
 </Frame>
 
-## Add an app to a vault
+## Add an app to a project
 
-1. Put the app's folder in the vault's `Apps` folder, for example `Apps/Reading list/`. It must hold an `app.md`.
+1. Put the app's folder in the project's `Apps` folder, for example `Apps/Reading list/`. It must hold an `app.md`.
 2. Helenite watches the folder and loads the app. If it does not show, run **Apps: Rescan apps**.
 3. Open it with **Apps: Open app…**.
 
@@ -67,17 +67,17 @@ An app opens in a tab, a sidebar, the bottom dock or a note, as far as its manif
 
 ## Load apps from another folder
 
-List more folders in `app-folders.json` in the vault's config folder (`.helenite/`):
+List more folders in `app-folders.json` in the project's config folder (`.helenite/`):
 
 ```json
 { "folders": ["Shared/Apps"] }
 ```
 
-Each folder is scanned one level deep. A path must stay inside the vault. Two apps with the same id: the one in `Apps` loads, and the other is reported as a duplicate.
+Each folder is scanned one level deep. A path must stay inside the project. Two apps with the same id: the one in `Apps` loads, and the other is reported as a duplicate.
 
 ## Allow a device or the open web
 
-Some abilities are asked for one at a time, the first time the app uses them: any website, the clipboard, notifications, camera, microphone, location, screen recording, USB and other devices, full screen, pop-ups, browser storage, running code built from text, and folders outside the vault. You answer **Allow once**, **Allow for this app** or **Always allow**, or block it. An embedded app never asks, and a background job gets none of these.
+Some abilities are asked for one at a time, the first time the app uses them: any website, the clipboard, notifications, camera, microphone, location, screen recording, USB and other devices, full screen, pop-ups, browser storage, running code built from text, and folders outside the project. You answer **Allow once**, **Allow for this app** or **Always allow**, or block it. An embedded app never asks, and a background job gets none of these.
 
 ## Settings
 
@@ -91,7 +91,7 @@ An app's secrets are under **Settings → Secrets**. See [Jobs and secrets](/bui
 - No Node, no `require`, no access to Helenite's own window or to another app's data.
 - No `localStorage` unless you allow **Browser storage**. Apps keep data with `api.store`.
 - `alert`, `confirm`, `prompt`, `print` and downloads are blocked. Apps use host dialogs, `api.ui.print` and `api.ui.saveFile`.
-- An app cannot read or write the vault's config folder.
+- An app cannot read or write the project's config folder.
 - The app plugins are desktop only.
 
 ## Related

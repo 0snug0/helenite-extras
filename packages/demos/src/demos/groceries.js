@@ -12,7 +12,7 @@ export default {
 	label: "Making a grocery list from the week's dinners",
 	title: "Shopping, already done",
 	subtitle: "A grocery list from the week's dinners",
-	rail: { title: "Vault", items: ["Meals", "Recipes"], active: "Meals" },
+	rail: { title: "Project", items: ["Meals", "Recipes"], active: "Meals" },
 	steps: [
 		{ ms: 2600, caption: "Plan the week's dinners", add: [WEEK] },
 		...typeIn({ id: "ask", kind: "message", side: "end", text: "Add a button that makes my grocery list" }, { caption: "Ask for a grocery list button", ms: 260, rest: 1400 }),

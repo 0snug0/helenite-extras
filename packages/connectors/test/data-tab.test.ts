@@ -52,7 +52,7 @@ describe('Settings → Data tab', () => {
     const { tab } = await make();
     await tab.display();
     expect(tab.name).toBe('Data sources');
-    expect(row('Data sources').querySelector('.setting-item-description')!.textContent).toBe("Which connector answers each kind of data this vault's notes ask for (calendar events, mail, …), in order.");
+    expect(row('Data sources').querySelector('.setting-item-description')!.textContent).toBe("Which connector answers each kind of data this project's notes ask for (calendar events, mail, …), in order.");
   });
 
   it('moving a source down saves swapped bindings', async () => {
@@ -129,7 +129,7 @@ describe('Settings → Data tab', () => {
   it('says there are no contracts with the inline empty state', async () => {
     const { tab } = await make({ contracts: [] });
     await tab.display();
-    expect(tab.containerEl.querySelector('.hel-empty.is-inline').textContent).toBe('No data contracts yet. A vault template can ship contracts; none is installed.');
+    expect(tab.containerEl.querySelector('.hel-empty.is-inline').textContent).toBe('No data contracts yet. A project template can ship contracts; none is installed.');
   });
 
   it('says so inline when the status cannot be read', async () => {

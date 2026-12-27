@@ -26,12 +26,12 @@ That sample resolves `obsidian` and `helenite` to Helenite's own sources in its 
 
 ## The plugin harness
 
-`plugins/core-build/test/harness.ts` runs a real Helenite `App` (the same `packages/obsidian-api` the desktop app runs) in vitest's jsdom environment, on a vault in a temp folder. It loads plugins through the real plugin loader, with `obsidian` and `helenite` served as in the app. It lives in the repository and is not packaged, so use it from a checkout.
+`plugins/core-build/test/harness.ts` runs a real Helenite `App` (the same `packages/obsidian-api` the desktop app runs) in vitest's jsdom environment, on a project in a temp folder. It loads plugins through the real plugin loader, with `obsidian` and `helenite` served as in the app. It lives in the repository and is not packaged, so use it from a checkout.
 
 | Helper | What it does |
 | --- | --- |
-| `makeApp(files?, hostModules?, seedDir?)` | A new initialised `App` on a temp vault with these files (or a copy of `seedDir`). Returns `{ app, vaultPath }`. |
-| `loadBuiltPlugin(app, id)` | Copies `plugins/<id>/dist` into the vault's plugins folder (core plugins load as core) and enables it. |
+| `makeApp(files?, hostModules?, seedDir?)` | A new initialised `App` on a temp project with these files (or a copy of `seedDir`). Returns `{ app, vaultPath }`. |
+| `loadBuiltPlugin(app, id)` | Copies `plugins/<id>/dist` into the project's plugins folder (core plugins load as core) and enables it. |
 | `tick(ms)` | Waits, for modals and async work to settle. |
 
 A plugin in this repository goes in `plugins/<id>/` and builds with `node plugins/core-build/build.mjs <id>` (it writes `plugins/<id>/dist`). Its harness test goes in `plugins/core-build/test/`, like `sample-design-system.test.ts`:
@@ -61,7 +61,7 @@ Run it with `pnpm --filter @helenite/core-build test` (it builds the core plugin
 
 ## Screenshots
 
-The compatibility harness in `compat/` drives the real app (Electron) on scratch vaults with scratch user data, and diffs screenshots against baselines. It is not a workspace member; install it once with `pnpm --dir compat install`.
+The compatibility harness in `compat/` drives the real app (Electron) on scratch projects with scratch user data, and diffs screenshots against baselines. It is not a workspace member; install it once with `pnpm --dir compat install`.
 
 - A theme, in light and dark: put your theme's folder in a folder of its own, then
 
@@ -72,4 +72,4 @@ The compatibility harness in `compat/` drives the real app (Electron) on scratch
   The first run records the baselines (in `compat/baselines/<platform>/third-party/`, gitignored); later runs compare against them. `themes:update` records them again. Screenshots land in `compat/results/themes-out/`.
 - Every Settings tab under a theme: `pnpm --dir compat run settings -- --only=none,helenite-test`, with `--tabs=<id,id>` for some tabs. Baselines are in `compat/baselines/<platform>/settings`, and `settings:update` records them.
 
-The vault apps' own end-to-end checks (frames, CSP, theme forwarding) are in `packages/apps-runtime/e2e` and `apps/desktop`'s `pnpm --dir apps/desktop e2e`.
+The project apps' own end-to-end checks (frames, CSP, theme forwarding) are in `packages/apps-runtime/e2e` and `apps/desktop`'s `pnpm --dir apps/desktop e2e`.

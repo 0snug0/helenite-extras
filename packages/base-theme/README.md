@@ -108,7 +108,9 @@ Per-region probe diff against the base-only run (`results/probes.json`): Minimal
 
 ## Required contract (what Helenite must emit)
 
-**Body classes:** `theme-light|theme-dark`, platform (`mod-macos|mod-windows|mod-linux`), `is-frameless`, `is-hidden-frameless`, `is-focused`, `show-inline-title`, `show-view-header`, `show-ribbon`, `styled-scrollbars` / `native-scrollbars`, `css-settings-manager`, plus Style Settings class toggles and selects. Inline body style carries the user's accent and fonts.
+**Body classes:** `theme-light|theme-dark`, platform (`mod-macos|mod-windows|mod-linux`), `is-frameless`, `is-hidden-frameless`, `is-focused`, `show-inline-title`, `show-view-header`, `show-ribbon`, `styled-scrollbars` / `native-scrollbars`, `css-settings-manager`, plus Style Settings class toggles and selects. Inline body style carries the user's accent and fonts. `is-fullscreen` is on `<html>`, on Windows only.
+
+**Window buttons:** `--frame-left-space` and `--frame-right-space` are the room the top row leaves for the window's own buttons (and, on Windows, the app menu's button).
 
 **Cascade:** base, then plugin `styles.css`, then `theme.css` (as a `<style>`), then snippets, then the Style Settings `<style>` (`body.css-settings-manager`, `body.theme-light.css-settings-manager`, `body.theme-dark.css-settings-manager`).
 

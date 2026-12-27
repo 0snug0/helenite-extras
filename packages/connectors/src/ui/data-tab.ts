@@ -46,7 +46,7 @@ export function createDataSettingTab(deps: DataTabDeps): PluginSettingTab {
     const mine = ++token;
     const { containerEl } = t;
     containerEl.empty();
-    const top = ui.settings.section(containerEl, 'Data sources', { desc: "Which connector answers each kind of data this vault's notes ask for (calendar events, mail, …), in order." });
+    const top = ui.settings.section(containerEl, 'Data sources', { desc: "Which connector answers each kind of data this project's notes ask for (calendar events, mail, …), in order." });
     const loading = ui.loadingState(top, 'Loading data sources…');
     let status: DataStatusView;
     try {
@@ -81,7 +81,7 @@ export function createDataSettingTab(deps: DataTabDeps): PluginSettingTab {
     };
     const bindingsOf = (contract: string) => file.bindings[contract] ?? [];
 
-    if (!status.contracts.length) ui.emptyState(top, 'No data contracts yet. A vault template can ship contracts; none is installed.', { variant: 'inline' });
+    if (!status.contracts.length) ui.emptyState(top, 'No data contracts yet. A project template can ship contracts; none is installed.', { variant: 'inline' });
     for (const c of status.contracts) {
       const section = ui.settings.section(containerEl, c.name, { desc: c.error ?? (c.actions.length ? `Actions: ${c.actions.join(', ')}` : '') });
       section.dataset.contract = c.name;
@@ -110,7 +110,7 @@ export function createDataSettingTab(deps: DataTabDeps): PluginSettingTab {
       if (candidates.length) {
         let pick = candidates[0].id;
         const add = new Setting(section).setName('Add a connector').addDropdown((d) => {
-          for (const x of candidates) d.addOption(x.id, x.kind === 'vault' ? `${x.id} (vault)` : x.id);
+          for (const x of candidates) d.addOption(x.id, x.kind === 'vault' ? `${x.id} (project)` : x.id);
           d.setValue(pick).onChange((v) => { pick = v; });
         });
         add.settingEl.dataset.add = c.name;

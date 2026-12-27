@@ -44,7 +44,7 @@ export function submitBrief({ name, id, command, listed }) {
 	return [
 		`${listed ? "Update the listing of" : "Submit"} “${name}” ${listed ? "on" : "to"} the Helenite Community Hub.`,
 		"",
-		"1. Run this in the vault's folder. It runs the registry's checks and prints the entry JSON and a GitHub link:",
+		"1. Run this in the project's folder. It runs the registry's checks and prints the entry JSON and a GitHub link:",
 		`   ${command}`,
 		"2. If a check fails, fix it and run the command again.",
 		`3. ${listed ? "Update" : "Add"} \`registry/${id}.json\` in 0snug0/helenite-extras with the JSON it printed, on a branch.`,

@@ -14,7 +14,7 @@ const SCRIPT = /\.(js|mjs|cjs|jsx|ts|tsx)$/;
 const REQUIRED = { plugin: ['manifest.json', 'main.js'], theme: ['manifest.json', 'theme.css'], app: ['app.md'], 'design-system': [] };
 /** What the code can be seen to use, by what has to be declared for it. */
 const DECLARABLE = { plugin: ['network', 'shell', 'files', 'eval', 'vault'], app: ['network', 'files', 'eval', 'vault', 'folders'] };
-const LABEL = { network: 'the network', shell: 'the shell', files: 'the file system', eval: 'eval', vault: 'the vault’s files', folders: 'folders outside the vault' };
+const LABEL = { network: 'the network', shell: 'the shell', files: 'the file system', eval: 'eval', vault: 'the project’s files', folders: 'folders outside the project' };
 
 const fail = (rule, message, file = null) => ({ level: 'fail', rule, message, file });
 const warn = (rule, message, file = null) => ({ level: 'warn', rule, message, file });

@@ -14,7 +14,7 @@ const ORDER = Object.keys(CAPABILITIES);
 export const capabilityName = (c) => {
   if (c.id === 'vault' && /(^|; )write: /.test(c.detail)) return c.detail.startsWith('read: ') ? 'Reads and writes notes' : 'Writes notes';
   // A plugin names no notes: its permission is the whole vault.
-  if (c.id === 'vault' && !c.detail) return 'Vault files';
+  if (c.id === 'vault' && !c.detail) return 'Project files';
   return CAPABILITIES[c.id] ?? capitalize(c.id);
 };
 /** "read: a" reads as "a" beside "Reads notes"; with writing too, both words stay. */

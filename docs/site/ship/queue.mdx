@@ -5,7 +5,7 @@ description: "One board of tickets that agents work through, a few at a time."
 
 The Work Queue is one app-wide queue of tickets. Each ticket is a markdown note with a description and a log. While the queue runs, it starts agent sessions on tickets by itself, each on its own branch, and moves each ticket along as the work is prepared, built, tested and merged. Use it when you want work done without watching every session.
 
-The tickets live in your Helenite folder (`~/.helenite`), not in any one vault, so every project window reads the same queue. The board shows **This project** by default. Switch to **All projects** at the top of the board to see every project's tickets.
+The tickets live in your Helenite folder (`~/.helenite`), not in any one project, so every project window reads the same queue. The board shows the project you are in by default. Choose **All projects** in the filter, first in the header, to see every project's tickets.
 
 ## Open it
 
@@ -67,7 +67,7 @@ Only the queue moves a ticket into **Working**. A ticket in Working can only be 
 
 ## Arrange the board
 
-- **Configure board** sets a **Sort** and a **Group by** for each lane. This changes only how this vault shows the lane, not the order the queue works in. **Done**, **Dropped** and **Archived** start sorted by **Recently finished**, with the latest to finish or be dropped on top; **Archived** also goes by finish date, not archive date. The other lanes start in queue order. **Reset to defaults** restores this.
+- **Configure board** sets a **Sort** and a **Group by** for each lane. This changes only how this project shows the lane, not the order the queue works in. **Done**, **Dropped** and **Archived** start sorted by **Recently finished**, with the latest to finish or be dropped on top; **Archived** also goes by finish date, not archive date. The other lanes start in queue order. **Reset to defaults** restores this.
 - The layout switch shows the tickets as a board or as a list.
 - **Search descriptions** makes the search look in ticket descriptions as well as titles.
 

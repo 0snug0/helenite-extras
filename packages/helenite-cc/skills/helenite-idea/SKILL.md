@@ -5,7 +5,7 @@ description: Use first when someone describes something they want in Helenite, s
 
 # From a one-line idea to something built
 
-The user says what they want in a line. You work out what to make, recommend it, ask only what is still open, draw it, and file a ticket or build what they approve. It works for any idea. The user need not know what a plugin or a vault app is.
+The user says what they want in a line. You work out what to make, recommend it, ask only what is still open, draw it, and file a ticket or build what they approve. It works for any idea. The user need not know what a plugin or a project app is.
 
 **Build nothing until the user approves the drawings.** No scaffolding, no `plugin_scaffold`, no files besides the design note.
 
@@ -17,23 +17,23 @@ Turn the line into a short statement of what it will do: "I want to track my mov
 
 ## 2. Look (no questions yet)
 
-Read the idea, the `[Helenite]` context line and `helenite_context`. Look at the vault's notes for ones the idea would use (folders, frontmatter). Check that it does not exist already: `app_list` for the vault's apps and Helenite's plugin catalog (`catalog.json` if the vault has one, else <https://github.com/0snug0/helenite-extras/blob/main/catalog.json>). If something already does it, say so in the wizard's context and offer it. An empty vault, or one without helenite-extras, is normal: never ask where a repository or a tool is.
+Read the idea, the `[Helenite]` context line and `helenite_context`. Look at the project's notes for ones the idea would use (folders, frontmatter). Check that it does not exist already: `app_list` for the project's apps and Helenite's plugin catalog (`catalog.json` if the project has one, else <https://github.com/0snug0/helenite-extras/blob/main/catalog.json>). If something already does it, say so in the wizard's context and offer it. An empty project, or one without helenite-extras, is normal: never ask where a repository or a tool is.
 
 ## 3. Recommend a kind, with one reason
 
 | Recommend | When the idea is |
 | --- | --- |
-| **Vault app** | Screens or data of its own: a tracker, a dashboard, a guide, a tool you open |
+| **Project app** | Screens or data of its own: a tracker, a dashboard, a guide, a tool you open |
 | **Plugin** | A change to how Helenite or notes behave: a code block in a note, a command, a status bar readout, following what you type |
 | **Theme** | Looks only |
 | **Apps launcher entry** (`apps_add_entry`) | Quick access to something that exists already |
 
-**The word "app" does not choose the kind.** People say "app" for anything. When both a vault app and a plugin would work, recommend a vault app. Recommend a plugin only when the idea needs what a vault app cannot do, and say why in plain words:
+**The word "app" does not choose the kind.** People say "app" for anything. When both a project app and a plugin would work, recommend a project app. Recommend a plugin only when the idea needs what a project app cannot do, and say why in plain words:
 
 | The user says | Recommend, and why |
 | --- | --- |
-| "Make me an app that counts the words in the note I'm writing" | A plugin: "A vault app can't follow what you type in a note. A plugin can." |
-| "An app for tracking the books I've read" | A vault app: it has screens of its own, made from your notes |
+| "Make me an app that counts the words in the note I'm writing" | A plugin: "A project app can't follow what you type in a note. A plugin can." |
+| "An app for tracking the books I've read" | A project app: it has screens of its own, made from your notes |
 
 The user always gets the final pick: the wizard asks **What to make** even when they said "app". Leave that question out only when they insisted on a kind ("it must be a plugin").
 
@@ -43,7 +43,7 @@ Call `mcp__helenite__wizard` once, with at most these five steps, in this order.
 
 | Step | Ask | Options |
 | --- | --- | --- |
-| What to make | A `choice` | Vault app, Plugin, Theme; the recommended one first |
+| What to make | A `choice` | Project app, Plugin, Theme; the recommended one first |
 | What it does | A `choice` with `multi: true` | Three to five features you propose, in plain words; recommend the ones a first version needs |
 | What screens is it for? | A `choice`, then a second `choice` "Add a widget?" with `multi: true` | Reactive (recommended: the whole thing at any width, side bar and phone too), Desktop only, Mobile only; widget Small, Medium, Large ([widgets.md](../helenite-plugin-creator/widgets.md)). Picking no size means no widget |
 | Where the information comes from | A `choice` | Your notes, A web service (name it, and say whether it needs a key), Typed by hand |
@@ -91,7 +91,7 @@ Add one `text` field, "Anything else?", on the last step. A theme skips the Scre
 
 ## 5. Write the design note, with drawings
 
-Load `helenite-docs`, then write `Designs/<Name>.md` in the vault:
+Load `helenite-docs`, then write `Designs/<Name>.md` in the project:
 
 1. One sentence: what you recommend making and why.
 2. `mockup` blocks, with real example content:
@@ -140,7 +140,7 @@ Then attach the note: `mcp__helenite__queue_update` with `docs: ["Designs/<Name>
 
 Add them in the order below, so each blocker has an id before a task names it. "One per" means one ticket each: two screens are two tasks, two widget sizes are two tasks.
 
-| Vault app task | Blocked by |
+| Project app task | Blocked by |
 | --- | --- |
 | Scaffold the app (`helenite-app-frameworks`), build it and open it | nothing |
 | One per data source or reference set the app reads, including the note format it uses | the scaffold |
@@ -168,7 +168,7 @@ Leave out a row the design has nothing for.
 
 **3. Leave it all in Backlog.** The user starts tickets. Never move one to another status, and never work one in this session.
 
-**4. Record the id.** Add a line `Initiative: <id>` under the design note's title, and add the initiative and task ids to the session note with `mcp__helenite__summary_update_section` (`section: "Changes"`, `mode: "append"`). In a git vault, commit the design note alone, so each task's worktree has it.
+**4. Record the id.** Add a line `Initiative: <id>` under the design note's title, and add the initiative and task ids to the session note with `mcp__helenite__summary_update_section` (`section: "Changes"`, `mode: "append"`). In a git project, commit the design note alone, so each task's worktree has it.
 
 Tell the user the initiative id and task ids, and what they do next (start the tickets in Backlog), and stop. In a queue session, then close your own ticket with `queue_close`, outcome done, ending the summary with that next step.
 
@@ -178,9 +178,9 @@ Build what the approved note draws, and do not ask its questions again:
 
 | Kind | Next |
 | --- | --- |
-| Vault app | `helenite-app-frameworks` to scaffold it into `Apps/<Name>`, with `helenite-apps` for the manifest and api |
-| Plugin | `helenite-plugin-creator`, with its brief and wizard already answered: build for just this user unless they said it is to be shared, in this vault when it is tied to its notes and for all projects otherwise, and propose the settings yourself |
-| Theme | The theme guide, <https://github.com/0snug0/helenite-extras/blob/main/docs/dev/themes.md> (the vault need not hold a copy) |
+| Project app | `helenite-app-frameworks` to scaffold it into `Apps/<Name>`, with `helenite-apps` for the manifest and api |
+| Plugin | `helenite-plugin-creator`, with its brief and wizard already answered: build for just this user unless they said it is to be shared, in this project when it is tied to its notes and for all projects otherwise, and propose the settings yourself |
+| Theme | The theme guide, <https://github.com/0snug0/helenite-extras/blob/main/docs/dev/themes.md> (the project need not hold a copy) |
 | Launcher entry | `apps_add_entry` |
 
 Then follow `helenite-build-workflow` to build and check it.

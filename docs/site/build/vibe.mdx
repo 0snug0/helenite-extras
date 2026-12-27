@@ -3,7 +3,7 @@ title: "The build loop"
 description: "From an idea to a running app: scaffold it, let an agent change it, watch it reload, check it and publish it."
 ---
 
-The build loop is the way most things get built in Helenite: you describe what you want, an agent writes the code in the vault, the app reloads in its tab, and you say what to change. This page walks the loop once for a micro-app. A plugin or a theme follows the same steps with a different template.
+The build loop is the way most things get built in Helenite: you describe what you want, an agent writes the code in the project, the app reloads in its tab, and you say what to change. This page walks the loop once for a micro-app. A plugin or a theme follows the same steps with a different template.
 
 You need Node 22 or later with npm, and an agent session. See [Start an agent session](/start/first-agent).
 
@@ -26,10 +26,10 @@ Plugin Studio's Create page does the same from a form. Its last step has two but
 
 ## Scaffold the project
 
-An app lives in the vault's `Apps` folder, in a folder named after it.
+An app lives in the project's `Apps` folder, in a folder named after it.
 
 ```sh
-cd "My vault/Apps"
+cd "My project/Apps"
 npx create-helenite "Movies" --template app-vite --name "Movies"
 cd Movies
 npm install
@@ -74,9 +74,9 @@ The loop has no settings of its own. What an app may do is set by its manifest a
 
 ## Limits
 
-- Helenite only loads an app from `Apps` in the vault, or from a folder listed in `app-folders.json`. A project scaffolded elsewhere does not appear.
+- Helenite only loads an app from `Apps` in the project, or from a folder listed in `app-folders.json`. A project scaffolded elsewhere does not appear.
 - A new plugin folder is found only at startup. After that, an enabled plugin reloads when its built files change.
-- An agent builds and tests in the vault. If it works in a git worktree, the change shows only after it is merged.
+- An agent builds and tests in the project. If it works in a git worktree, the change shows only after it is merged.
 
 ## Related
 

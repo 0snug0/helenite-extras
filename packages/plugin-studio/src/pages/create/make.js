@@ -118,7 +118,7 @@ function drawRest(page, p, api, state) {
 
 	const terminal = card(page, { title: "In a terminal", icon: "terminal", prose: true });
 	const writes = [p.folder, p.installed, p.source?.replace("$HOME", "~")].filter((v, i, all) => v && all.indexOf(v) === i).join(" and ");
-	h(terminal.body, "p", `Run this in the vault's folder (it needs Node 22 or later and npm). It writes ${writes}, and stops if ${p.installed ? "one" : "that"} is already in use.${p.kind === "plugin" && p.audience === "just-me" ? " It makes the TypeScript project; the single-file form needs your agent (plugin_scaffold)." : ""}`);
+	h(terminal.body, "p", `Run this in the project's folder (it needs Node 22 or later and npm). It writes ${writes}, and stops if ${p.installed ? "one" : "that"} is already in use.${p.kind === "plugin" && p.audience === "just-me" ? " It makes the TypeScript project; the single-file form needs your agent (plugin_scaffold)." : ""}`);
 	snippet(terminal.body, command(p), { label: "Command" });
 
 	const next = card(page, { title: p.kind === "app" ? "Open it" : "Load it", icon: p.kind === "app" ? "app-window" : "plug", prose: true });

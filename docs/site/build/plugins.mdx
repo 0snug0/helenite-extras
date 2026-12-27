@@ -8,7 +8,7 @@ A Helenite plugin is an Obsidian plugin. It extends `Plugin` from `obsidian`, ha
 ## Open it
 
 - Start a plugin from [Plugin Studio](/build/plugin-studio)'s Create page, or with [create-helenite](/build/create).
-- Turn plugins on and off under **Settings → Plugins**. The switch at the top of Settings chooses **You** (every project) or **This project**. See [Community plugins](/write/community-plugins).
+- Turn plugins on and off under **Settings → Plugins**. A switch applies to all projects unless the folder icon on its row sets it for one. See [Community plugins](/write/community-plugins).
 
 ## Scaffold and build a plugin
 
@@ -28,8 +28,8 @@ Copy `dist/` into a plugins folder named after the plugin's id:
 
 | Folder | Scope |
 |---|---|
-| `~/.helenite/plugins/hello-helenite/` | Yours: installed once, for every vault |
-| `My vault/.helenite/plugins/hello-helenite/` | That vault only. It belongs to that project |
+| `~/.helenite/plugins/hello-helenite/` | Yours: installed once, for every project |
+| `My project/.helenite/plugins/hello-helenite/` | That project only. It belongs to that project |
 
 Helenite reads the plugin folders at startup, so restart after adding a new folder. After that, an enabled plugin reloads by itself when its `main.js`, `manifest.json` or `styles.css` changes.
 
@@ -76,7 +76,7 @@ A tab inside the view, an opened item and a wizard step are screens. Filters, so
 
 | Permission | Means |
 |---|---|
-| `fs:vault` | Read and write files in this vault |
+| `fs:vault` | Read and write files in this project |
 | `net:` and a host | Connect to that host. `*.example.com` and `*` are allowed |
 | `shell` | Run commands |
 | `agent:tools` | Register and call tools for the AI agent |
@@ -97,7 +97,7 @@ else new Notice('Saved');
 
 ## Settings
 
-A plugin's own settings are a `PluginSettingTab`, as in Obsidian. `loadData()` and `saveData()` read and write its `data.json`. For a plugin installed for every vault, the manifest's `helenite.settings` says which keys a vault may override: `global`, `overridable` or `vault`.
+A plugin's own settings are a `PluginSettingTab`, as in Obsidian. `loadData()` and `saveData()` read and write its `data.json`. For a plugin installed for every project, the manifest's `helenite.settings` says which keys a project may override: `global`, `overridable` or `vault`.
 
 ## Limits
 

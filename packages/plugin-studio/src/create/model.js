@@ -5,7 +5,7 @@
 export const KINDS = [
 	{ value: "idea", text: "Not sure yet", detail: "Describe your idea. Your agent recommends what to make and draws it for you to approve." },
 	{ value: "plugin", text: "Plugin", detail: "Runs inside Helenite: views, commands, code blocks, settings. Uses the ui parts of the helenite module." },
-	{ value: "app", text: "Vault app", detail: "A sandboxed app in this vault's Apps folder, made from your notes. Built with Vite, drawn with design-system parts or theme variables." },
+	{ value: "app", text: "Project app", detail: "A sandboxed app in this project's Apps folder, made from your notes. Built with Vite, drawn with design-system parts or theme variables." },
 	{ value: "theme", text: "Theme", detail: "A stylesheet over Helenite's variables and public hel- classes, for light and dark." },
 ];
 
@@ -24,7 +24,7 @@ export const AUDIENCES = [
 
 /** Where a plugin is installed (helenite-plugin-creator, "Scope"). */
 export const SCOPES = [
-	{ value: "vault", text: "This project", detail: "Tied to this project's notes, folders or apps." },
+	{ value: "vault", text: "One project", detail: "Tied to this project's notes, folders or apps." },
 	{ value: "home", text: "All projects", detail: "A generic capability, with settings that can differ per project." },
 ];
 
@@ -33,7 +33,7 @@ export const SURFACES = [
 	{ value: "code-block", text: "Code block", detail: "Renders a fenced block in notes.", template: "settings-tab" },
 	{ value: "view", text: "View", detail: "A screen of its own.", template: "sidebar-view" },
 	{ value: "command", text: "Command", detail: "Runs from the command palette.", template: "command" },
-	{ value: "ribbon", text: "Ribbon icon", detail: "A button in the vault rail.", template: "ribbon-action" },
+	{ value: "ribbon", text: "Ribbon icon", detail: "A button in the project rail.", template: "ribbon-action" },
 	{ value: "status-bar", text: "Status bar item", detail: "A short live readout.", template: "command" },
 	{ value: "settings", text: "Settings tab", detail: "Its own page in Settings.", template: "settings-tab" },
 	{ value: "modal", text: "Dialog", detail: "A modal it opens.", template: "command" },

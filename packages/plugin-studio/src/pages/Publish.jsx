@@ -10,7 +10,7 @@ import { drawListing, drawSend, factsOf } from "./publish/listing.js";
 import { readFolder } from "./publish/run.js";
 import { isListed, loadHub, statusLine, statusOf } from "./publish/status.js";
 
-const KIND = { plugin: "plugin", app: "vault app", theme: "theme", code: "code" };
+const KIND = { plugin: "plugin", app: "project app", theme: "theme", code: "code" };
 
 /** The project's entry, the Hub's listing of it, and what the checks say. */
 function assess({ selected, project }, hub) {

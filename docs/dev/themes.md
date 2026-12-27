@@ -1,6 +1,6 @@
 # Themes
 
-Helenite loads Obsidian themes and CSS snippets. A theme written for Obsidian works, and a theme written for Helenite can also style the design-system parts and vault apps.
+Helenite loads Obsidian themes and CSS snippets. A theme written for Obsidian works, and a theme written for Helenite can also style the design-system parts and project apps.
 
 Start from the template: `node packages/create-helenite/bin.mjs my-theme --template theme --name "My Theme"`. It writes `manifest.json` and a `theme.css` that sets Obsidian's variables for light and dark, sets the `--hel-*` variables, and lists the public classes.
 
@@ -11,9 +11,9 @@ Start from the template: `node packages/create-helenite/bin.mjs my-theme --templ
 | A theme | `<config>/themes/<Theme name>/theme.css`, with `manifest.json` (`name`, `version`, `author`) beside it |
 | A snippet | `<config>/snippets/<name>.css` |
 
-`<config>` is `~/.helenite` for your own and `<vault>/.helenite` for a vault. When it loads the chosen theme and snippets, Helenite looks in the vault's folder first, then in yours, so a theme or snippet in your folder works in every vault.
+`<config>` is `~/.helenite` for your own and `<vault>/.helenite` for a project. When it loads the chosen theme and snippets, Helenite looks in the project's folder first, then in yours, so a theme or snippet in your folder works in every project.
 
-Pick a theme under **Themes** in Settings, **Appearance**, for **You** or for **This project**; the list has the themes of both folders. The snippet switches show under This project and list the vault's own `snippets` folder; to turn on a snippet from your folder, name it in `enabledCssSnippets`. The choice is saved in the `appearance` section of `config.json` (`cssTheme`, `enabledCssSnippets`); a vault's `config.json` overrides yours key by key. Edits to `config.json` apply at once. Edits to `theme.css` do not: pick another theme and back, or restart. The loader is `packages/obsidian-api/src/custom-css.ts`.
+Pick a theme under **Themes** in Settings, **Appearance**, for all projects, or only for one with the folder icon on the row; the list has the themes of both folders. The snippet switches list the project's own `snippets` folder; to turn on a snippet from your folder, name it in `enabledCssSnippets`. The choice is saved in the `appearance` section of `config.json` (`cssTheme`, `enabledCssSnippets`); a project's `config.json` overrides yours key by key. Edits to `config.json` apply at once. Edits to `theme.css` do not: pick another theme and back, or restart. The loader is `packages/obsidian-api/src/custom-css.ts`.
 
 ## The cascade
 
@@ -63,13 +63,13 @@ Select by the `hel-` class and an `is-` variant. Do not select by Obsidian's cla
 
 ## Previewing
 
-Open Settings, **Design system** (under **You**). It draws every part in the current theme, so one page shows the effect of your variables and class rules on all of them. Switch "Base color scheme" to check light and dark.
+Open Settings, **Design system**. It draws every part in the current theme, so one page shows the effect of your variables and class rules on all of them. Switch "Base color scheme" to check light and dark.
 
 To compare screenshots before and after a change, see [testing.md](./testing.md#screenshots).
 
-## What reaches vault apps
+## What reaches project apps
 
-A vault app runs in a sandboxed frame with its own document. The frame loads, in order: the app base stylesheet, the design-system stylesheet, the app's `view.css`, then the theme and the enabled snippets. The host's resolved theme variables are set on the frame's `body`, so the app's variables match the host exactly. When the user changes the theme or a snippet, open app frames update.
+A project app runs in a sandboxed frame with its own document. The frame loads, in order: the app base stylesheet, the design-system stylesheet, the app's `view.css`, then the theme and the enabled snippets. The host's resolved theme variables are set on the frame's `body`, so the app's variables match the host exactly. When the user changes the theme or a snippet, open app frames update.
 
 - An app with `theme: inherit` (the default in `app.md`) gets all of that, so your `.hel-*` rules restyle its parts too.
 - An app with `theme: isolate` gets the variables and the design-system stylesheet, but not the theme's or the snippets' own CSS.

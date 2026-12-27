@@ -28,13 +28,15 @@ export class SampleSettingTab extends PluginSettingTab {
         ui.callout(page, { tone: 'info', text: 'The component ribbon icon, or the command “Show design-system parts”, opens a tab with every part.' });
       }),
     });
-    new ui.settings.row(items)
+    const lines = new ui.settings.row(items)
       .setName('Two-line rows')
       .setDesc('Show details under each item.')
       .addToggle((t) => t.setValue(plugin.data.density === 'detailed').onChange((on) => {
         plugin.data.density = on ? 'detailed' : 'compact';
         void plugin.save();
       }));
+    // Names the saved key, so a project may set this row for itself.
+    ui.settings.saves(lines, plugin, 'density', 'compact');
     new ui.settings.row(items)
       .setName('Sync')
       .setDesc('Not available in this sample.')
@@ -46,7 +48,7 @@ export class SampleSettingTab extends PluginSettingTab {
     ui.action(card.head.controlEl, 'reconnect', { onClick: () => card.setStatus({ text: 'Connected', tone: 'success' }) });
     ui.settings.vaultScope(card.body, {
       value: plugin.data.scope,
-      vaults: [{ id: 'work', name: 'Work' }, { id: 'notes', name: 'Notes' }, { id: 'old', name: 'Archive', disabled: 'Closed vault' }],
+      vaults: [{ id: 'work', name: 'Work' }, { id: 'notes', name: 'Notes' }, { id: 'old', name: 'Archive', disabled: 'Closed project' }],
       confirmAll: () => ui.confirm(this.app, { title: 'Allow all projects', message: 'Let every project use item sync?', action: 'Allow all' }),
       onChange: (scope) => {
         plugin.data.scope = scope;

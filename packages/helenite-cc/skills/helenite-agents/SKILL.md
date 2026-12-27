@@ -5,13 +5,13 @@ description: Use when the user wants help designing an agent, or asks to make, c
 
 # Designing a Helenite agent
 
-An agent is a markdown note in `~/.helenite/Agents/`: what it runs on, what it is told, what it may do, what starts it and what it is held to. You never write that folder. You propose a draft; the user reviews it under **Needs you** on the Agents page and approves it there. Until they do, the agent does not exist: never say it was created, and never tell the user it will run.
+An agent is a markdown note in the `Agents/` folder of `~/.helenite`: what it runs on, what it is told, what it may do, what starts it and what it is held to. You never write that folder. You propose a draft; the user reviews it under **Needs you** on the Agents page and approves it there. Until they do, the agent does not exist: never say it was created, and never tell the user it will run.
 
 ## 1. Read what is there: `agents_capabilities`
 
 Call `mcp__helenite__agents_capabilities` first, every time, and design only from its answer. Nothing below replaces it.
 
-- `harnesses`: each installed or known CLI, whether this vault may launch it, its capability flags, `usableForAgents` and `why`. Today only Claude Code has `usableForAgents: true`. Other harnesses (Codex, Antigravity CLI as `agy`, OpenCode) are listed but cannot run an agent yet; `why` says what is missing (no hooks, so tool rules would be advice only; no session ids, so Helenite cannot track its sessions). Tell the user that if they ask for one, and offer Claude Code instead.
+- `harnesses`: each installed or known CLI, whether this project may launch it, its capability flags, `usableForAgents` and `why`. Today only Claude Code has `usableForAgents: true`. Other harnesses (Codex, Antigravity CLI as `agy`, OpenCode) are listed but cannot run an agent yet; `why` says what is missing (no hooks, so tool rules would be advice only; no session ids, so Helenite cannot track its sessions). Tell the user that if they ask for one, and offer Claude Code instead.
 - `claude`: the models, efforts and permission modes an agent may use.
 - `localModel`: whether the local model is available. A local-model agent only chooses between options a feature gives it; it cannot write or run anything.
 - `roles`: what features offer, each with its `actions` (ids like `queue.get`). An agent may do only the actions listed in its `may`.

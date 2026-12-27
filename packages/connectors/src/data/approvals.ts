@@ -21,7 +21,7 @@ const validRecord = (v: unknown): v is ApprovalRecord => {
 
 /** Approvals live in app user data, never in the vault. */
 export function createApprovals(userDataDir: string, vaultKey: string) {
-  if (!SAFE_KEY.test(vaultKey)) throw new Error('bad vault key');
+  if (!SAFE_KEY.test(vaultKey)) throw new Error('bad project key');
   const file = path.join(userDataDir, 'connector-approvals.json');
   const key = (p: string) => `${vaultKey}/${p}`;
   const copyDir = (id: string) => path.join(userDataDir, 'connector-approvals', vaultKey, id);

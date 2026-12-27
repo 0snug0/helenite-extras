@@ -3,7 +3,7 @@ title: "Attachments"
 description: "Images and other files beside your notes: where they live, how to add them and how to show them in a note."
 ---
 
-An attachment is any file in the vault that is not a note: an image, a PDF, a recording, a spreadsheet. Helenite keeps attachments as ordinary files in the vault folder, lists them in the file explorer and can show images inside a note. Attachment handling is thinner than in Obsidian today, so read the limits before you rely on it.
+An attachment is any file in the project that is not a note: an image, a PDF, a recording, a spreadsheet. Helenite keeps attachments as ordinary files in the project folder, lists them in the file explorer and can show images inside a note. Attachment handling is thinner than in Obsidian today, so read the limits before you rely on it.
 
 ## Open it
 
@@ -27,23 +27,23 @@ With the **Code files** plugin from the [Community Hub](/build/community-hub), a
 - Cmd+F finds in the file.
 - A file over 2 MB, or one that is not text, says so instead of showing.
 
-## Add a file to the vault
+## Add a file to the project
 
-1. In Finder, copy or move the file into the vault folder, or into any folder inside it.
+1. In Finder, copy or move the file into the project folder, or into any folder inside it.
 2. Go back to Helenite. The file appears in the file explorer.
 
 To move an attachment to another folder, drag it in the file explorer. To rename it, right-click it and choose **Rename…**. Links to the file are rewritten when **Automatically update internal links** is on.
 
 ## Paste or drop a picture into a note
 
-With the **Pictures in notes** plugin from the [Community Hub](/build/community-hub), paste a screenshot into a note, or drop picture files onto it from Finder. The file is saved in the vault and the note gets a `![[…]]` line at the cursor, or where you dropped it.
+With the **Pictures in notes** plugin from the [Community Hub](/build/community-hub), paste a screenshot into a note, or drop picture files onto it from Finder. The file is saved in the project and the note gets a `![[…]]` line at the cursor, or where you dropped it.
 
 - A pasted picture is named `Pasted image` and the date and time. A dropped file keeps its name.
 - When the clipboard also holds text, as when you copy from a spreadsheet, the text is pasted.
-- One undo takes the line out. The file stays in the vault.
+- One undo takes the line out. The file stays in the project.
 - If the picture cannot be saved, a notice says why and the note is left as it was.
 
-It goes in the vault's attachment folder (see below), or in a folder named `Attachments` while none is set.
+It goes in the project's attachment folder (see below), or in a folder named `Attachments` while none is set.
 
 ## Show an image in a note
 
@@ -55,7 +55,7 @@ Write an embed: an exclamation mark in front of a wikilink to the image.
 
 In Live Preview the line is replaced by the picture. These image types are shown: `png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`, `bmp` and `avif`.
 
-A standard markdown image also works, with a path in the vault or a web address:
+A standard markdown image also works, with a path in the project or a web address:
 
 ```markdown
 ![Architecture](Diagrams/architecture.png)
@@ -73,7 +73,7 @@ The signed copy is in [[Contracts/lease.pdf]].
 
 ## Choose where plugins save attachments
 
-When a plugin asks Helenite where a new attachment should go, the answer comes from the vault's `attachmentFolderPath` value. It is read from the `app` section of `config.json` in the vault's `.helenite` folder. The **Pictures in notes** plugin's settings page changes it. Without that plugin, set it in the file:
+When a plugin asks Helenite where a new attachment should go, the answer comes from the project's `attachmentFolderPath` value. It is read from the `app` section of `config.json` in the project's `.helenite` folder. The **Pictures in notes** plugin's settings page changes it. Without that plugin, set it in the file:
 
 ```json
 {
@@ -83,32 +83,32 @@ When a plugin asks Helenite where a new attachment should go, the answer comes f
 }
 ```
 
-The same key in `~/.helenite/config.json` sets it for every vault that has no value of its own.
+The same key in `~/.helenite/config.json` sets it for every project that has no value of its own.
 
 | Value | Where a new attachment goes |
 | --- | --- |
-| `/` | The vault folder. This is the default. |
+| `/` | The project folder. This is the default. |
 | `./` | The same folder as the note. |
 | `./assets` | A folder named `assets` beside the note. |
-| `Files/Attachments` | That folder in the vault. |
+| `Files/Attachments` | That folder in the project. |
 
 Helenite creates the folder if it does not exist. If a file with the same name is already there, the new one gets a number after its name.
 
-A vault you [converted from Obsidian](/write/import) keeps the attachment folder you chose there, because its `app.json` is read.
+A project you [converted from Obsidian](/write/import) keeps the attachment folder you chose there, because its `app.json` is read.
 
 ## Attach an image to a prompt
 
-Pasting or dropping an image works in the chat box, the New session box and the New ticket box. Those images go to the agent with your message. They are saved in a temporary folder on this computer, not in the vault. See [Chat over Claude Code](/agents/chat).
+Pasting or dropping an image works in the chat box, the New session box and the New ticket box. Those images go to the agent with your message. They are saved in a temporary folder on this computer, not in the project. See [Chat over Claude Code](/agents/chat).
 
 ## Settings
 
-Attachments have no tab of their own in Settings. `attachmentFolderPath`, described above, is the one value, and its default is `/`. With the **Pictures in notes** plugin, its page has **Where pictures go** (a folder in the vault, beside the note, or the vault folder) and **Folder**.
+Attachments have no tab of their own in Settings. `attachmentFolderPath`, described above, is the one value, and its default is `/`. With the **Pictures in notes** plugin, its page has **Where pictures go** (a folder in the project, beside the note, or the project folder) and **Folder**.
 
 Two settings under **Settings → General** apply to attachments as they do to notes: **Automatically update internal links** and **Deleted files**.
 
 ## Limits
 
-- Without the Pictures in notes plugin, pasting or dropping an image into a note does not save it to the vault: copy the file into the vault first, then embed it. The plugin takes picture files only, not PDFs, video or sound.
+- Without the Pictures in notes plugin, pasting or dropping an image into a note does not save it to the project: copy the file into the project first, then embed it. The plugin takes picture files only, not PDFs, video or sound.
 - Dragging a file from Finder onto the file explorer does not import it.
 - Without the Picture and video viewer plugin, only notes and [data files](/write/data-files) have a viewer: opening an image, an audio file or a video shows an empty tab. A PDF shows an empty tab either way: with the **File menu** plugin from the [Community Hub](/build/community-hub), right-click it and choose **Open in default app**.
 - Without the Code files plugin, a code or text file shows an empty tab. A PDF, a spreadsheet and other files that are not text have no viewer.

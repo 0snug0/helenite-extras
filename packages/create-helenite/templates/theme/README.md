@@ -11,9 +11,9 @@ The full guide is `docs/dev/themes.md` in the helenite-extras repository; every 
 A theme is a folder with `manifest.json` and `theme.css`, named after the theme. Copy this folder to one of:
 
 - All projects: `~/.helenite/themes/{{name}}/`
-- One project: `<project>/.helenite/themes/{{name}}/`
+- One vault: `<vault>/.helenite/themes/{{name}}/`
 
-Then pick "{{name}}" under Themes in Settings, Appearance, for all projects or for that one. The choice is saved in that config folder's `appearance.json` as `"cssTheme": {{nameJson}}`. Light or dark follows "Base color scheme" on the same page. When a project's theme is set to a name, Helenite looks for that folder in the project's config folder first, then in `~/.helenite`.
+Then pick "{{name}}" under Themes in Settings, Appearance, in that project's window. The choice is saved in that config folder's `appearance.json` as `"cssTheme": {{nameJson}}`. Light or dark follows "Base color scheme" on the same page. When a project's theme is set to a name, Helenite looks for that folder in the project's config folder first, then in `~/.helenite`.
 
 The theme works in Obsidian too: copy the folder to `<vault>/.obsidian/themes/{{name}}/`.
 

@@ -51,7 +51,7 @@ export function adopt(projectArg, { dryRun = false } = {}) {
   }
   if (typeof config.appDir !== 'string' || !config.appDir) throw new Error(`${configFile} has no "appDir".`);
   const appDir = resolve(project, config.appDir);
-  if (appDir === project || appDir.startsWith(project + sep) || project.startsWith(appDir + sep)) throw new Error(`the app folder ${appDir} and the project ${project} contain one another: pick a project outside the vault.`);
+  if (appDir === project || appDir.startsWith(project + sep) || project.startsWith(appDir + sep)) throw new Error(`the app folder ${appDir} and the project ${project} contain one another: pick a folder outside the Helenite project.`);
 
   const present = existsSync(appDir) ? readdirSync(appDir) : [];
   const inTheWay = present.filter((n) => !ALLOWED.has(n));

@@ -1,13 +1,13 @@
 ---
 title: "File explorer"
-description: "Browse the vault as a tree, and create, rename, move and delete notes and folders."
+description: "Browse the project as a tree, and create, rename, move and delete notes and folders."
 ---
 
-The file explorer is the **Files** pane in the left sidebar. It shows every folder and file in the vault as a tree. Use it to make notes and folders, rename them, drag them to another folder and delete them.
+The file explorer is the **Files** pane in the left sidebar. It shows every folder and file in the project as a tree. Use it to make notes and folders, rename them, drag them to another folder and delete them.
 
 ## Open it
 
-The pane is in the left sidebar when a vault opens. If you closed it, run **Files: Show file explorer** from the [command palette](/write/command-palette).
+The pane is in the left sidebar when a project opens. If you closed it, run **Files: Show file explorer** from the [command palette](/write/command-palette).
 
 To find the note you are reading, run **Reveal current file in navigation** or click **Reveal active file** at the top of the pane.
 
@@ -21,13 +21,13 @@ The buttons at the top of the pane are, in order: **New note**, **New folder**, 
 
 - Click a file to open it in the current tab.
 - Hold Cmd and click, or middle-click, to open it in a new tab.
-- Click a folder to expand or collapse it. Helenite remembers which folders are open in each vault.
+- Click a folder to expand or collapse it. Helenite remembers which folders are open in each project.
 
 Notes show their name without `.md`. Every other file shows its extension as a small tag beside the name.
 
 ## Create a note or a folder
 
-1. Click **New note** or **New folder** at the top of the pane. The new item goes in the folder of the note you have open, or in the vault folder when no note is open.
+1. Click **New note** or **New folder** at the top of the pane. The new item goes in the folder of the note you have open, or in the project folder when no note is open.
 2. The item is created as `Untitled` and its name is ready to edit. Type a name and press Enter.
 
 To choose the folder yourself, right-click a folder and pick **New note** or **New folder**. Right-clicking a file creates the item beside that file.
@@ -45,7 +45,7 @@ Links to a renamed note are rewritten when **Automatically update internal links
 
 ## Move a file or folder
 
-Drag the item onto a folder, or onto the empty space below the tree to move it to the vault folder. A folder cannot be dropped into itself, and a move stops with an error when the target already holds an item of that name. Links are updated as for a rename.
+Drag the item onto a folder, or onto the empty space below the tree to move it to the project folder. A folder cannot be dropped into itself, and a move stops with an error when the target already holds an item of that name. Links are updated as for a rename.
 
 ## Delete a file or folder
 
@@ -60,7 +60,7 @@ With the **File menu** plugin from the [Community Hub](/build/community-hub), th
 | --- | --- | --- |
 | **Duplicate** | Files | Makes `Plan 1.md` beside `Plan.md` and opens it |
 | **Copy link** | Notes | Copies `[[Plan]]`, ready to paste in a note |
-| **Copy path** | Files and folders | Copies the path from the vault folder |
+| **Copy path** | Files and folders | Copies the path from the project folder |
 | **Open in default app** | Files that are not notes | Opens a PDF in Preview, for example |
 
 It also adds **Copy full path** and **Show in Finder** where Helenite's own menu has neither. Where the menu already has **Copy path**, which copies the full path, the plugin's line reads **Copy path from project**. Duplicate and the three copies of a note are also commands, with no key set.
@@ -88,7 +88,7 @@ Under **Settings → Files**:
 
 - **Show question files**: shows agent question files in the tree. Off by default.
 
-Two settings under **Settings → General** change what the file explorer does: **Automatically update internal links** (on by default) and **Deleted files**, which is **Move to system trash** (default), **Move to vault .trash folder** or **Permanently delete**.
+Two settings under **Settings → General** change what the file explorer does: **Automatically update internal links** (on by default) and **Deleted files**, which is **Move to system trash** (default), **Move to project .trash folder** or **Permanently delete**.
 
 ## Limits
 

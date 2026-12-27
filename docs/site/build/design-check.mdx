@@ -25,7 +25,7 @@ Both run the same rules.
 ## Check a folder from a terminal
 
 ```sh
-node scripts/design-check.mjs "My vault/Apps/Reading list"
+node scripts/design-check.mjs "My project/Apps/Reading list"
 ```
 
 Each line is the file and line, the rule, the reason and what to use:
@@ -93,7 +93,7 @@ The check has no settings. `hel-ignore` comments are the only way to change what
 
 - It reads code as text, so it misses what is built at run time: an element made by your own helper, or a class name put together from parts.
 - It checks the design system's rules only. It does not run the project, test it or check file sizes: `npm run check:size` does that.
-- Plugin Studio's Check page cannot read the vault's config folder. Use the terminal for an installed theme or plugin.
+- Plugin Studio's Check page cannot read the project's config folder. Use the terminal for an installed theme or plugin.
 - The script ships in the helenite-extras repository, not in a scaffolded project.
 
 ## Related

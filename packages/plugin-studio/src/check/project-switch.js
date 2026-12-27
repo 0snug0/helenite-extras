@@ -8,10 +8,14 @@
 //   - `ui.settings.scopeBar`, which draws nothing any more
 // Anything else is kept with `hel-ignore projects: <reason>`.
 
+// hel-ignore words: the old words, to find them by.
 const OWNER = new Set(["you", "yours", "your settings", "vault defaults"]);
+// hel-ignore words: the old words, to find them by.
 const HERE = new Set(["this vault", "this project", "this vault only", "this project only", "only this vault", "only this project"]);
+// hel-ignore words: the old words, to find them by.
 const ALL = new Set(["all vaults", "every vault", "all projects", "every project", "everywhere"]);
 /** Words that say it alone, whatever the other options are. */
+// hel-ignore words: the old words, to find them by.
 const ALONE = new Set(["all vaults", "every vault", "vault defaults"]);
 
 const wordOf = (text) => {
@@ -21,7 +25,7 @@ const wordOf = (text) => {
 
 const FILTER = { page: "components", section: "project-filter" };
 const SETTINGS = { page: "components", section: "plugin-only" };
-const filterName = (kind) => (kind === "plugin" ? "ui.projectFilter" : kind === "app" ? "projectFilter from ./ui-kit.js" : "ui.projectFilter in a plugin, projectFilter from ./ui-kit.js in a vault app");
+const filterName = (kind) => (kind === "plugin" ? "ui.projectFilter" : kind === "app" ? "projectFilter from ./ui-kit.js" : "ui.projectFilter in a plugin, projectFilter from ./ui-kit.js in a project app");
 const ONLY_HERE = "for a setting one project may change, declare it in the manifest's helenite.settings and Helenite draws the icon (ui.settings.onlyHere on a row of your own)";
 
 function use(words, kind) {

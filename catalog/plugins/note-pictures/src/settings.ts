@@ -37,7 +37,7 @@ export class PicturesSettingTab extends PluginSettingTab {
     folder.settingEl.toggle(whereOf(value) === 'folder');
 
     where.addDropdown((d: DropdownComponent) => {
-      d.addOptions({ folder: 'A folder in the vault', beside: 'Beside the note', root: 'The vault folder' });
+      d.addOptions({ folder: 'A folder in the project', beside: 'Beside the note', root: 'The project folder' });
       d.setValue(whereOf(value)).onChange((choice) => {
         const next = choice === ('beside' satisfies Where) ? './' : choice === ('root' satisfies Where) ? '/' : (cleanFolder(text.getValue()) ?? FALLBACK);
         vault.setConfig(KEY, next);

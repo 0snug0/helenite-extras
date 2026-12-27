@@ -7,7 +7,7 @@ import { GUIDES } from "../docs/docs.js";
 import { blocks, designLinks } from "../docs/render.js";
 import { Kit, useStored } from "../kit.jsx";
 
-const KIND = { plugin: "Plugins", app: "Vault apps", theme: "Themes" };
+const KIND = { plugin: "Plugins", app: "Project apps", theme: "Themes" };
 const known = (id) => GUIDES.find((g) => g.id === id) ?? null;
 const plain = (s) => s.replace(/`/g, "");
 

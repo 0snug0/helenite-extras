@@ -153,13 +153,15 @@ export class Studio {
 
 export const SETTINGS_PANES = ['.modal.mod-settings .vertical-tabs-container'];
 
-/** Opens Settings on a page of it; `scope` is "You" or "This project". */
-export async function openSettings(s, tab, scope = 'This project') {
+/** Opens Settings on a page of it. */
+export async function openSettings(s, tab) {
   await s.command('app:open-settings');
   const page = await s.target((t) => t.type === 'page' && t.title === 'Settings');
   await s.size(1100, 720, page);
-  await page.click('button, [role=tab]', scope);
   await s.sleep(1000);
+  // The demo project's own plugin waits on a card above every page: answered, so the page shows.
+  await page.eval(() => [...document.querySelectorAll('.hel-approval-cards button')].find((b) => b.textContent.trim() === 'Keep off')?.click());
+  await s.sleep(600);
   await page.click('.vertical-tab-nav-item', tab);
   await s.sleep(1000);
   const on = await page.eval(() => document.querySelector('.vertical-tab-nav-item.is-active')?.textContent.trim());

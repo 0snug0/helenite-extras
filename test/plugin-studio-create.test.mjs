@@ -141,7 +141,7 @@ test('the form has a step per screen, and a step past a wrong field shows that f
 
 test('a plugin brief is the plugin-creator brief: known rows answered, the rest marked unclear', () => {
   const shared = brief(project({ name: 'Queries', surfaces: ['view', 'code-block'], settings: 'Date format\nEmpty text' }));
-  for (const part of ['| Audience | Shareable |', '| Scope | This project |', '| Surfaces | Code block, View |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
+  for (const part of ['| Audience | Shareable |', '| Scope | One project |', '| Surfaces | Code block, View |', '| Settings | Date format; Empty text |', 'ask (in one wizard) only for the rows marked unclear', 'create-helenite']) assert.ok(shared.includes(part), part);
   const mine = brief(project({ name: 'Queries', audience: 'just-me', scope: 'home', surfaces: ['view'] }));
   for (const part of ['| Audience | Just me |', '| Surfaces | View |', '| Settings | propose them yourself','plugin_scaffold {id: "queries", name: "Queries", scope: "global", template: "sidebar-view"}', 'plugin_reload']) assert.ok(mine.includes(part), part);
   assert.ok(brief(project({ name: 'Queries' })).includes('| Surfaces | unclear: decide from the description |'));
@@ -204,7 +204,7 @@ test('a picked kind is drawn and approved before it is built, as Quick Create sa
 });
 
 test('+ Work Queue asks the agent to file the whole brief as one initiative with queue_add (HELENITE-421)', () => {
-  for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'vault app'], ['theme', 'theme']]) {
+  for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'project app'], ['theme', 'theme']]) {
     const p = project({ kind, name: 'Reading list', id: 'reading-list', description: 'List my books.' });
     const text = initiativeRequest(p);
     assert.match(text, /queue_add once/);
@@ -218,7 +218,7 @@ test('+ Work Queue asks the agent to file the whole brief as one initiative with
 });
 
 test('the brief asks quick start or add to queue before any scaffold, build or write, and both paths are written out (HELENITE-14)', () => {
-  for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'vault app'], ['theme', 'theme']]) {
+  for (const [kind, noun] of [['plugin', 'plugin'], ['app', 'project app'], ['theme', 'theme']]) {
     const p = project({ kind, name: 'Reading list', id: 'reading-list', description: 'List my books.' });
     const text = brief(p);
     const question = text.indexOf(`"How should this ${noun} go ahead?"`);
@@ -355,7 +355,7 @@ test('--app-dir is refused with the way forward', (t) => {
   for (const flag of [['--app-dir', 'Apps/Built'], ['--app-dir=Apps/Built']]) {
     const r = node(dir, 'src-project', '--template', 'app-vite', ...flag);
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /--app-dir is gone: create the project in the vault's app folder \(<vault>\/Apps\/<Name>\); its build writes into build\/ there\./);
+    assert.match(r.stderr, /--app-dir is gone: create it in the app's own folder \(<project>\/Apps\/<Name>\); its build writes into build\/ there\./);
     assert.ok(!existsSync(join(dir, 'src-project')));
   }
 });

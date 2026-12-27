@@ -3,7 +3,7 @@ title: "App manifest reference"
 description: "Every key of app.md, the manifest that names a micro-app's views and what it is allowed to do."
 ---
 
-`app.md` is a micro-app's manifest. Its YAML frontmatter says what the app is, which views it has and what it may touch. Its Markdown body is the app's own notes for people. Helenite parses it when it scans the vault, and a mistake stops that one app from loading with an error that starts `app.md:`.
+`app.md` is a micro-app's manifest. Its YAML frontmatter says what the app is, which views it has and what it may touch. Its Markdown body is the app's own notes for people. Helenite parses it when it scans the project, and a mistake stops that one app from loading with an error that starts `app.md:`.
 
 The long form, with the rules for links between apps, is [vault-apps.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/vault-apps.md#appmd).
 
@@ -65,7 +65,7 @@ A change to any key in this table asks the user to approve the app again.
 | Key | Meaning |
 |---|---|
 | `net` | A list of bare origins such as `https://host:port`, matched exactly. The only places `api.net.fetch` may call. |
-| `vault.read`, `vault.write` | Globs of vault paths the app may read and write. |
+| `vault.read`, `vault.write` | Globs of project paths the app may read and write. |
 | `secrets` | A list of names, or of `{ name, hosts, required, label, from }`. Names are upper case with underscores. Each host must be in `net`: the only places the value is sent. `from: { keychain: { service, account } }` lets `api.secrets.import` fill it from a macOS keychain item. |
 | `connectors` | Connector ids the app calls through `api.connectors`. See [Connectors](/build/connectors). |
 | `data` | Data contract ids the app reads through `api.data`. |
@@ -90,7 +90,7 @@ Durations are a number and a unit: `s`, `m`, `h` or `d`. Job ids must be unique 
 
 | Key | Meaning |
 |---|---|
-| `provides.files` | Vault JSON files this app owns, each with a `path`, a `schema` file and a `write` rule: `owner`, `shared` or `outside`. |
+| `provides.files` | Project JSON files this app owns, each with a `path`, a `schema` file and a `write` rule: `owner`, `shared` or `outside`. |
 | `provides.api` | A code package in the app's folder, with the `net` origins and `secrets` it needs. |
 | `provides.calls`, `provides.service` | Requests other apps may send while both run, and the script that answers them. |
 | `uses.files`, `uses.api`, `uses.calls` | Contracts of other apps, written as the app id, a dot and the name. |

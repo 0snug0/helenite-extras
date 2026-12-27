@@ -11,6 +11,7 @@ import * as rules from "./rules.js";
 import { backButtons, backCall } from "./back.js";
 import { projectSwitches } from "./project-switch.js";
 import { tooltipRoles, tooltipRule } from "./tooltip.js";
+import { wordsInCode, wordsInManifest } from "./words.js";
 
 export const { RULES } = rules;
 
@@ -230,6 +231,7 @@ function checkCode(path, text, kind, add, comments) {
 				return;
 			}
 			const compared = COMPARES.includes(tokens[k - 1]?.v) || COMPARES.includes(tokens[k + 1]?.v);
+			if (!isSelector && !isClass && !compared && !markup) add(token.line, wordsInCode(s, w.call));
 			if (!styled && !isSelector && !isClass && !compared && !NUMBERED.test(s) && rules.isColourString(s)) add(token.line, rules.colourString(s));
 		},
 	});
@@ -277,6 +279,7 @@ export function check({ kind, files }) {
 	const checked = [];
 	const failed = [];
 	for (const { path, text } of files) {
+		if (kind !== "theme" && MANIFEST.test(path)) findings.push(...wordsInManifest(path, text));
 		if (!SOURCE.test(path) || generated(text)) continue;
 		const found = [];
 		const seen = new Set();

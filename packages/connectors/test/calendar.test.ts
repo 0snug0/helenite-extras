@@ -29,8 +29,8 @@ describe('calendar connector', () => {
   });
   it('rejects without ctx.accounts', async () => {
     const c = calendar.client(ctxOf());
-    await expect(c.events({ from: 'F', to: 'T' })).rejects.toThrow("Accounts aren't available in this vault");
-    await expect(c.accounts()).rejects.toThrow("Accounts aren't available in this vault");
+    await expect(c.events({ from: 'F', to: 'T' })).rejects.toThrow("Accounts aren't available in this project");
+    await expect(c.accounts()).rejects.toThrow("Accounts aren't available in this project");
   });
   it('declares no secrets and no hosts', () => {
     expect(calendar.secrets).toEqual([]);

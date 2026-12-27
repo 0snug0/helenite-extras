@@ -3,7 +3,7 @@
   "name": "Letterboxd account (sample)",
   "version": "0.1.0",
   "minAppVersion": "1.4.0",
-  "description": "Sample plugin with an account type (a Letterboxd account that vaults can be granted) and a vault feature that uses it.",
+  "description": "Sample plugin with an account type (a Letterboxd account that projects can be granted) and a project feature that uses it.",
   "author": "Helenite",
   "isDesktopOnly": true,
   "main": "main.js",
