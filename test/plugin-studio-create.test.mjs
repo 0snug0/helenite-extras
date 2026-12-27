@@ -355,7 +355,7 @@ test('--app-dir is refused with the way forward', (t) => {
   for (const flag of [['--app-dir', 'Apps/Built'], ['--app-dir=Apps/Built']]) {
     const r = node(dir, 'src-project', '--template', 'app-vite', ...flag);
     assert.equal(r.status, 1);
-    assert.match(r.stderr, /--app-dir is gone: create it in the app's own folder \(<vault>\/Apps\/<Name>\); its build writes into build\/ there\./);
+    assert.match(r.stderr, /--app-dir is gone: create it in the app's own folder \(<project>\/Apps\/<Name>\); its build writes into build\/ there\./);
     assert.ok(!existsSync(join(dir, 'src-project')));
   }
 });
