@@ -1,0 +1,11 @@
+{
+  "id": "diagrams",
+  "name": "Diagrams",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Draws mermaid code blocks as diagrams, in notes and in a ticket's design doc, in your theme's colours. Nothing is loaded from the web.",
+  "author": "Helenite",
+  "isDesktopOnly": false,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
