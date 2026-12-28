@@ -6,14 +6,19 @@ import { basename } from 'path';
 import { runCommand, type Run } from '../../worktrees/src/run';
 import { isClosed, ticketsOf, type Ticket, type Tickets } from '../../worktrees/src/sort';
 import { readChanges, readLines, type Changes, type FileChange, type Kind } from './changes';
+import { Check, runUntil } from './check';
 import { message, type CommentStore, type Draft } from './comments';
 import { labels, listCopies, pool, type Copy } from './copies';
+import { drawPlaces, drawSummary } from './elsewhere';
 import type { Line } from './lines';
 import { FileNotes, keepFocus, type NotesHost } from './notes';
+import { inOrder, NOTHING, summary, type Shared } from './shared';
 
 export const VIEW_TYPE = 'changes';
 /** How many files are drawn at first; a button under them draws as many again. */
 const FILES = 200;
+/** How long the files wait for the check for others who change them, in ms, so the marks seldom come in after them. */
+const WAIT = 300;
 
 export interface ViewHost {
   root(): string;
@@ -38,13 +43,13 @@ interface Kept {
   limit: number;
 }
 /** What is on show. */
-type Files = { is: 'files'; copy: Copy; changes: Changes; lines: Map<string, Lines> };
+type Files = { is: 'files'; copy: Copy; changes: Changes; lines: Map<string, Lines>; shared: Shared };
 type Shown = { is: 'loading' | 'gone' | 'no-git' | 'none' } | { is: 'error'; error: string } | Files;
 
 /** Whether two readings found the same, by the lines of the files open in either. */
 function same(a: Files, b: Files): boolean {
   const lines = (f: Files) => JSON.stringify([...f.lines].sort(([x], [y]) => (x < y ? -1 : 1)));
-  return a.copy.path === b.copy.path && JSON.stringify(a.changes) === JSON.stringify(b.changes) && lines(a) === lines(b);
+  return a.copy.path === b.copy.path && JSON.stringify([a.changes, a.shared]) === JSON.stringify([b.changes, b.shared]) && lines(a) === lines(b);
 }
 
 const ICON: Record<Kind, { icon: string; label: string }> = {
@@ -60,6 +65,8 @@ const words = (e: unknown) => (e instanceof Error ? e.message : String(e));
 export class ChangesView extends ItemView {
   /** The folder of the picked copy; until one is picked, the first of the list once that is read. */
   private copy = '';
+  /** The key of a file to open and scroll to once the files are drawn. */
+  private goal = '';
   private copies: Copy[] = [];
   private shown: Shown = { is: 'loading' };
   private kept = new Map<string, Kept>();
@@ -74,6 +81,10 @@ export class ChangesView extends ItemView {
   private drawnFor = '';
   /** Ends the reading under way. */
   private reading: AbortController | null = null;
+  /** Looks for who else changes the files. It can go on after the reading. */
+  private check = new Check(() => this.host.tickets());
+  /** The check of the last reading, when the files did not wait for it. */
+  private late: Promise<Shared | null> | null = null;
 
   constructor(leaf: WorkspaceLeaf, private host: ViewHost) {
     super(leaf);
@@ -90,16 +101,20 @@ export class ChangesView extends ItemView {
   }
 
   getState(): Record<string, unknown> {
-    return this.copy ? { copy: this.copy } : {};
+    return { ...(this.copy ? { copy: this.copy } : {}), ...(this.goal ? { file: this.goal } : {}) };
   }
 
   async setState(state: any, result: ViewStateResult): Promise<void> {
     const copy = typeof state?.copy === 'string' ? state.copy : '';
-    if (copy && copy !== this.copy) {
-      this.keepScroll();
-      this.copy = copy;
-      this.shown = { is: 'loading' };
-      this.draw();
+    const goal = typeof state?.file === 'string' ? state.file : '';
+    if (copy && (copy !== this.copy || goal)) {
+      this.goal = goal;
+      if (copy !== this.copy) {
+        this.keepScroll();
+        this.copy = copy;
+        this.shown = { is: 'loading' };
+        this.draw();
+      }
       this.readAgain();
     }
     result.history = true;
@@ -118,11 +133,13 @@ export class ChangesView extends ItemView {
 
   async onClose(): Promise<void> {
     this.reading?.abort();
+    this.check.stop();
     this.reading = null;
     this.topEl = this.bodyEl = null;
   }
 
   ticketsChanged(): void {
+    this.checkAgain();
     if (this.shown.is !== 'files' || (this.ticket()?.id ?? '') === this.drawnFor) return this.drawTop();
     this.keepScroll();
     this.draw();
@@ -176,8 +193,9 @@ export class ChangesView extends ItemView {
   /** Reads everything again. What is on show stays until the new reading is complete. */
   private readAgain(): void {
     this.reading?.abort();
+    this.check.stop();
     const mine = (this.reading = new AbortController());
-    const run: Run = (cmd, args, cwd, o) => runCommand(cmd, args, cwd, { ...o, signal: mine.signal });
+    const run = runUntil(mine.signal);
     this.drawTop();
     // Restored with the window: the tickets are known once the layout is back.
     this.app.workspace.onLayoutReady(async () => {
@@ -187,11 +205,50 @@ export class ChangesView extends ItemView {
       this.reading = null;
       this.keepScroll();
       // Nothing to draw again: what is open, selected and scrolled to stays as it is, also a file that is being opened.
-      if (next.is === 'files' && this.shown.is === 'files' && same(this.shown, next)) return this.drawTop();
-      this.shown = next;
+      if (!this.goal && next.is === 'files' && this.shown.is === 'files' && same(this.shown, next)) this.drawTop();
+      else {
+        this.hold(() => {
+          this.shown = next;
+          this.draw();
+        });
+      }
+      void this.late?.then((shared) => this.mark(shared));
+      this.checkAgain();
+    });
+  }
+
+  /** Checks again when tickets were finished, started or read since the last check. */
+  private checkAgain(): void {
+    const { shown } = this;
+    if (this.reading || shown.is !== 'files' || !this.check.stale(shown.copy, this.copies)) return;
+    void this.check.start(shown.copy, shown.changes, this.copies).then((shared) => this.mark(shared));
+  }
+
+  /** Marks the files that are on show already. */
+  private mark(shared: Shared | null): void {
+    const { shown } = this;
+    if (!shared || shown.is !== 'files' || JSON.stringify(shown.shared) === JSON.stringify(shared)) return;
+    this.keepScroll();
+    this.hold(() => {
+      shown.shared = shared;
       this.draw();
     });
   }
+
+  /** Runs `draw`, and keeps the files in sight where they are when others come before them. Not when nothing was scrolled, or a file was asked for. */
+  private hold(draw: () => void): void {
+    const body = this.bodyEl;
+    const top = () => body!.getBoundingClientRect().top;
+    const marked = (key: string) => this.shown.is === 'files' && !!this.shown.shared.files[key];
+    const rows = body && body.scrollTop > 0 && !this.goal ? Array.from(body.querySelectorAll<HTMLElement>('[data-file]')).filter((el) => el.getBoundingClientRect().bottom > top()) : [];
+    const was = rows.map((el) => ({ key: el.dataset.file!, at: el.getBoundingClientRect().top - top(), marked: marked(el.dataset.file!) }));
+    draw();
+    // One that got or lost its mark went to another place itself.
+    const still = was.find((r) => r.marked === marked(r.key) && this.fileEl(r.key));
+    if (still) body!.scrollTop += this.fileEl(still.key)!.getBoundingClientRect().top - top() - still.at;
+  }
+
+  private fileEl = (key: string) => this.bodyEl?.querySelector<HTMLElement>(`[data-file="${CSS.escape(key)}"]`) ?? null;
 
   private async read(run: Run): Promise<Shown> {
     const listed = await listCopies(run, this.host.root());
@@ -203,13 +260,19 @@ export class ChangesView extends ItemView {
     const copy = listed.list.find((c) => c.path === this.copy);
     if (!copy) return { is: 'gone' };
     const changes = await readChanges(run, copy, listed.list);
-    const first = changes.files.find((f) => !f.closed);
-    // The first file starts open, once there is one, and so does each with a comment that is not sent yet.
-    if (!this.kept.has(copy.path) && first) {
-      const noted = new Set(this.host.comments.of(copy.path).map((c) => c.key));
-      const last = changes.files.findLastIndex((f) => noted.has(f.key));
-      this.kept.set(copy.path, { open: new Set([first.key, ...noted]), scroll: 0, limit: Math.max(FILES, last + 1) });
-    }
+    const check = this.check.start(copy, changes, this.copies);
+    const before = this.shown.is === 'files' && this.shown.copy.path === copy.path ? this.shown.shared : NOTHING;
+    const found = await Promise.race([check, new Promise<null>((done) => setTimeout(done, WAIT, null))]);
+    // It takes longer: the files are shown meanwhile, and marked when it is done.
+    this.late = found ? null : check;
+    const shared = found ?? before;
+    const first = inOrder(changes.files, shared).find((f) => !f.closed);
+    const goal = changes.files.find((f) => f.key === this.goal);
+    // The first file starts open, or the one that was asked for, and so does each with a comment that is not sent yet.
+    if (!this.kept.has(copy.path) && (goal ?? first)) {
+      const noted = this.host.comments.of(copy.path).map((c) => c.key);
+      this.kept.set(copy.path, { open: new Set([(goal ?? first)!.key, ...noted]), scroll: 0, limit: FILES });
+    } else if (goal) this.keptOf(copy.path)?.open.add(goal.key);
     const lines = new Map<string, Lines>();
     // Files can be opened and closed while this reads, so it looks again until it has every open one.
     const isOpen = (key: string) => !!this.keptOf(copy.path)?.open.has(key);
@@ -221,7 +284,7 @@ export class ChangesView extends ItemView {
       });
     }
     for (const key of lines.keys()) if (!isOpen(key)) lines.delete(key);
-    return { is: 'files', copy, changes, lines };
+    return { is: 'files', copy, changes, lines, shared };
   }
 
   private draw(): void {
@@ -235,6 +298,12 @@ export class ChangesView extends ItemView {
     this.drawnFor = this.ticket()?.id ?? '';
     const back = keepFocus(body, () => this.drawBody(body, drawn));
     if (focused && !back) body.querySelector<HTMLElement>(`[data-file="${CSS.escape(focused)}"] .hel-card-head`)?.focus({ preventScroll: true });
+    if (shown.is === 'loading' || !this.goal) return;
+    const goal = this.fileEl(this.goal);
+    this.goal = '';
+    if (!goal) return;
+    body.scrollTop += goal.getBoundingClientRect().top - body.getBoundingClientRect().top;
+    goal.querySelector<HTMLElement>('.hel-card-head')?.focus({ preventScroll: true });
   }
 
   private drawBody(body: HTMLElement, drawn: ReadonlyMap<string, number>): void {
@@ -296,7 +365,8 @@ export class ChangesView extends ItemView {
     const ticket = this.ticket();
     const unsent = ticket ? this.host.comments.of(copy).length : 0;
     const sending = this.host.sending.has(copy);
-    const drawn = JSON.stringify([shown.is, [...names], copy, busy, unsent, sending, ticket?.id, shown.is === 'files' && [shown.changes.files.length, shown.changes.added, shown.changes.removed, shown.changes.commits]]);
+    const also = shown.is === 'files' ? summary(shown.shared, copies, this.host.tickets()) : '';
+    const drawn = JSON.stringify([shown.is, also, [...names], copy, busy, unsent, sending, ticket?.id, shown.is === 'files' && [shown.changes.files.length, shown.changes.added, shown.changes.removed, shown.changes.commits]]);
     if (drawn === this.topDrawn) return;
     this.topDrawn = drawn;
     const focused = (top.ownerDocument.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-changes-focus]')?.dataset.changesFocus;
@@ -330,16 +400,18 @@ export class ChangesView extends ItemView {
       const own = !shown.copy.project && commits === null ? 'not committed' : commits ? many(commits, 'commit') : '';
       for (const text of [many(files.length, 'file'), counts(added, removed), own]) if (text) sum.createSpan({ text });
     }
+    if (also && shown.is === 'files') drawSummary(top, also, shown.shared.unread.map((p) => names.get(p) ?? basename(p)));
     if (focused) (top.querySelector<HTMLElement>(`[data-changes-focus="${focused}"]`) ?? again.el).focus({ preventScroll: true });
   }
 
   private drawFiles(body: HTMLElement, from: number, drawn: ReadonlyMap<string, number>): void {
     if (this.shown.is !== 'files') return;
-    const { copy, changes } = this.shown;
+    const { copy, changes, shared } = this.shown;
     const kept = this.keptOf(copy.path);
-    const to = kept?.limit ?? FILES;
-    for (const file of changes.files.slice(from, to)) this.drawFile(body, file, drawn.get(file.key) ?? 0);
-    const left = changes.files.length - to;
+    const files = inOrder(changes.files, shared);
+    const to = Math.max(kept?.limit ?? FILES, files.findLastIndex((f) => f.key === this.goal || kept?.open.has(f.key)) + 1);
+    for (const file of files.slice(from, to)) this.drawFile(body, file, drawn.get(file.key) ?? 0);
+    const left = files.length - to;
     if (left <= 0) return;
     const more = ui.button(body, {
       text: `Show ${many(Math.min(FILES, left), 'more file')}`,
@@ -372,6 +444,8 @@ export class ChangesView extends ItemView {
     const sign = card.lead.createSpan({ attr: { role: 'img', 'aria-label': says } });
     setIcon(sign, icon);
     setTooltip(sign, says);
+    const places = shown.shared.files[file.key];
+    if (places) drawPlaces(card.head, file.key, places, this.copies, this.host.tickets(), ({ copy, key }) => void this.leaf.setViewState({ type: VIEW_TYPE, active: true, state: { copy, file: key } }));
     if (file.closed) {
       // Nothing to open, so its head is not a button.
       card.el.addClass('changes-closed');

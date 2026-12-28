@@ -1,0 +1,111 @@
+# Same file twice
+
+The Changes view marks each file that another open ticket, or you, are changing too. **To approve it, move its ticket to Up next.**
+
+## Why
+
+Tickets run side by side, each in its own copy of the project. When two of them change the same lines, you hear of it at the end: Helenite refuses the second merge and its session has to sort it out. The logs in the work queue hold 23 merges refused for a conflict, on 22 tickets (HELENITE-744 and MEDIA-258 are two).
+
+Your own unsaved work has the same problem. Changes you have not committed can block a ticket's merge (feedback report of 25 December, "Commit them first").
+
+Helenite compares tickets only when one is made, by the files their text names (HELENITE-409). Nothing shows what they really changed.
+
+## What changes
+
+- In **Changes**, a file that is also changed elsewhere gets an icon at the end of its row. Hover it to see where.
+- Click the icon to see that other copy's changes, with the same file open. Back returns.
+- A line at the top names the tickets, and these files come first in the list.
+- To act on it, comment on a line. The comment goes to the ticket's session, as it does today.
+
+```mockup
+title: Two of four files are changed elsewhere too
+width: 860
+height: 470
+<style>
+.ch{display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3)}
+.top{display:flex;align-items:center;gap:var(--size-4-2)}.top select{flex:0 1 auto;min-width:0;text-overflow:ellipsis}.top .hel-button{flex:none;margin-inline-start:auto}
+.sum{display:flex;gap:var(--size-4-3);color:var(--text-muted);font-size:var(--font-ui-small);white-space:nowrap}
+.also{display:flex;align-items:flex-start;gap:var(--size-4-1);font-size:var(--font-ui-small)}.also svg{flex:none;width:var(--icon-s);height:var(--icon-s);color:var(--icon-color)}
+.ch .hel-disclosure-lead span{display:inline-flex;color:var(--icon-color)}.ch .hel-disclosure-lead svg{width:var(--icon-s);height:var(--icon-s)}
+.ch .hel-card-title{font-weight:var(--font-normal)}
+.ch .hel-card-head>.hel-disclosure-heading{flex-wrap:nowrap}.ch .hel-card-head .hel-disclosure-summary{display:block;flex:none;margin-inline-start:auto}
+.ch .hel-diff{font-family:var(--font-monospace)}
+</style><div class="ch"><div class="top"><select class="hel-select dropdown is-compact" aria-label="Copy of the project" title="TRIPS-31: Save maps for use without a signal"><option>TRIPS-31: Save maps for use without a signal</option><option>TRIPS-28: Packing list on the phone</option><option>This project: not committed</option></select><button class="hel-button clickable-icon is-icon" aria-label="Read again" title="Read again"><svg class="svg-icon lucide-refresh-cw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
+<div class="sum"><span>4 files</span><span>+46 −57</span><span>2 commits</span></div>
+<div class="also"><svg class="svg-icon lucide-git-compare" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg><span>2 files are also changed in TRIPS-28 and in this project</span></div>
+<div class="hel-card is-compact hel-disclosure is-open"><div class="hel-card-head" role="button" tabindex="0" aria-expanded="true"><div class="hel-disclosure-lead"><span role="img" aria-label="Changed" title="Changed"><svg class="svg-icon lucide-file-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg></span></div><div class="hel-disclosure-heading"><div class="hel-card-title" title="src/trips/save-trip.ts">src/trips/save-trip.ts</div><div class="hel-disclosure-summary">+2 −1</div></div><button class="hel-button clickable-icon is-icon" aria-label="Also changed in TRIPS-28: Packing list on the phone" title="Also changed in TRIPS-28: Packing list on the phone"><svg class="svg-icon lucide-git-compare" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg></button></div><div class="hel-disclosure-peek"></div><div class="hel-card-body"><div class="hel-diff"><div class="hel-diff-lines" role="list" aria-label="Changed lines"><div class="hel-diff-gap" role="listitem">7 lines not changed</div><div class="hel-diff-line is-same" role="listitem"><span class="hel-diff-sign"></span><span class="hel-diff-text">  for (const stop of stops) {</span></div><div class="hel-diff-line is-removed" role="listitem"><span class="hel-diff-sign">−</span><span class="hel-diff-text">    const tiles = await mapTiles(stop.place, { zoom: 12 });</span></div><div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign">+</span><span class="hel-diff-text">    const tiles = await mapTiles(stop.place, { zoom: 14 });</span></div><div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign">+</span><span class="hel-diff-text">    if (!tiles.length) continue;</span></div></div></div></div><div class="hel-card-footer" hidden></div></div>
+<div class="hel-card is-compact hel-disclosure"><div class="hel-card-head" role="button" tabindex="0" aria-expanded="false"><div class="hel-disclosure-lead"><span role="img" aria-label="Changed" title="Changed"><svg class="svg-icon lucide-file-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg></span></div><div class="hel-disclosure-heading"><div class="hel-card-title" title="docs/offline.md">docs/offline.md</div><div class="hel-disclosure-summary">+6 −2</div></div><button class="hel-button clickable-icon is-icon" aria-label="Also changed in this project, not committed" title="Also changed in this project, not committed"><svg class="svg-icon lucide-git-compare" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg></button></div><div class="hel-disclosure-peek"></div><div class="hel-card-body" hidden><div class="hel-diff"><div class="hel-diff-lines" role="list" aria-label="Changed lines"><div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign">+</span><span class="hel-diff-text">Maps are saved for the next three days.</span></div></div></div></div><div class="hel-card-footer" hidden></div></div>
+<div class="hel-card is-compact hel-disclosure"><div class="hel-card-head" role="button" tabindex="0" aria-expanded="false"><div class="hel-disclosure-lead"><span role="img" aria-label="Deleted" title="Deleted"><svg class="svg-icon lucide-file-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/></svg></span></div><div class="hel-disclosure-heading"><div class="hel-card-title" title="src/trips/old-cache.ts">src/trips/old-cache.ts</div><div class="hel-disclosure-summary">−54</div></div></div><div class="hel-disclosure-peek"></div><div class="hel-card-body" hidden><div class="hel-diff"><div class="hel-diff-lines" role="list" aria-label="Changed lines"><div class="hel-diff-line is-removed" role="listitem"><span class="hel-diff-sign">−</span><span class="hel-diff-text">export const cache = new Map();</span></div></div></div></div><div class="hel-card-footer" hidden></div></div>
+<div class="hel-card is-compact hel-disclosure"><div class="hel-card-head" role="button" tabindex="0" aria-expanded="false"><div class="hel-disclosure-lead"><span role="img" aria-label="New" title="New"><svg class="svg-icon lucide-file-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg></span></div><div class="hel-disclosure-heading"><div class="hel-card-title" title="src/trips/save-trip.test.ts">src/trips/save-trip.test.ts</div><div class="hel-disclosure-summary">+38</div></div></div><div class="hel-disclosure-peek"></div><div class="hel-card-body" hidden><div class="hel-diff"><div class="hel-diff-lines" role="list" aria-label="Changed lines"><div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign">+</span><span class="hel-diff-text">test('saves three days ahead', async () => {</span></div></div></div></div><div class="hel-card-footer" hidden></div></div>
+</div>
+<script>
+for (const card of document.querySelectorAll('.hel-disclosure')) card.querySelector('.hel-card-head').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  const open = card.classList.toggle('is-open');
+  card.querySelector('.hel-card-body').hidden = !open;
+  card.querySelector('.hel-card-head').setAttribute('aria-expanded', String(open));
+});
+</script>
+```
+
+Look at the line under the counts, and hover the icon at the end of the first two rows.
+
+```mockup
+title: In a side panel
+width: 380
+height: 560
+<style>
+.ch{display:flex;flex-direction:column;gap:var(--size-4-2);padding:var(--size-4-3)}
+.top{display:flex;align-items:center;gap:var(--size-4-2)}.top select{flex:0 1 auto;min-width:0;text-overflow:ellipsis}.top .hel-button{flex:none;margin-inline-start:auto}
+.sum{display:flex;gap:var(--size-4-3);color:var(--text-muted);font-size:var(--font-ui-small);white-space:nowrap}
+.also{display:flex;align-items:flex-start;gap:var(--size-4-1);font-size:var(--font-ui-small)}.also svg{flex:none;width:var(--icon-s);height:var(--icon-s);color:var(--icon-color)}
+.ch .hel-disclosure-lead span{display:inline-flex;color:var(--icon-color)}.ch .hel-disclosure-lead svg{width:var(--icon-s);height:var(--icon-s)}
+.ch .hel-card-title{font-weight:var(--font-normal)}
+.ch .hel-card-head>.hel-disclosure-heading{flex-wrap:nowrap}.ch .hel-card-head .hel-disclosure-summary{display:block;flex:none;margin-inline-start:auto}
+.ch .hel-diff{font-family:var(--font-monospace)}
+</style><div class="ch"><div class="top"><select class="hel-select dropdown is-compact" aria-label="Copy of the project" title="TRIPS-31: Save maps for use without a signal"><option>TRIPS-31: Save maps for use without a signal</option><option>TRIPS-28: Packing list on the phone</option><option>This project: not committed</option></select><button class="hel-button clickable-icon is-icon" aria-label="Read again" title="Read again"><svg class="svg-icon lucide-refresh-cw" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button></div>
+<div class="sum"><span>4 files</span><span>+46 −57</span><span>2 commits</span></div>
+<div class="also"><svg class="svg-icon lucide-git-compare" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg><span>2 files are also changed in TRIPS-28 and in this project</span></div>
+<div class="hel-card is-compact hel-disclosure is-open"><div class="hel-card-head" role="button" tabindex="0" aria-expanded="true"><div class="hel-disclosure-lead"><span role="img" aria-label="Changed" title="Changed"><svg class="svg-icon lucide-file-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg></span></div><div class="hel-disclosure-heading"><div class="hel-card-title" title="src/trips/save-trip.ts">src/trips/save-trip.ts</div><div class="hel-disclosure-summary">+2 −1</div></div><button class="hel-button clickable-icon is-icon" aria-label="Also changed in TRIPS-28: Packing list on the phone" title="Also changed in TRIPS-28: Packing list on the phone"><svg class="svg-icon lucide-git-compare" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg></button></div><div class="hel-disclosure-peek"></div><div class="hel-card-body"><div class="hel-diff"><div class="hel-diff-lines" role="list" aria-label="Changed lines"><div class="hel-diff-gap" role="listitem">7 lines not changed</div><div class="hel-diff-line is-same" role="listitem"><span class="hel-diff-sign"></span><span class="hel-diff-text">  for (const stop of stops) {</span></div><div class="hel-diff-line is-removed" role="listitem"><span class="hel-diff-sign">−</span><span class="hel-diff-text">    const tiles = await mapTiles(stop.place, { zoom: 12 });</span></div><div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign">+</span><span class="hel-diff-text">    const tiles = await mapTiles(stop.place, { zoom: 14 });</span></div><div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign">+</span><span class="hel-diff-text">    if (!tiles.length) continue;</span></div></div></div></div><div class="hel-card-footer" hidden></div></div>
+<div class="hel-card is-compact hel-disclosure"><div class="hel-card-head" role="button" tabindex="0" aria-expanded="false"><div class="hel-disclosure-lead"><span role="img" aria-label="Changed" title="Changed"><svg class="svg-icon lucide-file-pen" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg></span></div><div class="hel-disclosure-heading"><div class="hel-card-title" title="docs/offline.md">docs/offline.md</div><div class="hel-disclosure-summary">+6 −2</div></div><button class="hel-button clickable-icon is-icon" aria-label="Also changed in this project, not committed" title="Also changed in this project, not committed"><svg class="svg-icon lucide-git-compare" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg></button></div><div class="hel-disclosure-peek"></div><div class="hel-card-body" hidden><div class="hel-diff"><div class="hel-diff-lines" role="list" aria-label="Changed lines"><div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign">+</span><span class="hel-diff-text">Maps are saved for the next three days.</span></div></div></div></div><div class="hel-card-footer" hidden></div></div>
+<div class="hel-card is-compact hel-disclosure"><div class="hel-card-head" role="button" tabindex="0" aria-expanded="false"><div class="hel-disclosure-lead"><span role="img" aria-label="Deleted" title="Deleted"><svg class="svg-icon lucide-file-minus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/></svg></span></div><div class="hel-disclosure-heading"><div class="hel-card-title" title="src/trips/old-cache.ts">src/trips/old-cache.ts</div><div class="hel-disclosure-summary">−54</div></div></div><div class="hel-disclosure-peek"></div><div class="hel-card-body" hidden><div class="hel-diff"><div class="hel-diff-lines" role="list" aria-label="Changed lines"><div class="hel-diff-line is-removed" role="listitem"><span class="hel-diff-sign">−</span><span class="hel-diff-text">export const cache = new Map();</span></div></div></div></div><div class="hel-card-footer" hidden></div></div>
+<div class="hel-card is-compact hel-disclosure"><div class="hel-card-head" role="button" tabindex="0" aria-expanded="false"><div class="hel-disclosure-lead"><span role="img" aria-label="New" title="New"><svg class="svg-icon lucide-file-plus" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg></span></div><div class="hel-disclosure-heading"><div class="hel-card-title" title="src/trips/save-trip.test.ts">src/trips/save-trip.test.ts</div><div class="hel-disclosure-summary">+38</div></div></div><div class="hel-disclosure-peek"></div><div class="hel-card-body" hidden><div class="hel-diff"><div class="hel-diff-lines" role="list" aria-label="Changed lines"><div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign">+</span><span class="hel-diff-text">test('saves three days ahead', async () => {</span></div></div></div></div><div class="hel-card-footer" hidden></div></div>
+</div>
+<script>
+for (const card of document.querySelectorAll('.hel-disclosure')) card.querySelector('.hel-card-head').addEventListener('click', (e) => {
+  if (e.target.closest('button')) return;
+  const open = card.classList.toggle('is-open');
+  card.querySelector('.hel-card-body').hidden = !open;
+  card.querySelector('.hel-card-head').setAttribute('aria-expanded', String(open));
+});
+</script>
+```
+
+The same view, narrow. The icon stays in sight and the path is cut.
+
+## Decisions to lock
+
+| Decision | Choice | Instead of |
+| --- | --- | --- |
+| Placement | In the Changes view, on the file's row | A view of its own, or a notice for every shared file |
+| Icon or text | An icon with a tooltip on the row, one line of text at the top | A coloured badge: sharing a file is often fine |
+| Words | "Also changed in" | "Conflict": git joins many such changes by itself |
+| What is compared | Copies of tickets that are not finished, and what is not committed in the project | Every old worktree: finished ones would mark nearly everything |
+| Changed in several places | The icon opens a menu with one row for each | One icon for each |
+| Nothing shared | No line and no icons: the view looks as it does now | "No shared files" |
+| One copy cannot be read | It is left out, and the top line says "1 copy could not be checked" | An error in place of the changes |
+
+## Where it is built
+
+In this repository, in the plugin `catalog/plugins/changes`. No new API is needed. Checked in the code:
+
+- `listCopies` (`src/copies.ts`) lists the worktrees, and `readChanges` (`src/changes.ts`) reads the files changed in one, committed or not.
+- `ticketsOf` and `isClosed` (`catalog/plugins/worktrees/src/sort.ts`) tell which ticket a worktree is of and whether it is finished.
+- The picked copy is already the view's state (`src/view.ts`), so Back and Forward work. The file to open there is new state.
+- Asking git for one copy's changed files took about 0.04 seconds here, and only open tickets are asked.
+
+The main risk is a false mark. Tasks of one initiative start from a shared branch, so each holds work the others landed there. A file counts only when both copies changed it since the point where the two parted.
+
+## Not in the first version
+
+Saying whether the same lines are changed, a warning while an agent works, marks on the queue board, telling both sessions by itself, and other computers.

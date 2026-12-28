@@ -13,6 +13,17 @@ The view does not follow the files by itself: click the arrows at the top right 
 
 It never commits, undoes or changes a file, also not git's own index. It asks for the `shell` permission to run `git`, on this computer only. Titles come from Helenite's **Work queue** plugin, and it works without it.
 
+## Files that are changed elsewhere too
+
+A file that another open ticket is changing, or that you changed in the project and did not commit, has an icon at the end of its row. Hover it to see where. These files come first, and a line above the files says how many there are and in which tickets.
+
+Click the icon to see the other copy's changes with the same file open. When the file is changed in several places, a menu asks which one. Back returns. It only shows that both change the file: git joins many such changes by itself.
+
+- Compared are the worktrees of tickets that are not finished and the project itself, not other worktrees of the same ticket. Without the Work queue plugin only the project is compared.
+- A file counts when both copies changed it since the last commit they share, so work that both got from the main branch, or from the branch of one initiative, does not count.
+- A renamed file is found by its old and its new name.
+- A copy that cannot be read is left out, and the line says how many were.
+
 ## Comment on a line
 
 In a worktree whose ticket is still open you can say what is wrong with a line, and send all your comments to the ticket's session at once.
@@ -38,4 +49,4 @@ A session's details compare the same way but leave out new files that were never
 
 ## Development
 
-`src/copies.ts` lists the copies, `src/changes.ts` reads the files and one file's lines with git, `src/lines.ts` turns git's output into the lines `ui.diff` draws, `src/view.ts` draws, `src/comments.ts` finds a comment's line, writes the message and keeps what is not sent (in the plugin's `data.json`, by worktree), and `src/notes.ts` draws the comments of one file. Running git, listing worktrees and reading tickets come from the Worktrees plugin (`../worktrees/src`) and are built into this one. A file's lines are read only when it is opened, and 200 files are drawn at a time. The tests make real repositories in a temporary folder.
+`src/copies.ts` lists the copies, `src/changes.ts` reads the files and one file's lines with git, `src/lines.ts` turns git's output into the lines `ui.diff` draws, `src/view.ts` draws, `src/comments.ts` finds a comment's line, writes the message and keeps what is not sent (in the plugin's `data.json`, by worktree), and `src/notes.ts` draws the comments of one file. `src/shared.ts` finds the files that other copies change too, `src/check.ts` runs that check one at a time, and `src/elsewhere.ts` draws its line and icons. The files wait at most 0.3 seconds for the check; a slower one marks them when it is done. Running git, listing worktrees and reading tickets come from the Worktrees plugin (`../worktrees/src`) and are built into this one. A file's lines are read only when it is opened, and 200 files are drawn at a time. The tests make real repositories in a temporary folder.

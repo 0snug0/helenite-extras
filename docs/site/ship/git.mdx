@@ -65,6 +65,15 @@ The icon before a file says whether it is new, changed, deleted or renamed. File
 
 The list does not update while an agent works. Click **Read again** at the top right. Back and Forward go between the copies you picked.
 
+### See which files are changed elsewhere too
+
+A file that another open ticket is changing has an icon at the end of its row, and so has one you changed in the project and did not commit. You see where two tickets meet while they still run, not when a merge is refused. These files come first, and a line above them names the tickets.
+
+- Hover the icon to see where else the file is changed.
+- Click it to open that copy's changes at the same file. Back returns.
+
+It does not mean there is a conflict: git joins many such changes by itself. To act on it, comment on a line for the ticket's session.
+
 ### Comment on a line
 
 In the worktree of a ticket that is not finished, you can comment on lines and send all the comments to the ticket's session at once.
