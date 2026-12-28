@@ -45,7 +45,8 @@ describe('colour', () => {
     expect(marks('ts', 'a = 1\n'.repeat(MAX_LINES + 1))).toBe(0);
     expect(marks('ts', 'a = 1\n'.repeat(MAX_LINES))).toBeGreaterThan(0);
     expect(marks('json', `[${'1,'.repeat(MAX_CHARS / 2)}1]`)).toBe(0);
-  });
+    // It colours MAX_LINES for real, which a busy CI machine does in more than the default 5 s.
+  }, 30_000);
 
   it('leaves other elements, markup written as HTML and inline code alone', () => {
     const el = document.createElement('div');

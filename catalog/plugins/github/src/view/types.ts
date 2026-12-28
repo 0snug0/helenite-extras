@@ -11,4 +11,6 @@ export interface ScreenEnv {
   /** Marks an element as a scroll area whose position survives a redraw and Back. */
   scrollArea(el: HTMLElement, name: string): void;
   retry(): void;
+  /** What was opened on this screen, kept across a redraw and across Back: a key, and how much of it was drawn. */
+  kept: Map<string, number>;
 }

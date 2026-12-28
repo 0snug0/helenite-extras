@@ -1,10 +1,13 @@
-// The two columns of the detail view: the side rail (facts, checks, files) and the main content (description, comments).
+// The two columns of the detail view: the side rail (facts, checks) and the main content (description, files, comments).
 import { ui } from 'helenite';
 import type { Markdown } from '../markdown';
 import type { CommitDetail, PullDetail } from '../parse';
 import { ago, checkTone } from '../context';
+import type { ScreenEnv } from '../view/types';
+import { drawFiles } from './files';
 
-export function renderPullBody(side: HTMLElement, main: HTMLElement, pr: PullDetail, md: Markdown): void {
+export function renderPullBody(side: HTMLElement, main: HTMLElement, pr: PullDetail, env: ScreenEnv): void {
+  const { md } = env;
   ui.keyValue(side, [
     { key: 'Changes', value: `+${pr.additions} −${pr.deletions}` },
     { key: 'Files', value: `${pr.changedFiles}` },
@@ -19,6 +22,8 @@ export function renderPullBody(side: HTMLElement, main: HTMLElement, pr: PullDet
 
   ui.sectionHeading(main, { title: 'Description', level: 3 });
   md(main.createDiv({ cls: 'github-md' }), pr.body.trim() || 'No description.');
+
+  drawFiles(main, pr, env);
 
   ui.sectionHeading(main, { title: 'Comments', level: 3, extra: `${pr.comments.length}` });
   if (!pr.comments.length) return void ui.emptyState(main, 'No comments yet.', { variant: 'inline' });

@@ -68,8 +68,8 @@ A right-click in a web page starts with what fits the thing you clicked:
 
 | Right-click on | Lines |
 | --- | --- |
-| A link | **Open link in new tab** (behind this one), **Open link in new window**, **Copy link address** |
-| A picture | **Open image in new tab** (behind this one), **Copy image address** |
+| A link | **Open link in new tab** (behind this one), **Open link in new window**, **Save link as…**, **Copy link address** |
+| A picture | **Open image in new tab** (behind this one), **Save image** (only while [downloads do not ask](#download-files)), **Save image as…**, **Copy image address** |
 | Selected text | **Copy**, **Search the web for “…”** |
 | A text box | **Cut**, **Copy**, **Paste** |
 
@@ -93,6 +93,18 @@ If the page cannot be read within 3 seconds, the session or ticket gets the titl
 <Frame caption="A browser tab's right-click menu.">
   <img src="/images/ship/browser-menu.png" alt="The menu with Pin, Move to new window, Close, New ticket about this and Start a session about this" />
 </Frame>
+
+## Download files
+
+A download opens the system's save dialog. To skip it, turn off **Ask where to save downloads** in [Browser settings](/ship/browser-settings). A project can set its own.
+
+With it off, a download goes straight to your Downloads folder, and a notice says so, with **Show** to find the file. Nothing is overwritten: a name already there gets ` (1)`, ` (2)` and so on. To choose the place once, hold `Option` (`Alt` on Windows and Linux) as you click, or use **Save image as…** or **Save link as…** in the right-click menu.
+
+<Warning>
+With the setting off, any page in a tab, including one an agent is driving, can put a file in your Downloads folder without you confirming it.
+</Warning>
+
+A project app's own "save file" always asks.
 
 ## Bookmark and save pages
 

@@ -16,7 +16,15 @@ export function drawItem(el: HTMLElement, item: Item, env: ScreenEnv): void {
     split.addClass('is-compact');
     const main = split.createDiv({ cls: 'github-main' });
     drawHead(main, item);
-    const fold = ui.disclosure(main, { title: 'Facts and checks' });
+    const fold = ui.disclosure(main, {
+      title: 'Facts and checks',
+      open: env.kept.has('facts'),
+      onToggle: (open) => {
+        fold.setOpen(open);
+        if (open) env.kept.set('facts', 1);
+        else env.kept.delete('facts');
+      },
+    });
     fill(fold.body, main.createDiv(), item, env);
     env.scrollArea(main, 'main');
     return;
@@ -30,7 +38,7 @@ export function drawItem(el: HTMLElement, item: Item, env: ScreenEnv): void {
 }
 
 function fill(side: HTMLElement, main: HTMLElement, item: Item, env: ScreenEnv): void {
-  if (item.kind === 'pull') renderPullBody(side, main, item.data, env.md);
+  if (item.kind === 'pull') renderPullBody(side, main, item.data, env);
   else renderCommitBody(side, main, item.data, env.md);
 }
 
