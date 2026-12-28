@@ -77,9 +77,9 @@ export class FormScreen {
       const wrong = d.newProject ? newProject?.check(d.project) : null;
       if (wrong) return idError?.(wrong);
       if (d.newProject && list.some((p) => p.id === d.project)) return idError?.('You have a project with this name. Pick it above.');
-      for (const { x, input, row } of fields) {
+      for (const { x, wrong } of fields) {
         const no = x.check(d.extra[x.id] ?? '');
-        if (no) return row.setError(no), input().focus();
+        if (no) return wrong(no);
       }
       let others: string[] = [];
       if (source.kind === 'app' && this.named) {
@@ -95,22 +95,22 @@ export class FormScreen {
     });
   }
 
-  /** A row only this provider asks: text, or a list to pick from. */
+  /** A row only this provider asks: text, or a list to pick from. `wrong` says so at the row and goes there. */
   private extra(form: HTMLElement, s: Screen, provider: Provider, x: ExtraField) {
     const d = this.draft;
-    const row = ui.field(form, { label: x.label, hint: x.hint, fill: true });
-    const set = (v: string) => ((d.extra = { ...d.extra, [x.id]: v }), row.setError(null));
+    const set = (v: string) => (d.extra = { ...d.extra, [x.id]: v });
     if (!x.options) {
-      const input = ui.textInput(row.control, { value: d.extra[x.id] ?? '', placeholder: x.placeholder, onInput: (v) => set(v.trim()) });
-      return { x, row, input: () => input };
+      const row = ui.field(form, { label: x.label, hint: x.hint, fill: true });
+      const input = ui.textInput(row.control, { value: d.extra[x.id] ?? '', placeholder: x.placeholder, onInput: (v) => (set(v.trim()), row.setError(null)) });
+      return { x, wrong: (m: string) => (row.setError(m), input.focus()) };
     }
     const got = s.load(`options:${provider.id}:${x.id}`, () => x.options!());
     const all = got.state === 'ready' ? got.value : [];
     if (got.state === 'ready' && !all.some((o) => o.id === d.extra[x.id])) delete d.extra[x.id];
-    const drop = ui.dropdown(row.control, { label: x.label, options: [{ value: '', text: got.state === 'loading' ? 'Reading…' : x.placeholder }, ...all.map((o) => ({ value: o.id, text: o.name }))], value: d.extra[x.id] ?? '', onChange: set });
+    const row = new Setting(form).setName(x.label).setDesc(got.state === 'failed' ? got.error : x.hint);
+    const drop = ui.dropdown(row.controlEl, { label: x.label, options: [{ value: '', text: got.state === 'loading' ? 'Reading…' : x.placeholder }, ...all.map((o) => ({ value: o.id, text: o.name }))], value: d.extra[x.id] ?? '', onChange: (v) => (set(v), s.redraw()) });
     drop.el.dataset.deployFocus = x.id;
-    if (got.state === 'failed') row.setError(got.error);
-    return { x, row, input: () => drop.el };
+    return { x, wrong: (m: string) => (row.setDesc(m), row.descEl.addClass('mod-warning'), drop.el.focus()) };
   }
 
   private people(form: HTMLElement, s: Screen, source: Source, provider: Provider, account: string): (m: string) => void {
