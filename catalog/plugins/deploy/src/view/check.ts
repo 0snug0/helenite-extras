@@ -19,7 +19,7 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
   }
   const { account } = tool.value;
   const isApp = source.kind === 'app';
-  const request: Request = { source, provider: d.provider, account, project: d.project, newProject: d.newProject, people: isApp ? [account.toLowerCase(), ...d.others] : null };
+  const request: Request = { source, provider: d.provider, account, project: d.project, newProject: d.newProject, extra: d.extra, people: isApp ? [account.toLowerCase(), ...d.others] : null };
   const got = s.load('check', () => s.deploys.check(request));
   if (got.state === 'loading') return void ui.loadingState(body, 'Checking…');
   if (got.state === 'failed') return void ui.errorState(body, got.error, () => (s.forget(), s.redraw()));
@@ -28,10 +28,12 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
   const box = body.createDiv({ cls: 'deploy-form' });
   ui.keyValue(box, [
     { key: 'What', value: source.name },
-    { key: 'Where', value: `${provider.name}, project ${d.project}` },
+    { key: 'Where', value: provider.newProject ? `${provider.name}, project ${d.project}` : provider.name },
+    ...provider.form.fields.map((f) => ({ key: f.label, value: d.extra[f.id] || f.empty })),
     { key: 'Signed in as', value: account },
     { key: 'Who can open it', value: request.people ? request.people.join(', ') : 'Anyone' },
   ]);
+  for (const f of c.first ?? []) ui.callout(box, { tone: 'danger', text: f.text, action: { variant: 'icon', icon: 'arrow-up-right', label: 'Open the page', onClick: () => s.host.openUrl(f.url) } });
   for (const cost of c.costs) ui.callout(box, { tone: 'warning', text: cost });
   ui.sectionHeading(box, { title: 'What is made', level: 3 });
   list(box, c.creates);
@@ -40,10 +42,12 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
     const extra = [...(c.data ? ['its saved data'] : []), ...(c.settings ? ['its settings'] : [])];
     fold(box, `${count(c.notes.length, 'note')}${extra.length ? `, ${extra.join(' and ')}` : ''}`, 'Only for these people', c.notes);
   }
-  fold(box, `${count(c.files.length, 'file')}, ${sizeText(c.files.reduce((n, f) => n + f.size, 0))}`, 'Anyone can download', c.files.map((f) => `${f.path}, ${sizeText(f.size)}`));
+  fold(box, `${count(c.files.length, 'file')}, ${sizeText(c.files.reduce((n, f) => n + f.size, 0))}`, isApp ? provider.form.files : 'Anyone can download', c.files.map((f) => `${f.path}, ${sizeText(f.size)}`));
   for (const fact of c.facts) box.createDiv({ cls: 'deploy-fact', text: fact });
   const end = ui.toolbar(box);
   end.addClass('deploy-end');
+  // Something has to be set up first: look again when it is.
+  if (c.first?.length) return void ui.button(end, { text: 'Check again', variant: 'primary', onClick: () => (s.forget(), s.redraw()) });
   const b = ui.button(end, { text: 'Put online', variant: 'primary', onClick: () => {
     b.setDisabled(true);
     sent();

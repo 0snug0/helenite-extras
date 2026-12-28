@@ -27,12 +27,10 @@ export interface WebDb {
   unstore(key: string): Promise<void>;
 }
 
-/** What the page itself carries, which anyone can read: no note, setting or person. */
+/** What the page itself carries, which anyone can read: no note, setting or person. A provider adds its own (firebase.ts). */
 export interface PageConfig {
   app: string;
   title: string;
   entry: string;
   icons: Record<string, unknown>;
-  database: string;
-  firebase: Record<string, string>;
 }

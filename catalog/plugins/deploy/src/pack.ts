@@ -41,7 +41,7 @@ const NOT_SERVED = /^(package(-lock)?\.json|tsconfig.*\.json|helenite\.json)$|\.
 const SECRET = /(^|\/)[^/]*(\.creds[^/]*|\.pem|\.key|\.p12|\.pfx)$|(^|\/)(credentials|secrets?|service-?account[^/]*)\.json$/i;
 /** Names the page itself uses. */
 const WRITTEN = ['index.html', 'web.js', 'helenite.css'];
-/** Firebase answers everything under `__` itself. */
+/** Firebase answers everything under `__` itself; on Cloudflare the Worker answers `/__deploy/`. */
 const RESERVED = /^__/;
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);

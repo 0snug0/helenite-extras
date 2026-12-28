@@ -4,15 +4,15 @@ import { Setting } from 'obsidian';
 import { ui } from 'helenite';
 import { parseEmails, type Draft } from '../nav';
 import type { Source } from '../pack';
-import { PROVIDERS } from '../providers';
-import { drawFix, providerState } from './providers';
+import type { Provider } from '../providers/types';
+import { drawFixHere, providerState } from './providers';
 import type { Screen } from './view';
 
 const NEW = ' new';
 
 export class FormScreen {
   /** What is picked. Kept while the view is open, so Back finds it. */
-  draft: Draft = { folder: '', provider: '', project: '', newProject: false, others: [] };
+  draft: Draft = { folder: '', provider: '', project: '', newProject: false, extra: {}, others: [] };
   private named = false;
   private typed: string | null = null;
 
@@ -22,7 +22,7 @@ export class FormScreen {
     if (!all.length) return void ui.emptyState(body, 'This project has no app or site to put online.');
     const source = all.find((x) => x.folder === d.folder) ?? all[0]!;
     d.folder = source.folder;
-    const fits = PROVIDERS.filter((p) => p.kinds.includes(source.kind));
+    const fits = s.deploys.providers.filter((p) => p.kinds.includes(source.kind));
     const provider = fits.find((p) => p.id === d.provider) ?? fits[0]!;
     d.provider = provider.id;
     const form = body.createDiv({ cls: 'deploy-form' });
@@ -41,9 +41,9 @@ export class FormScreen {
     const state = providerState(s, provider.id);
     const ready = state.state === 'ready' && state.value.state === 'ready' ? state.value : null;
     const hint = ready ? `Signed in as ${ready.account}` : state.state === 'loading' ? 'Checking your sign-in…' : 'Not ready on this computer';
-    pick('Where', hint, fits.map((p) => ({ value: p.id, text: p.name })), provider.id, (v) => Object.assign(d, { provider: v, project: '', newProject: false }));
+    pick('Where', hint, fits.map((p) => ({ value: p.id, text: p.name })), provider.id, (v) => Object.assign(d, { provider: v, project: '', newProject: false, extra: {} }));
     if (!ready) {
-      if (state.state === 'ready') drawFix(form.createDiv({ cls: 'deploy-fix' }), s, provider.id, state.value);
+      if (state.state === 'ready') drawFixHere(form.createDiv({ cls: 'deploy-fix' }), s, provider.id, state.value);
       if (state.state !== 'loading') this.end(form, 'Check again', () => (s.forget(), s.redraw()));
       return;
     }
@@ -55,9 +55,11 @@ export class FormScreen {
     }
     if (projects.state === 'loading') return void ui.loadingState(form, 'Reading your projects…');
     const list = projects.value;
-    if (!d.newProject && !list.some((p) => p.id === d.project)) Object.assign(d, list[0] ? { project: list[0].id } : { project: '', newProject: true });
+    const { newProject } = provider;
+    if (!d.newProject && !list.some((p) => p.id === d.project)) Object.assign(d, list[0] ? { project: list[0].id } : { project: '', newProject: !!newProject });
     if (d.newProject && !d.project) d.project = `helenite-${randomBytes(3).toString('hex')}`;
-    pick('Project', `Your ${provider.name} project`, [...list.map((p) => ({ value: p.id, text: p.name === p.id ? p.id : `${p.name} (${p.id})` })), { value: NEW, text: 'Create a new project' }], d.newProject ? NEW : d.project,
+    const { label: projectLabel, hint: projectHint } = provider.form.project;
+    if (newProject || list.length > 1) pick(projectLabel, projectHint, [...list.map((p) => ({ value: p.id, text: p.name === p.id ? p.id : `${p.name} (${p.id})` })), ...(newProject ? [{ value: NEW, text: 'Create a new project' }] : [])], d.newProject ? NEW : d.project,
       (v) => Object.assign(d, v === NEW ? { project: '', newProject: true } : { project: v, newProject: false }));
     let idError: ((m: string | null) => void) | null = null;
     if (d.newProject) {
@@ -66,10 +68,21 @@ export class FormScreen {
       idError = (m) => f.setError(m);
     }
 
-    const peopleError = this.people(form, s, source, provider.signInHint, ready.account);
+    const fields = provider.form.fields.map((x) => {
+      const row = ui.field(form, { label: x.label, hint: x.hint, fill: true });
+      const input = ui.textInput(row.control, { value: d.extra[x.id] ?? '', placeholder: x.placeholder, onInput: (v) => ((d.extra = { ...d.extra, [x.id]: v.trim() }), row.setError(null)) });
+      return { x, input, row };
+    });
+
+    const peopleError = this.people(form, s, source, provider, ready.account);
     this.end(form, 'Check', () => {
-      if (d.newProject && !provider.validProjectId(d.project)) return idError?.('Use 6 to 30 lower-case letters, digits and hyphens, starting with a letter.');
+      const wrong = d.newProject ? newProject?.check(d.project) : null;
+      if (wrong) return idError?.(wrong);
       if (d.newProject && list.some((p) => p.id === d.project)) return idError?.('You have a project with this name. Pick it above.');
+      for (const { x, input, row } of fields) {
+        const no = x.check(d.extra[x.id] ?? '');
+        if (no) return row.setError(no), input.focus();
+      }
       let others: string[] = [];
       if (source.kind === 'app' && this.named) {
         try {
@@ -84,15 +97,15 @@ export class FormScreen {
     });
   }
 
-  private people(form: HTMLElement, s: Screen, source: Source, hint: string, account: string): (m: string) => void {
+  private people(form: HTMLElement, s: Screen, source: Source, provider: Provider, account: string): (m: string) => void {
     const isApp = source.kind === 'app';
     if (this.draft.others.length && this.typed === null) this.named = true;
-    const row = new Setting(form).setName('Who can open it').setDesc(isApp ? hint : 'A site has no notes, and no sign-in');
+    const row = new Setting(form).setName('Who can open it').setDesc(isApp ? provider.form.signIn : 'A site has no notes, and no sign-in');
     const options = isApp ? [{ value: 'me', text: 'Only me' }, { value: 'named', text: 'People I name' }] : [{ value: 'anyone', text: 'Anyone' }];
     const drop = ui.dropdown(row.controlEl, { label: 'Who can open it', options, value: isApp ? (this.named ? 'named' : 'me') : 'anyone', onChange: (v) => ((this.named = v === 'named'), s.redraw()) });
     drop.el.dataset.deployFocus = 'who';
     if (!isApp || !this.named) return () => {};
-    const e = ui.field(form, { label: 'Their Google emails', hint: `Separated by commas. ${account} can always open it.`, fill: true });
+    const e = ui.field(form, { label: provider.form.emails, hint: `Separated by commas. ${account} can always open it.`, fill: true });
     ui.textInput(e.control, { value: this.typed ?? this.draft.others.join(', '), placeholder: 'ana@example.com, sam@example.com', onInput: (v) => ((this.typed = v), e.setError(null)) });
     return (m) => e.setError(m);
   }

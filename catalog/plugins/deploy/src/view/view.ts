@@ -4,6 +4,7 @@ import { ui } from 'helenite';
 import type { Deploys } from '../deploys';
 import { parseState, VIEW_DEPLOY, type DeployState } from '../nav';
 import type { Online } from '../providers/types';
+import { drawAgents } from './agents';
 import { drawCheck } from './check';
 import { FormScreen } from './form';
 import { drawOnline } from './online';
@@ -17,6 +18,10 @@ export interface ViewHost {
   readonly trouble: Map<string, string>;
   openUrl(url: string): void;
   copy(text: string): void;
+  /** The page of Settings where plugins are turned on. */
+  openSettings(): void;
+  /** The form that adds an account of this type, or changes the only one. True when it was saved. */
+  connect(type: string, name: string): Promise<boolean>;
   update(o: Online): Promise<void>;
   bringBack(o: Online): Promise<void>;
   choosePeople(o: Online): Promise<void>;
@@ -120,13 +125,14 @@ export class DeployView extends ItemView {
       again.el.dataset.deployFocus = 'refresh';
       const put = ui.button(bar, { variant: 'icon', icon: 'plus', label: 'Put online', disabled: !deploys, onClick: () => go({ screen: 'new' }) });
       put.el.dataset.deployFocus = 'new';
-    } else bar.createEl('b', { cls: 'deploy-title', text: screen === 'new' ? 'Put online' : 'Check' });
+    } else bar.createEl('b', { cls: 'deploy-title', text: state.screen === 'agents' ? (deploys?.providers.find((p) => p.id === state.provider)?.agents?.title ?? 'Agents') : screen === 'new' ? 'Put online' : 'Check' });
 
     const body = (this.body = el.createDiv({ cls: 'deploy-body' }));
     if (!deploys) return void ui.errorState(body, this.host.broken, () => void this.host.refresh(), { variant: 'pane' });
     const s: Screen = { host: this.host, deploys, compact, go, forget, redraw: () => this.draw(), load: (k, g) => this.once(k, g) };
     if (state.screen === 'online') drawOnline(body, s);
     else if (state.screen === 'providers') drawProviders(body, s);
+    else if (state.screen === 'agents') drawAgents(body, s, state.provider);
     else if (state.screen === 'check') drawCheck(body, s, state.draft, () => (this.form = new FormScreen()));
     else this.form.draw(body, s);
     body.scrollTop = this.scrolls.get(screen) ?? 0;

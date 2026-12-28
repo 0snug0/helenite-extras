@@ -1,13 +1,14 @@
 // Firebase: the pages on Hosting, notes and saved data in Firestore, sign-in with Google.
 import fs from 'node:fs';
 import path from 'node:path';
-import { randomBytes } from 'node:crypto';
+import script from 'page:firebase.js';
 import { hash } from '../local';
 import { writeFiles } from '../pack';
 import { ToolError } from '../run';
 import type { OnlineNote } from '../sync';
 import { FirebaseTool, signedIn, str, strs, TOOL, type Doc } from './firebase-tool';
 import { DATABASE, MAX_TEXT, RULES, RULES_VERSION } from './firebase-rules';
+import { slugId } from './slug';
 import type { Online, Plan, Provider, Session, Setup } from './types';
 
 const WEB_APP = 'Helenite apps';
@@ -164,7 +165,7 @@ class FirebaseSession implements Session {
       await this.googleSignIn(web);
     }
     step('Uploading the pages…');
-    const files = o.build(web && { app: this.record.id, database: DATABASE, firebase: web });
+    const files = o.build(web && { database: DATABASE, firebase: web });
     if (!this.record.made.site) {
       const sites = (await this.tool.command<{ sites?: { name: string }[] }>(['hosting:sites:list']))?.sites ?? [];
       // The name has a random part and was saved before it was made: one that is there was made by a try that stopped.
@@ -226,7 +227,14 @@ export const firebase: Provider = {
   kinds: ['app', 'site'],
   install: 'npm install -g firebase-tools',
   signIn: `${TOOL} login`,
-  signInHint: 'They sign in with Google',
+  script,
+  form: {
+    signIn: 'They sign in with Google',
+    emails: 'Their Google emails',
+    project: { label: 'Project', hint: 'Your Firebase project' },
+    files: 'Anyone can download',
+    fields: [],
+  },
 
   async state() {
     try {
@@ -248,19 +256,21 @@ export const firebase: Provider = {
     }
   },
 
-  async createProject(account, id, name) {
-    const tool = new FirebaseTool(account, null);
-    try {
-      await tool.command(['projects:create', id, '--display-name', name], 300_000);
-    } finally {
-      tool.close();
-    }
+  newProject: {
+    check: (id) => (/^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id) ? null : 'Use 6 to 30 lower-case letters, digits and hyphens, starting with a letter.'),
+    async create(account, id) {
+      const tool = new FirebaseTool(account, null);
+      try {
+        await tool.command(['projects:create', id, '--display-name', id], 300_000);
+      } finally {
+        tool.close();
+      }
+    },
   },
 
-  validProjectId: (id) => /^[a-z][a-z0-9-]{4,28}[a-z0-9]$/.test(id),
   /** At most 30 characters, and no one else's. */
-  newId: (source) => `${source.id.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 22).replace(/-+$/, '') || 'app'}-${randomBytes(3).toString('hex')}`,
-  url: (id) => `https://${id}.web.app`,
+  newId: slugId,
+  address: async ({ id }) => `https://${id}.web.app`,
   page: (record) => `${CONSOLE}/${record.project}/hosting/sites`,
 
   async plan({ account, project, newProject, source }): Promise<Plan> {

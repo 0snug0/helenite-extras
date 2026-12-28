@@ -48,7 +48,7 @@ describe('page files', () => {
 
   it('writes a page that shows the app’s name as text', () => {
     const files = appFiles(root, m());
-    const page = appPage(m(), files, { app: 'a-1', title: '</script><b>', entry: 'view.js', icons: {}, database: 'd', firebase: {} }, { script: '', styles: '' });
+    const page = appPage(m(), files, { app: 'a-1', title: '</script><b>', entry: 'view.js', icons: {} }, { script: '', styles: '' });
     const html = page.get('index.html')!.toString();
     expect(html).not.toContain('</script><b>');
     expect(html).toContain('href="/view.css"');
