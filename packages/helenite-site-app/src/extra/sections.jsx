@@ -7,6 +7,7 @@ import { Demo as ProductDemo } from "@helenite/demos";
 import * as log from "site:changelog";
 import { Part } from "../site/Part.jsx";
 import { Video } from "./Video.jsx";
+import { DOCS, buildUrl } from "./release.js";
 import { SiteContext, components, linkButton } from "../site/sections.jsx";
 import { Simulator } from "../sim/Simulator.jsx";
 
@@ -18,9 +19,11 @@ function Demo({ name }) {
 /**
  * `<Opening video title lead action href secondary secondaryHref>`: the page's opening, `ui.hero` with the intro
  * video (its address). Look A centres the hero over the video; look B puts the hero, left-aligned, beside it.
+ * While there is no public build, the `noBuild*` attributes are its two buttons instead.
  */
-function Opening({ video, title, lead, action, href, secondary, secondaryHref }) {
+function Opening({ video, title, lead, noBuild, noBuildHref, noBuildSecondary, noBuildSecondaryHref, ...props }) {
 	const site = useContext(SiteContext);
+	const { action, href, secondary, secondaryHref } = buildUrl() ? props : { action: noBuild, href: noBuildHref, secondary: noBuildSecondary, secondaryHref: noBuildSecondaryHref };
 	return (
 		<section class="hsite-opening">
 			<Part draw={(el) => {
@@ -30,6 +33,31 @@ function Opening({ video, title, lead, action, href, secondary, secondaryHref })
 			}} deps={[title, lead, action, href, secondary, secondaryHref, site]} />
 			{video && <Video src={video} label="Play the intro (54 seconds)" alt="Helenite: a reading list app beside the agent session that was started from it" />}
 		</section>
+	);
+}
+
+/** The renderer's `<Cta>`, with `noBuild` and `noBuildHref` as its button while there is no public build. */
+function Cta({ action, href, noBuild, noBuildHref, ...props }) {
+	const out = buildUrl() ? { action, href } : { action: noBuild, href: noBuildHref };
+	return <components.Cta {...props} {...out} />;
+}
+
+/**
+ * `<GetHelenite title lead noBuildLead download demo docs>`: the Get Helenite page's opening. With a public build, one
+ * button that downloads it; without one, the demo and the docs, so there is no dead Download button.
+ */
+function GetHelenite({ title, lead, noBuildLead, download, demo, docs }) {
+	const site = useContext(SiteContext);
+	const url = buildUrl();
+	return (
+		<Part draw={(el) => {
+			const h = hero(el, { title: title ?? "", lead: url ? lead : noBuildLead });
+			if (url) linkButton(h.actions, { text: download, href: url, variant: "primary" }, site);
+			else {
+				linkButton(h.actions, { text: demo, href: "/demo", variant: "primary" }, site);
+				linkButton(h.actions, { text: docs, href: DOCS }, site);
+			}
+		}} deps={[title, lead, noBuildLead, download, demo, docs, url, site]} />
 	);
 }
 
@@ -68,4 +96,4 @@ function Changelog({ Content = log.Content, entries = log.entries }) {
 	return <div class="hsite-stack hsite-changelog"><Content components={{ ...components, ...extra, p: "p" }} /></div>;
 }
 
-export const extra = { Opening, Video, Demo, Showcase, Changelog, Update, Simulator };
+export const extra = { Opening, Video, Demo, Showcase, Cta, GetHelenite, Changelog, Update, Simulator };

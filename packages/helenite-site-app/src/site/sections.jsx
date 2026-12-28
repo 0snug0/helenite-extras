@@ -67,9 +67,9 @@ function Faq({ title, children }) {
 	);
 }
 
-/** `<Question title>`: `ui.disclosure`, closed until clicked, the answer as its body. */
-function Question({ title, children }) {
-	return <Part draw={(el) => disclosure(el, { title: title ?? "" }).body} deps={[title]}><div class="hsite-text">{children}</div></Part>;
+/** `<Question title open>`: `ui.disclosure`, closed until clicked unless `open`, the answer as its body. */
+function Question({ title, open, children }) {
+	return <Part draw={(el) => disclosure(el, { title: title ?? "", open: !!open }).body} deps={[title, open]}><div class="hsite-text">{children}</div></Part>;
 }
 
 /** `<Cta title action href>`: the closing call to action, a `ui.card` that stands out, one primary button. */

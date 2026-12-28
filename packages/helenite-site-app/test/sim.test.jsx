@@ -3,6 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import mount from "../src/main.jsx";
 import { guideOf, nextOf, routeFor, screenOf } from "../src/sim/state.js";
 
+// The public build's address (`build` in content/site.json): empty as shipped.
+const release = vi.hoisted(() => ({ url: "" }));
+vi.mock("../src/extra/release.js", async (original) => ({ ...(await original()), buildUrl: () => release.url }));
+
 const flush = async (n = 8) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
 
 describe("screenOf", () => {
@@ -56,7 +60,7 @@ function fakeApi(params) {
 
 let cleanup = null;
 let root = null;
-afterEach(() => { cleanup?.(); root?.remove(); cleanup = null; });
+afterEach(() => { cleanup?.(); root?.remove(); cleanup = null; release.url = ""; });
 
 async function open(params = { page: "demo" }) {
 	const tab = fakeApi(params);
@@ -72,6 +76,25 @@ const guide = () => root.querySelector(".hsim-guide").textContent;
 const titles = () => [...root.querySelectorAll(".hsim-main .hel-list-row-title")].map((e) => e.textContent);
 
 describe("the Demo page", () => {
+	const last = () => root.querySelector(".hsim-get button");
+
+	it("ends on Read the docs while there is no public build", async () => {
+		const tab = await open({ page: "demo", stage: "built", design: "list" });
+		expect(last().textContent).toBe("Read the docs");
+		expect(last().dataset.href).toBe("/docs/");
+		last().click();
+		expect(tab.api.workspace.openApp).toHaveBeenCalledWith("helenite-docs");
+	});
+
+	it("ends on Get Helenite once there is a public build", async () => {
+		release.url = "https://example.com/Helenite.dmg";
+		const tab = await open({ page: "demo", stage: "built", design: "list" });
+		expect(last().textContent).toBe("Get Helenite");
+		last().click();
+		await flush();
+		expect(tab.current).toEqual({ page: "download" });
+	});
+
 	it("walks from the idea to the built app, reporting each step for Back and Forward", async () => {
 		const tab = await open();
 		expect(guide()).toContain("1 of 5");

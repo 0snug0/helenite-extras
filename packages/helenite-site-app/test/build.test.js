@@ -3,7 +3,7 @@
 // pages (drawn, readable without script, with the favicon and the logo) and copies the docs and library exports in
 // when they are built, and the renderer files copied from create-helenite's app-site template are still the
 // template's, so the site draws pages the way every scaffolded site does. src/App.jsx is the site's own: it adds the
-// site's sections (src/extra/) and the "Compare layout" button to the template's renderer.
+// site's sections (src/extra/) to the template's renderer.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -39,9 +39,11 @@ describe("Helenite Site builds", () => {
 		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="library\/">Library<\/a>/);
 		expect(home).toMatch(/<a class="hel-tab[^"]*"[^>]*href="docs\/">Docs<\/a>/);
 		expect(home).toContain('"apps":{"community-hub":"library/","helenite-docs":"docs/"}');
-		expect(home).toMatch(/<a class="hel-button[^"]*mod-cta"[^>]*href="download\/">/);
+		// No public build yet: the demo leads, and the bar's button is quiet.
+		expect(home).toMatch(/<a class="hel-button[^"]*mod-cta"[^>]*href="demo\/">/);
+		expect(home).toMatch(/<a class="hel-button"[^>]*href="download\/">/);
 		expect(home).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="features\/#plan">/);
-		expect(home).toContain('aria-label="Compare layout"');
+		expect(home).not.toContain('aria-label="Compare layout"');
 		expect(home.match(/<figure [^>]*class="product-demo"/g).length).toBe(4);
 		// Without script the intro's play button is a link to the file.
 		expect(home).toMatch(/<a class="hel-button[^"]*hsite-play"[^>]*href="https:\/\/0snug0\.github\.io\/helenite-extras\/intro\/helenite-intro\.mp4"/);
@@ -60,7 +62,9 @@ describe("Helenite Site builds", () => {
 		expect(changelog).toContain('<h1 class="hel-hero-title">Changelog</h1>');
 		const download = read(join(web, "download/index.html"));
 		expect(download).toContain("Not public yet");
-		expect(download).toMatch(/<a class="hel-button"[^>]*href="\.\.\/features\/">/);
+		expect(download).toMatch(/<a class="hel-button[^"]*mod-cta"[^>]*href="\.\.\/demo\/">/);
+		expect(download).toMatch(/<a class="hel-button"[^>]*href="\.\.\/docs\/">/);
+		expect(download).toContain("What do I need?");
 		expect(read(join(web, "favicon.svg"))).toBe(read(join(here, "content/favicon.svg")));
 	});
 

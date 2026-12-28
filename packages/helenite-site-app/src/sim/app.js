@@ -1,4 +1,4 @@
-// The built app: the chosen design, the ready-made requests and Get Helenite.
+// The built app: the chosen design, the ready-made requests and Get Helenite (the docs until there is a public build).
 import { drawBooks } from "./books.js";
 import { REQUESTS } from "./data.js";
 import { action, el, viewTabs } from "./dom.js";
