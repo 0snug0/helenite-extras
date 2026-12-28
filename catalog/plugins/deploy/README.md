@@ -19,7 +19,7 @@ It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Net
 3. **Check** lists the files and notes that will be sent, what will be made and what can cost money. It changes nothing.
 4. **Put online** does it. The list shows how far it is.
 
-With Firebase, if the list says people cannot sign in yet, open the settings page it links to and add the address it names. Firebase's tool cannot do that step.
+Then add the app's address to the ones Firebase signs people in on: the list names it and links to the settings page. This is needed once for each app, and Firebase's tool cannot do it. The reminder goes at the next Update.
 
 ## Put a server on Google Cloud Run
 

@@ -16,24 +16,58 @@ The Browser is a web browser inside Helenite's tabs, so a page can sit beside yo
 
 Press `Ctrl+T` (`Cmd+T` on a Mac) or run **Browser: New tab** to open a new tab. The address bar opens with the cursor in it, so you can type an address or search words at once. The tab shows your bookmarks and recent pages, or your home page if you set one. The tab's Back and Forward walk the pages you visited. The address bar takes an address or search words.
 
-Inside a page these keys act on that tab: `Cmd+L` (address bar), `Cmd+F` (find), `Cmd+R` (reload), `Cmd+[` and `Cmd+]` (back and forward).
+Inside a page these keys act on that tab: `Cmd+L` (address bar), `Cmd+F` ([find and size](#find-and-size-keys)), `Cmd+R` (reload), `Cmd+[` and `Cmd+]` (back and forward).
 
-The tab's **More options** menu and the page's right-click menu hold the page commands: **New tab**, **Bookmark this page…**, **Bookmarks…**, **Home page**, **Find in page**, **Zoom in**, **Zoom out**, **Actual size**, **Run browser action…**, **Save page as a note**, **Copy address**, **Open in default browser**, **Developer tools** and **Browser settings**.
+The tab's **More options** menu and the page's [right-click menu](#use-the-right-click-menu) hold the page commands: **New tab**, **Bookmark this page…**, **Bookmarks…**, **Home page**, **Find in page**, **Zoom in**, **Zoom out**, **Actual size**, **Run browser action…**, **Save page as a note**, **Copy address**, **Open in default browser**, **Developer tools** and **Browser settings**.
+
+## Find and size keys
+
+On Windows and Linux, read `Ctrl` for `Cmd`. These keys work with the cursor in the page or elsewhere in a Browser tab.
+
+| Keys | Do |
+| --- | --- |
+| `Cmd+F` | Find in the page |
+| `Cmd+G`, `Cmd+Shift+G` | Next and previous match |
+| `Enter`, `Shift+Enter` | The same, in the find bar |
+| `Esc` | Close the find bar and go back to the page |
+| `Cmd` `+`, `Cmd` `-`, `Cmd` `0` | Bigger, smaller, actual size |
+
+- The find bar says "2 of 3" or "No matches". An empty box says nothing.
+- Changing the size by key, pinch or menu shows a small box over the page (minus, size, plus, **Reset**) for two seconds, longer while the pointer is on it.
+- Sizes go in steps of 10%, from 30% to 300%.
+- Each site (host name) keeps its size on this computer, for all projects and all tabs on the site.
+- Inside a page the keys are fixed, and the Browser takes them before the site does. Elsewhere in the tab they are commands (**Browser: Next match**, **Browser: Zoom in** and so on), so **Settings → Hotkeys** changes them there.
 
 ## Choose where links open
 
-| Click | Opens the link |
+| On a web link | Opens it |
 | --- | --- |
-| Click | Where **Open web links in** says: a Helenite tab or your default browser |
-| `Cmd+click` | In a new Helenite Browser tab in the background, whatever the setting. You stay on the current page. |
-| `Cmd+Shift+click` | In a Browser tab in a new Helenite window |
+| Click | Where **Open web links in** says: a Helenite tab or your default browser. Inside a web page, a click follows the link. |
+| `Cmd+click` or middle click | In a new Browser tab behind the current one. You stay where you are. |
+| `Cmd+Shift+click` | In a new Browser tab that is shown |
+| `Shift+click` | In a Browser tab in a new Helenite window |
+
+The last three open in Helenite whatever the setting, from dialogs and the Settings window too. `Cmd+click` in a dialog leaves the dialog open. They work the same in web pages, notes, chats, the terminal and vault apps. In the editor, `Shift+click` extends the selection, as in any text. On Windows and Linux, use `Ctrl` for `Cmd`.
+
+Pointing at a link in a web page shows its address at the bottom left of the page. A long address is cut at the end.
 
 ## Use the right-click menu
 
-Right-click a page to get two actions above the page commands:
+A right-click in a web page starts with what fits the thing you clicked:
+
+| Right-click on | Lines |
+| --- | --- |
+| A link | **Open link in new tab** (behind this one), **Open link in new window**, **Copy link address** |
+| A picture | **Open image in new tab** (behind this one), **Copy image address** |
+| Selected text | **Copy**, **Search the web for “…”** |
+| A text box | **Cut**, **Copy**, **Paste** |
+
+Two actions follow, then the page commands:
 
 - **Open a session** starts an agent session about the page.
 - **Create a ticket** opens a new [Work Queue](/ship/queue-tickets) ticket about it.
+
+On a link, the page commands are left out. Find them in **More options**, or right-click an empty part of the page.
 
 Both pass:
 

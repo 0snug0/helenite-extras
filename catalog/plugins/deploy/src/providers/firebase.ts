@@ -58,7 +58,6 @@ class FirebaseSession implements Session {
     const marker = `${this.docs}/helenite/deploy`;
     if (!(await databases(this.tool)).some(isOurs)) {
       await this.note('database', DATABASE);
-      await this.tool.command(['firestore:databases:create', DATABASE, '--location', region().id]);
     } else {
       const made = await this.tool.getDoc(marker);
       if (!made && !this.record.made.database) throw new ToolError(`This project has a database named ${DATABASE} that this plugin did not make. Pick another project.`);
@@ -66,8 +65,10 @@ class FirebaseSession implements Session {
     }
     step('Setting who can open it…');
     this.tool.write('firestore.rules', RULES);
-    this.tool.write('firebase.json', JSON.stringify({ firestore: [{ database: DATABASE, rules: 'firestore.rules' }] }));
-    await this.tool.command(['deploy', '--only', 'firestore:rules']);
+    // This also makes a database that is not there. `firestore:databases:create` cannot in a new project, where Firestore is
+    // still off: only a deploy turns it on.
+    this.tool.write('firebase.json', JSON.stringify({ firestore: [{ database: DATABASE, location: region().id, rules: 'firestore.rules' }] }));
+    await this.tool.settled(['deploy', '--only', 'firestore:rules'], () => step('Waiting for Google to get the project ready…'));
     await this.tool.putDoc(marker, { rules: { integerValue: String(RULES_VERSION) } });
     await this.setPeople(o);
     await this.tool.putDoc(`${this.app}/config/app`, { name: str(o.name), settings: str(JSON.stringify(o.settings)), read: str(o.access.read), write: str(o.access.write) });

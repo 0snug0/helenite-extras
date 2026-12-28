@@ -11,6 +11,9 @@ export const TOOL = 'firebase';
 const OTHER_SIGN_INS = ['FIREBASE_TOKEN', 'GOOGLE_APPLICATION_CREDENTIALS', 'GCLOUD_PROJECT', 'GOOGLE_CLOUD_PROJECT', 'FIRESTORE_EMULATOR_HOST', 'FIREBASE_AUTH_EMULATOR_HOST'];
 const DOCUMENT_TOOLS = ['firebase_get_environment', ...['list_documents', 'get_document', 'update_document', 'delete_document'].map((t) => `firestore_${t}`)];
 
+/** How long to wait between tries while a new project gets ready. */
+export const settle = { ms: 10_000 };
+
 export interface Doc {
   name: string;
   fields: Record<string, any>;
@@ -66,6 +69,19 @@ export class FirebaseTool {
       return JSON.parse(out.slice(out.indexOf('{'))).result as T;
     } catch {
       throw new ToolError(`"firebase ${args[0]}" gave an answer this plugin cannot read. Its version may be too old: npm install -g firebase-tools`);
+    }
+  }
+
+  /** A command that a project made a moment ago may refuse: Google needs some minutes to let its owner in everywhere. */
+  async settled(args: string[], waiting: () => void, tries = 18): Promise<void> {
+    for (let left = tries; ; left--) {
+      try {
+        return void (await this.command(args));
+      } catch (e) {
+        if (!left || !/wait a few minutes|may take a few minutes/i.test((e as Error).message)) throw e;
+        waiting();
+        await new Promise((r) => setTimeout(r, settle.ms));
+      }
     }
   }
 
