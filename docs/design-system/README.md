@@ -24,7 +24,7 @@ That writes `packages/types/helenite.d.ts`, a `declare module 'helenite'` file. 
 import { ui, version } from 'helenite';
 ```
 
-`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowElement`, `ListRowPicture`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `DiffLine`, `DiffLineKind`, `DiffOptions`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `Pane`, `PaneRegion`, `PaneOptions`, `PaneWatch`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`.
+`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowElement`, `ListRowPicture`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `DiffLine`, `DiffLineAction`, `DiffLineKind`, `DiffOptions`, `DiffPlace`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `Pane`, `PaneRegion`, `PaneOptions`, `PaneWatch`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`.
 
 `inbox` is the embeddable Agent inbox, with its types `InboxItem`, `InboxFilter`, `InboxProvider`, `InboxKind`, `InboxMountOptions`, `InboxHandle`, `InboxOrigin`, `InboxSource`, `InboxAnswer`, `InboxRowAction` and `InboxAsk`. See [The inbox](../dev/plugins.md#the-inbox).
 
@@ -557,6 +557,19 @@ ui.diff(el, [
 ```
 
 What a change did to a text, one row per line: added lines on a green wash with **+**, removed ones on a red wash with **−**, unchanged ones muted, so colour is never the only sign. A `gap` says how many unchanged lines are left out there. Lines are drawn as text, keep their spaces, wrap to the width there is, and are selected without their signs. It draws the lines you give it and does not compare texts itself. `limit` (200) is how many are drawn at first; a button under them draws as many again. `label` is the list's accessible name ("Changed lines").
+
+```ts
+ui.diff(el, lines, {
+  lineAction: {
+    icon: 'message-square-plus',
+    label: 'Comment on this line',
+    onClick: (at) => { at.setPicked(true); drawBox(at.under(), at.line); },
+  },
+  onLine: (at) => { if (notes.has(at.index)) drawNote(at.under(), notes.get(at.index)); },
+});
+```
+
+`lineAction` puts an icon button at the end of every line. It lies over the text and shows on hover or with the Tab key. Its `onClick` gets the line's place: `line`, `index` (in the lines you gave), `action` (the button), `under()` (an element under the line to draw in; empty it and it takes no room) and `setPicked(true)`, which keeps the button in view while something under the line is open. `onLine` is called with the same place for each line as it is drawn, also for lines the "Show more" button brings, so what belongs under a line can be drawn with it.
 
 ### ui.keyValue
 

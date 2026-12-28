@@ -457,6 +457,8 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-diff-line` | One line: `is-added` (a wash of `--color-green-rgb`), `is-removed` (a wash of `--color-red-rgb`) or `is-same` (`--text-muted`). |
 | `hel-diff-sign` | The column with its + or −, left out of a selection. |
 | `hel-diff-text` | The line's text, with its spaces kept, wrapped anywhere. |
+| `hel-diff-action` | The icon button at the end of a line, with `lineAction`: over the text, shown on hover, on keyboard focus and while the line is `is-picked`. |
+| `hel-diff-under` | The place under a line for the caller to draw in, in from the signs. Empty, it takes no room. |
 | `hel-diff-gap` | "12 lines not changed", faint and small. |
 | `hel-diff-more` | The button that draws more of a long change. |
 

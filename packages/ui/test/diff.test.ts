@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { diff, type DiffLine } from "../src";
+import { diff, type DiffLine, type DiffPlace } from "../src";
 import { designSystemCss } from "./ds-css";
 
 const host = () => document.body.appendChild(document.createElement("div"));
@@ -37,6 +37,38 @@ describe("diff", () => {
     expect(document.activeElement!.textContent).toBe("+line 10");
     more()!.click();
     expect([count(), more()]).toEqual([25, null]);
+  });
+
+  it("without a line action it draws no button and no place under a line", () => {
+    const el = diff(host(), [{ kind: "added", text: "a" }]);
+    expect(el.querySelector(".hel-diff-lines")!.innerHTML).toBe('<div class="hel-diff-line is-added" role="listitem"><span class="hel-diff-sign" role="img" aria-label="Added">+</span><span class="hel-diff-text">a</span></div>');
+  });
+
+  it("puts a named button on each line but not on a gap, and gives the caller the place under it", () => {
+    const got: DiffPlace[] = [];
+    const el = diff(host(), [{ kind: "gap", count: 2 }, { kind: "added", text: "a" }, { kind: "same", text: "b" }], { lineAction: { icon: "plus", label: "Comment", onClick: (at) => got.push(at) } });
+    const buttons = [...el.querySelectorAll<HTMLButtonElement>(".hel-diff-action")];
+    expect(buttons.map((b) => [b.getAttribute("aria-label"), b.parentElement!.className])).toEqual([["Comment", "hel-diff-line is-added"], ["Comment", "hel-diff-line is-same"]]);
+    buttons[0].click();
+    expect([got[0].index, got[0].line.text, got[0].action === buttons[0]]).toEqual([1, "a", true]);
+    expect(el.querySelector(".hel-diff-under")).toBeNull();
+    const under = got[0].under();
+    expect([got[0].under() === under, under.previousElementSibling === buttons[0].parentElement]).toEqual([true, true]);
+    got[0].setPicked(true);
+    expect(buttons[0].parentElement!.classList.contains("is-picked")).toBe(true);
+    got[0].setPicked(false);
+    expect(buttons[0].parentElement!.classList.contains("is-picked")).toBe(false);
+    expect(rules).toContain(".hel-diff-under:empty { display: none; }");
+  });
+
+  it("tells of each line as it is drawn, also of those that come later", () => {
+    const seen: number[] = [];
+    const all: DiffLine[] = Array.from({ length: 5 }, (_, i) => ({ kind: "added", text: `${i}` }));
+    const el = diff(host(), all, { limit: 3, onLine: (at) => (seen.push(at.index), at.under().append(at.line.text)) });
+    expect(seen).toEqual([0, 1, 2]);
+    el.querySelector<HTMLButtonElement>(".hel-diff-more")!.click();
+    expect(seen).toEqual([0, 1, 2, 3, 4]);
+    expect([...el.querySelectorAll(".hel-diff-under")].map((u) => u.textContent)).toEqual(["0", "1", "2", "3", "4"]);
   });
 
   it("the rules use tokens only, wrap long lines, and leave the sign out of a selection", () => {

@@ -55,7 +55,7 @@ Click **Refresh** in the view, or run **Git Manager: Refresh**. Lists also refre
 
 **Changes** is a plugin of its own. It shows what an agent changed, file by file and line by line, with no pull request and no GitHub or GitLab account needed.
 
-1. Install **Changes** from the [plugin browser](/write/community-plugins) and allow it to run commands. It only reads.
+1. Install **Changes** from the [plugin browser](/write/community-plugins) and allow it to run commands. It never changes a file.
 2. Run **Changes: Show**, or **Changes: Show in right sidebar**.
 3. Pick a copy of the project at the top. A ticket's worktree shows everything since it left the main branch, committed or not. **This project: not committed**, the last one, shows what is not committed in the project itself.
 4. Click a file to see its lines. A line with **+** was added and one with **−** was removed.
@@ -63,6 +63,16 @@ Click **Refresh** in the view, or run **Git Manager: Refresh**. Lists also refre
 The icon before a file says whether it is new, changed, deleted or renamed. Files that are not text, such as pictures, are listed but do not open. Files git ignores are left out.
 
 The list does not update while an agent works. Click **Read again** at the top right. Back and Forward go between the copies you picked.
+
+### Comment on a line
+
+In the worktree of a ticket that is not finished, you can comment on lines and send all the comments to the ticket's session at once.
+
+1. Point at a line and click **Comment on this line** at its end. Write your comment and press Enter.
+2. Go on reading. Each comment stays under its line, where you can edit or remove it.
+3. Click the **Send** button at the top right. It shows how many comments there are.
+
+They arrive as one comment on the ticket, each with its file, line number and the line itself. Comments you have not sent are kept when you close the tab. If a line changed meanwhile, its comment shows at the top of the file with the old line.
 
 ## Settings
 

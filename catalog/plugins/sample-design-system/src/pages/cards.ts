@@ -39,7 +39,11 @@ export function drawCards(el: HTMLElement): () => void {
     { kind: 'same', text: '## Reading list' },
     { kind: 'removed', text: 'Two notes to read.' },
     { kind: 'added', text: 'Three notes to read.' },
-  ], { label: 'Changes to the reading list' });
+  ], {
+    label: 'Changes to the reading list',
+    lineAction: { icon: 'copy', label: 'Copy this line', onClick: (at) => void navigator.clipboard.writeText(at.line.text) },
+    onLine: (at) => { if (at.line.kind === 'added') ui.threadText(at.under(), 'A place under a line, for a remark.'); },
+  });
 
   const heading = ui.sectionHeading(el, { title: 'Collection', extra: '3 items', level: 3 });
   ui.button(heading.actions, { text: 'Refresh', onClick: () => void ui.notice('Up to date') });

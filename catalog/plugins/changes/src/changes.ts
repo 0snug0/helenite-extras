@@ -3,11 +3,10 @@ import { constants } from 'fs';
 import { lstat, open, readFile, readlink } from 'fs/promises';
 import { devNull } from 'os';
 import { join } from 'path';
-import type { DiffLine } from 'helenite';
 import { commitOf } from '../../worktrees/src/git';
 import type { Ran, Run } from '../../worktrees/src/run';
 import { pool, type Copy } from './copies';
-import { parseDiff, split, whole } from './lines';
+import { parseDiff, split, whole, type Line } from './lines';
 
 export type Kind = 'new' | 'changed' | 'deleted' | 'renamed';
 
@@ -168,7 +167,7 @@ async function onDisk(path: string): Promise<Buffer> {
 }
 
 /** The lines of one file, or null when it turns out not to be text. Rejects with words for the user. */
-export async function readLines(run: Run, copy: Copy, base: string, file: FileChange): Promise<DiffLine[] | null> {
+export async function readLines(run: Run, copy: Copy, base: string, file: FileChange): Promise<Line[] | null> {
   const before = `${base}:${file.from ?? file.path}`;
   if (file.kind === 'deleted') {
     const text = said(await run('git', ['cat-file', 'blob', before], copy.path));
