@@ -34,8 +34,8 @@
       "author": "Helenite",
       "path": "catalog/plugins/deploy/dist",
       "files": [
-        "main.js",
         "accounts.js",
+        "main.js",
         "manifest.json",
         "styles.css"
       ]

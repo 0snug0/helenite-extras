@@ -2,13 +2,14 @@
   "id": "deploy",
   "name": "Deploy",
   "kind": "plugin",
-  "description": "Puts an app or a site online with your own Firebase account, for only the people you name, and brings notes they change back into the project.",
+  "description": "Puts an app or a site online with your own Firebase or Cloudflare account, for only the people you name, and brings notes they change back into the project.",
   "author": "Helenite",
   "categories": [
     "Developer tools"
   ],
   "path": "catalog/plugins/deploy/dist",
   "files": [
+    "accounts.js",
     "main.js",
     "manifest.json",
     "styles.css"
