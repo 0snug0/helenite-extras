@@ -1,7 +1,7 @@
-// Helenite Site mounted in jsdom with a fake api: the bar (logo, name, tabs and links, Compare layout, Get Helenite),
+// Helenite Site mounted in jsdom with a fake api: the bar (logo, name, tabs and links, Get Helenite),
 // each page's sections and product demos, the route ({ page, look }) reported to the tab so Back and Forward walk the
-// pages and the two looks, the Pages menu in a narrow pane, the Changelog with and without entries, and the Download
-// page's state before a public build.
+// pages and the two looks, the Pages menu in a narrow pane, the Changelog with and without entries, and the Get Helenite
+// page with and without a public build.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -14,6 +14,11 @@ import { AREAS as SHOWN } from "../src/extra/areas.js";
 import { AREAS, asUpdates, entriesIn, linesOf, shortOf } from "../vite.changelog.mjs";
 import { ChangelogContext } from "../src/extra/Changelog.jsx";
 import Fixture from "./fixtures/changelog.mdx";
+
+// The public build's address (`build` in content/site.json): empty as shipped, set by the tests of the released site.
+const release = vi.hoisted(() => ({ url: "" }));
+vi.mock("../src/extra/release.js", async (original) => ({ ...(await original()), buildUrl: () => release.url }));
+const BUILD_URL = "https://example.com/Helenite.dmg";
 
 const flush = async (n = 8) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
 
@@ -45,7 +50,7 @@ function fakeApi({ params = {} } = {}) {
 
 let cleanup = null;
 let root = null;
-afterEach(() => { cleanup?.(); root?.remove(); cleanup = null; });
+afterEach(() => { cleanup?.(); root?.remove(); cleanup = null; release.url = ""; });
 
 async function open(opts) {
 	const { api, tab } = fakeApi(opts);
@@ -77,28 +82,40 @@ describe("Helenite Site", () => {
 		for (const p of data.pages) expect(p.description).toBeTruthy();
 	});
 
-	it("draws the bar: the mark and the name, the tabs, Compare layout, then Get Helenite at the far right", async () => {
+	it("draws the bar: the mark and the name, the tabs, then Get Helenite at the far right, quiet without a build", async () => {
 		await open();
 		const bar = root.querySelector(".hsite-bar");
 		expect([...bar.querySelectorAll(".hsite-name img.hsite-logo")].map((i) => i.className)).toEqual(["hsite-logo is-light", "hsite-logo is-dark"]);
 		expect(bar.querySelector(".hsite-name").textContent).toBe("helenite");
 		expect(tabs().map((t) => t.textContent)).toEqual(["Home", "Demo", "Features", "Library", "Changelog", "Docs"]);
 		expect(tabs().map((t) => t.dataset.href)).toEqual(["/", "/demo/", "/features/", "/library/", "/changelog/", "/docs/"]);
-		const compare = bar.querySelector('button[aria-label="Compare layout"]');
-		expect(compare.title).toBe("Compare layout");
-		expect(compare.querySelector('[data-icon="columns-2"]')).not.toBeNull();
-		expect(compare.nextElementSibling).toBe(bar.lastElementChild);
+		expect(bar.querySelector('button[aria-label="Compare layout"]')).toBeNull();
 		const cta = bar.lastElementChild;
 		expect(cta.textContent).toBe("Get Helenite");
-		expect(cta.classList.contains("mod-cta")).toBe(true);
+		expect(cta.classList.contains("mod-cta")).toBe(false);
 		expect(cta.dataset.href).toBe("/download/");
+	});
+
+	const actions = (within) => [...root.querySelector(within).querySelectorAll("button")].map((b) => [b.textContent, b.classList.contains("mod-cta"), b.dataset.href]);
+
+	it("leads with the demo on Home while there is no public build", async () => {
+		await open();
+		expect(actions(".hsite-opening section.hel-hero")).toEqual([["Try the demo", true, "/demo/"], ["See what it does", false, "/features/"]]);
+		expect(actions(".hsite-cta")).toEqual([["Try the demo", true, "/demo/"]]);
+	});
+
+	it("leads with Get Helenite once there is a public build", async () => {
+		release.url = BUILD_URL;
+		await open();
+		expect(actions(".hsite-opening section.hel-hero")).toEqual([["Get Helenite", true, "/download/"], ["Try the demo", false, "/demo/"]]);
+		expect(actions(".hsite-cta")).toEqual([["Get Helenite", true, "/download/"]]);
+		expect(root.querySelector(".hsite-bar").lastElementChild.classList.contains("mod-cta")).toBe(true);
 	});
 
 	it("opens on Home: the hero, the intro video, four showcases, the use cases and the call to action", async () => {
 		await open();
 		expect(h1()).toBe("Work with your harness, not around it");
 		const opening = root.querySelector(".hsite-opening");
-		expect([...opening.querySelectorAll("section.hel-hero button")].map((b) => [b.textContent, b.classList.contains("mod-cta"), b.dataset.href])).toEqual([["Get Helenite", true, "/download/"], ["Try the demo", false, "/demo/"]]);
 		expect(opening.querySelector(".hsite-video > img").getAttribute("src")).toBeTruthy();
 		expect(opening.querySelector("video, .product-demo")).toBeNull();
 		const shows = [...root.querySelectorAll(".hsite-page > .hsite-showcase")];
@@ -180,43 +197,20 @@ describe("Helenite Site", () => {
 		expect(api.workspace.openApp).toHaveBeenLastCalledWith("helenite-docs");
 		expect(tabs().find((t) => t.classList.contains("is-active")).textContent).toBe("Home");
 		expect(tab.history).toEqual([{}]);
-		// The opening's second button is a page of the site.
+		// The opening's button is a page of the site.
 		await click(buttonNamed("Try the demo"));
 		expect(tab.current).toEqual({ page: "demo" });
 	});
 
-	it("Compare layout switches to look B and back, as steps Back and Forward walk, and pages keep the look", async () => {
-		const { tab } = await open();
-		const compare = () => root.querySelector('.hsite-bar button[aria-label="Compare layout"]');
-		expect(root.querySelector(".hsite").className).toBe("hsite");
-		expect(compare().getAttribute("aria-pressed")).toBe("false");
-		await click(compare());
-		expect(tab.current).toEqual({ look: "b" });
-		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");
-		expect(compare().getAttribute("aria-pressed")).toBe("true");
-		expect(h1()).toBe("Work with your harness, not around it");
+	it("keeps look B from page to page, and Back and Forward walk the pages", async () => {
+		const { tab } = await open({ params: { look: "b" } });
 		await click(tabs()[2]);
 		expect(tab.current).toEqual({ look: "b", page: "features" });
 		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");
-		await click(compare());
-		expect(tab.current).toEqual({ page: "features" });
-		expect(root.querySelector(".hsite").className).toBe("hsite");
-		await tab.back();
-		expect(root.querySelector(".hsite").className).toBe("hsite is-look-b");
-		await tab.back();
-		expect(h1()).toBe("Work with your harness, not around it");
-		await tab.back();
-		expect(root.querySelector(".hsite").className).toBe("hsite");
-	});
-
-	it("keeps look B when a button in the page opens another page", async () => {
-		const { tab } = await open();
-		await click(root.querySelector('.hsite-bar button[aria-label="Compare layout"]'));
-		await click(buttonNamed("Get Helenite", root.querySelector(".hel-card.is-attention")));
-		expect(tab.current).toEqual({ page: "download", look: "b" });
-		await click(buttonNamed("See what it does"));
-		expect(tab.current).toEqual({ page: "features", look: "b" });
-		await click(root.querySelector(".hsite-bar > .mod-cta"));
+		await click(tabs()[0]);
+		await click(buttonNamed("Try the demo", root.querySelector(".hel-card.is-attention")));
+		expect(tab.current).toEqual({ page: "demo", look: "b" });
+		await click(root.querySelector(".hsite-bar").lastElementChild);
 		expect(tab.current).toEqual({ page: "download", look: "b" });
 	});
 
@@ -323,17 +317,29 @@ describe("Helenite Site", () => {
 		expect(root.querySelector(".hel-empty")).toBeNull();
 	});
 
-	it("says Download is not public yet, with only a default button to the features, then what it needs", async () => {
-		const { tab } = await open({ params: { page: "download" } });
+	it("Get Helenite says it is not public yet, offers the demo and the docs, then four questions, the first open", async () => {
+		const { api, tab } = await open({ params: { page: "download" } });
 		expect(h1()).toBe("Get Helenite");
 		expect(root.querySelector(".hel-hero-lead").textContent).toBe("For Mac. Not public yet: the first public build is on its way.");
 		expect(tabs().some((t) => t.classList.contains("is-active"))).toBe(false);
-		expect([...root.querySelectorAll(".hel-column-grid .hel-card-title")].map((t) => t.textContent)).toEqual(["Requirements", "After install"]);
-		const buttons = [...root.querySelectorAll("section.hel-hero button")];
-		expect(buttons.map((b) => b.textContent)).toEqual(["See what it does"]);
-		expect(buttons[0].classList.contains("mod-cta")).toBe(false);
-		await click(buttons[0]);
-		expect(tab.current).toEqual({ page: "features" });
+		expect(actions("section.hel-hero")).toEqual([["Try the demo", true, "/demo/"], ["Read the docs", false, "/docs/"]]);
+		const questions = [...root.querySelectorAll(".hsite-faq .hel-disclosure")];
+		expect(questions.map((q) => [q.querySelector(".hel-card-title").textContent, q.classList.contains("is-open")])).toEqual([["What do I need?", true], ["Can I use my Obsidian vault?", false], ["Where are my files?", false], ["Does it run on Windows or Linux?", false]]);
+		await click(questions[1].querySelector('[role="button"]'));
+		expect(questions[1].classList.contains("is-open")).toBe(true);
+		await click(buttonNamed("Read the docs"));
+		expect(api.workspace.openApp).toHaveBeenLastCalledWith("helenite-docs");
+		await click(buttonNamed("Try the demo"));
+		expect(tab.current).toEqual({ page: "demo" });
+	});
+
+	it("Get Helenite has one button, Download, once there is a public build", async () => {
+		release.url = BUILD_URL;
+		const { api } = await open({ params: { page: "download" } });
+		expect(root.querySelector(".hel-hero-lead").textContent).toBe("For Mac.");
+		expect([...root.querySelectorAll("section.hel-hero button")].map((b) => b.textContent)).toEqual(["Download"]);
+		await click(buttonNamed("Download"));
+		expect(api.workspace.openUrl).toHaveBeenCalledWith(BUILD_URL);
 	});
 
 	it("reports every page, so Back and Forward walk Home, Features and Changelog", async () => {
@@ -349,23 +355,24 @@ describe("Helenite Site", () => {
 		expect(tabs().find((t) => t.classList.contains("is-active")).textContent).toBe("Features");
 	});
 
-	it("Get Helenite in the bar and the hero opens Download", async () => {
+	it("Get Helenite in the bar opens its page", async () => {
 		const { tab } = await open();
-		await click(root.querySelector(".hsite-bar > .mod-cta"));
+		await click(root.querySelector(".hsite-bar").lastElementChild);
 		expect(tab.current).toEqual({ page: "download" });
+		expect(tabs().some((t) => t.classList.contains("is-active"))).toBe(false);
 		await tab.back();
-		await click(buttonNamed("Get Helenite", root.querySelector("section.hel-hero")));
-		expect(tab.current).toEqual({ page: "download" });
+		expect(tabs().find((t) => t.classList.contains("is-active")).textContent).toBe("Home");
+		expect(h1()).toBe("Work with your harness, not around it");
 	});
 
-	it("folds the tabs and Get Helenite into the Pages menu in a narrow pane, beside Compare layout", async () => {
+	it("folds the tabs and Get Helenite into the Pages menu in a narrow pane", async () => {
 		const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => 320);
 		try {
 			const { api } = await open();
 			const bar = root.querySelector(".hsite-bar");
 			expect(bar.querySelector(".hel-tabs")).toBeNull();
 			expect(bar.querySelector(".hsite-name img.hsite-logo")).not.toBeNull();
-			expect([...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Compare layout", "Pages"]);
+			expect([...bar.querySelectorAll("button")].map((b) => b.getAttribute("aria-label"))).toEqual(["Pages"]);
 			const menu = bar.querySelector('button[aria-label="Pages"]');
 			expect(menu.title).toBe("Pages");
 			await click(menu);

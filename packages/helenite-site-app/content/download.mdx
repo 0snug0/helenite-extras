@@ -1,11 +1,13 @@
 ---
-description: "Get Helenite for Mac."
+description: "Get Helenite for Mac: what you need, your files and Obsidian vaults."
 ---
 
-{/* Once there is a public build: lead="For Mac." action="Download" href="https://..." (the hero's primary button). */}
-<Hero title="Get Helenite" lead="For Mac. Not public yet: the first public build is on its way." secondary="See what it does" secondaryHref="/features" />
+{/* The buttons follow "build" in site.json. Each answer matches docs/site/start/install.mdx and help/obsidian.mdx. */}
+<GetHelenite title="Get Helenite" lead="For Mac." noBuildLead="For Mac. Not public yet: the first public build is on its way." download="Download" demo="Try the demo" docs="Read the docs" />
 
-<Features>
-  <Feature icon="laptop" title="Requirements">macOS. For agents, your own command-line tools, such as Claude Code or Codex.</Feature>
-  <Feature icon="folder-open" title="After install">Pick a folder as your vault, then follow the quickstart in the docs.</Feature>
-</Features>
+<Faq title="Before you install">
+  <Question title="What do I need?" open>A Mac, with Apple silicon or Intel. For agent sessions, at least one command-line agent of your own, such as Claude Code or Codex; Claude Code also needs Node.js. You can write notes without one.</Question>
+  <Question title="Can I use my Obsidian vault?">Yes. It opens where it is, and Obsidian can still open the same folder. Plugins and themes are supported on a best-effort basis.</Question>
+  <Question title="Where are my files?">In a folder on your Mac, as plain markdown. Helenite does not sync them.</Question>
+  <Question title="Does it run on Windows or Linux?">No. The desktop app is for macOS.</Question>
+</Faq>
