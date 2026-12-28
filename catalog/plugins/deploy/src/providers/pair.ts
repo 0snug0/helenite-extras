@@ -46,7 +46,9 @@ export const pair = (data: DataProvider, host: PageHost): Provider => ({
   async state() {
     const [one, two] = await first([data, host]);
     if (one!.state !== 'ready') return one!;
-    return two!.state === 'ready' ? { ...one!, says: 'both signed in' } : two!;
+    if (two!.state !== 'ready') return two!;
+    // A host that signs in where you pick it says what it has instead of an account.
+    return { ...one!, says: two!.account || !two!.says ? 'both signed in' : `signed in · ${two!.says}` };
   },
   projects: data.projects,
   newProject: data.newProject,
@@ -54,7 +56,7 @@ export const pair = (data: DataProvider, host: PageHost): Provider => ({
   address: async ({ id }) => host.address(id),
   pages: (record) => [{ name: data.name, url: data.page(record) }, { name: host.name, url: host.page(record) }],
   async plan(o) {
-    const [d, p] = await Promise.all([data.plan(o), host.plan(null)]);
+    const [d, p] = await Promise.all([data.plan(o), host.plan(null, o.extra)]);
     return join(d, p);
   },
   async open(record, saved): Promise<Session> {
@@ -69,7 +71,10 @@ export const pair = (data: DataProvider, host: PageHost): Provider => ({
       }
     };
     return {
-      prepare: (o, step) => d.prepare(o, step),
+      async prepare(o, step) {
+        await host.ready?.(record);
+        await d.prepare(o, step);
+      },
       setPeople: (o) => d.setPeople(o),
       notes: d.notes,
       data: () => d.data(),
@@ -93,7 +98,7 @@ export const pair = (data: DataProvider, host: PageHost): Provider => ({
 /** A page host by itself: a site has no notes, no people and no sign-in. */
 export const alone = (host: PageHost): Provider => ({
   id: host.id,
-  name: host.name,
+  name: host.aloneName ?? host.name,
   kinds: ['site'],
   install: host.install,
   signIn: host.signIn,
@@ -104,7 +109,7 @@ export const alone = (host: PageHost): Provider => ({
   newId: host.newId,
   address: async ({ id }) => host.address(id),
   pages: (record) => [{ name: host.name, url: host.page(record) }],
-  plan: ({ project }) => host.plan(project),
+  plan: ({ project, extra }) => host.plan(project, extra),
   async open(record, saved): Promise<Session> {
     const h = await host.open(record, record.project, saved);
     const none = async (): Promise<never> => {

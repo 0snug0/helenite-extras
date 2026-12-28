@@ -4,7 +4,7 @@ import { Setting } from 'obsidian';
 import { ui } from 'helenite';
 import { parseEmails, type Draft } from '../nav';
 import type { Source } from '../pack';
-import type { Provider } from '../providers/types';
+import type { ExtraField, Provider } from '../providers/types';
 import { drawFixHere, providerState } from './providers';
 import type { Screen } from './view';
 
@@ -41,11 +41,12 @@ export class FormScreen {
     const state = providerState(s, provider.id);
     const ready = state.state === 'ready' && state.value.state === 'ready' ? state.value : null;
     const who = state.state === 'ready' && 'account' in state.value ? state.value.account : null;
-    const hint = who ? `Signed in as ${who}` : state.state === 'loading' ? 'Checking your sign-in…' : 'Not ready on this computer';
+    const refused = state.state === 'ready' && state.value.state === 'refused';
+    const hint = who ? `Signed in as ${who}` : ready || refused ? provider.name : state.state === 'loading' ? 'Checking your sign-in…' : 'Not ready on this computer';
     pick('Where', hint, fits.map((p) => ({ value: p.id, text: p.name })), provider.id, (v) => Object.assign(d, { provider: v, project: '', newProject: false, extra: {} }));
     if (!ready) {
       if (state.state === 'ready') drawFixHere(form.createDiv({ cls: 'deploy-fix' }), s, provider.id, state.value);
-      if (state.state !== 'loading') this.end(form, 'Check again', () => (s.forget(), s.redraw()));
+      if (state.state !== 'loading' && !refused) this.end(form, 'Check again', () => (s.forget(), s.redraw()));
       return;
     }
 
@@ -69,11 +70,7 @@ export class FormScreen {
       idError = (m) => f.setError(m);
     }
 
-    const fields = provider.form.fields.map((x) => {
-      const row = ui.field(form, { label: x.label, hint: x.hint, fill: true });
-      const input = ui.textInput(row.control, { value: d.extra[x.id] ?? '', placeholder: x.placeholder, onInput: (v) => ((d.extra = { ...d.extra, [x.id]: v.trim() }), row.setError(null)) });
-      return { x, input, row };
-    });
+    const fields = provider.form.fields.map((x) => this.extra(form, s, provider, x));
 
     const peopleError = this.people(form, s, source, provider, ready.account);
     this.end(form, 'Check', () => {
@@ -82,7 +79,7 @@ export class FormScreen {
       if (d.newProject && list.some((p) => p.id === d.project)) return idError?.('You have a project with this name. Pick it above.');
       for (const { x, input, row } of fields) {
         const no = x.check(d.extra[x.id] ?? '');
-        if (no) return row.setError(no), input.focus();
+        if (no) return row.setError(no), input().focus();
       }
       let others: string[] = [];
       if (source.kind === 'app' && this.named) {
@@ -96,6 +93,24 @@ export class FormScreen {
       d.others = others;
       s.go({ screen: 'check', draft: { ...d } });
     });
+  }
+
+  /** A row only this provider asks: text, or a list to pick from. */
+  private extra(form: HTMLElement, s: Screen, provider: Provider, x: ExtraField) {
+    const d = this.draft;
+    const row = ui.field(form, { label: x.label, hint: x.hint, fill: true });
+    const set = (v: string) => ((d.extra = { ...d.extra, [x.id]: v }), row.setError(null));
+    if (!x.options) {
+      const input = ui.textInput(row.control, { value: d.extra[x.id] ?? '', placeholder: x.placeholder, onInput: (v) => set(v.trim()) });
+      return { x, row, input: () => input };
+    }
+    const got = s.load(`options:${provider.id}:${x.id}`, () => x.options!());
+    const all = got.state === 'ready' ? got.value : [];
+    if (got.state === 'ready' && !all.some((o) => o.id === d.extra[x.id])) delete d.extra[x.id];
+    const drop = ui.dropdown(row.control, { label: x.label, options: [{ value: '', text: got.state === 'loading' ? 'Reading…' : x.placeholder }, ...all.map((o) => ({ value: o.id, text: o.name }))], value: d.extra[x.id] ?? '', onChange: set });
+    drop.el.dataset.deployFocus = x.id;
+    if (got.state === 'failed') row.setError(got.error);
+    return { x, row, input: () => drop.el };
   }
 
   private people(form: HTMLElement, s: Screen, source: Source, provider: Provider, account: string): (m: string) => void {

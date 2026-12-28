@@ -149,7 +149,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     const isApp = o.source.kind === 'app';
     await ui.confirm(this.app, {
       title: `Take ${o.source.name} offline?`,
-      message: `${isApp ? 'Notes changed online are brought back first. Then the' : 'The'} pages${isApp ? ', the online notes and the saved data' : ''} are deleted, and ${o.url} stops working for good. The app in this project stays.${stays.length ? ` In ${provider.leavesIn ?? provider.name}, ${new Intl.ListFormat('en').format(stays)} stay${stays.length === 1 ? 's' : ''}.` : ''}`,
+      message: `${isApp ? 'Notes changed online are brought back first. Then the' : 'The'} pages${isApp ? ', the online notes and the saved data' : ''} are deleted${o.url ? `, and ${o.url} stops working for good` : ''}. The app in this project stays.${stays.length ? ` In ${provider.leavesIn ?? provider.name}, ${new Intl.ListFormat('en').format(stays)} stay${stays.length === 1 ? 's' : ''}.` : ''}`,
       action: 'Remove',
       danger: true,
       onConfirm: async () => {

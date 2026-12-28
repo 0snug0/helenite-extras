@@ -89,7 +89,7 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
     ...(all && isUp ? [item(open)] : []),
     ...(all || s.compact ? change.map((a) => ({ ...item(a), disabled: !!busy })) : []),
     ...(o.source.kind === 'app' && isUp ? [{ title: 'Bring changed notes back', icon: 'cloud-download', disabled: !!busy, onClick: () => void host.bringBack(o) }] : []),
-    { title: 'Copy the address', icon: 'copy', onClick: () => host.copy(o.url) },
+    ...(o.url ? [{ title: 'Copy the address', icon: 'copy', onClick: () => host.copy(o.url) }] : []),
     ...provider.pages(o).map((p) => ({ title: `Open in ${p.name}`, icon: 'external-link', onClick: () => host.openUrl(p.url) })),
     { title: 'Remove…', icon: 'trash-2', danger: true, disabled: !!busy, onClick: () => void host.remove(o) },
   ];
@@ -98,7 +98,7 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
     title: o.source.name,
     tag: peopleText(o),
     sub,
-    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : 'Anyone'}\n${o.url}`,
+    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : 'Anyone'}${o.url ? `\n${o.url}` : ''}`,
     dot: busy ? { tone: 'accent', label: busy, pulse: true } : DOT[status],
     actions: [
       ...(isUp ? [open] : []),

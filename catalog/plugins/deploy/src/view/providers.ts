@@ -11,6 +11,7 @@ const LOOK = {
   'signed-out': { tone: 'warning', label: 'Signed out' },
   missing: { tone: 'default', label: 'Not installed' },
   failed: { tone: 'danger', label: 'Failed' },
+  refused: { tone: 'danger', label: 'Limited account' },
 } as const;
 
 function act(s: Screen, p: Provider, a: ProviderAction): void {
@@ -22,7 +23,7 @@ function act(s: Screen, p: Provider, a: ProviderAction): void {
 export function drawFix(parent: HTMLElement, s: Screen, id: string, state: ToolState): void {
   if (state.state === 'ready') return;
   const p = s.deploys.provider(id);
-  if (state.state === 'failed') return void ui.callout(parent, { tone: 'danger', text: state.message });
+  if (state.state === 'failed' || state.state === 'refused') return void ui.callout(parent, { tone: 'danger', text: state.message });
   if (state.state === 'needs') {
     if (state.message) ui.callout(parent, { tone: 'warning', text: state.message, ...(state.settings ? { action: { text: 'Open Settings', onClick: () => s.host.openSettings() } } : {}) });
     return;

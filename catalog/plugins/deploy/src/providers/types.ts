@@ -12,7 +12,7 @@ export interface Online {
   account: string;
   project: string;
   /** The page host's own sign-in, when that is another tool than the data's, and the team the site is in. */
-  host?: { account: string; team: string };
+  host?: { account: string; team: string; region?: string };
   /** What the provider's own fields asked, by field id. */
   extra?: Record<string, string>;
   /** Lower-case emails. Null: anyone, for a site. */
@@ -40,7 +40,9 @@ export type ToolState =
   /** Signed in, but something else is missing: what (one line, and shorter for a narrow pane), and what to do about it. */
   | { state: 'needs'; account: string; what: string; short: string; message: string; /** It is fixed in Helenite's Settings. */ settings?: boolean }
   | { state: 'missing' | 'signed-out'; message: string; /** Which tool it is about, and what to run, when the provider has more than one or the tool is there but too old. */ what?: string; command?: string; title?: string }
-  | { state: 'failed'; message: string };
+  | { state: 'failed'; message: string }
+  /** Cannot be used here, and nothing on this computer changes that. */
+  | { state: 'refused'; message: string };
 
 /** What putting something online would do, read without changing anything. */
 export interface Plan {
@@ -95,6 +97,8 @@ export interface ExtraField {
   empty: string;
   /** What is wrong with it, or null. */
   check(value: string): string | null;
+  /** What there is to pick from. With it the row is a list, and nothing is picked at first. */
+  options?(): Promise<{ id: string; name: string }[]>;
 }
 
 /** A button on the provider's row: it opens a screen of the view, or the form that connects an account (a token). */

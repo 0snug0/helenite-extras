@@ -24,7 +24,7 @@ const texts = (raw: unknown): Record<string, string> => Object.fromEntries(Objec
 export function parseState(raw: unknown): DeployState {
   const s = (raw && typeof raw === 'object' ? raw : {}) as { screen?: unknown; provider?: unknown; draft?: any };
   const d = s.draft;
-  if (s.screen === 'check' && d && [d.folder, d.provider, d.project].every((v) => typeof v === 'string' && v) && Array.isArray(d.others)) {
+  if (s.screen === 'check' && d && [d.folder, d.provider].every((v) => typeof v === 'string' && v) && typeof d.project === 'string' && Array.isArray(d.others)) {
     return { screen: 'check', draft: { folder: d.folder, provider: d.provider, project: d.project, newProject: d.newProject === true, extra: texts(d.extra), others: d.others.filter((x: unknown) => typeof x === 'string') } };
   }
   if (s.screen === 'agents' && typeof s.provider === 'string') return { screen: 'agents', provider: s.provider };

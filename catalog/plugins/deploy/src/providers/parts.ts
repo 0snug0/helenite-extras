@@ -58,6 +58,8 @@ export interface HostSession {
 }
 
 export interface PageHost extends Tooled {
+  /** Its name when it puts a site online by itself. */
+  aloneName?: string;
   /** The places a site can go in, such as teams, the account's own first. */
   teams(account: string): Promise<{ id: string; name: string }[]>;
   teamLabel: { label: string; hint: string };
@@ -67,7 +69,9 @@ export interface PageHost extends Tooled {
   newId(source: Source): string;
   address(id: string): string;
   /** `team`: the one picked, or null for the account's own. */
-  plan(team: string | null): Promise<Plan>;
+  plan(team: string | null, extra: Record<string, string>): Promise<Plan>;
+  /** Throws, before anything is changed anywhere, when the pages could not be put online. */
+  ready?(record: Online): Promise<void>;
   /** `team`: as in `plan`, for a site that is new. */
   open(record: Online, team: string | null, saved: () => Promise<void>): Promise<HostSession>;
   page(record: Online): string;

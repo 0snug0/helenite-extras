@@ -1,5 +1,6 @@
 // One request as anyone on the internet would make it: no sign-in, no cookies, and a redirect is an answer, not followed.
 // The window's own `fetch` cannot read what another site answers, so this goes through Node.
+import http from 'node:http';
 import https from 'node:https';
 
 export interface Answer {
@@ -20,3 +21,20 @@ export const ask: Ask = (url, headers = {}) =>
     req.on('timeout', () => req.destroy(new Error('No answer in 20 seconds.')));
     req.on('error', reject);
   });
+
+/** Sends a file to an upload address a provider gave, which carries its own permission. */
+export function upload(url: string, bytes: Buffer): Promise<void> {
+  const to = new URL(url);
+  // Plain http only on this computer, where the tests stand in for the provider.
+  const send = to.protocol === 'http:' && to.hostname === '127.0.0.1' ? http.request : https.request;
+  return new Promise((resolve, reject) => {
+    const req = send(to, { method: 'PUT', headers: { 'content-length': bytes.length, 'content-type': 'application/zip' }, timeout: 120_000 }, (res) => {
+      res.resume();
+      res.on('error', reject);
+      res.on('end', () => (res.statusCode! < 300 ? resolve() : reject(new Error(`The upload was refused (${res.statusCode}).`))));
+    });
+    req.on('timeout', () => req.destroy(new Error('The upload got no answer in two minutes.')));
+    req.on('error', reject);
+    req.end(bytes);
+  });
+}

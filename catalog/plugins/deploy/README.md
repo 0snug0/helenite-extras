@@ -2,7 +2,7 @@
 
 Puts an app or a site of your project online with the cloud account you already have, for only the people you name. One list shows what is online, who can open it and what needs an update. Open it with **Deploy: Show**, in a tab, or **Deploy: Show in right sidebar**.
 
-It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Netlify**. A site can also go on **Netlify** alone. The **Providers** tab says what is missing for each and gives the command to copy.
+It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Netlify or AWS**. A site can also go on **Netlify** or **AWS Amplify** alone. The **Providers** tab says what is missing for each and gives the command to copy.
 
 | | Firebase | Cloudflare | Supabase, pages on Netlify |
 | --- | --- | --- | --- |
@@ -20,6 +20,16 @@ It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Net
 4. **Put online** does it. The list shows how far it is.
 
 With Firebase, if the list says people cannot sign in yet, open the settings page it links to and add the address it names. Firebase's tool cannot do that step.
+
+## Set up AWS
+
+Pages go to [AWS Amplify Hosting](https://docs.aws.amazon.com/amplify/hosting/userguide/welcome.html) as a zip, with no repository and no build. (AWS also has a newer product called AWS Amplify, which this plugin does not use.)
+
+1. Install the AWS tool: `brew install awscli`. Set up a profile with `aws configure sso`, and give it a region.
+2. In **Put online**, pick **AWS Amplify** for a site, or **Supabase, pages on AWS** for an app (set up Supabase too, below).
+3. Pick the profile. It is named on every command, and **Check** shows its account and region. The computer's default is never used on its own, and AWS variables such as `AWS_ACCESS_KEY_ID` or `AWS_PROFILE` are kept from the tool.
+
+**Accounts Helenite keeps to chosen projects** reach only terminals. When this project has such an AWS account under Accounts, Deploy refuses to use AWS rather than take another sign-in. Until Helenite says which accounts are limited, it refuses whenever the project has any AWS account there.
 
 ## Set up Cloudflare
 
@@ -61,10 +71,11 @@ The app's saved data (`store`) is copied once, when the app first goes online. F
 
 ## Good to know
 
-- **On Firebase and Netlify, anyone with the address can download the app's code** and see its name. Notes, settings, saved data and the list of people need a sign-in.
+- **On Firebase, Netlify and AWS, anyone with the address can download the app's code** and see its name. Notes, settings, saved data and the list of people need a sign-in.
 - Google, Cloudflare or Supabase stores the notes, and can read them.
 - **Cost on Cloudflare.** The free Workers plan stops for the day at 100,000 requests and does not bill. On the paid plan, use above what it includes costs money. The plugin cannot see which plan you have, so Check always warns.
 - **Cost on Firebase.** A Firebase project without billing cannot cost money. One with billing on can, past the free amounts. A project has one free database, so in a project that already has one the new one is billed. Check warns about each. The plugin never changes a plan.
+- **Cost on AWS.** Amplify Hosting bills for what visitors download and what is stored, past what your account's free offer covers ([pricing](https://aws.amazon.com/amplify/amplifyhosting/)). Check always warns.
 - **Cost on Netlify.** On the free plan each update of the pages takes 15 of 300 credits, so about 20 a month for all your sites together. When they run out, Netlify pauses all your sites until the next month. The plugin skips the pages when they did not change, so sending notes alone costs nothing. On a paid plan, more credits cost money.
 - **Supabase pauses a free project** after a week without use. Resume it in Supabase. Nothing is lost for a year. On a paid plan, each project adds to the bill.
 - On Supabase, a person's account has to be opened by Google alone. Someone who also linked another service to it is refused.
@@ -74,7 +85,7 @@ The app's saved data (`store`) is copied once, when the app first goes online. F
 - Remove leaves the Firebase project, its web app registration and Google sign-in, Cloudflare's sign-in by code and your domain's certificate, or the Supabase project, its Google sign-in and the accounts of people who signed in, as other things may use them.
 - On Cloudflare, a first try that fails takes away what it made.
 
-It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase` and `netlify`. The list of what is online is in the project's config folder, in `deploy.json`: emails and addresses, no passwords.
+It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `netlify` and `aws`. The list of what is online is in the project's config folder, in `deploy.json`: emails and addresses, no passwords.
 
 ## Development
 
@@ -87,6 +98,8 @@ It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase` an
 | `src/providers/parts.ts`, `pair.ts` | A provider made of two: one keeps the notes, one serves the pages. A page host alone puts a site online |
 | `src/providers/supabase*.ts` | Supabase: its steps, its tool, the tables and who may use them |
 | `src/providers/netlify*.ts` | Netlify: a page host, and its tool |
+| `src/providers/aws*.ts`, `src/zip.ts` | AWS Amplify Hosting: a page host, its tool and the zip it takes |
+| `src/limited.ts` | Refuses an AWS or Google account Helenite keeps to chosen projects |
 | `src/accounts.ts`, `src/cloudflare-token.ts` | The account type that keeps the Cloudflare token, and the only requests it lets through |
 | `src/web/cloudflare-worker.ts`, `cloudflare-jwt.ts` | The Worker: who gets in, and which notes they may read and write |
 | `src/pack.ts` | The page files. Follows `packages/publish/src/hosted/bundle.ts` of the Helenite repository |

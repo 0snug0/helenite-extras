@@ -16,6 +16,7 @@ vi.mock('page:supabase.js', () => ({ default: '/* page script */' }));
 vi.mock('page:helenite.css', () => ({ default: '/* styles */' }));
 const { Deploys } = await import('../src/deploys');
 const { supabase } = await import('../src/providers/supabase');
+const { aws } = await import('../src/providers/aws');
 const { netlify } = await import('../src/providers/netlify');
 const { alone, pair } = await import('../src/providers/pair');
 
@@ -86,6 +87,12 @@ beforeAll(async () => {
     create schema auth; create table auth.identities (user_id uuid, provider text, identity_data jsonb);
     create function auth.uid() returns uuid language sql stable as 'select null::uuid'; create function auth.jwt() returns jsonb language sql stable as 'select null::jsonb';`);
   server = http.createServer((req, res) => {
+    // Stands in for the address AWS gives to upload a zip to.
+    if (req.method === 'PUT') {
+      const parts: Buffer[] = [];
+      req.on('data', (d) => parts.push(d)).on('end', () => (fs.writeFileSync(`${file}.${req.url!.slice(1)}.zip`, Buffer.concat(parts)), res.end()));
+      return;
+    }
     let sql = '';
     req.on('data', (d) => (sql += d)).on('end', async () => {
       try {
@@ -108,14 +115,15 @@ beforeEach(async () => {
   t.root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'deploy-')));
   const bin = path.join(t.root, '.bin');
   fs.mkdirSync(bin);
-  for (const tool of ['supabase', 'netlify']) fs.symlinkSync(fileURLToPath(new URL(`./fake-${tool}.mjs`, import.meta.url)), path.join(bin, tool));
+  for (const tool of ['supabase', 'netlify', 'aws']) fs.symlinkSync(fileURLToPath(new URL(`./fake-${tool}.mjs`, import.meta.url)), path.join(bin, tool));
   file = path.join(t.root, '.cloud.json');
   fs.writeFileSync(file, JSON.stringify({
     version: '3.8.0', supabase: 'Sam@x.example', netlify: 'sam@netlify.example', calls: [], orgs: [{ id: 'org', name: 'Rivera' }], projects: [{ id: REF, ref: REF, name: 'rivera-home', status: 'ACTIVE_HEALTHY' }],
     teams: [{ slug: 'rivera', name: 'Rivera', type_name: 'Free' }], sites: [],
+    aws: { profiles: { home: { account: '111122223333', region: 'eu-west-1' }, work: { account: '999988887777' } }, apps: [] },
   }));
   const port = (server.address() as AddressInfo).port;
-  Object.assign(process.env, { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, FAKE_CLOUD: file, FAKE_POSTGRES: `http://127.0.0.1:${port}`, SUPABASE_ACCESS_TOKEN: 'someone-elses', NETLIFY_AUTH_TOKEN: 'someone-elses' });
+  Object.assign(process.env, { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, FAKE_CLOUD: file, FAKE_POSTGRES: `http://127.0.0.1:${port}`, FAKE_UPLOAD: `http://127.0.0.1:${port}`, AWS_ACCESS_KEY_ID: 'someone-elses', AWS_PROFILE: 'work', AWS_REGION: 'ap-south-1', AWS_ENDPOINT_URL_AMPLIFY: 'http://elsewhere', SUPABASE_ACCESS_TOKEN: 'someone-elses', NETLIFY_AUTH_TOKEN: 'someone-elses' });
   Object.assign(t, { google: true, signUps: true, addresses: [], hook: null });
   t.services = {
     sleep: async () => {},
@@ -130,7 +138,7 @@ beforeEach(async () => {
   write('Chores/Dishes.md', 'SECRET-DISHES');
   write('Private/Diary.md', 'SECRET-DIARY');
   write('.helenite/apps/chores/store.json', '{"seen":"STORED-VALUE"}');
-  t.deploys = new Deploys({ root: t.root, configDir: '.helenite', providers: [pair(supabase(t.services), netlify), alone(netlify)], icons: () => ({}), flush: async () => {}, changed: () => {} });
+  t.deploys = new Deploys({ root: t.root, configDir: '.helenite', providers: [pair(supabase(t.services), netlify), pair(supabase(t.services), aws(t.services)), alone(netlify), alone(aws(t.services))], icons: () => ({}), flush: async () => {}, changed: () => {} });
 });
 afterEach(() => {
   process.env = { ...env };

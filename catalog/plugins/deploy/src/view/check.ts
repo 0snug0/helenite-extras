@@ -30,7 +30,7 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
     { key: 'What', value: source.name },
     { key: 'Where', value: provider.newProject ? `${provider.name}, project ${c.project ?? d.project}` : provider.name },
     ...provider.form.fields.map((f) => ({ key: f.label, value: d.extra[f.id] || f.empty })),
-    { key: 'Signed in as', value: account },
+    ...(account ? [{ key: 'Signed in as', value: account }] : []),
     { key: 'Who can open it', value: request.people ? request.people.join(', ') : 'Anyone' },
   ]);
   for (const f of c.first ?? []) ui.callout(box, { tone: 'danger', text: f.text, action: { variant: 'icon', icon: 'arrow-up-right', label: 'Open the page', onClick: () => s.host.openUrl(f.url) } });
