@@ -2,7 +2,7 @@
 // It only downloads and reads. A missing repository or release is a finding; a rate limit or an outage throws, so a
 // half-read registry is never published.
 import { LOCKFILES, MAX_FILE_BYTES, lockedPackages } from '../../packages/registry/src/index.js';
-import { scanned } from './files.mjs';
+import { README, scanned } from './files.mjs';
 
 const API = 'https://api.github.com';
 const MAX_ASSETS = 100;
@@ -28,10 +28,10 @@ async function get(fetch, url, headers) {
  * A signal the Hub shows beside the checks: an answer or null ("not checked"). Unlike the release files, a rate limit
  * or an outage here must not stop the index.
  */
-async function signal(fetch, url, headers, read) {
+async function signal(fetch, url, headers, read, body = 'json') {
   try {
     const res = await fetch(url, { headers });
-    return res.ok ? (read(await res.json()) ?? null) : null;
+    return res.ok ? (read(await res[body]()) ?? null) : null;
   } catch {
     return null;
   }
@@ -89,9 +89,13 @@ async function readRelease(entry, { fetch, token }) {
   const issues = `${API}/search/issues?q=${encodeURIComponent(`repo:${entry.repo} is:issue is:open`)}&per_page=1`;
   const openIssues = repo.has_issues === false ? null : await signal(fetch, issues, headers, (found) => (Number.isInteger(found.total_count) ? found.total_count : null));
   const lastCommit = await signal(fetch, `${API}/repos/${entry.repo}/commits?per_page=1`, headers, (commits) => commits[0]?.commit?.committer?.date);
+  const named = tree.find((p) => README.test(p));
+  const raw = { ...headers, accept: 'application/vnd.github.raw+json' };
+  const readme = named ? await signal(fetch, `${API}/repos/${entry.repo}/contents/${named}?ref=${ref}`, raw, (text) => text, 'text') : null;
   return {
     files,
     problems,
+    readme,
     openIssues,
     lastCommit,
     license: repo.license?.spdx_id ?? repo.license?.name ?? null,

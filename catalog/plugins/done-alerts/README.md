@@ -12,4 +12,6 @@ It notifies only when all of this is true:
 
 Change these in **Settings → Tell me when done**. It works in Helenite only, and does nothing where Helenite's agent or notification calls are missing: neither is a documented plugin API.
 
+## Development
+
 `src/tracker.ts` times the sessions, `src/watcher.ts` waits and decides and `src/rules.ts` holds the rules; all are pure and tested. `src/host.ts` reads Helenite's calls, `src/sessions.ts` finds a session's note and tab.

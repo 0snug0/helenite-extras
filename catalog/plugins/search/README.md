@@ -22,4 +22,6 @@ The words come from the file Claude Code keeps of each session, which the sessio
 
 It reads the notes as you type (`vault.cachedRead`) and keeps no index. Press Enter to search again after notes change. If you use Omnisearch, keep one of the two on: both answer the same key.
 
+## Development
+
 `src/query.ts` is the matcher, `src/search.ts` the cancellable run, `src/transcript.ts` what a conversation file holds and `src/message.ts` the text of an opened message; all are pure and tested. `src/conversations.ts` finds, reads and keeps the files. `src/view.ts` draws the pane and `src/said.ts` its conversation lines. An opened message is not drawn as a note, so nothing in it (a query, an embed, a web image) runs or loads.

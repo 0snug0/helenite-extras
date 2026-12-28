@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { LOCKFILES, MAX_FILE_BYTES, lockedPackages } from '../../packages/registry/src/index.js';
-import { scanned } from './files.mjs';
+import { README, scanned } from './files.mjs';
 
 const isTest = (name) => /^(tests?|__tests__)$|\.(test|spec)\./.test(name);
 
@@ -45,17 +45,36 @@ function versionIn(name, text) {
   }
 }
 
-/** When the version in the item's source last changed: the newest commit whose version differs from the one before it. */
-function versionDate(root, dirs) {
+/** A commit's title as a note on a version: without the ticket it was for and its pull request's number. */
+export function noteOf(title) {
+  const text = title.replace(/(\s*\((#\d+|[A-Z][A-Z0-9]*-\d+)\))+$/, '');
+  // What follows the ticket id was the middle of a line; now it starts one.
+  return text.replace(/^[A-Z][A-Z0-9]*-\d+:?\s+(\S)/, (_, first) => first.toUpperCase());
+}
+
+/** Each version in the item's source, newest first: when it came, and the title of the commit that brought it. */
+function versions(root, dirs) {
   const file = dirs.flatMap((dir) => ['manifest.json', 'app.md'].map((name) => `${dir}/${name}`)).find((f) => existsSync(join(root, f)));
-  if (!file) return null;
+  if (!file) return [];
   // Only commits that touch a line naming the version can have changed it.
-  const log = git(root, ['log', '-G', 'version', '--format=%H %cI', '--', file]);
-  const at = (rev) => versionIn(file, git(root, ['show', `${rev}:${file}`]));
-  for (const line of log ? log.split('\n') : []) {
-    const [hash, date] = line.split(' ');
-    const version = at(hash);
-    if (version !== null && version !== at(`${hash}^`)) return date;
+  const log = git(root, ['log', '-G', 'version', '--format=%H%x09%cI%x09%s', '--', file]);
+  const commits = (log ? log.split('\n') : []).map((line) => {
+    const [hash, date, ...title] = line.split('\t');
+    return { version: versionIn(file, git(root, ['show', `${hash}:${file}`])), date, notes: noteOf(title.join('\t')) };
+  });
+  // A commit that left the file unreadable is no version, and mending it is not a new one.
+  return commits.filter((c) => c.version !== null).filter((c, i, all) => c.version !== all[i + 1]?.version);
+}
+
+function readme(root, dirs) {
+  for (const dir of dirs) {
+    if (!existsSync(join(root, dir))) continue;
+    const name = readdirSync(join(root, dir)).find((f) => README.test(f));
+    if (!name) continue;
+    const at = join(root, dir, name);
+    const stat = lstatSync(at);
+    // As with the files: a link could point anywhere.
+    if (stat.isFile() && stat.size <= MAX_FILE_BYTES) return scanned(name, readFileSync(at)).text;
   }
   return null;
 }
@@ -102,16 +121,18 @@ export function readLocal(root, entry) {
     else files.push(scanned(name, stat.size > MAX_FILE_BYTES ? null : readFileSync(at), stat.size));
   }
   const dirs = sourceDirs(root, entry.path);
+  const changelog = versions(root, dirs);
   const committed = lastCommit(root, [...dirs, entry.path]);
   return {
     files,
     problems,
     license: license(root, dirs),
-    released: versionDate(root, dirs) ?? committed,
+    released: changelog[0]?.date ?? committed,
     lastCommit: committed,
     // This repository's issues are about all of it, not this item: not checked.
     openIssues: null,
-    changelog: [],
+    changelog,
+    readme: readme(root, dirs),
     tests: dirs.some((dir) => hasTests(join(root, dir))),
     hasSource: true,
     packages: packages(root, dirs),
