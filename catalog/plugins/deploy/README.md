@@ -11,7 +11,7 @@ Firebase is the first provider. You need its tool, signed in: `npm install -g fi
 3. **Check** lists the files and notes that will be sent, what will be made and what can cost money. It changes nothing.
 4. **Put online** does it. The list shows how far it is.
 
-If the list says people cannot sign in yet, open the settings page it links to and add the address it names. Firebase's tool cannot do that step.
+Then add the app's address to the ones Firebase signs people in on: the list names it and links to the settings page. This is needed once for each app, and Firebase's tool cannot do it. The reminder goes at the next Update.
 
 ## What people online can do
 
