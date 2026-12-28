@@ -1,6 +1,6 @@
 // The words on a row, and reading the Work queue plugin.
 import { describe, expect, it } from 'vitest';
-import { openTicket, readSessions, readTickets } from '../src/queue';
+import { openTicket, readSessions, readTickets, replyTo } from '../src/queue';
 import { ago, sizeText, sortOne, ticketId, type Facts, type Ticket } from '../src/sort';
 
 const NOW = new Date(2026, 11, 24, 12).getTime();
@@ -45,4 +45,16 @@ it('reads nothing from a queue that is off or shaped differently', async () => {
   expect([await readSessions(failing), await openTicket(failing, 'Q-1')]).toEqual([null, false]);
   const ok = queue([null, t()], { liveSessions: async () => [{ sessionId: 'a' }, { sessionId: 'b', exited: true }], openTicket: async () => true });
   expect([[...(await readSessions(ok))!], await openTicket(ok, 'Q-1'), readTickets(ok)!.size]).toEqual([['a'], true, 1]);
+});
+
+describe('commenting on a ticket', () => {
+  it('goes through the queue, and cannot when it is off or has no such call', async () => {
+    const said: string[] = [];
+    const on = { snapshot: { all: [] }, reply: async (id: string, text: string) => (said.push(`${id}: ${text}`), id === 'A-2' ? 'Not reached.' : undefined) };
+    expect(await replyTo(() => on)!('A-1', 'x')).toBeNull();
+    expect(await replyTo(() => on)!('A-2', 'y')).toBe('Not reached.');
+    expect(said).toEqual(['A-1: x', 'A-2: y']);
+    expect(replyTo(() => null)).toBeNull();
+    expect(replyTo(() => ({ snapshot: { all: [] } }))).toBeNull();
+  });
 });

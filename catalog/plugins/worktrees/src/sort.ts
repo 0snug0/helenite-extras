@@ -53,7 +53,7 @@ const STATUS: Record<string, string> = {
   backlog: 'Backlog', ready: 'Ready', preparing: 'Preparing', 'eng-ready': 'Engineering Ready', doing: 'Working',
   testing: 'Testing', review: 'Needs you', done: 'Done', dropped: 'Dropped',
 };
-const isClosed = (t: Ticket) => t.status === 'done' || t.status === 'dropped';
+export const isClosed = (t: Ticket) => t.status === 'done' || t.status === 'dropped';
 
 /** The ticket id a folder's name starts with, in lower case, or null. */
 export const ticketId = (name: string): string | null => /^([a-z][a-z0-9]*-\d+)-/.exec(name.toLowerCase())?.[1] ?? null;

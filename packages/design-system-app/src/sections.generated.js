@@ -813,7 +813,7 @@ ui.codeBlock(el, [
 const box = ui.field(el, { label: 'Snippet', fill: true });
 ui.textInput(box.control, { multiline: true, code: true, rows: 2, value: "ui.button(el, { text: 'Save' });" });
 } },
-{ id: "diff", title: "Added and removed lines", row: false, code: "// What a change did to some text. + and − say it as well as the colour; a gap stands for unchanged lines left out.\nui.diff(el, [\n  { kind: 'gap', count: 12 },\n  { kind: 'same', text: 'Friday: drive up, stop for lunch at the mill' },\n  { kind: 'removed', text: 'Saturday: the long walk, back by four' },\n  { kind: 'removed', text: 'Sunday: market, then home' },\n  { kind: 'added', text: 'Saturday: rain is likely, so the museum first, then the covered market, and the walk only if it has cleared by three' },\n  { kind: 'same', text: '' },\n  { kind: 'same', text: '    an indented line keeps its spaces' },\n], { label: 'Changes to the plan' });\n// A long one is drawn in parts: limit lines at first (200 unless you say), then as many again from the button.\nconst log = Array.from({ length: 12 }, (_, i) => ({ kind: 'added', text: 'Entry ' + (i + 1) }));\nui.diff(ui.card(el, { title: 'Harbour log' }).body, log, { limit: 5 });", run: (ui, el) => {
+{ id: "diff", title: "Added and removed lines", row: false, code: "// What a change did to some text. + and − say it as well as the colour; a gap stands for unchanged lines left out.\nui.diff(el, [\n  { kind: 'gap', count: 12 },\n  { kind: 'same', text: 'Friday: drive up, stop for lunch at the mill' },\n  { kind: 'removed', text: 'Saturday: the long walk, back by four' },\n  { kind: 'removed', text: 'Sunday: market, then home' },\n  { kind: 'added', text: 'Saturday: rain is likely, so the museum first, then the covered market, and the walk only if it has cleared by three' },\n  { kind: 'same', text: '' },\n  { kind: 'same', text: '    an indented line keeps its spaces' },\n], { label: 'Changes to the plan' });\n// A long one is drawn in parts: limit lines at first (200 unless you say), then as many again from the button.\nconst log = Array.from({ length: 12 }, (_, i) => ({ kind: 'added', text: 'Entry ' + (i + 1) }));\nui.diff(ui.card(el, { title: 'Harbour log' }).body, log, { limit: 5 });\n// A button at the end of each line, on hover or with the Tab key, and a place under a line for whatever it opens.\nui.diff(el, [\n  { kind: 'same', text: 'Packing list' },\n  { kind: 'removed', text: 'Two pairs of socks' },\n  { kind: 'added', text: 'Four pairs of socks' },\n], {\n  label: 'Changes to the packing list',\n  lineAction: {\n    icon: 'message-square-plus',\n    label: 'Comment on this line',\n    onClick: (at) => {\n      at.under().replaceChildren();\n      at.setPicked(true);\n      ui.composer(at.under(), {\n        placeholder: 'Comment on this line',\n        submitLabel: 'Add comment',\n        submitIcon: 'plus',\n        onSubmit: (text) => { at.setPicked(false); at.under().replaceChildren(); ui.threadText(at.under(), text); },\n      }).focus();\n    },\n  },\n  onLine: (at) => { if (at.line.kind === 'added') ui.threadText(at.under(), 'It rains on Saturday: make it five.'); },\n});", run: (ui, el) => {
 // What a change did to some text. + and − say it as well as the colour; a gap stands for unchanged lines left out.
 ui.diff(el, [
   { kind: 'gap', count: 12 },
@@ -827,6 +827,29 @@ ui.diff(el, [
 // A long one is drawn in parts: limit lines at first (200 unless you say), then as many again from the button.
 const log = Array.from({ length: 12 }, (_, i) => ({ kind: 'added', text: 'Entry ' + (i + 1) }));
 ui.diff(ui.card(el, { title: 'Harbour log' }).body, log, { limit: 5 });
+// A button at the end of each line, on hover or with the Tab key, and a place under a line for whatever it opens.
+ui.diff(el, [
+  { kind: 'same', text: 'Packing list' },
+  { kind: 'removed', text: 'Two pairs of socks' },
+  { kind: 'added', text: 'Four pairs of socks' },
+], {
+  label: 'Changes to the packing list',
+  lineAction: {
+    icon: 'message-square-plus',
+    label: 'Comment on this line',
+    onClick: (at) => {
+      at.under().replaceChildren();
+      at.setPicked(true);
+      ui.composer(at.under(), {
+        placeholder: 'Comment on this line',
+        submitLabel: 'Add comment',
+        submitIcon: 'plus',
+        onSubmit: (text) => { at.setPicked(false); at.under().replaceChildren(); ui.threadText(at.under(), text); },
+      }).focus();
+    },
+  },
+  onLine: (at) => { if (at.line.kind === 'added') ui.threadText(at.under(), 'It rains on Saturday: make it five.'); },
+});
 } },
 { id: "pane-header", title: "Pane header", row: false, code: "let density = 'compact';\nconst pane = el.createDiv({ attr: { style: 'max-width: 320px' } });\nconst draw = () => {\n  pane.empty();\n  ui.paneHeader(pane, [ // placed first in the pane\n    { icon: 'search', label: 'Search', id: 'search', onClick: () => ui.notice('Search') },\n    { icon: 'plus', label: 'New chat', id: 'new', onClick: () => ui.notice('New chat') },\n    // switches the list between one line and two per row; redraw on change so its icon follows\n    ui.densityAction(density, (next) => { density = next; draw(); }),\n  ]);\n  const detailed = density === 'detailed';\n  ui.listRow(pane, { title: 'Fix the build', meta: '2m', sub: detailed ? 'helenite · main' : undefined, onClick: () => {} });\n  ui.listRow(pane, { title: 'Plan the release', meta: '1h', sub: detailed ? 'helenite · next' : undefined, onClick: () => {} });\n};\ndraw();", run: (ui, el) => {
 let density = 'compact';

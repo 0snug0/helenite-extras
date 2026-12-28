@@ -1351,7 +1351,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowElement`, `ListRowPicture`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `DiffLine`, `DiffLineKind`, `DiffOptions`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `Pane`, `PaneRegion`, `PaneOptions`, `PaneWatch`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`."
+						"text": "`version` is the running Helenite version (`0.1.0` today). The public types are exported from the same module, type-only: `ButtonOptions`, `ButtonHandle`, `TableOptions`, `TableColumn`, `TableGroup`, `Field`, `Tone`, `StateVariant`, `ErrorStateOptions`, `CountBadgeOptions`, `CountBadgeHandle`, `CountBadgeTone`, `AvatarOptions`, `ChipOptions`, `FieldOptions`, `FieldHandle`, `TextInputOptions`, `SearchInputOptions`, `SliderOptions`, `ToggleOptions`, `ToggleHandle`, `DropdownOptions`, `DropdownHandle`, `TabSpec`, `TabsOptions`, `TabsHandle`, `FieldValues`, `CalloutOptions`, `CalloutHandle`, `CalloutTone`, `CardOptions`, `CardHandle`, `CardTone`, `CheckOption`, `CheckListOptions`, `CheckListHandle`, `ChoiceOption`, `ChoiceListOptions`, `ChoiceListHandle`, `ListRowOptions`, `ListRowElement`, `ListRowPicture`, `ListRowAction`, `ListGroupOptions`, `ComposerOptions`, `ComposerHandle`, `PopoverAnchor`, `PopoverCloseReason`, `PopoverOptions`, `PopoverHandle`, `CodeBlockOptions`, `DiffLine`, `DiffLineAction`, `DiffLineKind`, `DiffOptions`, `DiffPlace`, `KeyValueRow`, `ThreadOptions`, `Thread`, `ThreadEntry`, `Pane`, `PaneRegion`, `PaneOptions`, `PaneWatch`, `MenuItemSpec`, `MenuOptions`, `MenuButtonOptions`, `MenuHandle`, `ActionId`, `ActionOptions`, `SubpageLink`, `ConfirmOptions`, `PromptOptions`, `ChooseOptions`, `FormOptions`, `DialogOptions`, `DialogAction`, `DialogContext`, `DialogSidePanel`, `NoticeOptions`, `NoticeHandle`, `PaneHeaderAction`, `SettingsCardOptions`, `SettingsCardHandle`, `SettingsCardStatus`, `VaultScope`, `VaultScopeKind`, `VaultScopeOptions`, `VaultScopeHandle`."
 					},
 					{
 						"text": "`inbox` is the embeddable Agent inbox, with its types `InboxItem`, `InboxFilter`, `InboxProvider`, `InboxKind`, `InboxMountOptions`, `InboxHandle`, `InboxOrigin`, `InboxSource`, `InboxAnswer`, `InboxRowAction` and `InboxAsk`. See [The inbox](../dev/plugins.md#the-inbox)."
@@ -2506,6 +2506,13 @@ export const GUIDES = [
 					},
 					{
 						"text": "What a change did to a text, one row per line: added lines on a green wash with **+**, removed ones on a red wash with **−**, unchanged ones muted, so colour is never the only sign. A `gap` says how many unchanged lines are left out there. Lines are drawn as text, keep their spaces, wrap to the width there is, and are selected without their signs. It draws the lines you give it and does not compare texts itself. `limit` (200) is how many are drawn at first; a button under them draws as many again. `label` is the list's accessible name (\"Changed lines\")."
+					},
+					{
+						"code": "ui.diff(el, lines, {\n  lineAction: {\n    icon: 'message-square-plus',\n    label: 'Comment on this line',\n    onClick: (at) => { at.setPicked(true); drawBox(at.under(), at.line); },\n  },\n  onLine: (at) => { if (notes.has(at.index)) drawNote(at.under(), notes.get(at.index)); },\n});",
+						"lang": "ts"
+					},
+					{
+						"text": "`lineAction` puts an icon button at the end of every line. It lies over the text and shows on hover or with the Tab key. Its `onClick` gets the line's place: `line`, `index` (in the lines you gave), `action` (the button), `under()` (an element under the line to draw in; empty it and it takes no room) and `setPicked(true)`, which keeps the button in view while something under the line is open. `onLine` is called with the same place for each line as it is drawn, also for lines the \"Show more\" button brings, so what belongs under a line can be drawn with it."
 					}
 				],
 				"links": [
@@ -2513,6 +2520,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "diff",
 						"title": "Added and removed lines"
+					},
+					{
+						"kind": "section",
+						"id": "actions",
+						"title": "Standard actions"
 					}
 				]
 			},
@@ -7716,6 +7728,41 @@ export const EXAMPLES = [
 		"kind": "app",
 		"lang": "js",
 		"code": "import { diff } from \"./ui-kit.js\";\n\ndiff(el, [\n  { kind: 'gap', count: 12 },\n  { kind: 'same', text: 'Friday: drive up' },\n  { kind: 'removed', text: 'Saturday: the long walk' },\n  { kind: 'added', text: 'Saturday: the museum first' },\n], { label: 'Changes to the plan' });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-diff",
+		"links": [
+			{
+				"kind": "section",
+				"id": "diff",
+				"title": "Added and removed lines"
+			}
+		],
+		"derived": true
+	},
+	{
+		"id": "parts-ui-diff-ui-diff-2",
+		"title": "ui.diff",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.diff(el, lines, {\n  lineAction: {\n    icon: 'message-square-plus',\n    label: 'Comment on this line',\n    onClick: (at) => { at.setPicked(true); drawBox(at.under(), at.line); },\n  },\n  onLine: (at) => { if (notes.has(at.index)) drawNote(at.under(), notes.get(at.index)); },\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-diff",
+		"links": [
+			{
+				"kind": "section",
+				"id": "diff",
+				"title": "Added and removed lines"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-diff-ui-diff-2-app",
+		"title": "ui.diff",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { diff } from \"./ui-kit.js\";\n\ndiff(el, lines, {\n  lineAction: {\n    icon: 'message-square-plus',\n    label: 'Comment on this line',\n    onClick: (at) => { at.setPicked(true); drawBox(at.under(), at.line); },\n  },\n  onLine: (at) => { if (notes.has(at.index)) drawNote(at.under(), notes.get(at.index)); },\n});",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-diff",

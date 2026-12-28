@@ -7,6 +7,7 @@ interface Queue {
   snapshot: { all: readonly Ticket[] };
   liveSessions?(): Promise<{ sessionId: string; exited?: boolean }[] | null>;
   openTicket?(id: string): Promise<boolean>;
+  reply?(id: string, text: string): Promise<string | null>;
 }
 
 function find(getPlugin: GetPlugin): Queue | null {
@@ -43,4 +44,10 @@ export async function openTicket(getPlugin: GetPlugin, id: string): Promise<bool
   } catch {
     return false;
   }
+}
+
+/** Puts a comment of the user's on a ticket, which its session then gets; null when the queue is off or cannot. */
+export function replyTo(getPlugin: GetPlugin): ((id: string, text: string) => Promise<string | null>) | null {
+  const queue = find(getPlugin);
+  return typeof queue?.reply === 'function' ? async (id, text) => (await queue.reply!(id, text)) ?? null : null;
 }

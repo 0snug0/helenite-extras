@@ -76,6 +76,12 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .hel-diff-line.is-same { color: var(--text-muted); }
 .hel-diff-line.is-added { background: rgba(var(--color-green-rgb), 0.16); }
 .hel-diff-line.is-removed { background: rgba(var(--color-red-rgb), 0.14); }
+.hel-diff-line:has(> .hel-diff-action) { position: relative; }
+.hel-diff-line > .hel-diff-action { position: absolute; top: 0; inset-inline-end: var(--size-2-2); height: calc(var(--font-ui-small) * var(--line-height-normal) + 2 * var(--size-2-1)); padding: 0 var(--size-4-1); opacity: 0; background: var(--background-primary); }
+.hel-diff-line:hover > .hel-diff-action, .hel-diff-line.is-picked > .hel-diff-action, .hel-diff-line > .hel-diff-action:focus-visible { opacity: 1; }
+@media (hover: none) { .hel-diff-line > .hel-diff-action { opacity: 1; } }
+.hel-diff-under { padding: var(--size-4-2) var(--size-4-2) var(--size-4-2) 2em; font-family: var(--font-interface); }
+.hel-diff-under:empty { display: none; }
 .hel-diff-gap { padding: var(--size-2-1) var(--size-2-3) var(--size-2-1) calc(2 * var(--font-ui-small)); color: var(--text-faint); font-size: var(--font-ui-smaller); }
 .hel-diff-more { margin-top: var(--size-4-2); }
 

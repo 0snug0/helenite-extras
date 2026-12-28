@@ -5,7 +5,7 @@
       "id": "changes",
       "name": "Changes",
       "kind": "plugin",
-      "description": "Shows what an agent changed, file by file and line by line, in any ticket's worktree or in the project itself, before or after it is committed.",
+      "description": "Shows what an agent changed, file by file and line by line, in any ticket's worktree or in the project itself, before or after it is committed. Comment on lines and send them to the ticket's session.",
       "author": "Helenite",
       "path": "catalog/plugins/changes/dist",
       "files": [

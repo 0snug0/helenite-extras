@@ -17,3 +17,14 @@
 .changes-view .hel-disclosure > .hel-card-head .hel-disclosure-summary:not(:empty) { display: block; flex: none; margin-inline-start: auto; }
 .changes-view .hel-disclosure.changes-closed > .hel-card-head { cursor: default; }
 .changes-code { font-family: var(--font-monospace); }
+.changes-bar > .changes-send { flex: none; font-variant-numeric: tabular-nums; }
+/* Comments that are not sent yet: under their line, or first in the file when the line changed. */
+.changes-top-notes:empty { display: none; }
+.changes-top-notes { display: flex; flex-direction: column; gap: var(--size-4-3); padding-bottom: var(--size-4-2); }
+.changes-gone .changes-top-notes { padding-bottom: 0; }
+.changes-lost { display: flex; flex-direction: column; gap: var(--size-4-2); }
+.changes-was { font-size: var(--font-ui-small); white-space: pre-wrap; overflow-wrap: anywhere; }
+.changes-view .hel-diff-under:not(:empty) { display: flex; flex-direction: column; gap: var(--size-4-2); }
+.changes-comment { display: flex; align-items: flex-start; gap: var(--size-4-1); padding: var(--size-4-2) var(--size-4-3); border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-m); background: var(--background-primary); color: var(--text-normal); font-size: var(--font-ui-small); }
+.changes-comment > .changes-comment-text { flex: 1; min-width: 0; padding-block: var(--size-2-1); -webkit-user-select: text; user-select: text; }
+.changes-comment > .hel-button { flex: none; }

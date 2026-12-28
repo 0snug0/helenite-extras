@@ -333,7 +333,7 @@ declare module 'helenite/internal/ui/src/index' {
   export { codeBlock } from "helenite/internal/ui/src/code-block";
   export type { CodeBlockOptions } from "helenite/internal/ui/src/code-block";
   export { diff } from "helenite/internal/ui/src/diff";
-  export type { DiffLine, DiffLineKind, DiffOptions } from "helenite/internal/ui/src/diff";
+  export type { DiffLine, DiffLineAction, DiffLineKind, DiffOptions, DiffPlace } from "helenite/internal/ui/src/diff";
   export { artwork, mediaGrid, mediaCard } from "helenite/internal/ui/src/media";
   export type { ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle } from "helenite/internal/ui/src/media";
   export { figures, rating, statTiles, sectionHeading } from "helenite/internal/ui/src/figures";
@@ -1882,11 +1882,38 @@ declare module 'helenite/internal/ui/src/diff' {
       kind: "gap";
       count: number;
   };
+  /** A line that is drawn, for a caller that adds something to it. */
+  export interface DiffPlace {
+      line: Exclude<DiffLine, {
+          kind: "gap";
+      }>;
+      /** Its index in the lines that were given, gaps counted. */
+      index: number;
+      /** The line's `lineAction` button, or null without one. */
+      action: HTMLButtonElement | null;
+      /** The place under the line for anything of the caller's, made on the first call. Emptied, it takes no room. */
+      under(): HTMLElement;
+      /** Marks the line and keeps its button in view, such as while a box under it is open. */
+      setPicked(picked: boolean): void;
+  }
+  export interface DiffLineAction {
+      icon: string;
+      /** The button's accessible name and tooltip. */
+      label: string;
+      onClick: (place: DiffPlace) => void;
+  }
   export interface DiffOptions {
       /** The list's accessible name. Default "Changed lines". */
       label?: string;
       /** How many lines are drawn at first; a button under them draws as many again. Default 200. */
       limit?: number;
+      /**
+       * An icon button at the end of every line (not of a gap). It lies over the text, which keeps its width, and shows
+       * while the line is pointed at or the button has the keyboard's focus; always where nothing can hover.
+       */
+      lineAction?: DiffLineAction;
+      /** Called for each line as it is drawn, also for those the button under a long change brings, to fill the place under it. */
+      onLine?: (place: DiffPlace) => void;
   }
   /**
    * The lines a change added and removed, with the unchanged ones around them. A line carries + or − as well as its

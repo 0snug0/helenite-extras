@@ -1,12 +1,15 @@
 // The Changes view. The picked copy is its state, so Back and Forward walk from one copy to the next.
 import { ItemView, setIcon, setTooltip, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
-import { ui, type DiffLine } from 'helenite';
+import { ui } from 'helenite';
 import { existsSync } from 'fs';
 import { basename } from 'path';
 import { runCommand, type Run } from '../../worktrees/src/run';
-import type { Tickets } from '../../worktrees/src/sort';
+import { isClosed, ticketsOf, type Ticket, type Tickets } from '../../worktrees/src/sort';
 import { readChanges, readLines, type Changes, type FileChange, type Kind } from './changes';
+import { message, type CommentStore, type Draft } from './comments';
 import { labels, listCopies, pool, type Copy } from './copies';
+import type { Line } from './lines';
+import { FileNotes, keepFocus, type NotesHost } from './notes';
 
 export const VIEW_TYPE = 'changes';
 /** How many files are drawn at first; a button under them draws as many again. */
@@ -15,10 +18,19 @@ const FILES = 200;
 export interface ViewHost {
   root(): string;
   tickets(): Tickets | null;
+  comments: CommentStore;
+  /** The worktrees whose comments are on their way to a ticket. */
+  sending: Set<string>;
+  /** Whether the work queue can take a comment. */
+  canReply(): boolean;
+  /** Puts a comment on a ticket. Gives a note when it is saved but its session was not reached; rejects when it is not saved. */
+  reply(id: string, text: string): Promise<string | null>;
+  /** Draws the comments of a worktree again, in every view. */
+  commentsChanged(path: string): void;
 }
 
 /** An open file's lines, null when it is not text after all, or why they could not be read. */
-type Lines = DiffLine[] | null | string;
+type Lines = Line[] | null | string;
 /** What is kept of a copy while another one is shown. */
 interface Kept {
   open: Set<string>;
@@ -54,6 +66,12 @@ export class ChangesView extends ItemView {
   private topEl: HTMLElement | null = null;
   private bodyEl: HTMLElement | null = null;
   private topDrawn = '';
+  /** The boxes that were opened, by worktree. */
+  private drafts = new Map<string, Draft[]>();
+  /** The comments of each file that is drawn open, by its key. */
+  private notes = new Map<string, FileNotes>();
+  /** The ticket the files are drawn for, so their comment buttons come and go with it. */
+  private drawnFor = '';
   /** Ends the reading under way. */
   private reading: AbortController | null = null;
 
@@ -105,7 +123,45 @@ export class ChangesView extends ItemView {
   }
 
   ticketsChanged(): void {
+    if (this.shown.is !== 'files' || (this.ticket()?.id ?? '') === this.drawnFor) return this.drawTop();
+    this.keepScroll();
+    this.draw();
+  }
+
+  commentsChanged(path: string): void {
+    if (this.shown.is !== 'files' || this.shown.copy.path !== path || !this.bodyEl) return;
+    keepFocus(this.bodyEl, () => this.drawNotes());
     this.drawTop();
+  }
+
+  private drawNotes(): void {
+    for (const notes of [...this.notes.values()]) notes.draw();
+  }
+
+  /** The ticket comments on the copy on show go to, or null: the project itself, no open ticket, or no work queue. */
+  private ticket(): Ticket | null {
+    if (this.shown.is !== 'files' || this.shown.copy.project || !this.host.canReply()) return null;
+    const ticket = ticketsOf(this.shown.copy.name, this.host.tickets())[0];
+    return ticket && !isClosed(ticket) ? ticket : null;
+  }
+
+  private async send(path: string, ticket: string): Promise<void> {
+    const { host } = this;
+    const sent = host.comments.of(path);
+    if (!sent.length || host.sending.has(path)) return;
+    host.sending.add(path);
+    host.commentsChanged(path);
+    try {
+      const note = await host.reply(ticket, message(sent));
+      host.comments.remove(path, sent);
+      if (note) ui.notice(note, { timeoutMs: 15_000 });
+      else ui.notice(`${many(sent.length, 'comment')} sent to ${ticket}.`, { kind: 'success' });
+    } catch (e) {
+      ui.notice(`Could not send the comments, so they are still here. ${words(e)}`, { kind: 'error', timeoutMs: 15_000 });
+    } finally {
+      host.sending.delete(path);
+      host.commentsChanged(path);
+    }
   }
 
   private keptOf(path: string): Kept | undefined {
@@ -148,8 +204,12 @@ export class ChangesView extends ItemView {
     if (!copy) return { is: 'gone' };
     const changes = await readChanges(run, copy, listed.list);
     const first = changes.files.find((f) => !f.closed);
-    // The first file starts open, once there is one.
-    if (!this.kept.has(copy.path) && first) this.kept.set(copy.path, { open: new Set([first.key]), scroll: 0, limit: FILES });
+    // The first file starts open, once there is one, and so does each with a comment that is not sent yet.
+    if (!this.kept.has(copy.path) && first) {
+      const noted = new Set(this.host.comments.of(copy.path).map((c) => c.key));
+      const last = changes.files.findLastIndex((f) => noted.has(f.key));
+      this.kept.set(copy.path, { open: new Set([first.key, ...noted]), scroll: 0, limit: Math.max(FILES, last + 1) });
+    }
     const lines = new Map<string, Lines>();
     // Files can be opened and closed while this reads, so it looks again until it has every open one.
     const isOpen = (key: string) => !!this.keptOf(copy.path)?.open.has(key);
@@ -171,8 +231,17 @@ export class ChangesView extends ItemView {
     const { shown } = this;
     const focused = (body.ownerDocument.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-file]')?.dataset.file;
     // How far "Show more lines" was followed in each open file.
-    const drawn = new Map(Array.from(body.querySelectorAll<HTMLElement>('[data-file]')).map((el) => [el.dataset.file!, el.querySelector('.hel-diff-lines')?.childElementCount ?? 0]));
+    const drawn = new Map(Array.from(body.querySelectorAll<HTMLElement>('[data-file]')).map((el) => [el.dataset.file!, el.querySelectorAll('.hel-diff-line, .hel-diff-gap').length]));
+    this.drawnFor = this.ticket()?.id ?? '';
+    const back = keepFocus(body, () => this.drawBody(body, drawn));
+    if (focused && !back) body.querySelector<HTMLElement>(`[data-file="${CSS.escape(focused)}"] .hel-card-head`)?.focus({ preventScroll: true });
+  }
+
+  private drawBody(body: HTMLElement, drawn: ReadonlyMap<string, number>): void {
+    const { shown } = this;
     body.empty();
+    this.notes.clear();
+    if (shown.is === 'files') this.drawLost(body, shown);
     if (shown.is === 'loading') ui.loadingState(body, 'Reading the changes…');
     else if (shown.is === 'no-git') ui.emptyState(body, 'This project is not in a git repository.');
     else if (shown.is === 'none') ui.emptyState(body, 'This repository has no files checked out.');
@@ -182,7 +251,36 @@ export class ChangesView extends ItemView {
     else if (shown.is === 'files') {
       this.drawFiles(body, 0, drawn);
       body.scrollTop = this.keptOf(shown.copy.path)?.scroll ?? 0;
-      if (focused) body.querySelector<HTMLElement>(`[data-file="${CSS.escape(focused)}"] .hel-card-head`)?.focus({ preventScroll: true });
+    }
+  }
+
+  private notesHost(path: string): NotesHost {
+    const { host } = this;
+    if (!this.drafts.has(path)) this.drafts.set(path, []);
+    return {
+      comments: () => host.comments.of(path),
+      drafts: this.drafts.get(path)!,
+      can: !!this.drawnFor,
+      put: (c) => host.comments.put(path, c),
+      remove: (c) => host.comments.remove(path, [c]),
+      redraw: () => this.drawNotes(),
+    };
+  }
+
+  /** The comments on files that are not among the changes any more, or have no lines now: each under its file's path. */
+  private drawLost(body: HTMLElement, { copy, changes }: Files): void {
+    const there = new Set(changes.files.filter((f) => !f.closed).map((f) => f.key));
+    const host = this.notesHost(copy.path);
+    const lost = new Map([...host.comments(), ...host.drafts.filter((d) => d.open)].filter((a) => !there.has(a.key)).map((a) => [a.key, a.path]));
+    for (const [key, path] of lost) {
+      const card = ui.card(body, { compact: true, title: path });
+      card.el.addClass('changes-gone');
+      const notes = new FileNotes(host, { key, path }, [], card.body.createDiv({ cls: 'changes-top-notes' }), () => {
+        card.el.remove();
+        this.notes.delete(key);
+      });
+      this.notes.set(key, notes);
+      notes.draw();
     }
   }
 
@@ -195,7 +293,10 @@ export class ChangesView extends ItemView {
     // The one on show may have gone since it was picked.
     if (git && copy && !names.has(copy)) names.set(copy, basename(copy));
     const busy = !!this.reading;
-    const drawn = JSON.stringify([shown.is, [...names], copy, busy, shown.is === 'files' && [shown.changes.files.length, shown.changes.added, shown.changes.removed, shown.changes.commits]]);
+    const ticket = this.ticket();
+    const unsent = ticket ? this.host.comments.of(copy).length : 0;
+    const sending = this.host.sending.has(copy);
+    const drawn = JSON.stringify([shown.is, [...names], copy, busy, unsent, sending, ticket?.id, shown.is === 'files' && [shown.changes.files.length, shown.changes.added, shown.changes.removed, shown.changes.commits]]);
     if (drawn === this.topDrawn) return;
     this.topDrawn = drawn;
     const focused = (top.ownerDocument.activeElement as HTMLElement | null)?.closest<HTMLElement>('[data-changes-focus]')?.dataset.changesFocus;
@@ -215,13 +316,21 @@ export class ChangesView extends ItemView {
     const again = ui.button(bar, { variant: 'icon', icon: 'refresh-cw', label: 'Read again', disabled: busy, onClick: () => this.readAgain() });
     again.el.addClass('changes-again');
     again.el.dataset.changesFocus = 'again';
+    if (ticket && unsent) {
+      const label = `Send ${many(unsent, 'comment')} to ${ticket.id}`;
+      const send = ui.button(bar, { variant: 'primary', icon: 'send', text: unsent.toLocaleString('en'), label, onClick: () => void this.send(copy, ticket.id) });
+      send.el.addClass('changes-send');
+      send.el.dataset.changesFocus = 'send';
+      setTooltip(send.el, label);
+      send.setBusy(sending);
+    }
     if (shown.is === 'files' && shown.changes.files.length) {
       const { files, added, removed, commits } = shown.changes;
       const sum = top.createDiv({ cls: 'changes-sum' });
       const own = !shown.copy.project && commits === null ? 'not committed' : commits ? many(commits, 'commit') : '';
       for (const text of [many(files.length, 'file'), counts(added, removed), own]) if (text) sum.createSpan({ text });
     }
-    if (focused) top.querySelector<HTMLElement>(`[data-changes-focus="${focused}"]`)?.focus({ preventScroll: true });
+    if (focused) (top.querySelector<HTMLElement>(`[data-changes-focus="${focused}"]`) ?? again.el).focus({ preventScroll: true });
   }
 
   private drawFiles(body: HTMLElement, from: number, drawn: ReadonlyMap<string, number>): void {
@@ -271,9 +380,13 @@ export class ChangesView extends ItemView {
     }
     const fill = (got: Lines) => {
       card.body.empty();
+      const top = card.body.createDiv({ cls: 'changes-top-notes' });
+      const notes = new FileNotes(this.notesHost(shown.copy.path), file, Array.isArray(got) ? got : [], top);
+      this.notes.set(file.key, notes);
+      notes.draw();
       if (typeof got === 'string') return void ui.errorState(card.body, got, undefined, { variant: 'inline' });
       if (file.from) card.body.createDiv({ cls: 'changes-note', text: `Renamed from ${file.from}` });
-      if (got?.some((l) => l.kind !== 'gap')) ui.diff(card.body.createDiv({ cls: 'changes-code' }), got, { label: `Changed lines, ${file.path}`, limit: Math.max(200, drawn) });
+      if (got?.some((l) => l.kind !== 'gap')) ui.diff(card.body.createDiv({ cls: 'changes-code' }), got, { label: `Changed lines, ${file.path}`, limit: Math.max(200, drawn, notes.reach()), ...notes.options() });
       else if (!file.from) card.body.createDiv({ cls: 'changes-note', text: got === null ? 'Not text' : file.kind === 'changed' ? 'No lines changed.' : 'This file is empty.' });
     };
     if (lines !== undefined) fill(lines);
@@ -294,6 +407,8 @@ export class ChangesView extends ItemView {
       // The whole worktree went away while it was on show.
       if (typeof got === 'string' && !existsSync(shown.copy.path)) return this.readAgain();
       shown.lines.set(file.key, got);
+      // The files were drawn again meanwhile, without this one's lines.
+      if (!card.el.isConnected) return this.draw();
       fill(got);
     };
   }
