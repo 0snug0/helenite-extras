@@ -301,7 +301,9 @@ describe("Helenite Site", () => {
 		const { tab } = await open();
 		await click(root.querySelector(".hsite-bar").lastElementChild);
 		expect(tab.current).toEqual({ page: "download" });
+		expect(tabs().some((t) => t.classList.contains("is-active"))).toBe(false);
 		await tab.back();
+		expect(tabs().find((t) => t.classList.contains("is-active")).textContent).toBe("Home");
 		expect(h1()).toBe("Work with your harness, not around it");
 	});
 

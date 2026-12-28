@@ -13,6 +13,8 @@ export function SiteBar({ site, tabs: items, tools = NO_TOOLS, active, narrow, o
 	useLayoutEffect(() => strip.current?.setValue(active ?? ""), [active]);
 	const current = useRef(active);
 	current.current = active;
+	// A page with no tab (the Download page) has none chosen: `setValue` ignores it, so the bar is drawn again.
+	const listed = items.some((t) => t.page === active);
 	// The bar is drawn once per layout; its buttons call the latest `open` and `follow` (they carry the route).
 	const act = useRef({ open, follow });
 	act.current = { open, follow };
@@ -81,6 +83,6 @@ export function SiteBar({ site, tabs: items, tools = NO_TOOLS, active, narrow, o
 				if (href) cta.el.dataset.href = href;
 			}
 			return { cleanup: () => { strip.current = null; } };
-		}} deps={[narrow, site, items, tools]} />
+		}} deps={[narrow, site, items, tools, listed]} />
 	);
 }
