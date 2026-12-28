@@ -2,7 +2,7 @@
   "name": "@helenite/intro-video",
   "version": "0.1.0",
   "private": true,
-  "description": "Helenite's intro video: a HyperFrames composition drawn from design-system parts, rendered by hand to docs/brand/intro/.",
+  "description": "Helenite's intro video and the three agents-in-your-apps videos: HyperFrames compositions drawn from design-system parts, rendered by hand to docs/brand/.",
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",

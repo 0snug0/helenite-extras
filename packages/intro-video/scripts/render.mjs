@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Renders the intro video and its poster to docs/brand/intro/. Run by hand when the video changes, never in CI:
+// Renders a video and its poster. Run by hand when a video changes, never in CI:
 //
-//   pnpm --filter @helenite/intro-video render              checks the composition, renders, and checks the file
+//   pnpm --filter @helenite/intro-video render              the site's video, to docs/brand/intro/: renders, and checks the file
 //   pnpm --filter @helenite/intro-video render -- --poster  only the poster
+//   pnpm --filter @helenite/intro-video render -- button    another video by name (button, sorter or desk), to
+//                                                           docs/brand/demos/agents-<name>.mp4 and agents-<name>-poster.png
 //
 // It needs Node 22.19 or newer, FFmpeg and the network the first time (npx fetches HyperFrames, which fetches a headless
 // Chrome). HyperFrames runs on this computer only: no account, no upload, and its usage reporting is off.
@@ -11,24 +13,32 @@ import { mkdirSync, mkdtempSync, readdirSync, rmSync, statSync, writeFileSync } 
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DURATION, FPS, POSTER_AT, SIZE } from "../src/scenes.js";
+import * as intro from "../src/scenes.js";
 import { samples } from "../src/sound.js";
-import { writePage } from "./build.mjs";
+import { VIDEOS } from "../src/videos/index.js";
+import { NAMES, writePage } from "./build.mjs";
 
 const HYPERFRAMES = "hyperframes@0.10.60";
 const MB = 1024 * 1024;
 const LIMITS = { video: 5 * MB, poster: 200 * 1024 };
-const target = resolve(dirname(fileURLToPath(import.meta.url)), "../../../docs/brand/intro");
-const video = join(target, "helenite-intro.mp4");
-const poster = join(target, "poster.png");
-
+const { FPS, SIZE } = intro;
 const fail = (message) => { console.error(`render: ${message}`); process.exit(1); };
 const run = (command, args, options = {}) => execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "inherit", "inherit"], ...options });
 const hyperframes = (...args) => run("npx", ["-y", HYPERFRAMES, ...args], { env: { ...process.env, HYPERFRAMES_NO_TELEMETRY: "1", DO_NOT_TRACK: "1" } });
 const small = (file, limit) => { if (statSync(file).size > limit) fail(`${relative(process.cwd(), file)} is ${statSync(file).size} bytes, over ${limit}`); };
 
+// The video to render: the first word that is not a flag, and the site's when there is none.
+const name = process.argv.slice(2).find((arg) => !arg.startsWith("-")) ?? "intro";
+if (!NAMES.includes(name)) fail(`no video named ${name}; there are ${NAMES.join(", ")}`);
+const other = VIDEOS[name];
+const { DURATION, POSTER_AT } = other ?? intro;
+const brand = resolve(dirname(fileURLToPath(import.meta.url)), "../../../docs/brand");
+const target = join(brand, other ? "demos" : "intro");
+const video = join(target, other ? `agents-${name}.mp4` : "helenite-intro.mp4");
+const poster = join(target, other ? `agents-${name}-poster.png` : "poster.png");
+
 async function drawPoster() {
-	const folder = dirname(await writePage({ poster: true }));
+	const folder = dirname(await writePage({ poster: true, name }));
 	const shots = mkdtempSync(join(tmpdir(), "helenite-intro-"));
 	try {
 		hyperframes("snapshot", folder, "--at", String(POSTER_AT), "--no-end", "-o", shots);
@@ -44,12 +54,12 @@ async function drawPoster() {
 }
 
 async function renderVideo() {
-	const folder = dirname(await writePage());
+	const folder = dirname(await writePage({ name }));
 	const work = mkdtempSync(join(tmpdir(), "helenite-intro-"));
 	try {
 		const silent = join(work, "silent.mp4");
 		const sound = join(work, "sound.f32");
-		writeFileSync(sound, samples());
+		writeFileSync(sound, samples(undefined, other));
 		hyperframes("render", folder, "--fps", String(FPS), "--crf", "21", "--sdr", "-o", silent);
 		// -16 LUFS is the usual loudness for video on the web.
 		run("ffmpeg", ["-loglevel", "error", "-y", "-i", silent, "-f", "f32le", "-ar", "48000", "-ac", "2", "-i", sound, "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", `loudnorm=I=-16:TP=-1.5:LRA=11,afade=t=out:st=${DURATION - 2.5}:d=2.5`, "-ar", "48000", "-c:a", "aac", "-b:a", "160k", "-t", String(DURATION), "-movflags", "+faststart", video]);

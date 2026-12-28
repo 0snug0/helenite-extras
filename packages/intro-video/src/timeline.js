@@ -5,9 +5,9 @@ import { letters } from "./draw.js";
 import { DESIGN_PICKED, DURATION, MENU_OPEN, MOMENTS, PICKED, POINTER, POSTER_AT, SCENES, SCHEME_MENU, SLATE_ON, SWITCHES, WINDOWS } from "./scenes.js";
 import { THEMES, themeClass } from "./themes.js";
 
-const IN = "power3.out";
-const POP = "back.out(1.6)";
-const MOVE = "power3.inOut";
+export const IN = "power3.out";
+export const POP = "back.out(1.6)";
+export const MOVE = "power3.inOut";
 
 /** Where each window rests, as its centre from the middle of the stage, and its size (1 is style.css's). */
 const SIDE = 449;
@@ -22,17 +22,17 @@ const PLACE = {
 };
 
 /** An element's box in the pixels of `within`'s own coordinates, whatever the zoom and scale around it. */
-function boxIn(node, within) {
+export function boxIn(node, within) {
 	const a = node.getBoundingClientRect();
 	const b = within.getBoundingClientRect();
 	const k = b.width / within.offsetWidth || 1;
 	return { x: (a.left - b.left) / k, y: (a.top - b.top) / k, width: a.width / k, height: a.height / k };
 }
 
-const itemIn = (layer, id) => layer.body.querySelector(`[data-ticket="${id}"], [data-item="${id}"]`);
+export const itemIn = (layer, id) => layer.body.querySelector(`[data-ticket="${id}"], [data-item="${id}"]`);
 
 /** Shows a window's steps in turn. What a step adds comes in, and a ticket that changed lane moves to the new one. */
-function playSteps(tl, win) {
+export function playSteps(tl, win) {
 	win.layers.forEach((layer, n) => {
 		const before = win.layers[n - 1];
 		if (before) tl.set(before.el, { autoAlpha: 0 }, layer.at);
@@ -55,11 +55,13 @@ function playSteps(tl, win) {
 }
 
 /** Writes an item's text letter by letter in every step that shows it; the caret sits after the newest letter. */
-function type(tl, win, { id, at, for: seconds }) {
+export function type(tl, win, { id, at, for: seconds }) {
 	for (const [n, layer] of win.layers.entries()) {
 		const item = itemIn(layer, id);
 		if (!item) continue;
-		const text = item.querySelector(".product-demo-said, .intro-typed-box") ?? item;
+		// A step that is over before the typing starts is never seen with it.
+		if (win.layers[n + 1] && win.layers[n + 1].at <= at) continue;
+		const text = item.querySelector(".product-demo-said, .intro-typed-box, .intro-card-text") ?? item;
 		// A step that starts once the text is written shows all of it.
 		if (n > 0 && layer.at >= at + seconds) continue;
 		const chars = letters(text);
@@ -106,19 +108,19 @@ function point(tl, drawn, targets) {
 }
 
 /** Puts a window at a place now, to measure it; returns the way back. */
-function rest(el, place) {
+export function rest(el, place) {
 	gsap.set(el, place);
 	return () => gsap.set(el, { x: 0, y: 0, scale: 1 });
 }
 
-/** A scene's words: each line comes up `wait` after the scene starts, and all leave just before the next scene. */
-function say(tl, scene, { stagger = 0.15, wait = 0.05 } = {}) {
+/** A scene's words: each line comes up `wait` after the scene starts, and all leave just before the next scene. `duration` is the video's length. */
+export function say(tl, scene, { stagger = 0.15, wait = 0.05, duration = DURATION } = {}) {
 	const { el, lines, start, end } = scene;
 	if (start > 0) tl.set(el, { autoAlpha: 1 }, start);
 	else gsap.set(el, { autoAlpha: 1 });
 	const parts = [el.querySelector(".intro-logo"), ...lines].filter(Boolean);
 	parts.forEach((line, n) => start > 0 && tl.fromTo(line, { opacity: 0, y: 44, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: POP }, start + wait + n * stagger));
-	if (end < DURATION) tl.to(el, { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, end - 0.25);
+	if (end < duration) tl.to(el, { autoAlpha: 0, duration: 0.25, ease: "power1.in" }, end - 0.25);
 }
 
 /** The timeline. `poster` keeps the menu open beside the finished session, as the poster shows both. */
