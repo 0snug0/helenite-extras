@@ -21,6 +21,10 @@ export interface MonthGridOptions {
   max?: number;
   /** The first column: 1 (default) Monday, 0 Sunday. */
   weekStart?: 0 | 1;
+  /** A day to mark as picked, "YYYY-MM-DD". Default: none. */
+  picked?: string;
+  /** Events are one centred line each, such as a count, and the days are lower. */
+  oneLine?: boolean;
 }
 
 const pad = (n: number): string => String(n).padStart(2, "0");
@@ -53,6 +57,7 @@ export function monthGrid(parent: HTMLElement, o: MonthGridOptions): HTMLElement
   const end = shift(last, (weekStart + 6 - last.getDay() + 7) % 7);
 
   const el = make(parent, "div", ["hel-month"]);
+  if (o.oneLine) el.classList.add("is-one-line");
   el.style.setProperty("--hel-month-rows", String(max));
   for (let i = 0; i < 7; i++) make(el, "div", ["hel-month-weekday"], shift(start, i).toLocaleDateString(undefined, { weekday: "short" }));
   let open: PopoverHandle | null = null;
@@ -66,12 +71,14 @@ export function monthGrid(parent: HTMLElement, o: MonthGridOptions): HTMLElement
       cell.classList.add("is-today");
       cell.setAttribute("aria-current", "date");
     }
+    if (iso === o.picked) cell.classList.add("is-picked");
     make(cell, "div", ["hel-month-num"], String(d.getDate()));
     const slots = make(cell, "div", ["hel-month-events"]);
     if (!inMonth) continue;
     const events = o.events(iso);
     const shown = events.length > max ? events.slice(0, max - 1) : events;
     for (const e of shown) drawEvent(slots, e);
+    if (iso === o.picked) for (const a of slots.querySelectorAll("a")) a.setAttribute("aria-current", "true");
     if (events.length <= max) continue;
     const day = d;
     const more = button(slots, {

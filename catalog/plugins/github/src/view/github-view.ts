@@ -137,7 +137,7 @@ export class GithubView extends ItemView {
     const item = data && !Array.isArray(data) ? data : null;
     const list = Array.isArray(data) ? data : null;
 
-    drawToolbar(el, {
+    drawToolbar(el.createDiv({ cls: 'github-bar' }), {
       compact: this.compact,
       tabs: isList
         ? {
