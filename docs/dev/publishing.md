@@ -7,6 +7,7 @@ The [Community Hub](https://0snug0.github.io/helenite-extras/) lists plugins, pr
 - Publish a GitHub release of your repository with the files attached: `manifest.json` and `main.js` (and `styles.css`) for a plugin, `manifest.json` and `theme.css` for a theme, `app.md`, `view.js` and `view.css` for a project app. The Hub reads the latest release.
 - Build the project: the checks read the built files.
 - Add a license file, and declare `permissions` for a plugin that needs only a few.
+- Write a `README.md` at the top of the repository that says how to use the item: the Hub shows it (below).
 
 ## Submit
 
@@ -36,7 +37,23 @@ The categories are Productivity, Writing, Media, Developer tools, Appearance and
 
 ## What the Hub shows
 
-An entry's screen has two cards. The scan works out every row from the release's files and from GitHub: none of it is typed into the entry file, there is no score, and installs are not shown because nothing counts them. A row the scan could not work out says "Not checked".
+An entry's screen has up to four cards. The first two are left out when there is nothing to show in them.
+
+**How to use it** is the item's `README.md`: at the release's tag for a repository of its own, beside the source for an item in helenite-extras. `index.json` holds it as `readme`, at most 8,000 characters. The Hub never draws it as HTML (`packages/community-hub/src/readme.js`):
+
+| In the README | On the Hub |
+| --- | --- |
+| Headings, paragraphs, lists, bold, inline code, code blocks, `https` links | Drawn |
+| A table | A list with a line per row |
+| The first title, and all under a **Development** heading | Left out. Put notes for programmers under that heading |
+| Pictures, HTML tags and comments | Left out. The words between tags stay |
+| Any other link (`http`, `javascript:`, another file) | Its words |
+
+A long README stops before its second heading, and **Show more** opens the rest.
+
+**Versions** is newest first, five until **Show more**. An item with its own repository lists its GitHub releases and their notes. One in helenite-extras lists the commits that changed `version` in its `manifest.json` or `app.md`, with the commit's title less its ticket and pull request numbers: so the title of a pull request that raises a version is what people read.
+
+**Security** and **Health** follow. The scan works out every row from the release's files and from GitHub: none of it is typed into the entry file, there is no score, and installs are not shown because nothing counts them. A row the scan could not work out says "Not checked".
 
 | Security | From |
 | --- | --- |

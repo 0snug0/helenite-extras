@@ -101,6 +101,8 @@ export type IndexEntry = Pick<RegistryEntry, 'id' | 'name' | 'kind' | 'descripti
   findings: Finding[];
   /** Newest first. */
   changelog: Change[];
+  /** The item's README.md as written (markdown), at most MAX_README characters; null when it has none. Text by its author: never draw it as HTML. */
+  readme: string | null;
   /** The entry's own screenshot links, when the Hub's build copied them and `screenshots` points at the copies. */
   screenshotSources?: string[];
   /** sha256 (hex) of each scanned file, by its name. */
@@ -142,6 +144,7 @@ export interface ScanItem {
   license?: string | null;
   released?: string | null;
   changelog?: Change[];
+  readme?: string | null;
   tests?: boolean;
   /** Whether there is source to read, so minified code can be compared with it. */
   hasSource?: boolean;
@@ -155,8 +158,12 @@ export interface ScanItem {
   unreadable?: boolean;
 }
 
+/** An app.md's frontmatter. Throws when it has none or it cannot be read. */
+export function frontmatter(text: string): Record<string, unknown>;
+
 export const MAX_FILE_BYTES: number;
 export const WARN_BYTES: number;
+export const MAX_README: number;
 export function scanItem(input: { entry: RegistryEntry; item: ScanItem; maintainer: Maintainer; communityIds: Set<string>; now?: Date; heleniteVersion?: string | null }): IndexEntry;
 
 export function parseRange(range: unknown): { form: 'exact' | 'from' | 'caret'; min: number[]; below?: number[] } | null;

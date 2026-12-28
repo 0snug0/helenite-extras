@@ -14,5 +14,13 @@
 .ch-entry .hel-contents > :is(.ch-shots, .callout) { margin-block: 0 var(--size-4-3); }
 .ch-shots { display: flex; gap: var(--size-4-2); overflow-x: auto; }
 .ch-shot { flex: none; height: calc(var(--size-4-12) * 3); max-width: 100%; object-fit: contain; border-radius: var(--radius-m); background: var(--background-modifier-hover); }
+/* A README: words and links may be longer than the pane, and a code block scrolls by itself. */
+.ch-read { overflow-wrap: anywhere; }
+.ch-read :is(p, ul, ol, pre, h3, h4) { margin-block: 0 var(--size-4-2); }
+.ch-read :is(ul, ol) { padding-inline-start: var(--size-4-6); }
+.ch-read li > :last-child { margin-block-end: var(--size-4-1); }
+.ch-read :is(h3, h4) { font-size: inherit; font-weight: var(--font-semibold); line-height: var(--line-height-tight); }
+.ch-read a { color: var(--link-color); text-decoration: underline; }
+.ch-read :is(:not(h3, h4) + :is(h3, h4), div > :is(h3, h4):first-child) { margin-block-start: var(--size-4-4); }
 /* Globs and host lists have no spaces to break at. */
 .ch-entry td.ch-detail { overflow-wrap: anywhere; }
