@@ -27,6 +27,19 @@
       ]
     },
     {
+      "id": "deploy",
+      "name": "Deploy",
+      "kind": "plugin",
+      "description": "Puts an app or a site online with your own Firebase account, for only the people you name, and brings notes they change back into the project.",
+      "author": "Helenite",
+      "path": "catalog/plugins/deploy/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "diagrams",
       "name": "Diagrams",
       "kind": "plugin",

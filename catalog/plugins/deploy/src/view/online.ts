@@ -46,8 +46,24 @@ export function drawOnline(body: HTMLElement, s: Screen): void {
     ui.button(empty, { text: 'Put online', variant: 'primary', onClick: () => s.go({ screen: 'new' }) });
     return;
   }
+  drawTrouble(body, s, all);
   for (const o of all) drawNotes(body, s, o);
   for (const o of all) drawRow(body, s, o);
+}
+
+/** Why notes could not be brought back, once for all the apps it stopped (signed out, no connection). */
+function drawTrouble(body: HTMLElement, s: Screen, all: Online[]): void {
+  const by = new Map<string, Online[]>();
+  for (const o of all) {
+    const why = s.host.trouble.get(o.id);
+    if (why && !o.error && !s.deploys.busy.has(o.id)) by.set(why, [...(by.get(why) ?? []), o]);
+  }
+  for (const [why, apps] of by) {
+    const again = async () => {
+      for (const o of apps) await s.host.bringBack(o);
+    };
+    ui.callout(body, { tone: 'warning', text: `${apps.map((o) => o.source.name).join(', ')}: could not bring back notes changed online. ${why}`, action: { text: 'Try again', onClick: () => void again() } });
+  }
 }
 
 /** What the user has to know or do about one of them, in the provider's own words. */
@@ -55,8 +71,6 @@ function drawNotes(body: HTMLElement, s: Screen, o: Online): void {
   if (s.deploys.busy.has(o.id)) return;
   const { name } = o.source;
   if (o.error) ui.callout(body, { tone: 'danger', text: `${name}: ${o.error}`, action: { text: 'Try again', onClick: () => void (o.made.removing ? s.host.remove(o) : s.host.update(o)) } });
-  const trouble = s.host.trouble.get(o.id);
-  if (trouble && trouble !== o.error) ui.callout(body, { tone: 'warning', text: `${name}: notes changed online are not here yet. ${trouble}`, action: { text: 'Try again', onClick: () => void s.host.bringBack(o) } });
   if (o.todo) ui.callout(body, { tone: 'warning', text: `${name}: ${o.todo.text}`, action: { variant: 'icon', icon: 'arrow-up-right', label: 'Open the settings', onClick: () => s.host.openUrl(o.todo!.url) } });
 }
 

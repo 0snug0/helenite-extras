@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node ../../../scripts/build-plugin.mjs deploy",
     "typecheck": "tsc --noEmit -p .",
-    "test": "node ../../../scripts/build-plugin.mjs deploy && vitest run"
+    "test": "node ../../../scripts/build-plugin.mjs deploy && vitest run",
+    "test:rules": "node scripts/firestore-emulator.mjs npx vitest run test/rules.test.ts"
   },
   "devDependencies": {
     "firebase": "13.5.1",

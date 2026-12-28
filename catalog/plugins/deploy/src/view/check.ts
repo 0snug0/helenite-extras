@@ -8,7 +8,7 @@ import type { Screen } from './view';
 export const sizeText = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${Math.round(n / 1024)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
 const count = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
-export function drawCheck(body: HTMLElement, s: Screen, d: Draft): void {
+export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => void): void {
   const source = s.deploys.sources().find((x) => x.folder === d.folder);
   if (!source) return void ui.errorState(body, `${d.folder} is not in this project any more.`);
   const provider = s.deploys.provider(d.provider);
@@ -38,14 +38,15 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft): void {
   ui.sectionHeading(box, { title: 'What is sent', level: 3 });
   if (isApp) {
     const extra = [...(c.data ? ['its saved data'] : []), ...(c.settings ? ['its settings'] : [])];
-    fold(box, `${count(c.notes.length, 'note')}${extra.length ? `, ${extra.join(' and ')}` : ''}`, 'Only for the people above', c.notes);
+    fold(box, `${count(c.notes.length, 'note')}${extra.length ? `, ${extra.join(' and ')}` : ''}`, 'Only for these people', c.notes);
   }
-  fold(box, `${count(c.files.length, 'file')}, ${sizeText(c.files.reduce((n, f) => n + f.size, 0))}`, 'Anyone with the address can download these', c.files.map((f) => `${f.path}, ${sizeText(f.size)}`));
+  fold(box, `${count(c.files.length, 'file')}, ${sizeText(c.files.reduce((n, f) => n + f.size, 0))}`, 'Anyone can download', c.files.map((f) => `${f.path}, ${sizeText(f.size)}`));
   for (const fact of c.facts) box.createDiv({ cls: 'deploy-fact', text: fact });
   const end = ui.toolbar(box);
   end.addClass('deploy-end');
   const b = ui.button(end, { text: 'Put online', variant: 'primary', onClick: () => {
     b.setDisabled(true);
+    sent();
     // The row in the list shows how it goes, and the error when it fails.
     s.deploys.put(request).catch((e) => {
       if (!s.deploys.state.all().some((o) => o.error === (e as Error).message)) ui.notice((e as Error).message, { kind: 'error' });

@@ -23,6 +23,7 @@ function screen(text: string, button?: { text: string; onClick: () => Promise<un
   line.setAttribute('role', 'status');
   box.append(title, line);
   if (button) {
+    // hel-ignore control: the sign-in page runs outside Helenite, before any part is loaded
     const b = document.createElement('button');
     b.className = 'hel-button mod-cta';
     b.textContent = button.text;

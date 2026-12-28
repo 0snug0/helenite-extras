@@ -1,5 +1,6 @@
 // Put online: what, where, in which project and who can open it. Nothing is sent from here.
 import { randomBytes } from 'node:crypto';
+import { Setting } from 'obsidian';
 import { ui } from 'helenite';
 import { parseEmails, type Draft } from '../nav';
 import type { Source } from '../pack';
@@ -27,12 +28,15 @@ export class FormScreen {
     const form = body.createDiv({ cls: 'deploy-form' });
 
     const pick = (label: string, hint: string, options: { value: string; text: string }[], value: string, set: (v: string) => void) => {
-      const f = ui.field(form, { label, hint, inline: !s.compact, fill: s.compact });
-      const drop = ui.dropdown(f.control, { options, value, onChange: (v) => (set(v), s.redraw()) });
-      drop.el.dataset.deployFocus = label;
-      return f;
+      const row = new Setting(form).setName(label).setDesc(hint);
+      ui.dropdown(row.controlEl, { label, options, value, onChange: (v) => (set(v), s.redraw()) }).el.dataset.deployFocus = label;
     };
-    pick('What', 'An app or a site of this project', all.map((x) => ({ value: x.folder, text: x.name })), source.folder, (v) => (d.folder = v));
+    pick('What', 'An app or a site of this project', all.map((x) => ({ value: x.folder, text: x.name })), source.folder, (v) => {
+      // People named for one app are not named for the next.
+      Object.assign(d, { folder: v, others: [] });
+      this.named = false;
+      this.typed = null;
+    });
 
     const state = providerState(s, provider.id);
     const ready = state.state === 'ready' && state.value.state === 'ready' ? state.value : null;
@@ -57,7 +61,7 @@ export class FormScreen {
       (v) => Object.assign(d, v === NEW ? { project: '', newProject: true } : { project: v, newProject: false }));
     let idError: ((m: string | null) => void) | null = null;
     if (d.newProject) {
-      const f = ui.field(form, { label: 'Name of the new project', hint: 'Lower-case letters, digits and hyphens. No one else may have it.', inline: !s.compact, fill: s.compact });
+      const f = ui.field(form, { label: 'Name of the new project', hint: 'Lower-case letters, digits and hyphens. No one else may have it.', fill: true });
       ui.textInput(f.control, { value: d.project, onInput: (v) => ((d.project = v.trim()), f.setError(null)) });
       idError = (m) => f.setError(m);
     }
@@ -83,12 +87,12 @@ export class FormScreen {
   private people(form: HTMLElement, s: Screen, source: Source, hint: string, account: string): (m: string) => void {
     const isApp = source.kind === 'app';
     if (this.draft.others.length && this.typed === null) this.named = true;
-    const f = ui.field(form, { label: 'Who can open it', hint: isApp ? hint : 'A site has no notes, and no sign-in', inline: !s.compact, fill: s.compact });
+    const row = new Setting(form).setName('Who can open it').setDesc(isApp ? hint : 'A site has no notes, and no sign-in');
     const options = isApp ? [{ value: 'me', text: 'Only me' }, { value: 'named', text: 'People I name' }] : [{ value: 'anyone', text: 'Anyone' }];
-    const drop = ui.dropdown(f.control, { options, value: isApp ? (this.named ? 'named' : 'me') : 'anyone', onChange: (v) => ((this.named = v === 'named'), s.redraw()) });
+    const drop = ui.dropdown(row.controlEl, { label: 'Who can open it', options, value: isApp ? (this.named ? 'named' : 'me') : 'anyone', onChange: (v) => ((this.named = v === 'named'), s.redraw()) });
     drop.el.dataset.deployFocus = 'who';
     if (!isApp || !this.named) return () => {};
-    const e = ui.field(form, { label: 'Their Google emails', hint: `Separated by commas. ${account} can always open it.`, inline: !s.compact, fill: s.compact });
+    const e = ui.field(form, { label: 'Their Google emails', hint: `Separated by commas. ${account} can always open it.`, fill: true });
     ui.textInput(e.control, { value: this.typed ?? this.draft.others.join(', '), placeholder: 'ana@example.com, sam@example.com', onInput: (v) => ((this.typed = v), e.setError(null)) });
     return (m) => e.setError(m);
   }

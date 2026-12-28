@@ -70,6 +70,10 @@ The `...` menu has **Open as me**, **Who can see it**, **Deployments** (the last
 
 A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the project. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app. See [create-helenite](/build/create#export-a-docs-site-or-website-as-static-pages).
 
+## Use your own cloud account
+
+The **Deploy** plugin puts an app or a site online with your own Firebase account instead of Helenite's servers. Only the people you name can open an app, and what they change comes back into your notes. Add it from [Community plugins](/build/community-hub#install-something), then run the command **Deploy: Put online**. Its [README](https://github.com/0snug0/helenite-extras/blob/main/catalog/plugins/deploy/README.md) says what is sent and what can cost money.
+
 ## What is uploaded
 
 - The app's own files.

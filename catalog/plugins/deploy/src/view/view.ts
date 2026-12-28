@@ -127,7 +127,7 @@ export class DeployView extends ItemView {
     const s: Screen = { host: this.host, deploys, compact, go, forget, redraw: () => this.draw(), load: (k, g) => this.once(k, g) };
     if (state.screen === 'online') drawOnline(body, s);
     else if (state.screen === 'providers') drawProviders(body, s);
-    else if (state.screen === 'check') drawCheck(body, s, state.draft);
+    else if (state.screen === 'check') drawCheck(body, s, state.draft, () => (this.form = new FormScreen()));
     else this.form.draw(body, s);
     body.scrollTop = this.scrolls.get(screen) ?? 0;
     if (focused) el.querySelector<HTMLElement>(`[data-deploy-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
