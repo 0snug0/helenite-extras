@@ -3,9 +3,11 @@ import { setBridge } from "@helenite/ui-kit";
 import * as lucide from "lucide";
 import "@helenite/demos/demos.css";
 import "./style.css";
-import { draw } from "./draw.js";
+import { draw, drawStage } from "./draw.js";
+import { play } from "./play.js";
 import { animate } from "./timeline.js";
 import { themeCss } from "./themes.js";
+import { VIDEOS } from "./videos/index.js";
 
 // The kit draws its own icons and asks the host for the rest: here Lucide's package answers.
 const shapes = lucide.icons ?? lucide;
@@ -17,7 +19,9 @@ setBridge({ ui: { icons: async (names) => Object.fromEntries(names.map((n) => [n
 await Promise.all(["400", "600", "700"].map((weight) => document.fonts.load(`${weight} 16px Inter`)));
 document.head.appendChild(document.createElement("style")).textContent = themeCss();
 const stage = document.getElementById("stage");
-const drawn = draw(stage);
+// The site's video unless the page names another (scripts/build.mjs).
+const video = VIDEOS[stage.dataset.video];
+const drawn = video ? drawStage(stage, video) : draw(stage);
 await new Promise((done) => setTimeout(done, 0)); // the icons above answer
 window.__timelines = window.__timelines ?? {};
-window.__timelines.intro = animate(drawn, { poster: stage.dataset.poster === "true" });
+window.__timelines.intro = video ? play(drawn, video) : animate(drawn, { poster: stage.dataset.poster === "true" });

@@ -20,18 +20,23 @@ export const looped = (side, n) => {
 	return side[at] ?? 0;
 };
 
-/** Every key press and click, with its time in seconds. */
-export function cues() {
+/** What the site's video gives the sound. Another video (src/videos/) gives the same: its windows, pointer, other clicks and length. */
+const INTRO = { WINDOWS, POINTER, CLICKS: [SCHEME_MENU.from, SCHEME_MENU.picked, ...SWITCHES], DURATION };
+
+/** Every key press and click of a video, with its time in seconds. */
+export function cues(video = INTRO) {
 	const found = [];
-	for (const spec of Object.values(WINDOWS)) {
-		for (const { at, for: seconds } of spec.typed ?? []) {
+	for (const spec of Object.values(video.WINDOWS)) {
+		// A `quiet` text is written by an app, not typed: no keys.
+		for (const { at, for: seconds, quiet } of spec.typed ?? []) {
+			if (quiet) continue;
 			// About nine presses a second, as a quick typist does, a little uneven.
 			const count = Math.round(seconds * 9);
 			for (let n = 0; n < count; n++) found.push({ kind: "key", at: at + ((n + 0.25 * Math.abs(Math.sin(n * 2.4))) / count) * seconds });
 		}
 	}
-	for (const { moves } of POINTER) for (const move of moves) if (move.click) found.push({ kind: "click", at: move.at });
-	for (const at of [SCHEME_MENU.from, SCHEME_MENU.picked, ...SWITCHES]) found.push({ kind: "click", at });
+	for (const { moves } of video.POINTER) for (const move of moves) if (move.click) found.push({ kind: "click", at: move.at });
+	for (const at of video.CLICKS ?? []) found.push({ kind: "click", at });
 	return found.sort((a, b) => a.at - b.at);
 }
 
@@ -42,13 +47,13 @@ function load(path) {
 	return [0, 1].map((side) => all.filter((_, n) => n % 2 === side));
 }
 
-/** The whole soundtrack as two channels. `music` is another track to try. */
-export function soundtrack(music = file("music.mp3")) {
+/** The whole soundtrack of a video as two channels. `music` is another track to try. */
+export function soundtrack(music = file("music.mp3"), video = INTRO) {
 	const track = load(music);
 	const sounds = { key: load(file("keys.mp3")), click: load(file("clicks.mp3")) };
-	const mix = track.map((side) => Float32Array.from({ length: DURATION * RATE }, (_, n) => looped(side, n) * GAIN.music));
+	const mix = track.map((side) => Float32Array.from({ length: video.DURATION * RATE }, (_, n) => looped(side, n) * GAIN.music));
 	const loudest = Object.fromEntries(Object.entries(sounds).map(([kind, sides]) => [kind, sides[0].reduce((most, v) => Math.max(most, Math.abs(v)), 0)]));
-	cues().forEach(({ kind, at }, n) => {
+	cues(video).forEach(({ kind, at }, n) => {
 		const starts = kind === "key" ? PRESSES : CLICKS;
 		const from = Math.round(starts[(n * 5) % starts.length] * RATE);
 		const length = Math.round(0.17 * RATE);
@@ -65,8 +70,8 @@ export function soundtrack(music = file("music.mp3")) {
 }
 
 /** The soundtrack as raw 32-bit samples, for FFmpeg (`-f f32le -ar 48000 -ac 2`). */
-export function samples(music) {
-	const [left, right] = soundtrack(music);
+export function samples(music, video) {
+	const [left, right] = soundtrack(music, video);
 	const both = new Float32Array(left.length * 2);
 	for (let n = 0; n < left.length; n++) { both[n * 2] = left[n]; both[n * 2 + 1] = right[n]; }
 	return Buffer.from(both.buffer);
