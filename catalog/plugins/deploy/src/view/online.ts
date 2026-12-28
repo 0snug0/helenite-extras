@@ -85,13 +85,12 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
   const update = { id: 'update', icon: 'cloud-upload', label: 'Update', onClick: () => void host.update(o) };
   const change = status === 'removing' ? [] : [...(o.source.kind === 'app' ? [who] : []), update];
   const item = (a: typeof open) => ({ title: a.label, icon: a.icon, onClick: a.onClick });
-  const page = provider.page(o);
   const more = (all: boolean): MenuItemSpec[] => [
     ...(all && isUp ? [item(open)] : []),
     ...(all || s.compact ? change.map((a) => ({ ...item(a), disabled: !!busy })) : []),
     ...(o.source.kind === 'app' && isUp ? [{ title: 'Bring changed notes back', icon: 'cloud-download', disabled: !!busy, onClick: () => void host.bringBack(o) }] : []),
     { title: 'Copy the address', icon: 'copy', onClick: () => host.copy(o.url) },
-    { title: `Open in ${provider.name}`, icon: 'external-link', onClick: () => host.openUrl(page) },
+    ...provider.pages(o).map((p) => ({ title: `Open in ${p.name}`, icon: 'external-link', onClick: () => host.openUrl(p.url) })),
     { title: 'Remove…', icon: 'trash-2', danger: true, disabled: !!busy, onClick: () => void host.remove(o) },
   ];
   const sub = busy ? `${provider.name} · ${busy}` : s.compact ? provider.name : `${provider.name} · ${statusText(o, status)}`;

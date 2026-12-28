@@ -28,7 +28,7 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
   const box = body.createDiv({ cls: 'deploy-form' });
   ui.keyValue(box, [
     { key: 'What', value: source.name },
-    { key: 'Where', value: provider.newProject ? `${provider.name}, project ${d.project}` : provider.name },
+    { key: 'Where', value: provider.newProject ? `${provider.name}, project ${c.project ?? d.project}` : provider.name },
     ...provider.form.fields.map((f) => ({ key: f.label, value: d.extra[f.id] || f.empty })),
     { key: 'Signed in as', value: account },
     { key: 'Who can open it', value: request.people ? request.people.join(', ') : 'Anyone' },
@@ -37,6 +37,10 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
   for (const cost of c.costs) ui.callout(box, { tone: 'warning', text: cost });
   ui.sectionHeading(box, { title: 'What is made', level: 3 });
   list(box, c.creates);
+  if (c.after?.length) {
+    ui.sectionHeading(box, { title: 'What you do once, after', level: 3 });
+    list(box, c.after);
+  }
   ui.sectionHeading(box, { title: 'What is sent', level: 3 });
   if (isApp) {
     const extra = [...(c.data ? ['its saved data'] : []), ...(c.settings ? ['its settings'] : [])];

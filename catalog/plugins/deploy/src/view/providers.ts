@@ -28,7 +28,7 @@ export function drawFix(parent: HTMLElement, s: Screen, id: string, state: ToolS
     return;
   }
   const missing = state.state === 'missing';
-  ui.codeBlock(parent, missing ? p.install : p.signIn, { title: missing ? 'Install it from a terminal' : 'Sign in from a terminal', onCopy: (code) => s.host.copy(code) });
+  ui.codeBlock(parent, state.command ?? (missing ? p.install : p.signIn), { title: state.title ?? (missing ? 'Install it from a terminal' : 'Sign in from a terminal'), onCopy: (code) => s.host.copy(code) });
 }
 
 /** The same in the form, where the row's buttons are not at hand. */
@@ -40,8 +40,10 @@ export function drawFixHere(parent: HTMLElement, s: Screen, id: string, state: T
 }
 
 function subText(s: Screen, state: ToolState | null): string {
+  if (state?.state === 'ready' && state.says) return `Ready · ${state.says}`;
   if (state?.state === 'ready') return s.compact ? 'Ready' : `Ready · signed in as ${state.account}`;
   if (state?.state === 'needs') return s.compact ? state.short : `Signed in · ${state.what}`;
+  if (state && 'what' in state && state.what) return state.what;
   return state ? LOOK[state.state].label : 'Checking…';
 }
 

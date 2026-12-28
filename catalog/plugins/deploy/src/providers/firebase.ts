@@ -262,6 +262,7 @@ export const firebase: Provider = {
       const tool = new FirebaseTool(account, null);
       try {
         await tool.command(['projects:create', id, '--display-name', id], 300_000);
+        return id;
       } finally {
         tool.close();
       }
@@ -271,7 +272,7 @@ export const firebase: Provider = {
   /** At most 30 characters, and no one else's. */
   newId: slugId,
   address: async ({ id }) => `https://${id}.web.app`,
-  page: (record) => `${CONSOLE}/${record.project}/hosting/sites`,
+  pages: (record) => [{ name: 'Firebase', url: `${CONSOLE}/${record.project}/hosting/sites` }],
 
   async plan({ account, project, newProject, source }): Promise<Plan> {
     const isApp = source.kind === 'app';

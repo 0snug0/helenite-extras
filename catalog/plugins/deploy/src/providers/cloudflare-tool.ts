@@ -1,20 +1,15 @@
 // The `wrangler` command-line tool: who is signed in, putting a Worker online and deleting it. Read from Wrangler 4.177 and
 // https://developers.cloudflare.com/workers/wrangler/.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { writeFiles, type Files } from '../pack';
-import { run, ToolError } from '../run';
+import { run, ToolError, workFolder } from '../run';
 
 export const TOOL = 'wrangler';
 /** Other ways Wrangler finds a sign-in or an account. They are taken away, so it is the one shown or none. */
 const OTHER_SIGN_INS = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_API_KEY', 'CLOUDFLARE_EMAIL', 'CF_ACCOUNT_ID', 'CF_API_TOKEN', 'CF_API_KEY', 'CF_EMAIL', 'CLOUDFLARE_ENV'];
 /** The runtime's behaviour the Worker was tested with. */
 export const COMPATIBILITY_DATE = '2026-12-01';
-
-function folder(): string {
-  return fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'helenite-deploy-')));
-}
 
 function wrangler(args: string[], cwd: string, timeoutMs: number) {
   return run(TOOL, args, { cwd, without: OTHER_SIGN_INS, with: { WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: path.join(cwd, 'logs') }, timeoutMs });
@@ -34,7 +29,7 @@ export interface SignedIn {
 
 /** Null when Wrangler is signed out. */
 export async function signedIn(): Promise<SignedIn | null> {
-  const cwd = folder();
+  const cwd = workFolder();
   try {
     let out: string;
     try {
@@ -94,7 +89,7 @@ export function writeWorker(dir: string, w: Worker): void {
 }
 
 async function inFolder(fn: (dir: string) => Promise<unknown>): Promise<void> {
-  const dir = folder();
+  const dir = workFolder();
   try {
     await fn(dir);
   } catch (e) {

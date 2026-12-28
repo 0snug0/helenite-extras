@@ -1,5 +1,8 @@
 // Runs a provider's own command-line tool: arguments go straight to the program, never through a shell.
 import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 
 /** What went wrong, in words the user can act on. `kind` says what the view offers. */
 export class ToolError extends Error {
@@ -7,6 +10,9 @@ export class ToolError extends Error {
     super(message);
   }
 }
+
+/** A folder of its own for one run: tools read their settings from, and write logs to, where they run. */
+export const workFolder = (): string => fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'helenite-deploy-')));
 
 /** Helenite starts with the desktop's PATH, which lacks the folders command-line tools are installed in. */
 export function withBinPaths(path: string | undefined, home = process.env.HOME ?? ''): string {

@@ -144,11 +144,12 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   }
 
   async remove(o: Online): Promise<void> {
-    const stays = this.deploys!.provider(o.provider).leaves(o);
+    const provider = this.deploys!.provider(o.provider);
+    const stays = provider.leaves(o);
     const isApp = o.source.kind === 'app';
     await ui.confirm(this.app, {
       title: `Take ${o.source.name} offline?`,
-      message: `${isApp ? 'Notes changed online are brought back first. Then the' : 'The'} pages${isApp ? ', the online notes and the saved data' : ''} are deleted, and ${o.url} stops working for good. The app in this project stays.${stays.length ? ` In ${this.deploys!.provider(o.provider).name}, ${new Intl.ListFormat('en').format(stays)} stay${stays.length === 1 ? 's' : ''}.` : ''}`,
+      message: `${isApp ? 'Notes changed online are brought back first. Then the' : 'The'} pages${isApp ? ', the online notes and the saved data' : ''} are deleted, and ${o.url} stops working for good. The app in this project stays.${stays.length ? ` In ${provider.leavesIn ?? provider.name}, ${new Intl.ListFormat('en').format(stays)} stay${stays.length === 1 ? 's' : ''}.` : ''}`,
       action: 'Remove',
       danger: true,
       onConfirm: async () => {

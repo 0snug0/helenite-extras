@@ -69,7 +69,7 @@ export function cloudflare(services: Services): Provider {
       return `https://${id}.${sub}.workers.dev`;
     },
 
-    page: (record) => dash(record.project, `/workers/services/view/${record.id}/production`),
+    pages: (record) => [{ name: 'Cloudflare', url: dash(record.project, `/workers/services/view/${record.id}/production`) }],
 
     async plan({ project, source, extra }): Promise<Plan> {
       const api = await apiOf(project);

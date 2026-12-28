@@ -1,4 +1,5 @@
-// What the plugin needs of a provider. Each one is a file in this folder; the view and the order of work are shared.
+// What the plugin needs of a provider. Each one is a file in this folder; the view and the order of work are shared. A
+// provider is whole (Firebase, Cloudflare), or joined in pair.ts from a data provider and a page host (parts.ts).
 import type { Files, Kind, Source } from '../pack';
 import type { Marks, OnlineNotes } from '../sync';
 
@@ -10,6 +11,8 @@ export interface Online {
   provider: string;
   account: string;
   project: string;
+  /** The page host's own sign-in, when that is another tool than the data's, and the team the site is in. */
+  host?: { account: string; team: string };
   /** What the provider's own fields asked, by field id. */
   extra?: Record<string, string>;
   /** Lower-case emails. Null: anyone, for a site. */
@@ -33,10 +36,11 @@ export interface Online {
 }
 
 export type ToolState =
-  | { state: 'ready'; account: string }
+  | { state: 'ready'; account: string; /** Said in place of the account, when there is more than one. */ says?: string }
   /** Signed in, but something else is missing: what (one line, and shorter for a narrow pane), and what to do about it. */
   | { state: 'needs'; account: string; what: string; short: string; message: string; /** It is fixed in Helenite's Settings. */ settings?: boolean }
-  | { state: 'missing' | 'signed-out' | 'failed'; message: string };
+  | { state: 'missing' | 'signed-out'; message: string; /** Which tool it is about, and what to run, when the provider has more than one or the tool is there but too old. */ what?: string; command?: string; title?: string }
+  | { state: 'failed'; message: string };
 
 /** What putting something online would do, read without changing anything. */
 export interface Plan {
@@ -45,6 +49,10 @@ export interface Plan {
   costs: string[];
   /** Good to know, such as the plan the project is on. */
   facts: string[];
+  /** What the user has to do once, after it is online. */
+  after?: string[];
+  /** The project's name, where its id says nothing. */
+  project?: string;
   /** What the user has to do once before it can go online, and where. */
   first?: { text: string; url: string }[];
 }
@@ -72,6 +80,8 @@ export interface Session {
   remove(step: (text: string) => void): Promise<void>;
   /** After a step failed: deletes what this session made, and only that. A provider without it finishes on the next try. */
   undo?(): Promise<void>;
+  /** Looks again whether what only the user can do (`Online.todo`) is done. */
+  look?(): Promise<void>;
   close(): void;
 }
 
@@ -121,16 +131,18 @@ export interface Provider {
   };
   state(): Promise<ToolState>;
   projects(account: string): Promise<{ id: string; name: string }[]>;
-  /** Makes a new project when something is put online in it. `check` says what is wrong with a name, or null. */
-  newProject?: { check(id: string): string | null; create(account: string, id: string): Promise<void> };
+  /** Makes a new project when something is put online in it, and gives its id. `check` says what is wrong with a name, or null. */
+  newProject?: { check(id: string): string | null; create(account: string, id: string): Promise<string> };
   newId(source: Source): string;
   address(o: { id: string; project: string; extra: Record<string, string> }): Promise<string>;
-  /** The provider's own page for it: logs, use and costs. */
-  page(record: Online): string;
+  /** The provider's own pages for it: logs, use and costs. */
+  pages(record: Online): { name: string; url: string }[];
   plan(o: { account: string; project: string; newProject: boolean; source: Source; extra: Record<string, string> }): Promise<Plan>;
   open(record: Online, saved: () => Promise<void>): Promise<Session>;
   /** What stays after Remove, that only the user can delete. */
   leaves(record: Online): string[];
+  /** Where that is, when it is not the provider's own name. */
+  leavesIn?: string;
   actions?(state: ToolState): ProviderAction[];
   agents?: Agents;
 }

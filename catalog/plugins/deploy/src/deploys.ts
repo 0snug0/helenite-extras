@@ -158,7 +158,9 @@ export class Deploys {
       const files = this.files(m);
       if (o.made.project === 'to make') {
         step(`Making the project ${o.project}…`);
-        if (!(await p.projects(o.account)).some((x) => x.id === o.project)) await p.newProject?.create(o.account, o.project);
+        // One that is there was made by a try that stopped. Some providers give it an id of their own.
+        const there = (await p.projects(o.account)).find((x) => x.id === o.project || x.name === o.project);
+        o.project = there?.id ?? (await p.newProject!.create(o.account, o.project));
         o.made.project = o.project;
         await this.state.save();
       }
@@ -193,7 +195,11 @@ export class Deploys {
 
   /** Brings back what changed online, and sends nothing. */
   bringBack(o: Online): Promise<Brought> {
-    return this.work(o, 'Bringing notes back…', (step) => this.session(o, (s) => this.bring(o, s, step)), true);
+    return this.work(o, 'Bringing notes back…', (step) => this.session(o, async (s) => {
+      const brought = await this.bring(o, s, step);
+      if (o.todo) await s.look?.();
+      return brought;
+    }), true);
   }
 
   setPeople(o: Online, people: string[]): Promise<void> {
