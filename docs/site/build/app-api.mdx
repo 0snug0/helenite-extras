@@ -114,6 +114,7 @@ Afterwards send the token with `{{secret:SALESFORCE_REFRESH_TOKEN}}` in `api.net
 | `api.workspace.openUrl(url)` | Nothing. `http` and `https` links only. |
 | `api.workspace.reveal(path)` | `vault.read` and a click. Shows the file in Finder. |
 | `api.workspace.openApp(id, { params })` | The id in `uses.opens`, or the app's own id. |
+| `api.workspace.openListing(kind, id)` | A click. Opens Community plugins on a registry item: `kind` is `plugin`, `theme` or `app`. It installs nothing. Resolves `false` when the window cannot open. An older Helenite lacks it. |
 | `api.workspace.openInbox()` | `inbox` in the manifest. Opens the Inbox cut down to this app's items. |
 
 ## Dialogs and other host UI
@@ -155,7 +156,7 @@ A menu that `api.ui.menu` opens from a right-click also ends with Helenite's **N
 ## Limits
 
 - A view cannot reach the network, Node or Helenite's own window. `api` is the only way out of the frame.
-- A background job gets the same `api`, but no opt-in permission and no `api.workspace.reveal`.
+- A background job gets the same `api`, but no opt-in permission and no `api.workspace.reveal` or `api.workspace.openListing`.
 - A published app gets a smaller `api`. See [Published apps on a phone](/build/mobile).
 - The types are in `packages/apps-runtime/src/sandbox/api.d.ts` in the app's source.
 

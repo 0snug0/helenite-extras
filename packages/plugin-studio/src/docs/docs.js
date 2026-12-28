@@ -3858,6 +3858,10 @@ export const GUIDES = [
 									"`id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links)"
 								],
 								[
+									"`api.workspace.openListing(kind, id)`",
+									"nothing but a click. Opens Community plugins on an item of the registry: `kind` is `\"plugin\"`, `\"theme\"` or `\"app\"`, `id` the entry's id. It only opens the window: the user installs from there. Resolves `true` when it opened and `false` when it cannot (Community plugins is off); `denied` without a click. An older Helenite, a published app and a website lack it: check `typeof api.workspace.openListing === \"function\"` before showing a button"
+								],
+								[
 									"`api.apps.call(app, name, args)`",
 									"`<app>.<name>` in `uses.calls` (see [Runtime calls](#runtime-calls))"
 								],

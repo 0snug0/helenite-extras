@@ -33,7 +33,9 @@ The categories are Productivity, Writing, Media, Developer tools, Appearance and
 
 ## Install something
 
-The Hub does not install anything itself. An entry tells you where to go:
+Open an entry and press **Install** at the top right. Community plugins opens on that item: the right tab, its name filled in and the item in the first row. Press **Install** there. The Hub only opens the window, so nothing is installed until you do.
+
+On the website, in an older Helenite, and when the **Community plugins** built-in plugin is off, there is no button and the entry says where to go instead:
 
 1. Run **Browse community plugins and themes** from the command palette.
 2. Choose **Plugins**, **Themes** or **Apps**.
@@ -43,7 +45,7 @@ A row from the registry carries the same badge as the Hub (**Official**, **Verif
 
 A plugin then needs turning on under **Settings → Plugins**. A theme is picked under **Settings → Appearance**. An app asks you to approve its permissions the first time it opens. See [Community plugins](/write/community-plugins) and [Micro-apps](/build/apps#approve-what-an-app-asks-for).
 
-For an app that lives in its own repository, the entry says Helenite cannot install it yet: download the files of its latest GitHub release and copy them into a new folder under the project's `Apps` folder.
+A retired item has no **Install** button. For an app that lives in its own repository there is none either: the entry says Helenite cannot install it yet: download the files of its latest GitHub release and copy them into a new folder under the project's `Apps` folder.
 
 ## Get a project ready to list
 
@@ -92,7 +94,7 @@ The Community Hub has no settings. The plugin browser is the **Community plugins
 
 ## Limits
 
-- The Hub lists and describes. Installing happens in the plugin browser, or by hand.
+- The Hub lists and describes. **Install** opens the plugin browser, where you install the item. It installs nothing itself.
 - Helenite cannot yet install an app that lives in its own repository.
 - The list is rebuilt on every merge to the registry and nightly, so a new release can take until the next day to show.
 - Listing needs a public GitHub repository with a release. To share without listing, share the built folder.
