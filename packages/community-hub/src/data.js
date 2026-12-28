@@ -39,10 +39,26 @@ export function sourceOf(entry) {
 	return null;
 }
 
-/** How to get it. Helenite installs plugins, themes and this repository's apps; another repository's app is copied by hand. */
+/** The Community plugins tab that installs an entry, or undefined: Helenite installs plugins, themes and this repository's apps. */
+const installTab = (entry) => (entry.kind === "app" && entry.repo ? undefined : { plugin: "Plugins", app: "Apps", theme: "Themes" }[entry.kind]);
+
+/** Whether Community plugins can be opened on the entry: not on the website or in an older Helenite, which lack the call. */
+export const canOpenListing = (entry, api) => !entry.deprecated && !!installTab(entry) && typeof api.workspace?.openListing === "function";
+
+/** Opens Community plugins on the entry, where the user installs it. False when the window did not open. */
+export async function openListing(entry, api) {
+	try {
+		return (await api.workspace.openListing(entry.kind, entry.id)) !== false;
+	} catch (e) {
+		console.warn(e);
+		return false;
+	}
+}
+
+/** How to get it, in words: another repository's app is copied by hand. */
 export function installText(entry) {
-	const where = { plugin: "Plugins", app: "Apps", theme: "Themes" }[entry.kind];
-	if (where && !(entry.kind === "app" && entry.repo)) return `To install: in Helenite, open Community plugins, choose ${where} and search “${entry.name}”.`;
+	const where = installTab(entry);
+	if (where) return `To install: in Helenite, open Community plugins, choose ${where} and search “${entry.name}”.`;
 	const folder = entry.kind === "app" ? "a new folder under your project's Apps folder" : "your project";
 	return `Helenite cannot install this yet. To install: download the files of the latest release on GitHub and copy them into ${folder}.`;
 }

@@ -5,10 +5,11 @@ import fixture from "@helenite/registry/fixture";
 import mount from "../src/main.jsx";
 import { HUB } from "../src/data.js";
 import { agoText } from "../src/format.js";
+import { hubApi } from "../src/web/web.js";
 
 const flush = async (n = 8) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
 
-function fakeApi({ params = {}, index = fixture, fail = 0 } = {}) {
+function fakeApi({ params = {}, index = fixture, fail = 0, openListing } = {}) {
 	const history = [];
 	const copied = [];
 	const opened = [];
@@ -33,7 +34,7 @@ function fakeApi({ params = {}, index = fixture, fail = 0 } = {}) {
 				return { status: 200, headers: {}, json: index, text: JSON.stringify(index) };
 			},
 		},
-		workspace: { openUrl: (url) => { opened.push(url); }, openNote: () => {}, openApp: () => {} },
+		workspace: { openUrl: (url) => { opened.push(url); }, openNote: () => {}, openApp: () => {}, ...(openListing && { openListing }) },
 		ui: { notice: () => {}, copy: async (t) => { copied.push(t); }, icons: async () => ({}), menu: async () => null },
 	};
 	const tab = {
@@ -252,6 +253,59 @@ describe("Community Hub", () => {
 	it("tells how to copy an app from another repository by hand", async () => {
 		await open({ params: { page: "entry", id: "reading-tracker" } });
 		expect(entry().textContent).toContain("Helenite cannot install this yet.");
+	});
+
+	describe("Install", () => {
+		const params = (id) => ({ page: "entry", id });
+		const actions = () => [...entry().querySelectorAll(".ch-actions button")];
+		const install = () => actions().find((b) => b.textContent === "Install");
+		const says = (text) => entry().textContent.includes(text);
+
+		it("is the last button, opens Community plugins on the item and takes the place of the sentence", async () => {
+			for (const [id, kind] of [["helenite-kanban", "plugin"], ["media", "app"], ["quiet-theme", "theme"]]) {
+				const openListing = vi.fn(async () => true);
+				await open({ params: params(id), openListing });
+				expect(actions().at(-1)).toBe(install());
+				expect(says("To install")).toBe(false);
+				await click(install());
+				expect(openListing.mock.calls).toEqual([[kind, id]]);
+				expect(install()).toBeTruthy();
+				cleanup(); root.remove();
+			}
+		});
+
+		it("is not there on the website or in an older Helenite, which keep the sentence", async () => {
+			await open({ params: params("media") });
+			expect(install()).toBeUndefined();
+			expect(says("To install: in Helenite, open Community plugins")).toBe(true);
+			expect(hubApi().workspace.openListing).toBeUndefined();
+		});
+
+		it("is not there for an app from another repository", async () => {
+			await open({ params: params("reading-tracker"), openListing: async () => true });
+			expect(install()).toBeUndefined();
+			expect(says("Helenite cannot install this yet.")).toBe(true);
+		});
+
+		it("gives way to the sentence when the window does not open", async () => {
+			vi.spyOn(console, "warn").mockImplementation(() => {});
+			for (const openListing of [async () => false, async () => { throw new Error("denied"); }]) {
+				await open({ params: params("media"), openListing });
+				await click(install());
+				expect(install()).toBeUndefined();
+				expect(says("search “Media”")).toBe(true);
+				cleanup(); root.remove();
+			}
+			vi.restoreAllMocks();
+		});
+
+		it("is not there for a retired item, and neither is the sentence", async () => {
+			const retired = { ...fixture.entries.find((e) => e.id === "media"), deprecated: true };
+			await open({ params: params("media"), index: { ...fixture, entries: [retired] }, openListing: async () => true });
+			expect(install()).toBeUndefined();
+			expect(says("Retired:")).toBe(true);
+			expect(says("To install")).toBe(false);
+		});
 	});
 
 	it("draws author text as text, and only the site's own https screenshots", async () => {
