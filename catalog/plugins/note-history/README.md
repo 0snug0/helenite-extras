@@ -9,4 +9,6 @@ A pane in the right side bar with every change to the note you are in, newest fi
 
 Changes are kept for 30 days in `~/.helenite/note-history/`, one folder for each vault. Nothing is written in the vault. Session notes and notes over 1 MB are left out.
 
+## Development
+
 `src/history.ts` holds the rules, `src/store.ts` the files, `src/lines.ts` the comparing and `src/rules.ts` what counts and for how long; none of them needs the app, and all are tested. `src/notes.ts` reads and writes notes and their open views, `src/main.ts` listens to the vault, `src/view.ts` draws.

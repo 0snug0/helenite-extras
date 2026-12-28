@@ -7,4 +7,6 @@ A pane in the right side bar with the headings of the note you are in. Open it w
 - Headings you type show up once the note is saved, a moment after you stop.
 - A tab without a note leaves the last note's outline in place.
 
+## Development
+
 `src/headings.ts` is pure and tested. `src/place.ts` reads where the note is scrolled to, `src/view.ts` draws.

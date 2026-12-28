@@ -9,4 +9,6 @@ One list of what finished work queue tickets left for you to do, ticked off as y
 
 It needs Helenite's **Work queue** plugin, and says so when it is off. It only reads tickets; your ticks are kept in the plugin's own data.
 
+## Development
+
 `src/steps.ts` picks the steps and `src/data.ts` keeps the ticks; both are pure and tested. `src/queue.ts` reads the Work queue plugin, `src/view.ts` draws.
