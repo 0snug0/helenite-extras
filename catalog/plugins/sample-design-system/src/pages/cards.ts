@@ -57,6 +57,9 @@ export function drawCards(el: HTMLElement): () => void {
   }
   ui.artwork(ui.mediaGrid(el, { layout: 'strip', minWidth: 80 }), { title: 'No cover', onClick: () => void ui.notice('No cover yet') });
   ui.monthGrid(ui.settings.section(el, 'Month'), { month: new Date(), events: (day) => (day.endsWith('-15') ? [{ title: 'Review', lead: '9:00' }] : []) });
+  // One number a day, with a day picked: a count to click through to a list.
+  const counted = ui.settings.section(el, 'Month of counts');
+  ui.monthGrid(counted, { month: new Date(), oneLine: true, max: 1, picked: `${new Date().toISOString().slice(0, 7)}-16`, events: (day) => (/-(02|09|16)$/.test(day) ? [{ title: '4', tooltip: '4 finished' }] : []) });
 
   const talk = ui.thread(ui.settings.section(el, 'Thread'));
   talk.event('Nov 26, 9:00 AM · Item added');

@@ -268,7 +268,7 @@ Things with artwork: films, books, albums. `artwork` draws the 2:3 picture alone
 ui.monthGrid(el, { month: new Date(), events: (day) => byDay.get(day) ?? [], max: 3 });  // day is "YYYY-MM-DD"
 ```
 
-A month in a week grid. Each event is `{ title, lead, tooltip, onClick }`. Days are all the same height; a day with more than `max` events shows "+N more", which opens them all in a popover. It does not move between months by itself: redraw it from your own buttons.
+A month in a week grid. Each event is `{ title, lead, tooltip, onClick }`. Days are all the same height; a day with more than `max` events shows "+N more", which opens them all in a popover. It does not move between months by itself: redraw it from your own buttons. `picked` ("YYYY-MM-DD") marks a day, and `oneLine` draws each event as one centred line on lower days, for a count a day.
 
 ### ui.countBadge
 
