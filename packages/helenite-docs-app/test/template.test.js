@@ -188,8 +188,18 @@ describe("docs index", () => {
 		]);
 		expect(search(site, "callout")[1]).toMatchObject({ page: "guides/a", at: "callouts" });
 		expect(search(site, "fold type").map((r) => r.at)).toEqual(["fold-a-callout"]);
-		expect(search(site, "allout")).toEqual([]);
+		expect(search(site, "allout").map((r) => r.title)).toContain("Callout API");
+		expect(search(site, "zebra")).toEqual([]);
 		expect(search(site, "callout zebra")).toEqual([]);
+		// Small words are ignored, most of the words are enough, and a page takes at most three rows.
+		expect(search(site, "how do i fold a callout")[0].title).toBe("Formatting › Fold a callout");
+		expect(search(site, "fold type zebra").map((r) => r.at)).toEqual(["fold-a-callout"]);
+		expect(search(site, "callout").filter((r) => r.page === "guides/a").length).toBeLessThanOrEqual(3);
+		// One letter off only when nothing matches, and the match is marked in the row's text.
+		const [near] = search(site, "calout");
+		expect(near.title).toBe("Callout API");
+		const [hit] = search(site, "callot here");
+		expect(hit.matches.map(([a, b]) => hit.sub.slice(a, b).toLowerCase())).toContain("here");
 		expect(search(site, "  ")).toEqual([]);
 		// A word in the title lists the page once, not every section of it.
 		expect(search(site, "formatting").map((r) => r.title)).toEqual(["Formatting"]);
@@ -214,6 +224,37 @@ describe("docs index", () => {
 		expect(outlineItems(site.pages[1])).toEqual([]);
 		expect(backlinks(site, site.pages[0])).toEqual([{ path: "api/index", title: "Callout API", tab: "API" }]);
 		expect(backlinks(site, site.pages[1])).toEqual([]);
+	});
+});
+
+describe("search over docs/site", () => {
+	const dir = join(here, "../../docs/site");
+	const config = JSON.parse(readFileSync(join(dir, "docs.json"), "utf8"));
+	const navigation = navigationOf(config);
+	const index = indexSite(dir, pagesOf(navigation), redirectsOf(config));
+	const site = {
+		navigation,
+		pages: pagesOf(navigation).map((path) => {
+			const [fm] = frontmatter(readFileSync(join(dir, `${path}.mdx`), "utf8"));
+			return { path, ...fm, ...index.pages.get(path) };
+		}),
+	};
+
+	it.each([
+		["dark mode", "write/appearance", ""],
+		["shortcut", "write/hotkeys", ""],
+		["how do i stop the queue", "ship/queue", "start-pause-or-stop-the-queue"],
+		["what is an initiative", "ship/queue-initiatives", ""],
+		["permision", "agents/permissions", ""],
+	])("finds the page for %s among the first three", (q, page, at) => {
+		expect(search(site, q).slice(0, 3)).toContainEqual(expect.objectContaining({ page, at }));
+	});
+
+	it.each([
+		["stop queue", "ship/queue", "start-pause-or-stop-the-queue"],
+		["install plugin", "write/community-plugins", "install-a-plugin"],
+	])("keeps the first result of %s", (q, page, at) => {
+		expect(search(site, q)[0]).toMatchObject({ page, at });
 	});
 });
 

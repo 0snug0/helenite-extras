@@ -47,6 +47,7 @@
 .hdocs-news-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); }
 .hdocs-news-head .hdocs-count { margin: 0; }
 .hdocs-news-head { margin-bottom: var(--size-4-2); }
+.hdocs-results .suggestion-highlight { background-color: var(--text-highlight-bg); color: inherit; }
 .hdocs-backlinks { margin-top: var(--size-4-4); }
 
 .hdocs-desc { color: var(--text-muted); margin-top: 0; }

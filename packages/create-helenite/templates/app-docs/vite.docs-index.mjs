@@ -32,7 +32,8 @@ export function plain(text) {
 		.replace(/^\s*(?:[-*+]|\d+\.)\s+(?:\[[ xX]\]\s+)?/gm, "")
 		.replace(/^\s*>\s?/gm, "")
 		.replace(/^\s*\|?[\s:|-]*-{3,}[\s:|-]*$/gm, "")
-		.replace(/[*_~`|]/g, " ")
+		.replace(/[*~`]+/g, "")
+		.replace(/[_|]/g, " ")
 		.replace(/\{\/\*[\s\S]*?\*\/\}/g, " ")
 		.replace(/\s+/g, " ")
 		.trim();

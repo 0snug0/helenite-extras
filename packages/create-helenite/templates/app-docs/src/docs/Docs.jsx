@@ -16,7 +16,7 @@ import { Missing, Pager } from "./Pager.jsx";
 import { Results, useSearchBox } from "./Search.jsx";
 import { Sidebar } from "./Sidebar.jsx";
 import { TopBar } from "./TopBar.jsx";
-import { decodeQuery, encodeQuery } from "./search.js";
+import { decodeQuery, encodeQuery, search as find } from "./search.js";
 import { scrollToHeading } from "./headings.js";
 import { useScrollPerPage } from "./scroll.js";
 import "./docs.css";
@@ -80,7 +80,11 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 	// A page that is open has been read.
 	const reading = page && !q && !listing ? page.path : "";
 	useEffect(() => { if (reading && news?.ready) news.read(reading); }, [reading, news?.ready]); // eslint-disable-line react-hooks/exhaustive-deps
-	const search = useSearchBox(q, useCallback((v) => act.current.search(v), []));
+	const first = useCallback((v) => {
+		const top = find(site, v.trim())[0];
+		if (top) act.current.open(top.page, top.at);
+	}, [site]);
+	const search = useSearchBox(q, useCallback((v) => act.current.search(v), []), first);
 
 	// An old `page=<group> feature=<id>` link, a bare tab id or a moved page: show the page under its own path.
 	useEffect(() => {
@@ -115,7 +119,7 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 						? contents && <Sidebar site={site} tab={tab} whole marked={news?.paths} active={listing ? null : page?.path ?? null} open={open} onClose={() => setContents(false)} />
 						: (one || page) && <Sidebar site={site} tab={tab} whole={one} head={one} tools={tools} news={one ? button : null} marked={news?.paths} search={search} active={q || listing ? null : page?.path ?? null} open={open} />}
 					{onPage === "fold" && <Outline key={page.path} page={page} at={at} mode="fold" onSelect={jump} />}
-					{q ? <Results site={site} q={q} open={open} /> : listing ? <News news={news} open={open} /> : (
+					{q ? <Results site={site} q={q} open={open} box={search} /> : listing ? <News news={news} open={open} /> : (
 						<article class="hdocs-page">
 							{page && <Crumbs site={site} path={page.path} open={open} />}
 							{page ? <Page key={page.path} page={page} components={all} /> : <Missing first={site.pages[0]} open={open} unknown={unknown} />}
