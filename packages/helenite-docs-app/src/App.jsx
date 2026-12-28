@@ -3,7 +3,7 @@
 // the route ({ page: "<docs.json path>", at: "<heading id>", q: "<search>", layout }), so the tab's Back and Forward
 // buttons walk the pages, heading jumps and searches, and a note can embed one (```helenite-app helenite-docs page=agents/reusable```).
 // Old embeds (page=agents feature=reusable) still open the same page. `layout=b` is the comparison layout (everything
-// in one sidebar, no tabs): the "Compare layout" button switches it, and it stays from page to page.
+// in one sidebar, no tabs); it stays from page to page.
 import * as site from "docs:site";
 import { useEffect, useMemo } from "preact/hooks";
 import { Demo as ProductDemo } from "@helenite/demos";
@@ -27,17 +27,12 @@ export default function App() {
 	const [ref, format] = useFormat(FORMATS);
 	const layout = route.layout === "b" ? "b" : "";
 	const own = useMemo(() => ({ ...Object.fromEntries(OWN.filter((k) => route[k]).map((k) => [k, route[k]])), ...(layout ? { layout } : {}) }), [route.page, route.at, route.q, route.feature, layout]); // eslint-disable-line react-hooks/exhaustive-deps
-	// Layout A is the default and has no key in the route; B adds `layout=b`. A step of its own, so Back returns to A.
-	const tools = useMemo(() => [{
-		icon: "columns-2", label: "Compare layout", pressed: layout === "b",
-		onClick: () => { const { layout: _was, ...rest } = own; go(layout ? rest : { ...rest, layout: "b" }); },
-	}], [own]); // eslint-disable-line react-hooks/exhaustive-deps
 	// Helenite's tooltip for every title and icon button. A Helenite frame has it already (this does nothing there);
 	// the web export gets it here.
 	useEffect(() => installTooltips(document), []);
 	return (
 		<div ref={ref}>
-			<Docs api={api} site={site} route={own} go={go} format={format} components={extra} layout={layout} tools={tools} />
+			<Docs api={api} site={site} route={own} go={go} format={format} components={extra} layout={layout} />
 		</div>
 	);
 }

@@ -91,7 +91,7 @@ async function main() {
 	const shape = await lucide();
 	// The build draws the wide layout; icons only a narrow pane or an open control shows (the bar's menu button, an
 	// open search box and its rows) are added up front.
-	const icons = Object.fromEntries(["menu", "search", "file-text", "chevron-down", "chevron-right"].map((n) => [n, shape(n)]));
+	const icons = Object.fromEntries(["menu", "search", "file-text", "chevron-down", "chevron-right", "x"].map((n) => [n, shape(n)]));
 	const answer = async (names) => Object.fromEntries(names.map((n) => [n, (icons[n] ??= shape(n))]).filter(([, s]) => s));
 
 	rmSync(out, { recursive: true, force: true });

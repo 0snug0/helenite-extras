@@ -173,10 +173,10 @@ describe("Helenite Docs", () => {
 		expect(tab.current).toEqual({ page: "start/install" });
 	});
 
-	it("opens another app from a helenite://app link", async () => {
-		const { tab } = await open({ params: { page: "build/apps" } });
-		await click([...root.querySelectorAll(".hdocs-page a")].find((a) => a.textContent === "Open Plugin Studio"));
-		expect(tab.opened).toEqual(["plugin-studio"]);
+	it("names the command that opens another app: the Docs app may open none, so no page links to one", async () => {
+		await open({ params: { page: "build/apps" } });
+		expect(root.querySelector('.hdocs-page a[href^="helenite://app/"]')).toBeNull();
+		expect(root.querySelector(".hdocs-page").textContent).toContain("Apps: Open app…");
 	});
 
 	it("draws callouts and the Where it lives list on a feature page", async () => {

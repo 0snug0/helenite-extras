@@ -49,6 +49,15 @@ function remarkCodeMeta() {
 	return walk;
 }
 
+/** A remark step that draws an `<img>` written as JSX through the renderer's `img`, like `![alt](src)`. */
+function remarkImages() {
+	const walk = (node) => {
+		if (/^mdxJsx/.test(node.type) && node.name === "img" && node.data) delete node.data._mdxExplicitJsx;
+		for (const child of node.children ?? []) walk(child);
+	};
+	return walk;
+}
+
 /**
  * The Vite plugins that compile the pages. `content` is the pages' folder (relative to the project, or absolute);
  * `supported` the component names the renderer draws; `unsupported` the module whose `unsupported(name)` draws the
@@ -57,7 +66,7 @@ function remarkCodeMeta() {
 export default function mdxPages({ content = "content", supported = new Set(), unsupported, kind = "app" } = {}) {
 	let root = process.cwd();
 	let dir = "";
-	const mdxPlugin = mdx({ jsxImportSource: "preact", remarkPlugins: [remarkGfm, remarkCodeMeta], development: false });
+	const mdxPlugin = mdx({ jsxImportSource: "preact", remarkPlugins: [remarkGfm, remarkCodeMeta, remarkImages], development: false });
 
 	/** Inlines a local image as a data: URL, warning over IMAGE_WARN and failing over IMAGE_FAIL. */
 	const inline = (ctx, src, file) => {
