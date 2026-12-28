@@ -1024,6 +1024,7 @@ declare module 'helenite/internal/ui/src/popover' {
 }
 
 declare module 'helenite/internal/ui/src/toc' {
+  import { type Tone } from "helenite/internal/ui/src/states";
   /** One entry: `level` 1 is a top heading, 2 sits under it, and so on (default 1). */
   export interface TocItem {
       id: string;
@@ -1034,6 +1035,11 @@ declare module 'helenite/internal/ui/src/toc' {
        * or above. Choosing it folds or unfolds; it does not call `onSelect`.
        */
       group?: boolean;
+      /** A dot after the text, to mark the entry (something new in it). `label` is what a screen reader says; `tone` defaults to `accent`. */
+      dot?: {
+          label: string;
+          tone?: Tone;
+      };
   }
   /**
    * `panel`: a "Contents" list beside the page, with a head that folds it. `ticks`: a thin column of ticks for a narrow
