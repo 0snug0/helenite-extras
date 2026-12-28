@@ -25,7 +25,12 @@
 .hsite-showcase-text > h2 { margin: 0; font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); overflow-wrap: anywhere; }
 .hsite-more { justify-self: start; display: inline-flex; flex-direction: row-reverse; align-items: center; gap: var(--size-4-1); } /* "Read more", then its arrow */
 
-/* Changelog: one card per entry. */
+/* Home's newest change, under the opening's buttons. */
+.hsite-opening-text { display: grid; gap: var(--size-4-2); min-width: 0; }
+.hsite-new { display: grid; justify-items: center; min-width: 0; }
+
+/* Changelog: the areas, then one card per entry. */
+.hsite-areas { justify-self: start; min-width: 0; max-width: 100%; }
 .hsite-changelog .hsite-text { margin: 0; }
 
 /* Look B (route look=b, the comparison): a wider page, the hero left-aligned beside its demo, and every other
@@ -35,6 +40,7 @@
 .hsite.is-look-b .hsite-opening .hel-hero { justify-items: start; text-align: start; }
 .hsite.is-look-b .hsite-opening .hel-hero-actions { display: flex; justify-content: flex-start; width: auto; }
 .hsite.is-look-b .hsite-opening .hel-hero-actions > .hel-button { width: auto; }
+.hsite.is-look-b .hsite-new { justify-items: start; }
 .hsite.is-look-b .hsite-showcase:nth-child(odd of .hsite-showcase) { padding: var(--size-4-4); border-radius: var(--radius-l); background: var(--background-secondary); }
 
 @container hsite (max-width: 640px) {

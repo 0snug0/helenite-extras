@@ -1,13 +1,13 @@
 // The sections this site adds to the app-site renderer's own (Hero, Features, Faq, Cta): the opening with the
-// intro video, that video (Video.jsx), a demo on its own, the "showcase" (text beside a demo) and the changelog. Drawn with design-system parts and
+// intro video, that video (Video.jsx), a demo on its own, the "showcase" (text beside a demo) and the changelog (Changelog.jsx). Drawn with design-system parts and
 // `@helenite/demos`; the layout, and look B, are in src/style.css.
 import { useContext } from "preact/hooks";
-import { card, emptyState, hero } from "@helenite/ui-kit";
+import { hero } from "@helenite/ui-kit";
 import { Demo as ProductDemo } from "@helenite/demos";
-import * as log from "site:changelog";
+import { Changelog, Newest, Update } from "./Changelog.jsx";
 import { Part } from "../site/Part.jsx";
 import { Video } from "./Video.jsx";
-import { SiteContext, components, linkButton } from "../site/sections.jsx";
+import { SiteContext, linkButton } from "../site/sections.jsx";
 import { Simulator } from "../sim/Simulator.jsx";
 
 /** `<Demo name>`: one product demo (`write`, `agent`, `queue` or `build`), playing in a loop. */
@@ -23,11 +23,14 @@ function Opening({ video, title, lead, action, href, secondary, secondaryHref })
 	const site = useContext(SiteContext);
 	return (
 		<section class="hsite-opening">
-			<Part draw={(el) => {
-				const h = hero(el, { title: title ?? "", lead });
-				if (action && href) linkButton(h.actions, { text: action, href, variant: "primary" }, site);
-				if (secondary && secondaryHref) linkButton(h.actions, { text: secondary, href: secondaryHref }, site);
-			}} deps={[title, lead, action, href, secondary, secondaryHref, site]} />
+			<div class="hsite-opening-text">
+				<Part draw={(el) => {
+					const h = hero(el, { title: title ?? "", lead });
+					if (action && href) linkButton(h.actions, { text: action, href, variant: "primary" }, site);
+					if (secondary && secondaryHref) linkButton(h.actions, { text: secondary, href: secondaryHref }, site);
+				}} deps={[title, lead, action, href, secondary, secondaryHref, site]} />
+				<Newest />
+			</div>
 			{video && <Video src={video} label="Play the intro (54 seconds)" alt="Helenite: a reading list app beside the agent session that was started from it" />}
 		</section>
 	);
@@ -51,21 +54,6 @@ function Showcase({ id, title, demo, action = "Read more", href, children }) {
 	);
 }
 
-/** `<Update label description>`: one changelog entry, a `ui.card` titled with its date. */
-function Update({ label, description, children }) {
-	return (
-		<Part draw={(el) => card(el, { title: label ?? "", prose: true }).body} deps={[label]}>
-			{description && <p class="hsite-text">{description}</p>}
-			{children}
-		</Part>
-	);
-}
+const Log = (props) => <Changelog extra={extra} {...props} />;
 
-/** `<Changelog>`: the docs' changelog (docs/site/start/changelog.mdx), newest first, or a line when it has no entry. */
-function Changelog({ Content = log.Content, entries = log.entries }) {
-	if (!Content || !entries) return <Part draw={(el) => { emptyState(el, "Nothing to report yet."); }} />;
-	// In a card a paragraph is plain prose (the card spaces it), not the page's own.
-	return <div class="hsite-stack hsite-changelog"><Content components={{ ...components, ...extra, p: "p" }} /></div>;
-}
-
-export const extra = { Opening, Video, Demo, Showcase, Changelog, Update, Simulator };
+export const extra = { Opening, Video, Demo, Showcase, Changelog: Log, Update, Simulator };

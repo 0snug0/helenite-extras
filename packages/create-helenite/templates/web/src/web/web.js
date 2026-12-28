@@ -138,7 +138,13 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		},
 		workspace: {
 			openUrl: (url) => { win.open(url, "_blank", "noopener"); },
-			openApp: (id) => { const to = config.apps?.[id]; if (typeof to === "string") win.location.assign(`${base}${to}`); },
+			openApp: (id, { params } = {}) => {
+				const to = config.apps?.[id];
+				if (typeof to !== "string") return;
+				const { page, ...rest } = params ?? {};
+				const query = new URLSearchParams(rest).toString();
+				win.location.assign(`${base}${to}${page ? pathOfPage(page) : ""}${query ? `?${query}` : ""}`);
+			},
 			openNote: () => {},
 		},
 		store: {
