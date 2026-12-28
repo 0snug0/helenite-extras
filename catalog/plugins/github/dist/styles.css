@@ -1,0 +1,219 @@
+/*
+ * Layout for this plugin. Helenite loads this file after its base theme and before the user's theme.
+ * Colours, type and spacing come from the design-system parts and Obsidian's variables; only the layout is here.
+ */
+
+/* The view fills its tab. The toolbar stays put; the body below scrolls (lists) or splits in columns (items). */
+.github-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.github-head {
+  flex: none;
+  padding: var(--size-4-3) var(--size-4-4) var(--size-4-2);
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.github-title {
+  margin: 0 0 var(--size-2-2);
+  overflow-wrap: anywhere;
+}
+
+.github-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-2-3);
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+/* A container, so the columns follow the tab's width (not the window's). */
+.github-split-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  container-type: inline-size;
+}
+
+.github-split {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.github-side,
+.github-main {
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: var(--size-4-3) var(--size-4-4);
+}
+
+/* Narrow: the side rail sits above the content, capped so the content keeps most of the height. */
+.github-side {
+  flex: 0 1 auto;
+  max-height: 40%;
+  border-bottom: 1px solid var(--background-modifier-border);
+}
+
+.github-main {
+  flex: 1 1 auto;
+}
+
+/* Wide: a narrow rail on the left, the content on the right, each scrolling on its own. */
+@container (min-width: 640px) {
+  .github-split {
+    flex-direction: row;
+  }
+
+  .github-side {
+    flex: 0 0 240px;
+    max-height: none;
+    border-bottom: none;
+    border-right: 1px solid var(--background-modifier-border);
+  }
+
+  .github-main {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* Markdown from a PR or commit: Obsidian's own rendering, kept to the column's width. */
+.github-md {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.github-md img,
+.github-md table {
+  max-width: 100%;
+}
+
+.github-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.github-body.is-scroll {
+  display: block;
+  overflow-y: auto;
+}
+
+.github-toolbar-item {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-3);
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+.github-toolbar-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.github-toolbar-gap {
+  flex: 1 1 auto;
+}
+
+/* Narrow: one column that scrolls as a whole. */
+.github-split.is-compact {
+  flex-direction: column;
+}
+
+.github-split.is-compact .github-main {
+  flex: 1 1 auto;
+  max-height: none;
+  overflow-y: auto;
+}
+
+/* Widget: a clickable card for the side panel or a note. Sizes come from the content, colours from the theme. */
+.github-widget-pane {
+  padding: var(--size-4-2);
+  overflow: hidden;
+}
+
+.github-widget {
+  cursor: pointer;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.github-widget:focus-visible {
+  outline: 2px solid var(--interactive-accent);
+  outline-offset: 2px;
+}
+
+.github-widget .hel-card-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.github-widget-status {
+  display: flex;
+  align-items: center;
+  gap: var(--size-2-3);
+  min-width: 0;
+  margin-bottom: var(--size-2-2);
+}
+
+.github-widget-strong {
+  font-weight: var(--font-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.github-widget-muted {
+  color: var(--text-muted);
+  font-size: var(--font-ui-small);
+}
+
+.github-widget-rows {
+  margin-top: var(--size-4-2);
+  min-width: 0;
+}
+
+.github-widget.is-large .github-widget-rows.is-scroll {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.github-widget-pane .github-widget.is-large {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* hel-ignore restyle: the flex chain needs min-height 0 so the rows scroll inside the side panel, not the card */
+.github-widget-pane .github-widget.is-large .hel-card-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.github-widget-pane .github-widget.is-large .github-widget-rows.is-scroll {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
+}
+
+.github-widget-block {
+  max-width: 340px;
+}
