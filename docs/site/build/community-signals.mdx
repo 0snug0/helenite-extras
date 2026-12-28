@@ -82,7 +82,7 @@ The `version` in the manifest of the files the scan read. The **Verified** badge
 | Row | Values | What it means |
 |---|---|---|
 | **Works with Helenite** | **Every version**, or a range such as "0.1 and later, below 0.2", followed by "current" or "not the current" version | The manifest's `helenite` range, held against the current Helenite |
-| **Last release** | "3 days ago", "2 months ago", or **Not checked** | When the latest GitHub release was published |
+| **Last release** | "3 days ago", "2 months ago", or **Not checked** | When the latest version came out |
 | **Open issues** | A number, or **Not checked** | The repository's open issues. Pull requests are not counted. |
 | **Last commit** | A time ago, or **Not checked** | The newest commit to the item's source |
 | **License** | The license's name, or **None** | The repository's license |
@@ -96,7 +96,7 @@ To improve it: set the range to the versions you tested, and widen it in a new r
 
 ### Last release and last commit
 
-For an item in its own repository these are the latest release that is neither a draft nor a pre-release, and the repository's newest commit. For an item in the library's repository both are the newest commit to the item's folder.
+For an item in its own repository these are the latest release that is neither a draft nor a pre-release, and the repository's newest commit. For an item in the library's repository **Last release** is the last commit that changed the version in the item's `manifest.json` or `app.md`, and **Last commit** is the newest commit to the item's folder.
 
 To improve them: publish a release when you fix something. A year without one adds the **No recent release** warning.
 
