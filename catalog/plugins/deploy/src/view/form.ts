@@ -1,0 +1,101 @@
+// Put online: what, where, in which project and who can open it. Nothing is sent from here.
+import { randomBytes } from 'node:crypto';
+import { ui } from 'helenite';
+import { parseEmails, type Draft } from '../nav';
+import type { Source } from '../pack';
+import { PROVIDERS } from '../providers';
+import { drawFix, providerState } from './providers';
+import type { Screen } from './view';
+
+const NEW = ' new';
+
+export class FormScreen {
+  /** What is picked. Kept while the view is open, so Back finds it. */
+  draft: Draft = { folder: '', provider: '', project: '', newProject: false, others: [] };
+  private named = false;
+  private typed: string | null = null;
+
+  draw(body: HTMLElement, s: Screen): void {
+    const d = this.draft;
+    const all = s.deploys.sources();
+    if (!all.length) return void ui.emptyState(body, 'This project has no app or site to put online.');
+    const source = all.find((x) => x.folder === d.folder) ?? all[0]!;
+    d.folder = source.folder;
+    const fits = PROVIDERS.filter((p) => p.kinds.includes(source.kind));
+    const provider = fits.find((p) => p.id === d.provider) ?? fits[0]!;
+    d.provider = provider.id;
+    const form = body.createDiv({ cls: 'deploy-form' });
+
+    const pick = (label: string, hint: string, options: { value: string; text: string }[], value: string, set: (v: string) => void) => {
+      const f = ui.field(form, { label, hint, inline: !s.compact, fill: s.compact });
+      const drop = ui.dropdown(f.control, { options, value, onChange: (v) => (set(v), s.redraw()) });
+      drop.el.dataset.deployFocus = label;
+      return f;
+    };
+    pick('What', 'An app or a site of this project', all.map((x) => ({ value: x.folder, text: x.name })), source.folder, (v) => (d.folder = v));
+
+    const state = providerState(s, provider.id);
+    const ready = state.state === 'ready' && state.value.state === 'ready' ? state.value : null;
+    const hint = ready ? `Signed in as ${ready.account}` : state.state === 'loading' ? 'Checking your sign-in…' : 'Not ready on this computer';
+    pick('Where', hint, fits.map((p) => ({ value: p.id, text: p.name })), provider.id, (v) => Object.assign(d, { provider: v, project: '', newProject: false }));
+    if (!ready) {
+      if (state.state === 'ready') drawFix(form.createDiv({ cls: 'deploy-fix' }), s, provider.id, state.value);
+      if (state.state !== 'loading') this.end(form, 'Check again', () => (s.forget(), s.redraw()));
+      return;
+    }
+
+    const projects = s.load(`projects:${provider.id}:${ready.account}`, () => provider.projects(ready.account));
+    if (projects.state === 'failed') {
+      ui.callout(form, { tone: 'danger', text: projects.error, action: { text: 'Try again', onClick: () => (s.forget(), s.redraw()) } });
+      return;
+    }
+    if (projects.state === 'loading') return void ui.loadingState(form, 'Reading your projects…');
+    const list = projects.value;
+    if (!d.newProject && !list.some((p) => p.id === d.project)) Object.assign(d, list[0] ? { project: list[0].id } : { project: '', newProject: true });
+    if (d.newProject && !d.project) d.project = `helenite-${randomBytes(3).toString('hex')}`;
+    pick('Project', `Your ${provider.name} project`, [...list.map((p) => ({ value: p.id, text: p.name === p.id ? p.id : `${p.name} (${p.id})` })), { value: NEW, text: 'Create a new project' }], d.newProject ? NEW : d.project,
+      (v) => Object.assign(d, v === NEW ? { project: '', newProject: true } : { project: v, newProject: false }));
+    let idError: ((m: string | null) => void) | null = null;
+    if (d.newProject) {
+      const f = ui.field(form, { label: 'Name of the new project', hint: 'Lower-case letters, digits and hyphens. No one else may have it.', inline: !s.compact, fill: s.compact });
+      ui.textInput(f.control, { value: d.project, onInput: (v) => ((d.project = v.trim()), f.setError(null)) });
+      idError = (m) => f.setError(m);
+    }
+
+    const peopleError = this.people(form, s, source, provider.signInHint, ready.account);
+    this.end(form, 'Check', () => {
+      if (d.newProject && !provider.validProjectId(d.project)) return idError?.('Use 6 to 30 lower-case letters, digits and hyphens, starting with a letter.');
+      if (d.newProject && list.some((p) => p.id === d.project)) return idError?.('You have a project with this name. Pick it above.');
+      let others: string[] = [];
+      if (source.kind === 'app' && this.named) {
+        try {
+          others = parseEmails(this.typed ?? d.others.join(', ')).filter((e) => e !== ready.account.toLowerCase());
+          if (!others.length) throw new Error('Name at least one other person.');
+        } catch (e) {
+          return peopleError((e as Error).message);
+        }
+      }
+      d.others = others;
+      s.go({ screen: 'check', draft: { ...d } });
+    });
+  }
+
+  private people(form: HTMLElement, s: Screen, source: Source, hint: string, account: string): (m: string) => void {
+    const isApp = source.kind === 'app';
+    if (this.draft.others.length && this.typed === null) this.named = true;
+    const f = ui.field(form, { label: 'Who can open it', hint: isApp ? hint : 'A site has no notes, and no sign-in', inline: !s.compact, fill: s.compact });
+    const options = isApp ? [{ value: 'me', text: 'Only me' }, { value: 'named', text: 'People I name' }] : [{ value: 'anyone', text: 'Anyone' }];
+    const drop = ui.dropdown(f.control, { options, value: isApp ? (this.named ? 'named' : 'me') : 'anyone', onChange: (v) => ((this.named = v === 'named'), s.redraw()) });
+    drop.el.dataset.deployFocus = 'who';
+    if (!isApp || !this.named) return () => {};
+    const e = ui.field(form, { label: 'Their Google emails', hint: `Separated by commas. ${account} can always open it.`, inline: !s.compact, fill: s.compact });
+    ui.textInput(e.control, { value: this.typed ?? this.draft.others.join(', '), placeholder: 'ana@example.com, sam@example.com', onInput: (v) => ((this.typed = v), e.setError(null)) });
+    return (m) => e.setError(m);
+  }
+
+  private end(form: HTMLElement, text: string, onClick: () => void): void {
+    const bar = ui.toolbar(form);
+    bar.addClass('deploy-end');
+    ui.button(bar, { text, variant: 'primary', onClick });
+  }
+}

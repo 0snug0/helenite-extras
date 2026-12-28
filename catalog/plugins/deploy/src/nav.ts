@@ -1,0 +1,46 @@
+// The screens of the view. Each is the view's state, so Back and Forward walk them.
+import type { App, WorkspaceLeaf } from 'obsidian';
+
+export const VIEW_DEPLOY = 'deploy';
+
+/** What the form asks. */
+export interface Draft {
+  folder: string;
+  provider: string;
+  project: string;
+  /** `project` is to be made. */
+  newProject: boolean;
+  /** People besides the account itself, in lower case. */
+  others: string[];
+}
+
+export type DeployState = { screen: 'online' | 'providers' | 'new' } | { screen: 'check'; draft: Draft };
+
+/** Saved state; anything unusable becomes the list. */
+export function parseState(raw: unknown): DeployState {
+  const s = (raw && typeof raw === 'object' ? raw : {}) as { screen?: unknown; draft?: any };
+  const d = s.draft;
+  if (s.screen === 'check' && d && [d.folder, d.provider, d.project].every((v) => typeof v === 'string' && v) && Array.isArray(d.others)) {
+    return { screen: 'check', draft: { folder: d.folder, provider: d.provider, project: d.project, newProject: d.newProject === true, others: d.others.filter((x: unknown) => typeof x === 'string') } };
+  }
+  return { screen: s.screen === 'providers' || s.screen === 'new' ? s.screen : 'online' };
+}
+
+export async function openDeploy(app: App, state: DeployState, right = false): Promise<void> {
+  const { workspace } = app;
+  const side = (l: WorkspaceLeaf) => l.getRoot() === workspace.rightSplit;
+  const leaf = workspace.getLeavesOfType(VIEW_DEPLOY).find((l) => side(l) === right) ?? (right ? workspace.getRightLeaf(false) : workspace.getLeaf('tab'));
+  if (!leaf) return;
+  await leaf.setViewState({ type: VIEW_DEPLOY, active: true, state: { ...state } });
+  await workspace.revealLeaf(leaf);
+}
+
+const EMAIL = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/;
+
+/** Emails typed in one box. Throws with the first that is none. */
+export function parseEmails(text: string): string[] {
+  const all = text.split(/[\s,;]+/).filter(Boolean).map((e) => e.toLowerCase());
+  const bad = all.find((e) => !EMAIL.test(e));
+  if (bad) throw new Error(`"${bad}" is not an email address.`);
+  return [...new Set(all)];
+}
