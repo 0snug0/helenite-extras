@@ -4,7 +4,7 @@
   "kind": "plugin",
   "description": "Offers your notes when you type [[, and a note's headings after #. Finds a note by name or alias, and closes the brackets for you. A click on a link to a note opens it while you edit.",
   "author": "Helenite",
-  "categories": ["Productivity"],
+  "categories": ["Writing"],
   "path": "catalog/plugins/link-suggestions/dist",
   "files": [
     "main.js",

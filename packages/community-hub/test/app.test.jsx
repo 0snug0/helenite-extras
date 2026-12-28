@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import fixture from "@helenite/registry/fixture";
 import mount from "../src/main.jsx";
 import { HUB } from "../src/data.js";
+import { agoText } from "../src/format.js";
 
 const flush = async (n = 8) => { for (let i = 0; i < n; i++) await new Promise((r) => setTimeout(r, 0)); };
 
@@ -80,14 +81,15 @@ const search = async (text) => {
 };
 
 describe("Community Hub", () => {
-	it("lists the registry from its site, with badge, version and chips", async () => {
+	it("lists the registry from its site, with badge, date and chips", async () => {
 		const tab = await open();
 		expect(tab.fetched).toEqual([`${HUB}index.json`]);
-		expect(names()).toEqual(["Kanban", "Media", "Quiet", "Reading Tracker with a very long name that has to be cut"]);
+		expect([...names()].sort()).toEqual(["Kanban", "Media", "Quiet", "Reading Tracker with a very long name that has to be cut"]);
 		const media = root.querySelector('[data-id="media"]');
 		expect(media.querySelector(".hel-badge").textContent).toBe("Official");
-		expect(media.querySelector(".hel-list-row-meta").textContent).toBe("v0.4.0");
-		expect([...media.querySelectorAll(".hel-chip")].map((c) => c.textContent)).toEqual(["App", "Network", "Secrets", "1 warning"]);
+		expect(media.querySelector(".hel-list-row-meta").textContent).toBe(agoText(fixture.entries.find((e) => e.id === "media").released));
+		expect(media.classList.contains("has-sub-lines")).toBe(true);
+		expect([...media.querySelectorAll(".hel-chip")].map((c) => c.textContent)).toEqual(["App", "Network", "Secrets", "Reads notes"]);
 		expect([...root.querySelector('[data-id="helenite-kanban"]').querySelectorAll(".hel-chip")].map((c) => c.textContent)).toEqual(["Plugin", "Full access"]);
 	});
 
@@ -106,10 +108,51 @@ describe("Community Hub", () => {
 		expect(root.querySelector("input[type=search]")).toBeTruthy();
 	});
 
+	it("sorts by newest version, then by name, and keeps the sort through an entry", async () => {
+		const [base] = fixture.entries;
+		const at = (name, released) => ({ ...base, id: name.toLowerCase(), name, released });
+		const tab = await open({ index: { ...fixture, entries: [at("Ant", null), at("Bee", "2026-01-01T00:00:00Z"), at("Cat", "2026-03-01T00:00:00Z"), at("Dog", "2026-03-01T00:00:00Z")] } });
+		expect(names()).toEqual(["Cat", "Dog", "Bee", "Ant"]);
+		expect(root.querySelector('[data-id="ant"] .hel-list-row-meta').textContent).toBe(`v${base.version}`);
+		await choose("Sort", "name");
+		expect(names()).toEqual(["Ant", "Bee", "Cat", "Dog"]);
+		await click(root.querySelector('[data-id="ant"]'));
+		await tab.back();
+		expect(root.querySelector('select[aria-label="Sort"]').value).toBe("name");
+		expect(names()).toEqual(["Ant", "Bee", "Cat", "Dog"]);
+	});
+
+	it("counts the missing license on a Community row, not on an Official one", async () => {
+		const findings = [{ level: "warn", rule: "no-license", message: "The repository has no license." }];
+		const [base] = fixture.entries;
+		await open({ index: { ...fixture, entries: ["official", "community"].map((badge) => ({ ...base, id: badge, name: badge, badge, findings })) } });
+		const warned = (id) => root.querySelector(`[data-id="${id}"]`).textContent.includes("1 warning");
+		expect([warned("official"), warned("community")]).toEqual([false, true]);
+	});
+
+	it("hides a menu with one choice, and clears the filters but not the sort", async () => {
+		const [base] = fixture.entries;
+		await open({ index: { ...fixture, entries: [{ ...base, categories: ["Writing"] }] } });
+		expect(root.querySelector('select[aria-label="Category"]')).toBeNull();
+		expect(root.querySelector('select[aria-label="Badge"]')).toBeNull();
+		await choose("Sort", "name");
+		await search("nothing like it");
+		await click([...list().querySelectorAll("button")].find((b) => b.textContent === "Clear filters"));
+		expect(names()).toEqual([base.name]);
+		expect(root.querySelector("input[type=search]").value).toBe("");
+		expect(root.querySelector('select[aria-label="Sort"]').value).toBe("name");
+	});
+
+	it("offers no button on an empty registry", async () => {
+		await open({ index: { ...fixture, entries: [] } });
+		expect(list().querySelector(".hel-empty").textContent).toBe("Nothing is listed yet.");
+		expect([...list().querySelectorAll("button")].some((b) => b.textContent === "Clear filters")).toBe(false);
+	});
+
 	it("leaves a retired entry and its category out of the list and filters", async () => {
 		const retired = { ...fixture.entries[1], id: "old", name: "Old", categories: ["Gone"], deprecated: true };
-		await open({ index: { ...fixture, entries: [fixture.entries[0], retired] } });
-		expect(names()).toEqual(["Kanban"]);
+		await open({ index: { ...fixture, entries: [fixture.entries[0], fixture.entries[1], retired] } });
+		expect([...names()].sort()).toEqual(["Kanban", "Media"]);
 		expect(root.querySelector('select[aria-label="Category"]').textContent).not.toContain("Gone");
 	});
 

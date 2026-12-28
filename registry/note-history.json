@@ -4,7 +4,7 @@
   "kind": "plugin",
   "description": "A side pane with every change to the note you are in, made by you or from outside the editor, and a button to go back to before it.",
   "author": "Helenite",
-  "categories": ["Productivity"],
+  "categories": ["Writing"],
   "path": "catalog/plugins/note-history/dist",
   "files": [
     "main.js",
