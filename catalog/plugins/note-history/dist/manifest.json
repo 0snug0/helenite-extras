@@ -1,0 +1,11 @@
+{
+  "id": "note-history",
+  "name": "Note history",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A side pane with every change to the note you are in, made by you or from outside the editor, and a button to go back to before it.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
