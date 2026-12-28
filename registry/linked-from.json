@@ -4,7 +4,7 @@
   "kind": "plugin",
   "description": "A side pane with the tickets, notes and agent sessions that point at the note you have open.",
   "author": "Helenite",
-  "categories": ["Productivity"],
+  "categories": ["Writing"],
   "path": "catalog/plugins/linked-from/dist",
   "files": [
     "main.js",

@@ -13,7 +13,9 @@ import { extra } from "../src/extra/sections.jsx";
 import { existsSync } from "node:fs";
 import { linkTarget } from "../src/site/links.js";
 import { webApi } from "../src/web/web.js";
-import { asUpdates, entriesIn } from "../vite.changelog.mjs";
+import { AREAS as SHOWN } from "../src/extra/areas.js";
+import { AREAS, asUpdates, entriesIn, linesOf, shortOf } from "../vite.changelog.mjs";
+import { ChangelogContext } from "../src/extra/Changelog.jsx";
 import Fixture from "./fixtures/changelog.mdx";
 
 // The public build's address (`build` in content/site.json): empty as shipped, set by the tests of the released site.
@@ -237,12 +239,68 @@ describe("Helenite Site", () => {
 		const out = asUpdates(source);
 		expect(out.startsWith('---\ntitle: "Changelog"\n---\n')).toBe(true);
 		expect(out).not.toContain("Intro.");
-		expect(out).toContain('<Update label="13 December 2026">\n\n- One, see Create and [the web](https://example.com).\n\n```md\n## not an entry\n```\n\n</Update>');
-		expect(out).toContain('<Update label="1 December 2026">\n\nOpened.\n\n</Update>');
+		expect(out).toContain('<Update label="13 December 2026" areas="">\n\n- One, see [Create](/build/create) and [the web](https://example.com).\n\n```md\n## not an entry\n```\n\n</Update>');
+		expect(out).toContain('<Update label="1 December 2026" areas="">\n\nOpened.\n\n</Update>');
 		expect(entriesIn(out)).toBe(2);
 		const updates = '<Update label="x">\n\n## inside\n\n</Update>\n';
 		expect(asUpdates(updates)).toBe(updates);
 		expect(entriesIn(updates)).toBe(1);
+	});
+
+	it("keeps each line's area and docs links, and shortens a line for Home", () => {
+		expect(AREAS).toEqual(SHOWN);
+		const source = "## 2 January 2027\n\n- **Plan.** Comment on a line, then send it. See [Git](/ship/git#comment-on-a-line).\n- No area here.\n\n```md\n- **Write.** not a line\n```\n";
+		const [day] = linesOf(source);
+		expect(day.lines.map((l) => [l.area, l.links.map((x) => x.href)])).toEqual([["plan", ["/ship/git#comment-on-a-line"]], ["", []]]);
+		expect(asUpdates(source)).toContain('areas="plan">');
+		expect(shortOf(day.lines[0].text)).toBe("Comment on a line");
+		expect(shortOf("Press `Cmd+F` in [a note](/write/editor).")).toBe("Press Cmd+F in a note");
+	});
+
+	it("narrows the changelog to an area as a step of its own, hiding other days and the bold word", async () => {
+		const { api, tab } = await open({ params: { page: "changelog" } });
+		const areas = () => [...root.querySelectorAll(".hsite-areas button")];
+		const titles = () => [...root.querySelectorAll(".hsite-changelog .hel-card-title")].map((t) => t.textContent);
+		const days = linesOf(readFileSync(join(import.meta.dirname, "../../../docs/site/start/changelog.mdx"), "utf8"));
+		expect(areas().map((b) => b.textContent)).toEqual(["All", "Plan", "Agents", "Build", "Write"]);
+		expect(titles()).toEqual(days.map((d) => d.label));
+		expect(root.querySelector(".hsite-changelog li strong")?.textContent).not.toBe("Plan.");
+		await click(areas()[2]);
+		expect(tab.current).toEqual({ page: "changelog", area: "agents" });
+		const agents = days.filter((d) => d.lines.some((l) => l.area === "agents"));
+		expect(titles()).toEqual(agents.map((d) => d.label));
+		expect(root.querySelectorAll(".hsite-changelog li").length).toBe(agents.flatMap((d) => d.lines).filter((l) => l.area === "agents").length);
+		expect(areas()[2].getAttribute("aria-pressed")).toBe("true");
+		await tab.back();
+		expect(titles()).toEqual(days.map((d) => d.label));
+		expect(areas()[0].getAttribute("aria-pressed")).toBe("true");
+		await tab.forward();
+		expect(titles().length).toBe(agents.length);
+		await click(root.querySelector(".hsite-changelog li a"));
+		expect(api.workspace.openApp).toHaveBeenLastCalledWith("helenite-docs", { params: expect.objectContaining({ page: expect.any(String) }) });
+		// The area is left behind on another page.
+		await click(tabs()[2]);
+		expect(tab.current).toEqual({ page: "features" });
+	});
+
+	it("says there is nothing in an area that has no line", async () => {
+		root = document.createElement("div");
+		document.body.appendChild(root);
+		render(<ChangelogContext.Provider value={{ area: "write", setArea: () => {}, openDocs: () => {} }}><extra.Changelog Content={Fixture} entries={2} areas={[]} /></ChangelogContext.Provider>, root);
+		cleanup = () => render(null, root);
+		await flush();
+		expect(root.querySelector(".hel-empty").textContent).toBe("Nothing here yet.");
+		expect(root.querySelector(".hel-card")).toBeNull();
+	});
+
+	it("names the newest change on Home, above the video, and opens the changelog", async () => {
+		const { tab } = await open();
+		const button = root.querySelector(".hsite-new button");
+		expect(button.textContent).toBe(`New: ${changelog.newest}`);
+		expect(button.title).toBe("Open the changelog");
+		expect(button.compareDocumentPosition(root.querySelector(".hsite-video")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+		await click(button);
+		expect(tab.current).toEqual({ page: "changelog" });
 	});
 
 	it("Changelog draws one card per entry of the docs' changelog", async () => {

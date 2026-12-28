@@ -144,7 +144,10 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 			openUrl: (url) => { win.open(url, "_blank", "noopener"); },
 			openApp: (id, { params } = {}) => {
 				const to = config.apps?.[id];
-				if (typeof to === "string") win.location.assign(`${base}${to}${typeof params?.page === "string" ? pathOfPage(params.page) : ""}`);
+				if (typeof to !== "string") return;
+				const { page, ...rest } = params ?? {};
+				const query = new URLSearchParams(rest).toString();
+				win.location.assign(`${base}${to}${page ? pathOfPage(page) : ""}${query ? `?${query}` : ""}`);
 			},
 			openNote: () => {},
 		},
