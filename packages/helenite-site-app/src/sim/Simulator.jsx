@@ -3,6 +3,7 @@
 import { useContext, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { button, chip, renderIcon } from "@helenite/ui-kit";
 import { useFormat } from "../helenite/index.jsx";
+import { DOCS, buildUrl } from "../extra/release.js";
 import { SiteContext, linkButton } from "../site/sections.jsx";
 import { drawApp } from "./app.js";
 import { SimContext } from "./context.js";
@@ -36,7 +37,7 @@ export function Simulator() {
 		screen, narrow, statuses, go: goTo, next: nextOf(screen), playing: played.playing, shown: played.shown,
 		setStatus: (id, value) => setStatuses((s) => ({ ...s, [id]: value })),
 		pick: (design) => goTo(still() ? { stage: "built", open: "app", design } : { design }),
-		getHelenite: (el) => linkButton(el, { text: "Get Helenite", href: "/download" }, site),
+		getHelenite: (el) => linkButton(el, buildUrl() ? { text: "Get Helenite", href: "/download" } : { text: "Read the docs", href: DOCS }, site),
 	};
 	const restart = () => {
 		setStatuses(fresh());

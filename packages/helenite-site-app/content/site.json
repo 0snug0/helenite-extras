@@ -12,6 +12,7 @@
     { "title": "Docs", "href": "helenite://app/helenite-docs", "web": "/docs/" },
     { "page": "download", "title": "Download", "tab": false }
   ],
+  "build": "",
   "action": { "text": "Get Helenite", "href": "/download" },
   "footer": "This page is itself a Helenite app."
 }

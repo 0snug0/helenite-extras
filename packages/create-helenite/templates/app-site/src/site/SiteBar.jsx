@@ -76,7 +76,7 @@ export function SiteBar({ site, tabs: items, tools = NO_TOOLS, active, narrow, o
 			}
 			addTools();
 			if (site.action) {
-				const cta = button(bar, { text: site.action.text, variant: "primary", onClick: () => follow(site.action.href) });
+				const cta = button(bar, { text: site.action.text, variant: site.action.quiet ? undefined : "primary", onClick: () => follow(site.action.href) });
 				const href = hrefOf(site.action.href);
 				if (href) cta.el.dataset.href = href;
 			}

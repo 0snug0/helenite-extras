@@ -53,7 +53,7 @@ export function siteOf(config, warn = () => {}) {
 		pages.push({ page, title });
 		if (typeof p !== "object" || p.tab !== false) tabs.push({ title, page });
 	}
-	const action = config.action && typeof config.action.text === "string" && typeof config.action.href === "string" ? { text: config.action.text, href: config.action.href } : null;
+	const action = config.action && typeof config.action.text === "string" && typeof config.action.href === "string" ? { text: config.action.text, href: config.action.href, ...(config.action.quiet ? { quiet: true } : {}) } : null;
 	const images = {};
 	for (const key of ["logo", "logoDark", "favicon"]) {
 		images[key] = imageIn(config[key]);
