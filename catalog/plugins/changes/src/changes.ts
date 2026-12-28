@@ -144,6 +144,11 @@ async function untracked(run: Run, copy: Copy, others: ReadonlySet<string>): Pro
   return files.filter((f) => f !== null);
 }
 
+/** The files git tracks that differ between the commit `since` and `copy` as it is now, without their counts. */
+export async function changedSince(run: Run, copy: Copy, since: string): Promise<FileChange[]> {
+  return parseList(said(await run('git', [...DIFF, '--raw', '-z', since, '--'], copy.path)));
+}
+
 /** Every file that changed in `copy`, by path. `copies` are all copies, which are not files of one another. */
 export async function readChanges(run: Run, copy: Copy, copies: readonly Copy[]): Promise<Changes> {
   const { base, commits } = await baseOf(run, copy);
