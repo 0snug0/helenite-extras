@@ -35,6 +35,8 @@ The long form, with limits and error codes for each call, is [vault-apps.md](htt
 
 Every app must report its screens with `api.view.page`. Never draw a Back button.
 
+On a Mac, a two-finger swipe walks these screens too. An app that uses sideways movement itself keeps the swipe by calling `preventDefault()` on `wheel`, or with `overscroll-behavior-x: contain` or `none` in its CSS. See [Swipe back and forward](/ship/browser#swipe-back-and-forward).
+
 ## Notes and files
 
 | Call | Needs |
