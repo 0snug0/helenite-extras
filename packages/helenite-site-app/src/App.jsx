@@ -27,7 +27,7 @@ export default function App() {
 	const simKeys = route.page === "demo" ? SIM_KEYS.filter((k) => route[k]) : [];
 	const simRoute = Object.fromEntries(simKeys.map((k) => [k, route[k]]));
 	const area = route.page === "changelog" && AREAS.some((a) => a.toLowerCase() === route.area) ? route.area : "";
-	const own = useMemo(() => ({ ...(route.page ? { page: route.page } : {}), ...(area ? { area } : {}), ...(look ? { look } : {}), ...simRoute }), [route.page, area, look, JSON.stringify(simRoute)]); // eslint-disable-line react-hooks/exhaustive-deps
+	const own = useMemo(() => ({ ...(route.page ? { page: route.page } : {}), ...(area ? { area } : {}), ...(route.at ? { at: route.at } : {}), ...(look ? { look } : {}), ...simRoute }), [route.page, area, route.at, look, JSON.stringify(simRoute)]); // eslint-disable-line react-hooks/exhaustive-deps
 	// Another page leaves the simulator's keys and the changelog's area behind.
 	const keeps = (next, k) => (k === "area" ? next.page === "changelog" : next.page === "demo" || !SIM_KEYS.includes(k));
 	const goSite = (next, options) => go(Object.fromEntries(Object.entries(next).filter(([k]) => keeps(next, k))), options);
