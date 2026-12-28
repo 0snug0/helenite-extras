@@ -22,7 +22,7 @@ export default function App() {
 	// Only the site's own keys go on from page to page (on the web the route also holds the address's other parameters).
 	const simKeys = route.page === "demo" ? SIM_KEYS.filter((k) => route[k]) : [];
 	const simRoute = Object.fromEntries(simKeys.map((k) => [k, route[k]]));
-	const own = useMemo(() => ({ ...(route.page ? { page: route.page } : {}), ...(look ? { look } : {}), ...simRoute }), [route.page, look, JSON.stringify(simRoute)]); // eslint-disable-line react-hooks/exhaustive-deps
+	const own = useMemo(() => ({ ...(route.page ? { page: route.page } : {}), ...(route.at ? { at: route.at } : {}), ...(look ? { look } : {}), ...simRoute }), [route.page, route.at, look, JSON.stringify(simRoute)]); // eslint-disable-line react-hooks/exhaustive-deps
 	// Another page leaves the simulator's keys behind.
 	const goSite = (next, options) => go(next.page === "demo" ? next : Object.fromEntries(Object.entries(next).filter(([k]) => !SIM_KEYS.includes(k))), options);
 	const sim = {

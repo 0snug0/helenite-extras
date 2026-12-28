@@ -53,7 +53,9 @@ describe("Helenite Site builds", () => {
 		const features = read(join(web, "features/index.html"));
 		expect(features).toMatch(/<section [^>]*id="build"/);
 		expect(features).toContain('<link rel="icon" href="../favicon.svg">');
-		expect(features).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="\.\.\/docs\/">/);
+		expect(features).toMatch(/<a class="hel-button[^"]*hsite-more"[^>]*href="\.\.\/docs\/ship\/">/);
+		expect(features).toMatch(/<a class="hel-button[^"]*hsite-open"[^>]*href="\.\.\/docs\/ship\/queue\/"/);
+		expect(features).toMatch(/<a class="hel-button[^"]*hsite-open"[^>]*href="\.\.\/library\/"/);
 		const changelog = read(join(web, "changelog/index.html"));
 		expect(changelog).toContain('<h1 class="hel-hero-title">Changelog</h1>');
 		const download = read(join(web, "download/index.html"));
