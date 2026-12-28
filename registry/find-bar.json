@@ -4,7 +4,7 @@
   "kind": "plugin",
   "description": "A floating version of Helenite's built-in find in note. While it is on, Cmd+F opens a small bar at the top right of the note instead of the bar under the header.",
   "author": "Helenite",
-  "categories": ["Productivity"],
+  "categories": ["Writing"],
   "path": "catalog/plugins/find-bar/dist",
   "files": [
     "main.js",

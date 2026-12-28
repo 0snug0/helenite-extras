@@ -23,12 +23,41 @@ function sourceDirs(root, path) {
   return built && existsSync(join(root, built)) ? [built, own] : [own];
 }
 
-function lastCommit(root, dirs) {
+/** git's answer, or null: not a checkout, or no such file at that commit. */
+function git(root, args) {
   try {
-    return execFileSync('git', ['log', '-1', '--format=%cI', '--', ...dirs], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return null;
   }
+}
+
+const lastCommit = (root, dirs) => git(root, ['log', '-1', '--format=%cI', '--', ...dirs]) || null;
+
+/** The version a manifest.json or an app.md gives; null when it gives none. */
+function versionIn(name, text) {
+  if (text === null) return null;
+  if (name.endsWith('.md')) return /^version:\s*["']?([^"'\s]+)/m.exec(/^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '')?.[1] ?? null;
+  try {
+    return JSON.parse(text).version ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** When the version in the item's source last changed: the newest commit whose version differs from the one before it. */
+function versionDate(root, dirs) {
+  const file = dirs.flatMap((dir) => ['manifest.json', 'app.md'].map((name) => `${dir}/${name}`)).find((f) => existsSync(join(root, f)));
+  if (!file) return null;
+  // Only commits that touch a line naming the version can have changed it.
+  const log = git(root, ['log', '-G', 'version', '--format=%H %cI', '--', file]);
+  const at = (rev) => versionIn(file, git(root, ['show', `${rev}:${file}`]));
+  for (const line of log ? log.split('\n') : []) {
+    const [hash, date] = line.split(' ');
+    const version = at(hash);
+    if (version !== null && version !== at(`${hash}^`)) return date;
+  }
+  return null;
 }
 
 function license(root, dirs) {
@@ -78,7 +107,7 @@ export function readLocal(root, entry) {
     files,
     problems,
     license: license(root, dirs),
-    released: committed,
+    released: versionDate(root, dirs) ?? committed,
     lastCommit: committed,
     // This repository's issues are about all of it, not this item: not checked.
     openIssues: null,
