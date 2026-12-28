@@ -204,8 +204,8 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-drawer` | `ui.drawer`: a panel at the right edge, full height, a hairline at its left. `data-layout` is `beside` (`--hel-drawer-width`, 400px, wide; the page keeps clear of it) or `cover` (the whole pane). `is-in-view` lies over a plugin's view instead of the frame; `is-opening` is the slide in. On `--layer-sidedock`: above sticky toolbars, below popovers, menus and dialogs. |
 | `hel-drawer-head` / `hel-drawer-body` | The header that stays put (not drawn while empty; its first child is the title, which wraps) and the content under it that scrolls. |
 | `hel-drawer-resize` | The handle on the left edge of a `resizable` drawer: drag it, use the Left and Right arrows, or double-click for the default width. Not drawn while the drawer covers the page. |
-| `hel-month` | `ui.monthGrid`: seven columns of days, each with room for `--hel-month-rows` (3) events. `--hel-month-slot` and `--hel-month-line` size an event. |
-| `hel-month-weekday` / `hel-month-day` / `hel-month-num` | The column names, a day (`is-today`, `is-outside` the month) and its number. |
+| `hel-month` | `ui.monthGrid`: seven columns of days, each with room for `--hel-month-rows` (3) events. `--hel-month-slot` and `--hel-month-line` size an event. `is-one-line` (`oneLine`): one centred line an event, and lower days. |
+| `hel-month-weekday` / `hel-month-day` / `hel-month-num` | The column names, a day (`is-today`, `is-picked`, `is-outside` the month) and its number. |
 | `hel-month-events` / `hel-month-event` | A day's events and one of them (a link when it has `onClick`). |
 | `hel-month-event-lead` / `hel-month-event-title` | An event's short figure (`--hel-month-lead-color`) and its two-line title. |
 | `hel-month-more` / `hel-month-list` | The "+N more" button of a full day, and the list its popover shows. |
