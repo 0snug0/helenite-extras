@@ -3,8 +3,9 @@ import { FileSystemAdapter, getIcon, Plugin, type WorkspaceLeaf } from 'obsidian
 import { ui } from 'helenite';
 import { Deploys } from './deploys';
 import { openDeploy, parseEmails, VIEW_DEPLOY } from './nav';
-import { PROVIDERS } from './providers';
+import { providers } from './providers';
 import type { Online } from './providers/types';
+import { appServices, type Services } from './services';
 import type { Brought } from './sync';
 import { DeployView, type ViewHost } from './view/view';
 
@@ -22,6 +23,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   deploys: Deploys | null = null;
   broken = '';
   readonly trouble = new Map<string, string>();
+  private services: Services = appServices(this.app);
 
   async onload(): Promise<void> {
     this.start();
@@ -36,7 +38,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     const { adapter, configDir } = this.app.vault as typeof this.app.vault & { configDir: string };
     const root = adapter instanceof FileSystemAdapter ? adapter.getBasePath() : ((adapter as any).basePath ?? '');
     try {
-      this.deploys = new Deploys({ root, configDir, providers: PROVIDERS, icons: shapes, flush: () => this.flush(), changed: () => this.changed() });
+      this.deploys = new Deploys({ root, configDir, providers: providers(this.services), icons: shapes, flush: () => this.flush(), changed: () => this.changed() });
       this.broken = '';
     } catch (e) {
       this.deploys = null;
@@ -60,6 +62,31 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     void navigator.clipboard.writeText(text).then(() => ui.notice('Copied'));
   }
 
+  openSettings(): void {
+    const { setting } = this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } };
+    setting?.open();
+    setting?.openTabById('plugins');
+  }
+
+  async connect(type: string, name: string): Promise<boolean> {
+    const accounts = (this.app as unknown as { accounts: { connect(type: string, el: HTMLElement, o: object): { cleanup?(): void } } }).accounts;
+    const have = (await this.services.accounts.list(type)) ?? [];
+    const saved = await ui.dialog<true>(this.app, {
+      title: have.length === 1 ? `Change the ${name} token` : `Add a ${name} token`,
+      cancel: false,
+      render: (body, ctx) => {
+        try {
+          const { cleanup } = accounts.connect(type, body, { ...(have.length === 1 ? { accountId: have[0]!.id } : {}), onSaved: () => ctx.close(true) });
+          return () => cleanup?.();
+        } catch (e) {
+          ui.notice((e as Error).message, { kind: 'error' });
+          queueMicrotask(() => ctx.close(null));
+        }
+      },
+    });
+    return saved === true;
+  }
+
   async refresh(): Promise<void> {
     if (!this.deploys) this.start();
     this.changed();
@@ -67,7 +94,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   }
 
   private async bringAllBack(): Promise<void> {
-    for (const o of this.deploys?.state.all() ?? []) if (o.source.kind === 'app' && o.access && !this.deploys!.busy.has(o.id)) await this.bringBack(o, true);
+    for (const o of this.deploys?.state.all() ?? []) if (((o.source.kind === 'app' && o.access) || (o.source.kind === 'server' && o.todo)) && !this.deploys!.busy.has(o.id)) await this.bringBack(o, true);
   }
 
   async bringBack(o: Online, quiet = false): Promise<void> {
@@ -77,7 +104,8 @@ export default class DeployPlugin extends Plugin implements ViewHost {
       else this.trouble.delete(o.id);
       this.tell(o, got, quiet);
     } catch (e) {
-      this.trouble.set(o.id, (e as Error).message);
+      // A server has no notes: a failed look says nothing about them.
+      if (o.source.kind === 'app') this.trouble.set(o.id, (e as Error).message);
     }
     this.changed();
   }
@@ -109,7 +137,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     const others = (o.people ?? []).filter((p) => p !== me);
     await ui.form(this.app, {
       title: `Who can open ${o.source.name}`,
-      message: `${this.deploys!.provider(o.provider).signInHint}. ${o.account} can always open it. Leave this empty for only you.`,
+      message: `${this.deploys!.provider(o.provider).form.signIn}. ${o.account} can always open it. Leave this empty for only you.`,
       fields: [{ id: 'emails', kind: 'text', label: 'Their emails, separated by commas', value: others.join(', ') }],
       action: 'Save',
       onSubmit: (v) => this.deploys!.setPeople(o, [me, ...parseEmails(String(v.emails ?? '')).filter((e) => e !== me)]),
@@ -117,11 +145,12 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   }
 
   async remove(o: Online): Promise<void> {
-    const stays = this.deploys!.provider(o.provider).leaves(o);
+    const provider = this.deploys!.provider(o.provider);
+    const stays = provider.leaves(o);
     const isApp = o.source.kind === 'app';
     await ui.confirm(this.app, {
       title: `Take ${o.source.name} offline?`,
-      message: `${isApp ? 'Notes changed online are brought back first. Then the' : 'The'} pages${isApp ? ', the online notes and the saved data' : ''} are deleted, and ${o.url} stops working for good. The app in this project stays.${stays.length ? ` In ${this.deploys!.provider(o.provider).name}, ${new Intl.ListFormat('en').format(stays)} stay${stays.length === 1 ? 's' : ''}.` : ''}`,
+      message: `${isApp ? 'Notes changed online are brought back first. Then the' : 'The'} ${o.source.kind === 'server' ? 'service, its images and its source files' : isApp ? 'pages, the online notes and the saved data' : 'pages'} are deleted${o.url ? `, and ${o.url} stops working for good` : ''}. The ${o.source.kind === 'server' ? 'folder' : 'app'} in this project stays.${stays.length ? ` In ${provider.leavesIn ?? provider.name}, ${new Intl.ListFormat('en').format(stays)} stay${stays.length === 1 ? 's' : ''}.` : ''}`,
       action: 'Remove',
       danger: true,
       onConfirm: async () => {

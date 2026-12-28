@@ -7,9 +7,13 @@
     "build": "node ../../../scripts/build-plugin.mjs deploy",
     "typecheck": "tsc --noEmit -p .",
     "test": "node ../../../scripts/build-plugin.mjs deploy && vitest run",
-    "test:rules": "node scripts/firestore-emulator.mjs npx vitest run test/rules.test.ts"
+    "test:rules": "node scripts/firestore-emulator.mjs npx vitest run test/rules.test.ts",
+    "test:worker": "node scripts/wrangler-dev.mjs npx vitest run test/workerd.test.ts",
+    "test:supabase": "node scripts/supabase-stack.mjs npx vitest run test/supabase-stack.test.ts"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@supabase/auth-js": "^2.121.0",
     "firebase": "13.5.1",
     "obsidian": "1.14.4",
     "yaml": "^2.8.0"

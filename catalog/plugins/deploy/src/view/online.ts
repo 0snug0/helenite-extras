@@ -83,15 +83,14 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
   const open = { id: 'open', icon: 'arrow-up-right', label: 'Open', onClick: () => host.openUrl(o.url) };
   const who = { id: 'people', icon: 'users', label: 'Who can open it', onClick: () => void host.choosePeople(o) };
   const update = { id: 'update', icon: 'cloud-upload', label: 'Update', onClick: () => void host.update(o) };
-  const change = status === 'removing' ? [] : [...(o.source.kind === 'app' ? [who] : []), update];
+  const change = status === 'removing' ? [] : [...(o.source.kind !== 'site' && o.people ? [who] : []), update];
   const item = (a: typeof open) => ({ title: a.label, icon: a.icon, onClick: a.onClick });
-  const page = provider.page(o);
   const more = (all: boolean): MenuItemSpec[] => [
     ...(all && isUp ? [item(open)] : []),
     ...(all || s.compact ? change.map((a) => ({ ...item(a), disabled: !!busy })) : []),
     ...(o.source.kind === 'app' && isUp ? [{ title: 'Bring changed notes back', icon: 'cloud-download', disabled: !!busy, onClick: () => void host.bringBack(o) }] : []),
-    { title: 'Copy the address', icon: 'copy', onClick: () => host.copy(o.url) },
-    { title: `Open in ${provider.name}`, icon: 'external-link', onClick: () => host.openUrl(page) },
+    ...(o.url ? [{ title: 'Copy the address', icon: 'copy', onClick: () => host.copy(o.url) }] : []),
+    ...provider.pages(o).map((p) => ({ title: `Open in ${p.name}`, icon: 'external-link', onClick: () => host.openUrl(p.url) })),
     { title: 'Remove…', icon: 'trash-2', danger: true, disabled: !!busy, onClick: () => void host.remove(o) },
   ];
   const sub = busy ? `${provider.name} · ${busy}` : s.compact ? provider.name : `${provider.name} · ${statusText(o, status)}`;
@@ -99,7 +98,7 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
     title: o.source.name,
     tag: peopleText(o),
     sub,
-    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : 'Anyone'}\n${o.url}`,
+    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : 'Anyone'}${o.url ? `\n${o.url}` : ''}`,
     dot: busy ? { tone: 'accent', label: busy, pulse: true } : DOT[status],
     actions: [
       ...(isUp ? [open] : []),

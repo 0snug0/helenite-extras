@@ -29,8 +29,17 @@ export interface OnlineNotes {
   list(): Promise<OnlineNote[]>;
   /** `version`: the one it replaces, null for a new note. Throws `Moved` when that is not what is there. */
   put(note: { path: string; text: string; readable: boolean }, version: string | null): Promise<void>;
+  /** Several at once, all of them or none, where one at a time would be slow. */
+  putAll?(notes: Put[]): Promise<void>;
   remove(path: string, version: string): Promise<void>;
 }
+
+export interface Put {
+  note: { path: string; text: string; readable: boolean };
+  version: string | null;
+}
+/** What goes in one `putAll`. */
+const AT_ONCE = { notes: 100, characters: 400_000 };
 
 export interface SyncDeps {
   local: Notes;
@@ -111,6 +120,20 @@ export async function send(d: SyncDeps, s: Sending, listed?: OnlineNote[]): Prom
   const there = new Map(all.map((r) => [r.path, r]));
   if (!s.paths.length && all.length) throw new Error('The project has none of the notes this app has online. Nothing was changed there.');
   let sent = 0;
+  let waiting: Put[] = [];
+  const flush = async () => {
+    if (!waiting.length) return;
+    if (d.online.putAll) await d.online.putAll(waiting);
+    else for (const { note, version } of waiting) await d.online.put(note, version);
+    for (const { note } of waiting) {
+      const local = hash(note.text);
+      d.marks[note.path] = { online: local, local };
+    }
+    sent += waiting.length;
+    waiting = [];
+    await d.save();
+  };
+  const size = () => waiting.reduce((n, p) => n + p.note.text.length, 0);
   for (const path of s.paths) {
     const text = d.local.read(path);
     if (text === null) continue;
@@ -119,12 +142,15 @@ export async function send(d: SyncDeps, s: Sending, listed?: OnlineNote[]): Prom
     const readable = s.readable(path);
     if (now && d.marks[path]?.online !== hash(now.text)) throw new Moved(`${path} changed online.`);
     if (!now || now.text !== text || now.readable !== readable) {
-      await d.online.put({ path, text, readable }, now?.version ?? null);
-      sent++;
+      if (waiting.length >= AT_ONCE.notes || size() + text.length > AT_ONCE.characters) await flush();
+      waiting.push({ note: { path, text, readable }, version: now?.version ?? null });
+      if (!d.online.putAll) await flush();
+      continue;
     }
     d.marks[path] = { online: local, local };
     await d.save();
   }
+  await flush();
   const keep = new Set(s.paths);
   for (const r of all) {
     if (keep.has(r.path)) continue;

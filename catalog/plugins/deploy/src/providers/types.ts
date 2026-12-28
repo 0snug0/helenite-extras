@@ -1,7 +1,7 @@
-// What the plugin needs of a provider. Each one is a file in this folder; the view and the order of work are shared.
+// What the plugin needs of a provider. Each one is a file in this folder; the view and the order of work are shared. A
+// provider is whole (Firebase, Cloudflare), or joined in pair.ts from a data provider and a page host (parts.ts).
 import type { Files, Kind, Source } from '../pack';
 import type { Marks, OnlineNotes } from '../sync';
-import type { PageConfig } from '../web/db';
 
 /** One app or site that is online, or was started. Kept in the project's config folder (state.ts). */
 export interface Online {
@@ -11,6 +11,10 @@ export interface Online {
   provider: string;
   account: string;
   project: string;
+  /** The page host's own sign-in, when that is another tool than the data's, and the team the site is in. */
+  host?: { account: string; team: string; region?: string };
+  /** What the provider's own fields asked, by field id. */
+  extra?: Record<string, string>;
   /** Lower-case emails. Null: anyone, for a site. */
   people: string[] | null;
   url: string;
@@ -31,7 +35,14 @@ export interface Online {
   marks: Marks;
 }
 
-export type ToolState = { state: 'ready'; account: string } | { state: 'missing' | 'signed-out' | 'failed'; message: string };
+export type ToolState =
+  | { state: 'ready'; account: string; /** Said in place of the account, when there is more than one. */ says?: string }
+  /** Signed in, but something else is missing: what (one line, and shorter for a narrow pane), and what to do about it. */
+  | { state: 'needs'; account: string; what: string; short: string; message: string; /** It is fixed in Helenite's Settings. */ settings?: boolean }
+  | { state: 'missing' | 'signed-out'; message: string; /** Which tool it is about, and what to run, when the provider has more than one or the tool is there but too old. */ what?: string; command?: string; title?: string }
+  | { state: 'failed'; message: string }
+  /** Cannot be used here, and nothing on this computer changes that. */
+  | { state: 'refused'; message: string };
 
 /** What putting something online would do, read without changing anything. */
 export interface Plan {
@@ -40,6 +51,12 @@ export interface Plan {
   costs: string[];
   /** Good to know, such as the plan the project is on. */
   facts: string[];
+  /** What the user has to do once, after it is online. */
+  after?: string[];
+  /** The project's name, where its id says nothing. */
+  project?: string;
+  /** What the user has to do once before it can go online, and where. */
+  first?: { text: string; url: string }[];
 }
 
 export interface Setup {
@@ -59,11 +76,42 @@ export interface Session {
   notes: OnlineNotes;
   /** What the app saved online, by key. */
   data(): Promise<Record<string, unknown>>;
-  /** Puts the pages online. `build` gets what the page must know; a site ignores it. */
-  publish(o: { spa: boolean; code: boolean; build: (page: Omit<PageConfig, 'title' | 'entry' | 'icons'> | null) => Files }, step: (text: string) => void): Promise<void>;
+  /** Puts the pages online. `build` gets what this provider's page must know to sign people in; null for a site. */
+  publish(o: { spa: boolean; code: boolean; build: (page: object | null) => Files; /** Files of a server that are programs. */ exec?: string[] }, step: (text: string) => void): Promise<void>;
   /** Deletes what this plugin made for the app, and nothing else. Safe to run again. */
   remove(step: (text: string) => void): Promise<void>;
+  /** After a step failed: deletes what this session made, and only that. A provider without it finishes on the next try. */
+  undo?(): Promise<void>;
+  /** Looks again whether what only the user can do (`Online.todo`) is done. */
+  look?(): Promise<void>;
   close(): void;
+}
+
+/** One more row of the form. */
+export interface ExtraField {
+  id: string;
+  label: string;
+  hint: string;
+  placeholder: string;
+  /** Shown in Check when it is left empty. */
+  empty: string;
+  /** What is wrong with it, or null. */
+  check(value: string): string | null;
+  /** What there is to pick from. With it the row is a list, and nothing is picked at first. */
+  options?(): Promise<{ id: string; name: string }[]>;
+}
+
+/** A button on the provider's row: it opens a screen of the view, or the form that connects an account (a token). */
+export type ProviderAction = { id: string; icon: string; label: string } & ({ screen: 'agents' } | { connect: string });
+
+/** How agents reach the provider themselves. */
+export interface Agents {
+  title: string;
+  /** One line above the command. */
+  text: string;
+  command: string;
+  /** A skill that tells agents what to leave alone. */
+  skill: { path: string; text(online: Online[], listFile: string): string };
 }
 
 export interface Provider {
@@ -72,19 +120,37 @@ export interface Provider {
   kinds: Kind[];
   install: string;
   signIn: string;
-  /** How people prove who they are. */
-  signInHint: string;
+  /** The page's own code, which signs people in and runs the app. Built from src/web/<id>.ts. */
+  script: string;
+  /** The form's wording, and what only this provider asks. */
+  form: {
+    /** How people prove who they are. */
+    signIn: string;
+    emails: string;
+    /** What `project` is there. The row shows when there is something to pick or a new one can be made. */
+    project: { label: string; hint: string };
+    /** Who can get the app's page files. */
+    files: string;
+    fields: ExtraField[];
+    /** The user picks which signed-in account to use, and every command names it. */
+    account?: { label: string; hint: string; options(): Promise<{ id: string; name: string }[]> };
+    /** Said above the button, before Check. */
+    warning?: string;
+  };
   state(): Promise<ToolState>;
   projects(account: string): Promise<{ id: string; name: string }[]>;
-  /** The command that makes a new project, run when something is put online in it. */
-  createProject(account: string, id: string, name: string): Promise<void>;
-  validProjectId(id: string): boolean;
+  /** Makes a new project when something is put online in it, and gives its id. `check` says what is wrong with a name, or null. */
+  newProject?: { check(id: string): string | null; create(account: string, id: string): Promise<string> };
   newId(source: Source): string;
-  url(id: string): string;
-  /** The provider's own page for it: logs, use and costs. */
-  page(record: Online): string;
-  plan(o: { account: string; project: string; newProject: boolean; source: Source }): Promise<Plan>;
+  address(o: { id: string; project: string; extra: Record<string, string> }): Promise<string>;
+  /** The provider's own pages for it: logs, use and costs. */
+  pages(record: Online): { name: string; url: string }[];
+  plan(o: { account: string; project: string; newProject: boolean; source: Source; extra: Record<string, string>; /** Anyone may open it. */ open?: boolean }): Promise<Plan>;
   open(record: Online, saved: () => Promise<void>): Promise<Session>;
   /** What stays after Remove, that only the user can delete. */
   leaves(record: Online): string[];
+  /** Where that is, when it is not the provider's own name. */
+  leavesIn?: string;
+  actions?(state: ToolState): ProviderAction[];
+  agents?: Agents;
 }

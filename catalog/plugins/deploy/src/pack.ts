@@ -12,7 +12,8 @@ import type { PageConfig } from './web/db';
 /** This app or site cannot go online as it is; the message says why. */
 export class PackError extends Error {}
 
-export type Kind = 'app' | 'site';
+/** `server`: a folder with its own server, told by its Dockerfile. */
+export type Kind = 'app' | 'site' | 'server';
 
 /** An app of the project, by its folder. */
 export interface Source {
@@ -41,7 +42,7 @@ const NOT_SERVED = /^(package(-lock)?\.json|tsconfig.*\.json|helenite\.json)$|\.
 const SECRET = /(^|\/)[^/]*(\.creds[^/]*|\.pem|\.key|\.p12|\.pfx)$|(^|\/)(credentials|secrets?|service-?account[^/]*)\.json$/i;
 /** Names the page itself uses. */
 const WRITTEN = ['index.html', 'web.js', 'helenite.css'];
-/** Firebase answers everything under `__` itself. */
+/** Firebase answers everything under `__` itself; on Cloudflare the Worker answers `/__deploy/`. */
 const RESERVED = /^__/;
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -61,7 +62,24 @@ function front(dir: string): Record<string, any> {
 /** A project made with create-helenite's site or docs template, once `build:web` has written its pages. */
 const isSite = (dir: string) => (has(dir, 'content/site.json') || has(dir, 'content/docs.json')) && has(dir, 'web/index.html');
 
-/** The project's apps and sites, by name. One whose app.md cannot be read is left out: Helenite shows that itself. */
+/** The name of a server folder: its app.md's when it has one that reads, else the folder's. */
+function serverSource(dir: string, n: string): Source {
+  let fm: Record<string, any> = {};
+  try {
+    fm = front(dir);
+  } catch {}
+  return { kind: 'server', folder: `${APPS}/${n}`, id: String(fm.id ?? n), name: String(fm.name ?? n) };
+}
+
+const isServer = (dir: string) => {
+  try {
+    return fs.lstatSync(path.join(dir, 'Dockerfile')).isFile();
+  } catch {
+    return false;
+  }
+};
+
+/** The project's apps, sites and servers, by name. One whose app.md cannot be read is left out: Helenite shows that itself. */
 export function sources(root: string): Source[] {
   const out: Source[] = [];
   let names: string[] = [];
@@ -70,7 +88,12 @@ export function sources(root: string): Source[] {
   } catch {}
   for (const n of names) {
     const dir = path.join(root, APPS, n);
-    if (n.startsWith('.') || !has(dir, 'app.md')) continue;
+    if (n.startsWith('.')) continue;
+    if (isServer(dir)) {
+      out.push(serverSource(dir, n));
+      continue;
+    }
+    if (!has(dir, 'app.md')) continue;
     try {
       const fm = front(dir);
       out.push({ kind: isSite(dir) ? 'site' : 'app', folder: `${APPS}/${n}`, id: fm.id, name: String(fm.name ?? fm.id) });
@@ -91,8 +114,9 @@ const DESKTOP_ONLY: [string, string][] = [
 
 export function manifest(root: string, source: Source, configDir: string): Manifest {
   const dir = path.join(root, source.folder);
-  const fm = front(dir);
   const site = { ...source, entry: '', style: null, read: [], write: [], settings: {}, code: false };
+  if (source.kind === 'server') return site;
+  const fm = front(dir);
   if (fm.backend !== undefined && fm.backend !== null) throw new PackError(`${source.name} has a backend, which cannot run online.`);
   if (source.kind === 'site') return site;
   const why = DESKTOP_ONLY.filter(([key]) => filled(fm[key])).map(([, text]) => text);
@@ -140,10 +164,10 @@ function walk(dir: string, skip: readonly string[] = [], rel = ''): string[] {
 
 export type Files = Map<string, Buffer>;
 
-function checked(files: Files, folder: string): Files {
+function checked(files: Files, folder: string, served = true): Files {
   for (const p of files.keys()) {
     if (SECRET.test(p)) throw new PackError(`${p} looks like a secret. Move it out of ${folder}.`);
-    if (RESERVED.test(p)) throw new PackError(`${p} has a name that cannot be served. Rename it.`);
+    if (served && RESERVED.test(p)) throw new PackError(`${p} has a name that cannot be served. Rename it.`);
   }
   return new Map([...files].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
@@ -159,6 +183,15 @@ export function siteFiles(root: string, m: Manifest): Files {
   if (!['view.js', 'view.css'].every((f) => same(`build/${f}`, `web/${f}`))) throw new PackError('The site’s pages are older than its build. Run npm run build:web again.');
   return checked(new Map(walk(path.join(dir, 'web')).map((p) => [p, fs.readFileSync(path.join(dir, 'web', p))])), 'the site’s web folder');
 }
+
+/** A server's folder as it is uploaded to be built: no dot files, links or `node_modules`, and nothing secret. */
+export function serverFiles(root: string, m: Manifest): Files {
+  const dir = path.join(root, m.folder);
+  return checked(new Map(walk(dir).map((p) => [p, fs.readFileSync(path.join(dir, p))])), m.folder, false);
+}
+
+/** Those of the files that can be run as programs, which the copy keeps. */
+export const executables = (root: string, m: Manifest, files: Files): string[] => [...files.keys()].filter((p) => fs.statSync(path.join(root, m.folder, p)).mode & 0o111);
 
 /** An app's own files, by the path the page loads them at: its build first, as the desktop serves them. */
 export function appFiles(root: string, m: Manifest): Files {

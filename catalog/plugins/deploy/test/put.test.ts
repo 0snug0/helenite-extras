@@ -2,10 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { APP, cloud, DOCS, make, onlineText, project, PROJECT, request, set, t, write } from './stage';
 import { hash } from '../src/local';
 import { firebase } from '../src/providers/firebase';
 import { settle } from '../src/providers/firebase-tool';
-import { APP, cloud, DOCS, make, onlineText, project, PROJECT, request, set, t, write } from './stage';
 
 describe('putting an app online', () => {
   it('checks without changing anything', async () => {

@@ -1,10 +1,9 @@
 // The `firebase` command-line tool: its commands (as JSON), and its MCP server, the only part that writes documents.
 // Read from firebase-tools 15.30 and https://firebase.google.com/docs/cli.
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { McpClient } from '../mcp';
-import { run, start, ToolError } from '../run';
+import { run, start, ToolError, workFolder } from '../run';
 import { Moved } from '../sync';
 
 export const TOOL = 'firebase';
@@ -19,11 +18,6 @@ export interface Doc {
   name: string;
   fields: Record<string, any>;
   updateTime: string;
-}
-
-/** A folder of its own for one run: Firebase's tool reads its settings from, and writes logs to, where it runs. */
-export function workFolder(): string {
-  return fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'helenite-deploy-')));
 }
 
 /** The error in the tool's JSON answer, else what it printed. */

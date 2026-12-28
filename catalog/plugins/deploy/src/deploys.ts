@@ -2,15 +2,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import helenite from 'page:helenite.css';
-import firebasePage from 'page:firebase.js';
 import { hash, projectNotes } from './local';
-import { access, appFiles, appPage, filesHash, iconNames, manifest, PackError, savedData, siteFiles, sources, type Files, type Manifest, type Source } from './pack';
+import { access, appFiles, appPage, executables, filesHash, iconNames, manifest, PackError, savedData, serverFiles, siteFiles, sources, type Files, type Manifest, type Source } from './pack';
 import { mayRead, mayWrite } from './paths';
 import type { Online, Plan, Provider, Session } from './providers/types';
 import { openState, type State } from './state';
 import { bringBack, update, type Brought, type SyncDeps } from './sync';
-
-const SCRIPTS: Record<string, string> = { firebase: firebasePage };
 
 export interface DeployHost {
   root: string;
@@ -29,6 +26,8 @@ export interface Request {
   account: string;
   project: string;
   newProject: boolean;
+  /** The provider's own fields, by id. */
+  extra?: Record<string, string>;
   people: string[] | null;
 }
 
@@ -55,10 +54,28 @@ export class Deploys {
     this.state = openState(host.root, host.configDir);
   }
 
+  /** Suggested first. */
+  get providers(): Provider[] {
+    return this.host.providers;
+  }
+
   provider(id: string): Provider {
     const p = this.host.providers.find((x) => x.id === id);
     if (!p) throw new Error(`This version of the plugin does not know ${id}.`);
     return p;
+  }
+
+  /** Writes the skill that tells agents what a provider holds for this project's apps. */
+  saveSkill(p: Provider): void {
+    if (!p.agents) return;
+    const { path: rel, text } = p.agents.skill;
+    const root = fs.realpathSync(this.host.root);
+    const file = path.join(root, rel);
+    let there = file;
+    while (!fs.existsSync(there)) there = path.dirname(there);
+    if (fs.realpathSync(there) !== there) throw new Error(`${rel} is reached through a link.`);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, text(this.state.all(), `${this.host.configDir}/deploy.json`));
   }
 
   sources(): Source[] {
@@ -72,6 +89,7 @@ export class Deploys {
   }
 
   private files(m: Manifest): Files {
+    if (m.kind === 'server') return serverFiles(this.host.root, m);
     return m.kind === 'site' ? siteFiles(this.host.root, m) : appFiles(this.host.root, m);
   }
 
@@ -86,7 +104,7 @@ export class Deploys {
     const m = this.manifest(r.source);
     const files = this.files(m);
     const isApp = m.kind === 'app';
-    const plan = await this.provider(r.provider).plan(r);
+    const plan = await this.provider(r.provider).plan({ ...r, extra: r.extra ?? {}, open: !r.people });
     return {
       ...plan,
       notes: isApp ? this.notesOf(access(m)) : [],
@@ -104,7 +122,7 @@ export class Deploys {
     try {
       const m = this.manifest(o.source);
       if (filesHash(this.files(m)) !== o.pages) return 'changed';
-      if (m.kind === 'site') return 'online';
+      if (m.kind !== 'app') return 'online';
       const a = access(m);
       if (settingsHash(m) !== o.settings || a.read !== o.access?.read || a.write !== o.access?.write) return 'changed';
       const notes = projectNotes(this.host.root);
@@ -121,9 +139,11 @@ export class Deploys {
     const p = this.provider(r.provider);
     if (r.source.kind === 'app' && !r.people?.length) throw new Error('Choose who can open it.');
     const id = p.newId(r.source);
-    const o: Online = { id, source: r.source, provider: p.id, account: r.account, project: r.project, people: r.people, url: p.url(id), made: {}, marks: {} };
     // Refuse what cannot go online before anything is made.
     this.files(this.manifest(r.source));
+    const extra = Object.fromEntries(Object.entries(r.extra ?? {}).filter(([, v]) => v));
+    const url = await p.address({ id, project: r.project, extra });
+    const o: Online = { id, source: r.source, provider: p.id, account: r.account, project: r.project, ...(Object.keys(extra).length ? { extra } : {}), people: r.people, url, made: {}, marks: {} };
     if (r.newProject) o.made.project = 'to make';
     await this.state.add(o);
     await this.update(o);
@@ -139,11 +159,13 @@ export class Deploys {
       const files = this.files(m);
       if (o.made.project === 'to make') {
         step(`Making the project ${o.project}…`);
-        if (!(await p.projects(o.account)).some((x) => x.id === o.project)) await p.createProject(o.account, o.project, o.project);
+        // One that is there was made by a try that stopped. Some providers give it an id of their own.
+        const there = (await p.projects(o.account)).find((x) => x.id === o.project || x.name === o.project);
+        o.project = there?.id ?? (await p.newProject!.create(o.account, o.project));
         o.made.project = o.project;
         await this.state.save();
       }
-      return this.session(o, async (s) => {
+      return this.session(o, (s) => this.undoing(o, s, async () => {
         let brought: Brought = { written: [], beside: [], failed: [] };
         if (m.kind === 'app') {
           const old = o.access;
@@ -161,29 +183,35 @@ export class Deploys {
           o.access = now;
           await this.state.save();
         }
-        const code = pageCode(o.provider);
+        if (m.kind === 'server') await s.prepare({ name: m.name, settings: {}, access: { read: '', write: '' }, people: o.people ?? [], data: {} }, step);
         await s.publish({
+          ...(m.kind === 'server' ? { exec: executables(this.host.root, m, files) } : {}),
           spa: m.kind === 'app',
           code: m.code,
-          build: (page) => (page ? appPage(m, files, { ...page, title: m.name, entry: m.entry, icons: this.host.icons(iconNames(files)) }, { script: code, styles: helenite }) : files),
+          build: (page) => (page ? appPage(m, files, { ...page, app: o.id, title: m.name, entry: m.entry, icons: this.host.icons(iconNames(files)) }, { script: p.script, styles: helenite }) : files),
         }, step);
         Object.assign(o, { source: { kind: m.kind, folder: m.folder, id: m.id, name: m.name }, pages: filesHash(files), at: Date.now() }, m.kind === 'app' ? { settings: settingsHash(m) } : {});
         return brought;
-      });
+      }));
     });
   }
 
   /** Brings back what changed online, and sends nothing. */
   bringBack(o: Online): Promise<Brought> {
-    return this.work(o, 'Bringing notes back…', (step) => this.session(o, (s) => this.bring(o, s, step)), true);
+    return this.work(o, 'Bringing notes back…', (step) => this.session(o, async (s) => {
+      const brought = await this.bring(o, s, step);
+      if (o.todo) await s.look?.();
+      return brought;
+    }), true);
   }
 
   setPeople(o: Online, people: string[]): Promise<void> {
-    if (o.source.kind !== 'app' || !people.length) throw new Error('Choose who can open it.');
+    // Who may open a site, or a server anyone can, is not a list.
+    if (o.source.kind === 'site' || !o.people || !people.length) throw new Error('Choose who can open it.');
     return this.work(o, 'Changing who can open it…', () =>
       this.session(o, async (s) => {
         // Before it was ever set up, there is nothing online to change yet.
-        if (o.access) await s.setPeople({ people, access: o.access });
+        if (o.access || o.source.kind === 'server') await s.setPeople({ people, access: o.access ?? { read: '', write: '' } });
         o.people = people;
       }), true);
   }
@@ -242,6 +270,26 @@ export class Deploys {
     return { local: projectNotes(this.host.root), online: s.notes, marks: o.marks, save: () => this.state.save(), today };
   }
 
+  /** When a step fails, the provider takes away what this run made. After a first try, nothing is online then. */
+  private async undoing<T>(o: Online, s: Session, fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (e) {
+      if (!s.undo) throw e;
+      try {
+        await s.undo();
+      } catch (left) {
+        throw new Error(`${message(e)} What was made could not all be deleted: ${message(left)} Remove deletes the rest.`);
+      }
+      if (o.at === undefined) {
+        delete o.access;
+        o.marks = {};
+        await this.state.save();
+      }
+      throw e;
+    }
+  }
+
   private async session<T>(o: Online, fn: (s: Session) => Promise<T>): Promise<T> {
     const s = await this.provider(o.provider).open(o, () => this.state.save());
     try {
@@ -279,10 +327,4 @@ export class Deploys {
     this.last = run.catch(() => {});
     return run;
   }
-}
-
-function pageCode(provider: string): string {
-  const script = SCRIPTS[provider];
-  if (!script) throw new Error(`This version of the plugin does not know ${provider}.`);
-  return script;
 }

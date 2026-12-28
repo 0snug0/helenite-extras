@@ -15,3 +15,6 @@
 .deploy-fact { color: var(--text-muted); font-size: var(--font-ui-small); }
 .deploy-fix:empty { display: none; }
 .deploy-fix { padding: var(--size-2-2) 0 var(--size-4-3); }
+.deploy-provider .hel-list-row-actions { opacity: 1; visibility: visible; pointer-events: auto; }
+.deploy-form .hel-code-block, .deploy-form pre, .deploy-fix pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.deploy-form .setting-item-description.mod-warning { color: var(--text-error); }

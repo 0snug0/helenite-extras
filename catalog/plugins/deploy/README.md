@@ -1,21 +1,90 @@
 # Deploy
 
-Puts an app or a site of your project online with the cloud account you already have, for only the people you name. One list shows what is online, who can open it and what needs an update. Open it with **Deploy: Show**, in a tab, or **Deploy: Show in right sidebar**.
+Puts an app, a site or a server of your project online with the cloud account you already have, for only the people you name. One list shows what is online, who can open it and what needs an update. Open it with **Deploy: Show**, in a tab, or **Deploy: Show in right sidebar**.
 
-Firebase is the first provider. You need its tool, signed in: `npm install -g firebase-tools`, then `firebase login`. The **Providers** tab says which of the two is missing and gives the command to copy.
+It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Netlify or AWS**. A site can also go on **Netlify** or **AWS Amplify** alone, and a folder with its own server goes on **Google Cloud Run** ([below](#put-a-server-on-google-cloud-run)). The **Providers** tab says what is missing for each and gives the command to copy.
+
+| | Firebase | Cloudflare | Supabase, pages on Netlify |
+| --- | --- | --- | --- |
+| Its tool | `npm install -g firebase-tools`, then `firebase login` | `npm install -g wrangler`, then `wrangler login` | `brew install supabase/tap/supabase` (version 3), then `supabase login`; `npm install -g netlify-cli`, then `netlify login` |
+| Also | | A token, and Zero Trust set up once ([below](#set-up-cloudflare)) | Google sign-in, turned on once ([below](#set-up-supabase)) |
+| People sign in with | Google | A code sent to their email | Google |
+| Your own domain | No | Yes, or a workers.dev address | No |
+| The app's code | Anyone with the address can download it | Only the people you name | Anyone with the address can download it |
 
 ## Put something online
 
 1. Run **Deploy: Put online**, or press the plus.
-2. Pick what, in which Firebase project, and who can open it: only you, or people you name by their Google email. A site is open to anyone.
+2. Pick what, where, and who can open it: only you, or people you name by their email. Firebase and Supabase ask for a project, Cloudflare for a domain, which can stay empty. A site is open to anyone.
 3. **Check** lists the files and notes that will be sent, what will be made and what can cost money. It changes nothing.
 4. **Put online** does it. The list shows how far it is.
 
 Then add the app's address to the ones Firebase signs people in on: the list names it and links to the settings page. This is needed once for each app, and Firebase's tool cannot do it. The reminder goes at the next Update.
 
+## Put a server on Google Cloud Run
+
+A folder in `Apps/` with a `Dockerfile` is a server. Cloud Run builds it from that file and runs it. It gets no notes. Your server has to listen on the port in `PORT` (8080).
+
+**Cloud Run needs a billing account, and building, storing and running can cost money** ([pricing](https://cloud.google.com/run/pricing)).
+
+1. Install the Google Cloud CLI: `brew install --cask gcloud-cli`, then `gcloud auth login`.
+2. In **Put online**, pick the folder, then the account and the Google Cloud project. Both are named on every command, and Google credential variables such as `GOOGLE_APPLICATION_CREDENTIALS` are kept from the tool. The region is the one `gcloud` is set to (`run/region`), else `us-central1`.
+3. Pick who can open it: only you (the default), people you name, or anyone.
+
+The folder is copied without dot files (`.env`, `.gitignore`, `.dockerignore`), links and `node_modules`, and a file that looks like a secret stops it. Everything else is uploaded.
+
+**Named people sign in through [IAP](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run), which needs an OAuth client you make once for the project.** Until then nobody is let in, and the list says so.
+
+1. In the console, under [Google Auth Platform](https://console.cloud.google.com/auth/branding), set up the app with the audience **External**.
+2. Under [Clients](https://console.cloud.google.com/auth/clients), make a client of the type **Web application**. Then add the redirect address `https://iap.googleapis.com/v1/oauth/clientIds/CLIENT_ID:handleRedirect`, with the client's own ID in it.
+3. In [IAP](https://console.cloud.google.com/security/iap), give the project that client (**Custom OAuth**).
+4. Press Refresh in the list.
+
+Anyone with a role on the whole Google Cloud project that opens IAP or invokes Cloud Run can get in too. The plugin does not change project roles.
+
+**Accounts Helenite keeps to chosen projects** are refused, as for AWS below.
+
+**Remove** deletes the service, its images and its source files. The project, the shared `cloud-run-source-deploy` repository and bucket, the APIs it turned on and your OAuth client stay.
+
+## Set up AWS
+
+Pages go to [AWS Amplify Hosting](https://docs.aws.amazon.com/amplify/hosting/userguide/welcome.html) as a zip, with no repository and no build. (AWS also has a newer product called AWS Amplify, which this plugin does not use.)
+
+1. Install the AWS tool: `brew install awscli`. Set up a profile with `aws configure sso`, and give it a region.
+2. In **Put online**, pick **AWS Amplify** for a site, or **Supabase, pages on AWS** for an app (set up Supabase too, below).
+3. Pick the profile. It is named on every command, and **Check** shows its account and region. The computer's default is never used on its own, and AWS variables such as `AWS_ACCESS_KEY_ID` or `AWS_PROFILE` are kept from the tool.
+
+**Accounts Helenite keeps to chosen projects** reach only terminals. When this project has such an AWS account under Accounts, Deploy refuses to use AWS rather than take another sign-in. Until Helenite says which accounts are limited, it refuses whenever the project has any AWS account there.
+
+## Set up Cloudflare
+
+1. Turn this plugin on for **all projects**, in Settings, Plugins. Helenite keeps account tokens only for plugins that are on everywhere.
+2. Install Wrangler and sign in: `npm install -g wrangler`, then `wrangler login`.
+3. On **Providers**, press **Add a token** (the key) on Cloudflare's row. The form lists the permissions to give it and opens Cloudflare's token page. The token goes to your keychain. This plugin uses it for the sign-in rules, the notes and your domain.
+4. [Set up Zero Trust](https://developers.cloudflare.com/cloudflare-one/setup/) once in the account. Cloudflare asks for payment details, also for the free plan, which covers 50 people. **Check** says so when it is not done.
+
+Your own domain has to be in the same Cloudflare account. An address that already has a DNS record or belongs to another Worker is refused, so nothing that works today is replaced.
+
+### Let agents use Cloudflare
+
+The robot button on Cloudflare's row shows the command that adds [Cloudflare's own MCP server](https://developers.cloudflare.com/agents/model-context-protocol/cloudflare/servers-for-cloudflare/) to Claude Code, for the rest of your account: DNS, storage, other Workers. On its consent screen pick **Read only**, as your agent may change things there without asking. The server covers Cloudflare's API as a whole. We have not confirmed that Email Routing works through it.
+
+**Save the skill** writes `.claude/skills/deploy-cloudflare/SKILL.md` in the project, which tells agents to leave the apps this plugin put online alone. It is advice, not a lock. The plugin changes no agent setting itself.
+
+## Set up Supabase
+
+People sign in with Google, through a Google client of your own. You do this once for a Supabase project; the plugin never sees the client's secret. After **Put online**, the list says what is left and opens the page for it.
+
+1. In [Google's console](https://console.cloud.google.com/auth/clients), make an OAuth client of the type **Web application**. Add the redirect address the list names, `https://<project>.supabase.co/auth/v1/callback`.
+2. In Supabase, under Authentication, Sign In / Providers, turn on **Google** and paste the client's ID and secret.
+3. Under Authentication, URL Configuration, add the app's address to **Redirect URLs**. Each new app needs this step.
+4. Press Refresh in the list. The line goes away when sign-in works.
+
+If you have more than one Supabase organization, make the project in Supabase and pick it here, as each organization has its own plan. A project the plugin makes gets a random database password that is kept nowhere. Set a new one in Supabase if you ever need it.
+
 ## What people online can do
 
-They open the app at its own address, sign in with Google, and use it with your notes: reading and writing exactly what the app's `vault.read` and `vault.write` name, in Markdown notes only. Nobody online can delete a note, or write an `app.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or `SKILL.md`.
+They open the app at its own address, sign in, and use it with your notes: reading and writing exactly what the app's `vault.read` and `vault.write` name, in Markdown notes only. Nobody online can delete a note, or write an `app.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` or `SKILL.md`.
 
 **Update** sends your notes, the app and its settings again. A dot shows when something changed here since the last time.
 
@@ -27,15 +96,21 @@ The app's saved data (`store`) is copied once, when the app first goes online. F
 
 ## Good to know
 
-- **Anyone with the address can download the app's code** and see its name. Notes, settings, saved data and the list of people need a sign-in.
-- Google stores the notes, and can read them.
-- **Cost.** A Firebase project without billing cannot cost money. One with billing on can, past the free amounts. A project has one free database, so in a project that already has one the new one is billed. Check warns about each. The plugin never changes a plan.
+- **On Firebase, Netlify and AWS, anyone with the address can download the app's code** and see its name. Notes, settings, saved data and the list of people need a sign-in.
+- Google, Cloudflare or Supabase stores the notes, and can read them.
+- **Cost on Cloudflare.** The free Workers plan stops for the day at 100,000 requests and does not bill. On the paid plan, use above what it includes costs money. The plugin cannot see which plan you have, so Check always warns.
+- **Cost on Firebase.** A Firebase project without billing cannot cost money. One with billing on can, past the free amounts. A project has one free database, so in a project that already has one the new one is billed. Check warns about each. The plugin never changes a plan.
+- **Cost on AWS.** Amplify Hosting bills for what visitors download and what is stored, past what your account's free offer covers ([pricing](https://aws.amazon.com/amplify/amplifyhosting/)). Check always warns.
+- **Cost on Netlify.** On the free plan each update of the pages takes 15 of 300 credits, so about 20 a month for all your sites together. When they run out, Netlify pauses all your sites until the next month. The plugin skips the pages when they did not change, so sending notes alone costs nothing. On a paid plan, more credits cost money.
+- **Supabase pauses a free project** after a week without use. Resume it in Supabase. Nothing is lost for a year. On a paid plan, each project adds to the bill.
+- On Supabase, a person's account has to be opened by Google alone. Someone who also linked another service to it is refused.
 - Apps that fetch from the network, use secrets, run jobs, call an agent or have a backend cannot go online.
 - A note can be 900 KB at most.
-- An update works only with the Google account it was put online with.
-- Remove leaves the Firebase project, its web app registration and Google sign-in, as other things may use them.
+- An update works only with the account it was put online with.
+- Remove leaves the Firebase project, its web app registration and Google sign-in, Cloudflare's sign-in by code and your domain's certificate, or the Supabase project, its Google sign-in and the accounts of people who signed in, as other things may use them.
+- On Cloudflare, a first try that fails takes away what it made.
 
-It asks for the `shell` permission, to run `firebase`. The list of what is online is in the project's config folder, in `deploy.json`: emails and addresses, no passwords.
+It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `netlify`, `aws` and `gcloud`. The list of what is online is in the project's config folder, in `deploy.json`: emails and addresses, no passwords.
 
 ## Development
 
@@ -44,12 +119,25 @@ It asks for the `shell` permission, to run `firebase`. The list of what is onlin
 | `src/deploys.ts` | The order of work, the same for every provider |
 | `src/providers/types.ts` | What a provider has to do. Add one as a file beside it and a line in `index.ts` |
 | `src/providers/firebase*.ts` | Firebase: its steps, its tool, its access rules |
+| `src/providers/cloudflare*.ts` | Cloudflare: its steps, Wrangler, its web API, the domain check |
+| `src/providers/parts.ts`, `pair.ts` | A provider made of two: one keeps the notes, one serves the pages. A page host alone puts a site online |
+| `src/providers/supabase*.ts` | Supabase: its steps, its tool, the tables and who may use them |
+| `src/providers/netlify*.ts` | Netlify: a page host, and its tool |
+| `src/providers/aws*.ts`, `src/zip.ts` | AWS Amplify Hosting: a page host, its tool and the zip it takes |
+| `src/providers/cloudrun*.ts` | Google Cloud Run: a server, its tool and who IAP lets in |
+| `src/limited.ts` | Refuses an AWS or Google account Helenite keeps to chosen projects |
+| `src/accounts.ts`, `src/cloudflare-token.ts` | The account type that keeps the Cloudflare token, and the only requests it lets through |
+| `src/web/cloudflare-worker.ts`, `cloudflare-jwt.ts` | The Worker: who gets in, and which notes they may read and write |
 | `src/pack.ts` | The page files. Follows `packages/publish/src/hosted/bundle.ts` of the Helenite repository |
 | `src/sync.ts` | Notes, both ways, without losing text |
 | `src/web/` | The page: sign-in, and the `api` an app gets online. Bundled into `main.js` as text |
 
 The order that keeps notes private: the database, its rules, who may open the app, then a check that a stranger is refused, and only then the first note. Firebase's tool has no command that writes a document, so notes go through its own MCP server (`firebase mcp`), with the same sign-in.
 
-An app gets its own Hosting site. All apps of a Firebase project share one database, `helenite-apps`, that this plugin makes. A database of that name it did not make is refused.
+On Firebase, an app gets its own Hosting site. All apps of a Firebase project share one database, `helenite-apps`, that this plugin makes. A database of that name it did not make is refused.
 
-`pnpm test` runs everything against `test/fake-firebase.mjs`, never a real account. `pnpm test:rules` runs the access rules in Google's Firestore emulator and needs Java 21; CI runs it on every pull request.
+On Cloudflare, an app gets a Worker, a D1 database and an Access application of its own. The rule in Access comes first, then an empty Worker that a stranger's request must not get past, then the notes, then the pages. The Worker does not rely on Access alone: it checks the signed `Cf-Access-Jwt-Assertion` header of each request (signature, team, app, times) and looks the email up in the app's own list. Wrangler replaces a domain's DNS record without asking when it has no terminal, so the plugin checks that the domain is free before each deploy.
+
+On Supabase, all apps of a project share three tables in `public` and one in a schema of the plugin's own, which the web API does not show. Every table has row security, everything Supabase grants by default is taken away, and signed-in people get only the right to read, for the apps that list them. Writes go through three functions that check the person and the path. A person counts by the Google identity Supabase Auth keeps for them, not by the email in their token. Before the first note, the plugin asks for each table with the page's own key and no sign-in, and goes on only when Postgres itself refuses. Tables of the same names it did not make are refused. The last app takes them away.
+
+`pnpm test` runs everything against stand-ins (`test/fake-*.mjs`, `test/*stage.ts`), never a real account. For Supabase the SQL runs in a real Postgres inside the test. `pnpm test:supabase` runs the rules in Supabase's own local stack, on podman when it is there, else Docker. `pnpm test:worker` runs the Worker in Cloudflare's own runtime on this computer, with `wrangler dev`, and needs no account. `pnpm test:rules` runs the access rules in Google's Firestore emulator and needs Java 21; CI runs all three on every pull request.

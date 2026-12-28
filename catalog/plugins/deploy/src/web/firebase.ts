@@ -2,49 +2,28 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore/lite';
-import { onlineApi } from './api';
 import type { PageConfig, WebConfig } from './db';
 import { firestoreDb } from './firestore';
+import { gate, readPage, runApp } from './gate';
 
-const page: PageConfig = JSON.parse(document.getElementById('deploy-page')!.textContent!);
-const root = document.getElementById('app')!;
+interface FirebasePage extends PageConfig {
+  database: string;
+  firebase: Record<string, string>;
+}
+
+const { page, root } = readPage<FirebasePage>();
 const firebase = initializeApp(page.firebase);
 const auth = getAuth(firebase);
 let running: string | null = null;
 
-/** The sign-in screen: the app's name, one line and one button. */
-function screen(text: string, button?: { text: string; onClick: () => Promise<unknown> }): void {
-  const box = document.createElement('main');
-  box.className = 'deploy-gate';
-  const title = document.createElement('h1');
-  title.textContent = page.title;
-  const line = document.createElement('p');
-  line.textContent = text;
-  line.setAttribute('role', 'status');
-  box.append(title, line);
-  if (button) {
-    // hel-ignore control: the sign-in page runs outside Helenite, before any part is loaded
-    const b = document.createElement('button');
-    b.className = 'hel-button mod-cta';
-    b.textContent = button.text;
-    b.addEventListener('click', () => {
-      b.disabled = true;
-      button.onClick().catch((e) => {
-        b.disabled = false;
-        if (!/popup-closed|cancelled-popup/.test(String(e?.code))) line.textContent = explain(e);
-      });
-    });
-    box.append(b);
-  }
-  root.replaceChildren(box);
-}
-
 function explain(e: { code?: string; message?: string }): string {
+  if (/popup-closed|cancelled-popup/.test(String(e?.code))) return '';
   if (e?.code === 'auth/unauthorized-domain') return 'Sign-in is not set up for this address yet. Tell the person who shared this app.';
   if (e?.code === 'auth/popup-blocked') return 'The browser blocked the sign-in window. Allow it, then try again.';
   if (e?.code === 'auth/network-request-failed') return 'No connection. Check it, then try again.';
   return e?.message ?? 'Sign-in did not work. Try again.';
 }
+const screen = gate(root, page.title, explain);
 
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: 'select_account' });
@@ -64,11 +43,7 @@ async function open(user: User): Promise<void> {
     });
     return;
   }
-  const icons = async (names: string[]) => Object.fromEntries(names.filter((n) => page.icons[n]).map((n) => [n, page.icons[n]]));
-  const { default: mount } = await import(new URL(`/${page.entry}`, location.href).href);
-  document.title = config.name;
-  root.replaceChildren();
-  mount(root, onlineApi({ win: window, app: page.app, config, db, icons }));
+  await runApp(root, page, config, db);
 }
 
 onAuthStateChanged(auth, (user) => {
