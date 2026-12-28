@@ -94,7 +94,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   }
 
   private async bringAllBack(): Promise<void> {
-    for (const o of this.deploys?.state.all() ?? []) if (o.source.kind === 'app' && o.access && !this.deploys!.busy.has(o.id)) await this.bringBack(o, true);
+    for (const o of this.deploys?.state.all() ?? []) if (((o.source.kind === 'app' && o.access) || (o.source.kind === 'server' && o.todo)) && !this.deploys!.busy.has(o.id)) await this.bringBack(o, true);
   }
 
   async bringBack(o: Online, quiet = false): Promise<void> {
@@ -104,7 +104,8 @@ export default class DeployPlugin extends Plugin implements ViewHost {
       else this.trouble.delete(o.id);
       this.tell(o, got, quiet);
     } catch (e) {
-      this.trouble.set(o.id, (e as Error).message);
+      // A server has no notes: a failed look says nothing about them.
+      if (o.source.kind === 'app') this.trouble.set(o.id, (e as Error).message);
     }
     this.changed();
   }
@@ -149,7 +150,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     const isApp = o.source.kind === 'app';
     await ui.confirm(this.app, {
       title: `Take ${o.source.name} offline?`,
-      message: `${isApp ? 'Notes changed online are brought back first. Then the' : 'The'} pages${isApp ? ', the online notes and the saved data' : ''} are deleted${o.url ? `, and ${o.url} stops working for good` : ''}. The app in this project stays.${stays.length ? ` In ${provider.leavesIn ?? provider.name}, ${new Intl.ListFormat('en').format(stays)} stay${stays.length === 1 ? 's' : ''}.` : ''}`,
+      message: `${isApp ? 'Notes changed online are brought back first. Then the' : 'The'} ${o.source.kind === 'server' ? 'service, its images and its source files' : isApp ? 'pages, the online notes and the saved data' : 'pages'} are deleted${o.url ? `, and ${o.url} stops working for good` : ''}. The ${o.source.kind === 'server' ? 'folder' : 'app'} in this project stays.${stays.length ? ` In ${provider.leavesIn ?? provider.name}, ${new Intl.ListFormat('en').format(stays)} stay${stays.length === 1 ? 's' : ''}.` : ''}`,
       action: 'Remove',
       danger: true,
       onConfirm: async () => {

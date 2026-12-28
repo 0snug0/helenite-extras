@@ -30,7 +30,7 @@
       "id": "deploy",
       "name": "Deploy",
       "kind": "plugin",
-      "description": "Puts an app or a site online with your own Firebase, Cloudflare, Supabase or Netlify account, for only the people you name, and brings notes they change back into the project.",
+      "description": "Puts an app, a site or a server online with your own Firebase, Cloudflare, Supabase, Netlify, AWS or Google Cloud account, for only the people you name, and brings notes they change back into the project.",
       "author": "Helenite",
       "path": "catalog/plugins/deploy/dist",
       "files": [

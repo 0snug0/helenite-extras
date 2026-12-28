@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import helenite from 'page:helenite.css';
 import { hash, projectNotes } from './local';
-import { access, appFiles, appPage, filesHash, iconNames, manifest, PackError, savedData, siteFiles, sources, type Files, type Manifest, type Source } from './pack';
+import { access, appFiles, appPage, executables, filesHash, iconNames, manifest, PackError, savedData, serverFiles, siteFiles, sources, type Files, type Manifest, type Source } from './pack';
 import { mayRead, mayWrite } from './paths';
 import type { Online, Plan, Provider, Session } from './providers/types';
 import { openState, type State } from './state';
@@ -89,6 +89,7 @@ export class Deploys {
   }
 
   private files(m: Manifest): Files {
+    if (m.kind === 'server') return serverFiles(this.host.root, m);
     return m.kind === 'site' ? siteFiles(this.host.root, m) : appFiles(this.host.root, m);
   }
 
@@ -103,7 +104,7 @@ export class Deploys {
     const m = this.manifest(r.source);
     const files = this.files(m);
     const isApp = m.kind === 'app';
-    const plan = await this.provider(r.provider).plan({ ...r, extra: r.extra ?? {} });
+    const plan = await this.provider(r.provider).plan({ ...r, extra: r.extra ?? {}, open: !r.people });
     return {
       ...plan,
       notes: isApp ? this.notesOf(access(m)) : [],
@@ -121,7 +122,7 @@ export class Deploys {
     try {
       const m = this.manifest(o.source);
       if (filesHash(this.files(m)) !== o.pages) return 'changed';
-      if (m.kind === 'site') return 'online';
+      if (m.kind !== 'app') return 'online';
       const a = access(m);
       if (settingsHash(m) !== o.settings || a.read !== o.access?.read || a.write !== o.access?.write) return 'changed';
       const notes = projectNotes(this.host.root);
@@ -182,7 +183,9 @@ export class Deploys {
           o.access = now;
           await this.state.save();
         }
+        if (m.kind === 'server') await s.prepare({ name: m.name, settings: {}, access: { read: '', write: '' }, people: o.people ?? [], data: {} }, step);
         await s.publish({
+          ...(m.kind === 'server' ? { exec: executables(this.host.root, m, files) } : {}),
           spa: m.kind === 'app',
           code: m.code,
           build: (page) => (page ? appPage(m, files, { ...page, app: o.id, title: m.name, entry: m.entry, icons: this.host.icons(iconNames(files)) }, { script: p.script, styles: helenite }) : files),
@@ -203,11 +206,12 @@ export class Deploys {
   }
 
   setPeople(o: Online, people: string[]): Promise<void> {
-    if (o.source.kind !== 'app' || !people.length) throw new Error('Choose who can open it.');
+    // Who may open a site, or a server anyone can, is not a list.
+    if (o.source.kind === 'site' || !o.people || !people.length) throw new Error('Choose who can open it.');
     return this.work(o, 'Changing who can open it…', () =>
       this.session(o, async (s) => {
         // Before it was ever set up, there is nothing online to change yet.
-        if (o.access) await s.setPeople({ people, access: o.access });
+        if (o.access || o.source.kind === 'server') await s.setPeople({ people, access: o.access ?? { read: '', write: '' } });
         o.people = people;
       }), true);
   }

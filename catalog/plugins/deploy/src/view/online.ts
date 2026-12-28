@@ -83,7 +83,7 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
   const open = { id: 'open', icon: 'arrow-up-right', label: 'Open', onClick: () => host.openUrl(o.url) };
   const who = { id: 'people', icon: 'users', label: 'Who can open it', onClick: () => void host.choosePeople(o) };
   const update = { id: 'update', icon: 'cloud-upload', label: 'Update', onClick: () => void host.update(o) };
-  const change = status === 'removing' ? [] : [...(o.source.kind === 'app' ? [who] : []), update];
+  const change = status === 'removing' ? [] : [...(o.source.kind !== 'site' && o.people ? [who] : []), update];
   const item = (a: typeof open) => ({ title: a.label, icon: a.icon, onClick: a.onClick });
   const more = (all: boolean): MenuItemSpec[] => [
     ...(all && isUp ? [item(open)] : []),

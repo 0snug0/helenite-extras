@@ -3,7 +3,7 @@
   "name": "Deploy",
   "version": "0.1.0",
   "minAppVersion": "1.4.0",
-  "description": "Puts an app or a site online with the cloud provider you already use, for only the people you name. One list shows what is online, who can open it and what needs an update.",
+  "description": "Puts an app, a site or a server online with the cloud provider you already use, for only the people you name. One list shows what is online, who can open it and what needs an update.",
   "author": "Helenite",
   "isDesktopOnly": true,
   "main": "main.js",

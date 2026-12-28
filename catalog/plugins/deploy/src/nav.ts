@@ -8,12 +8,16 @@ export interface Draft {
   folder: string;
   provider: string;
   project: string;
+  /** The account picked, where the provider asks for one. */
+  account?: string;
   /** `project` is to be made. */
   newProject: boolean;
   /** What the provider's own fields hold, by id. */
   extra: Record<string, string>;
   /** People besides the account itself, in lower case. */
   others: string[];
+  /** A server anyone can open. Otherwise only the account and `others`. */
+  anyone?: boolean;
 }
 
 export type DeployState = { screen: 'online' | 'providers' | 'new' } | { screen: 'agents'; provider: string } | { screen: 'check'; draft: Draft };
@@ -25,7 +29,7 @@ export function parseState(raw: unknown): DeployState {
   const s = (raw && typeof raw === 'object' ? raw : {}) as { screen?: unknown; provider?: unknown; draft?: any };
   const d = s.draft;
   if (s.screen === 'check' && d && [d.folder, d.provider].every((v) => typeof v === 'string' && v) && typeof d.project === 'string' && Array.isArray(d.others)) {
-    return { screen: 'check', draft: { folder: d.folder, provider: d.provider, project: d.project, newProject: d.newProject === true, extra: texts(d.extra), others: d.others.filter((x: unknown) => typeof x === 'string') } };
+    return { screen: 'check', draft: { folder: d.folder, provider: d.provider, project: d.project, newProject: d.newProject === true, ...(typeof d.account === 'string' ? { account: d.account } : {}), ...(d.anyone === true ? { anyone: true } : {}), extra: texts(d.extra), others: d.others.filter((x: unknown) => typeof x === 'string') } };
   }
   if (s.screen === 'agents' && typeof s.provider === 'string') return { screen: 'agents', provider: s.provider };
   return { screen: s.screen === 'providers' || s.screen === 'new' ? s.screen : 'online' };

@@ -1,8 +1,8 @@
 # Deploy
 
-Puts an app or a site of your project online with the cloud account you already have, for only the people you name. One list shows what is online, who can open it and what needs an update. Open it with **Deploy: Show**, in a tab, or **Deploy: Show in right sidebar**.
+Puts an app, a site or a server of your project online with the cloud account you already have, for only the people you name. One list shows what is online, who can open it and what needs an update. Open it with **Deploy: Show**, in a tab, or **Deploy: Show in right sidebar**.
 
-It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Netlify or AWS**. A site can also go on **Netlify** or **AWS Amplify** alone. The **Providers** tab says what is missing for each and gives the command to copy.
+It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Netlify or AWS**. A site can also go on **Netlify** or **AWS Amplify** alone, and a folder with its own server goes on **Google Cloud Run** ([below](#put-a-server-on-google-cloud-run)). The **Providers** tab says what is missing for each and gives the command to copy.
 
 | | Firebase | Cloudflare | Supabase, pages on Netlify |
 | --- | --- | --- | --- |
@@ -20,6 +20,31 @@ It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Net
 4. **Put online** does it. The list shows how far it is.
 
 With Firebase, if the list says people cannot sign in yet, open the settings page it links to and add the address it names. Firebase's tool cannot do that step.
+
+## Put a server on Google Cloud Run
+
+A folder in `Apps/` with a `Dockerfile` is a server. Cloud Run builds it from that file and runs it. It gets no notes. Your server has to listen on the port in `PORT` (8080).
+
+**Cloud Run needs a billing account, and building, storing and running can cost money** ([pricing](https://cloud.google.com/run/pricing)).
+
+1. Install the Google Cloud CLI: `brew install --cask gcloud-cli`, then `gcloud auth login`.
+2. In **Put online**, pick the folder, then the account and the Google Cloud project. Both are named on every command, and Google credential variables such as `GOOGLE_APPLICATION_CREDENTIALS` are kept from the tool. The region is the one `gcloud` is set to (`run/region`), else `us-central1`.
+3. Pick who can open it: only you (the default), people you name, or anyone.
+
+The folder is copied without dot files (`.env`, `.gitignore`, `.dockerignore`), links and `node_modules`, and a file that looks like a secret stops it. Everything else is uploaded.
+
+**Named people sign in through [IAP](https://docs.cloud.google.com/run/docs/securing/identity-aware-proxy-cloud-run), which needs an OAuth client you make once for the project.** Until then nobody is let in, and the list says so.
+
+1. In the console, under [Google Auth Platform](https://console.cloud.google.com/auth/branding), set up the app with the audience **External**.
+2. Under [Clients](https://console.cloud.google.com/auth/clients), make a client of the type **Web application**. Then add the redirect address `https://iap.googleapis.com/v1/oauth/clientIds/CLIENT_ID:handleRedirect`, with the client's own ID in it.
+3. In [IAP](https://console.cloud.google.com/security/iap), give the project that client (**Custom OAuth**).
+4. Press Refresh in the list.
+
+Anyone with a role on the whole Google Cloud project that opens IAP or invokes Cloud Run can get in too. The plugin does not change project roles.
+
+**Accounts Helenite keeps to chosen projects** are refused, as for AWS below.
+
+**Remove** deletes the service, its images and its source files. The project, the shared `cloud-run-source-deploy` repository and bucket, the APIs it turned on and your OAuth client stay.
 
 ## Set up AWS
 
@@ -85,7 +110,7 @@ The app's saved data (`store`) is copied once, when the app first goes online. F
 - Remove leaves the Firebase project, its web app registration and Google sign-in, Cloudflare's sign-in by code and your domain's certificate, or the Supabase project, its Google sign-in and the accounts of people who signed in, as other things may use them.
 - On Cloudflare, a first try that fails takes away what it made.
 
-It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `netlify` and `aws`. The list of what is online is in the project's config folder, in `deploy.json`: emails and addresses, no passwords.
+It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `netlify`, `aws` and `gcloud`. The list of what is online is in the project's config folder, in `deploy.json`: emails and addresses, no passwords.
 
 ## Development
 
@@ -99,6 +124,7 @@ It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `
 | `src/providers/supabase*.ts` | Supabase: its steps, its tool, the tables and who may use them |
 | `src/providers/netlify*.ts` | Netlify: a page host, and its tool |
 | `src/providers/aws*.ts`, `src/zip.ts` | AWS Amplify Hosting: a page host, its tool and the zip it takes |
+| `src/providers/cloudrun*.ts` | Google Cloud Run: a server, its tool and who IAP lets in |
 | `src/limited.ts` | Refuses an AWS or Google account Helenite keeps to chosen projects |
 | `src/accounts.ts`, `src/cloudflare-token.ts` | The account type that keeps the Cloudflare token, and the only requests it lets through |
 | `src/web/cloudflare-worker.ts`, `cloudflare-jwt.ts` | The Worker: who gets in, and which notes they may read and write |

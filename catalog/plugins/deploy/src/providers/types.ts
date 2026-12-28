@@ -77,7 +77,7 @@ export interface Session {
   /** What the app saved online, by key. */
   data(): Promise<Record<string, unknown>>;
   /** Puts the pages online. `build` gets what this provider's page must know to sign people in; null for a site. */
-  publish(o: { spa: boolean; code: boolean; build: (page: object | null) => Files }, step: (text: string) => void): Promise<void>;
+  publish(o: { spa: boolean; code: boolean; build: (page: object | null) => Files; /** Files of a server that are programs. */ exec?: string[] }, step: (text: string) => void): Promise<void>;
   /** Deletes what this plugin made for the app, and nothing else. Safe to run again. */
   remove(step: (text: string) => void): Promise<void>;
   /** After a step failed: deletes what this session made, and only that. A provider without it finishes on the next try. */
@@ -132,6 +132,10 @@ export interface Provider {
     /** Who can get the app's page files. */
     files: string;
     fields: ExtraField[];
+    /** The user picks which signed-in account to use, and every command names it. */
+    account?: { label: string; hint: string; options(): Promise<{ id: string; name: string }[]> };
+    /** Said above the button, before Check. */
+    warning?: string;
   };
   state(): Promise<ToolState>;
   projects(account: string): Promise<{ id: string; name: string }[]>;
@@ -141,7 +145,7 @@ export interface Provider {
   address(o: { id: string; project: string; extra: Record<string, string> }): Promise<string>;
   /** The provider's own pages for it: logs, use and costs. */
   pages(record: Online): { name: string; url: string }[];
-  plan(o: { account: string; project: string; newProject: boolean; source: Source; extra: Record<string, string> }): Promise<Plan>;
+  plan(o: { account: string; project: string; newProject: boolean; source: Source; extra: Record<string, string>; /** Anyone may open it. */ open?: boolean }): Promise<Plan>;
   open(record: Online, saved: () => Promise<void>): Promise<Session>;
   /** What stays after Remove, that only the user can delete. */
   leaves(record: Online): string[];
