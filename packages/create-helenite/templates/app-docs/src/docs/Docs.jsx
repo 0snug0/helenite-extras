@@ -10,6 +10,7 @@ import { Backlinks } from "./Backlinks.jsx";
 import { Outline } from "./Outline.jsx";
 import { Part } from "./Part.jsx";
 import { DocsContext, components } from "./components.jsx";
+import { News, useNews } from "./News.jsx";
 import { linkTarget, pageOfItem, resolvePage, tabOf, trailOf } from "./nav.js";
 import { Missing, Pager } from "./Pager.jsx";
 import { Results, useSearchBox } from "./Search.jsx";
@@ -30,21 +31,24 @@ export const FORMATS = { narrow: 0, medium: 480, wide: 760, full: 1040 };
  * `site` is the `docs:site` module ({ navigation, pages, redirects }); `route` and `go` come from useRoute, `format`
  * from `useFormat(FORMATS)`. `components` adds the app's own components to the renderer's (name them in the docs build
  * too: `docs({ components: ["Demo"] })`). `layout: "b"` is the comparison layout: no tabs, the whole contents in one
- * sidebar with search on top. `tools` are the app's icon buttons (`{ icon, label, pressed, onClick }`), drawn after search.
+ * sidebar with search on top. `news` turns on "New in the docs" (News.jsx): its button, its list (`new` in the route)
+ * and the contents' dots; never in a note's embed or the web export. `tools` are the app's icon buttons (`{ icon, label, pressed, onClick }`), drawn after search.
  */
-export default function Docs({ api, site, route, go, format, components: extra, layout, tools }) {
+export default function Docs({ api, site, route, go, format, components: extra, layout, tools, news: withNews }) {
 	const { page, unknown } = resolvePage(route, site);
 	const tab = page ? tabOf(site, page.path) : site.navigation.tabs.find((t) => t.id === route.page) ?? site.navigation.tabs[0] ?? null;
 	const compact = format === "narrow" || format === "medium";
 	const one = layout === "b";
 	const q = decodeQuery(route.q).trim();
-	const at = q ? "" : typeof route.at === "string" ? route.at : "";
+	const news = useNews(api, site, !!withNews && api.view?.placement !== "embed" && !api.view?.web);
+	const listing = !!news && !q && route.new === "1";
+	const at = q || listing ? "" : typeof route.at === "string" ? route.at : "";
 	const [contents, setContents] = useState(false);
 	useEffect(() => { if (!compact) setContents(false); }, [compact]);
 	const ref = useRef(null);
 
 	// Whatever else the route holds (the app's own keys, such as a layout) stays when the page changes.
-	const { page: _page, at: _at, q: _q, feature: _feature, ...keep } = route;
+	const { page: _page, at: _at, q: _q, feature: _feature, new: _new, ...keep } = route;
 	const here = page ? { ...keep, page: page.path } : route.page ? { ...keep, page: route.page } : keep;
 	// One set of actions for the life of the docs, always acting on the route as it is now: the parts are drawn once.
 	const act = useRef({});
@@ -68,18 +72,25 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 		if (next) go({ ...here, q: encodeQuery(next) }, { replace: !!q });
 		else go(here, { replace: true });
 	};
+	// The list of what is new is a step of its own; its button goes back to the page that was open.
+	act.current.news = () => { setContents(false); go(listing ? here : { ...here, new: "1" }); };
 	const open = useCallback((path, to) => act.current.open(path, to), []);
+	const toggleNews = useCallback(() => act.current.news(), []);
+	const button = useMemo(() => (news ? { count: news.count, open: listing, toggle: toggleNews } : null), [!news, news?.count, listing]); // eslint-disable-line react-hooks/exhaustive-deps
+	// A page that is open has been read.
+	const reading = page && !q && !listing ? page.path : "";
+	useEffect(() => { if (reading && news?.ready) news.read(reading); }, [reading, news?.ready]); // eslint-disable-line react-hooks/exhaustive-deps
 	const search = useSearchBox(q, useCallback((v) => act.current.search(v), []));
 
 	// An old `page=<group> feature=<id>` link, a bare tab id or a moved page: show the page under its own path.
 	useEffect(() => {
-		if (page && (route.feature || route.page !== page.path) && route.page) go({ ...keep, page: page.path, ...(route.at ? { at: route.at } : {}), ...(route.q ? { q: route.q } : {}) }, { replace: true });
+		if (page && (route.feature || route.page !== page.path) && route.page) go({ ...keep, page: page.path, ...(route.at ? { at: route.at } : {}), ...(route.q ? { q: route.q } : {}), ...(route.new ? { new: route.new } : {}) }, { replace: true });
 	}, [page?.path, route.page, route.feature]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	const ctx = useMemo(() => ({ follow: (href) => act.current.follow(href) }), []);
 	const all = useMemo(() => ({ ...components, ...extra }), [extra]);
 	// The results keep a scroll position of their own, so a page is where it was after a search.
-	useScrollPerPage(ref, q ? "?search" : page?.path ?? "");
+	useScrollPerPage(ref, q ? "?search" : listing ? "?new" : page?.path ?? "");
 
 	// A heading in the route: scroll to it once the page has drawn it (the page's text arrives a render later).
 	useEffect(() => {
@@ -93,18 +104,18 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 
 	if (!site.pages.length) return <div class="hdocs-app hel-page" ref={ref}><Part draw={(el) => { emptyState(el, "No pages yet. Add one to docs.json."); }} /></div>;
 
-	const onPage = !page || q || (page.headings?.length ?? 0) < 2 ? null : format === "full" ? "panel" : format === "narrow" ? "fold" : "ticks";
+	const onPage = !page || q || listing || (page.headings?.length ?? 0) < 2 ? null : format === "full" ? "panel" : format === "narrow" ? "fold" : "ticks";
 	const jump = (id) => open(page.path, id);
 	return (
 		<DocsContext.Provider value={ctx}>
 			<div class={`hdocs-app is-${format} ${compact ? "is-folded" : "is-wide"}${one ? " is-layout-b" : ""}`} ref={ref}>
-				{(compact || !one) && <TopBar site={site} tab={tab} compact={compact} short={format !== "full"} tools={tools} open={open} search={search} contents={contents} onContents={() => setContents((v) => !v)} />}
+				{(compact || !one) && <TopBar site={site} tab={tab} compact={compact} short={format !== "full"} tools={tools} news={button} open={open} search={search} contents={contents} onContents={() => setContents((v) => !v)} />}
 				<div class="hel-page hdocs-layout">
 					{compact
-						? contents && <Sidebar site={site} tab={tab} whole active={page?.path ?? null} open={open} onClose={() => setContents(false)} />
-						: (one || page) && <Sidebar site={site} tab={tab} whole={one} head={one} tools={tools} search={search} active={q ? null : page?.path ?? null} open={open} />}
+						? contents && <Sidebar site={site} tab={tab} whole marked={news?.paths} active={listing ? null : page?.path ?? null} open={open} onClose={() => setContents(false)} />
+						: (one || page) && <Sidebar site={site} tab={tab} whole={one} head={one} tools={tools} news={one ? button : null} marked={news?.paths} search={search} active={q || listing ? null : page?.path ?? null} open={open} />}
 					{onPage === "fold" && <Outline key={page.path} page={page} at={at} mode="fold" onSelect={jump} />}
-					{q ? <Results site={site} q={q} open={open} /> : (
+					{q ? <Results site={site} q={q} open={open} /> : listing ? <News news={news} open={open} /> : (
 						<article class="hdocs-page">
 							{page && <Crumbs site={site} path={page.path} open={open} />}
 							{page ? <Page key={page.path} page={page} components={all} /> : <Missing first={site.pages[0]} open={open} unknown={unknown} />}

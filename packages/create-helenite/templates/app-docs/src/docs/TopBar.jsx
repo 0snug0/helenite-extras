@@ -4,6 +4,7 @@
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { button, tabs, toolbar } from "@helenite/ui-kit";
 import { Part } from "./Part.jsx";
+import { drawNewsButton } from "./News.jsx";
 import { drawSearchBox } from "./Search.jsx";
 
 const NO_TOOLS = [];
@@ -18,19 +19,23 @@ export const firstPage = (site, tab) => tab?.groups.flatMap((g) => g.entries).fi
 
 /**
  * `compact`: the contents are not beside the page. `short`: use a tab's `short` name. `contents`: the contents are
- * open above the page; `onContents` opens or closes them. `search` is the docs' search box (Search.jsx).
+ * open above the page; `onContents` opens or closes them. `news` (`{ count, open, toggle }`) is the last button.
+ * `search` is the docs' search box (Search.jsx).
  */
-export function TopBar({ site, tab, compact, short, tools = NO_TOOLS, open, contents, onContents, search }) {
+export function TopBar({ site, tab, compact, short, tools = NO_TOOLS, open, contents, onContents, search, news }) {
 	const strip = useRef(null);
 	const menu = useRef(null);
+	const fresh = useRef(null);
+	// After every draw, the bar's own redraws included.
+	useLayoutEffect(() => { if (news) fresh.current?.set(news); });
 	useLayoutEffect(() => strip.current?.setValue(tab?.id ?? ""), [tab?.id]);
 	useLayoutEffect(() => {
 		menu.current?.setPressed(!!contents);
 		menu.current?.el.setAttribute("aria-expanded", String(!!contents));
 	}, [contents]);
 	// The bar is drawn once per layout; its controls call the latest `open` (it carries the route) and `onContents`.
-	const act = useRef({ open, onContents });
-	act.current = { open, onContents };
+	const act = useRef({ open, onContents, news });
+	act.current = { open, onContents, news };
 	return (
 		<Part draw={(el) => {
 			const bar = toolbar(el, { sticky: true, label: "Docs" });
@@ -59,11 +64,15 @@ export function TopBar({ site, tab, compact, short, tools = NO_TOOLS, open, cont
 			const unbox = drawSearchBox(bar, search);
 			if (!compact && !several) bar.lastElementChild.classList.add("hel-toolbar-end");
 			drawTools(bar, tools);
+			if (act.current.news) {
+				fresh.current = drawNewsButton(bar, () => act.current.news.toggle());
+				fresh.current.set(act.current.news);
+			}
 			// The columns stick just under the bar, whatever its height.
 			const app = el.closest(".hdocs-app");
 			const watch = typeof ResizeObserver === "function" && app ? new ResizeObserver(() => app.style.setProperty("--hdocs-top", `${bar.offsetHeight}px`)) : null;
 			watch?.observe(bar);
-			return { cleanup: () => { strip.current = null; menu.current = null; unbox(); watch?.disconnect(); app?.style.removeProperty("--hdocs-top"); } };
-		}} deps={[compact, short, site, tools]} />
+			return { cleanup: () => { strip.current = null; menu.current = null; fresh.current = null; unbox(); watch?.disconnect(); app?.style.removeProperty("--hdocs-top"); } };
+		}} deps={[compact, short, site, tools, !news]} />
 	);
 }

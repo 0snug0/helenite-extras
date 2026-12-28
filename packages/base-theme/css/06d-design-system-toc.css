@@ -28,6 +28,10 @@ body {
 .hel-toc-list > li { margin: 0; padding: 0; }
 .hel-toc button.hel-toc-item:not(.clickable-icon) { all: unset; position: relative; box-sizing: border-box; display: block; width: 100%; padding: var(--size-2-2) var(--size-4-2) var(--size-2-2) calc(var(--size-4-3) + var(--hel-toc-depth, 0) * var(--hel-toc-indent)); color: var(--text-muted); cursor: var(--cursor); transition: background-color 0.12s ease-in-out, color 0.12s ease-in-out; }
 .hel-toc-text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* the button does not clip, so the active bar can sit on the rail */
+/* A marked entry: the dot follows the text, which is cut before the dot is. */
+.hel-toc button.hel-toc-item.has-dot:not(.clickable-icon) { display: flex; align-items: center; gap: var(--size-2-3); }
+.hel-toc-item.has-dot > .hel-toc-text { min-width: 0; }
+.hel-toc-item > .hel-status-dot { flex: none; }
 .hel-toc button.hel-toc-item:not(.clickable-icon):hover { background-color: var(--nav-item-background-hover); color: var(--text-normal); }
 .hel-toc button.hel-toc-item:not(.clickable-icon):focus-visible { box-shadow: var(--hel-ring-focus); }
 .hel-toc button.hel-toc-item.is-active:not(.clickable-icon) { background-color: var(--nav-item-background-active); color: var(--text-normal); }

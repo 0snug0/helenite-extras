@@ -127,6 +127,7 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		view: {
 			params: routeOf(),
 			placement: "tab",
+			web: true,
 			page(params, { replace = false } = {}) {
 				const url = urlOf(params);
 				if (url === `${win.location.pathname}${win.location.search}` && !replace) return;

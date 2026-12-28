@@ -22,6 +22,7 @@
 .hdocs-app.is-wide .hdocs-nav { flex: 0 0 220px; display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; z-index: 2; }
 /* The list scrolls, not the column, so layout B's name and search box stay at the top. */
 .hdocs-app.is-wide .hdocs-nav-list { display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; }
+.hdocs-side-head .hdocs-name { margin-inline-end: auto; }
 .hdocs-side-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); min-height: var(--input-height); }
 .hdocs-otp.is-panel { flex: 0 0 180px; min-width: 0; overflow: auto; }
 .hdocs-otp.is-ticks { flex: none; }
@@ -39,6 +40,9 @@
 
 /* Search results and "Linked from": rows of the design system; only the count line and the gaps are ours. */
 .hdocs-count { color: var(--text-muted); font-size: var(--font-ui-small); margin: 0 0 var(--size-4-2); }
+.hdocs-news-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); }
+.hdocs-news-head .hdocs-count { margin: 0; }
+.hdocs-news-head { margin-bottom: var(--size-4-2); }
 .hdocs-backlinks { margin-top: var(--size-4-4); }
 
 .hdocs-desc { color: var(--text-muted); margin-top: 0; }
