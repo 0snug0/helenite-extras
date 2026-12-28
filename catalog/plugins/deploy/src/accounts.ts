@@ -45,7 +45,7 @@ function connect(el: HTMLElement, ctx: { accountId?: string; save(o: object): Pr
   };
   list('Make an API token in Cloudflare with these permissions, for the one account you use:', PERMISSIONS);
   list('For your own domain, also:', DOMAIN_PERMISSIONS);
-  ui.button(el, { text: 'Open Cloudflare’s token page', icon: 'arrow-up-right', onClick: () => void window.open(TOKEN_PAGE) });
+  ui.button(el.createEl('p'), { text: 'Open Cloudflare’s token page', icon: 'arrow-up-right', onClick: () => void window.open(TOKEN_PAGE) });
   const token = ui.field(el, { label: 'Token', hint: 'Kept in your keychain. No project or agent can read it.', fill: true });
   const input = ui.textInput(token.control, { secret: true, onInput: () => token.setError(null) });
   const pick = el.createDiv();

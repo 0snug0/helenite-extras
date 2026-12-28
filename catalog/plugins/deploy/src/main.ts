@@ -65,7 +65,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   openSettings(): void {
     const { setting } = this.app as unknown as { setting?: { open(): void; openTabById(id: string): void } };
     setting?.open();
-    setting?.openTabById('community-plugins');
+    setting?.openTabById('plugins');
   }
 
   async connect(type: string, name: string): Promise<boolean> {

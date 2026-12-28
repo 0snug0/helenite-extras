@@ -40,7 +40,8 @@ export class FormScreen {
 
     const state = providerState(s, provider.id);
     const ready = state.state === 'ready' && state.value.state === 'ready' ? state.value : null;
-    const hint = ready ? `Signed in as ${ready.account}` : state.state === 'loading' ? 'Checking your sign-in…' : 'Not ready on this computer';
+    const who = state.state === 'ready' && 'account' in state.value ? state.value.account : null;
+    const hint = who ? `Signed in as ${who}` : state.state === 'loading' ? 'Checking your sign-in…' : 'Not ready on this computer';
     pick('Where', hint, fits.map((p) => ({ value: p.id, text: p.name })), provider.id, (v) => Object.assign(d, { provider: v, project: '', newProject: false, extra: {} }));
     if (!ready) {
       if (state.state === 'ready') drawFixHere(form.createDiv({ cls: 'deploy-fix' }), s, provider.id, state.value);

@@ -117,6 +117,20 @@ describe('an own domain', () => {
   });
 });
 
+describe('a site', () => {
+  it('goes online for anyone, with no rule and no database', async () => {
+    write('Apps/Club/app.md', '---\nhelenite-app: 1\nid: club\nname: Club\n---\n');
+    write('Apps/Club/content/site.json', '{}');
+    write('Apps/Club/web/index.html', '<h1>Club');
+    const o = await t.deploys.put(request({ source: t.deploys.sources().find((x) => x.kind === 'site')!, people: null }));
+    expect(cloud().workers[o.id].files).toEqual({ 'index.html': '<h1>Club' });
+    expect(cloud().workers[o.id].config).not.toHaveProperty('main');
+    expect([t.dbs.size, t.apps.size]).toEqual([0, 0]);
+    await t.deploys.remove(o);
+    nothingLeft();
+  });
+});
+
 describe('later', () => {
   it('brings changes back, and shuts a person out in both places', async () => {
     const o = await t.deploys.put(request());

@@ -39,5 +39,7 @@ jobs:
           java-version: 21
       - name: Test Deploy's access rules in the Firestore emulator
         run: pnpm --filter @helenite/deploy test:rules
+      - name: Test Deploy's Worker in Cloudflare's runtime
+        run: pnpm --filter @helenite/deploy test:worker
       - name: Pack the release artifact
         run: node scripts/release-artifact.mjs --version 0.0.0-ci
