@@ -1,8 +1,9 @@
 // One entry's screen: how to use it (its README) and what each version changed, then what it may do (Security) and how it is kept (Health), a row per signal. A signal the scan could
 // not work out says "Not checked". There is no score, and no install count.
+import { useState } from "preact/hooks";
 import { badge, button, callout, card, copyText, emptyState, errorState, keyValue, listRow, loadingState, openUrl, toolbar } from "@helenite/ui-kit";
 import { LEVELS } from "@helenite/registry/words";
-import { BADGES, installText, linkTo, screenshotsOf, sourceOf } from "./data.js";
+import { BADGES, canOpenListing, installText, linkTo, openListing, screenshotsOf, sourceOf } from "./data.js";
 import { NOT_CHECKED, agoText, asksText, checksText, dayText, dependencyText, heleniteText, networkText, ruleName, sizeText } from "./format.js";
 import { Kit } from "./kit.jsx";
 import { drawReadme, parse } from "./readme.js";
@@ -17,7 +18,8 @@ const add = (parent, tag, cls, text) => {
 	return el;
 };
 
-function head(el, e) {
+/** `install` opens Community plugins on the entry; without it there is no button. */
+function head(el, e, install) {
 	const bar = toolbar(el, { label: "Entry" });
 	add(bar, "h2", "ch-name", e.name);
 	const b = BADGES[e.badge] ?? BADGES.community;
@@ -26,6 +28,7 @@ function head(el, e) {
 	const source = sourceOf(e);
 	if (source) button(actions, { variant: "icon", icon: "arrow-up-right", label: "Open the source", onClick: () => openUrl(source) });
 	button(actions, { variant: "icon", icon: "link", label: "Copy link", onClick: () => void copyText(linkTo(e), "Link copied") });
+	if (install) button(actions, { variant: "primary", text: "Install", onClick: install }).el.title = "Opens Community plugins on this item";
 	const about = /[.!?]$/.test(e.description ?? "") ? e.description : `${e.description}.`;
 	add(el, "p", "ch-about", `${about} By ${e.author}.`);
 }
@@ -110,13 +113,13 @@ function versions(el, e) {
 	if (older.length) showMore(body, (rest) => draw(rest, older));
 }
 
-export function drawEntry(el, e, api) {
-	head(el, e);
+export function drawEntry(el, e, api, install) {
+	head(el, e, install);
 	if (e.deprecated) callout(el, { tone: "warning", text: "Retired: its author no longer offers it." });
 	if (e.capabilities.some((c) => c.id === "full-access")) {
 		callout(el, { tone: "warning", text: "Full access: a plugin without declared permissions can read and change every file and use the network." });
 	}
-	if (!e.deprecated) callout(el, { text: installText(e) });
+	if (!e.deprecated && !install) callout(el, { text: installText(e) });
 	screenshots(el, e, api);
 	howTo(el, e);
 	versions(el, e);
@@ -125,6 +128,8 @@ export function drawEntry(el, e, api) {
 }
 
 export default function Entry({ data, id, api, retry }) {
+	// The entry whose window did not open: it says where to go in words instead.
+	const [failed, setFailed] = useState(null);
 	return (
 		<div class="ch-screen ch-entry hel-page is-readable">
 			<Kit
@@ -133,9 +138,10 @@ export default function Entry({ data, id, api, retry }) {
 					if (data.status === "error") return void errorState(el, "The Hub's list could not be loaded.", retry);
 					const found = data.entries.find((e) => e.id === id);
 					if (!found) return void emptyState(el, "This entry is not on the Hub.");
-					drawEntry(el, found, api);
+					const install = async () => { if (!(await openListing(found, api))) setFailed(id); };
+					drawEntry(el, found, api, failed !== id && canOpenListing(found, api) ? install : undefined);
 				}}
-				deps={[data, id]}
+				deps={[data, id, failed]}
 			/>
 		</div>
 	);
