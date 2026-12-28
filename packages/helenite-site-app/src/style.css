@@ -28,10 +28,12 @@
 /* Home's newest change, under the opening's buttons. */
 .hsite-opening-text { display: grid; gap: var(--size-4-2); min-width: 0; }
 .hsite-new { display: grid; justify-items: center; min-width: 0; }
+.hsite-newest { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: var(--size-4-1); max-width: 100%; }
 
 /* Changelog: the areas, then one card per entry. */
 .hsite-areas { justify-self: start; min-width: 0; max-width: 100%; }
 .hsite-changelog .hsite-text { margin: 0; }
+.hsite-changelog a { color: var(--link-color); text-decoration: underline; }
 
 /* Look B (route look=b, the comparison): a wider page, the hero left-aligned beside its demo, and every other
    showcase as a band. Only Home and Features differ; the other pages have neither part. */

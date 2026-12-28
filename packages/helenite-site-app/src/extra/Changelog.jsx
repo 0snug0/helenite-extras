@@ -82,7 +82,7 @@ export function Newest({ text = log.newest }) {
 		<div class="hsite-new">
 			<Part draw={(el) => {
 				const b = linkButton(el, { text: `New: ${text}`, href: "/changelog", icon: "arrow-right" }, site);
-				b.el.classList.add("hsite-more");
+				b.el.classList.add("hsite-newest");
 				b.el.title = "Open the changelog";
 			}} deps={[text, site]} />
 		</div>
