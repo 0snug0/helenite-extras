@@ -33,7 +33,7 @@ Ask with `mcp__helenite__ask` (or `mcp__helenite__wizard` for several fields), n
 
 Instructions are advice: the model usually follows them but nothing holds it to them. Anything that must hold goes in a field that is enforced:
 
-- **Helenite enforces** `may` (actions), `triggers`, `limits` (`atOnce`, `hours`, `perHour`), `autonomy` and `canCall`.
+- **Helenite enforces** `may` (actions), `triggers`, `limits` (`hours`, `perHour`), `autonomy` and `canCall`.
 - **Claude Code enforces** `permissionMode` and `tools.allow` / `tools.deny` (tool rules such as `WebFetch` or `Bash(rm:*)`).
 - **Advice only**: the instructions under the frontmatter.
 
@@ -65,7 +65,6 @@ tools:
   allow: [Read, Grep]
   deny: ["Bash(git push:*)"]
 limits:
-  atOnce: 1
   hours: ""
   perHour: 5
 triggers:

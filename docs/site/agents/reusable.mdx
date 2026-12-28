@@ -51,7 +51,7 @@ Open an agent and click **Edit agent** (the pencil). The editor groups its field
 | Group | Fields |
 | --- | --- |
 | Basics | **Name**, **Purpose**, **Runs on**, **Project** |
-| **Enforced by Helenite** | **Actions**, **May start**, **Browser**, **Triggers**, **Sessions at once**, **Hours**, **Triggered starts an hour**, **Autonomy** |
+| **Enforced by Helenite** | **Actions**, **May start**, **Browser**, **Triggers**, **Hours**, **Triggered starts an hour**, **Autonomy** |
 | **Enforced by Claude Code** | **Permission mode**, **Tools always allowed**, **Tools never allowed**, **Remote Control** |
 | **Model** | **Model**, **Effort** |
 | **Advice only** | **Instructions**, with **Write** and **Preview** |
@@ -59,7 +59,7 @@ Open an agent and click **Edit agent** (the pencil). The editor groups its field
 - **Project** is the project its sessions run in. Not set, **Run now** starts where you press it, and a schedule waits until you pick one.
 - **Actions** are what it may do in Helenite's features, such as closing a ticket.
 - **May start** lists other agents it may start with the `agent_run` tool.
-- **Sessions at once** caps its running sessions across every project. **Hours** is when it may start work, such as 22:00 to 07:00.
+- **Hours** is when it may start work, such as 22:00 to 07:00.
 - Add a tool rule under **Add a rule**, or drag one from the **Palette**, which has common rules such as `Read`, `Bash(git push:*)` and `Bash(rm:*)`.
 
 Click **Save**. See [Permissions](/agents/permissions) for what each limit means.
@@ -102,7 +102,6 @@ tools:
   deny:
     - Bash(rm:*)
 limits:
-  atOnce: 1
   hours: ""
   perHour: 10
 autonomy: ask
