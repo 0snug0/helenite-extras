@@ -41,7 +41,7 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 	const one = layout === "b";
 	const q = decodeQuery(route.q).trim();
 	const news = useNews(api, site, !!withNews && api.view?.placement !== "embed" && !api.view?.web);
-	const listing = !!news && !q && route.new === "1";
+	const listing = !!news && !q && route.new === "new";
 	const at = q || listing ? "" : typeof route.at === "string" ? route.at : "";
 	const [contents, setContents] = useState(false);
 	useEffect(() => { if (!compact) setContents(false); }, [compact]);
@@ -73,7 +73,7 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 		else go(here, { replace: true });
 	};
 	// The list of what is new is a step of its own; its button goes back to the page that was open.
-	act.current.news = () => { setContents(false); go(listing ? here : { ...here, new: "1" }); };
+	act.current.news = () => { setContents(false); go(listing ? here : { ...here, new: "new" }); };
 	const open = useCallback((path, to) => act.current.open(path, to), []);
 	const toggleNews = useCallback(() => act.current.news(), []);
 	const button = useMemo(() => (news ? { count: news.count, open: listing, toggle: toggleNews } : null), [!news, news?.count, listing]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -40,6 +40,10 @@
 
 /* Search results and "Linked from": rows of the design system; only the count line and the gaps are ours. */
 .hdocs-count { color: var(--text-muted); font-size: var(--font-ui-small); margin: 0 0 var(--size-4-2); }
+/* A marked entry's dot sits after its text. The design system says so too; this is for a Helenite older than that rule. */
+.hdocs-nav .hel-toc button.hel-toc-item.has-dot:not(.clickable-icon) { display: flex; align-items: center; gap: var(--size-2-3); }
+.hdocs-nav .hel-toc-item.has-dot > .hel-toc-text { min-width: 0; }
+.hdocs-nav .hel-toc-item > .hel-status-dot { flex: none; }
 .hdocs-news-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); }
 .hdocs-news-head .hdocs-count { margin: 0; }
 .hdocs-news-head { margin-bottom: var(--size-4-2); }

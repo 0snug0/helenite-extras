@@ -66,7 +66,7 @@ describe("New in the docs", () => {
 		expect(button().getAttribute("aria-label")).toBe("New in the docs, 1 new");
 		expect(dots()).toEqual([target.path]);
 		await click(button());
-		expect(app.current()).toMatchObject({ new: "1" });
+		expect(app.current()).toMatchObject({ new: "new" });
 		expect(rows()).toEqual([target.headings[0].text]);
 		await click(root.querySelector(".hdocs-news .hel-list-row"));
 		expect(app.current()).toEqual({ page: target.path, at: target.headings[0].id });
