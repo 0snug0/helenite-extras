@@ -108,6 +108,18 @@ describe("figures, rating, stat tiles and headings", () => {
 });
 
 describe("monthGrid", () => {
+  it("marks a picked day and draws one-line days only when asked", () => {
+    const plain = monthGrid(host(), { month: new Date(2026, 10, 20), today: new Date(2026, 10, 18), events: () => [] });
+    expect(plain.classList.contains("is-one-line")).toBe(false);
+    expect(plain.querySelector(".is-picked")).toBeNull();
+    const el = monthGrid(host(), { month: new Date(2026, 10, 20), oneLine: true, max: 1, picked: "2026-11-03", events: () => [{ title: "4", onClick: () => {} }] });
+    expect(el.classList.contains("is-one-line")).toBe(true);
+    const picked = el.querySelectorAll(".is-picked");
+    expect(picked).toHaveLength(1);
+    expect((picked[0] as HTMLElement).dataset.day).toBe("2026-11-03");
+    expect(picked[0]!.querySelector("a")!.getAttribute("aria-current")).toBe("true");
+  });
+
   const events = (day: string) => (day === "2026-11-14" ? ["A", "B", "C", "D"].map((title) => ({ title, lead: "4.0", onClick: () => {} })) : day === "2026-11-03" ? [{ title: "Solo" }] : []);
   const draw = (extra = {}) => monthGrid(host(), { month: new Date(2026, 10, 20), today: new Date(2026, 10, 18), events, ...extra });
 

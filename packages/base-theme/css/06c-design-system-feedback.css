@@ -310,6 +310,9 @@ button.hel-stat:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(-
 .hel-month-day { display: flex; flex-direction: column; gap: var(--size-2-2); min-width: 0; padding: var(--size-2-2); border-radius: var(--hel-card-radius); corner-shape: var(--hel-corner-shape); background: var(--background-secondary); box-shadow: var(--hel-ring); }
 .hel-month-day.is-outside { background: transparent; opacity: 0.45; }
 .hel-month-day.is-today { box-shadow: 0 0 0 2px var(--interactive-accent); }
+.hel-month-day.is-picked { background: var(--background-modifier-active-hover); }
+.hel-month.is-one-line { --hel-month-slot: calc(var(--hel-month-line) + 6px); }
+.is-one-line .hel-month-event-title { display: block; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
 .hel-month-num { text-align: center; font-weight: var(--font-semibold); font-variant-numeric: tabular-nums; line-height: 1.3; }
 .hel-month-events { display: flex; flex-direction: column; gap: var(--size-2-2); height: calc(var(--hel-month-rows, 3) * var(--hel-month-slot) + (var(--hel-month-rows, 3) - 1) * var(--size-2-2)); }
 .hel-month-list { display: flex; flex-direction: column; gap: var(--size-2-2); }

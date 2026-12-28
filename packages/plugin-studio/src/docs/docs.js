@@ -1900,7 +1900,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "A month in a week grid. Each event is `{ title, lead, tooltip, onClick }`. Days are all the same height; a day with more than `max` events shows \"+N more\", which opens them all in a popover. It does not move between months by itself: redraw it from your own buttons."
+						"text": "A month in a week grid. Each event is `{ title, lead, tooltip, onClick }`. Days are all the same height; a day with more than `max` events shows \"+N more\", which opens them all in a popover. It does not move between months by itself: redraw it from your own buttons. `picked` (\"YYYY-MM-DD\") marks a day, and `oneLine` draws each event as one centred line on lower days, for a count a day."
 					}
 				],
 				"links": [

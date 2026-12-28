@@ -2057,6 +2057,10 @@ declare module 'helenite/internal/ui/src/month-grid' {
       max?: number;
       /** The first column: 1 (default) Monday, 0 Sunday. */
       weekStart?: 0 | 1;
+      /** A day to mark as picked, "YYYY-MM-DD". Default: none. */
+      picked?: string;
+      /** Events are one centred line each, such as a count, and the days are lower. */
+      oneLine?: boolean;
   }
   /** A month of days in a week grid, each with its events. Every day is the same height, so nothing moves between months. */
   export function monthGrid(parent: HTMLElement, o: MonthGridOptions): HTMLElement;

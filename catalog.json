@@ -117,6 +117,19 @@
       ]
     },
     {
+      "id": "finished",
+      "name": "Finished",
+      "kind": "plugin",
+      "description": "A calendar of the tickets your agents finished, with a day's list in its daily note. Needs the Work queue plugin.",
+      "author": "Helenite",
+      "path": "catalog/plugins/finished/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "fold-headings",
       "name": "Fold headings",
       "kind": "plugin",
