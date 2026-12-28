@@ -5,9 +5,10 @@ import { card, composer, dropdown, field, listRow, meter, renderIcon } from "@he
 import { frameAt } from "@helenite/demos/frame";
 import { drawBody, drawRail } from "@helenite/demos/scene";
 import logo from "../../../docs/brand/helenite-logo-dark.svg";
+import { MORE } from "./kinds.js";
 import { MENU, SCENES, SCHEMES, WINDOWS } from "./scenes.js";
 
-const el = (parent, cls, text) => {
+export const el = (parent, cls, text) => {
 	const node = parent.ownerDocument.createElement("div");
 	node.className = cls;
 	if (text !== undefined) node.textContent = text;
@@ -87,10 +88,14 @@ export function letters(node) {
 	return out;
 }
 
+const ALL = { ...KINDS, ...MORE };
+
 /** One window with all its steps on top of each other: `{ el, layers: [{ at, body, rail, frame }] }`. */
 function drawWindow(stage, name, spec) {
-	const root = el(stage, "intro-window");
+	const root = el(stage, `intro-window${spec.dialog ? " is-dialog" : ""}`);
 	root.dataset.window = name;
+	// A window of the site's video takes its size from style.css, by name; any other says its own.
+	if (spec.size) Object.assign(root.style, { width: `${spec.size.width}px`, height: `${spec.size.height}px` }), root.style.setProperty("--intro-zoom", String(spec.size.zoom));
 	const win = el(el(root, "product-demo"), "product-demo-win");
 	const layers = spec.steps.map((step, index) => {
 		const layer = el(win, "intro-layer");
@@ -98,7 +103,7 @@ function drawWindow(stage, name, spec) {
 		const rail = spec.rail ? el(layer, "product-demo-rail") : null;
 		if (rail) drawRail(rail, frame.rail);
 		const body = el(layer, "product-demo-body");
-		drawBody(body, frame, KINDS);
+		drawBody(body, frame, ALL);
 		return { at: step.at, el: layer, body, rail, frame };
 	});
 	return { name, el: root, layers };
@@ -124,12 +129,21 @@ function drawMenu(host, entries) {
 	return { el: menu, items };
 }
 
-export function draw(stage) {
-	const words = Object.fromEntries(SCENES.map((scene) => [scene.id, drawWords(stage, scene)]));
-	const windows = Object.fromEntries(Object.entries(WINDOWS).map(([name, spec]) => [name, drawWindow(stage, name, spec)]));
-	const menu = drawMenu(windows.app.el, MENU);
-	const schemes = drawMenu(windows.scheme.el, SCHEMES.map(({ value, text }) => ({ text, icon: value === "light" ? "sun" : "moon" })));
+/** A video's words, windows and pointer. `video` is its data: `{ SCENES, WINDOWS }`. */
+export function drawStage(stage, video) {
+	const words = Object.fromEntries(video.SCENES.map((scene) => [scene.id, drawWords(stage, scene)]));
+	const windows = Object.fromEntries(Object.entries(video.WINDOWS).map(([name, spec]) => [name, drawWindow(stage, name, spec)]));
+	// What dims the windows under a dialog.
+	const scrim = el(stage, "intro-scrim");
 	const pointer = el(stage, "intro-pointer");
 	renderIcon(pointer, "mouse-pointer-2");
+	return { stage, words, windows, scrim, pointer };
+}
+
+/** The site's video (scenes.js), with its two menus. */
+export function draw(stage) {
+	const { words, windows, pointer } = drawStage(stage, { SCENES, WINDOWS });
+	const menu = drawMenu(windows.app.el, MENU);
+	const schemes = drawMenu(windows.scheme.el, SCHEMES.map(({ value, text }) => ({ text, icon: value === "light" ? "sun" : "moon" })));
 	return { stage, words, windows, menu, schemes, pointer };
 }

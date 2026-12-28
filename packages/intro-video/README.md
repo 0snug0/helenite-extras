@@ -9,6 +9,9 @@ Helenite's 54-second intro video: with music and typing sounds, 1920 by 1080, da
 | `src/draw.js` | Draws every scene and step once, at load. |
 | `src/timeline.js` | One paused GSAP timeline that shows and moves them. |
 | `src/style.css` | The stage and the windows' places. |
+| `src/videos/` | The three "agents in your apps" videos, one data file each ([below](#agents-in-your-apps)). |
+| `src/play.js` | The timeline of a video that is all data. |
+| `src/kinds.js` | The parts only those videos draw: an app's card, the answer card, a waiting question, a proposed agent. |
 
 ## Change it
 
@@ -17,11 +20,41 @@ pnpm --filter @helenite/intro-video build    out/video/index.html, the compositi
 pnpm --filter @helenite/intro-video render   the video and its poster, into docs/brand/intro/
 ```
 
-`render` needs FFmpeg and Node 22.19 or newer, and downloads HyperFrames and a headless Chrome the first time. It runs on this computer only: no account, no upload, usage reporting off. It fails when the file is not 1920 by 1080, 30 frames a second, 54 seconds, H.264 with AAC sound and at most 5 MB (200 KB for the poster).
+Both take the name of another video (`button`, `sorter` or `desk`) after `--`; with none they make the site's, as before.
+
+`render` needs FFmpeg and Node 22.19 or newer, and downloads HyperFrames and a headless Chrome the first time. It runs on this computer only: no account, no upload, usage reporting off. It fails when the file is not 1920 by 1080, 30 frames a second, 54 seconds (41 for the others), H.264 with AAC sound and at most 5 MB (200 KB for the poster).
 
 To look at moments without rendering: `npx hyperframes@0.10.60 snapshot out/video --at 5,17.9,24`.
 
 `hyperframes lint` reports the design system's CSS transitions, and `Date.now` and a selector in the bundled libraries. `src/style.css` turns every transition and animation on the stage off, and nothing on it reads the clock, so frames come out the same each time.
+
+## Agents in your apps
+
+Three more videos in the same look, 41 seconds each: one run of the music, 16 bars. Each shows one way an agent works inside something the user made. They go to `docs/brand/demos/agents-<name>.mp4` with a poster, `agents-<name>-poster.png`, and are not on the site.
+
+| Name | Shows | What backs it in Helenite |
+| --- | --- | --- |
+| `button` | A party app whose buttons write the invitation, make a picture and start a session. The session's question shows in the app and is answered in Helenite's dialog. | `api.agent.complete`, `api.agent.picture`, `api.agent.ask`, `api.inbox.list` and `api.inbox.open`. Pictures need an Antigravity plan: `api.agent.picture` uses the user's own. |
+| `sorter` | A session proposes a saved agent, it is approved to start by itself, and bills dropped in a folder wake it. Its question waits in the Inbox. | A proposal ("Add Bill sorter?"), the file trigger with **Starts by itself**, and the Inbox with its answer dialog. |
+| `desk` | A plugin's panel with a column for each agent, where their questions are answered beside a note. | `inbox.mount` with a filter and `answer: "inline"`. |
+
+```
+pnpm --filter @helenite/intro-video build -- button     out/video-button/index.html
+pnpm --filter @helenite/intro-video render -- button    the video and its poster, into docs/brand/demos/
+npx hyperframes@0.10.60 snapshot out/video-button --at 9,16,22,31
+```
+
+A video is one data file, `src/videos/<name>.js`, with five lists. Times are beats of the music (`beat`), and a scene starts on a bar.
+
+| List | Holds |
+| --- | --- |
+| `SCENES` | The words: `[id, the bar it starts on, lines]`. The first is the title and the last the logo. |
+| `WINDOWS` | Each window as a demo whose steps have `at`, with its `size`. `dialog: true` puts it over the others, which dim. |
+| `STAGE` | When each window comes (`in`), where (`to`: `left`, `right`, `middle` or `over`), its `moves` and when it goes (`out`). |
+| `POINTER` | What is pressed and when: `to` is an item's id and a selector inside it. |
+| `POSTER_AT` | The moment the poster shows. |
+
+To add a video, write its file, add it to `src/videos/index.js` and its words to `test/videos.test.js`. Check the story against Helenite's code first: `sorter` drops its bills in together because a file trigger is dropped while a session of that agent runs, and every answer card has **Submit** because Helenite's does.
 
 ## Rules
 

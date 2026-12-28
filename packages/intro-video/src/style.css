@@ -53,3 +53,22 @@ html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--
 .intro-mark { position: absolute; inset: calc(var(--row) * 2) var(--size-4-1) auto; height: var(--row); border-radius: var(--radius-s); background: var(--background-modifier-active-hover); box-shadow: 0 0 0 2px var(--interactive-accent); }
 .intro-strip { position: relative; }
 .intro-wheel .menu-item { height: var(--row); box-sizing: border-box; }
+
+/* The "agents in your apps" videos (src/videos/): their kinds (src/kinds.js), a dialog over the windows, and what dims them. */
+.intro-scrim { position: absolute; inset: 0; z-index: 1; visibility: hidden; opacity: 0; background: var(--background-secondary); }
+.intro-window.is-dialog { z-index: 2; }
+.intro-pointer { z-index: 3; }
+.intro-window.is-dialog .product-demo { border-color: var(--background-modifier-border-hover); }
+/* A window's content never scrolls: a video shows all of it. */
+.intro-window[style] .product-demo-body { overflow: hidden; }
+.intro-card-words { display: flex; align-items: flex-start; gap: var(--size-4-2); }
+.intro-card-text { flex: 1 1 0; min-width: 0; }
+.intro-picture { flex: none; width: 72px; height: 72px; border-radius: var(--radius-m); overflow: hidden; }
+.intro-picture svg { display: block; width: 100%; height: 100%; }
+.intro-card-ask { display: flex; align-items: center; gap: var(--size-4-2); padding: var(--size-4-2); border: 1px solid var(--interactive-accent); border-radius: var(--radius-m); background: var(--background-modifier-hover); }
+.intro-card-ask-icon { flex: none; display: flex; color: var(--interactive-accent); }
+/* hel-ignore restyle: in the app a row's actions show under the pointer; a video has no hover, so they always show */
+.intro-waiting .hel-list-row-actions { display: flex; opacity: 1; visibility: visible; }
+.intro-answered { display: flex; align-items: baseline; gap: var(--size-4-1); }
+.intro-columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--size-4-3); align-items: start; }
+.intro-column { display: grid; gap: var(--size-4-1); min-width: 0; }
