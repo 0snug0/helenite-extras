@@ -51,6 +51,7 @@ describe("app-docs template", () => {
 		expect(quick).toMatch(/<h2 id="add-a-page">/);
 		expect(quick).toContain("On this page");
 		expect(quick).not.toContain("Compare layout");
+		expect(quick).toContain('aria-label="Copy a link to this section"');
 	});
 
 	it("warns about a component Helenite does not show, and draws a notice for it", () => {
@@ -278,11 +279,14 @@ describe("Apps/Helenite Docs", () => {
 		expect(read(join(web, "index.html"))).toContain('<meta http-equiv="refresh" content="0; url=start/">');
 		const page = read(join(web, "agents/reusable/index.html"));
 		expect(page).toContain("<title>Reusable agents · Helenite Docs</title>");
-		expect(page).toContain('aria-label="Compare layout"');
+		expect(page).not.toContain('aria-label="Compare layout"');
+		// A picture opens large, and a heading has its link button.
+		expect(page).toContain('class="hdocs-zoom"');
+		expect(page).toContain('aria-label="Copy a link to this section"');
 		expect(page).toContain('title="Search docs (/)"');
 		expect(page).toMatch(/<a class="hel-tab[^"]*"[^>]*href="\.\.\/\.\.\/write\/">Write<\/a>/);
 		expect(page).toMatch(/<h2 id="[a-z0-9-]+">/);
-		// The icons a narrow pane draws are sent with the page.
-		for (const icon of ["menu", "columns-2"]) expect(page).toContain(`"${icon}":[`);
+		// The icons a narrow pane or the large picture draws are sent with the page.
+		for (const icon of ["menu", "x"]) expect(page).toContain(`"${icon}":[`);
 	});
 });

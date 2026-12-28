@@ -2,6 +2,9 @@
    Theme variables only, so light and dark follow Helenite. */
 .hdocs-app { container-type: inline-size; container-name: app; min-height: 100%; color: var(--text-normal); }
 
+/* A section shown in a note (a `helenite-app` block with `at`): a box that opens at the section and scrolls. */
+.hdocs-window { height: 480px; overflow-y: auto; }
+
 /* The bar: one line. The name and the tabs give way before the search box does. */
 .hdocs-bar { flex-wrap: nowrap; margin-bottom: 0; padding-inline: var(--size-4-3); }
 .hdocs-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--font-semibold); }
@@ -75,6 +78,25 @@
 .hdocs-step-title { display: block; }
 .hdocs-frame { display: grid; justify-items: center; }
 .hdocs-demo { margin-block: var(--size-4-3); }
+
+/* A heading's link button: there when you point at the heading or reach it with Tab, always where nothing can point. */
+.hdocs-anchor { display: inline-block; vertical-align: middle; margin-inline-start: var(--size-4-1); opacity: 0; }
+.hdocs-page :is(h2, h3):hover > .hdocs-anchor, .hdocs-anchor:focus-within { opacity: 1; }
+@media (hover: none) { .hdocs-anchor { opacity: 1; } }
+
+/* A picture opens large over the pane: fitted to a wide one, full size to scroll over in a narrow one. */
+.hdocs-zoom { display: block; max-width: 100%; cursor: zoom-in; }
+.hdocs-zoom > img { display: block; }
+/* The place and the backing too: the web export has no styles for a dialog. */
+.hdocs-zoom-dialog { position: fixed; inset: 0; z-index: var(--layer-modal, 50); display: flex; }
+.hdocs-zoom-dialog > .modal { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; max-width: 100%; max-height: 100%; border-radius: 0; padding: 0; background: var(--background-primary); }
+.hdocs-zoom-dialog .modal-content { flex: 1; min-height: 0; overflow: auto; }
+.hdocs-zoom-head { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); padding: var(--size-4-2) var(--size-4-3); border-bottom: 1px solid var(--background-modifier-border); }
+.hdocs-zoom-head > span { min-width: 0; }
+.hdocs-zoom-head > button { flex: none; }
+.hdocs-zoom-dialog .modal-content { container-type: inline-size; padding: var(--size-4-3); text-align: center; }
+.hdocs-zoom-dialog .modal-content > img { max-width: 100%; height: auto; }
+@container (max-width: 760px) { .hdocs-zoom-dialog .modal-content > img { max-width: none; } }
 .hel-card.is-prose .hel-callout, .hel-card.is-prose .hel-code-frame, .hel-card.is-prose > .hel-card-body > .hel-contents > .hel-column-grid { margin-block: var(--size-4-3); }
 
 /* Previous and Next: one line each, Next at the end of the row; stacked where the pane is narrow. */

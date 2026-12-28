@@ -16,6 +16,7 @@ import { Missing, Pager } from "./Pager.jsx";
 import { Results, useSearchBox } from "./Search.jsx";
 import { Sidebar } from "./Sidebar.jsx";
 import { TopBar } from "./TopBar.jsx";
+import { sectionLink } from "./SectionLink.jsx";
 import { decodeQuery, encodeQuery, search as find } from "./search.js";
 import { scrollToHeading } from "./headings.js";
 import { useScrollPerPage } from "./scroll.js";
@@ -46,6 +47,8 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 	const [contents, setContents] = useState(false);
 	useEffect(() => { if (!compact) setContents(false); }, [compact]);
 	const ref = useRef(null);
+	// A note's block for a section: the frame there is as tall as what it draws, so the docs scroll in a box of their own.
+	const [boxed] = useState(() => api.view?.placement === "embed" && !!at);
 
 	// Whatever else the route holds (the app's own keys, such as a layout) stays when the page changes.
 	const { page: _page, at: _at, q: _q, feature: _feature, new: _new, ...keep } = route;
@@ -65,6 +68,7 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 		else if (to.kind === "app") api.workspace?.openApp?.(to.id);
 		else if (to.kind === "url") api.workspace?.openUrl?.(to.url);
 	};
+	act.current.share = (id) => (page ? sectionLink(api, page.path, id) : null);
 	// Typing replaces the route, the first character adds a step, an empty box shows the page that was open.
 	act.current.search = (value) => {
 		const next = value.trim();
@@ -91,7 +95,7 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 		if (page && (route.feature || route.page !== page.path) && route.page) go({ ...keep, page: page.path, ...(route.at ? { at: route.at } : {}), ...(route.q ? { q: route.q } : {}), ...(route.new ? { new: route.new } : {}) }, { replace: true });
 	}, [page?.path, route.page, route.feature]); // eslint-disable-line react-hooks/exhaustive-deps
 
-	const ctx = useMemo(() => ({ follow: (href) => act.current.follow(href) }), []);
+	const ctx = useMemo(() => ({ follow: (href) => act.current.follow(href), share: (id) => act.current.share(id) }), []);
 	const all = useMemo(() => ({ ...components, ...extra }), [extra]);
 	// The results keep a scroll position of their own, so a page is where it was after a search.
 	useScrollPerPage(ref, q ? "?search" : listing ? "?new" : page?.path ?? "");
@@ -103,7 +107,14 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 		let frame = 0;
 		const attempt = () => { if (!scrollToHeading(ref.current, at) && ++tries < 20) frame = requestAnimationFrame(attempt); };
 		attempt();
-		return () => cancelAnimationFrame(frame);
+		// A picture above the heading pushes it down as it loads: scroll again, until the reader takes over.
+		const root = ref.current;
+		const again = () => scrollToHeading(root, at);
+		const took = ["wheel", "touchstart", "pointerdown", "keydown"];
+		const stop = () => { root.removeEventListener("load", again, true); for (const t of took) root.removeEventListener(t, stop); };
+		root.addEventListener("load", again, true);
+		for (const t of took) root.addEventListener(t, stop, { passive: true });
+		return () => { cancelAnimationFrame(frame); stop(); };
 	}, [page?.path, at]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	if (!site.pages.length) return <div class="hdocs-app hel-page" ref={ref}><Part draw={(el) => { emptyState(el, "No pages yet. Add one to docs.json."); }} /></div>;
@@ -112,22 +123,24 @@ export default function Docs({ api, site, route, go, format, components: extra, 
 	const jump = (id) => open(page.path, id);
 	return (
 		<DocsContext.Provider value={ctx}>
-			<div class={`hdocs-app is-${format} ${compact ? "is-folded" : "is-wide"}${one ? " is-layout-b" : ""}`} ref={ref}>
-				{(compact || !one) && <TopBar site={site} tab={tab} compact={compact} short={format !== "full"} tools={tools} news={button} open={open} search={search} contents={contents} onContents={() => setContents((v) => !v)} />}
-				<div class="hel-page hdocs-layout">
-					{compact
-						? contents && <Sidebar site={site} tab={tab} whole marked={news?.paths} active={listing ? null : page?.path ?? null} open={open} onClose={() => setContents(false)} />
-						: (one || page) && <Sidebar site={site} tab={tab} whole={one} head={one} tools={tools} news={one ? button : null} marked={news?.paths} search={search} active={q || listing ? null : page?.path ?? null} open={open} />}
-					{onPage === "fold" && <Outline key={page.path} page={page} at={at} mode="fold" onSelect={jump} />}
-					{q ? <Results site={site} q={q} open={open} box={search} /> : listing ? <News news={news} open={open} /> : (
-						<article class="hdocs-page">
-							{page && <Crumbs site={site} path={page.path} open={open} />}
-							{page ? <Page key={page.path} page={page} components={all} /> : <Missing first={site.pages[0]} open={open} unknown={unknown} />}
-							{page && <Pager site={site} path={page.path} open={open} />}
-							{page && <Backlinks site={site} page={page} open={open} />}
-						</article>
-					)}
-					{onPage && onPage !== "fold" && <Outline key={page.path} page={page} at={at} mode={onPage} onSelect={jump} />}
+			<div class={boxed ? "hdocs-window" : "hel-contents"}>
+				<div class={`hdocs-app is-${format} ${compact ? "is-folded" : "is-wide"}${one ? " is-layout-b" : ""}`} ref={ref}>
+					{(compact || !one) && <TopBar site={site} tab={tab} compact={compact} short={format !== "full"} tools={tools} news={button} open={open} search={search} contents={contents} onContents={() => setContents((v) => !v)} />}
+					<div class="hel-page hdocs-layout">
+						{compact
+							? contents && <Sidebar site={site} tab={tab} whole marked={news?.paths} active={listing ? null : page?.path ?? null} open={open} onClose={() => setContents(false)} />
+							: (one || page) && <Sidebar site={site} tab={tab} whole={one} head={one} tools={tools} news={one ? button : null} marked={news?.paths} search={search} active={q || listing ? null : page?.path ?? null} open={open} />}
+						{onPage === "fold" && <Outline key={page.path} page={page} at={at} mode="fold" onSelect={jump} />}
+						{q ? <Results site={site} q={q} open={open} box={search} /> : listing ? <News news={news} open={open} /> : (
+							<article class="hdocs-page">
+								{page && <Crumbs site={site} path={page.path} open={open} />}
+								{page ? <Page key={page.path} page={page} components={all} /> : <Missing first={site.pages[0]} open={open} unknown={unknown} />}
+								{page && <Pager site={site} path={page.path} open={open} />}
+								{page && <Backlinks site={site} page={page} open={open} />}
+							</article>
+						)}
+						{onPage && onPage !== "fold" && <Outline key={page.path} page={page} at={at} mode={onPage} onSelect={jump} />}
+					</div>
 				</div>
 			</div>
 		</DocsContext.Provider>

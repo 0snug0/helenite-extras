@@ -126,6 +126,8 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		secrets: { status: async () => ({}), prompt: unavailable, import: unavailable },
 		view: {
 			params: routeOf(),
+			/** The address of a route: only the web has one. */
+			url: urlOf,
 			placement: "tab",
 			web: true,
 			page(params, { replace = false } = {}) {
