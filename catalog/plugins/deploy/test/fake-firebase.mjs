@@ -33,10 +33,6 @@ function command() {
   const has = (list, name) => list.some((x) => x.name.endsWith(`/${name}`));
   switch (cmd) {
     case 'firestore:databases:list': return answer(p.databases.map((d) => ({ name: d.name, freeTier: d.freeTier })));
-    case 'firestore:databases:create':
-      if (has(p.databases, args[1])) refuse('Database already exists');
-      p.databases.push({ name: `${full}/databases/${args[1]}`, freeTier: !p.databases.length, location: flag('--location') });
-      break;
     case 'firestore:databases:delete':
       p.databases = p.databases.filter((d) => !d.name.endsWith(`/${args[1]}`));
       for (const k of Object.keys(p.docs)) if (k.includes(`/databases/${args[1]}/`)) delete p.docs[k];
@@ -57,8 +53,14 @@ function command() {
 function deploy(p) {
   const config = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
   const only = flag('--only');
+  // As a real project does in its first minutes.
+  if (p.settling > 0) p.settling--, save(st), refuse('Caller does not have required permission. Propagation of the new permission may take a few minutes.');
   if (only === 'auth') p.google = config.auth.providers.googleSignIn;
-  else if (only === 'firestore:rules') for (const f of config.firestore) p.databases.find((d) => d.name.endsWith(`/${f.database}`)).rules = fs.readFileSync(f.rules, 'utf8');
+  else if (only === 'firestore:rules') for (const f of config.firestore) {
+    const name = `projects/${flag('--project')}/databases/${f.database}`;
+    if (!p.databases.some((d) => d.name === name)) p.databases.push({ name, freeTier: !p.databases.length, location: f.location });
+    p.databases.find((d) => d.name === name).rules = fs.readFileSync(f.rules, 'utf8');
+  }
   else if (only === 'hosting') {
     const site = p.sites.find((s) => s.name.endsWith(`/${config.hosting.site}`));
     if (!site) refuse('no such site');
@@ -71,7 +73,7 @@ function deploy(p) {
 }
 
 function empty() {
-  return { databases: [], sites: [], apps: [], docs: {}, google: null };
+  return { settling: 2, databases: [], sites: [], apps: [], docs: {}, google: null };
 }
 
 function mcp() {
