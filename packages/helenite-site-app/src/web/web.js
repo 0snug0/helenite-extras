@@ -107,7 +107,7 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		const params = Object.fromEntries(new URLSearchParams(win.location.search));
 		const page = pageOfPath(win.location.pathname);
 		// A section in the address ("/features/#run") is the route's `at`.
-		const at = decoded(win.location.hash.slice(1));
+		const at = decoded((win.location.hash ?? "").slice(1));
 		const route = at && !params.at ? { ...params, at } : params;
 		return page ? { ...route, page } : route;
 	};
