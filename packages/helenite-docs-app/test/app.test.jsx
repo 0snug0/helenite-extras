@@ -264,11 +264,45 @@ describe("Search", () => {
 		const { tab } = await open({ params: { page: "write/markdown" } });
 		await type("kanbann zzz");
 		expect(tab.current).toEqual({ page: "write/markdown", q: "kanbann:20zzz" });
-		expect(root.querySelector(".hdocs-results .hel-empty").textContent).toBe("No pages match “kanbann zzz”.");
+		expect(root.querySelector(".hdocs-results .hel-empty").textContent).toBe("No pages match “kanbann zzz”. Try fewer words.");
 		expect(root.querySelector(".hdocs-count")).toBeNull();
 		await type("");
 		expect(tab.current).toEqual({ page: "write/markdown" });
 		expect(title()).toBe("Basic formatting");
+	});
+
+	it("by keyboard: Down and Up walk the rows, Enter in the box opens the first", async () => {
+		const { tab } = await open();
+		const key = async (el, k) => { el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })); await flush(); };
+		const rows = () => [...root.querySelectorAll(".hdocs-results .hel-list-row")];
+		await type("dark mode");
+		expect(rows()[0].classList.contains("is-active")).toBe(true);
+		expect(rows()[0].querySelector(".suggestion-highlight")).not.toBeNull();
+		searchBox().focus();
+		await key(searchBox(), "ArrowDown");
+		expect(document.activeElement).toBe(rows()[0]);
+		await key(rows()[0], "ArrowDown");
+		expect(document.activeElement).toBe(rows()[1]);
+		expect(rows()[1].classList.contains("is-active")).toBe(true);
+		await key(rows()[1], "ArrowUp");
+		await key(rows()[0], "ArrowUp");
+		expect(document.activeElement).toBe(searchBox());
+		await key(searchBox(), "Enter");
+		expect(title()).toBe("Appearance");
+		await tab.back();
+		expect(root.querySelector(".hdocs-count").textContent).toContain("dark mode");
+	});
+
+	it("Enter before the results are drawn still opens the first, and Back returns to them", async () => {
+		const { tab } = await open();
+		searchBox().value = "shortcut";
+		searchBox().dispatchEvent(new Event("input", { bubbles: true }));
+		searchBox().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+		await new Promise((r) => setTimeout(r, 300));
+		await flush();
+		expect(title()).toBe("Hotkeys");
+		await tab.back();
+		expect(root.querySelector(".hdocs-count").textContent).toContain("shortcut");
 	});
 
 	it("opens on a search from a deep link", async () => {

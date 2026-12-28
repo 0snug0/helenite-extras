@@ -39,6 +39,7 @@
 
 /* Search results and "Linked from": rows of the design system; only the count line and the gaps are ours. */
 .hdocs-count { color: var(--text-muted); font-size: var(--font-ui-small); margin: 0 0 var(--size-4-2); }
+.hdocs-results .suggestion-highlight { background-color: var(--text-highlight-bg); color: inherit; }
 .hdocs-backlinks { margin-top: var(--size-4-4); }
 
 .hdocs-desc { color: var(--text-muted); margin-top: 0; }
