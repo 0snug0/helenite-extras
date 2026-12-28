@@ -8,4 +8,6 @@ A pane in the right side bar with what points at the note you are in. Open it wi
 
 The pane keeps the last note while a tab without one is in front.
 
+## Development
+
 `src/tickets.ts` matches tickets and `src/links.ts` makes the rows; both are pure and tested. `src/queue.ts` reads the Work queue plugin, `src/collect.ts` gathers, `src/view.ts` draws.

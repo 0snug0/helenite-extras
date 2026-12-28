@@ -1,6 +1,6 @@
 // Community Hub: the registry's list, and a screen per entry. The screen is the route (`page=entry&id=…`), so the tab's
 // Back and Forward walk them and a note or the website can link to one. The list stays mounted while an entry shows, so
-// its filters, its text and where it was scrolled to are there on the way back.
+// its filters, sort, text and where it was scrolled to are there on the way back.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { setBridge } from "@helenite/ui-kit";
 import { load } from "./data.js";
@@ -27,7 +27,7 @@ export default function App() {
 	}, [api, attempt]);
 	const retry = useCallback(() => setAttempt((n) => n + 1), []);
 
-	const [filters, setFilters] = useState({ q: "", kind: "all", category: "", badge: "" });
+	const [filters, setFilters] = useState({ q: "", kind: "all", category: "", badge: "", sort: "new", cleared: 0 });
 	const change = useCallback((patch) => setFilters((f) => ({ ...f, ...patch })), []);
 
 	const root = useRef(null);

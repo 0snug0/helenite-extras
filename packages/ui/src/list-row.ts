@@ -1,6 +1,7 @@
 import { chip, countBadge, type CountBadgeOptions } from "./badges";
 import { button } from "./button";
 import { renderIcon } from "./icons";
+import { drawMatches } from "./matches";
 import { openMenu, type MenuItemSpec } from "./menu";
 import { badge, make, statusDot, type Tone } from "./states";
 
@@ -83,6 +84,8 @@ export interface ListRowOptions {
   meta?: string;
   /** A second, faint line under the title (details). Gives the row two lines. */
   sub?: string;
+  /** The parts of `sub` to mark as matches: [start, end) pairs, in order, as `ui.omnibox` rows take them. */
+  subMatches?: [number, number][];
   /**
    * The most lines `sub` may take (default 1); more text ends in an ellipsis. Above 1 the picture or icon stands at
    * the top beside the title and `sub` is muted, to be read. A row with `actions` always keeps room for them.
@@ -167,7 +170,7 @@ export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement 
   if (o.dot && (o.sub || chips.length)) row.classList.add("has-dot");
   if (o.sub) {
     row.classList.add("has-sub");
-    make(row, "div", ["hel-list-row-sub"], o.sub);
+    drawMatches(make(row, "div", ["hel-list-row-sub"]), o.sub, o.subMatches ?? []);
     const lines = Math.floor(o.subLines ?? 1);
     if (lines > 1) {
       row.classList.add("has-sub-lines");

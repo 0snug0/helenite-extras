@@ -33,9 +33,28 @@ function Features({ children }) {
 	return <Part draw={(el) => columnGrid(el, { min: 200 })}>{children}</Part>;
 }
 
-/** `<Feature icon title>`: a `ui.card` with a Lucide icon and the text as its body. */
-function Feature({ icon, title, children }) {
-	return <Part draw={(el) => card(el, { title, icon }).body} deps={[icon, title]}><div class="hsite-text">{children}</div></Part>;
+/**
+ * `<Feature icon title href label>`: a `ui.card` with a Lucide icon and the text as its body. With `href`, an icon
+ * button at the end of the title line follows it; `label` is its tooltip ("Read about <title>" unless given).
+ */
+function Feature({ icon, title, href, label, children }) {
+	const site = useContext(SiteContext);
+	return (
+		<Part draw={(el) => {
+			const c = card(el, { title, icon });
+			if (href) {
+				const tip = label ?? `Read about ${title}`;
+				const b = button(c.head, { icon: "arrow-up-right", label: tip, variant: "icon", onClick: () => site.follow(href) });
+				b.el.title = tip;
+				b.el.classList.add("hsite-open");
+				const to = site.hrefOf(href);
+				if (to) b.el.dataset.href = to;
+			}
+			return c.body;
+		}} deps={[icon, title, href, label, site]}>
+			<div class="hsite-text">{children}</div>
+		</Part>
+	);
 }
 
 /** `<Faq title>`: a heading ("Questions" unless given) and the questions under it. */

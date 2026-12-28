@@ -16,4 +16,6 @@ Bold, italic and links while you write a note.
 - **Insert link** uses the web address you copied, if the clipboard holds one and nothing else. The clipboard is read only when you run it. A selected web address becomes the link's address.
 - One undo takes back one press. In Reading view the commands do nothing.
 
+## Development
+
 `src/inline.ts`, `src/link.ts` and `src/checklist.ts` are pure and tested: text and selections in, changes and new selections out.

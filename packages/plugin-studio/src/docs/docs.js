@@ -2214,6 +2214,9 @@ export const GUIDES = [
 						"text": "Each entry is `{ id, text, level }` (`level` 1 is the default; 2 sits under it, and so on). `active` marks the entry the reader is at, with a bar on the rail in the panel and a longer, darker tick; `setActive(id)` moves it and scrolls a long list to keep it in view. `onSelect(id)` runs when an entry is chosen; scrolling the page is yours. Other options: `title` (\"Contents\"; also its accessible name), `collapsed` (starts folded), `empty` (the line shown with no entries) and `onCollapse` (with it, the head asks and waits for your `setCollapsed`, as `ui.disclosure`'s `onToggle` does). The handle has `el`, `setItems`, `setActive`, `setVariant` and `setCollapsed`."
 					},
 					{
+						"text": "`dot: { label, tone }` on an entry draws a status dot after its text, such as for a page with something new; `label` is read out with the entry, and `tone` defaults to `accent`."
+					},
+					{
 						"text": "An entry with `group: true` is a group row: it has a chevron and folds the deeper entries that follow it, up to the next entry at its own level or above. Choosing it folds or unfolds (so do the left and right arrow keys) and does not call `onSelect`. `collapsedGroups` lists the ids of the groups that start folded, and `onGroupToggle(id, collapsed)` runs after the reader folds or unfolds one, so you can keep the state; `setCollapsedGroups(ids)` sets it later. The group holding the active entry is always open. The `ticks` variant folds nothing: its list shows every entry and a group row is a plain label."
 					},
 					{
@@ -2361,11 +2364,11 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"code": "const today = ui.listGroup(paneEl, { title: 'Today', count: 3, collapsed: false, onToggle: (c) => remember(c) });\nui.listRow(today.body, {\n  title: 'Fix the build', meta: '2m', active: true,\n  dot: { tone: 'warning', label: 'Waiting for you', pulse: true },\n  actions: [{ icon: 'play', label: 'Resume', onClick: resume }],\n  onClick: (e) => open(e),\n  menu: () => [{ title: 'Rename', onClick: rename }, 'separator', { title: 'Delete', danger: true, onClick: del }],\n});\nui.listRow(today.body, {\n  title: 'Keep the sidebar width', sub: '#42 · ana · main', tag: 'Draft',\n  status: { text: 'Failing', tone: 'danger', title: '1 of 4 checks failed' },\n  chips: ['bug', { text: 'urgent', tone: 'danger' }],\n});\nconst person = ui.listRow(today.body, { title: 'Ada Lovelace', sub: 'Engineer', picture: { icon: 'user' } });\nloadPortrait().then((url) => person.setPicture(url));\nui.listRow(today.body, { title: 'Old Maren', sub: description, subLines: 3, tooltip: `Old Maren. ${description}`, picture: { icon: 'image' } });\nui.emptyState(paneEl, 'No open chats.', { variant: 'pane' });",
+						"code": "const today = ui.listGroup(paneEl, { title: 'Today', count: 3, collapsed: false, onToggle: (c) => remember(c) });\nui.listRow(today.body, {\n  title: 'Fix the build', meta: '2m', active: true,\n  dot: { tone: 'warning', label: 'Waiting for you', pulse: true },\n  actions: [{ icon: 'play', label: 'Resume', onClick: resume }],\n  onClick: (e) => open(e),\n  menu: () => [{ title: 'Rename', onClick: rename }, 'separator', { title: 'Delete', danger: true, onClick: del }],\n});\nui.listRow(today.body, {\n  title: 'Keep the sidebar width', sub: '#42 · ana · main', tag: 'Draft',\n  status: { text: 'Failing', tone: 'danger', title: '1 of 4 checks failed' },\n  chips: ['bug', { text: 'urgent', tone: 'danger' }],\n});\nconst person = ui.listRow(today.body, { title: 'Ada Lovelace', sub: 'Engineer', picture: { icon: 'user' } });\nloadPortrait().then((url) => person.setPicture(url));\nui.listRow(today.body, { title: 'Appearance', sub: 'Pick a light or dark base', subMatches: [[16, 20]] });\nui.listRow(today.body, { title: 'Old Maren', sub: description, subLines: 3, tooltip: `Old Maren. ${description}`, picture: { icon: 'image' } });\nui.emptyState(paneEl, 'No open chats.', { variant: 'pane' });",
 						"lang": "ts"
 					},
 					{
-						"text": "Rows for a sidebar pane list. A row has a title and optionally an `icon` (with `iconTone` — `'accent'`, `'success'`, `'warning'` or `'danger'` — `spin: true` for a running state, and `iconLabel` to give it `role=\"img\"` and an accessible name) or in its place a small square `picture` (`{ url?, icon }`: the picture cropped from the top, else `icon` on a quiet background, also when it does not load; it is decoration, hidden from screen readers; when it arrives after the row is drawn, call the row's `setPicture(url)`, which leaves the row in place), a status `dot`, a `tag`, a toned `status` badge with words (`{ text, tone, title }`; `title` is the tooltip), a line of tag `chips` under the row (strings or `{ text, tone, title }`; they share one line, and five or more show three and a \"+N\" naming the rest in its tooltip), a count `badge` (`{ count, ...countBadge options }`, before the meta), faint `meta` text (at most half the row; a longer one ends in an ellipsis, so put what matters first), a faint second line `sub` (the row's two-line form; see `ui.densityAction`; `subLines`, such as 3, lets it wrap to at most that many lines before an ellipsis, muted so it is read, with the picture or icon at the top beside the title) and icon `actions` (shown on hover, focus, or when the row is `active`, and never over text: a two-line row's second line shortens to make room; an action's `id` becomes its `data-action`). The row's hover text is its title, or `tooltip`: pass the whole text there when `sub` may be cut. A row with several `sub` lines always keeps room for its `actions`, beside the first line. With `onClick` the row can be focused and Enter runs it. `menu` is built fresh on each right-click and opens like `ui.menu`. `obsidianClass: 'tree-item'` also gives the row Obsidian's file-tree classes (`tree-item-self nav-file-title`), so a theme's file-tree look applies; `'nav-file-title'` gives only the `nav-file-*` ones, in a `nav-file` wrapper as Obsidian draws a file row. `listRow` returns the row (a `ListRowElement`)."
+						"text": "Rows for a sidebar pane list. A row has a title and optionally an `icon` (with `iconTone` — `'accent'`, `'success'`, `'warning'` or `'danger'` — `spin: true` for a running state, and `iconLabel` to give it `role=\"img\"` and an accessible name) or in its place a small square `picture` (`{ url?, icon }`: the picture cropped from the top, else `icon` on a quiet background, also when it does not load; it is decoration, hidden from screen readers; when it arrives after the row is drawn, call the row's `setPicture(url)`, which leaves the row in place), a status `dot`, a `tag`, a toned `status` badge with words (`{ text, tone, title }`; `title` is the tooltip), a line of tag `chips` under the row (strings or `{ text, tone, title }`; they share one line, and five or more show three and a \"+N\" naming the rest in its tooltip), a count `badge` (`{ count, ...countBadge options }`, before the meta), faint `meta` text (at most half the row; a longer one ends in an ellipsis, so put what matters first), a faint second line `sub` (the row's two-line form; see `ui.densityAction`; `subLines`, such as 3, lets it wrap to at most that many lines before an ellipsis, muted so it is read, with the picture or icon at the top beside the title) `subMatches` (the `[start, end)` pairs of `sub` to mark as matches, as `ui.omnibox` rows take them) and icon `actions` (shown on hover, focus, or when the row is `active`, and never over text: a two-line row's second line shortens to make room; an action's `id` becomes its `data-action`). The row's hover text is its title, or `tooltip`: pass the whole text there when `sub` may be cut. A row with several `sub` lines always keeps room for its `actions`, beside the first line. With `onClick` the row can be focused and Enter runs it. `menu` is built fresh on each right-click and opens like `ui.menu`. `obsidianClass: 'tree-item'` also gives the row Obsidian's file-tree classes (`tree-item-self nav-file-title`), so a theme's file-tree look applies; `'nav-file-title'` gives only the `nav-file-*` ones, in a `nav-file` wrapper as Obsidian draws a file row. `listRow` returns the row (a `ListRowElement`)."
 					},
 					{
 						"text": "`listGroup` is a collapsible group: a header with a chevron, the title and an optional `count`, and a `body` to put the rows in. Clicking the header (or Enter) toggles it and calls `onToggle` with the new state. Use `emptyState` with `variant: 'pane'` when a pane has no rows."
@@ -2386,6 +2389,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "pane-header",
 						"title": "Pane header"
+					},
+					{
+						"kind": "section",
+						"id": "omnibox",
+						"title": "Address bar"
 					},
 					{
 						"kind": "section",
@@ -5640,7 +5648,8 @@ export const GUIDES = [
 						"list": [
 							"Publish a GitHub release of your repository with the files attached: `manifest.json` and `main.js` (and `styles.css`) for a plugin, `manifest.json` and `theme.css` for a theme, `app.md`, `view.js` and `view.css` for a project app. The Hub reads the latest release.",
 							"Build the project: the checks read the built files.",
-							"Add a license file, and declare `permissions` for a plugin that needs only a few."
+							"Add a license file, and declare `permissions` for a plugin that needs only a few.",
+							"Write a `README.md` at the top of the repository that says how to use the item: the Hub shows it (below)."
 						]
 					}
 				],
@@ -5693,7 +5702,49 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "An entry's screen has two cards. The scan works out every row from the release's files and from GitHub: none of it is typed into the entry file, there is no score, and installs are not shown because nothing counts them. A row the scan could not work out says \"Not checked\"."
+						"text": "An entry's screen has up to four cards. The first two are left out when there is nothing to show in them."
+					},
+					{
+						"text": "**How to use it** is the item's `README.md`: at the release's tag for a repository of its own, beside the source for an item in helenite-extras. `index.json` holds it as `readme`, at most 8,000 characters. The Hub never draws it as HTML (`packages/community-hub/src/readme.js`):"
+					},
+					{
+						"table": {
+							"head": [
+								"In the README",
+								"On the Hub"
+							],
+							"rows": [
+								[
+									"Headings, paragraphs, lists, bold, inline code, code blocks, `https` links",
+									"Drawn"
+								],
+								[
+									"A table",
+									"A list with a line per row"
+								],
+								[
+									"The first title, and all under a **Development** heading",
+									"Left out. Put notes for programmers under that heading"
+								],
+								[
+									"Pictures, HTML tags and comments",
+									"Left out. The words between tags stay"
+								],
+								[
+									"Any other link (`http`, `javascript:`, another file)",
+									"Its words"
+								]
+							]
+						}
+					},
+					{
+						"text": "A long README stops before its second heading, and **Show more** opens the rest."
+					},
+					{
+						"text": "**Versions** is newest first, five until **Show more**. An item with its own repository lists its GitHub releases and their notes. One in helenite-extras lists the commits that changed `version` in its `manifest.json` or `app.md`, with the commit's title less its ticket and pull request numbers: so the title of a pull request that raises a version is what people read."
+					},
+					{
+						"text": "**Security** and **Health** follow. The scan works out every row from the release's files and from GitHub: none of it is typed into the entry file, there is no score, and installs are not shown because nothing counts them. A row the scan could not work out says \"Not checked\"."
 					},
 					{
 						"table": {
@@ -7567,7 +7618,7 @@ export const EXAMPLES = [
 		"title": "ui.listRow, ui.listGroup",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "const today = ui.listGroup(paneEl, { title: 'Today', count: 3, collapsed: false, onToggle: (c) => remember(c) });\nui.listRow(today.body, {\n  title: 'Fix the build', meta: '2m', active: true,\n  dot: { tone: 'warning', label: 'Waiting for you', pulse: true },\n  actions: [{ icon: 'play', label: 'Resume', onClick: resume }],\n  onClick: (e) => open(e),\n  menu: () => [{ title: 'Rename', onClick: rename }, 'separator', { title: 'Delete', danger: true, onClick: del }],\n});\nui.listRow(today.body, {\n  title: 'Keep the sidebar width', sub: '#42 · ana · main', tag: 'Draft',\n  status: { text: 'Failing', tone: 'danger', title: '1 of 4 checks failed' },\n  chips: ['bug', { text: 'urgent', tone: 'danger' }],\n});\nconst person = ui.listRow(today.body, { title: 'Ada Lovelace', sub: 'Engineer', picture: { icon: 'user' } });\nloadPortrait().then((url) => person.setPicture(url));\nui.listRow(today.body, { title: 'Old Maren', sub: description, subLines: 3, tooltip: `Old Maren. ${description}`, picture: { icon: 'image' } });\nui.emptyState(paneEl, 'No open chats.', { variant: 'pane' });",
+		"code": "const today = ui.listGroup(paneEl, { title: 'Today', count: 3, collapsed: false, onToggle: (c) => remember(c) });\nui.listRow(today.body, {\n  title: 'Fix the build', meta: '2m', active: true,\n  dot: { tone: 'warning', label: 'Waiting for you', pulse: true },\n  actions: [{ icon: 'play', label: 'Resume', onClick: resume }],\n  onClick: (e) => open(e),\n  menu: () => [{ title: 'Rename', onClick: rename }, 'separator', { title: 'Delete', danger: true, onClick: del }],\n});\nui.listRow(today.body, {\n  title: 'Keep the sidebar width', sub: '#42 · ana · main', tag: 'Draft',\n  status: { text: 'Failing', tone: 'danger', title: '1 of 4 checks failed' },\n  chips: ['bug', { text: 'urgent', tone: 'danger' }],\n});\nconst person = ui.listRow(today.body, { title: 'Ada Lovelace', sub: 'Engineer', picture: { icon: 'user' } });\nloadPortrait().then((url) => person.setPicture(url));\nui.listRow(today.body, { title: 'Appearance', sub: 'Pick a light or dark base', subMatches: [[16, 20]] });\nui.listRow(today.body, { title: 'Old Maren', sub: description, subLines: 3, tooltip: `Old Maren. ${description}`, picture: { icon: 'image' } });\nui.emptyState(paneEl, 'No open chats.', { variant: 'pane' });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-listrow-ui-listgroup",
@@ -7589,7 +7640,7 @@ export const EXAMPLES = [
 		"title": "ui.listRow, ui.listGroup",
 		"kind": "app",
 		"lang": "js",
-		"code": "import { listGroup, listRow, emptyState } from \"./ui-kit.js\";\n\nconst today = listGroup(paneEl, { title: 'Today', count: 3, collapsed: false, onToggle: (c) => remember(c) });\nlistRow(today.body, {\n  title: 'Fix the build', meta: '2m', active: true,\n  dot: { tone: 'warning', label: 'Waiting for you', pulse: true },\n  actions: [{ icon: 'play', label: 'Resume', onClick: resume }],\n  onClick: (e) => open(e),\n  menu: () => [{ title: 'Rename', onClick: rename }, 'separator', { title: 'Delete', danger: true, onClick: del }],\n});\nlistRow(today.body, {\n  title: 'Keep the sidebar width', sub: '#42 · ana · main', tag: 'Draft',\n  status: { text: 'Failing', tone: 'danger', title: '1 of 4 checks failed' },\n  chips: ['bug', { text: 'urgent', tone: 'danger' }],\n});\nconst person = listRow(today.body, { title: 'Ada Lovelace', sub: 'Engineer', picture: { icon: 'user' } });\nloadPortrait().then((url) => person.setPicture(url));\nlistRow(today.body, { title: 'Old Maren', sub: description, subLines: 3, tooltip: `Old Maren. ${description}`, picture: { icon: 'image' } });\nemptyState(paneEl, 'No open chats.', { variant: 'pane' });",
+		"code": "import { listGroup, listRow, emptyState } from \"./ui-kit.js\";\n\nconst today = listGroup(paneEl, { title: 'Today', count: 3, collapsed: false, onToggle: (c) => remember(c) });\nlistRow(today.body, {\n  title: 'Fix the build', meta: '2m', active: true,\n  dot: { tone: 'warning', label: 'Waiting for you', pulse: true },\n  actions: [{ icon: 'play', label: 'Resume', onClick: resume }],\n  onClick: (e) => open(e),\n  menu: () => [{ title: 'Rename', onClick: rename }, 'separator', { title: 'Delete', danger: true, onClick: del }],\n});\nlistRow(today.body, {\n  title: 'Keep the sidebar width', sub: '#42 · ana · main', tag: 'Draft',\n  status: { text: 'Failing', tone: 'danger', title: '1 of 4 checks failed' },\n  chips: ['bug', { text: 'urgent', tone: 'danger' }],\n});\nconst person = listRow(today.body, { title: 'Ada Lovelace', sub: 'Engineer', picture: { icon: 'user' } });\nloadPortrait().then((url) => person.setPicture(url));\nlistRow(today.body, { title: 'Appearance', sub: 'Pick a light or dark base', subMatches: [[16, 20]] });\nlistRow(today.body, { title: 'Old Maren', sub: description, subLines: 3, tooltip: `Old Maren. ${description}`, picture: { icon: 'image' } });\nemptyState(paneEl, 'No open chats.', { variant: 'pane' });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-listrow-ui-listgroup",

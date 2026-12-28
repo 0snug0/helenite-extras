@@ -36,6 +36,6 @@ There are no comment icons on the project itself, on a worktree without a ticket
 
 A session's details compare the same way but leave out new files that were never added to git, so the count here can be higher.
 
-## Where things are
+## Development
 
 `src/copies.ts` lists the copies, `src/changes.ts` reads the files and one file's lines with git, `src/lines.ts` turns git's output into the lines `ui.diff` draws, `src/view.ts` draws, `src/comments.ts` finds a comment's line, writes the message and keeps what is not sent (in the plugin's `data.json`, by worktree), and `src/notes.ts` draws the comments of one file. Running git, listing worktrees and reading tickets come from the Worktrees plugin (`../worktrees/src`) and are built into this one. A file's lines are read only when it is opened, and 200 files are drawn at a time. The tests make real repositories in a temporary folder.

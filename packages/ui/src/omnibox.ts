@@ -1,3 +1,4 @@
+import { drawMatches } from "./matches";
 import { renderIcon } from "./icons";
 import { chip } from "./badges";
 import { button } from "./button";
@@ -94,20 +95,6 @@ export interface OmniboxHandle<R extends OmniboxRow = OmniboxRow> {
 }
 
 let omniboxCounter = 0;
-
-/** Writes `text` into `el`, the matched parts in the suggestion lists' `suggestion-highlight`. */
-function drawMatches(el: HTMLElement, text: string, matches: [number, number][]): void {
-  let at = 0;
-  for (const [from, to] of matches) {
-    const start = Math.max(from, at);
-    const end = Math.min(to, text.length);
-    if (end <= start) continue;
-    el.append(text.slice(at, start));
-    make(el, "span", ["suggestion-highlight"], text.slice(start, end));
-    at = end;
-  }
-  el.append(text.slice(at));
-}
 
 /**
  * A browser address bar: at rest it shows an icon and a location; a click turns it into a text box with grouped results

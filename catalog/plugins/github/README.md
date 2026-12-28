@@ -37,7 +37,7 @@ Each overridable row says whether it is "Override for this vault." or "Global de
 - The `github-widget` view (command "Add the GitHub widget to the side panel") shows small, medium or large by its height.
 - A `github-widget` code block in a note takes `size:`, `repo:` and `state:` lines. A click opens the full view.
 
-## Develop
+## Development
 
 ```sh
 npm install

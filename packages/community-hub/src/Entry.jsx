@@ -1,4 +1,4 @@
-// One entry's screen: what it may do (Security) and how it is kept (Health), a row per signal. A signal the scan could
+// One entry's screen: how to use it (its README) and what each version changed, then what it may do (Security) and how it is kept (Health), a row per signal. A signal the scan could
 // not work out says "Not checked". There is no score, and no install count.
 import { useState } from "preact/hooks";
 import { badge, button, callout, card, copyText, emptyState, errorState, keyValue, listRow, loadingState, openUrl, toolbar } from "@helenite/ui-kit";
@@ -6,6 +6,10 @@ import { LEVELS } from "@helenite/registry/words";
 import { BADGES, canOpenListing, installText, linkTo, openListing, screenshotsOf, sourceOf } from "./data.js";
 import { NOT_CHECKED, agoText, asksText, checksText, dayText, dependencyText, heleniteText, networkText, ruleName, sizeText } from "./format.js";
 import { Kit } from "./kit.jsx";
+import { drawReadme, parse } from "./readme.js";
+
+/** Versions shown before "Show more", so a long history does not push Security off the page. */
+const VERSIONS = 5;
 
 const add = (parent, tag, cls, text) => {
 	const el = parent.appendChild(parent.ownerDocument.createElement(tag));
@@ -72,14 +76,41 @@ function upkeep(el, e) {
 	]);
 }
 
+/** `draw` fills a part that is hidden until "Show more" is clicked. */
+function showMore(body, draw) {
+	const rest = add(body, "div");
+	rest.hidden = true;
+	draw(rest);
+	const toggle = button(body, {
+		text: "Show more",
+		onClick: () => {
+			rest.hidden = !rest.hidden;
+			toggle.setText(rest.hidden ? "Show more" : "Show less");
+			toggle.el.setAttribute("aria-expanded", String(!rest.hidden));
+			// Folding a long text would leave the reader far below it.
+			if (rest.hidden) toggle.el.scrollIntoView?.({ block: "nearest" });
+		},
+	});
+	toggle.el.setAttribute("aria-expanded", "false");
+}
+
+function howTo(el, e) {
+	const { shown, more } = parse(e.readme);
+	if (!shown.length) return;
+	const body = add(card(el, { title: "How to use it" }).body, "div", "ch-read");
+	drawReadme(body, shown);
+	if (more.length) showMore(body, (rest) => drawReadme(rest, more));
+}
+
 function versions(el, e) {
-	if (e.changelog.length) {
-		const body = card(el, { title: "Versions" }).body;
-		for (const c of e.changelog) {
-			const row = listRow(body, { title: String(c.version), meta: dayText(c.date), sub: c.notes || undefined });
-			if (c.notes) row.title = c.notes;
-		}
-	}
+	if (!e.changelog.length) return;
+	const body = add(card(el, { title: "Versions" }).body, "div");
+	const draw = (parent, list) => {
+		for (const c of list) listRow(parent, { title: String(c.version), meta: dayText(c.date), sub: c.notes || undefined, subLines: 2, tooltip: c.notes || undefined });
+	};
+	draw(body, e.changelog.slice(0, VERSIONS));
+	const older = e.changelog.slice(VERSIONS);
+	if (older.length) showMore(body, (rest) => draw(rest, older));
 }
 
 export function drawEntry(el, e, api, install) {
@@ -90,9 +121,10 @@ export function drawEntry(el, e, api, install) {
 	}
 	if (!e.deprecated && !install) callout(el, { text: installText(e) });
 	screenshots(el, e, api);
+	howTo(el, e);
+	versions(el, e);
 	security(el, e);
 	upkeep(el, e);
-	versions(el, e);
 }
 
 export default function Entry({ data, id, api, retry }) {

@@ -17,4 +17,6 @@ In Reading view, point at an open checklist line, or reach it with Tab, and a bu
 
 It needs Helenite's **Work queue** plugin; with it off, ids are plain text and there are no buttons. Neither shows while you edit (Live Preview), or inside a ticket's own text and docs.
 
+## Development
+
 `src/find.ts` finds ids in text (pure, tested), `src/mark.ts` draws and updates the links in rendered notes (tested), `src/queue.ts` reads the Work queue plugin. `src/tasks.ts` reads checklist lines and writes the ids (pure, tested), `src/checklist.ts` draws the buttons and handles a press (tested), `src/ticket.ts` opens New ticket.

@@ -8,6 +8,7 @@
 // docs.json: Mintlify's `navigation.tabs[].groups[].pages` (or `navigation.groups` / `navigation.pages` without tabs).
 // A tab may add `short`, a name for narrow panes (Mintlify ignores keys it does not know). `colors`, `logo` and `theme`
 // are ignored: the app follows Helenite's theme, light or dark. `redirects` (a moved page) are followed.
+// A page's frontmatter may add `keywords`, one line of other words people search it by (Mintlify's key).
 // Each page also carries the build's index (vite.docs-index.mjs): `headings`, `sections` and `linkedFrom`.
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
@@ -102,7 +103,7 @@ export default function docs({ content = "content", unsupported = "src/docs/unsu
 				const [fm] = frontmatter(readFileSync(found, "utf8"));
 				const { headings, sections, linkedFrom } = index.pages.get(path);
 				lines.push(`import P${i} from ${JSON.stringify(found)};`);
-				pages.push(`{ path: ${JSON.stringify(path)}, title: ${JSON.stringify(fm.title || path.split("/").pop())}, description: ${JSON.stringify(fm.description ?? "")}, headings: ${JSON.stringify(headings)}, sections: ${JSON.stringify(sections)}, linkedFrom: ${JSON.stringify(linkedFrom)}, Content: P${i} }`);
+				pages.push(`{ path: ${JSON.stringify(path)}, title: ${JSON.stringify(fm.title || path.split("/").pop())}, description: ${JSON.stringify(fm.description ?? "")}, keywords: ${JSON.stringify(fm.keywords ?? "")}, headings: ${JSON.stringify(headings)}, sections: ${JSON.stringify(sections)}, linkedFrom: ${JSON.stringify(linkedFrom)}, Content: P${i} }`);
 			});
 			return `${lines.join("\n")}\nexport const navigation = ${JSON.stringify(navigation)};\nexport const redirects = ${JSON.stringify(redirects)};\nexport const pages = [${pages.join(",\n")}];\n`;
 		},

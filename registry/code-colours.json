@@ -4,7 +4,7 @@
   "kind": "plugin",
   "description": "Code in a note gets your theme's colours in Reading view, as it does while you edit. Nothing is loaded from the web.",
   "author": "Helenite",
-  "categories": ["Productivity"],
+  "categories": ["Writing"],
   "path": "catalog/plugins/code-colours/dist",
   "files": [
     "main.js",

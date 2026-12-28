@@ -3,11 +3,15 @@ import { parseRange } from "@helenite/registry/range";
 import { capabilityDetail, capabilityName, ruleName, sortCapabilities } from "@helenite/registry/words";
 export { capabilityDetail, capabilityName, ruleName, sortCapabilities };
 
-/** A row's chips: the kind, up to what fits of what it asks for, then how many warnings (the full-access chip says its own). */
+/**
+ * A row's chips: the kind, up to what fits of what it asks for, then how many warnings (the full-access chip says its
+ * own). An Official item's missing license is this repository's, shared by all of them: only its page says it.
+ */
 export function chipsOf(entry, kinds) {
 	const caps = sortCapabilities(entry.capabilities);
 	const full = caps.some((c) => c.id === "full-access");
-	const warnings = entry.findings.filter((f) => !(full && f.rule === "no-permissions")).length;
+	const said = (f) => (full && f.rule === "no-permissions") || (entry.badge === "official" && f.rule === "no-license");
+	const warnings = entry.findings.filter((f) => !said(f)).length;
 	// Full access covers the rest.
 	const shown = full ? caps.slice(0, 1) : caps.filter((c, i) => caps.findIndex((o) => o.id === c.id) === i).slice(0, warnings ? 2 : 3);
 	return [

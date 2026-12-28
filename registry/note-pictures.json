@@ -4,7 +4,7 @@
   "kind": "plugin",
   "description": "Paste or drop a picture into a note: it is saved in the vault and shown, in Reading view too.",
   "author": "Helenite",
-  "categories": ["Productivity"],
+  "categories": ["Writing"],
   "path": "catalog/plugins/note-pictures/dist",
   "files": [
     "main.js",

@@ -1,6 +1,6 @@
 import { button } from "./button";
 import { renderIcon } from "./icons";
-import { make } from "./states";
+import { make, statusDot, type Tone } from "./states";
 
 /** One entry: `level` 1 is a top heading, 2 sits under it, and so on (default 1). */
 export interface TocItem {
@@ -12,6 +12,8 @@ export interface TocItem {
    * or above. Choosing it folds or unfolds; it does not call `onSelect`.
    */
   group?: boolean;
+  /** A dot after the text, to mark the entry (something new in it). `label` is what a screen reader says; `tone` defaults to `accent`. */
+  dot?: { label: string; tone?: Tone };
 }
 
 /**
@@ -110,6 +112,10 @@ export function toc(parent: HTMLElement, o: TocOptions): TocHandle {
         renderIcon(make(row, "span", ["hel-toc-group-chevron"]), "chevron-down");
       }
       make(row, "span", ["hel-toc-text"], item.text);
+      if (item.dot) {
+        row.classList.add("has-dot");
+        statusDot(row, item.dot.tone ?? "accent", item.dot.label);
+      }
       row.setAttribute("type", "button");
       row.dataset.id = item.id;
       row.style.setProperty("--hel-toc-depth", depth);

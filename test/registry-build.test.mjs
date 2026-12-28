@@ -1,11 +1,13 @@
 // The registry's readers and command: a made-up repository folder, and a made-up GitHub and osv.dev. No network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { MAX_FILE_BYTES } from '../packages/registry/src/index.js';
+import { MAX_FILE_BYTES, MAX_README } from '../packages/registry/src/index.js';
 import { check, report } from '../scripts/registry.mjs';
+import { noteOf, readLocal } from '../scripts/registry/local.mjs';
 
 const manifest = (id) => JSON.stringify({ id, name: id, version: '1.0.0', permissions: [] });
 const lock = JSON.stringify({ packages: { 'node_modules/bad': { version: '1.0.0' }, 'node_modules/fine': { version: '2.0.0' } } });
@@ -135,6 +137,94 @@ test('a path entry is read from the folder, with its lockfile and license; a lin
   rmSync(join(root, 'catalog/plugins/demo/dist/main.js'));
   symlinkSync('/etc/hosts', join(root, 'catalog/plugins/demo/dist/main.js'));
   assert.ok((await check(root, ['demo'], { fetch, now })).index.entries[0].findings.some((f) => f.rule === 'not-a-file'));
+});
+
+test("a path entry's versions are the commits that changed its version, and its README is read", async (t) => {
+  const folder = 'catalog/plugins/demo';
+  const listed = { id: 'demo', path: `${folder}/dist`, files: ['manifest.json', 'main.js'] };
+  const root = repository(t, [listed], { [`${folder}/dist/manifest.json`]: manifest('demo'), [`${folder}/dist/main.js`]: '' });
+  const { fetch } = fakeFetch({});
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=T', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd: root, stdio: 'ignore' });
+  const commit = (title, file, text) => {
+    writeFileSync(join(root, folder, file), text);
+    git('add', '-A');
+    git('commit', '-m', title);
+  };
+  const made = (version, more = {}) => JSON.stringify({ id: 'demo', version, ...more });
+  const scan = async () => (await check(root, ['demo'], { fetch, now })).index.entries[0];
+  git('init');
+  commit('DEMO-1: demo plugin (#1)', 'manifest.json', made('0.1.0'));
+  commit('DEMO-2: a description (#2)', 'manifest.json', made('0.1.0', { description: 'New' }));
+  commit('A broken manifest', 'manifest.json', '{');
+  commit('Mended', 'manifest.json', made('0.1.0'));
+  commit('DEMO-3: say more (#3)', 'README.md', '# Demo\r\n\r\nHow.\r\n');
+  commit('DEMO-4: pick a colour (DEMO-3) (#4)', 'manifest.json', made('0.2.0'));
+  const entry = await scan();
+  assert.deepEqual(entry.changelog.map(({ version, notes }) => [version, notes]), [['0.2.0', 'Pick a colour'], ['0.1.0', 'Demo plugin']]);
+  assert.ok(entry.changelog.every((c) => !Number.isNaN(Date.parse(c.date))));
+  assert.equal(entry.readme, '# Demo\n\nHow.');
+  writeFileSync(join(root, folder, 'README.md'), 'A line.\n'.repeat(2000));
+  const long = (await scan()).readme;
+  assert.ok(long.length <= MAX_README && long.length > MAX_README - 10 && long.endsWith('A line.'));
+  // A link could point anywhere.
+  rmSync(join(root, folder, 'README.md'));
+  symlinkSync('/etc/hosts', join(root, folder, 'README.md'));
+  assert.equal((await scan()).readme, null);
+});
+
+test('a version says what its commit did, without ticket and pull request numbers', () => {
+  assert.equal(noteOf("HELENITEEX-159: comment on lines (#326)"), 'Comment on lines');
+  assert.equal(noteOf('github plugin: read pull requests (HELENITEEX-27) (#187)'), 'github plugin: read pull requests');
+  assert.equal(noteOf('Say (#1) twice'), 'Say (#1) twice');
+});
+
+test("a repo entry's README is the one of its release's tag; without one, or when GitHub does not answer, it is null", async (t) => {
+  const root = repository(t, [demo]);
+  const tree = { tree: [{ path: 'src/README.md' }, { path: 'Readme.md' }] };
+  const readme = async (routes) => {
+    const { fetch, asked } = fakeFetch(routes);
+    const result = await check(root, [], { fetch, now });
+    assert.equal(result.failed, false, report(result));
+    return { text: result.index.entries[0].readme, asked: asked.filter((a) => /readme/i.test(a.url)).length };
+  };
+  const named = { ...github, '/git/trees/v1.0.0?recursive=1': tree };
+  assert.deepEqual(await readme({ ...named, '/contents/Readme.md?ref=v1.0.0': '# Demo\n\nHow.' }), { text: '# Demo\n\nHow.', asked: 1 });
+  assert.deepEqual(await readme(github), { text: null, asked: 0 });
+  for (const status of [404, 403, 502]) assert.equal((await readme({ ...named, '/contents/Readme.md?ref=v1.0.0': status })).text, null);
+});
+
+test('a path entry is released when its version last changed, not when its folder did', async (t) => {
+  const listed = [
+    { id: 'demo', path: 'catalog/plugins/demo/dist', files: ['manifest.json', 'main.js'] },
+    { id: 'app', kind: 'app', path: 'templates/t/Apps/App', files: ['app.md'] },
+    { id: 'bare', path: 'catalog/plugins/bare/dist', files: ['main.js'] },
+  ];
+  const app = (version, body) => `---\nid: app\nversion: ${version}\n---\n${body}\n`;
+  const root = repository(t, listed, {
+    'catalog/plugins/demo/manifest.json': manifest('demo'),
+    'templates/t/Apps/App/app.md': app('1.0.0', 'One.'),
+    'catalog/plugins/bare/src/main.ts': '1;',
+  });
+  const commit = (day) => {
+    const env = { ...process.env, GIT_AUTHOR_DATE: `${day}T00:00:00Z`, GIT_COMMITTER_DATE: `${day}T00:00:00Z`, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_SYSTEM: '/dev/null' };
+    const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: root, env, stdio: 'ignore' });
+    git('add', '-A');
+    git('commit', '-m', day);
+  };
+  execFileSync('git', ['init', '-q'], { cwd: root });
+  commit('2026-01-01');
+  writeFileSync(join(root, 'catalog/plugins/demo/manifest.json'), JSON.stringify({ id: 'demo', name: 'demo', version: '1.1.0' }));
+  writeFileSync(join(root, 'templates/t/Apps/App/app.md'), app('1.1.0', 'One.'));
+  commit('2026-02-01');
+  // Later commits that leave the version alone, one of them on the manifest's version line.
+  writeFileSync(join(root, 'catalog/plugins/demo/manifest.json'), JSON.stringify({ id: 'demo', name: 'Demo again', version: '1.1.0' }));
+  writeFileSync(join(root, 'templates/t/Apps/App/app.md'), app('1.1.0', 'Two.'));
+  writeFileSync(join(root, 'catalog/plugins/bare/src/main.ts'), '2;');
+  commit('2026-03-01');
+  const day = (id) => { const e = readLocal(root, listed.find((x) => x.id === id)); return [e.released.slice(0, 10), e.lastCommit.slice(0, 10)]; };
+  assert.deepEqual(day('demo'), ['2026-02-01', '2026-03-01']);
+  assert.deepEqual(day('app'), ['2026-02-01', '2026-03-01']);
+  assert.deepEqual(day('bare'), ['2026-03-01', '2026-03-01'], 'no version anywhere: the last commit');
 });
 
 test('check fails on a bad or unknown entry, and only the asked entries count', async (t) => {

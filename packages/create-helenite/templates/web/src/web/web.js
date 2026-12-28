@@ -106,7 +106,10 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 	const routeOf = () => {
 		const params = Object.fromEntries(new URLSearchParams(win.location.search));
 		const page = pageOfPath(win.location.pathname);
-		return page ? { ...params, page } : params;
+		// A section in the address ("/features/#run") is the route's `at`.
+		const at = decoded((win.location.hash ?? "").slice(1));
+		const route = at && !params.at ? { ...params, at } : params;
+		return page ? { ...route, page } : route;
 	};
 	const urlOf = (params) => {
 		const { page, ...rest } = params ?? {};
@@ -123,7 +126,10 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		secrets: { status: async () => ({}), prompt: unavailable, import: unavailable },
 		view: {
 			params: routeOf(),
+			/** The address of a route: only the web has one. */
+			url: urlOf,
 			placement: "tab",
+			web: true,
 			page(params, { replace = false } = {}) {
 				const url = urlOf(params);
 				if (url === `${win.location.pathname}${win.location.search}` && !replace) return;
@@ -138,7 +144,13 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		},
 		workspace: {
 			openUrl: (url) => { win.open(url, "_blank", "noopener"); },
-			openApp: (id) => { const to = config.apps?.[id]; if (typeof to === "string") win.location.assign(`${base}${to}`); },
+			openApp: (id, { params } = {}) => {
+				const to = config.apps?.[id];
+				if (typeof to !== "string") return;
+				const { page, ...rest } = params ?? {};
+				const query = new URLSearchParams(rest).toString();
+				win.location.assign(`${base}${to}${page ? pathOfPage(page) : ""}${query ? `?${query}` : ""}`);
+			},
 			openNote: () => {},
 		},
 		store: {

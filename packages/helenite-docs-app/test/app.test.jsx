@@ -173,10 +173,10 @@ describe("Helenite Docs", () => {
 		expect(tab.current).toEqual({ page: "start/install" });
 	});
 
-	it("opens another app from a helenite://app link", async () => {
-		const { tab } = await open({ params: { page: "build/apps" } });
-		await click([...root.querySelectorAll(".hdocs-page a")].find((a) => a.textContent === "Open Plugin Studio"));
-		expect(tab.opened).toEqual(["plugin-studio"]);
+	it("names the command that opens another app: the Docs app may open none, so no page links to one", async () => {
+		await open({ params: { page: "build/apps" } });
+		expect(root.querySelector('.hdocs-page a[href^="helenite://app/"]')).toBeNull();
+		expect(root.querySelector(".hdocs-page").textContent).toContain("Apps: Open app…");
 	});
 
 	it("draws callouts and the Where it lives list on a feature page", async () => {
@@ -264,11 +264,45 @@ describe("Search", () => {
 		const { tab } = await open({ params: { page: "write/markdown" } });
 		await type("kanbann zzz");
 		expect(tab.current).toEqual({ page: "write/markdown", q: "kanbann:20zzz" });
-		expect(root.querySelector(".hdocs-results .hel-empty").textContent).toBe("No pages match “kanbann zzz”.");
+		expect(root.querySelector(".hdocs-results .hel-empty").textContent).toBe("No pages match “kanbann zzz”. Try fewer words.");
 		expect(root.querySelector(".hdocs-count")).toBeNull();
 		await type("");
 		expect(tab.current).toEqual({ page: "write/markdown" });
 		expect(title()).toBe("Basic formatting");
+	});
+
+	it("by keyboard: Down and Up walk the rows, Enter in the box opens the first", async () => {
+		const { tab } = await open();
+		const key = async (el, k) => { el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true })); await flush(); };
+		const rows = () => [...root.querySelectorAll(".hdocs-results .hel-list-row")];
+		await type("dark mode");
+		expect(rows()[0].classList.contains("is-active")).toBe(true);
+		expect(rows()[0].querySelector(".suggestion-highlight")).not.toBeNull();
+		searchBox().focus();
+		await key(searchBox(), "ArrowDown");
+		expect(document.activeElement).toBe(rows()[0]);
+		await key(rows()[0], "ArrowDown");
+		expect(document.activeElement).toBe(rows()[1]);
+		expect(rows()[1].classList.contains("is-active")).toBe(true);
+		await key(rows()[1], "ArrowUp");
+		await key(rows()[0], "ArrowUp");
+		expect(document.activeElement).toBe(searchBox());
+		await key(searchBox(), "Enter");
+		expect(title()).toBe("Appearance");
+		await tab.back();
+		expect(root.querySelector(".hdocs-count").textContent).toContain("dark mode");
+	});
+
+	it("Enter before the results are drawn still opens the first, and Back returns to them", async () => {
+		const { tab } = await open();
+		searchBox().value = "shortcut";
+		searchBox().dispatchEvent(new Event("input", { bubbles: true }));
+		searchBox().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+		await new Promise((r) => setTimeout(r, 300));
+		await flush();
+		expect(title()).toBe("Hotkeys");
+		await tab.back();
+		expect(root.querySelector(".hdocs-count").textContent).toContain("shortcut");
 	});
 
 	it("opens on a search from a deep link", async () => {

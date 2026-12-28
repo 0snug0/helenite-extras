@@ -13,7 +13,7 @@ Draws tables as tables while you edit a note in Live Preview, with their links a
 
 There is no typing in the drawn table, and no buttons for rows and columns. [Advanced Tables](https://github.com/tgrosinger/advanced-tables-obsidian) adds commands for those, which work in the markdown.
 
-## How it works
+## Development
 
 - `src/table.ts` is pure and tested: which lines are a table, where each cell is in its row, and the text given to the renderer. Empty cells are filled for the renderer, which leaves them out otherwise.
 - `src/editor.ts` holds the drawn tables in the editor's state. It finds them by the class the editor gives a table's lines.

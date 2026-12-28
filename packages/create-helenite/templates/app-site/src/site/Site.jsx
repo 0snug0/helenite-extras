@@ -2,10 +2,10 @@
 // page's sections under it, then the footer. The screen is the route `{ page }`, so the tab's Back and Forward buttons
 // walk the pages and a note can embed one (```helenite-app <id> page=pricing```).
 import { useMemo, useRef } from "preact/hooks";
-import { button, emptyState } from "@helenite/ui-kit";
+import { button, emptyState, notice } from "@helenite/ui-kit";
 import { Part } from "./Part.jsx";
 import { SiteContext, components } from "./sections.jsx";
-import { linkTarget, pathOfPage, resolvePage } from "./links.js";
+import { linkTarget, pageOfPath, pathOfPage, resolvePage } from "./links.js";
 import { SiteBar } from "./SiteBar.jsx";
 import { useScrollPerPage } from "./scroll.js";
 import "./site.css";
@@ -22,27 +22,46 @@ export default function Site({ api, data, route, go, format, components: extra, 
 	const { site, pages } = data;
 	const bar = useMemo(() => site.tabs ?? pageTabs(pages), [site, pages]);
 	const { page } = resolvePage(route, pages);
+	const ref = useRef(null);
+	const scroll = useScrollPerPage(ref, page?.page ?? "", route.at);
 	// Whatever else the route holds (the app's own keys, such as a look) stays when the page changes.
-	const open = (name) => go({ ...route, page: name });
+	const open = (name, at) => {
+		const { at: from, ...rest } = route;
+		// A link to a section goes to it, wherever that section was left; Back and Forward restore the old place.
+		if (at) scroll.to(name, at);
+		go(at ? { ...rest, page: name, at } : { ...rest, page: name });
+	};
+	// The other app may be missing, or not one this app may open: say so, rather than do nothing.
+	const openApp = async (to) => {
+		try {
+			await api.workspace.openApp(to.id, ...(to.page ? [{ params: { page: to.page } }] : []));
+		} catch {
+			const name = bar.find((t) => t.href && linkTarget(t.href)?.id === to.id)?.title ?? to.id;
+			notice(`Could not open ${name}.`);
+		}
+	};
 	const follow = (href) => {
 		const to = linkTarget(href);
 		if (!to) return;
-		if (to.kind === "page") open(to.page);
-		else if (to.kind === "app") api.workspace?.openApp?.(to.id);
+		if (to.kind === "page") open(to.page, to.at);
+		else if (to.kind === "app") openApp(to);
 		else if (to.kind === "url") api.workspace?.openUrl?.(to.url);
 	};
 	// `href` is a link's address for the web export, which turns buttons into plain links that work without script.
-	// A page keeps its anchor ("/features#agents"); an app is the web address its link in site.json names, if any.
+	// A page keeps its anchor ("/features#agents"); an app is the web address its link in site.json names, if any, and
+	// the page of it the link names.
 	const hrefOf = (href) => {
 		const to = linkTarget(href);
 		if (to?.kind === "page") return `${pathOfPage(to.page)}${/#.*$/.exec(href)?.[0] ?? ""}`;
-		if (to?.kind === "app") return bar.find((t) => t.href && linkTarget(t.href)?.id === to.id)?.web || null;
+		if (to?.kind === "app") {
+			const web = bar.find((t) => t.href && linkTarget(t.href)?.id === to.id)?.web;
+			if (!web) return null;
+			return to.page ? `${web.replace(/\/+$/, "")}${pathOfPage(pageOfPath(to.page))}` : web;
+		}
 		return to?.kind === "url" ? to.url : null;
 	};
 	const ctx = useMemo(() => ({ follow, hrefOf }), [page?.page, route]); // eslint-disable-line react-hooks/exhaustive-deps
 	const all = useMemo(() => ({ ...components, ...extra }), [extra]);
-	const ref = useRef(null);
-	useScrollPerPage(ref, page?.page ?? "");
 
 	if (!pages.length) {
 		return <div class="hsite hel-page" ref={ref}><Part draw={(el) => { emptyState(el, "No pages yet. Add one to content/site.json."); }} /></div>;
