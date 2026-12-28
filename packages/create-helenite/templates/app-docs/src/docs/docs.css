@@ -108,3 +108,6 @@
 	.hdocs-pager { flex-direction: column; align-items: stretch; }
 	.hdocs-pager .hdocs-next { margin-inline-start: 0; }
 }
+
+/* A key combination stays whole: a narrow table column widens rather than splitting `Cmd+click`. */
+.hel-card.is-prose > .hel-card-body code.hdocs-keys { white-space: nowrap; }

@@ -31,6 +31,14 @@ function fenceOf(vnode) {
 	return { text, lang, title: meta || lang };
 }
 
+const KEYS = /^(Cmd|Ctrl|Shift|Alt|Option)\+\S+$/;
+
+/** Inline code; a key combination is marked so it never splits across lines. */
+function Code({ children, ...props }) {
+	const keys = KEYS.test(toChildArray(children).join(""));
+	return <code {...props} class={keys ? "hdocs-keys" : props.className}>{children}</code>;
+}
+
 /** A code fence: `ui.codeBlock` with its title (the fence's meta, or its language) and a Copy button. */
 function Pre(props) {
 	const { text, title } = fenceOf({ props });
@@ -131,6 +139,6 @@ function A({ href, children, ...rest }) {
 }
 
 export const components = {
-	...callouts, pre: Pre, a: A, h2: H2, h3: H3, img: Picture,
+	...callouts, pre: Pre, code: Code, a: A, h2: H2, h3: H3, img: Picture,
 	CodeGroup, Tabs, Tab, Card, CardGroup, Columns: CardGroup, Accordion, AccordionGroup, Steps, Step, Frame,
 };
