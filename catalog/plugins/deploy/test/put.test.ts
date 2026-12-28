@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { hash } from '../src/local';
 import { firebase } from '../src/providers/firebase';
+import { settle } from '../src/providers/firebase-tool';
 import { APP, cloud, DOCS, make, onlineText, project, PROJECT, request, set, t, write } from './stage';
 
 describe('putting an app online', () => {
@@ -61,15 +62,17 @@ describe('putting an app online', () => {
     expect(costs.join(' ')).toMatch(/Billing is on.*one free database/);
   });
 
-  it('makes a new project only when it is put online', async () => {
+  it('makes a new project only when it is put online, and waits until it is ready', async () => {
+    settle.ms = 1;
     const r = request({ project: 'helenite-new1', newProject: true });
     await t.deploys.check(r);
     expect(cloud().projects).not.toHaveProperty('helenite-new1');
     await t.deploys.put(r);
     expect(cloud().projects['helenite-new1'].sites).toHaveLength(1);
+    expect(cloud().calls.filter((c: string) => c.startsWith('deploy --only firestore:rules'))).toHaveLength(3);
   });
 
-  it.each(['firestore:databases:create', 'deploy firestore:rules', 'firestore_update_document', '/config/', '/notes/', '/store/', 'apps:create', 'deploy auth', 'hosting:sites:create', 'deploy hosting'])('finishes on a second try after %s fails', async (fail) => {
+  it.each(['deploy firestore:rules', 'firestore_update_document', '/config/', '/notes/', '/store/', 'apps:create', 'deploy auth', 'hosting:sites:create', 'deploy hosting'])('finishes on a second try after %s fails', async (fail) => {
     set((s) => (s.fail = fail));
     await expect(t.deploys.put(request())).rejects.toThrow('failed on purpose');
     t.deploys = make(); // Helenite was started again
