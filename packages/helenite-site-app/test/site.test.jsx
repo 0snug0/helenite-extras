@@ -10,6 +10,9 @@ import * as changelog from "site:changelog";
 import { render } from "preact";
 import mount from "../src/main.jsx";
 import { extra } from "../src/extra/sections.jsx";
+import { existsSync } from "node:fs";
+import { linkTarget } from "../src/site/links.js";
+import { webApi } from "../src/web/web.js";
 import { asUpdates, entriesIn } from "../vite.changelog.mjs";
 import Fixture from "./fixtures/changelog.mdx";
 
@@ -282,6 +285,79 @@ describe("Helenite Site", () => {
 		expect([...root.querySelectorAll("section.hel-hero button")].map((b) => b.textContent)).toEqual(["Download"]);
 		await click(buttonNamed("Download"));
 		expect(api.workspace.openUrl).toHaveBeenCalledWith(BUILD_URL);
+	});
+
+	it("reads the page of an app link and the section of a page link", () => {
+		expect(linkTarget("helenite://app/helenite-docs?page=ship/queue")).toEqual({ kind: "app", id: "helenite-docs", page: "ship/queue" });
+		expect(linkTarget("helenite://app/community-hub")).toEqual({ kind: "app", id: "community-hub" });
+		expect(linkTarget("helenite://app/helenite-docs?page=a%20b")).toEqual({ kind: "app", id: "helenite-docs" });
+		expect(linkTarget("/features#run")).toEqual({ kind: "page", page: "features", at: "run" });
+		expect(linkTarget("/features")).toEqual({ kind: "page", page: "features" });
+	});
+
+	it("opens a card's docs page, and says so when the app cannot be opened", async () => {
+		const { api } = await open({ params: { page: "features" } });
+		const icon = root.querySelector('.hel-card button[aria-label="Read about the work queue"]');
+		expect(icon.title).toBe("Read about the work queue");
+		expect(icon.dataset.href).toBe("/docs/ship/queue/");
+		expect(icon.parentElement.lastElementChild).toBe(icon);
+		await click(icon);
+		expect(api.workspace.openApp).toHaveBeenLastCalledWith("helenite-docs", { params: { page: "ship/queue" } });
+		expect(api.ui.notice).not.toHaveBeenCalled();
+		api.workspace.openApp.mockRejectedValueOnce(Object.assign(new Error("no"), { code: "denied" }));
+		await click(icon);
+		expect(api.ui.notice.mock.calls.at(-1)[0]).toBe("Could not open Docs.");
+	});
+
+	it("draws no icon on a card without a link, and every docs page a card names exists", async () => {
+		await open({ params: { page: "download" } });
+		expect(root.querySelector(".hsite-open")).toBeNull();
+		for (const name of ["index", "features"]) {
+			const source = readFileSync(join(import.meta.dirname, `../content/${name}.mdx`), "utf8");
+			for (const [, page] of source.matchAll(/helenite-docs\?page=([\w/-]+)/g)) expect(existsSync(join(import.meta.dirname, `../../../docs/site/${page}.mdx`)), page).toBe(true);
+		}
+	});
+
+	it("Read more on Home opens Features at its section, and Back returns to where Home was", async () => {
+		const box = document.documentElement;
+		Object.defineProperty(document, "scrollingElement", { value: box, configurable: true });
+		let top = 0;
+		Object.defineProperty(box, "scrollTop", { get: () => top, set: (v) => { top = v; }, configurable: true });
+		const rect = vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function () { return { top: (this.id === "run" ? 900 : 0) - top }; });
+		const frames = () => new Promise((r) => setTimeout(r, 40));
+		const scrollTo = (y) => { top = y; document.dispatchEvent(new Event("scroll")); };
+		try {
+			const { tab } = await open();
+			const more = () => root.querySelector('#run button.hsite-more');
+			scrollTo(300);
+			await click(more());
+			await frames();
+			expect(tab.current).toEqual({ page: "features", at: "run" });
+			expect(top).toBe(900);
+			scrollTo(1200);
+			await tab.back();
+			await frames();
+			expect(top).toBe(300);
+			// Following the link again goes to the section, not to where it was left.
+			await click(more());
+			await frames();
+			expect(top).toBe(900);
+		} finally {
+			rect.mockRestore();
+			delete box.scrollTop;
+			delete document.scrollingElement;
+		}
+	});
+
+	it("on the web, goes to the same page under /docs/ and reads a section from the address", () => {
+		const assign = vi.fn();
+		const win = { document, location: { pathname: "/features/", search: "", hash: "#run", assign } };
+		const api = webApi({ win, config: { id: "s", pages: [{ page: "features" }], apps: { "helenite-docs": "docs/" } } });
+		expect(api.view.params).toEqual({ page: "features", at: "run" });
+		api.workspace.openApp("helenite-docs", { params: { page: "ship/queue" } });
+		expect(assign).toHaveBeenLastCalledWith("/docs/ship/queue/");
+		api.workspace.openApp("helenite-docs", { params: { page: "ship/index" } });
+		expect(assign).toHaveBeenLastCalledWith("/docs/ship/");
 	});
 
 	it("reports every page, so Back and Forward walk Home, Features and Changelog", async () => {
