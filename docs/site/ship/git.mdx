@@ -75,7 +75,7 @@ In the worktree of a ticket that is not finished, you can comment on lines and s
 
 They arrive as one comment on the ticket, each with its file, line number and the line itself. Comments you have not sent are kept when you close the tab. If a line changed meanwhile, its comment shows at the top of the file with the old line.
 
-## Read a pull request's lines
+## Read the lines of a pull request
 
 **github** is a second plugin, for the repository of the open project. It lists that repository's pull requests and commits, and shows the lines a pull request changed. You can then read what a finished ticket did after its worktree is gone. Like Git Manager it is built from source and installed by hand (the README in `catalog/plugins/github` of `helenite-extras` says how), and it needs a connected GitHub account.
 
@@ -109,7 +109,7 @@ The view's own filters start from these settings and are not saved.
 - Git Manager is not included in the packaged app. It is built from the Helenite source, installed by hand as a plugin and enabled in Settings. Without it, agents can still read and create issues and pull requests through the account's Git tools.
 - It has no local Git features: no staging, commits or branch switching. Use the [Terminal](/agents/terminal) for those. To see what changed in this project or in a ticket's worktree, use [Changes](#see-what-changed-on-this-computer). The [Work Queue](/ship/queue) creates and merges ticket branches on its own, and [Worktrees](/ship/queue-review#clean-up-leftover-worktrees) lists the copies sessions leave behind.
 - It only reads, except **New issue** and **New pull request**.
-- Rows open in the browser. Git Manager shows no lines of a pull request; the [github plugin](#read-a-pull-requests-lines) does. Neither comments on a line of one, approves it or merges it.
+- Rows open in the browser. Git Manager shows no lines of a pull request; the [github plugin](#read-the-lines-of-a-pull-request) does. Neither comments on a line of one, approves it or merges it.
 - What it can see depends on the permissions of the connected account's token.
 
 ## Related
