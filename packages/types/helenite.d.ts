@@ -1310,6 +1310,8 @@ declare module 'helenite/internal/ui/src/list-row' {
       meta?: string;
       /** A second, faint line under the title (details). Gives the row two lines. */
       sub?: string;
+      /** The parts of `sub` to mark as matches: [start, end) pairs, in order, as `ui.omnibox` rows take them. */
+      subMatches?: [number, number][];
       /**
        * The most lines `sub` may take (default 1); more text ends in an ellipsis. Above 1 the picture or icon stands at
        * the top beside the title and `sub` is muted, to be read. A row with `actions` always keeps room for them.
