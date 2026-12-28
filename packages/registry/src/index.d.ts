@@ -158,9 +158,6 @@ export interface ScanItem {
   unreadable?: boolean;
 }
 
-/** An app.md's frontmatter. Throws when it has none or it cannot be read. */
-export function frontmatter(text: string): Record<string, unknown>;
-
 export const MAX_FILE_BYTES: number;
 export const WARN_BYTES: number;
 export const MAX_README: number;

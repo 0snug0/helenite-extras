@@ -4,7 +4,7 @@
   "kind": "plugin",
   "description": "Fold a section of a note under its heading, while reading and while editing. The file never changes.",
   "author": "Helenite",
-  "categories": ["Productivity"],
+  "categories": ["Writing"],
   "path": "catalog/plugins/fold-headings/dist",
   "files": [
     "main.js",

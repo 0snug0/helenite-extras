@@ -6,6 +6,7 @@
 /* The app root is a size container, so layouts answer the width of the tab, sidebar or embed, not the window. */
 .ch-app { container-type: inline-size; container-name: app; min-height: 100%; }
 .ch-list[hidden] { display: none; }
+.ch-clear { justify-content: center; }
 
 /* An entry: its name takes the room it needs and wraps; the two buttons stay together at the end of the row. */
 .ch-name { margin: 0; min-width: 0; overflow-wrap: anywhere; font-size: var(--font-ui-large); font-weight: var(--font-semibold); line-height: var(--line-height-tight); }

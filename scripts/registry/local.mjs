@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
-import { LOCKFILES, MAX_FILE_BYTES, frontmatter, lockedPackages } from '../../packages/registry/src/index.js';
+import { LOCKFILES, MAX_FILE_BYTES, lockedPackages } from '../../packages/registry/src/index.js';
 import { README, scanned } from './files.mjs';
 
 const isTest = (name) => /^(tests?|__tests__)$|\.(test|spec)\./.test(name);
@@ -23,8 +23,8 @@ function sourceDirs(root, path) {
   return built && existsSync(join(root, built)) ? [built, own] : [own];
 }
 
-/** What git answers, or null when it cannot: the folder is not a checkout, or the commit does not hold the file. */
-function git(root, ...args) {
+/** git's answer, or null: not a checkout, or no such file at that commit. */
+function git(root, args) {
   try {
     return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
@@ -32,12 +32,14 @@ function git(root, ...args) {
   }
 }
 
-const lastCommit = (root, dirs) => git(root, 'log', '-1', '--format=%cI', '--', ...dirs) || null;
+const lastCommit = (root, dirs) => git(root, ['log', '-1', '--format=%cI', '--', ...dirs]) || null;
 
+/** The version a manifest.json or an app.md gives; null when it gives none. */
 function versionIn(name, text) {
+  if (text === null) return null;
+  if (name.endsWith('.md')) return /^version:\s*["']?([^"'\s]+)/m.exec(/^---\n([\s\S]*?)\n---/.exec(text)?.[1] ?? '')?.[1] ?? null;
   try {
-    const { version } = name === 'app.md' ? frontmatter(text) : JSON.parse(text);
-    return typeof version === 'string' ? version : null;
+    return JSON.parse(text).version ?? null;
   } catch {
     return null;
   }
@@ -50,16 +52,18 @@ export function noteOf(title) {
   return text.replace(/^[A-Z][A-Z0-9]*-\d+:?\s+(\S)/, (_, first) => first.toUpperCase());
 }
 
-/** Each version the item had, newest first: when its manifest got that version, and the title of the commit that did it. */
-function versions(root, dirs, name) {
-  const dir = dirs.find((d) => existsSync(join(root, d, name)));
-  if (!dir) return [];
-  const file = `${dir}/${name}`;
-  const commits = (git(root, 'log', '--format=%H%x09%cI%x09%s', '--', file) || '').split('\n').filter(Boolean).map((line) => {
+/** Each version in the item's source, newest first: when it came, and the title of the commit that brought it. */
+function versions(root, dirs) {
+  const file = dirs.flatMap((dir) => ['manifest.json', 'app.md'].map((name) => `${dir}/${name}`)).find((f) => existsSync(join(root, f)));
+  if (!file) return [];
+  // Only commits that touch a line naming the version can have changed it.
+  const log = git(root, ['log', '-G', 'version', '--format=%H%x09%cI%x09%s', '--', file]);
+  const commits = (log ? log.split('\n') : []).map((line) => {
     const [hash, date, ...title] = line.split('\t');
-    return { date, notes: noteOf(title.join('\t')), version: versionIn(name, git(root, 'show', `${hash}:./${file}`) ?? '') };
-  }).filter((c) => c.version);
-  return commits.filter((c, i) => c.version !== commits[i + 1]?.version).map(({ version, date, notes }) => ({ version, date, notes }));
+    return { version: versionIn(file, git(root, ['show', `${hash}:${file}`])), date, notes: noteOf(title.join('\t')) };
+  });
+  // A commit that left the file unreadable is no version, and mending it is not a new one.
+  return commits.filter((c) => c.version !== null).filter((c, i, all) => c.version !== all[i + 1]?.version);
 }
 
 function readme(root, dirs) {
@@ -117,16 +121,17 @@ export function readLocal(root, entry) {
     else files.push(scanned(name, stat.size > MAX_FILE_BYTES ? null : readFileSync(at), stat.size));
   }
   const dirs = sourceDirs(root, entry.path);
+  const changelog = versions(root, dirs);
   const committed = lastCommit(root, [...dirs, entry.path]);
   return {
     files,
     problems,
     license: license(root, dirs),
-    released: committed,
+    released: changelog[0]?.date ?? committed,
     lastCommit: committed,
     // This repository's issues are about all of it, not this item: not checked.
     openIssues: null,
-    changelog: versions(root, dirs, entry.kind === 'app' ? 'app.md' : 'manifest.json'),
+    changelog,
     readme: readme(root, dirs),
     tests: dirs.some((dir) => hasTests(join(root, dir))),
     hasSource: true,

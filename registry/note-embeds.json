@@ -4,7 +4,7 @@
   "kind": "plugin",
   "description": "A note embedded with ![[…]] shows in Reading view, and #Heading shows only that part.",
   "author": "Helenite",
-  "categories": ["Productivity"],
+  "categories": ["Writing"],
   "path": "catalog/plugins/note-embeds/dist",
   "files": [
     "main.js",
