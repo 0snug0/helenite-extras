@@ -19,6 +19,10 @@ Copy `dist/` into `<vault>/.helenite/plugins/github/` (or `~/.helenite/plugins/g
 - "Refresh the GitHub view".
 - The status bar shows the current branch and its pull request; click it to open that pull request.
 
+## A pull request's files
+
+Between the description and the comments, **Files** has one closed row per file with its counts; click it to see the lines. Files that are not text do not open. Helenite passes on the first 200 KB of the changes, so later files say **Too large to show here** and link to GitHub. GitHub lists up to 100 files. Open files and the scroll place stay after Refresh.
+
 ## Settings
 
 The plugin installs globally. Its defaults live in the plugin's `data.json`; a vault can override four of them in `<configDir>/github.json`, and the vault's value wins.
@@ -47,4 +51,4 @@ npm run typecheck
 npm run check:size
 ```
 
-Source is in `src/`: `parse.ts` (pure mapping, tested), `pulls.ts` (pull requests through the GitHub account), `git.ts` (runs git), `gh.ts` (the two together, for the store), `nav.ts` (view state, `openGithub`), `store.ts` (shared cache), `view/` (the view, toolbar), `screens/` (lists, item detail), `widget/` (side-panel widget and note block), `settings.ts` and `settings-files.ts` (global defaults and the per-vault file), `settings-tab.ts`, `main.ts`.
+Source is in `src/`: `parse.ts` (pure mapping, tested), `diff-files.ts` (cuts a pull request's diff into files, tested; the lines come from `../changes/src/lines.ts`), `pulls.ts` (pull requests through the GitHub account), `git.ts` (runs git), `gh.ts` (the two together, for the store), `nav.ts` (view state, `openGithub`), `store.ts` (shared cache), `view/` (the view, toolbar), `screens/` (lists, item detail), `widget/` (side-panel widget and note block), `settings.ts` and `settings-files.ts` (global defaults and the per-vault file), `settings-tab.ts`, `main.ts`.
