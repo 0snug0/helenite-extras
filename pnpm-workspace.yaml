@@ -3,4 +3,6 @@ packages:
   - catalog/plugins/*
   - browser-extensions/*
 allowBuilds:
+  '@firebase/util': false
   esbuild: true
+  protobufjs: false

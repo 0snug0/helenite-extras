@@ -1,0 +1,17 @@
+{
+  "name": "@helenite/deploy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs deploy",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs deploy && vitest run",
+    "test:rules": "node scripts/firestore-emulator.mjs npx vitest run test/rules.test.ts"
+  },
+  "devDependencies": {
+    "firebase": "13.5.1",
+    "obsidian": "1.14.4",
+    "yaml": "^2.8.0"
+  }
+}

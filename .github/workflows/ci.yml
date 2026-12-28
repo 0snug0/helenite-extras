@@ -33,5 +33,11 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm check:size
+      - uses: actions/setup-java@v4 # for Google's Firestore emulator
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Test Deploy's access rules in the Firestore emulator
+        run: pnpm --filter @helenite/deploy test:rules
       - name: Pack the release artifact
         run: node scripts/release-artifact.mjs --version 0.0.0-ci
