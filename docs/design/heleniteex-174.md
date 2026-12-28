@@ -122,3 +122,5 @@ HELENITEEX-174 built the three videos in `packages/intro-video` (`src/videos/`),
 | `desk`: both questions under each other in one narrow panel, answered with one press each | The panel has a column for each agent, and each answer is a pick and **Submit** | Two answer cards are taller than a window of the video, and a column per agent is one `inbox.mount` with a filter each. The answer card always has **Submit** |
 
 Also: the pictures `api.agent.picture` makes are square, so the picture sits beside the invitation's words, not above them. The scenes start on the bars of the music nearest the times above (5.1, 12.6, 17.7 or 20.2, 27.8 and 35.4 s), and each video is 41 s.
+
+The user watched the three and kept none (28 December 2026), so the rendered files were removed from `docs/brand/demos/`. The source stays in `packages/intro-video`, and `render -- <name>` makes a video again.

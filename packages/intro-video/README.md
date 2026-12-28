@@ -30,7 +30,7 @@ To look at moments without rendering: `npx hyperframes@0.10.60 snapshot out/vide
 
 ## Agents in your apps
 
-Three more videos in the same look, 41 seconds each: one run of the music, 16 bars. Each shows one way an agent works inside something the user made. They go to `docs/brand/demos/agents-<name>.mp4` with a poster, `agents-<name>-poster.png`, and are not on the site.
+Three more videos in the same look, 41 seconds each: one run of the music, 16 bars. Each shows one way an agent works inside something the user made. `render` writes them to `docs/brand/demos/agents-<name>.mp4` with a poster, `agents-<name>-poster.png`. The rendered files are not kept in the repository: the first cut was turned down (HELENITEEX-174), so render one to look at it, and commit it only once it is accepted. None is on the site.
 
 | Name | Shows | What backs it in Helenite |
 | --- | --- | --- |
