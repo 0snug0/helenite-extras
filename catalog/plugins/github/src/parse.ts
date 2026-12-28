@@ -24,6 +24,19 @@ export interface PullDetail extends PullSummary {
   labels: string[];
   comments: { author: string; createdAt: string; body: string }[];
   checks: { name: string; conclusion: string }[];
+  files: PullFile[];
+  /** The text of the changes of every file, as one `git diff`. Other people's text. */
+  diff: string;
+  /** The text was cut off (Helenite passes on the first 200 KB). */
+  diffTruncated: boolean;
+}
+
+export interface PullFile {
+  path: string;
+  /** GitHub's word: added, removed, modified, renamed, copied, changed or unchanged. */
+  status: string;
+  additions: number;
+  deletions: number;
 }
 
 export interface CommitSummary {
@@ -65,7 +78,9 @@ export interface ApiPr extends ApiPrSummary {
   untrusted: ApiPrSummary['untrusted'] & {
     body?: string;
     comments?: { author: string; createdAt: string; untrusted: { body: string } }[];
-    files?: { path: string; additions?: number; deletions?: number }[];
+    files?: { path: string; status?: string; additions?: number; deletions?: number }[];
+    diff?: string;
+    diffTruncated?: boolean;
   };
 }
 
@@ -98,6 +113,9 @@ export function toPullDetail(r: ApiPr): PullDetail {
     labels: [],
     comments: comments.map((c) => ({ author: String(c.author ?? ''), createdAt: String(c.createdAt ?? ''), body: String(c.untrusted?.body ?? '') })),
     checks: (r.checks?.checks ?? []).map((c) => ({ name: String(c.untrusted?.name ?? ''), conclusion: String(c.state ?? '') })),
+    files: files.map((f) => ({ path: String(f.path ?? ''), status: String(f.status ?? ''), additions: Number(f.additions ?? 0), deletions: Number(f.deletions ?? 0) })),
+    diff: String(r.untrusted?.diff ?? ''),
+    diffTruncated: Boolean(r.untrusted?.diffTruncated),
   };
 }
 

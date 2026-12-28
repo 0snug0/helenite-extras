@@ -217,3 +217,20 @@
 .github-widget-block {
   max-width: 340px;
 }
+
+/* A pull request's files. */
+.github-files { display: flex; flex-direction: column; gap: var(--size-4-2); }
+.github-files-more { align-self: flex-start; }
+.github-note { color: var(--text-muted); font-size: var(--font-ui-small); overflow-wrap: anywhere; }
+.github-files .hel-disclosure-lead > span { display: inline-flex; color: var(--icon-color); }
+.github-files .hel-disclosure-lead svg { width: var(--icon-s); height: var(--icon-s); }
+/* hel-ignore restyle: a path is not a title; in a list of files bold paths shout (docs/design/heleniteex-134.md) */
+.github-files .hel-disclosure .hel-card-title { font-weight: var(--font-normal); overflow-wrap: anywhere; }
+/* The counts stay under the path while a file is open. */
+.github-files .hel-disclosure > .hel-card-head .hel-disclosure-summary:not(:empty) { display: block; white-space: normal; margin-inline-start: auto; }
+.github-files .hel-disclosure.is-closed-file > .hel-card-head { cursor: default; }
+.github-code { font-family: var(--font-monospace); }
+
+/* The toolbar and the item's head line up with the columns under them. */
+.github-view > .hel-toolbar { padding-inline: var(--size-4-4); }
+.github-main > .github-head { padding: 0 0 var(--size-4-2); margin-bottom: var(--size-4-3); }

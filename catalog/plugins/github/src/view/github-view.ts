@@ -27,9 +27,14 @@ export class GithubView extends ItemView {
   /** Scroll positions by screen and area, kept across a redraw and across Back. */
   private scrolls = new Map<string, number>();
   private areas: { el: HTMLElement; key: string }[] = [];
+  /** What was opened, by screen. */
+  private kept = new Map<string, Map<string, number>>();
   private markdown = new Component();
+  /** Markdown still being drawn: until it is, the screen is shorter than it will be. */
+  private rendering: Promise<unknown>[] = [];
+  private settling = false;
   private md: ScreenEnv['md'] = (parent, text) => {
-    void MarkdownRenderer.render(this.app, text, parent, '', this.markdown);
+    this.rendering.push(MarkdownRenderer.render(this.app, text, parent, '', this.markdown));
   };
 
   constructor(leaf: WorkspaceLeaf, private plugin: GithubPlugin) {
@@ -119,8 +124,11 @@ export class GithubView extends ItemView {
 
   draw(): void {
     this.compact = this.watch?.pane.compact ?? this.compact;
-    for (const a of this.areas) this.scrolls.set(a.key, a.el.scrollTop);
+    // A screen that is not fully drawn yet may be scrolled less far than was saved: keep the saved place then.
+    if (!this.settling) for (const a of this.areas) this.scrolls.set(a.key, a.el.scrollTop);
     this.areas = [];
+    this.rendering = [];
+    this.settling = false;
     const el = this.contentEl;
     el.empty();
     const s = this.state;
@@ -145,7 +153,10 @@ export class GithubView extends ItemView {
     });
 
     const key = screenKey(s);
+    let kept = this.kept.get(key);
+    if (!kept) this.kept.set(key, (kept = new Map()));
     const env: ScreenEnv = {
+      kept,
       compact: this.compact,
       md: this.md,
       go: (n) => this.go(n),
@@ -163,6 +174,22 @@ export class GithubView extends ItemView {
     if (item) drawItem(body, item, env);
     else if (s.screen === 'pulls') drawPulls(body, data as PullSummary[], this.plugin.settings.prState, env);
     else drawCommits(body, data as CommitSummary[], env);
+    this.settle();
+  }
+
+  /** Puts the scroll places back once the markdown above them has its height. */
+  private settle(): void {
+    if (!this.rendering.length) return;
+    this.settling = true;
+    const areas = this.areas;
+    void Promise.allSettled(this.rendering).then(() => {
+      if (areas !== this.areas) return;
+      this.settling = false;
+      for (const a of areas) {
+        const saved = this.scrolls.get(a.key);
+        if (saved && a.el.scrollTop < saved) a.el.scrollTop = saved;
+      }
+    });
   }
 
   private trackScroll(el: HTMLElement, key: string): void {
