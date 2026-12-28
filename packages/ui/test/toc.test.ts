@@ -28,6 +28,17 @@ describe("toc", () => {
     expect(t.el.querySelector(".hel-toc-ticks")!.getAttribute("aria-hidden")).toBe("true");
   });
 
+  it("draws a dot with a label on a marked entry", () => {
+    const t = toc(host(), { items: [ITEMS[0], { ...ITEMS[2], dot: { label: "New" } }] });
+    const [plain, marked] = entries(t.el);
+    expect(plain.querySelector(".hel-status-dot")).toBeNull();
+    const dot = marked.querySelector(".hel-status-dot.is-accent")!;
+    expect([dot.getAttribute("role"), dot.getAttribute("aria-label")]).toEqual(["img", "New"]);
+    expect(marked.classList.contains("has-dot")).toBe(true);
+    t.setItems(ITEMS);
+    expect(t.el.querySelector(".hel-status-dot")).toBeNull();
+  });
+
   it("marks the active entry and its tick, and moves the mark", () => {
     const t = toc(host(), { items: ITEMS, active: "who" });
     expect(entries(t.el)[1].getAttribute("aria-current")).toBe("location");

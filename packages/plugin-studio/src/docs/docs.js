@@ -2214,6 +2214,9 @@ export const GUIDES = [
 						"text": "Each entry is `{ id, text, level }` (`level` 1 is the default; 2 sits under it, and so on). `active` marks the entry the reader is at, with a bar on the rail in the panel and a longer, darker tick; `setActive(id)` moves it and scrolls a long list to keep it in view. `onSelect(id)` runs when an entry is chosen; scrolling the page is yours. Other options: `title` (\"Contents\"; also its accessible name), `collapsed` (starts folded), `empty` (the line shown with no entries) and `onCollapse` (with it, the head asks and waits for your `setCollapsed`, as `ui.disclosure`'s `onToggle` does). The handle has `el`, `setItems`, `setActive`, `setVariant` and `setCollapsed`."
 					},
 					{
+						"text": "`dot: { label, tone }` on an entry draws a status dot after its text, such as for a page with something new; `label` is read out with the entry, and `tone` defaults to `accent`."
+					},
+					{
 						"text": "An entry with `group: true` is a group row: it has a chevron and folds the deeper entries that follow it, up to the next entry at its own level or above. Choosing it folds or unfolds (so do the left and right arrow keys) and does not call `onSelect`. `collapsedGroups` lists the ids of the groups that start folded, and `onGroupToggle(id, collapsed)` runs after the reader folds or unfolds one, so you can keep the state; `setCollapsedGroups(ids)` sets it later. The group holding the active entry is always open. The `ticks` variant folds nothing: its list shows every entry and a group row is a plain label."
 					},
 					{

@@ -321,6 +321,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-toc-title` | The title, small capitals in muted text. |
 | `hel-toc-list` | The `<ol>` of entries on a hairline rail (`--background-modifier-border`); it scrolls on its own. Hidden while folded. |
 | `hel-toc-item` | One entry, a button, indented `--hel-toc-indent` per level below the first (`--hel-toc-depth`, set inline). The active one (`is-active`, `aria-current="location"`) takes `--nav-item-background-active` and a 2px `--text-normal` bar over the rail. |
+| `hel-toc-item.has-dot` | An entry with `dot`: a `hel-status-dot` follows the text, which is cut first. |
 | `hel-toc-text` | An entry's text, cut with an ellipsis on one line (the entry itself does not clip, so the bar can sit on the rail). |
 | `hel-toc-item.is-group` / `hel-toc-group-chevron` | A group row: a `hel-toc-group-chevron` (one `--hel-toc-indent` wide, so the group's text lines up with the entries under it) then the text, with `aria-expanded`. The chevron is turned while the group is folded (`aria-expanded="false"`), and the `<li>`s of the entries under it are `hidden`. In `is-ticks` the chevron is not drawn and the row is a plain label. |
 | `hel-toc-empty` | The line shown when there are no entries. |

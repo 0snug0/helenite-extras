@@ -3,7 +3,8 @@
 // the route ({ page: "<docs.json path>", at: "<heading id>", q: "<search>", layout }), so the tab's Back and Forward
 // buttons walk the pages, heading jumps and searches, and a note can embed one (```helenite-app helenite-docs page=agents/reusable```).
 // Old embeds (page=agents feature=reusable) still open the same page. `layout=b` is the comparison layout (everything
-// in one sidebar, no tabs): the "Compare layout" button switches it, and it stays from page to page.
+// in one sidebar, no tabs): the "Compare layout" button switches it, and it stays from page to page. "New in the docs"
+// (`news`) is turned on here only; its list is the route's `new`.
 import * as site from "docs:site";
 import { useEffect, useMemo } from "preact/hooks";
 import { Demo as ProductDemo } from "@helenite/demos";
@@ -18,7 +19,7 @@ function Demo({ name }) {
 const extra = { Demo };
 
 /** The keys of the route that are the docs' own (on the web the route also holds the address's other parameters). */
-const OWN = ["page", "at", "q", "feature"];
+const OWN = ["page", "at", "q", "feature", "new"];
 
 export default function App() {
 	const api = useApi();
@@ -26,7 +27,7 @@ export default function App() {
 	const [route, go] = useRoute({});
 	const [ref, format] = useFormat(FORMATS);
 	const layout = route.layout === "b" ? "b" : "";
-	const own = useMemo(() => ({ ...Object.fromEntries(OWN.filter((k) => route[k]).map((k) => [k, route[k]])), ...(layout ? { layout } : {}) }), [route.page, route.at, route.q, route.feature, layout]); // eslint-disable-line react-hooks/exhaustive-deps
+	const own = useMemo(() => ({ ...Object.fromEntries(OWN.filter((k) => route[k]).map((k) => [k, route[k]])), ...(layout ? { layout } : {}) }), [route.page, route.at, route.q, route.feature, route.new, layout]); // eslint-disable-line react-hooks/exhaustive-deps
 	// Layout A is the default and has no key in the route; B adds `layout=b`. A step of its own, so Back returns to A.
 	const tools = useMemo(() => [{
 		icon: "columns-2", label: "Compare layout", pressed: layout === "b",
@@ -37,7 +38,7 @@ export default function App() {
 	useEffect(() => installTooltips(document), []);
 	return (
 		<div ref={ref}>
-			<Docs api={api} site={site} route={own} go={go} format={format} components={extra} layout={layout} tools={tools} />
+			<Docs api={api} site={site} route={own} go={go} format={format} components={extra} layout={layout} tools={tools} news />
 		</div>
 	);
 }
