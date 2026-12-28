@@ -47,6 +47,7 @@
         }
       ],
       "changelog": [],
+      "readme": null,
       "files": {
         "main.js": "a6583fa9fe4b91c91abccfd889cbf55420e4e8a37ec1f02d4b4b7d4795f41a15",
         "manifest.json": "dda3dabee0df2e2e12bf52d600b355f22f7f0e37e6528f5ab13c965f56d6edea"
@@ -120,6 +121,7 @@
           "notes": "Availability refresh runs on a schedule."
         }
       ],
+      "readme": "# Media\n\nMovies, TV and downloads in one app. Open it with the command **Media: Show**.\n\n- Pick a film to see where it can be watched.\n- `Cmd+F` searches the list.\n\n## Downloads\n\nSee the [Radarr guide](https://wiki.servarr.com/radarr) to connect it.\n\n```sh\ncurl http://localhost:7878/api/v3/system/status --header \"X-Api-Key: $RADARR_API_KEY\" --silent --show-error --fail\n```\n\n## Development\n\n`pages/home/index.js` draws the first page.",
       "files": {
         "app.md": "23d276915da10f06034de966f4f7182fa353da47e3c6183c04239d507d7478df",
         "view.css": "27234655078decb27ec2831b589c8d5e5c6f0097ad1343ee3f1c9f8045a35045",
@@ -181,6 +183,7 @@
         }
       ],
       "changelog": [],
+      "readme": null,
       "files": {
         "app.md": "32d9fda2f5cf6a5eb578ea82ef051fef615610a37cdd4b95548e5b966f1a8fe4",
         "view.js": "574c39244d48144220bc9fb4e9abad6322fc3e87ee1f21e5fb00cb7b13fb5fcf"
@@ -215,6 +218,7 @@
       },
       "findings": [],
       "changelog": [],
+      "readme": null,
       "files": {
         "manifest.json": "ae96684084089d9953775239df67ddf97f44ce27e61f9ae9821edf02fc10f557",
         "theme.css": "5563373a7644caa560ded6df6596efc43be1ec1bff9dd152dd81cddf8f2f2c0d"

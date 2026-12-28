@@ -14,7 +14,9 @@ Titles and status come from Helenite's **Work queue** plugin. A folder belongs t
 
 It asks for the `shell` permission: it runs `git`, `lsof`, `find` and `du`, on this computer only.
 
-## What keeps a worktree
+## Development
+
+### What keeps a worktree
 
 | Found | Where |
 | --- | --- |

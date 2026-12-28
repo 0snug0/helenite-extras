@@ -22,6 +22,14 @@ describe("listRow", () => {
     }
   });
 
+  it("marks the parts of sub in subMatches, as text", () => {
+    const row = listRow(host(), { title: "A", sub: "a <b> dark mode", subMatches: [[2, 5], [6, 10], [40, 50]] });
+    const sub = row.querySelector(".hel-list-row-sub")!;
+    expect(sub.textContent).toBe("a <b> dark mode");
+    expect([...sub.querySelectorAll(".suggestion-highlight")].map((m) => m.textContent)).toEqual(["<b>", "dark"]);
+    expect(sub.querySelector("b")).toBeNull();
+  });
+
   it("takes its hover text from tooltip, else the title", () => {
     expect(listRow(host(), { title: "A" }).title).toBe("A");
     expect(listRow(host(), { title: "A", tooltip: "A. The whole line" }).title).toBe("A. The whole line");

@@ -9,6 +9,8 @@ import { findSecrets } from './secrets.js';
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
 export const WARN_BYTES = 2 * 1024 * 1024;
+/** The most of a README that index.json holds, in characters. */
+export const MAX_README = 8000;
 const STALE_MS = 365 * 24 * 60 * 60 * 1000;
 const SCRIPT = /\.(js|mjs|cjs|jsx|ts|tsx)$/;
 const REQUIRED = { plugin: ['manifest.json', 'main.js'], theme: ['manifest.json', 'theme.css'], app: ['app.md'], 'design-system': [] };
@@ -114,11 +116,21 @@ function mergeCapabilities(entry, manifest, seen, findings) {
   return out;
 }
 
+/** The README as index.json holds it: text, cut at the end of a line when it is too long, or null when there is none. */
+function readmeText(text) {
+  if (!isText(text)) return null;
+  const whole = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').trim();
+  if (whole.length <= MAX_README) return whole || null;
+  const cut = whole.slice(0, MAX_README);
+  const line = cut.lastIndexOf('\n');
+  return (line > 0 ? cut.slice(0, line) : cut).trimEnd();
+}
+
 /**
  * @param {object} input
  * @param {object} input.entry a registry entry
  * @param {object} input.item what was read of it: `files` ({ name, size, text (null when not read), sha256 }),
- *   `license`, `released`, `changelog`, `tests`, `hasSource`, `dependencies`, `openIssues`, `lastCommit`, and `problems`
+ *   `license`, `released`, `changelog`, `readme`, `tests`, `hasSource`, `dependencies`, `openIssues`, `lastCommit`, and `problems`
  *   (findings the reader made)
  * @param {object} input.maintainer registry/maintainer.json
  * @param {Set<string>} input.communityIds the Obsidian community plugin ids
@@ -180,6 +192,7 @@ export function scanItem({ entry, item, maintainer, communityIds, now = new Date
     },
     findings,
     changelog: item.changelog ?? [],
+    readme: readmeText(item.readme),
     files: Object.fromEntries(files.filter((f) => f.sha256).map((f) => [f.name, f.sha256])),
   };
 }

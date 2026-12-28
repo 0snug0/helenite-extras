@@ -12,7 +12,7 @@ It opens only while you type an `@` at the start of a line or after a space, so 
 
 A message box that was open before the plugin was turned on gets the list when it is drawn again: close its tab and open it again.
 
-## How it works
+## Development
 
 The message boxes are editors that load what plugins add with `registerEditorExtension`. Notes load it too, so the plugin acts only inside `.hel-composer`.
 

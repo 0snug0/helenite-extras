@@ -216,7 +216,7 @@ describe("docs headings and search", () => {
 		expect(texts(".hdocs-results .hel-list-row-meta")).toEqual(["G"]);
 		await type(input, "quokka");
 		expect(calls.at(-1)).toEqual({ page: "guides/index", q: "quokka", replace: true });
-		expect($(".hdocs-results .hel-empty").textContent).toBe("No pages match “quokka”.");
+		expect($(".hdocs-results .hel-empty").textContent).toBe("No pages match “quokka”. Try fewer words.");
 		await type(input, "zebra");
 		await click($(".hdocs-results .hel-list-row"));
 		expect(calls.at(-1)).toEqual({ page: "guides/a", at: "two" });

@@ -16,13 +16,15 @@ The app reads no note, writes nothing and holds no secret. It only reaches the H
 
 1. Type in the search box, or filter by kind (plugin, app, theme), **Category** and **Badge**. A menu with only one choice is not shown. When nothing matches, **Clear filters** brings the list back.
 2. The list starts with the newest version first. Each row says when its version came out. Choose **Name** in the sort menu for A to Z.
-3. Open an entry to see what it can do, what the checks found, how it is maintained and how to install it.
+3. Open an entry to see how to install and use it, what each version changed, what it asks for, what the checks found and how it is maintained.
 
 | Badge | Means |
 |---|---|
 | **Official** | It lives in the helenite-extras repository |
 | **Verified** | A version the maintainer reviewed |
 | **Community** | It passed the automated checks |
+
+**How to use it** is the item's README. A long one stops before its second heading; **Show more** opens the rest. **Versions** says what each version changed, newest first. An item without a README or versions has no such card.
 
 A row counts its warnings. On an Official item, the missing license file is left out of that count, because every Official item shares this repository's license. The entry's page still lists it.
 
@@ -61,6 +63,17 @@ For an app that lives in its own repository, the entry says Helenite cannot inst
 | App | `app.md`, `view.js` and `view.css` |
 
 The Hub reads the latest release.
+
+4. Write a `README.md` at the top of the repository that says how to use the item. The Hub shows the one of the release's tag, and the release notes under **Versions**.
+
+The Hub draws the README's headings, paragraphs, lists, bold text, code and `https` links. It leaves out:
+
+- The first title, and everything under a **Development** heading: put notes for programmers there.
+- Pictures and HTML tags. The words between tags stay.
+- Links that are not `https`, such as one to another file. Their words stay.
+- Anything after the first 8,000 characters.
+
+A table shows as a list with one line per row.
 
 ## Submit with create-helenite
 

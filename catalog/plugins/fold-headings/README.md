@@ -9,7 +9,7 @@ Hides a section of a note under its heading, while reading and while editing. Th
 - A link, Outline, Search or Find in note that goes to hidden text unfolds it.
 - A heading with nothing under it, and headings inside embedded notes and drawn blocks, have no arrow. A heading that an agent renames opens. Footnotes at the bottom stay visible in reading view.
 
-## How it works
+## Development
 
 The folds are held by the tab's editor (CodeMirror's own fold state), also while you read: reading view is drawn from it.
 
