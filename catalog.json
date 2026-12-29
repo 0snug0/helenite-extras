@@ -420,6 +420,19 @@
       ]
     },
     {
+      "id": "project-map",
+      "name": "Project map",
+      "kind": "plugin",
+      "description": "A living picture of a project: its tickets, agent sessions and notes as dots, joined by what made what, with a replay from its first day.",
+      "author": "Helenite",
+      "path": "catalog/plugins/project-map/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "sample-design-system",
       "name": "Design system (sample)",
       "kind": "plugin",
