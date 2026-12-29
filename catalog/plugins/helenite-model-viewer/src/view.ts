@@ -5,7 +5,7 @@ import { readModel } from './load';
 import { LARGE, facts, formatSize, isModel, step, viewable, type Shape } from './model';
 import { Stage } from './stage';
 
-export const VIEW_TYPE_MODEL = 'model-viewer';
+export const VIEW_TYPE_MODEL = 'helenite-model-viewer';
 
 /** A file that is being rewritten changes several times in a row: it is read once it is quiet. */
 const QUIET = 200;

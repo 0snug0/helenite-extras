@@ -1,12 +1,12 @@
 {
-  "name": "@helenite/model-viewer",
+  "name": "@helenite/helenite-model-viewer",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node ../../../scripts/build-plugin.mjs model-viewer",
+    "build": "node ../../../scripts/build-plugin.mjs helenite-model-viewer",
     "typecheck": "tsc --noEmit -p .",
-    "test": "node ../../../scripts/build-plugin.mjs model-viewer && vitest run"
+    "test": "node ../../../scripts/build-plugin.mjs helenite-model-viewer && vitest run"
   },
   "devDependencies": {
     "@types/three": "0.188.0",
