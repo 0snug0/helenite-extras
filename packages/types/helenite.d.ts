@@ -990,6 +990,8 @@ declare module 'helenite/internal/ui/src/popover' {
       quote?: string;
       /** The side of the anchor it opens on while it fits there. Default "bottom". */
       side?: "bottom" | "top";
+      /** The control that opens and closes this popover: a press on it is not an outside click. An element anchor already counts. */
+      trigger?: Element;
       /** The width in px. Default `--hel-popover-width` (320px). */
       width?: number;
       /** Whether focus moves into it once it opens. Default true; false for a peek that opens on hover and leaves focus where it is. */

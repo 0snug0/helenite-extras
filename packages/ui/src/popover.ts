@@ -22,6 +22,8 @@ export interface PopoverOptions {
   quote?: string;
   /** The side of the anchor it opens on while it fits there. Default "bottom". */
   side?: "bottom" | "top";
+  /** The control that opens and closes this popover: a press on it is not an outside click. An element anchor already counts. */
+  trigger?: Element;
   /** The width in px. Default `--hel-popover-width` (320px). */
   width?: number;
   /** Whether focus moves into it once it opens. Default true; false for a peek that opens on hover and leaves focus where it is. */
@@ -125,7 +127,7 @@ export function popover(at: PopoverAnchor | null, o: PopoverOptions = {}): Popov
 
   const onMouseDown = (e: Event): void => {
     const t = e.target as Element;
-    if (el.contains(t) || anchor?.contains(t) || t.closest?.(LAYERS)) return;
+    if (el.contains(t) || anchor?.contains(t) || o.trigger?.contains(t) || t.closest?.(LAYERS)) return;
     close("outside");
   };
   const onKey = (e: KeyboardEvent): void => {
