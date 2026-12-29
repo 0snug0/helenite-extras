@@ -3231,12 +3231,13 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/settings' {
   }): HTMLElement;
   /**
    * A settings row with a name and a one-line summary, optionally a trailing chevron. With `onClick` the whole row is
-   * clickable (and the chevron, when shown, does the same). Returns the row, so its summary can be updated with `setDesc`.
+   * clickable (and the chevron, when shown, does the same). `icon` is drawn before the name. Returns the row, so its summary can be updated with `setDesc`.
    */
   export function summaryRow(parent: HTMLElement, o: {
       name: string;
       desc: string;
       tip?: string;
+      icon?: string;
       onClick?: () => void;
       chevron?: boolean;
       chevronTitle?: string;
