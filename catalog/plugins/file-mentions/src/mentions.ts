@@ -1,7 +1,7 @@
 // Ties the list to a message box: when it opens, what the keys do while it is open, and what a pick writes.
 import type { Extension } from '@codemirror/state';
 import { EditorView, ViewPlugin, type ViewUpdate } from '@codemirror/view';
-import { FileList } from './list';
+import { BoxList } from './list';
 import { written } from './path';
 import { rank, type Entry } from './rank';
 import { mentionAt, type Mention } from './word';
@@ -16,7 +16,7 @@ export interface Source {
 }
 
 class Mentions {
-  private list: FileList | null = null;
+  private list: BoxList<Entry> | null = null;
   private all: Entry[] | null = null;
   /** Where the `@` is whose list was closed with Esc: it stays closed for that word. */
   private left: number | null = null;
@@ -69,7 +69,10 @@ class Mentions {
     this.all ??= this.source.entries();
     const rows = rank(this.all, m.query);
     if (!rows.length) return this.list?.close();
-    this.list ??= new FileList(composer, this.cm.contentDOM, (e) => this.pick(e));
+    this.list ??= new BoxList<Entry>(composer, this.cm.contentDOM, {
+      cls: 'file-mentions-list', label: 'Files', pick: (e) => this.pick(e),
+      row: (e) => ({ name: e.name, desc: e.folder, title: e.path }),
+    });
     this.list.show(rows);
   }
 
