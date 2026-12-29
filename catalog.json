@@ -66,6 +66,19 @@
       ]
     },
     {
+      "id": "earlier-messages",
+      "name": "Earlier messages",
+      "kind": "plugin",
+      "description": "Press the up arrow in an empty message box to pick something you sent before, and change it or send it again.",
+      "author": "Helenite",
+      "path": "catalog/plugins/earlier-messages/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "feedback-inbox",
       "name": "Feedback inbox",
       "kind": "plugin",

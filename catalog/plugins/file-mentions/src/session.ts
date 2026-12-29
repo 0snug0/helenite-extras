@@ -16,11 +16,14 @@ export function folderOf(view: View | undefined): string {
   return typeof folder === 'string' && folder !== VAULT_FOLDER ? folder : '';
 }
 
-/** The folder, from the vault's; empty for the vault's own, and for a box that is no session's. */
-export function sessionFolder(app: App, box: HTMLElement): string {
+/** The view a message box is in, undefined for one in a dialog. */
+export function viewOf(app: App, box: HTMLElement): View | undefined {
   let view: View | undefined;
   app.workspace.iterateAllLeaves((leaf) => {
     if (leaf.view?.containerEl.contains(box)) view = leaf.view;
   });
-  return folderOf(view);
+  return view;
 }
+
+/** The folder, from the vault's; empty for the vault's own, and for a box that is no session's. */
+export const sessionFolder = (app: App, box: HTMLElement): string => folderOf(viewOf(app, box));

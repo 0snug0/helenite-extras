@@ -2,7 +2,7 @@
 // hands its words to, and the command `global-search:open`, which already has Cmd+Shift+F.
 import { Plugin, type TFile, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
-import { Conversations, nodeFiles, projectFolders } from './conversations';
+import { accountDirs, Conversations, nodeFiles, projectFolders } from './conversations';
 import type { Message } from './transcript';
 import { SearchView, VIEW_TYPE, type SearchHost } from './view';
 
@@ -17,7 +17,7 @@ const ELSEWHERE = ['cloud', 'phone'];
 export default class SearchPlugin extends Plugin implements SearchHost {
   /** Agent sessions are searched too. Remembered. */
   sessions = false;
-  private conversations = new Conversations(nodeFiles(), () => projectFolders(this.accountDirs()));
+  private conversations = new Conversations(nodeFiles(), () => projectFolders(accountDirs(this.app)));
 
   async onload(): Promise<void> {
     const data = (await this.loadData()) as { sessions?: unknown } | null;
@@ -59,11 +59,6 @@ export default class SearchPlugin extends Plugin implements SearchHost {
   /** Helenite's Terminal plugin. Not a documented API, so each use checks that what it needs is there. */
   private terminal(): any {
     return (this.app as any).plugins?.getPlugin?.('core-terminal');
-  }
-
-  private accountDirs(): string[] {
-    const accounts: unknown = this.terminal()?.launcher?.accounts;
-    return Array.isArray(accounts) ? accounts.map((a) => a?.dir).filter((d): d is string => typeof d === 'string' && d.startsWith('/')) : [];
   }
 
   private properties(note: TFile): Record<string, unknown> {

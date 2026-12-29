@@ -1,5 +1,5 @@
-// The list of files: the message box's own "/" list (`slashMenu` in packages/ui/src/composer.ts), with files in it.
-import type { Entry } from './rank';
+// A list at a message box: the box's own "/" list (`slashMenu` in packages/ui/src/composer.ts), with other things in it.
+// The Earlier messages plugin draws its list with it too.
 
 /** As the "/" list: its greatest height, the least it takes, and the gap to the box and to the window's edge. */
 const HEIGHT = 240;
@@ -9,20 +9,33 @@ const EDGE = 12;
 
 let count = 0;
 
-export class FileList {
+export interface ListOptions<T> {
+  /** The class of the list, and the start of its ids. */
+  cls: string;
+  /** What it is a list of, for a screen reader. */
+  label: string;
+  row(entry: T): { name: string; desc: string; title: string };
+  pick(entry: T): void;
+  /** Shows a row's `title` on hover, in place of the system's own tooltip. */
+  tooltip?(el: HTMLElement, text: string): void;
+  /** The last row is the first one to pick: it is marked, the arrows stop at both ends, and the list goes over the whole box, buttons included, where it fits. */
+  fromEnd?: boolean;
+}
+
+export class BoxList<T> {
   private readonly el: HTMLElement;
-  private shown: Entry[] = [];
+  private shown: T[] = [];
   private active = 0;
   /** What the "/" list had put on the input. */
   private controls: string | null = null;
 
   /** `input` keeps the focus: it says for a screen reader which row is marked. */
-  constructor(composer: HTMLElement, private readonly input: HTMLElement, private readonly pick: (e: Entry) => void) {
+  constructor(composer: HTMLElement, private readonly input: HTMLElement, private readonly o: ListOptions<T>) {
     this.el = composer.ownerDocument.createElement('div');
-    this.el.className = 'hel-composer-menu file-mentions-list';
-    this.el.id = `file-mentions-${++count}`;
+    this.el.className = `hel-composer-menu ${o.cls}`;
+    this.el.id = `${o.cls}-${++count}`;
     this.el.setAttribute('role', 'listbox');
-    this.el.setAttribute('aria-label', 'Files');
+    this.el.setAttribute('aria-label', o.label);
     this.el.hidden = true;
     composer.append(this.el);
   }
@@ -31,11 +44,11 @@ export class FileList {
     return !this.el.hidden;
   }
 
-  get current(): Entry | undefined {
+  get current(): T | undefined {
     return this.shown[this.active];
   }
 
-  show(rows: Entry[]): void {
+  show(rows: T[]): void {
     if (!rows.length) return this.close();
     if (!this.open) {
       this.controls = this.input.getAttribute('aria-controls');
@@ -47,7 +60,7 @@ export class FileList {
     this.el.scrollTop = 0;
     this.input.setAttribute('aria-expanded', 'true');
     this.place();
-    this.mark(0);
+    this.mark(this.o.fromEnd ? rows.length - 1 : 0);
   }
 
   close(): void {
@@ -62,19 +75,22 @@ export class FileList {
   }
 
   move(by: number): void {
-    this.mark((this.active + by + this.shown.length) % this.shown.length);
+    const last = this.shown.length - 1;
+    const to = this.active + by;
+    this.mark(this.o.fromEnd ? Math.min(last, Math.max(0, to)) : (to + last + 1) % (last + 1));
   }
 
-  /** Over the box when there is more room there, else under it. Fixed to the window, so a short pane does not cut it. */
+  /** Over the box when there is more room there (or enough, with `fromEnd`), else under it. Fixed to the window, so a short pane does not cut it. */
   place(): void {
     if (!this.open) return;
-    const text = this.input.getBoundingClientRect();
+    const card = this.o.fromEnd ? this.el.closest('.hel-composer.is-card') : null;
+    const text = (card ?? this.input).getBoundingClientRect();
     // A long message is taller than the box it scrolls in.
-    const box = this.input.closest('.hel-composer-host')?.getBoundingClientRect() ?? text;
+    const box = (card ?? this.input.closest('.hel-composer-host'))?.getBoundingClientRect() ?? text;
     const top = Math.max(text.top, box.top);
     const bottom = Math.min(text.bottom, box.bottom);
     const height = this.input.ownerDocument.defaultView?.innerHeight ?? 0;
-    const over = top >= height - bottom;
+    const over = top >= height - bottom || (!!this.o.fromEnd && top - EDGE >= Math.min(HEIGHT, this.el.scrollHeight));
     const room = Math.max(LEAST, (over ? top : height - bottom) - EDGE);
     Object.assign(this.el.style, {
       left: `${text.left}px`,
@@ -90,27 +106,29 @@ export class FileList {
     this.el.remove();
   }
 
-  private row(e: Entry, i: number): HTMLElement {
+  private row(e: T, i: number): HTMLElement {
     const doc = this.el.ownerDocument;
+    const { name: text, desc, title } = this.o.row(e);
     const row = doc.createElement('div');
     row.className = 'hel-composer-menu-item';
     row.id = `${this.el.id}-${i}`;
     row.setAttribute('role', 'option');
-    row.title = e.path;
+    if (this.o.tooltip) this.o.tooltip(row, title);
+    else row.title = title;
     const name = doc.createElement('span');
     name.className = 'hel-composer-menu-name';
-    name.textContent = e.name;
+    name.textContent = text;
     row.append(name);
-    if (e.folder) {
-      const folder = doc.createElement('span');
-      folder.className = 'hel-composer-menu-desc';
-      folder.textContent = e.folder;
-      row.append(folder);
+    if (desc) {
+      const more = doc.createElement('span');
+      more.className = 'hel-composer-menu-desc';
+      more.textContent = desc;
+      row.append(more);
     }
     // mousedown, not click: the focus, and the cursor, stay in the box.
     row.addEventListener('mousedown', (ev) => {
       ev.preventDefault();
-      this.pick(e);
+      this.o.pick(e);
     });
     return row;
   }
@@ -123,7 +141,10 @@ export class FileList {
       if (k !== i) return;
       this.input.setAttribute('aria-activedescendant', row.id);
       // By hand: scrollIntoView could also scroll the pane the box is in.
-      if (row.offsetTop < this.el.scrollTop) this.el.scrollTop = row.offsetTop;
+      // The first and the last go all the way, for the space around the rows.
+      if (!k) this.el.scrollTop = 0;
+      else if (k === this.shown.length - 1) this.el.scrollTop = this.el.scrollHeight;
+      else if (row.offsetTop < this.el.scrollTop) this.el.scrollTop = row.offsetTop;
       else if (row.offsetTop + row.offsetHeight > this.el.scrollTop + this.el.clientHeight) this.el.scrollTop = row.offsetTop + row.offsetHeight - this.el.clientHeight;
     });
   }
