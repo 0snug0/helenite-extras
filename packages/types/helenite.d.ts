@@ -362,6 +362,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { DrawerOptions, DrawerHandle } from "helenite/internal/ui/src/drawer";
   export { installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, TOOLTIP_DELAY } from "helenite/internal/ui/src/tooltip";
   export type { TooltipRect, TooltipInstallOptions } from "helenite/internal/ui/src/tooltip";
+  export { tooltipContent } from "helenite/internal/ui/src/tooltip-repeat";
+  export type { TooltipContent } from "helenite/internal/ui/src/tooltip-repeat";
   export { floatingButton } from "helenite/internal/ui/src/floating";
   export type { FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle } from "helenite/internal/ui/src/floating";
   export { FLOATING_PANEL_SIZE } from "helenite/internal/ui/src/floating-resize";
@@ -2374,11 +2376,25 @@ declare module 'helenite/internal/ui/src/tooltip' {
   export function hideTooltip(doc?: Document, owner?: unknown): void;
   /**
    * Shows a tooltip for everything under `root` (an element or a whole document): any `title`, `data-tip`, icon-only
-   * button's `aria-label`, and text cut short by an ellipsis, with no code per element. `data-tip=""` turns an
-   * element's tip off, and a tip another caller showed with {@link showTooltip} and an owner is not replaced. Returns what stops it. A
+   * button's `aria-label`, and text cut short by an ellipsis, with no code per element. A label whose words are all
+   * readable in its element shows nothing, or the cut text in full. `data-tip=""` turns an element's tip off, and a
+   * tip another caller showed with {@link showTooltip} and an owner is not replaced. Returns what stops it. A
    * document gets one install: a second (another copy of this part) does nothing and returns a no-op.
    */
   export function installTooltips(root: Document | Element, opts?: TooltipInstallOptions): () => void;
+}
+
+declare module 'helenite/internal/ui/src/tooltip-repeat' {
+  export interface TooltipContent {
+      /** Where the tip goes: the labelled element, or the part of it that is cut. */
+      at: Element;
+      text: string;
+  }
+  /**
+   * What to show when `el`'s label is `label`: the label when it has a word that cannot be read in `el` (an icon-only
+   * button always does), the full text of what is cut short when it only repeats, else nothing.
+   */
+  export function tooltipContent(el: Element, label: string): TooltipContent | null;
 }
 
 declare module 'helenite/internal/ui/src/floating' {

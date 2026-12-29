@@ -99,6 +99,8 @@ export { drawer } from "./drawer";
 export type { DrawerOptions, DrawerHandle } from "./drawer";
 export { installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, TOOLTIP_DELAY } from "./tooltip";
 export type { TooltipRect, TooltipInstallOptions } from "./tooltip";
+export { tooltipContent } from "./tooltip-repeat";
+export type { TooltipContent } from "./tooltip-repeat";
 export { floatingButton } from "./floating";
 export type { FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle } from "./floating";
 export { FLOATING_PANEL_SIZE } from "./floating-resize";

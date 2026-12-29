@@ -29,6 +29,22 @@ These rules apply to every Helenite plugin, vault app and theme, wherever it is 
 - Access: which projects may use something is `ui.settings.vaultScope`.
 - Never build your own version of these three. `design-check` flags one (rule `projects`).
 
+### Hovers
+
+A tooltip shows only when it says something the screen does not, and never two at once.
+
+| You have | Use | Shows after |
+|---|---|---|
+| An icon with no words | Tooltip: what it does | 0.5 s |
+| A button or link whose result its words do not say | Tooltip: what happens | 0.5 s |
+| Text cut short | Tooltip: the full text. Automatic, write nothing | 0.5 s |
+| A short figure or mark, such as `2 / 5` | Tooltip: what it means | 0.5 s |
+| Words already on screen in full | Nothing | |
+| Details that are nowhere on screen, such as a date | Put them in the row, or in a peek | |
+| Something you must know before you act | Text on the screen, never a hover | |
+
+Both tooltips enforce two of these: a label whose words can all be read in its element shows nothing (or the cut text in full, under the cut part), and the `title` of everything around the pointer is held aside until it leaves.
+
 ## Before you say it is done
 
 - Run the design check: Plugin Studio's Check page in Helenite, or `node scripts/design-check.mjs <folder>` in a `helenite-extras` checkout. Fix what it finds.
