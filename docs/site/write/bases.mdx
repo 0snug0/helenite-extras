@@ -1,0 +1,77 @@
+---
+title: "Bases"
+description: "See many notes as a table or board, or keep rows in an online database of your own."
+---
+
+With the **Bases** plugin from the [Community Hub](/build/community-hub), a base shows many things as one table or board that you can edit. Its rows are one of two kinds:
+
+| Rows | File | Where they are |
+| --- | --- | --- |
+| **Notes** | `.base`, the same file Obsidian uses | Each row is a note in the project. Nothing leaves your computer. |
+| **Online** | `.table` | In a database in your own Cloudflare account, so your other computers see the same rows. |
+
+## Make a base
+
+1. Press `Cmd+P` and run **New base**, or right-click a folder and choose **New base**.
+2. Enter a name, and pick **Notes** or **Online**.
+3. Click **Create**.
+
+From a folder's menu, a base over notes shows the notes in that folder. From the command it shows every note in the project.
+
+## Work in a base
+
+- Click a cell to change it. `Enter` saves, `Tab` saves and goes to the next cell, `Esc` leaves it as it was.
+- Click a heading to sort by it, and again to turn the order round. Drag its right edge to change the width. Right-click it to move or hide the column.
+- **Filter** finds rows by any word in them.
+- **Columns** picks what shows.
+- **Table** and **Board** switch the view. On a board, drag a card to another lane to change its value. **More → Group by** picks the column the lanes come from.
+- **Add a note** or **Add a row** (the plus) makes a new one. A new note gets the folder, tags and values the base filters by.
+- **More → Save as CSV** writes what you see to a file beside the base.
+
+Back and Forward step through the views, sorts and filters you picked. To keep a base beside a note, run **Open this base in the right sidebar**.
+
+## Over your notes
+
+A change in a cell is written to that one property of the note. Its text and its other properties stay as they are. If the note changed since the row was read, nothing is written and you see both values.
+
+A `.base` file made in Obsidian opens as it is. Helenite draws its table and Kanban views and reads simple filters: is, is not, less or more than, contains, starts or ends with, is empty, has a tag, is in a folder, and has a property. Formulas, summaries, other views and other filters are kept in the file, and a line at the top names them. A filter that is not read takes no rows away, so you may see more than in Obsidian.
+
+## Online rows
+
+The first time, Helenite asks for a Cloudflare token:
+
+1. Turn the Bases plugin on for all projects, in **Settings → Plugins**.
+2. Make an online base. In the form, click **Open Cloudflare's token page**.
+3. Create a token with one permission, **Account: D1, Edit**, and paste it into Helenite.
+
+The token is kept in your keychain. It is not in the `.table` file, and your notes are never sent.
+
+On another computer, open the same project there and add a token for the same Cloudflare account.
+
+- **Two people, or two computers, on one row.** The second change is refused. You see your value and the one that is online, and pick one.
+- **No connection.** The last rows show with their time, to read only.
+- **The free plan.** Cloudflare gives 500 MB a database, 5 million rows read and 100,000 rows written a day. Near 500 MB a line at the top says so. When a day's use is up, the line says when it starts again. Helenite never changes your plan.
+
+### Bring in a CSV
+
+1. Choose **More → Bring in a CSV**.
+2. Pick a file. Helenite says how many rows it will write, and which columns are new.
+3. Click **Bring in**.
+
+The first line of the file names the columns. If it stops half way, **Go on** carries on where it was.
+
+### Delete an online base
+
+Deleting the `.table` file leaves its rows in your Cloudflare account. To delete both, choose **More → Delete the rows too** while the base is open.
+
+## Limits
+
+- Formulas are not worked out, and there are no gallery or map views.
+- An online base shows changes from another computer when you open it, come back to it after a minute, or choose **More → Refresh**.
+- Rows can be kept online in Cloudflare only.
+- A property with its own fields, or a list with commas in its values, is changed in the note.
+
+## Related
+
+- [Properties](/write/properties)
+- [Coming from Obsidian](/help/obsidian)

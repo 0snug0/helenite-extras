@@ -1,0 +1,16 @@
+{
+  "name": "@helenite/helenite-bases",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs helenite-bases",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs helenite-bases && vitest run",
+    "test:d1": "node ../deploy/scripts/wrangler-dev.mjs npx vitest run test/d1-local.test.ts"
+  },
+  "devDependencies": {
+    "obsidian": "1.14.4",
+    "yaml": "^2.8.0"
+  }
+}

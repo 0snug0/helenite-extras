@@ -76,13 +76,16 @@ The [Project map](/ship/queue#see-the-whole-project-as-a-map) plugin draws your 
 
 The [Canvas](/write/canvas) plugin opens your `.canvas` files and keeps their format, and a card can also be one of your apps, running. It is not built in. Web page cards show as a link, and colours cannot be picked.
 
+## Bases
+
+The [Bases](/write/bases) plugin opens your `.base` files as a table or board you can edit. It is not built in. Formulas, map views and other parts it does not read stay in the file, and a line at the top names them.
+
 ## What is not in Helenite
 
 These Obsidian features have no counterpart. Helenite registers their ids so that plugins asking about them do not break, but there is nothing to open.
 
 - **Outgoing links and tags panes.** The link and tag data exists and plugins can read it.
 - **A built-in search pane.** `Cmd+Shift+F` searches the text of your notes in the address bar instead: see [Search inside your notes](/write/quick-switcher#search-inside-your-notes). Helenite's own **Search** plugin adds a pane. Neither has operators such as `path:` or `tag:`. The Omnisearch plugin is expected to work too.
-- **Bases.**
 - **Sync.** Helenite does not sync projects. Use your own tool, or git.
 - **Obsidian Publish.** Helenite has its own publishing: see [Publishing and addresses](/build/publish).
 - **Saved workspaces.** Each project remembers its last layout, but you cannot save and switch between named layouts. You can save a pane's tabs under a name instead: right-click a tab, pick **Save tabs as a set…**, and open the set again from a new tab's address bar. A set keeps the tabs and their order, not splits or side panels.
