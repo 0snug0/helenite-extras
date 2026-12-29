@@ -82,6 +82,7 @@
 .prompt-results { padding: var(--size-4-1); overflow-y: auto; }
 .suggestion-item { display: flex; align-items: center; justify-content: space-between; padding: var(--size-4-2) var(--size-4-3); border-radius: var(--radius-s); color: var(--text-normal); font-size: var(--font-ui-medium); cursor: var(--cursor); }
 .suggestion-item.is-selected { background-color: var(--background-modifier-hover); }
+.prompt-results > .suggestion-empty { padding: var(--size-4-2) var(--size-4-3); color: var(--text-muted); font-size: var(--font-ui-medium); }
 /* A plain row is a block, as in Obsidian: as flex items, a highlighted match and the text around it would be pushed apart. */
 .suggestion-item:where(:not(.mod-complex)) { display: block; }
 .suggestion-highlight { color: var(--text-accent); font-weight: var(--font-semibold); }
