@@ -188,9 +188,10 @@ ui.meter(el, { label: '5h', value: 95, text: '95%', tone: 'danger', title: 'Rese
 ui.meter(el, { label: 'Context', text: '40k' }); // no value: no bar
 ui.meter(el, { layout: 'stacked', label: 'Weekly', value: 75, text: '75% used', sub: 'resets in 3d', tone: 'warning' });
 ui.meter(td, { layout: 'bar', label: 'llama3', value: 40, tone: 'accent' }); // only the bar
+ui.meter(el, { layout: 'ring', label: 'Codex', value: 40, text: '40% used', tone: 'accent' }); // only a small ring
 ```
 
-How full something is: a quota, a budget, a context window. `value` is 0 to 100 (clamped); `tone` colours the fill (`default` is muted). `layout` is `inline` (the default: the label, a short bar, the reading on one line), `stacked` (label and reading above a full-width bar) or `bar` (only the full-width bar, for a table cell). `sub` adds a faint line under an inline or stacked meter. With a value the bar is a `progressbar` for screen readers, named by the label and read as the `text`; without one there is no bar, only the words (a `bar` with no value draws nothing). Returns the element. It does not update: redraw it when the reading changes. For work in progress use `ui.loadingState` with `progress`.
+How full something is: a quota, a budget, a context window. `value` is 0 to 100 (clamped); `tone` colours the fill (`default` is muted). `layout` is `inline` (the default: the label, a short bar, the reading on one line), `stacked` (label and reading above a full-width bar), `bar` (only the full-width bar, for a table cell) or `ring` (only a small ring, for an icon-sized place). `sub` adds a faint line under an inline or stacked meter. With a value the bar is a `progressbar` for screen readers, named by the label and read as the `text`; without one there is no bar, only the words (a `bar` with no value draws nothing, a `ring` an empty ring named by the label and `text`). Returns the element. It does not update: redraw it when the reading changes. For work in progress use `ui.loadingState` with `progress`.
 
 ### ui.board
 
