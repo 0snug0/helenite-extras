@@ -57,6 +57,7 @@
               "write/markdown",
               "write/formatting",
               "write/properties",
+              "write/bases",
               "write/embeds",
               "write/blocks"
             ]

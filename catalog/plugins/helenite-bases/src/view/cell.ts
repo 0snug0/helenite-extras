@@ -135,6 +135,8 @@ function typeInto(td: HTMLTableCellElement, row: Row, column: Column, host: Host
     }
   });
   input.addEventListener('blur', () => {
+    // Taking the box out of the cell blurs it too.
+    if (done) return;
     lost = true;
     // A value that does not fit is not kept when the cell is left.
     finish(true, 0);

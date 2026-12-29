@@ -19,7 +19,8 @@ const clock = (ms: number, day = false) => new Date(ms).toLocaleString(undefined
 /** When Cloudflare counts from zero again: midnight UTC, in this computer's time. */
 export function resetTime(now = Date.now()): string {
   const d = new Date(now);
-  return clock(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1));
+  const at = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
+  return `${new Date(at).getDate() === d.getDate() ? '' : 'tomorrow '}at ${clock(at)}`;
 }
 
 export function keptLine(at: number | null): string {
@@ -34,7 +35,7 @@ export function troubleLine(kind: Trouble, message: string, keptAt: number | nul
   switch (kind) {
     case 'offline': return { text: `Cloudflare could not be reached. Check your connection.${kept}`, action: again };
     case 'token': return { text: `Cloudflare refused the token. It may be deleted, out of date or without the D1 permission.${kept}`, action: { text: 'Change the token', onClick: acts.connect } };
-    case 'daily': return { text: `Today’s free use of Cloudflare D1 is used up. It starts again at ${resetTime()}. Nothing is charged.${kept}`, action: again };
+    case 'daily': return { text: `Today’s free use of Cloudflare D1 is used up. It starts again ${resetTime()}. Nothing is charged.${kept}`, action: again };
     case 'full': return { text: `Your Cloudflare database is full, so nothing more can be added. Delete rows you do not need, or a base with its rows. Nothing is charged.${kept}`, action: again };
     case 'gone': return { text: 'The rows of this base are no longer online: its table was deleted in Cloudflare.', action: { text: 'Start again, empty', onClick: acts.startAgain } };
     default: return { text: `Cloudflare could not give the rows: ${message}${kept}`, action: again };

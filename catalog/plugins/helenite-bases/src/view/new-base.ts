@@ -37,7 +37,7 @@ export function askNewBase(app: App, folder: TFolder | null, create: (b: NewBase
         value: kind,
         options: [
           { value: 'notes', text: 'Notes', icon: 'file-text', detail: `Each row is a note ${where}. Nothing leaves this computer.` },
-          { value: 'online', text: 'Online', icon: 'cloud', detail: 'Rows go in your own Cloudflare database, so your other computers see them too.', badge: { text: 'Free to 500 MB' } },
+          { value: 'online', text: 'Online', icon: 'cloud', detail: 'In your Cloudflare database, on every computer.', badge: { text: 'Free to 500 MB' } },
         ],
         onChange: (v) => (kind = v),
       });

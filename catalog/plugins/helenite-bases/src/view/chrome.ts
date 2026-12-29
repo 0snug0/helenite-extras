@@ -53,7 +53,7 @@ export function drawFoot(el: HTMLElement, s: Session): void {
   el.createSpan({ text: s.more ? `${n(s.rows.length)} of ${n(s.matching)} rows` : `${n(s.matching)} of ${n(Math.max(s.all, s.matching))} rows` });
   if (s.more) ui.button(el, { text: 'Show more', variant: 'link', onClick: () => void s.readMore() });
   if (s.saving) el.createSpan({ cls: 'bases-saved', text: 'Saving…' });
-  else if (s.savedAt) {
+  else if (s.savedAt && !s.trouble) {
     const saved = el.createSpan({ cls: 'bases-saved', text: 'Saved' });
     const say = () => {
       const m = Math.round((Date.now() - s.savedAt) / 60_000);

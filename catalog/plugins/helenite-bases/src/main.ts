@@ -70,7 +70,7 @@ export default class BasesPlugin extends Plugin {
   /** The Cloudflare account for a new online base: the one there is, the one picked, or a new one. */
   private async cloudflareAccount(): Promise<string | null> {
     let all = await this.online.accounts();
-    if (!all) throw new Error('An online base needs the Bases plugin on for all projects: Settings, Community plugins.');
+    if (!all) throw new Error('An online base needs the Bases plugin on for all projects: Settings, Plugins.');
     if (!all.length) {
       if (!(await this.connect())) return null;
       all = (await this.online.accounts()) ?? [];

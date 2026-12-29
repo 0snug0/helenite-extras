@@ -168,6 +168,20 @@
       ]
     },
     {
+      "id": "helenite-bases",
+      "name": "Bases",
+      "kind": "plugin",
+      "description": "Tables and boards you can edit, over the notes of a project (Obsidian's .base files) or over a free Cloudflare database of your own, so your other computers see the same rows.",
+      "author": "Helenite",
+      "path": "catalog/plugins/helenite-bases/dist",
+      "files": [
+        "accounts.js",
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "helenite-code-files",
       "name": "Code files",
       "kind": "plugin",

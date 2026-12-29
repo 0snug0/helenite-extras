@@ -154,6 +154,7 @@ export class Session {
       if (e instanceof Stale && before) {
         if (e.now) this.put(e.now);
         else this.drop(id);
+        this.keep();
         this.events.stale(before, e);
         return;
       }

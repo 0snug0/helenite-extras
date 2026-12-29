@@ -6,13 +6,13 @@
 .bases-cloud { display: inline-flex; flex: none; color: var(--text-muted); --icon-size: var(--icon-s); }
 .bases-actions { display: flex; flex: none; align-items: center; gap: var(--size-4-1); }
 .bases-filter, .bases-notes, .bases-foot { flex: none; }
-.bases-filter > * { width: 100%; margin-bottom: var(--size-4-3); }
+.bases-filter > * { width: 100%; }
+.bases-filter:not(:empty) { margin-bottom: var(--size-4-3); }
 .bases-notes > * { margin-bottom: var(--size-4-3); }
 .bases-body { flex: 1 1 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; }
 .bases-body > .hel-board { flex: 1 1 0; }
 .bases-center { display: flex; justify-content: center; }
 .bases-foot { display: flex; align-items: center; gap: var(--size-4-3); padding-top: var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-smaller); }
-.bases-saved { margin-inline-start: auto; }
 
 /* The headings stay while the rows scroll, so the ring of the table is drawn by its cells and not around it. */
 .bases-table { flex: none; }
@@ -32,3 +32,5 @@
 
 .bases-card-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .bases-columns-row { display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); min-height: var(--input-height); }
+.bases-card-more { margin-inline-start: auto; }
+.bases-table td:has(> .hel-toggle) { line-height: 0; }

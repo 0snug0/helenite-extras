@@ -197,7 +197,8 @@ export class BaseViewPane extends TextFileView {
   private asked(): Asked {
     const view = this.model!.view;
     const known = (s: Sort | undefined) => s && this.model!.columns.some((c) => c.id === s.column);
-    return { search: this.search, group: view.group, sort: this.sort && known(this.sort) ? [this.sort] : view.sort };
+    // Only a table reads its groups one after the other: a board's lanes fill side by side.
+    return { search: this.search, group: view.kind === 'table' ? view.group : undefined, sort: this.sort && known(this.sort) ? [this.sort] : view.sort };
   }
 
   private async read(keep = false): Promise<void> {
@@ -422,7 +423,8 @@ export class BaseViewPane extends TextFileView {
       cloud: !this.isOnline ? null : typeof this.cloud === 'string' || s?.trouble ? 'not reached' : s?.saving ? 'saving' : 'reached',
       filterOpen: this.filterOpen,
       canAdd: !!s && s.state === 'ready' && !this.readOnly && s.trouble?.kind !== 'gone',
-      pick: (v) => this.go({ view: v, sort: undefined }),
+      // Another of the file's own views has its own sort; the same rows as a board keep it.
+      pick: (v) => this.go(v === 'table' || v === 'board' ? { view: v } : { view: v, sort: undefined }),
       filter: () => this.toggleFilter(),
       columns: () => void chooseColumns(this.columnHost()),
       more: () => this.moreMenu(compact),
@@ -484,7 +486,7 @@ export class BaseViewPane extends TextFileView {
         ui.button(el.createDiv({ cls: 'bases-center' }), { text: 'Pick the column', icon: 'square-kanban', onClick: () => void groupMenu(this.columnHost()) });
         return;
       }
-      drawBoard(el, by, model.shown, rows, host);
+      drawBoard(el, by, model.shown, rows, host, s.more);
       return;
     }
     const group = model.columns.find((c) => c.id === model.view.group?.column);

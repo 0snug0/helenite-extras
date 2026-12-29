@@ -8,7 +8,7 @@ import type { Host } from './host';
 const NONE = 'none';
 const laneId = (v: string | null) => (v === null ? NONE : `=${v}`);
 
-export function drawBoard(parent: HTMLElement, column: Column, columns: Column[], rows: Row[], host: Host): void {
+export function drawBoard(parent: HTMLElement, column: Column, columns: Column[], rows: Row[], host: Host, more: boolean): void {
   const of = (r: Row) => (isEmpty(r.values[column.id]) ? null : text(r.values[column.id]));
   // A lane's own value, so a number or a yes/no is written back as one.
   const values = new Map<string, Value>([[NONE, null]]);
@@ -34,8 +34,9 @@ export function drawBoard(parent: HTMLElement, column: Column, columns: Column[]
     const mine = rows.filter((r) => of(r) === g);
     if (g === null) ui.statusText(lane.head, name);
     else ui.badge(lane.head, name, column.type === 'choice' ? toneOf(column, g) : 'default');
-    ui.badge(lane.head, String(mine.length)).addClass('hel-toolbar-end');
-    if (!mine.length) ui.emptyState(lane.list, 'No rows', { variant: 'inline' });
+    // With rows still to read, a lane says so and does not look finished.
+    ui.badge(lane.head, more ? `${mine.length}+` : String(mine.length)).addClass('hel-toolbar-end');
+    if (!mine.length) ui.emptyState(lane.list, more ? 'None in the rows read so far' : 'No rows', { variant: 'inline' });
     for (const row of mine) {
       const label = nameOf(row, every);
       const card = lane.card({ id: row.id, title: label, label, onOpen: () => host.open(row), draggable: moves && canEdit(host, column, row) });
@@ -45,7 +46,7 @@ export function drawBoard(parent: HTMLElement, column: Column, columns: Column[]
         e.preventDefault();
         ui.menu(host.rowMenu(row), e);
       });
-      ui.moreButton(card.head, () => host.rowMenu(row), 'Row options').el.addClass('hel-toolbar-end');
+      ui.moreButton(card.head, () => host.rowMenu(row), 'Row options').el.addClass('bases-card-more');
     }
   }
 }
