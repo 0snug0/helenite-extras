@@ -1,0 +1,11 @@
+{
+  "id": "file-menu",
+  "name": "File menu",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Right-click a file to copy its path or link, duplicate it, show it in Finder or open it in its own app.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
