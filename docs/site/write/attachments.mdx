@@ -36,14 +36,18 @@ To move an attachment to another folder, drag it in the file explorer. To rename
 
 ## Paste or drop a picture into a note
 
-With the **Pictures in notes** plugin from the [Community Hub](/build/community-hub), paste a screenshot into a note, or drop picture files onto it from Finder. The file is saved in the project and the note gets a `![[…]]` line at the cursor, or where you dropped it.
+Paste a screenshot into a note, or drop picture files onto it from Finder. No plugin is needed. The file is saved in the project and the note gets a `![[…]]` line at the cursor, or where you dropped it. The kinds of picture are those listed under [Show an image in a note](#show-an-image-in-a-note).
 
-- A pasted picture is named `Pasted image` and the date and time. A dropped file keeps its name.
-- When the clipboard also holds text, as when you copy from a spreadsheet, the text is pasted.
-- One undo takes the line out. The file stays in the project.
+- A pasted picture is named after its note: `Garden plan.png`, then `Garden plan 1.png`. A dropped file keeps its name.
+- Several pictures at once go one per line.
+- When you copy words together with a picture, as from a spreadsheet, the words are pasted.
+- A picture file you copied in Finder pastes as the picture. **Paste** in the right-click menu does the same.
+- Undo takes the line out. The file stays in the project.
 - If the picture cannot be saved, a notice says why and the note is left as it was.
 
-It goes in the project's attachment folder (see below), or in a folder named `Attachments` while none is set.
+The files go in a folder named `Attachments` unless you [choose another place](#choose-where-pasted-pictures-and-attachments-go).
+
+The **Pictures in notes** plugin is retired, because Helenite now does this itself. If you have it installed, turn it off, or it still takes the paste, with its own file names and folder.
 
 ## Show an image in a note
 
@@ -71,9 +75,11 @@ Leave out the exclamation mark to make an ordinary link to the attachment:
 The signed copy is in [[Contracts/lease.pdf]].
 ```
 
-## Choose where plugins save attachments
+## Choose where pasted pictures and attachments go
 
-When a plugin asks Helenite where a new attachment should go, the answer comes from the project's `attachmentFolderPath` value. It is read from the `app` section of `config.json` in the project's `.helenite` folder. The **Pictures in notes** plugin's settings page changes it. Without that plugin, set it in the file:
+Open **Settings**, then **General**, and pick under **Pictures you paste or drop**. A plugin that saves an attachment uses the same place.
+
+For any other folder, set the `attachmentFolderPath` value in the `app` section of `config.json` in the project's `.helenite` folder. A folder set this way is listed in the setting by its path.
 
 ```json
 {
@@ -87,7 +93,8 @@ The same key in `~/.helenite/config.json` sets it for every project that has no 
 
 | Value | Where a new attachment goes |
 | --- | --- |
-| `/` | The project folder. This is the default. |
+| `Attachments` | A folder named `Attachments` in the project. This is the default. |
+| `/` | The project folder. |
 | `./` | The same folder as the note. |
 | `./assets` | A folder named `assets` beside the note. |
 | `Files/Attachments` | That folder in the project. |
@@ -102,13 +109,14 @@ Pasting or dropping an image works in the chat box, the New session box and the 
 
 ## Settings
 
-Attachments have no tab of their own in Settings. `attachmentFolderPath`, described above, is the one value, and its default is `/`. With the **Pictures in notes** plugin, its page has **Where pictures go** (a folder in the project, beside the note, or the project folder) and **Folder**.
+Attachments have no tab of their own in Settings. Under **Settings → General**:
 
-Two settings under **Settings → General** apply to attachments as they do to notes: **Automatically update internal links** and **Deleted files**.
+- **Pictures you paste or drop**: **Attachments folder** (default), **Same folder as the note** or **Project folder**. It can be set for one project.
+- **Automatically update internal links** and **Deleted files**, which apply to attachments as they do to notes.
 
 ## Limits
 
-- Without the Pictures in notes plugin, pasting or dropping an image into a note does not save it to the project: copy the file into the project first, then embed it. The plugin takes picture files only, not PDFs, video or sound.
+- Only pictures are saved by pasting or dropping, not PDFs, video or sound, and not by dropping onto a note in Reading view.
 - Dragging a file from Finder onto the file explorer does not import it.
 - Without the Picture and video viewer plugin, only notes and [data files](/write/data-files) have a viewer: opening an image, an audio file or a video shows an empty tab. A PDF shows an empty tab either way: with the **File menu** plugin from the [Community Hub](/build/community-hub), right-click it and choose **Open in default app**.
 - Without the Code files plugin, a code or text file shows an empty tab. A PDF, a spreadsheet and other files that are not text have no viewer.
