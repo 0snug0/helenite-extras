@@ -511,6 +511,19 @@
       ]
     },
     {
+      "id": "tags",
+      "name": "Tags",
+      "kind": "plugin",
+      "description": "A side pane with your tags and their notes, tags you can click, and suggestions as you type #.",
+      "author": "Helenite",
+      "path": "catalog/plugins/tags/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "ticket-costs",
       "name": "Ticket costs",
       "kind": "plugin",

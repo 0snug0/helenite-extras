@@ -25,7 +25,7 @@ export function linkQuery(getLine: (n: number) => string, line: number, ch: numb
 }
 
 /** Whether a code span opened on this line is still open at the end of `before`. */
-function inInlineCode(before: string): boolean {
+export function inInlineCode(before: string): boolean {
   let fence = 0;
   for (const run of before.match(/`+/g) ?? []) {
     if (!fence) fence = run.length;
@@ -38,7 +38,7 @@ const FENCE = /^\s*(?:>\s*)*(`{3,}|~{3,})(.*)$/;
 const LIST = /^\s*(?:[-*+]|\d+[.)])\s/;
 
 /** Whether `line` is inside a fenced block (or is its opening line) or an indented code block. */
-function inCodeBlock(getLine: (n: number) => string, line: number): boolean {
+export function inCodeBlock(getLine: (n: number) => string, line: number): boolean {
   let fence = '';
   let list = false;
   let indented = false;
