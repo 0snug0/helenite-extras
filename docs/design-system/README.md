@@ -884,6 +884,7 @@ const rows = ui.settings.section(containerEl, 'Items');          // heading + co
 ui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description
 new ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting
 ui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });
+ui.settings.summaryRow(rows, { name: 'GitHub', desc: 'Code and issues', icon: 'github', onClick: connect });  // an icon before the name
 ui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });
 ```
 

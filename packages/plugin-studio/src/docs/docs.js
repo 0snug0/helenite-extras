@@ -491,7 +491,7 @@ export const GUIDES = [
 						"text": "`ui.settings.saves(row, plugin, key, initial)` says which saved key a row edits. Call it after the row has its control. When the manifest's `helenite.settings` tags the key `overridable` and a project is open, Helenite draws the folder icon that sets it only for that project, and the line that says so. You save with `saveData` as always: Helenite sends the key to the right file. A tab made with `getSettingDefinitions` needs nothing: each `control.key` is its saved key."
 					},
 					{
-						"text": "The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (the same folder icon, for a row your plugin stores itself). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options."
+						"text": "The other settings parts are `summaryRow` (a row with a one-line summary, and optionally an icon before the name), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (the same folder icon, for a row your plugin stores itself). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options."
 					}
 				],
 				"links": [
@@ -3171,7 +3171,7 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"code": "const rows = ui.settings.section(containerEl, 'Items');          // heading + container; put rows in the container\nui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description\nnew ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting\nui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });\nui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });",
+						"code": "const rows = ui.settings.section(containerEl, 'Items');          // heading + container; put rows in the container\nui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description\nnew ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting\nui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });\nui.settings.summaryRow(rows, { name: 'GitHub', desc: 'Code and issues', icon: 'github', onClick: connect });  // an icon before the name\nui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });",
 						"lang": "ts"
 					},
 					{
@@ -8300,7 +8300,7 @@ export const EXAMPLES = [
 		"title": "ui.settings",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "const rows = ui.settings.section(containerEl, 'Items');          // heading + container; put rows in the container\nui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description\nnew ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting\nui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });\nui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });",
+		"code": "const rows = ui.settings.section(containerEl, 'Items');          // heading + container; put rows in the container\nui.settings.section(containerEl, 'Secrets', { desc: 'Stored in the system keychain.' });  // a heading with a description\nnew ui.settings.row(rows).setName('Name').addText((t) => t.setValue(v));  // Obsidian's Setting\nui.settings.summaryRow(rows, { name: 'Sync', desc: 'On', onClick: openSync, chevron: true });\nui.settings.summaryRow(rows, { name: 'GitHub', desc: 'Code and issues', icon: 'github', onClick: connect });  // an icon before the name\nui.settings.subpageRow(app, rows, { name: 'Items', desc: '3 items', title: 'Items', render: (page) => fill(page) });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-settings",
