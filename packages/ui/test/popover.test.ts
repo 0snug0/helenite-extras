@@ -89,6 +89,22 @@ describe("popover: parts", () => {
   });
 });
 
+describe("popover: trigger", () => {
+  it("a press on the trigger or inside it leaves it open, one elsewhere closes it", () => {
+    const trigger = button("Usage");
+    const child = trigger.appendChild(document.createElement("span"));
+    const other = button("Other");
+    const closed: PopoverCloseReason[] = [];
+    const p = make({ left: 10, right: 30, top: 10, bottom: 30 }, { trigger, onClose: (r) => closed.push(r) });
+    mousedown(trigger);
+    mousedown(child);
+    expect(p.el.isConnected).toBe(true);
+    mousedown(other);
+    expect(p.el.isConnected).toBe(false);
+    expect(closed).toEqual(["outside"]);
+  });
+});
+
 describe("popover: placement", () => {
   it("opens under a point, left edges aligned", () => {
     layout(300, 200);
