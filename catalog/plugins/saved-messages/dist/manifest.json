@@ -1,0 +1,11 @@
+{
+  "id": "saved-messages",
+  "name": "Saved messages",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Type ; in an empty message box to pick a message you saved under a short name.",
+  "author": "Helenite",
+  "isDesktopOnly": false,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
