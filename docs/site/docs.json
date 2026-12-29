@@ -74,6 +74,7 @@
             "pages": [
               "write/files",
               "write/latest-files",
+              "write/spaces",
               "write/note-history",
               "write/data-files",
               "write/attachments",
