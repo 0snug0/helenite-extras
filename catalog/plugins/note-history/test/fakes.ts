@@ -3,7 +3,7 @@
 import { mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { History, type Notes } from '../src/history';
+import { History, type Notes, type Who } from '../src/history';
 import { sameText } from '../src/lines';
 import { HistoryStore } from '../src/store';
 
@@ -35,7 +35,9 @@ export class FakeVault implements Notes {
   ticked = false;
   /** Runs just before a text is put back, for what happens at the worst moment. */
   beforeReplace: (() => void) | null = null;
-  readonly history = new History(this.store, this, () => undefined, () => this.now, 5);
+  /** Finds the session behind a change. */
+  who: Who = async () => null;
+  readonly history = new History(this.store, this, () => undefined, () => this.now, 5, (path, times) => this.who(path, times));
 
   disk(path: string): string {
     return readFileSync(join(this.root, path), 'utf8');

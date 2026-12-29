@@ -2,7 +2,7 @@
 import type { DiffLine } from 'helenite';
 import { compare, nearChanges } from './lines';
 import { MAX_SIZE, isTick, skipped, type By, type Skipped } from './rules';
-import type { Change, HistoryStore, Stat } from './store';
+import type { Change, HistoryStore, Session, Stat } from './store';
 
 /** The notes themselves. */
 export interface Notes {
@@ -25,6 +25,9 @@ export interface Seen {
   typed: string[];
 }
 
+/** Tells which session wrote a note at these times; null when that is not certain. `times` may grow while it looks. */
+export type Who = (path: string, times: readonly number[]) => Promise<Session | null>;
+
 export interface Listing {
   changes: Change[];
   skipped: Skipped | null;
@@ -38,7 +41,10 @@ export class History {
   /** The text a note is being taken back to, so its change is told from one from outside. */
   private goingTo = new Map<string, string>();
 
-  constructor(private store: HistoryStore, private notes: Notes, private changed: (path: string) => void, private now: () => number = Date.now, private settle = 400) {}
+  /** Changes whose session is being looked up, with the times the note was written. */
+  private asking = new Map<string, number[]>();
+
+  constructor(private store: HistoryStore, private notes: Notes, private changed: (path: string) => void, private now: () => number = Date.now, private settle = 400, private who?: Who) {}
 
   /** Runs after everything asked for before it. */
   private next<T>(job: () => Promise<T>): Promise<T> {
@@ -62,9 +68,25 @@ export class History {
       }
       let any = false;
       for (const typed of o.typed) if (typed !== text && !skipped(typed)) any = (await this.store.record(o.path, typed, 'you', { now: this.now() })) || any;
-      if (!skipped(text)) any = (await this.store.record(o.path, text, this.source(o, head, text), { now: this.now(), stat: o.stat })) || any;
-      if (any) this.changed(o.path);
+      const by = this.source(o, head, text);
+      const recorded = !skipped(text) && (await this.store.record(o.path, text, by, { now: this.now(), stat: o.stat }));
+      if (recorded || any) this.changed(o.path);
+      if (by === 'outside' && o.stat) await this.ask(o.path, o.stat.mtime, recorded);
     }).catch(this.failed(o.path));
+  }
+
+  /** Looks up the session behind the change just recorded, without holding up what comes next. */
+  private async ask(path: string, time: number, recorded: boolean): Promise<void> {
+    // Written again with nothing new to see: the text of the change may be from either write.
+    if (!recorded) return void this.asking.get(path)?.push(time);
+    const change = (await this.store.read(path))?.changes.at(-1);
+    if (!this.who || !change) return;
+    const times = [time];
+    this.asking.set(path, times);
+    void this.who(path, times)
+      .then((session) => session && this.next(() => this.store.name(path, change.id, session, this.now())).then((kept) => kept && this.changed(path)))
+      .catch((e: unknown) => console.error(`[note-history] the session behind a change to ${path} could not be looked up`, e))
+      .finally(() => this.asking.get(path) === times && this.asking.delete(path));
   }
 
   private source(o: Seen, head: string | null, text: string): By {

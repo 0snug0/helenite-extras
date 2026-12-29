@@ -6,3 +6,6 @@
 .note-history-view .hel-disclosure-lead svg { width: var(--icon-s); height: var(--icon-s); }
 /* The counts are read whole: under the time when there is no room beside it. */
 .note-history-view .hel-disclosure-heading > .hel-disclosure-summary { flex: 1 1 auto; text-align: start; }
+/* The session's name has a line of its own, cut at the end. */
+.note-history-view .hel-disclosure-heading:has(> .note-history-session) { flex-wrap: wrap; }
+.note-history-view .note-history-session { flex: 0 0 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-ui-small); color: var(--text-muted); }

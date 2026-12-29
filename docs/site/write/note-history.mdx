@@ -19,7 +19,8 @@ Install **Note history** from the [plugin browser](/write/community-plugins) and
 The pane sits in the right side bar and follows the note you are in. Rows are grouped by day, newest first. The icon says where a change came from:
 
 - **Pencil**: you wrote it here. Typing is one change until you stop for five minutes.
-- **File with an arrow**: an agent, another app or a plugin wrote it. Each write is a change of its own.
+- **Robot**: an agent session wrote it. Its name is under the time, and the arrow beside it opens the session's tab, or its note when it has none.
+- **File with an arrow**: another app, a plugin, or an agent that could not be told for certain wrote it. Each write is a change of its own.
 - **Clock with an arrow**: you went back to an earlier text.
 
 ## Go back
@@ -38,7 +39,8 @@ Nothing is lost by it. Typing that was not saved yet is saved first, and the tex
 ## Limits
 
 - Only markdown notes have a history. [Session notes](/agents/session-notes) and notes over 1 MB do not.
-- The pane does not say which agent or app wrote a change.
+- Only Claude Code sessions are named, and only when it is certain. A change stays without a name when two sessions could have made it, when a script wrote the note without naming it, or when a sub-agent did.
+- Changes from before version 0.2.0 have no name. The pane does not say which app or plugin wrote a change.
 - You cannot bring back a deleted note from here. Look in the trash.
 - The history stays on this computer. For a history you can share, use git: see [Git manager](/ship/git).
 
