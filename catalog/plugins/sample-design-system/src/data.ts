@@ -18,6 +18,8 @@ export interface Data {
   scope: VaultScope;
   /** The floating panel's size, once the user changed it. */
   panelSize?: FloatingSize;
+  /** Where the floating button's tab stands along the edge. */
+  tabAt?: number;
 }
 
 export const STATUSES: { id: Status; text: string; tone: 'default' | 'accent' | 'success' }[] = [
@@ -47,5 +49,6 @@ export function readData(saved: unknown): Data {
     density: s.density ?? 'detailed',
     scope: s.scope ?? 'all',
     panelSize: s.panelSize,
+    tabAt: s.tabAt,
   };
 }
