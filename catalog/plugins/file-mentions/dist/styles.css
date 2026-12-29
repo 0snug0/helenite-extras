@@ -1,0 +1,3 @@
+/* A file's name can be longer than a command's: it is cut, and its folder keeps some room beside it. */
+.file-mentions-list .hel-composer-menu-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-mentions-list .hel-composer-menu-desc { flex: 1 1 30%; }
