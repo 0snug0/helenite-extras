@@ -11,7 +11,7 @@ interface Node extends SimulationNodeDatum {
 
 /** How long the window waits for the layout at a time, in ms. */
 const SLICE_MS = 8;
-const TICKS = 300;
+export const TICKS = 300;
 /** With this share of the dots new, there is no shape to keep. */
 const MOSTLY_NEW = 0.4;
 /** A dot this close to a new one may move aside for it. */

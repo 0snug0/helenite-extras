@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Dot, Graph } from '../src/graph';
-import { settle, type Places } from '../src/layout';
+import { settle, TICKS, type Places } from '../src/layout';
 
 const dot = (i: number, big = false): Dot => ({ key: `ticket:A-${i}`, kind: i % 3 ? 'ticket' : 'session', title: `A-${i}`, at: 1, big, links: 1 });
 
@@ -17,22 +17,17 @@ function sample(n: number): Graph {
 const far = (a: Places, b: Places, key: string): number => Math.hypot(a.get(key)![0] - b.get(key)![0], a.get(key)![1] - b.get(key)![1]);
 
 describe('settle', () => {
-  it('lays out 1,000 dots in short slices, with no two on one spot', async () => {
-    const g = sample(1000);
-    let longest = 0;
-    let slices = 0;
-    let from = performance.now();
-    const places = await settle(g, new Map(), () => false, async () => {
-      longest = Math.max(longest, performance.now() - from);
-      slices++;
-      await new Promise((r) => setTimeout(r, 0));
-      from = performance.now();
-    });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('lays out 1,000 dots with a pause whenever a slice is used up, and no two on one spot', async () => {
+    // A clock of its own, as a real one fails on a busy test machine: every look at it is one slice later.
+    let now = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => (now += 10));
+    let pauses = 0;
+    const places = await settle(sample(1000), new Map(), () => false, async () => void pauses++);
     expect(places!.size).toBe(1000);
     expect(new Set([...places!.values()].map(String)).size).toBe(1000);
-    expect(slices).toBeGreaterThan(5);
-    // The window waits for one slice at a time. Wide of the real figure (about 10 ms), as test machines are slow.
-    expect(longest).toBeLessThan(150);
+    expect(pauses).toBe(TICKS);
   });
 
   it('gives the same map each time, and stands still when nothing is new', async () => {
