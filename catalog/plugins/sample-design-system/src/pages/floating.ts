@@ -18,6 +18,11 @@ export function drawFloating(el: HTMLElement, plugin: SampleDesignSystemPlugin, 
       plugin.data.panelSize = size;
       void plugin.save();
     },
+    at: plugin.data.tabAt,
+    onMove: (at) => {
+      plugin.data.tabAt = at;
+      void plugin.save();
+    },
     // Opening it reads the reply.
     onToggle: (open) => {
       if (!open) return;

@@ -1,9 +1,10 @@
 import { button } from "./button";
+import { floatingMove } from "./floating-move";
 import { floatingResize, FLOATING_PANEL_SIZE, type FloatingSize } from "./floating-resize";
 import { renderIcon } from "./icons";
 import { make, statusDot, type Tone } from "./states";
 
-/** @deprecated The tab is always centred on the bottom edge. */
+/** @deprecated The tab stands where `at` says. */
 export type FloatingCorner = "start" | "end";
 
 /** What the tab tells you. Any of them combine; the first of `questions`, `error`, `reply`, `working` is what it shows. */
@@ -21,7 +22,7 @@ export interface FloatingState {
 }
 
 export interface FloatingOptions {
-  /** @deprecated Ignored: the tab is centred. */
+  /** @deprecated Ignored: see `at`. */
   corner?: FloatingCorner;
   /** The tab's tooltip and name while closed with nothing to tell. Default "Messages". */
   label?: string;
@@ -31,6 +32,10 @@ export interface FloatingOptions {
   icon?: string;
   state?: FloatingState;
   open?: boolean;
+  /** Where the tab stands along the bottom edge, 0 (left) to 100 (right). Default 50, the middle. */
+  at?: number;
+  /** The user moved the tab with the Left or Right key: keep it and pass it back as `at`. */
+  onMove?: (at: number) => void;
   /** The panel was opened or closed, by the tab, Escape or `setOpen`. */
   onToggle?: (open: boolean) => void;
   /** The panel's size the caller kept. */
@@ -91,7 +96,11 @@ export interface FloatingHandle {
   setState(state: FloatingState): void;
   isOpen(): boolean;
   setOpen(open: boolean): void;
-  /** @deprecated Does nothing: the tab is centred. */
+  /** Where the tab stands along the bottom edge, 0 to 100. */
+  at(): number;
+  /** Moves the tab along the edge, with the panel and the peek above it. Near the middle it snaps to it. */
+  setAt(at: number): void;
+  /** @deprecated Does nothing: see `setAt`. */
   setCorner(corner: FloatingCorner): void;
   /** A short message above the tab, hidden while the panel is open. It replaces the one before. */
   peek(o: FloatingPeekOptions): FloatingPeek;
@@ -99,6 +108,11 @@ export interface FloatingHandle {
 }
 
 let ids = 0;
+
+const MIDDLE = 50;
+/** How far one arrow key press moves the tab, and how near the middle it snaps to it, in px. */
+const STEP = 16;
+const SNAP = 12;
 
 /** The state the tab shows: the first that applies. */
 function shown({ questions = 0, error, reply, working }: FloatingState): "ask" | "error" | "reply" | "working" | undefined {
@@ -117,8 +131,9 @@ function words({ working, questions = 0, error, reply, unsent }: FloatingState):
 }
 
 /**
- * A small tab centred on the bottom edge of `parent`, showing only a chevron, with the panel it opens and the peek above
- * it. They are never wider or taller than `parent`; in a narrow one the panel fills the width.
+ * A small tab on the bottom edge of `parent`, showing only a chevron, with the panel it opens and the peek above it. They
+ * are never wider or taller than `parent`; in a narrow one the panel fills the width. The panel is dragged by its head and
+ * is back above the tab once closed.
  */
 export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): FloatingHandle {
   parent.classList.add("hel-floating-host");
@@ -133,13 +148,35 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
   const actions = make(head, "div", ["hel-floating-actions"]);
   const body = make(panelEl, "div", ["hel-floating-body"]);
   const foot = make(panelEl, "div", ["hel-floating-foot"]);
-  floatingResize({ panel: panelEl, within: el, size: o.size ?? FLOATING_PANEL_SIZE, onResize: o.onResize });
 
   const orb = button(el, { variant: "icon", label: o.label ?? "Messages" }).el;
   orb.classList.add("hel-floating-button");
   orb.setAttribute("aria-controls", panelEl.id);
   const icon = make(orb, "span", ["hel-floating-icon"]);
   icon.setAttribute("aria-hidden", "true");
+
+  let at = MIDDLE;
+  const place = (next: number): void => {
+    at = Number.isFinite(next) ? Math.max(0, Math.min(100, next)) : MIDDLE;
+    el.style.setProperty("--hel-floating-at", String(at));
+  };
+  const setAt = (next: number): void => {
+    const off = (Math.abs(next - MIDDLE) * el.clientWidth) / 100;
+    place(el.clientWidth && off < SNAP ? MIDDLE : next);
+  };
+  /** The middle of the tab as drawn, px from the left: CSS keeps it off the ends. */
+  const middle = (): number => orb.offsetLeft + orb.offsetWidth / 2;
+  place(o.at ?? MIDDLE);
+  orb.addEventListener("keydown", (e) => {
+    const way = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+    if (!way || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !el.clientWidth) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setAt(((middle() + way * STEP) / el.clientWidth) * 100);
+    o.onMove?.(at);
+  });
+  const move = floatingMove({ panel: panelEl, head, within: el });
+  floatingResize({ panel: panelEl, within: el, size: o.size ?? FLOATING_PANEL_SIZE, move, middle, onResize: o.onResize });
 
   let open = false;
   let current: FloatingState = o.state ?? {};
@@ -160,6 +197,7 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
     panelEl.hidden = !next;
     orb.setAttribute("aria-expanded", String(next));
     open = next;
+    if (!next) move.reset();
     drawButton();
   };
   const setOpen = (next: boolean): void => {
@@ -211,6 +249,8 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
     },
     isOpen: () => open,
     setOpen,
+    at: () => at,
+    setAt,
     setCorner() {},
     peek(p) {
       peeked?.close();
@@ -235,6 +275,7 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
       return mine;
     },
     destroy() {
+      move.reset();
       el.remove();
       parent.classList.remove("hel-floating-host");
     },

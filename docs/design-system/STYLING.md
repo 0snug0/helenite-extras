@@ -71,12 +71,14 @@ Forwarding does not widen the app's access. An `inherit` app can read the theme'
 | `--hel-popover-width` | `320px` | The width of a `hel-popover` (`ui.popover`'s `width` sets it) |
 | `--hel-popover-quote-max-height` | `80px` | How tall a popover's quote grows before it scrolls |
 | `--hel-floating-tab-width` | `var(--size-4-12)` | The width of the `hel-floating-button` tab. Declared on `hel-floating`, as are the next four |
+| `--hel-floating-at` | `50` (`ui.floatingButton` sets it) | Where the tab stands along the edge, 0 to 100 |
 | `--hel-floating-tab-height` | `var(--size-4-3)` | Its height |
 | `--hel-floating-tab-raised` | `var(--size-4-4)` | Its height when pointed at or focused |
 | `--hel-floating-inset` | `var(--size-4-4)` | How far a wide panel stays from the parent's sides |
 | `--hel-floating-above` | `var(--size-4-6)` | How far the panel and the peek sit above the bottom edge |
 | `--hel-floating-width` | `372px` (`ui.floatingButton` sets it) | The width of a `hel-floating-panel` |
 | `--hel-floating-height` | `440px` (`ui.floatingButton` sets it) | Its height |
+| `--hel-floating-dx`, `--hel-floating-dy` | `0px` (`ui.floatingButton` sets them) | How far the panel was dragged from its place above the tab, to the right and up |
 | `--hel-toc-width` | `15rem` | The width of the list a `hel-toc.is-ticks` shows over the page |
 | `--hel-toc-indent` | `var(--size-4-3)` | How far each level of a `hel-toc` entry sits in from the one above |
 | `--hel-toc-tick-width` | `14px` | A level-1 tick; each level below is 3px shorter, and the active one 4px longer |
@@ -289,7 +291,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 
 ### Floating button
 
-`ui.floatingButton`: a small tab centred on the bottom edge of its parent, the panel and the peek above it. In a parent 480px wide or less the panel takes its whole width and has no resize handle. While closed with something to tell, the tab has `is-ask`, `is-error`, `is-reply` or `is-working`.
+`ui.floatingButton`: a small tab on the bottom edge of its parent, the panel and the peek above it. While the focus is in the panel it has `--hel-ring-focus`, a filled head and a bright name; a card composer in it then keeps a thin line. In a parent 480px wide or less the panel takes its whole width, has no resize handle and is not dragged. While closed with something to tell, the tab has `is-ask`, `is-error`, `is-reply` or `is-working`.
 
 | Class | What it is |
 | --- | --- |
@@ -298,7 +300,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-floating-button` | The tab, `--hel-floating-tab-width` by `--hel-floating-tab-height`. |
 | `hel-floating-icon` | Its chevron, which the states animate. |
 | `hel-floating-panel` | The panel, `--hel-floating-above` from the bottom, `--hel-floating-width` by `--hel-floating-height` and never larger than the parent. A chat's message actions in it sit over the bubble's corner. |
-| `hel-floating-head` | The line across its top: title, then actions. |
+| `hel-floating-head` | The line across its top: title, then actions. The panel is dragged by it; `is-dragging` meanwhile. |
 | `hel-floating-title` | The title's slot. |
 | `hel-floating-actions` | The icon buttons at the end of the head. |
 | `hel-floating-name` | The title: a status dot, the text and, when it is a button, a chevron. |

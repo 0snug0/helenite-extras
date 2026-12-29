@@ -363,6 +363,8 @@
 .hel-composer > .hel-composer-host .cm-editor .cm-sizer, .hel-composer > .hel-composer-host .cm-editor .cm-contentContainer, .markdown-source-view.hel-markdown-field .cm-editor .cm-sizer, .markdown-source-view.hel-markdown-field .cm-editor .cm-contentContainer { max-width: none; margin: 0; padding: 0; }
 .hel-composer > .hel-composer-host .cm-editor .cm-content, .markdown-source-view.hel-markdown-field .cm-editor .cm-content { max-width: none; margin: 0; padding: 0; font-family: inherit; font-size: inherit; }
 .hel-composer > .hel-composer-host .cm-editor .cm-line, .markdown-source-view.hel-markdown-field .cm-editor .cm-line { padding: 0; }
+/* A list line hangs its number or bullet out by --list-hang (the editor sets it): without room for it, it is cut off. */
+.hel-composer > .hel-composer-host .cm-editor .cm-line.hmd-hang, .markdown-source-view.hel-markdown-field .cm-editor .cm-line.hmd-hang { padding-inline-start: var(--list-hang); }
 .hel-composer > .hel-composer-host .cm-editor .cm-activeLine, .markdown-source-view.hel-markdown-field .cm-editor .cm-activeLine { background: transparent; }
 .hel-composer > .hel-composer-host .cm-editor .cm-placeholder, .markdown-source-view.hel-markdown-field .cm-editor .cm-placeholder { color: var(--text-faint); }
 .hel-composer > .hel-composer-host .cm-editor .cm-cursor, .hel-composer > .hel-composer-host .cm-editor .cm-dropCursor, .markdown-source-view.hel-markdown-field .cm-editor .cm-cursor, .markdown-source-view.hel-markdown-field .cm-editor .cm-dropCursor { border-left: 1.5px solid var(--text-normal); }

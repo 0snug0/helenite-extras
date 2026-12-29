@@ -2400,7 +2400,7 @@ declare module 'helenite/internal/ui/src/tooltip-repeat' {
 declare module 'helenite/internal/ui/src/floating' {
   import { type FloatingSize } from "helenite/internal/ui/src/floating-resize";
   import { type Tone } from "helenite/internal/ui/src/states";
-  /** @deprecated The tab is always centred on the bottom edge. */
+  /** @deprecated The tab stands where `at` says. */
   export type FloatingCorner = "start" | "end";
   /** What the tab tells you. Any of them combine; the first of `questions`, `error`, `reply`, `working` is what it shows. */
   export interface FloatingState {
@@ -2416,7 +2416,7 @@ declare module 'helenite/internal/ui/src/floating' {
       unsent?: boolean;
   }
   export interface FloatingOptions {
-      /** @deprecated Ignored: the tab is centred. */
+      /** @deprecated Ignored: see `at`. */
       corner?: FloatingCorner;
       /** The tab's tooltip and name while closed with nothing to tell. Default "Messages". */
       label?: string;
@@ -2426,6 +2426,10 @@ declare module 'helenite/internal/ui/src/floating' {
       icon?: string;
       state?: FloatingState;
       open?: boolean;
+      /** Where the tab stands along the bottom edge, 0 (left) to 100 (right). Default 50, the middle. */
+      at?: number;
+      /** The user moved the tab with the Left or Right key: keep it and pass it back as `at`. */
+      onMove?: (at: number) => void;
       /** The panel was opened or closed, by the tab, Escape or `setOpen`. */
       onToggle?: (open: boolean) => void;
       /** The panel's size the caller kept. */
@@ -2481,20 +2485,26 @@ declare module 'helenite/internal/ui/src/floating' {
       setState(state: FloatingState): void;
       isOpen(): boolean;
       setOpen(open: boolean): void;
-      /** @deprecated Does nothing: the tab is centred. */
+      /** Where the tab stands along the bottom edge, 0 to 100. */
+      at(): number;
+      /** Moves the tab along the edge, with the panel and the peek above it. Near the middle it snaps to it. */
+      setAt(at: number): void;
+      /** @deprecated Does nothing: see `setAt`. */
       setCorner(corner: FloatingCorner): void;
       /** A short message above the tab, hidden while the panel is open. It replaces the one before. */
       peek(o: FloatingPeekOptions): FloatingPeek;
       destroy(): void;
   }
   /**
-   * A small tab centred on the bottom edge of `parent`, showing only a chevron, with the panel it opens and the peek above
-   * it. They are never wider or taller than `parent`; in a narrow one the panel fills the width.
+   * A small tab on the bottom edge of `parent`, showing only a chevron, with the panel it opens and the peek above it. They
+   * are never wider or taller than `parent`; in a narrow one the panel fills the width. The panel is dragged by its head and
+   * is back above the tab once closed.
    */
   export function floatingButton(parent: HTMLElement, o?: FloatingOptions): FloatingHandle;
 }
 
 declare module 'helenite/internal/ui/src/floating-resize' {
+  import { type FloatingMove } from "helenite/internal/ui/src/floating-move";
   export interface FloatingSize {
       width: number;
       height: number;
@@ -2506,13 +2516,42 @@ declare module 'helenite/internal/ui/src/floating-resize' {
       /** The element the panel floats in: it caps the size. */
       within: HTMLElement;
       size: FloatingSize;
+      /** Where the panel stands: away from the middle, its far bottom corner stays while the near one is dragged. */
+      move: FloatingMove;
+      /** The middle of the tab, px from the area's left side. */
+      middle: () => number;
       onResize: ((size: FloatingSize) => void) | undefined;
   }
   /**
-   * The handle at the panel's free top corner: drag it, use the arrow keys, or double-click for the default size. CSS
+   * The handle at the panel's top start corner: drag it, use the arrow keys, or double-click for the default size. CSS
    * keeps the panel inside its area whatever size is asked for, and hides the handle where the panel fills the width.
    */
   export function floatingResize(o: FloatingResizeOptions): void;
+}
+
+declare module 'helenite/internal/ui/src/floating-move' {
+  /** How near the parent's edges the panel is dragged (`--size-4-2`, which CSS holds it to as well). */
+  export const FLOATING_EDGE = 8;
+  export interface FloatingMoveOptions {
+      panel: HTMLElement;
+      head: HTMLElement;
+      /** The element the panel floats in. */
+      within: HTMLElement;
+  }
+  export interface FloatingMove {
+      /** The panel is away from its place above the tab. */
+      moved(): boolean;
+      /** Puts the panel's left side at `left` px in its area, at the height it has. */
+      left(left: number): void;
+      /** Back above the tab, giving up a drag under way. */
+      reset(): void;
+  }
+  /**
+   * Lets the panel be dragged by its head, but not by the buttons in `.hel-floating-actions`. The offset from its place
+   * above the tab is two CSS variables, which CSS holds inside the area; nothing keeps it. Escape during a drag puts the
+   * panel back where the drag started, a double click on the head puts it above the tab.
+   */
+  export function floatingMove({ panel, head, within }: FloatingMoveOptions): FloatingMove;
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/design/modals' {

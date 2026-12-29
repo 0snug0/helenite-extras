@@ -112,9 +112,9 @@ describe("floatingButton", () => {
     expect(designSystemCss()).toContain(".hel-chat[hidden] { display: none; }");
   });
 
-  it("is a centred tab, fills a narrow parent, stands still under reduced motion and keeps actions over the bubble", () => {
+  it("is a tab on the bottom edge, fills a narrow parent, stands still under reduced motion and keeps actions over the bubble", () => {
     const css = designSystemCss();
-    expect(css).toMatch(/button\.hel-floating-button \{ inset-block-end: 0; inset-inline: 0;/);
+    expect(css).toMatch(/button\.hel-floating-button \{ inset-block-end: 0; left: clamp\([^;]*var\(--hel-floating-at\)/);
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{ \.hel-floating-button \.hel-floating-icon \{ animation: none/);
     expect(css).toContain("@container hel-floating (max-width: 480px)");
     expect(css).toMatch(/@container hel-floating-panel \(max-width: 480px\)[\s\S]*?\.hel-chat-actions \{ position: absolute/);
