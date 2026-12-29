@@ -191,7 +191,7 @@ class MySettingTab extends PluginSettingTab {
 
 `ui.settings.saves(row, plugin, key, initial)` says which saved key a row edits. Call it after the row has its control. When the manifest's `helenite.settings` tags the key `overridable` and a project is open, Helenite draws the folder icon that sets it only for that project, and the line that says so. You save with `saveData` as always: Helenite sends the key to the right file. A tab made with `getSettingDefinitions` needs nothing: each `control.key` is its saved key.
 
-The other settings parts are `summaryRow` (a row with a one-line summary), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (the same folder icon, for a row your plugin stores itself). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options.
+The other settings parts are `summaryRow` (a row with a one-line summary, and optionally an icon before the name), `openSubpage` (a sub-page without a row), `card` (a bordered card whose head is a `Setting`), `vaultScope` (which projects may use something) and `onlyHere` (the same folder icon, for a row your plugin stores itself). [design-system.md](./design-system.md) says when to use which; [the reference](../design-system/README.md#uisettings) has their options.
 
 ## Commands and the ribbon
 

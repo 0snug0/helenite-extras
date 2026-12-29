@@ -172,8 +172,8 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .hel-settings-card > .setting-item > .setting-item-info, .setting-item.is-wrapping > .setting-item-info { flex: 1 1 12rem; min-width: 0; }
 .hel-settings-card > .setting-item > .setting-item-control, .setting-item.is-wrapping > .setting-item-control { flex: 0 1 auto; flex-wrap: wrap; justify-content: flex-start; min-width: 0; max-width: 100%; }
 .hel-settings-card > .setting-item > .setting-item-control > * { max-width: 100%; }
-.hel-settings-card .setting-item-name:has(> .hel-card-icon) { display: flex; align-items: flex-start; gap: var(--size-4-2); }
-.hel-settings-card .setting-item-name > .hel-card-icon { flex: none; }
+.hel-settings-card .setting-item-name:has(> .hel-card-icon), .hel-summary-row .setting-item-name:has(> .hel-card-icon) { display: flex; align-items: flex-start; gap: var(--size-4-2); }
+.hel-settings-card .setting-item-name > .hel-card-icon, .hel-summary-row .setting-item-name > .hel-card-icon { flex: none; }
 .hel-settings-card .setting-item-description > .hel-status-text { display: block; font-size: inherit; }
 /* vault scope: the vault list under its row, on a hairline rail so it reads as the row's detail */
 .hel-vault-scope-list { padding: 0 0 var(--size-4-3) var(--size-4-3); margin-inline-start: var(--size-2-2); border-inline-start: 2px solid var(--hel-vault-scope-rail, var(--background-modifier-border)); }
