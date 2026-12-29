@@ -51,6 +51,30 @@ describe("floatingButton", () => {
     expect(seen).toEqual([true, false]);
   });
 
+  it("closes on an Escape from anywhere nothing else takes it", () => {
+    const f = floatingButton(host(), { open: true });
+    const word = f.panel.body.appendChild(document.createElement("p"));
+    const elsewhere = document.body.appendChild(document.createElement("div"));
+    for (const from of [word, f.button, elsewhere, document.body]) {
+      f.setOpen(true);
+      press(from, "Escape");
+      expect(f.isOpen()).toBe(false);
+    }
+    f.setOpen(true);
+    // A field, a dialog and a listener that prevents it each keep theirs.
+    const field = elsewhere.appendChild(document.createElement("input"));
+    press(field, "Escape");
+    const used = document.body.appendChild(document.createElement("div"));
+    used.addEventListener("keydown", (e) => e.preventDefault());
+    press(used, "Escape");
+    const modal = document.body.appendChild(document.createElement("div"));
+    modal.className = "modal-container";
+    press(document.body, "Escape");
+    expect(f.isOpen()).toBe(true);
+    modal.remove();
+    f.destroy();
+  });
+
   it("leaves an Escape that something inside used", () => {
     const f = floatingButton(host(), { open: true });
     const list = f.panel.body.appendChild(document.createElement("div"));
