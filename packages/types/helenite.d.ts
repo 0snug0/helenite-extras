@@ -1564,6 +1564,10 @@ declare module 'helenite/internal/ui/src/meter' {
       /** Colours the bar's fill. `default` is muted. */
       tone?: Tone;
       title?: string;
+      /** A tick across the bar at another share of it, 0 to 100 (clamped): how much of a quota's time has passed. Not drawn by a `ring`, or without a value. */
+      mark?: number;
+      /** What the mark says ("47% of the time passed"), added to what a screen reader hears. */
+      markText?: string;
   }
   export type MeterOptions = MeterBase & ({
       /** `inline` (the default): label, short bar and reading on one line. `stacked`: label and reading above a full-width bar. */

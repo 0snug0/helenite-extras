@@ -160,6 +160,7 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-meter-label` | What the meter measures. |
 | `hel-meter-bar` | The meter's track, a `progressbar` with `aria-valuenow`, named by the label (`--hel-meter-width`, `--hel-meter-height`, `--hel-progress-track`); left out when there is no value. |
 | `hel-meter-fill` | The filled part of that track; its width is the value (a ring's `--hel-meter-value`), its colour the tone. |
+| `hel-meter-mark` | The tick across a bar (the `mark` option): the text colour, on a rim of `--background-primary`. |
 | `hel-meter-text` | The reading in words, in tabular figures; smaller, muted and right-aligned when stacked. |
 | `hel-meter-head` | A stacked meter's first line: the label, and the reading at the end. |
 | `hel-meter-sub` | The faint line under a meter (the `sub` option): smaller, muted text. |

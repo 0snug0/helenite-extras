@@ -225,6 +225,10 @@ button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srg
 .hel-meter:not(.is-stacked) > .hel-meter-sub { flex-basis: 100%; }
 .hel-meter-bar { display: block; flex-shrink: 0; width: var(--hel-meter-width, 56px); height: var(--hel-meter-height, 4px); overflow: hidden; border-radius: 999px; background-color: var(--hel-progress-track, var(--background-modifier-border)); }
 .hel-meter-fill { display: block; height: 100%; background-color: var(--text-muted); }
+/* The mark stands out of the bar at both edges, on a rim of the page's colour so it shows on the fill too. */
+.hel-meter-bar:has(> .hel-meter-mark) { position: relative; overflow: visible; }
+.hel-meter-bar:has(> .hel-meter-mark) > .hel-meter-fill { border-radius: inherit; }
+.hel-meter-mark { position: absolute; inset-block: -3px; width: 2px; margin-inline-start: -1px; border-radius: 1px; background-color: var(--text-normal); box-shadow: 0 0 0 1.5px var(--background-primary); }
 .hel-meter.is-accent .hel-meter-fill { background-color: var(--interactive-accent); }
 .hel-meter.is-success .hel-meter-fill { background-color: var(--color-green, var(--text-success)); }
 .hel-meter.is-warning .hel-meter-fill { background-color: var(--color-orange, var(--text-warning)); }
