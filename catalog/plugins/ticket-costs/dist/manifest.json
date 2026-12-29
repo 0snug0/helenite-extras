@@ -1,0 +1,11 @@
+{
+  "id": "ticket-costs",
+  "name": "Ticket costs",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Shows what each work queue ticket cost and which model it ran on, and what a typical ticket costs on each model.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
