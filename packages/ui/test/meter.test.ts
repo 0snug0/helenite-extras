@@ -116,6 +116,26 @@ describe("bare meter bar", () => {
   });
 });
 
+describe("ring meter", () => {
+  it("draws only the ring, named and valued, with its value as a share of the circle", () => {
+    const m = meter(host(), { layout: "ring", label: "Codex", value: 40, text: "40% used", tone: "accent", sub: "not drawn" });
+    expect([...m.classList]).toEqual(["hel-meter", "is-accent", "is-ring"]);
+    expect(m.textContent).toBe("");
+    const ring = m.firstElementChild!;
+    expect(ring.getAttribute("role")).toBe("progressbar");
+    expect(ring.getAttribute("aria-valuenow")).toBe("40");
+    expect(ring.getAttribute("aria-valuetext")).toBe("40% used");
+    expect(m.querySelector<HTMLElement>(".hel-meter-fill")!.style.getPropertyValue("--hel-meter-value")).toBe("40%");
+  });
+
+  it("without a value is an empty ring that says why, not a progressbar at 0", () => {
+    const m = meter(host(), { layout: "ring", label: "Codex", text: "checking" });
+    expect(m.children).toHaveLength(1);
+    expect(m.querySelector(".hel-meter-fill, [role=progressbar]")).toBeNull();
+    expect(m.firstElementChild!.getAttribute("aria-label")).toBe("Codex, checking");
+  });
+});
+
 describe("Finesse meter styling", () => {
   it("is inline, with a short bar on the progress track", () => {
     expect(meterRules.find((l) => l.startsWith(".hel-meter {"))).toContain("display: inline-flex");
@@ -147,6 +167,6 @@ describe("Finesse meter styling", () => {
   });
 
   it("STYLING.md has a row for each class and variable", () => {
-    for (const name of ["`hel-meter`", "`hel-meter-label`", "`hel-meter-bar`", "`hel-meter-fill`", "`hel-meter-text`", "`hel-meter-head`", "`hel-meter-sub`", "`--hel-meter-width`", "`--hel-meter-height`"]) expect(styling).toContain(`| ${name} |`);
+    for (const name of ["`hel-meter`", "`hel-meter-label`", "`hel-meter-bar`", "`hel-meter-fill`", "`hel-meter-text`", "`hel-meter-head`", "`hel-meter-sub`", "`--hel-meter-width`", "`--hel-meter-height`", "`--hel-meter-ring-size`"]) expect(styling).toContain(`| ${name} |`);
   });
 });

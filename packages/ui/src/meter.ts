@@ -5,7 +5,7 @@ interface MeterBase {
   label: string;
   /** How full, 0 to 100 (clamped). Leave out when only the text is known: no bar is drawn. */
   value?: number;
-  /** A faint line under the meter ("resets in 3d"). Not drawn by a `bar`. */
+  /** A faint line under the meter ("resets in 3d"). Not drawn by a `bar` or a `ring`. */
   sub?: string;
   /** Colours the bar's fill. `default` is muted. */
   tone?: Tone;
@@ -26,6 +26,12 @@ export type MeterOptions = MeterBase & (
       text?: string;
       showText?: boolean;
     }
+  | {
+      /** Only a small ring, for an icon-sized place. With no value it is an empty ring: still checking, or unknown. */
+      layout: "ring";
+      /** The reading in words, announced and never shown. */
+      text?: string;
+    }
 );
 
 function drawBar(parent: HTMLElement, tag: "span" | "div", o: MeterOptions): void {
@@ -39,7 +45,16 @@ function drawBar(parent: HTMLElement, tag: "span" | "div", o: MeterOptions): voi
   bar.setAttribute("aria-valuemax", "100");
   bar.setAttribute("aria-valuenow", String(Math.round(pct)));
   if (o.text) bar.setAttribute("aria-valuetext", o.text);
-  make(bar, tag, ["hel-meter-fill"]).style.width = `${pct}%`;
+  const fill = make(bar, tag, ["hel-meter-fill"]);
+  if (o.layout === "ring") fill.style.setProperty("--hel-meter-value", `${pct}%`);
+  else fill.style.width = `${pct}%`;
+}
+
+/** The ring of a reading that is not known: its track, which says so in words. */
+function drawEmptyRing(parent: HTMLElement, o: MeterOptions): void {
+  const ring = make(parent, "div", ["hel-meter-bar"]);
+  ring.setAttribute("role", "img");
+  ring.setAttribute("aria-label", [o.label, o.text].filter(Boolean).join(", "));
 }
 
 /** A labelled usage meter (a quota, a budget, a context window). */
@@ -54,6 +69,11 @@ export function meter(parent: HTMLElement, o: MeterOptions): HTMLElement {
       el.classList.add("has-text");
       make(el, "span", ["hel-meter-text"], o.text ?? "–");
     }
+    return el;
+  }
+  if (o.layout === "ring") {
+    drawBar(el, tag, o);
+    if (!el.firstElementChild) drawEmptyRing(el, o);
     return el;
   }
   const head = layout === "stacked" ? make(el, tag, ["hel-meter-head"]) : el;
