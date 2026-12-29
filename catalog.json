@@ -205,6 +205,19 @@
       ]
     },
     {
+      "id": "helenite-model-viewer",
+      "name": "3D model viewer",
+      "kind": "plugin",
+      "description": "Opens an STL or 3MF file in a tab, where you turn it with the mouse. The model is drawn again when the file changes. Nothing is loaded from the web.",
+      "author": "Helenite",
+      "path": "catalog/plugins/helenite-model-viewer/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "home",
       "name": "Work Home",
       "kind": "app",
