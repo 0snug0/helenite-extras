@@ -4,7 +4,7 @@ import { ui, type DiffLine } from 'helenite';
 import type { Listing } from './history';
 import { summary } from './lines';
 import { byDay, clock, type By, type Skipped } from './rules';
-import type { Change } from './store';
+import type { Change, Session } from './store';
 
 export const VIEW_TYPE = 'note-history';
 
@@ -14,6 +14,9 @@ export interface HistoryHost {
   linesOf(id: string): DiffLine[] | string | null | undefined;
   toggle(id: string, open: boolean): Promise<void>;
   showMore(): void;
+  /** The ids of the sessions there is something to open of. */
+  openable(): Set<string>;
+  openSession(session: Session): Promise<void>;
   goBack(change: Change): Promise<void>;
   refresh(): Promise<void>;
 }
@@ -23,6 +26,8 @@ const SOURCE: Record<By, { icon: string; label: string }> = {
   outside: { icon: 'file-input', label: 'Written by an agent, another app or a plugin' },
   back: { icon: 'history', label: 'You went back to an earlier text' },
 };
+
+const AGENT = { icon: 'bot', label: 'Written by an agent' };
 
 const NOT_KEPT: Record<Skipped, string> = {
   session: 'Changes to a session’s note are not kept: Helenite writes it all day.',
@@ -56,11 +61,11 @@ export class HistoryView extends ItemView {
     const scroll = el.scrollTop;
     const active = el.ownerDocument.activeElement as HTMLElement | null;
     const row = active && el.contains(active) ? active.closest<HTMLElement>('[data-change]')?.dataset.change : undefined;
-    const onButton = active?.tagName === 'BUTTON';
+    const button = active?.tagName === 'BUTTON' ? active.getAttribute('aria-label') : null;
     el.empty();
     this.body(el);
     el.scrollTop = scroll;
-    if (row) el.querySelector<HTMLElement>(`[data-change="${row}"] ${onButton ? '.hel-card-head button' : '.hel-card-head'}`)?.focus({ preventScroll: true });
+    if (row) el.querySelector<HTMLElement>(`[data-change="${row}"] ${button ? `.hel-card-head button[aria-label="${button}"]` : '.hel-card-head'}`)?.focus({ preventScroll: true });
   }
 
   private body(el: HTMLElement): void {
@@ -71,15 +76,17 @@ export class HistoryView extends ItemView {
     const { changes, skipped } = listing;
     if (!changes.length) return void ui.emptyState(el, skipped ? NOT_KEPT[skipped] : 'No changes yet. They are kept from now on.');
     if (skipped) ui.callout(el, { tone: 'info', text: NOT_KEPT[skipped] });
-    for (const { day, changes: made } of byDay(changes.slice(-limit), Date.now())) {
+    const shown = changes.slice(-limit);
+    const openable = shown.some((c) => c.session) ? this.host.openable() : new Set<string>();
+    for (const { day, changes: made } of byDay(shown, Date.now())) {
       ui.sectionHeading(el, { title: day, level: 3 });
-      for (const change of made) this.row(el, change);
+      for (const change of made) this.row(el, change, openable);
     }
     const older = changes.length - limit;
     if (older > 0) ui.button(el, { text: `${older} older`, icon: 'chevron-down', onClick: () => this.host.showMore() });
   }
 
-  private row(el: HTMLElement, change: Change): void {
+  private row(el: HTMLElement, change: Change, openable: Set<string>): void {
     const lines = this.host.linesOf(change.id);
     const card = ui.disclosure(el, {
       title: clock(change.at),
@@ -89,10 +96,16 @@ export class HistoryView extends ItemView {
       onToggle: (open) => void this.host.toggle(change.id, open),
     });
     card.el.dataset.change = change.id;
-    const { icon, label } = SOURCE[change.by];
+    const { icon, label } = change.session ? AGENT : SOURCE[change.by];
     const source = card.lead.createSpan({ attr: { role: 'img', 'aria-label': label } });
     setIcon(source, icon);
     setTooltip(source, label);
+    const { session } = change;
+    if (session) {
+      const name = card.head.querySelector('.hel-disclosure-heading')?.createDiv({ cls: 'note-history-session', text: session.name });
+      if (name) setTooltip(name, session.name);
+      if (openable.has(session.id)) ui.button(card.head, { variant: 'icon', icon: 'arrow-up-right', label: 'Open the session', onClick: () => void this.host.openSession(session) });
+    }
     ui.button(card.head, { variant: 'icon', icon: 'undo-2', label: 'Go back to before this change', onClick: () => void this.host.goBack(change) });
     if (typeof lines === 'string') ui.errorState(card.body, lines);
     else if (lines) ui.diff(card.body, lines, { label: `Changed lines, ${clock(change.at)}` });
