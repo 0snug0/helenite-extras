@@ -181,6 +181,12 @@ importers:
         specifier: ^2.8.0
         version: 2.9.1
 
+  catalog/plugins/helenite-canvas:
+    devDependencies:
+      obsidian:
+        specifier: 1.14.4
+        version: 1.14.4(@codemirror/state@6.7.6)(@codemirror/view@6.43.13)
+
   catalog/plugins/helenite-code-files:
     devDependencies:
       '@codemirror/language':

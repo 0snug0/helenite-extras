@@ -1,0 +1,70 @@
+---
+title: "Canvas"
+description: "Lay out notes, text, pictures and running apps side by side, and join them with lines."
+---
+
+A canvas is a file you arrange things on: notes, short texts, pictures and your own apps, side by side and joined by lines. An app on a canvas is running, so you can use it next to the notes it belongs to. The file is Obsidian's own `.canvas` format with nothing added, so it opens in both.
+
+Canvas is a plugin. Install **Canvas** from the [Community Hub](/build/community-hub).
+
+## Make one
+
+Run **New canvas** from the [command palette](/write/command-palette), or right-click a folder in the [file explorer](/write/files) and pick **New canvas**. To open a canvas you already have, click its `.canvas` file.
+
+## Add cards
+
+Click **+** at the top right and pick what to add:
+
+- **Text** opens a card to write in, as markdown.
+- **Note** and **Picture** show a file from the project. A note's card shows the note itself, so a change to the note shows in the card.
+- **App** runs one of the project's [apps](/build/apps) in the card.
+
+You can also drag a note from the file explorer onto the canvas, or right-click an empty place to add a card there.
+
+## Arrange them
+
+- **Move** a card by its top. Dragging a group moves the cards in it.
+- **Resize** it by an edge or a corner.
+- **Join** two cards: point at a card, then pull a line from a dot on its side to the other card.
+- **Edit** a text card with a double-click. Press `Esc` when you are done.
+- **Delete** what is selected with `Backspace`. `Cmd+Z` takes back your last change, one step.
+- **Move around** by scrolling, or by dragging an empty place. Pinch, or scroll with `Cmd` held, to zoom. **Fit to tab** at the top right shows every card.
+
+With the pointer over an app, or over a card longer than it is tall, scrolling belongs to that card. Move the pointer to an empty place to scroll the canvas.
+
+## Apps on a canvas
+
+An app keeps running while you move or resize its card. It stops when its card is out of sight, and starts again when you come back to it, so anything the app had not saved is gone.
+
+In the file, an app is a text card holding a `helenite-app` block with the app's id. Obsidian shows that card as code.
+
+## When the file changes elsewhere
+
+An agent, or Obsidian, can change the canvas while you have it open. The change is taken in card by card, also while you are dragging or typing, and yours is kept.
+
+- When the same card's text was changed in both places, your text stays and the other text becomes a card beside it.
+- When a card you are holding was deleted elsewhere, it stays.
+- A file that cannot be read as a canvas says so, and is left as it is. If you had changes that were not saved yet, they go into a new canvas beside it, named with **(my changes)**.
+
+## When you rename things
+
+A note or picture you rename or move in Helenite keeps its card, on every canvas in the project. An app keeps its card when you rename it or its folder.
+
+These do not follow:
+
+- A file renamed outside Helenite, such as in Finder. Its card says the file could not be found.
+- An app whose id you change in its `app.md`.
+- A `[[link]]` written inside a text card.
+
+## Limits
+
+- A web page card from Obsidian shows its address as a link, not the page.
+- Colours set in Obsidian are shown, but you cannot pick them here.
+- `Cmd+Z` goes back one step only.
+- A canvas embedded in a note is not drawn, and there is no overview map.
+
+## Related
+
+- [Coming from Obsidian](/help/obsidian)
+- [Apps](/build/apps)
+- [Attachments](/write/attachments)

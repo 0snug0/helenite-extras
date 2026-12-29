@@ -1,0 +1,14 @@
+{
+  "id": "helenite-canvas",
+  "name": "Canvas",
+  "kind": "plugin",
+  "description": "Opens a .canvas file as a canvas: notes, text, pictures and running apps side by side, joined by lines. The file stays in Obsidian's own format.",
+  "author": "Helenite",
+  "categories": ["Productivity"],
+  "path": "catalog/plugins/helenite-canvas/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
