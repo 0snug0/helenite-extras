@@ -6,7 +6,7 @@ import { PageList, type ItemHost } from './list';
 import type { Page } from './page';
 import type { Space } from './spaces';
 
-export const VIEW_TYPE = 'spaces';
+export const VIEW_TYPE = 'helenite-spaces';
 
 export interface SpacesHost extends ItemHost {
   spaces(): readonly Space[];
