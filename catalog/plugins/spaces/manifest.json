@@ -1,0 +1,11 @@
+{
+  "id": "spaces",
+  "name": "Spaces",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A sidebar pane with several lists side by side: a folder, a base or your open tickets. Swipe or click an icon to change.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": { "version": "^0.1.0", "settings": { "*": "vault" } }
+}

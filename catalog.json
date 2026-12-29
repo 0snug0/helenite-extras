@@ -498,6 +498,19 @@
       ]
     },
     {
+      "id": "spaces",
+      "name": "Spaces",
+      "kind": "plugin",
+      "description": "A sidebar pane with several lists side by side: a folder, a base or your open tickets. Swipe or click an icon to change.",
+      "author": "Helenite",
+      "path": "catalog/plugins/spaces/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "ticket-costs",
       "name": "Ticket costs",
       "kind": "plugin",
