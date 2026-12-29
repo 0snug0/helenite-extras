@@ -35,6 +35,14 @@ With the **3D model viewer** plugin from the [Community Hub](/build/community-hu
 - **Previous in folder** and **Next in folder**, or the left and right arrow keys, step through the folder's models.
 - A damaged or empty file says so and offers **Open in default app**. A file over 100 MB asks before it is drawn.
 
+With the **PDF viewer** plugin from the [Community Hub](/build/community-hub), a `pdf` file opens in a tab.
+
+- Pages fit the width. Zoom with the header buttons, `Cmd` `+` and `-`, or a pinch. `Cmd+0` fits them again. In a narrow tab the zoom buttons are in More options.
+- Select text and copy it. `Cmd+F` finds words, and `Enter` goes to the next match. A scanned PDF has no text to find, and says so.
+- A link in the PDF goes to its page, and **Back** returns. `[[Guide.pdf#page=4]]` in a note opens the file at page 4.
+- When something writes the file again, the tab shows the new pages at the same place.
+- A PDF with a password asks for it each time. A damaged or empty file says so and offers **Open in default app**.
+
 ## Add a file to the project
 
 1. In Finder, copy or move the file into the project folder, or into any folder inside it.
@@ -126,9 +134,10 @@ Attachments have no tab of their own in Settings. Under **Settings → General**
 
 - Only pictures are saved by pasting or dropping, not PDFs, video or sound, and not by dropping onto a note in Reading view.
 - Dragging a file from Finder onto the file explorer does not import it.
-- Without the Picture and video viewer plugin, only notes and [data files](/write/data-files) have a viewer: opening an image, an audio file or a video shows an empty tab. A PDF shows an empty tab either way: with the **File menu** plugin from the [Community Hub](/build/community-hub), right-click it and choose **Open in default app**.
+- Without the Picture and video viewer plugin, only notes and [data files](/write/data-files) have a viewer: opening an image, an audio file or a video shows an empty tab.
 - Without the 3D model viewer plugin, an STL or 3MF file has no viewer. With it, `scad`, `blend`, `step` and `obj` files still have none, and a model is not drawn inside a note.
-- Without the Code files plugin, a code or text file shows an empty tab. A PDF, a spreadsheet and other files that are not text have no viewer.
+- Without the Code files plugin, a code or text file shows an empty tab. A spreadsheet and other files that are not text have no viewer: with the **File menu** plugin from the [Community Hub](/build/community-hub), right-click one and choose **Open in default app**.
+- Without the PDF viewer plugin, a PDF shows an empty tab. With it, you cannot mark a PDF, fill in its forms or print it: use **Open in default app** in More options.
 - Only images are drawn inside a note. An embed of a PDF, an audio file or a video is not played or paged: in Live Preview it shows a line saying the file could not be found, even though the file is there.
 - There is no command to list attachments that no note links to.
 

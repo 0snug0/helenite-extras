@@ -245,6 +245,19 @@
       ]
     },
     {
+      "id": "helenite-pdf-viewer",
+      "name": "PDF viewer",
+      "kind": "plugin",
+      "description": "Opens a PDF in a tab, where you read it, find words and copy text. Nothing is loaded from the web.",
+      "author": "Helenite",
+      "path": "catalog/plugins/helenite-pdf-viewer/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "home",
       "name": "Work Home",
       "kind": "app",

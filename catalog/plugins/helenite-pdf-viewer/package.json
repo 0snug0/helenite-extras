@@ -1,0 +1,15 @@
+{
+  "name": "@helenite/helenite-pdf-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs helenite-pdf-viewer",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs helenite-pdf-viewer && vitest run"
+  },
+  "devDependencies": {
+    "obsidian": "1.14.4",
+    "pdfjs-dist": "6.5.438"
+  }
+}
