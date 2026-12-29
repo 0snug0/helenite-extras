@@ -217,6 +217,19 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
     setOpen(false);
     orb.focus({ preventScroll: true });
   });
+  // An Escape pressed outside it closes it too, unless something else used it or it belongs to what has the focus.
+  const outside = (e: KeyboardEvent): void => {
+    if (e.key !== "Escape" || e.defaultPrevented || e.isComposing || !open || !el.isConnected) return;
+    if (el.ownerDocument.querySelector(".modal-container, body > .menu")) return;
+    // A field takes it to cancel itself. The editor (`.cm-content`) prevents the ones it uses.
+    const field = (e.target as Element).closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false])");
+    if (field && !field.classList.contains("cm-content")) return;
+    e.preventDefault();
+    setOpen(false);
+  };
+  // On the window, so the document's listeners (a popover's) come first.
+  const win = el.ownerDocument.defaultView;
+  win?.addEventListener("keydown", outside);
 
   const panel: FloatingPanel = {
     el: panelEl,
@@ -275,6 +288,7 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
       return mine;
     },
     destroy() {
+      win?.removeEventListener("keydown", outside);
       move.reset();
       el.remove();
       parent.classList.remove("hel-floating-host");
