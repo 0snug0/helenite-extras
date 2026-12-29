@@ -1,0 +1,16 @@
+{
+  "id": "saved-messages",
+  "name": "Saved messages",
+  "kind": "plugin",
+  "description": "Type ; in an empty message box to pick a message you saved under a short name.",
+  "author": "Helenite",
+  "categories": [
+    "Productivity"
+  ],
+  "path": "catalog/plugins/saved-messages/dist",
+  "files": [
+    "main.js",
+    "manifest.json",
+    "styles.css"
+  ]
+}
