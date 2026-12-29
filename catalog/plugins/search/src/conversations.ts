@@ -33,6 +33,12 @@ export function projectFolders(accountDirs: string[] = []): string[] {
   return [...new Set(dirs.filter((d): d is string => !!d))].map((d) => `${d.replace(/\/+$/, '')}/projects`);
 }
 
+/** The folders of the other Claude Code accounts, from Helenite's Terminal plugin. Not a documented API, so what is needed is checked. */
+export function accountDirs(app: unknown): string[] {
+  const accounts: unknown = (app as any).plugins?.getPlugin?.('core-terminal')?.launcher?.accounts;
+  return Array.isArray(accounts) ? accounts.map((a) => a?.dir).filter((d): d is string => typeof d === 'string' && d.startsWith('/')) : [];
+}
+
 export class Conversations {
   private kept = new Map<string, { version: string; messages: Message[] }>();
   private running = 0;
@@ -40,13 +46,16 @@ export class Conversations {
 
   constructor(private files: Files | null, private folders: () => string[]) {}
 
-  /** What was said in the session kept at `path`. Empty for a file that is missing, unreadable or not Claude Code's. */
-  async read(path: unknown, signal: AbortSignal): Promise<Message[]> {
+  /**
+   * What was said in the session kept at `path`. Empty for a file that is missing, unreadable or not Claude Code's.
+   * Once `enough` says so of the messages so far, the rest of the file is left unread.
+   */
+  async read(path: unknown, signal: AbortSignal, enough?: (messages: Message[]) => boolean): Promise<Message[]> {
     if (!this.files || typeof path !== 'string' || !path.endsWith('.jsonl')) return [];
     if (this.running >= AT_ONCE) await new Promise<void>((go) => this.waiting.push(go));
     else this.running++;
     try {
-      return signal.aborted ? [] : await this.load(this.files, path, signal);
+      return signal.aborted ? [] : await this.load(this.files, path, signal, enough);
     } catch {
       return [];
     } finally {
@@ -57,7 +66,7 @@ export class Conversations {
     }
   }
 
-  private async load(files: Files, path: string, signal: AbortSignal): Promise<Message[]> {
+  private async load(files: Files, path: string, signal: AbortSignal, enough?: (messages: Message[]) => boolean): Promise<Message[]> {
     // The note is text anyone can edit, so the real place of the file decides, past any link or "..".
     const real = await files.realpath(path);
     const folders = await Promise.all(this.folders().map((f) => files.realpath(f).catch(() => null)));
@@ -75,6 +84,7 @@ export class Conversations {
         if (signal.aborted) return [];
         if (!bytesRead) break;
         reader.push(piece.subarray(0, bytesRead));
+        if (enough?.(reader.messages)) return reader.messages; // not kept: it is only a part
       }
     } finally {
       await file.close();

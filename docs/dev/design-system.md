@@ -38,7 +38,7 @@ Open Settings, **Design system**. It draws every part, live in the current theme
 | A status | `ui.badge`, `ui.statusDot`, `ui.statusText`, `ui.countBadge` |
 | Who someone is: a person or an agent, as initials in a circle | `ui.avatar` |
 | What a CSS value looks like: a colour, radius, shadow, length or font | `ui.swatch` |
-| How full something is (context, a quota, a budget), on one line, stacked or as a bare bar | `ui.meter` |
+| How full something is (context, a quota, a budget), on one line, stacked, as a bare bar or as a small ring | `ui.meter` |
 | Amounts compared across days, weeks or other buckets | `ui.barChart` |
 | What a change added to a text and removed from it, line by line | `ui.diff` |
 | Things with a poster or cover (films, books) | `ui.mediaCard` in a `ui.mediaGrid`; the picture alone: `ui.artwork` |

@@ -67,6 +67,13 @@ describe('Conversations', () => {
     expect((await Promise.all(paths.map((p) => c.read(p, go())))).map(([m]) => m.text)).toEqual(paths.map((_, i) => `m${i}`));
     expect(most).toBeLessThanOrEqual(4);
   });
+  it('stops where enough was read, and does not take that for the whole', async () => {
+    const path = join(projects, 'a/long.jsonl');
+    await writeFile(path, row('one') + row('x'.repeat(600 * 1024)) + row('last'));
+    const c = new Conversations(files, () => [projects]);
+    expect((await c.read(path, go(), (m) => m.length > 0)).map((m) => m.text)).toEqual(['one']);
+    expect(await c.read(path, go())).toHaveLength(3);
+  });
   it('finds nothing without access to files', async () => {
     expect(await new Conversations(null, () => [projects]).read(join(projects, 'a/1.jsonl'), go())).toEqual([]);
   });

@@ -1559,7 +1559,7 @@ declare module 'helenite/internal/ui/src/meter' {
       label: string;
       /** How full, 0 to 100 (clamped). Leave out when only the text is known: no bar is drawn. */
       value?: number;
-      /** A faint line under the meter ("resets in 3d"). Not drawn by a `bar`. */
+      /** A faint line under the meter ("resets in 3d"). Not drawn by a `bar` or a `ring`. */
       sub?: string;
       /** Colours the bar's fill. `default` is muted. */
       tone?: Tone;
@@ -1576,6 +1576,11 @@ declare module 'helenite/internal/ui/src/meter' {
       /** The reading in words, announced; shown beside the bar with `showText`. */
       text?: string;
       showText?: boolean;
+  } | {
+      /** Only a small ring, for an icon-sized place. With no value it is an empty ring: still checking, or unknown. */
+      layout: "ring";
+      /** The reading in words, announced and never shown. */
+      text?: string;
   });
   /** A labelled usage meter (a quota, a budget, a context window). */
   export function meter(parent: HTMLElement, o: MeterOptions): HTMLElement;

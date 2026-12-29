@@ -236,6 +236,11 @@ button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srg
 .hel-meter.is-stacked .hel-meter-text { text-align: right; color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .hel-meter.is-bar { display: block; }
 .hel-meter:is(.is-stacked, .is-bar) .hel-meter-bar { width: 100%; height: var(--hel-meter-height, 6px); }
+/* A ring: the bar is a disc cut to its rim, the fill the part of it up to the value, from the top, clockwise.
+   Its track is the text colour, thinned: a hairline border colour would not show at this size. */
+.hel-meter.is-ring { display: inline-block; flex: none; line-height: 0; }
+.hel-meter.is-ring .hel-meter-bar { width: var(--hel-meter-ring-size, 16px); height: var(--hel-meter-ring-size, 16px); border-radius: 50%; background-color: var(--hel-progress-track, color-mix(in srgb, currentColor 25%, transparent)); mask: radial-gradient(closest-side, transparent calc(100% - var(--hel-meter-height, 3px)), black calc(100% - var(--hel-meter-height, 3px) + 0.5px)); }
+.hel-meter.is-ring .hel-meter-fill { width: 100%; mask: conic-gradient(black var(--hel-meter-value, 0%), transparent 0); }
 /* bar chart (ui.barChart): a column per bucket standing on a baseline, the first and last bucket named under it. A non-zero bar is never thinner than 2px. */
 .hel-bar-chart { display: flex; flex-direction: column; gap: var(--size-4-1); }
 .hel-bar-chart-plot { display: flex; align-items: flex-end; gap: 2px; height: var(--hel-bar-chart-height, 110px); border-bottom: 1px solid var(--background-modifier-border); }
