@@ -1,0 +1,24 @@
+.spaces-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.spaces-top { display: flex; flex: none; align-items: center; gap: var(--size-2-1); padding: var(--size-4-2); }
+.spaces-name { flex: 1; min-width: 0; overflow: hidden; padding-inline-start: var(--size-4-2); font-weight: var(--font-semibold); text-overflow: ellipsis; white-space: nowrap; }
+
+/* The strip: one list wide, it follows the fingers and stops on a space. */
+.spaces-track { display: flex; flex: 1; min-height: 0; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.spaces-track::-webkit-scrollbar { display: none; }
+.spaces-page { flex: 0 0 100%; box-sizing: border-box; min-width: 0; padding: 0 var(--size-4-2) var(--size-4-2); overflow-x: hidden; overflow-y: auto; scroll-snap-align: start; scroll-snap-stop: always; }
+.spaces-page > [data-key] { padding-inline-start: calc(var(--size-4-2) + var(--spaces-depth, 0) * var(--size-4-6)); }
+.spaces-empty { padding-inline: var(--size-4-2); }
+.spaces-note { padding: 0 var(--size-4-2) var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-smaller); overflow-wrap: anywhere; }
+.spaces-fix, .spaces-none { display: flex; flex-direction: column; align-items: center; gap: var(--size-4-2); padding: var(--size-4-2); }
+
+.spaces-dots { display: flex; flex: none; justify-content: safe center; gap: var(--size-4-1); padding: var(--size-4-2); border-top: 1px solid var(--background-modifier-border); overflow-x: auto; scrollbar-width: none; }
+/* In the main area the app's status bar lies over the bottom. */
+.mod-root .spaces-dots { padding-bottom: calc(var(--size-4-2) + var(--size-4-6)); }
+.spaces-dots::-webkit-scrollbar { display: none; }
+.spaces-dots > [data-space] { flex: none; }
+.spaces-dots > .is-active { background: var(--background-modifier-hover); color: var(--interactive-accent); }
+
+.spaces-dialog-name { display: flex; align-items: center; gap: var(--size-4-2); margin-bottom: var(--size-4-3); }
+.spaces-dialog-name > input { flex: 1; min-width: 0; }
+.spaces-dialog-source { margin-top: var(--size-4-3); }
+.spaces-icons { margin-top: var(--size-4-2); }
