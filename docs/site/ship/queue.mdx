@@ -97,6 +97,24 @@ See [Queue settings](/ship/queue-settings).
 - All projects show at first. Use the project filter to see only the one you are in.
 - The calendar button adds the list, under **Finished**, to that day's [daily note](/write/templates) in the project you are in, and makes the note if there is none. A second click adds only the tickets the note does not name yet. The button is hidden while Daily notes are off.
 
+## See the whole project as a map
+
+**Project map** is a plugin that draws a project's tickets, agent sessions and notes as dots, joined by what made what. Install it from the [plugin browser](/write/community-plugins), then run **Project map: Show** from the command palette, or **Project map: Show in right sidebar**.
+
+| Dot | What it is |
+| --- | --- |
+| Filled circle | A ticket: green is done, blue is being worked on, orange needs you, grey is anything else |
+| Big circle with a name | An initiative |
+| Ring | An agent session. A slow pulse around it means it is working now |
+| Square | A note |
+
+- Lines join an initiative to its tasks, a ticket to its blockers, its documents and the sessions that filed or worked it, and notes to the notes they link to.
+- Point at a dot for its name. Click it to light up what it is joined to, then open it from the card.
+- Drag to move and scroll to zoom. The buttons at the top hide tickets, sessions or notes, and fit the map to the tab.
+- Play replays the project from its first day, one day at a time. Drag the slider to stop at a day.
+- The map opens on the project you are in. **All projects** in the project filter adds the tickets of your other projects. Notes stay those of the open project.
+- A ticket, session or note with no links is left out. Without the **Work queue** plugin, the map shows notes and their sessions.
+
 ## Related
 
 - [Write and order tickets](/ship/queue-tickets)
