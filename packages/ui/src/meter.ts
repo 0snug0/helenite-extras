@@ -10,6 +10,10 @@ interface MeterBase {
   /** Colours the bar's fill. `default` is muted. */
   tone?: Tone;
   title?: string;
+  /** A tick across the bar at another share of it, 0 to 100 (clamped): how much of a quota's time has passed. Not drawn by a `ring`, or without a value. */
+  mark?: number;
+  /** What the mark says ("47% of the time passed"), added to what a screen reader hears. */
+  markText?: string;
 }
 
 export type MeterOptions = MeterBase & (
@@ -44,10 +48,14 @@ function drawBar(parent: HTMLElement, tag: "span" | "div", o: MeterOptions): voi
   bar.setAttribute("aria-valuemin", "0");
   bar.setAttribute("aria-valuemax", "100");
   bar.setAttribute("aria-valuenow", String(Math.round(pct)));
-  if (o.text) bar.setAttribute("aria-valuetext", o.text);
+  const mark = o.layout !== "ring" && o.mark !== undefined && Number.isFinite(o.mark) ? Math.min(100, Math.max(0, o.mark)) : null;
+  // The words replace the announced number, so a mark on a bar with no reading keeps it.
+  const said = mark !== null && o.markText ? `${o.text || `${Math.round(pct)}%`}, ${o.markText}` : o.text;
+  if (said) bar.setAttribute("aria-valuetext", said);
   const fill = make(bar, tag, ["hel-meter-fill"]);
   if (o.layout === "ring") fill.style.setProperty("--hel-meter-value", `${pct}%`);
   else fill.style.width = `${pct}%`;
+  if (mark !== null) make(bar, tag, ["hel-meter-mark"]).style.insetInlineStart = `${mark}%`;
 }
 
 /** The ring of a reading that is not known: its track, which says so in words. */
