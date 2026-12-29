@@ -59,7 +59,7 @@ describe('ticks', () => {
   it('never changes a ticket, and survives bad saved data', () => {
     const list = [Object.freeze(ticket('A-1', 0))];
     expect(() => stepsOf(list, 0)).not.toThrow();
-    expect(readData({ since: 'x', ticked: [1, 'a'] }, NOW)).toEqual({ since: firstSince(NOW), ticked: ['a'] });
+    expect(readData({ since: 'x', ticked: [1, 'a'] }, NOW)).toEqual({ since: firstSince(NOW), ticked: ['a'], unticked: [] });
   });
 });
 

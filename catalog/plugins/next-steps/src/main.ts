@@ -1,7 +1,11 @@
 // Next steps: what finished work queue tickets left for you to do, ticked off as you go.
-import { Plugin, type WorkspaceLeaf } from 'obsidian';
+import { Plugin, requestUrl, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
 import { readData, setTick, type Data } from './data';
+import { listingOpener, standingOf } from './installed';
+import { asksToInstall } from './match';
+import { offersFor } from './offers';
+import { Published } from './published';
 import { openTicket, readTickets } from './queue';
 import { split, stepsOf, type Step } from './steps';
 import { NextStepsView, VIEW_TYPE, type Lists, type StepsHost } from './view';
@@ -10,6 +14,10 @@ export default class NextStepsPlugin extends Plugin implements StepsHost {
   private data: Data = readData(null, Date.now());
   private badge: { set(n: number): void } | null = null;
   private drawn = '';
+  private published = new Published(
+    async (url) => (await requestUrl({ url })).json,
+    () => this.refresh(),
+  );
 
   async onload(): Promise<void> {
     await this.load_();
@@ -37,7 +45,18 @@ export default class NextStepsPlugin extends Plugin implements StepsHost {
 
   lists(): Lists | null {
     const tickets = readTickets((id) => this.plugin(id));
-    return tickets && split(stepsOf(tickets, this.data.since), new Set(this.data.ticked));
+    if (!tickets) return null;
+    const steps = stepsOf(tickets, this.data.since);
+    const ticked = new Set(this.data.ticked);
+    if (steps.some((s) => !ticked.has(s.key) && asksToInstall(s.text))) void this.published.want(Date.now());
+    const opener = listingOpener((id) => this.plugin(id));
+    const offers = offersFor(steps, this.data, this.published.plugins ?? [], (id) => standingOf(this.app, id), !!opener);
+    for (const key of offers.finished) ticked.add(key);
+    return { ...split(steps, ticked), offers: offers.byKey, finished: offers.finished };
+  }
+
+  openListing(id: string, doc: Document): void {
+    listingOpener((p) => this.plugin(p))?.(id, doc);
   }
 
   private plugin(id: string): unknown {
@@ -50,6 +69,10 @@ export default class NextStepsPlugin extends Plugin implements StepsHost {
     const now = JSON.stringify([lists, new Date().toDateString()]);
     if (now === this.drawn) return;
     this.drawn = now;
+    if (lists?.finished.length) {
+      for (const key of lists.finished) this.data = setTick(this.data, key, true);
+      void this.save();
+    }
     this.badge?.set(lists?.todo.length ?? 0);
     for (const leaf of this.app.workspace.getLeavesOfType(VIEW_TYPE)) if (leaf.view instanceof NextStepsView) leaf.view.draw();
   }
@@ -57,6 +80,10 @@ export default class NextStepsPlugin extends Plugin implements StepsHost {
   async tick(step: Step, on: boolean): Promise<void> {
     this.data = setTick(this.data, step.key, on);
     this.refresh();
+    await this.save();
+  }
+
+  private async save(): Promise<void> {
     try {
       await this.saveData(this.data);
     } catch (e) {

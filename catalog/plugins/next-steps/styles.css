@@ -7,3 +7,4 @@
 .next-steps-step > .hel-check-list { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .next-steps-step > button { flex: none; }
 .next-steps-step .hel-check-body { min-width: 0; }
+.next-steps-step .hel-check-detail { white-space: pre-line; }
