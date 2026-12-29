@@ -2,9 +2,12 @@
 // One tip per document, in the theme's `.tooltip` look, shown half a second after the pointer rests on something. It
 // wraps to min(--tooltip-max-width, 100vw - 8px), keeps 4 px inside every edge of the viewport and goes above its
 // target when there is no room below, so it is never cut at the frame's or pane's border.
+// A label that only repeats what can be read shows nothing (./tooltip-repeat).
 //
 // The state lives on the document under a Symbol.for key, not in this module: an app frame installs one copy of this
 // part and an app may bundle another (through @helenite/ui-kit), and both must share the one tip and the one install.
+
+import { tooltipContent } from "./tooltip-repeat";
 
 /** How long the pointer rests on something before its tooltip shows, in ms. */
 export const TOOLTIP_DELAY = 500;
@@ -137,8 +140,9 @@ export function hideTooltip(doc: Document = document, owner?: unknown): void {
 
 /**
  * Shows a tooltip for everything under `root` (an element or a whole document): any `title`, `data-tip`, icon-only
- * button's `aria-label`, and text cut short by an ellipsis, with no code per element. `data-tip=""` turns an
- * element's tip off, and a tip another caller showed with {@link showTooltip} and an owner is not replaced. Returns what stops it. A
+ * button's `aria-label`, and text cut short by an ellipsis, with no code per element. A label whose words are all
+ * readable in its element shows nothing, or the cut text in full. `data-tip=""` turns an element's tip off, and a
+ * tip another caller showed with {@link showTooltip} and an owner is not replaced. Returns what stops it. A
  * document gets one install: a second (another copy of this part) does nothing and returns a no-op.
  */
 export function installTooltips(root: Document | Element, opts: TooltipInstallOptions = {}): () => void {
@@ -150,67 +154,89 @@ export function installTooltips(root: Document | Element, opts: TooltipInstallOp
   const owner = {};
   let timer = 0;
   let current: Element | null = null;
-  let restore: (() => void) | null = null;
+  /** The elements whose title is held aside because the pointer is inside them. */
+  const held = new Set<Element>();
 
-  const hide = () => {
+  // A title moves to data-tooltip-title while the pointer is inside its element, and back on leaving (code that reads
+  // it still can). The browser would show the title of anything around the pointer, so every one up the tree is held.
+  const hold = (target: Element) => {
+    for (let el: Element | null = target; el; el = el.parentElement) {
+      const title = el.getAttribute("title");
+      if (!title) continue;
+      el.removeAttribute("title");
+      el.setAttribute(BORROWED, title);
+      held.add(el);
+    }
+  };
+  /** Puts back the titles of everything the pointer is no longer inside. */
+  const release = (to: Node | null) => {
+    for (const el of held) {
+      if (to && el.contains(to)) continue;
+      const title = el.getAttribute(BORROWED);
+      el.removeAttribute(BORROWED);
+      // A title set meanwhile is newer.
+      if (title !== null && !el.hasAttribute("title")) el.setAttribute("title", title);
+      held.delete(el);
+    }
+  };
+  // After a click or a key the tip stays away until the pointer leaves and returns: `current` is kept.
+  const dismiss = () => {
     win.clearTimeout(timer);
     timer = 0;
-    current = null;
-    restore?.();
-    restore = null;
     hideTooltip(doc, owner);
   };
-  // The title moves to data-tooltip-title while the pointer is on it, and back on leaving (code that reads it still can).
-  const borrow = (el: Element) => {
-    const title = el.getAttribute("title");
-    if (!title) return;
-    el.removeAttribute("title");
-    el.setAttribute(BORROWED, title);
-    restore = () => {
-      el.removeAttribute(BORROWED);
-      if (!el.hasAttribute("title")) el.setAttribute("title", title);
-    };
+  const leave = () => {
+    dismiss();
+    current = null;
   };
   const onOver = (e: Event) => {
     const target = e.target as Element | null;
     if (!target?.closest || !root.contains(target)) return;
+    hold(target);
     const labelled = target.closest(OWNER);
-    const el = labelled && root.contains(labelled) ? labelled : cutTextAt(target)?.el ?? null;
+    const own = labelled && root.contains(labelled) ? labelled : null;
+    const cut = own ? null : cutTextAt(target);
+    const el = own ?? cut?.el ?? null;
     if (el === current) return;
-    hide();
+    leave();
     if (!el) return;
-    const text = el === labelled ? tooltipText(el) : cutTextAt(target)?.text ?? "";
-    if (!text) return;
-    borrow(el);
+    const label = own ? tooltipText(own) : cut?.text ?? "";
+    if (!label) return;
     current = el;
     const show = () => {
       timer = 0;
       // A tip another caller is showing (an app's own, for a calendar card say) is left alone.
       const other = s.el?.isConnected && s.owner !== null && s.owner !== owner;
-      if (current === el && el.isConnected && !other) showTooltip(el, text, { owner });
+      if (current !== el || !el.isConnected || other) return;
+      // Asked now, not on the way in: hovering may have changed what fits (a row's buttons appearing).
+      const content = tooltipContent(el, label);
+      if (content) showTooltip(content.at, content.text, { owner });
     };
     const warm = s.el?.isConnected || Date.now() - s.hiddenAt < WARM_MS;
     if (warm || delay <= 0) show();
     else timer = win.setTimeout(show, delay);
   };
   const onOut = (e: Event) => {
-    if (current && !current.contains((e as MouseEvent).relatedTarget as Node | null)) hide();
+    const to = (e as MouseEvent).relatedTarget as Node | null;
+    release(to);
+    if (current && !current.contains(to)) leave();
   };
 
   doc.addEventListener("mouseover", onOver, true);
   doc.addEventListener("mouseout", onOut, true);
-  doc.addEventListener("mousedown", hide, true);
-  doc.addEventListener("keydown", hide, true);
-  win.addEventListener("scroll", hide, true);
-  win.addEventListener("blur", hide);
+  doc.addEventListener("mousedown", dismiss, true);
+  doc.addEventListener("keydown", dismiss, true);
+  win.addEventListener("scroll", dismiss, true);
+  win.addEventListener("blur", dismiss);
   const stop = () => {
     doc.removeEventListener("mouseover", onOver, true);
     doc.removeEventListener("mouseout", onOut, true);
-    doc.removeEventListener("mousedown", hide, true);
-    doc.removeEventListener("keydown", hide, true);
-    win.removeEventListener("scroll", hide, true);
-    win.removeEventListener("blur", hide);
-    hide();
+    doc.removeEventListener("mousedown", dismiss, true);
+    doc.removeEventListener("keydown", dismiss, true);
+    win.removeEventListener("scroll", dismiss, true);
+    win.removeEventListener("blur", dismiss);
+    leave();
+    release(null);
     if (s.stop === stop) s.stop = null;
   };
   s.stop = stop;
