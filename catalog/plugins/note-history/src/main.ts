@@ -1,10 +1,13 @@
 // Note history: every change to a note, yours or from outside the editor, and a way back to before it.
+import { join } from 'node:path';
 import { Plugin, TFile, type WorkspaceLeaf } from 'obsidian';
 import { ui, type DiffLine } from 'helenite';
 import { History, type Listing } from './history';
 import { VaultNotes, historyFolder, typedIn, viewsOf } from './notes';
+import { accountDirs, openSession, openable, withTranscript } from './open';
 import { MAX_SIZE, clock } from './rules';
-import { HistoryStore, type Change } from './store';
+import { Sessions, projectFolders } from './sessions';
+import { HistoryStore, type Change, type Session } from './store';
 import { HistoryView, VIEW_TYPE, type HistoryHost } from './view';
 
 const PAGE = 50;
@@ -29,9 +32,18 @@ export default class NoteHistoryPlugin extends Plugin implements HistoryHost {
 
   async onload(): Promise<void> {
     const store = new HistoryStore(await historyFolder(this.app));
-    this.history = new History(store, new VaultNotes(this.app), (path) => {
-      if (path === this.file?.path) void this.refresh();
-    });
+    const sessions = new Sessions(() => withTranscript(this.app), () => projectFolders(accountDirs(this.app)));
+    const base = (this.app.vault.adapter as unknown as { getBasePath(): string }).getBasePath();
+    this.history = new History(
+      store,
+      new VaultNotes(this.app),
+      (path) => {
+        if (path === this.file?.path) void this.refresh();
+      },
+      Date.now,
+      undefined,
+      (path, times) => sessions.who(join(base, path), times),
+    );
     this.registerView(VIEW_TYPE, (leaf: WorkspaceLeaf) => new HistoryView(leaf, this));
     this.addCommand({ id: 'open', name: 'Show', icon: 'history', callback: () => void this.openView() });
     this.register(() => (this.stopped = true));
@@ -166,6 +178,16 @@ export default class NoteHistoryPlugin extends Plugin implements HistoryHost {
     const lines = await this.readLines(file.path, id);
     if (file !== this.file || !this.open.has(id)) return;
     this.open.set(id, lines);
+    this.draw();
+  }
+
+  openable(): Set<string> {
+    return openable(this.app);
+  }
+
+  async openSession(session: Session): Promise<void> {
+    if (await openSession(this.app, session.id)) return;
+    ui.notice(`${session.name} is no longer here`);
     this.draw();
   }
 

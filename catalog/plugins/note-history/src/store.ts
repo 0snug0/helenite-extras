@@ -12,6 +12,13 @@ import { KEPT, PAUSE, type By } from './rules';
 const pack = promisify(gzip);
 const unpack = promisify(gunzip);
 
+/** The agent session behind a change. */
+export interface Session {
+  id: string;
+  /** What it was called then, so it can be read once the session's note is gone. */
+  name: string;
+}
+
 export interface Change {
   id: string;
   /** When it was made; for typing, when it was last added to. */
@@ -22,6 +29,8 @@ export interface Change {
   after: string;
   added: number;
   removed: number;
+  /** Only when it is certain. */
+  session?: Session;
 }
 
 export interface Stat {
@@ -118,6 +127,16 @@ export class HistoryStore {
     note.head = { mtime: seen.mtime, size: seen.size, text: name };
     await this.write(note, o.now);
     return changed;
+  }
+
+  /** Keeps which session made a change. False when the change is no longer kept. */
+  async name(path: string, id: string, session: Session, now: number): Promise<boolean> {
+    const note = await this.read(path);
+    const change = note?.changes.find((c) => c.id === id);
+    if (!note || !change) return false;
+    change.session = session;
+    await this.write(note, now);
+    return true;
   }
 
   private async add(note: NoteFile, from: string, name: string, text: string, by: By, time: number): Promise<boolean> {
