@@ -1,0 +1,9 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "paths": { "helenite": ["../../../packages/types/helenite.d.ts"] }
+  },
+  "include": ["../../../packages/types/helenite-api.d.ts", "src/**/*.ts"]
+}
