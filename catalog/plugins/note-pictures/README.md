@@ -1,5 +1,7 @@
 # Pictures in notes
 
+Retired: Helenite now saves and shows pasted and dropped pictures itself, so turn this plugin off.
+
 Paste or drop a picture into a note, and it is saved in the vault and shown.
 
 - Paste a screenshot, or drop picture files (`png`, `jpg`, `jpeg`, `gif`, `svg`, `webp`, `bmp`, `avif`) from Finder. A pasted picture is named `Pasted image <time>`; a dropped one keeps its name.

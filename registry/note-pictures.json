@@ -10,5 +10,6 @@
     "main.js",
     "manifest.json",
     "styles.css"
-  ]
+  ],
+  "deprecated": true
 }
