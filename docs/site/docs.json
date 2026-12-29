@@ -76,6 +76,7 @@
               "write/note-history",
               "write/data-files",
               "write/attachments",
+              "write/canvas",
               "write/templates",
               "write/import"
             ]

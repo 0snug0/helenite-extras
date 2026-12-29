@@ -37,7 +37,7 @@ due: 2026-12-01
 ---
 ```
 
-Canvas: a `.canvas` file containing JSON. Text and file nodes need `id`, `type`, `x`, `y`, `width`, `height`.
+Canvas: a `.canvas` file containing JSON, drawn by the Canvas plugin. Text and file nodes need `id`, `type`, `x`, `y`, `width`, `height`. A running app is a text node whose text is a `helenite-app` code block with the app's id as its body.
 
 ```json
 {
