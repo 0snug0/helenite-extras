@@ -233,6 +233,7 @@ export const CLASSES = [
 	"hel-meter-fill",
 	"hel-meter-head",
 	"hel-meter-label",
+	"hel-meter-mark",
 	"hel-meter-sub",
 	"hel-meter-text",
 	"hel-modal",

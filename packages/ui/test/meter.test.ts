@@ -136,6 +136,34 @@ describe("ring meter", () => {
   });
 });
 
+describe("meter mark", () => {
+  const mark = (m: HTMLElement) => m.querySelector<HTMLElement>(".hel-meter-bar > .hel-meter-mark");
+
+  it("is a tick on an inline, stacked or bare bar, announced after the reading", () => {
+    for (const layout of ["inline", "stacked", "bar"] as const) {
+      const m = meter(host(), { layout, label: "Session", value: 64, text: "64%", mark: 47, markText: "47% of the time passed" });
+      expect(mark(m)!.style.insetInlineStart).toBe("47%");
+      expect(m.querySelector(".hel-meter-bar")!.getAttribute("aria-valuetext")).toBe("64%, 47% of the time passed");
+      expect(m.querySelector(".hel-meter-bar")!.getAttribute("aria-valuenow")).toBe("64");
+    }
+  });
+
+  it("clamps to the bar, and keeps the number announced when there is no reading", () => {
+    expect(mark(meter(host(), { layout: "bar", label: "5h", value: 1, mark: 140 }))!.style.insetInlineStart).toBe("100%");
+    expect(mark(meter(host(), { layout: "bar", label: "5h", value: 1, mark: -5 }))!.style.insetInlineStart).toBe("0%");
+    const m = meter(host(), { layout: "bar", label: "5h", value: 12.4, mark: 50, markText: "half the time passed" });
+    expect(m.querySelector(".hel-meter-bar")!.getAttribute("aria-valuetext")).toBe("12%, half the time passed");
+  });
+
+  it("is left out of a ring, without a value, and when it is not a number", () => {
+    for (const o of [{ layout: "ring", value: 40, mark: 50 }, { layout: "bar", mark: 50 }, { layout: "bar", value: 40, mark: NaN }] as const) {
+      const m = meter(host(), { label: "5h", text: "x", markText: "half", ...o });
+      expect(m.querySelector(".hel-meter-mark")).toBeNull();
+      expect(m.innerHTML).not.toContain("half");
+    }
+  });
+});
+
 describe("Finesse meter styling", () => {
   it("is inline, with a short bar on the progress track", () => {
     expect(meterRules.find((l) => l.startsWith(".hel-meter {"))).toContain("display: inline-flex");
@@ -167,6 +195,6 @@ describe("Finesse meter styling", () => {
   });
 
   it("STYLING.md has a row for each class and variable", () => {
-    for (const name of ["`hel-meter`", "`hel-meter-label`", "`hel-meter-bar`", "`hel-meter-fill`", "`hel-meter-text`", "`hel-meter-head`", "`hel-meter-sub`", "`--hel-meter-width`", "`--hel-meter-height`", "`--hel-meter-ring-size`"]) expect(styling).toContain(`| ${name} |`);
+    for (const name of ["`hel-meter`", "`hel-meter-label`", "`hel-meter-bar`", "`hel-meter-fill`", "`hel-meter-text`", "`hel-meter-head`", "`hel-meter-sub`", "`hel-meter-mark`", "`--hel-meter-width`", "`--hel-meter-height`", "`--hel-meter-ring-size`"]) expect(styling).toContain(`| ${name} |`);
   });
 });
