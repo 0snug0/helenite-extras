@@ -112,6 +112,8 @@
 .menu-item.is-label { color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .menu-item-icon { display: flex; color: var(--icon-color); --icon-size: var(--icon-s); }
 .menu-item-title { flex: 1; }
+/* One icon in a menu gives every item its column, so the words start on one line; a heading is left where it was. */
+.menu:has(.menu-item-icon:not(.mod-checked, .mod-submenu) > *) .menu-item:not(.is-label) .menu-item-icon:not(.mod-checked, .mod-submenu) { min-width: var(--icon-size); }
 
 /* Notices (the tooltip look is in 06g-design-system-tooltip.css, so app frames get it too) */
 .notice-container { position: fixed; top: var(--size-4-8); right: var(--size-4-3); z-index: var(--layer-notice); display: flex; flex-direction: column; gap: var(--size-4-2); }
