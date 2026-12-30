@@ -52,7 +52,11 @@ export function pgStore(pg: Pg, app: string): Store {
   const within = async <T>(work: (tx: PgTx) => Promise<T>): Promise<T> => {
     try {
       await (ready ??= setup());
-      return await pg(work);
+      return await pg(async (tx) => {
+        // Supabase sets 0, which prints a double with its last digits cut off.
+        await tx.query('set local extra_float_digits = 3');
+        return work(tx);
+      });
     } catch (e) {
       ready = null;
       throw pgError(e);

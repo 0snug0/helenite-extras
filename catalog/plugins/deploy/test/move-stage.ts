@@ -18,6 +18,7 @@ import { APP, d1, migrations, pglite, SAMPLE } from './db-stage';
 import { openDb } from './sqlite';
 
 vi.mock('page:db-worker.js', () => ({ default: '/* worker */' }));
+vi.mock('page:cloudflare-worker.js', () => ({ default: '/* page worker */' }));
 vi.mock('page:db-function.js', () => ({ default: '/* function */' }));
 const { Databases } = await import('../src/db/databases');
 

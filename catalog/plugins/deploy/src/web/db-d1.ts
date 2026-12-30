@@ -100,15 +100,20 @@ export function d1Store(db: D1, date = () => new Date().toISOString()): Store {
       }));
     },
     async batch(statements, tables, now): Promise<Result[]> {
+      // D1 counts the rows a cascade deletes too; the app is told of its own, as with the local file.
+      const cascades = (s: Checked) => s.verb === 'delete' || s.verb === 'update';
+      const sent = statements.flatMap((s) => (cascades(s) ? [s, null] : [s]));
       const before = tables.length ? [{ sql: GUARD, values: [now] }] : [];
       const got = await all([
         ...before,
-        ...statements.map(bound),
+        ...sent.map((s) => (s ? bound(s) : { sql: 'select changes() as n' })),
         ...tables.map((t) => ({ sql: 'insert into _helenite_changes (name, n) values (?, 1) on conflict (name) do update set n = n + 1', values: [t] })),
       ]);
-      return statements.map((s, i) => {
-        const r = got[before.length + i]!;
-        return s.verb === 'select' ? r.results : { changes: Number(r.meta.changes ?? 0) };
+      let at = before.length;
+      return statements.map((s) => {
+        const r = got[at++]!;
+        if (s.verb === 'select') return r.results;
+        return { changes: Number(cascades(s) ? got[at++]!.results[0]!.n : (r.meta.changes ?? 0)) };
       });
     },
     async dump(table, after) {

@@ -41,6 +41,8 @@ export function d1(db: DatabaseSync = openDb()): D1 {
 
 export async function pglite(): Promise<{ db: PGlite; pg: Pg }> {
   const db = await PGlite.create({ parsers: { [types.INT8]: Number, [types.NUMERIC]: Number } });
+  // As a Supabase project has it.
+  await db.exec('alter database postgres set extra_float_digits = 0; set extra_float_digits = 0');
   return {
     db,
     pg: (work) => db.transaction((tx) => work({

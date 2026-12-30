@@ -11,6 +11,7 @@ import { keyList } from './keys';
 const dash = (ref: string) => `https://supabase.com/dashboard/project/${ref}`;
 /** Functions of one project share its secrets. */
 const secretOf = (h: Hosted) => `${schemaOf(h.app).toUpperCase()}_KEYS`;
+const codeOf = (h: Hosted) => `const HELENITE_APP = ${JSON.stringify(h.app)};\nconst HELENITE_KEYS = ${JSON.stringify(secretOf(h))};\n${script}`;
 const n = (x: number) => x.toLocaleString('en');
 export const FRESH = ' new';
 
@@ -73,11 +74,15 @@ export function supabaseDb(base: Pick<DataProvider, 'state' | 'newProject'>, ser
       h.made.schema = 'yes';
       h.made.function = 'yes';
       await saved();
-      await deployFunction(h.project, h.name, `const HELENITE_APP = ${JSON.stringify(h.app)};\nconst HELENITE_KEYS = ${JSON.stringify(secretOf(h))};\n${script}`);
+      await deployFunction(h.project, h.name, codeOf(h));
       h.address = `${host(h.project)}/functions/v1/${h.name}`;
       await saved();
     },
-    setKeys: (h) => setSecret(h.project, secretOf(h), Buffer.from(keyList(h.keys)).toString('base64')),
+    // A copy of the function that runs already keeps the list it started with, for minutes. A new version starts anew.
+    async setKeys(h) {
+      await setSecret(h.project, secretOf(h), Buffer.from(keyList(h.keys)).toString('base64'));
+      await deployFunction(h.project, h.name, codeOf(h));
+    },
     /** The key every web page of the project carries must not reach the schema through Supabase's own API. */
     async checkClosed(h, tables) {
       const key = await publishableKey(h.project);

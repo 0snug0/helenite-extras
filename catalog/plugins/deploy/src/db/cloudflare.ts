@@ -10,7 +10,7 @@ import { keyList } from './keys';
 const FREE = { written: 100_000, bytes: 500_000_000 };
 const n = (x: number) => x.toLocaleString('en');
 
-const settings = (h: Hosted, database: string) => ({
+export const settings = (h: Hosted, database: string) => ({
   name: h.name,
   account_id: h.project,
   compatibility_date: COMPATIBILITY_DATE,
