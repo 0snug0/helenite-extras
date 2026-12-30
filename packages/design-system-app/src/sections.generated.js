@@ -631,6 +631,21 @@ ui.button(peek.picks, { text: 'The plan' });
 ui.button(peek.picks, { text: 'The website' });
 return () => made.forEach((b) => b.destroy());
 } },
+{ id: "floating-box", title: "Floating box", row: false, code: "// ui.floatingBox: something the user writes while they look at the page. Drag its top line to move it, its top corner to\n// resize it; a double-click on either puts that back. Minimize and Escape leave a tab, beside a floating button's.\nconst stage = el.createDiv();\nstage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 8)';\nconst orb = ui.floatingButton(stage, { at: 50 });\nconst box = ui.floatingBox(stage, {\n  title: 'Add a ticket', icon: 'ticket-plus',\n  onEscape: () => (text.input.value.trim() ? 'minimize' : 'close'), // nothing written: nothing to keep\n  onMinimize: () => box.tabLabel(text.input.value.trim().split('\\n')[0] || 'Add a ticket'),\n  onResize: (size) => ui.notice(size ? size.width + ' by ' + size.height : 'Its own size again'),\n});\nconst text = ui.composer(box.body, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'What should be done?', onSubmit: () => box.close() });\nreturn () => { box.close(); orb.destroy(); };", run: (ui, el) => {
+// ui.floatingBox: something the user writes while they look at the page. Drag its top line to move it, its top corner to
+// resize it; a double-click on either puts that back. Minimize and Escape leave a tab, beside a floating button's.
+const stage = el.createDiv();
+stage.style.cssText = 'width:100%;height:calc(var(--size-4-12) * 8)';
+const orb = ui.floatingButton(stage, { at: 50 });
+const box = ui.floatingBox(stage, {
+  title: 'Add a ticket', icon: 'ticket-plus',
+  onEscape: () => (text.input.value.trim() ? 'minimize' : 'close'), // nothing written: nothing to keep
+  onMinimize: () => box.tabLabel(text.input.value.trim().split('\n')[0] || 'Add a ticket'),
+  onResize: (size) => ui.notice(size ? size.width + ' by ' + size.height : 'Its own size again'),
+});
+const text = ui.composer(box.body, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'What should be done?', onSubmit: () => box.close() });
+return () => { box.close(); orb.destroy(); };
+} },
 { id: "toc", title: "Table of contents", row: false, code: "const items = [\n  { id: 'brief', text: 'Brief' },\n  { id: 'who', text: 'Who they are', level: 2 },\n  { id: 'meeting', text: \"Who I'm meeting\", level: 2 },\n  { id: 'talking', text: 'Talking points', level: 2 },\n  { id: 'notes', text: 'My notes' },\n  { id: 'follow', text: 'Follow ups' },\n];\nconst row = el.createDiv({ attr: { style: 'display: flex; gap: var(--size-4-6); align-items: flex-start' } });\nconst pick = (id) => { panel.setActive(id); ticks.setActive(id); };\n// Beside a wide page: the head folds the list; Hide asks the page to draw the ticks in its place.\nconst panel = ui.toc(row.createDiv({ attr: { style: 'width: 14rem' } }), { items, active: 'meeting', onSelect: pick, onHide: () => ui.notice('Draw the ticks in its place') });\n// Beside a narrow page: one tick per entry. Hover them, or Tab into them, for the list.\nconst ticks = ui.toc(row, { items, variant: 'ticks', active: 'meeting', onSelect: pick, onShow: () => ui.notice('Draw the panel again') });", run: (ui, el) => {
 const items = [
   { id: 'brief', text: 'Brief' },

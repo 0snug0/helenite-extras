@@ -33,6 +33,7 @@ Open Settings, **Design system**. It draws every part, live in the current theme
 | A list and the item it opens, one pane with Back when narrow | `ui.masterDetail` |
 | One thing from a page, shown beside it while the page stays usable | `ui.drawer` |
 | A small tab on the bottom edge that opens a panel, with a peek above it | `ui.floatingButton` |
+| Something the user writes while looking at the page: a box to move aside and minimize | `ui.floatingBox` |
 | A different design in a side panel or a narrow pane | `ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md) |
 | Nothing to show, loading, failed | `ui.emptyState`, `ui.loadingState`, `ui.errorState` |
 | A status | `ui.badge`, `ui.statusDot`, `ui.statusText`, `ui.countBadge` |

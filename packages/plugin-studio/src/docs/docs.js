@@ -701,6 +701,10 @@ export const GUIDES = [
 									"`ui.floatingButton`"
 								],
 								[
+									"Something the user writes while looking at the page: a box to move aside and minimize",
+									"`ui.floatingBox`"
+								],
+								[
 									"A different design in a side panel or a narrow pane",
 									"`ui.watchPane` (or `ui.paneContext` to ask once); the patterns are in [panes.md](./panes.md)"
 								],
@@ -912,6 +916,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "floating-button",
 						"title": "Floating button"
+					},
+					{
+						"kind": "section",
+						"id": "floating-box",
+						"title": "Floating box"
 					},
 					{
 						"kind": "section",
@@ -1423,7 +1432,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, floating box, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
 					}
 				],
 				"links": [
@@ -2686,7 +2695,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "A small tab on the bottom edge of `parent`, showing only a chevron, with the panel it opens above it and the peek above the tab. `setState` says what is going on; the tab shows the first that applies: `questions` (red tab, the chevron hopping), `error` (red chevron, one shake), `reply` (a green double chevron, one hop), `working` (the chevron rising, again and again). `unsent` only shows in the tooltip, which names every state. Nothing moves under reduced motion. The tab opens and closes the panel, and Escape closes it (`onToggle`, `setOpen`), also from outside it unless a field, dialog or menu takes that Escape; open, the tab is a down chevron. `at` is where the tab stands along the edge, 0 to 100, 50 (the middle) by default: the Left and Right keys move it and `onMove` gives the place to keep. `setAt(at)` moves it for a drag of your own and `at()` reads it; near the middle it snaps there. The panel and the peek sit centred above the tab, held inside the parent. `corner`, `icon` and `setCorner` are kept for older callers and do nothing. The panel has a `title` (a button when it has `onClick`), `actions` for icon buttons, a `body` that scrolls and a `foot`. While the focus is in it the whole panel has the focus ring, its top line is filled and its name bright. It is dragged by its top line (not by `actions`) and stays inside the parent; Escape gives a drag up, and closing it or a double click on the line puts it back above the tab. That place is not kept. It is resized by its top corner, growing to both sides above the tab, or away from its far corner once moved; keep what `onResize` gives and pass it back as `size`. In a parent 480px wide or less it fills the width and height and is not dragged, and it is never taller than the parent. A chat's message actions in it sit over the bubble's corner. `peek()` shows one short message above the tab, three lines at most, with `picks` for answers; `close()` it yourself (it does not time out). `.hel-floating-picks` also lays out answer buttons inside a chat bubble. `destroy()` removes it all."
+						"text": "A small tab on the bottom edge of `parent`, showing only a chevron, with the panel it opens above it and the peek above the tab. `setState` says what is going on; the tab shows the first that applies: `questions` (red tab, the chevron hopping), `error` (red chevron, one shake), `reply` (a green double chevron, one hop), `working` (the chevron rising, again and again). `unsent` only shows in the tooltip, which names every state. Nothing moves under reduced motion. The tab opens and closes the panel, and Escape closes it (`onToggle`, `setOpen`), also from outside it unless a field, dialog or menu takes that Escape; open, the tab is a down chevron. `at` is where the tab stands along the edge, 0 to 100, 50 (the middle) by default: the Left and Right keys move it and `onMove` gives the place to keep. `setAt(at)` moves it for a drag of your own and `at()` reads it; near the middle it snaps there. `setShown(false)` takes the tab off a page that has no use for it. The panel and the peek sit centred above the tab, held inside the parent. `corner`, `icon` and `setCorner` are kept for older callers and do nothing. The panel has a `title` (a button when it has `onClick`), `actions` for icon buttons, a `body` that scrolls and a `foot`. While the focus is in it the whole panel has the focus ring, its top line is filled and its name bright. It is dragged by its top line (not by `actions`) and stays inside the parent; Escape gives a drag up, and closing it or a double click on the line puts it back above the tab. That place is not kept. It is resized by its top corner, growing to both sides above the tab, or away from its far corner once moved; keep what `onResize` gives and pass it back as `size`. In a parent 480px wide or less it fills the width and height and is not dragged, and it is never taller than the parent. A chat's message actions in it sit over the bubble's corner. `peek()` shows one short message above the tab, three lines at most, with `picks` for answers; `close()` it yourself (it does not time out). `.hel-floating-picks` also lays out answer buttons inside a chat bubble. `destroy()` removes it all."
 					}
 				],
 				"links": [
@@ -2709,6 +2718,50 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "composer",
 						"title": "Composer"
+					}
+				]
+			},
+			{
+				"id": "ui-floatingbox",
+				"title": "ui.floatingBox",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const box = ui.floatingBox(this.app.workspace.rootSplit.containerEl, {\n  title: 'Add a ticket', icon: 'ticket-plus', size: data.size, onResize: (size) => save({ size }),\n  onEscape: () => (text ? 'minimize' : 'close'), onClose: () => forget(),\n});\nui.composer(box.body, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'Describe the work', onSubmit: add });\nbox.tabLabel('Export dialog: remember the last folder');",
+						"lang": "ts"
+					},
+					{
+						"text": "A box that floats over `parent` without dimming or blocking the page, for something the user writes while looking at it. Use `ui.dialog` when they must answer before going on, `ui.drawer` for one thing from the page. It opens in the middle, as tall as what is in `body`, and never leaves the parent: one that grows past the bottom rises. It is dragged by its top line (a double click puts it back in the middle; Escape gives a drag up) and resized by its top corner, away from the far one; keep what `onResize` gives and pass it back as `size`. A double click on the corner gives `null`: as tall as its content again. In a parent 480px wide or less it fills it and is not dragged."
+					},
+					{
+						"text": "Its minus puts it away as a tab with `icon` on the bottom edge, which shows only then; `tabLabel` is that tab's tooltip. A `ui.floatingButton` on the same parent has it at its right side (left at the end of the edge) as it moves, shows or hides; with none it stands in the middle. The tab, or `restore()`, brings the box back in the same place with everything in it as it was. The X, or `close()`, removes both; draw a new box for the next one. Escape with the focus in it minimizes it, or closes it when `onEscape` says so; a click beside it, or Escape there, does nothing. The focus goes back to where the user was. Of two floating parts the one last used lies on top, and a box opened from a dialog lies over that dialog. `onMinimize`, `onRestore` and `onClose` tell what happened, whoever asked, and `onTabMove` that the tab went along with the floating button's. `moveTo(parent)` puts it over another parent."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "floating-box",
+						"title": "Floating box"
+					},
+					{
+						"kind": "section",
+						"id": "composer",
+						"title": "Composer"
+					},
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
+					},
+					{
+						"kind": "section",
+						"id": "drawer",
+						"title": "Drawer"
+					},
+					{
+						"kind": "section",
+						"id": "floating-button",
+						"title": "Floating button"
 					}
 				]
 			},
@@ -8085,6 +8138,28 @@ export const EXAMPLES = [
 		]
 	},
 	{
+		"id": "parts-ui-floatingbox-ui-floatingbox",
+		"title": "ui.floatingBox",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const box = ui.floatingBox(this.app.workspace.rootSplit.containerEl, {\n  title: 'Add a ticket', icon: 'ticket-plus', size: data.size, onResize: (size) => save({ size }),\n  onEscape: () => (text ? 'minimize' : 'close'), onClose: () => forget(),\n});\nui.composer(box.body, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'Describe the work', onSubmit: add });\nbox.tabLabel('Export dialog: remember the last folder');",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-floatingbox",
+		"links": [
+			{
+				"kind": "section",
+				"id": "floating-box",
+				"title": "Floating box"
+			},
+			{
+				"kind": "section",
+				"id": "composer",
+				"title": "Composer"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-omnibox-ui-omnibox",
 		"title": "ui.omnibox",
 		"kind": "plugin",
@@ -8731,5 +8806,6 @@ export const DS_SECTIONS = {
 	"tooltips": "Tooltips",
 	"floating-button": "Floating button",
 	"floating-panel": "Floating panel",
-	"floating-peek": "Floating peek"
+	"floating-peek": "Floating peek",
+	"floating-box": "Floating box"
 };

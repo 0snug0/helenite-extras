@@ -1,4 +1,5 @@
 import { button } from "./button";
+import { drawTitle, frontWhenUsed, tellTab } from "./floating-layer";
 import { floatingMove } from "./floating-move";
 import { floatingResize, FLOATING_PANEL_SIZE, type FloatingSize } from "./floating-resize";
 import { renderIcon } from "./icons";
@@ -100,6 +101,8 @@ export interface FloatingHandle {
   at(): number;
   /** Moves the tab along the edge, with the panel and the peek above it. Near the middle it snaps to it. */
   setAt(at: number): void;
+  /** Shows or hides the tab, on a page that has no use for it. A `floatingBox` on the same parent has its own tab beside it. */
+  setShown(shown: boolean): void;
   /** @deprecated Does nothing: see `setAt`. */
   setCorner(corner: FloatingCorner): void;
   /** A short message above the tab, hidden while the panel is open. It replaces the one before. */
@@ -159,6 +162,7 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
   const place = (next: number): void => {
     at = Number.isFinite(next) ? Math.max(0, Math.min(100, next)) : MIDDLE;
     el.style.setProperty("--hel-floating-at", String(at));
+    tellTab(el);
   };
   const setAt = (next: number): void => {
     const off = (Math.abs(next - MIDDLE) * el.clientWidth) / 100;
@@ -176,7 +180,7 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
     o.onMove?.(at);
   });
   const move = floatingMove({ panel: panelEl, head, within: el });
-  floatingResize({ panel: panelEl, within: el, size: o.size ?? FLOATING_PANEL_SIZE, move, middle, onResize: o.onResize });
+  floatingResize({ panel: panelEl, within: el, size: o.size ?? FLOATING_PANEL_SIZE, move, middle, onResize: (size) => size && o.onResize?.(size) });
 
   let open = false;
   let current: FloatingState = o.state ?? {};
@@ -197,7 +201,8 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
     panelEl.hidden = !next;
     orb.setAttribute("aria-expanded", String(next));
     open = next;
-    if (!next) move.reset();
+    if (next) front();
+    else move.reset();
     drawButton();
   };
   const setOpen = (next: boolean): void => {
@@ -238,18 +243,11 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
     body,
     foot,
     title(t) {
-      titleEl.replaceChildren();
-      const box = t.onClick ? button(titleEl, { label: t.label, onClick: t.onClick }).el : make(titleEl, "div", []);
-      box.classList.add("hel-floating-name");
-      if (t.tone) statusDot(box, t.tone, t.statusLabel ?? "", { pulse: t.pulse });
-      make(box, "span", ["hel-floating-name-text"], t.text);
-      if (!t.onClick) return;
-      const chevron = make(box, "span", ["hel-floating-chevron"]);
-      chevron.setAttribute("aria-hidden", "true");
-      renderIcon(chevron, "chevron-down");
+      drawTitle(titleEl, t);
     },
   };
 
+  const front = frontWhenUsed(el);
   show(o.open ?? false);
 
   return {
@@ -264,6 +262,11 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
     setOpen,
     at: () => at,
     setAt,
+    setShown(shown) {
+      if (orb.hidden !== shown) return;
+      orb.hidden = !shown;
+      tellTab(el);
+    },
     setCorner() {},
     peek(p) {
       peeked?.close();
@@ -291,7 +294,8 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
       win?.removeEventListener("keydown", outside);
       move.reset();
       el.remove();
-      parent.classList.remove("hel-floating-host");
+      tellTab(el);
+      if (!parent.querySelector(":scope > .hel-floating")) parent.classList.remove("hel-floating-host");
     },
   };
 }

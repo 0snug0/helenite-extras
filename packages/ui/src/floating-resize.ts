@@ -16,12 +16,16 @@ export interface FloatingResizeOptions {
   panel: HTMLElement;
   /** The element the panel floats in: it caps the size. */
   within: HTMLElement;
-  size: FloatingSize;
+  /** `null`, for one that hangs from its top: CSS sizes it, by what is in it. */
+  size: FloatingSize | null;
+  /** The panel hangs from its top: its far bottom corner always stays, and its default is no size of its own. */
+  hangs?: boolean;
   /** Where the panel stands: away from the middle, its far bottom corner stays while the near one is dragged. */
   move: FloatingMove;
   /** The middle of the tab, px from the area's left side. */
-  middle: () => number;
-  onResize: ((size: FloatingSize) => void) | undefined;
+  middle?: () => number;
+  /** `null`: its default again, when that is no size of its own. */
+  onResize: ((size: FloatingSize | null) => void) | undefined;
 }
 
 /**
@@ -34,10 +38,13 @@ export function floatingResize(o: FloatingResizeOptions): void {
   handle.type = "button";
   handle.setAttribute("aria-label", "Drag to resize");
 
-  let wanted: FloatingSize = { ...o.size };
+  let wanted: FloatingSize | null = o.size && { ...o.size };
   const draw = (): void => {
-    panel.style.setProperty("--hel-floating-width", `${wanted.width}px`);
-    panel.style.setProperty("--hel-floating-height", `${wanted.height}px`);
+    panel.classList.toggle("is-sized", !!wanted);
+    for (const side of ["width", "height"] as const) {
+      if (wanted) panel.style.setProperty(`--hel-floating-${side}`, `${wanted[side]}px`);
+      else panel.style.removeProperty(`--hel-floating-${side}`);
+    }
   };
   /** A size within the area: an area with no size yet (hidden) sets no upper limit. */
   const limit = (s: FloatingSize): FloatingSize => ({
@@ -45,14 +52,14 @@ export function floatingResize(o: FloatingResizeOptions): void {
     height: Math.round(Math.max(LEAST.height, Math.min(s.height, within.clientHeight || Infinity))),
   });
   /** The size drawn now, which a change starts from: the area may have squeezed the one asked for. */
-  const drawn = (): FloatingSize => ({ width: panel.offsetWidth || wanted.width, height: panel.offsetHeight || wanted.height });
+  const drawn = (): FloatingSize => ({ width: panel.offsetWidth || (wanted ?? FLOATING_PANEL_SIZE).width, height: panel.offsetHeight || (wanted ?? FLOATING_PANEL_SIZE).height });
   const rtl = (): boolean => panel.ownerDocument.defaultView?.getComputedStyle(panel).direction === "rtl";
   /** Where the panel stands as a change starts. `centred`: right above the tab, so it grows to both sides. */
   interface From extends FloatingSize { left: number; top: number; centred: boolean }
   const start = (): From => {
     const { width, height } = drawn();
     const left = panel.offsetLeft;
-    return { width, height, left, top: panel.offsetTop, centred: !o.move.moved() && (!within.clientWidth || Math.abs(left + width / 2 - o.middle()) <= 1) };
+    return { width, height, left, top: panel.offsetTop, centred: !!o.middle && !o.move.moved() && (!within.clientWidth || Math.abs(left + width / 2 - o.middle!()) <= 1) };
   };
   let changed = false;
   const resize = (from: From, dx: number, dy: number): void => {
@@ -70,6 +77,7 @@ export function floatingResize(o: FloatingResizeOptions): void {
     changed = true;
     draw();
     if (!laid) return;
+    if (o.hangs) return o.move.place(rtl() ? from.left : right - next.width, from.top + from.height - next.height);
     if (!from.centred) return o.move.left(rtl() ? from.left : right - next.width);
     // The far side came to the area's edge, so the near one takes the whole change and is ahead of the pointer.
     const ahead = rtl() ? panel.offsetLeft + panel.offsetWidth - (right + dx) : from.left + dx - panel.offsetLeft;
@@ -80,17 +88,19 @@ export function floatingResize(o: FloatingResizeOptions): void {
   const end = (): void => {
     if (!changed) return;
     changed = false;
-    o.onResize?.({ ...wanted });
+    o.onResize?.(wanted && { ...wanted });
   };
 
   let drag: { id: number; x: number; y: number; from: From } | null = null;
   handle.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     e.preventDefault(); // no text selection in the page while dragging
-    handle.focus({ preventScroll: true });
+    // What has the focus in the panel, such as the text being written, keeps it.
+    if (!panel.contains(panel.ownerDocument.activeElement)) handle.focus({ preventScroll: true });
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: start() };
     handle.setPointerCapture?.(e.pointerId);
   });
+  handle.addEventListener("mousedown", (e) => e.preventDefault());
   handle.addEventListener("pointermove", (e) => {
     if (e.pointerId === drag?.id) resize(drag.from, e.clientX - drag.x, e.clientY - drag.y);
   });
@@ -101,7 +111,7 @@ export function floatingResize(o: FloatingResizeOptions): void {
       end();
     });
   handle.addEventListener("dblclick", () => {
-    wanted = { ...FLOATING_PANEL_SIZE };
+    wanted = o.hangs ? null : { ...FLOATING_PANEL_SIZE };
     changed = true;
     draw();
     end();

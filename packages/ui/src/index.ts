@@ -105,5 +105,7 @@ export { tooltipContent } from "./tooltip-repeat";
 export type { TooltipContent } from "./tooltip-repeat";
 export { floatingButton } from "./floating";
 export type { FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle } from "./floating";
+export { floatingBox } from "./floating-box";
+export type { FloatingBoxOptions, FloatingBoxHandle } from "./floating-box";
 export { FLOATING_PANEL_SIZE } from "./floating-resize";
 export type { FloatingSize } from "./floating-resize";
