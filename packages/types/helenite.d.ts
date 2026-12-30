@@ -298,7 +298,7 @@ declare module 'helenite/internal/ui/src/index' {
   export type { HeroOptions, HeroHandle } from "helenite/internal/ui/src/hero";
   export type { CalloutOptions, CalloutHandle, CalloutTone } from "helenite/internal/ui/src/callout";
   export { popover } from "helenite/internal/ui/src/popover";
-  export { peek, PEEK_WAIT, PEEK_LEAVE } from "helenite/internal/ui/src/peek";
+  export { peek } from "helenite/internal/ui/src/peek";
   export type { PeekOptions, PeekHandle } from "helenite/internal/ui/src/peek";
   export { toc } from "helenite/internal/ui/src/toc";
   export type { TocItem, TocVariant, TocOptions, TocHandle } from "helenite/internal/ui/src/toc";

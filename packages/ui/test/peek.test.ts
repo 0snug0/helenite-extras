@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { board, peek, PEEK_LEAVE, PEEK_WAIT, popover, type PeekHandle, type PeekOptions } from "../src";
+import { board, peek, popover, type PeekHandle, type PeekOptions } from "../src";
+import { PEEK_LEAVE, PEEK_WAIT } from "../src/peek";
 
 /** happy-dom has no layout: the anchor's place, the peek's height and the window are given here. */
 let box = { left: 100, top: 100, width: 240, height: 90 };
