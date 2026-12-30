@@ -20,7 +20,7 @@ export type {
   ErrorStateOptions, LoadingStateOptions, LoadingStateElement, LoadingLine, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions,
   SliderOptions, SliderValue, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, IconRenderer,
   CalloutOptions, CalloutHandle, CalloutTone, HeroOptions, HeroHandle, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle,
-  ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowElement, ListRowPicture, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle,
+  ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowElement, ListRowPicture, ListRowAction, ListRowChip, ListGroupAction, ListGroupOptions, ComposerOptions, ComposerHandle,
   TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions,
   KeyValueRow, CodeBlockOptions, DiffLine, DiffLineAction, DiffLineKind, DiffOptions, DiffPlace, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, MenuRenderer, DrawnFields,
   ActionId, PaneHeaderAction, ListDensity, Pane, PaneRegion, PaneOptions, PaneWatch,

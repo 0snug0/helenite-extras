@@ -457,6 +457,8 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-list-group-header` | The group's header (a `role=button`), drawn as Finesse's section label: small, medium weight, muted, normal text on hover. |
 | `hel-list-group-chevron` | The header's chevron. `is-collapsed` turns it. |
 | `hel-list-group-title` | The group's title. |
+| `hel-list-group-actions` | The header's icon buttons (`actions`), before the count. Always shown. |
+| `hel-list-group-action` | One of those buttons (a `hel-button`). `is-active` when pressed. |
 | `hel-list-group-count` | The group's count. |
 | `hel-list-group-body` | The container for the group's rows. Hidden while collapsed. |
 

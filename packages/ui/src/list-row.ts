@@ -220,9 +220,16 @@ export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement 
 
 let groupCounter = 0;
 
+export interface ListGroupAction extends ListRowAction {
+  /** A switch: drawn pressed when true. Leave it out for a plain action. */
+  pressed?: boolean;
+}
+
 export interface ListGroupOptions {
   title: string;
   count?: number;
+  /** Icon buttons in the header, before the count. Always shown, and pressing one does not toggle the group. */
+  actions?: ListGroupAction[];
   collapsed?: boolean;
   /** Gets the new state (`true` when now collapsed). */
   onToggle?: (collapsed: boolean) => void;
@@ -237,6 +244,16 @@ export function listGroup(parent: HTMLElement, o: ListGroupOptions): { el: HTMLE
   const chevron = make(header, "span", ["hel-list-group-chevron", "collapse-icon"]);
   renderIcon(chevron, "chevron-down");
   make(header, "span", ["hel-list-group-title"], o.title);
+  if (o.actions?.length) {
+    const box = make(header, "span", ["hel-list-group-actions"]);
+    // A click or a key on a button is the button's: the header would toggle the group.
+    for (const type of ["click", "keydown"]) box.addEventListener(type, (e) => e.stopPropagation());
+    for (const a of o.actions) {
+      const b = button(box, { variant: "icon", icon: a.icon, label: a.label, pressed: a.pressed, onClick: () => a.onClick() });
+      b.el.classList.add("hel-list-group-action");
+      if (a.id) b.el.dataset.action = a.id;
+    }
+  }
   if (o.count !== undefined) make(header, "span", ["hel-list-group-count"], String(o.count));
   const body = make(el, "div", ["hel-list-group-body"]);
   body.id = `hel-list-group-${++groupCounter}-body`;
