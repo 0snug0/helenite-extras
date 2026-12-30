@@ -28,7 +28,13 @@ export function drawSecrets(body: HTMLElement, s: Screen, o: Online | undefined)
     const row = new Setting(rows).setName(x.name).setDesc(x.description);
     row.controlEl.createSpan({ cls: 'deploy-fact', text: x.set ? 'Set' : 'Not set' });
     const act = (icon: string, label: string, run: () => Promise<boolean>) => {
-      const b = ui.button(row.controlEl, { variant: 'icon', icon, label, onClick: () => void run().then((done) => done && again()) });
+      const b = ui.button(row.controlEl, { variant: 'icon', icon, label, onClick: () => void run().then((done) => {
+        if (!done) return;
+        // Said here and not asked again, so the list keeps its place. One nothing names is gone once it is cleared.
+        x.set = icon === 'pencil';
+        if (!x.set && !x.named) got.value.splice(got.value.indexOf(x), 1);
+        s.redraw();
+      }) });
       b.el.dataset.deployFocus = `${icon}:${x.name}`;
     };
     act('pencil', x.set ? 'Change' : 'Set', () => s.host.changeSecret(o, x));

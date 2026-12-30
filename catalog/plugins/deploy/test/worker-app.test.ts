@@ -242,9 +242,9 @@ describe('secrets', () => {
 
   it('lists those the app names and those on the Worker, without their values', async () => {
     expect(await t.deploys.secrets(o)).toEqual([
-      { name: 'WEB_EMAIL', description: 'Who may sign in', set: true },
-      { name: 'WEB_ID', description: '', set: false },
-      { name: 'OLD_KEY', description: 'On the Worker, but not named in package.json.', set: true },
+      { name: 'WEB_EMAIL', description: 'Who may sign in', set: true, named: true },
+      { name: 'WEB_ID', description: '', set: false, named: true },
+      { name: 'OLD_KEY', description: 'On the Worker, but not named in package.json.', set: true, named: false },
     ]);
   });
 

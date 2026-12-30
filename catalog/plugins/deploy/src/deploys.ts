@@ -45,6 +45,8 @@ export interface Secret {
   name: string;
   description: string;
   set: boolean;
+  /** The app's package.json names it. */
+  named: boolean;
 }
 
 export type Status = 'online' | 'changed' | 'failed' | 'never' | 'removing';
@@ -258,8 +260,8 @@ export class Deploys {
     const set = await this.session(o, async (s) => (await s.secrets?.list()) ?? []);
     const named = this.provider(o.provider, o.source.kind).secretNotes?.(this.dir(o.source)) ?? [];
     return [
-      ...named.map((n) => ({ ...n, set: set.includes(n.name) })),
-      ...set.filter((name) => !named.some((n) => n.name === name)).map((name) => ({ name, description: 'On the Worker, but not named in package.json.', set: true })),
+      ...named.map((n) => ({ ...n, set: set.includes(n.name), named: true })),
+      ...set.filter((name) => !named.some((n) => n.name === name)).map((name) => ({ name, description: 'On the Worker, but not named in package.json.', set: true, named: false })),
     ];
   }
 

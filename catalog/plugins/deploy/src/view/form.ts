@@ -18,6 +18,8 @@ export class FormScreen {
   draft: Draft = { folder: '', provider: '', project: '', newProject: false, extra: {}, others: [] };
   private named = false;
   private typed: string | null = null;
+  /** The account was filled in as the only one, not picked. */
+  private only = false;
 
   draw(body: HTMLElement, s: Screen): void {
     const d = this.draft;
@@ -80,8 +82,10 @@ export class FormScreen {
     const { label: projectLabel, hint: projectHint, pick: picks } = provider.form.project;
     // Where the account is picked, so is the project: nothing is taken for the user.
     if (asks || (picks && list.length !== 1)) {
-      if (!list.some((p) => p.id === d.project)) d.project = '';
+      if (this.only || !list.some((p) => p.id === d.project)) d.project = '';
+      this.only = false;
     } else if (!d.newProject && !list.some((p) => p.id === d.project)) Object.assign(d, list[0] ? { project: list[0].id } : { project: '', newProject: !!newProject });
+    if (picks && list.length === 1) this.only = true;
     if (d.newProject && !d.project) d.project = `helenite-${randomBytes(3).toString('hex')}`;
     let noProject = (_m: string) => {};
     if (newProject || asks || picks || list.length > 1) noProject = pick(projectLabel, projectHint, [...(asks ? [{ value: '', text: account ? 'Pick a project' : 'Pick an account first' }] : picks && list.length !== 1 ? [{ value: '', text: 'Pick an account' }] : []), ...list.map((p) => ({ value: p.id, text: p.name === p.id ? p.id : picks && list.filter((x) => x.name === p.name).length === 1 ? p.name : `${p.name} (${p.id})` })), ...(newProject ? [{ value: NEW, text: 'Create a new project' }] : [])], d.newProject ? NEW : d.project,
