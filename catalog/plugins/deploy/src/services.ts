@@ -29,8 +29,8 @@ export function appServices(app: App): Services {
       async list(type) {
         const types: { provider: string; loaded: boolean }[] = (await accounts()?.types?.()) ?? [];
         if (!types.some((t) => t.provider === type && t.loaded)) return null;
-        const all: (StoredAccount & { provider: string })[] = (await accounts().builtinApi()?.forThisVault?.()) ?? [];
-        return all.filter((a) => a.provider === type);
+        // An older Helenite has no list of plugin accounts.
+        return (await accounts().list?.(type)) ?? [];
       },
       call: (account, method, args) => accounts().call({ account, method, args }),
     },
