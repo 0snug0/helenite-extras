@@ -4,7 +4,7 @@
 .app-line h1, .app-line .app-text { min-width: 0; overflow-wrap: anywhere; }
 .app-line input { flex: 1; min-width: 0; }
 .app-line button { flex: none; }
-.app-line svg { width: var(--icon-s); height: var(--icon-s); }
+.app-line svg { display: block; width: var(--icon-s); height: var(--icon-s); }
 .app ul.app-list { padding: 0; list-style: none; }
 .app-list .app-line { padding: var(--size-4-2) 0; border-bottom: var(--border-width) solid var(--background-modifier-border); }
 .app-list .app-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
