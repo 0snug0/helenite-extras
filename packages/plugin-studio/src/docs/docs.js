@@ -3720,6 +3720,10 @@ export const GUIDES = [
 									"`{ kinds: [...] }`: the kinds of item the app may put in the user's inbox with `api.inbox`, each an id or `{ id, label, icon }` (a Lucide icon). The labels name the kinds in the Inbox's settings."
 								],
 								[
+									"`database`",
+									"`true` for a SQLite database of the app's own, made from the numbered files in `migrations/` ([Database](#database)). Nothing to approve: it reaches only the app's own data."
+								],
+								[
 									"`code`",
 									"`true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds))."
 								],
@@ -3972,6 +3976,26 @@ export const GUIDES = [
 									"nothing: the app's own JSON store"
 								],
 								[
+									"`api.db.query(sql, params)`",
+									"`database: true` ([Database](#database)); the rows of one `select`"
+								],
+								[
+									"`api.db.run(sql, params)`",
+									"`database: true`; one `insert`, `update` or `delete`, resolves `{ changes }`"
+								],
+								[
+									"`api.db.batch([[sql, params], …])`",
+									"`database: true`; several statements as one transaction, all or none, resolves a result for each"
+								],
+								[
+									"`api.db.onChange(cb)`",
+									"`database: true`; `cb({ tables })` after every change, returns an unsubscribe"
+								],
+								[
+									"`api.db.id()`, `api.db.now()`",
+									"nothing: a new row's id, and the time now as text"
+								],
+								[
 									"`api.net.fetch({ url, method, headers, body })`",
 									"the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. Resolves `{ status, headers, text, json }`; add `as: \"bytes\"` for the body as a `Uint8Array` (up to 10 MB, code `too-large`; a status of 400 or more always rejects; not in a published app)."
 								],
@@ -4100,6 +4124,101 @@ export const GUIDES = [
 						"title": "Copy to clipboard"
 					}
 				]
+			},
+			{
+				"id": "database",
+				"title": "Database",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "An app that keeps records of its own (books, orders, runs) gives them a database. Say so in `app.md` and add a first migration; the database is there when the app first opens, with nothing to install and no question to the user."
+					},
+					{
+						"code": "database: true",
+						"lang": "yaml"
+					},
+					{
+						"code": "-- migrations/0001-start.sql\ncreate table books (\n  id text primary key not null,\n  title text not null,\n  pages bigint,\n  updated_at text not null\n);",
+						"lang": "sql"
+					},
+					{
+						"code": "const { db } = api;\nawait db.run(\"insert into books (id, title, updated_at) values (?, ?, ?)\", [db.id(), \"Dune\", db.now()]);\nconst books = await db.query(\"select id, title from books where title like ? order by title\", [\"%dune%\"]);\nconst off = db.onChange(({ tables }) => draw()); // call off() when the view closes",
+						"lang": "js"
+					},
+					{
+						"text": "Keep notes for what the user writes and reads as text, `api.store` for a few settings, and pictures and other files in the project with their path in a column."
+					},
+					{
+						"text": "`api.db` works the same in views, jobs and services. `onChange` also fires in the view that wrote. `tables` is `null` when the change came from a script, an import or an older copy, so draw everything then. Values are text, finite numbers, `true` and `false` (kept as 1 and 0) and `null`. One answer holds at most 10,000 rows or 10 MB, and a call that runs for 10 seconds is stopped with nothing changed."
+					},
+					{
+						"text": "A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `migration-failed`, or `unavailable`. Visitors of a published app cannot use its database."
+					},
+					{
+						"heading": "The SQL to write",
+						"level": 4
+					},
+					{
+						"text": "The same SQL runs on SQLite, Cloudflare D1 and Postgres, so that an app can move to a hosted database later without being rewritten. Helenite refuses the rest and says what to use."
+					},
+					{
+						"list": [
+							"**Columns** are `text`, `bigint` or `double precision`. A date is UTC text from `db.now()`, yes or no is `bigint` 0 or 1, and JSON is text the app reads.",
+							"**Every table** has `id text primary key not null` (made with `db.id()`, never counted up) and `updated_at text not null`. An `update` that does not set `updated_at` is refused.",
+							"**Values** always go in as `?`, never joined into the SQL. One statement in each call.",
+							"**Names** are `lower_snake`, without quotes. Give an expression a name: `count(*) as total`.",
+							"**Insert or update** is `insert … on conflict (id) do update set title = excluded.title, updated_at = excluded.updated_at`.",
+							"**Functions:** `count`, `sum`, `avg`, `min`, `max`, `coalesce`, `nullif`, `lower`, `upper`, `length`, `abs`, `trim`, `ltrim`, `rtrim`, `replace`, `substr`, `row_number`, `rank`, `dense_rank`, `lag`, `lead`. Do dates, rounding and JSON in the app.",
+							"**Not available:** triggers, views, full-text search and `pragma`."
+						]
+					},
+					{
+						"heading": "Migrations",
+						"level": 4
+					},
+					{
+						"text": "A change to the tables is a new file with the next number: `migrations/0002-ratings.sql`. Each file runs once, in order, and whole or not at all. A copy of the database is made before it runs. When one fails, the data stays as it was, and the app shows the file, the reason, **Try again** and **Fix with agent**."
+					},
+					{
+						"text": "Never edit a file that has run where there is data: Helenite refuses it. While every table is still empty you may, and the database is made again from the files."
+					},
+					{
+						"heading": "Where it is, copies and moving it",
+						"level": 4
+					},
+					{
+						"text": "The database is `.helenite/apps/<id>/db.nosync/app.db`, with its copies in `db-backups/` beside it: the last 10 made before a migration and the last 7 daily ones. Git, iCloud and Dropbox leave the live file alone. Google Drive and OneDrive cannot be told to, so App info warns about them."
+					},
+					{
+						"text": "App info (right-click the app in Apps) shows the size, the tables and the last copy. It exports and imports the data, goes back to a copy and shows the file in Finder. An export is text, one JSON object a line: first the app, its migration number and its tables, then every row as `{ \"table\": \"books\", \"row\": { … } }`."
+					},
+					{
+						"text": "An agent looks at the data with `app_db_read` and changes it with `app_db_write`, which shows the user the exact statements to allow or deny."
+					},
+					{
+						"heading": "From a script",
+						"level": 4
+					},
+					{
+						"text": "A script outside Helenite, such as a Python job, may open the file while the app is in use. Keep to these rules:"
+					},
+					{
+						"list": [
+							"Open it with `mode=rw`, so that a wrong path is an error and not a new, empty database.",
+							"Wait up to 10 seconds for a lock, and keep each transaction short: fetch from the network first, then write.",
+							"Set `updated_at` on every row you write, and use text ids.",
+							"Never create or change tables: that is what the app's migrations are for."
+						]
+					},
+					{
+						"code": "import sqlite3, uuid\nfrom contextlib import closing\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\npath = Path(\"/path/to/project/.helenite/apps/reading-list/db.nosync/app.db\")\nnow = datetime.now(timezone.utc).strftime(\"%Y-%m-%dT%H:%M:%S.000Z\")\n\nwith closing(sqlite3.connect(f\"{path.as_uri()}?mode=rw\", uri=True, timeout=10)) as db:\n    db.execute(\"pragma foreign_keys = on\")\n    with db:  # one transaction: all of it, or none\n        db.execute(\"insert into books (id, title, updated_at) values (?, ?, ?)\", (str(uuid.uuid4()), \"Dune\", now))",
+						"lang": "python"
+					},
+					{
+						"text": "An open view hears of the write within about a second."
+					}
+				],
+				"links": []
 			},
 			{
 				"id": "a-session-with-no-tab-or-on-a-model-you-pick",
