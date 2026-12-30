@@ -761,6 +761,10 @@ export const GUIDES = [
 									"`ui.popover`"
 								],
 								[
+									"More of a card or tile than fits, on a rest of the pointer, over its neighbours",
+									"`ui.peek`"
+								],
+								[
 									"A table of contents beside a long page, or ticks beside a narrow one; a sidebar of pages in groups that fold",
 									"`ui.toc` (`group: true` for a group row)"
 								],
@@ -993,6 +997,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "popovers",
 						"title": "Popovers"
+					},
+					{
+						"kind": "section",
+						"id": "peeks",
+						"title": "Peeks"
 					},
 					{
 						"kind": "section",
@@ -1414,7 +1423,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
 					}
 				],
 				"links": [
@@ -1427,6 +1436,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "popovers",
 						"title": "Popovers"
+					},
+					{
+						"kind": "section",
+						"id": "peeks",
+						"title": "Peeks"
 					},
 					{
 						"kind": "section",
@@ -2159,6 +2173,46 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-peek",
+				"title": "ui.peek",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "ui.peek(card.el, {\n  label: 'All tasks of Spring garden',\n  draw: (el) => drawCard(el, { all: true }), // the same card, with more in it\n  triggers: [count],                         // opens it at once on a click or Enter\n  id: garden.id,                             // stays open when the view draws itself again\n});",
+						"lang": "ts"
+					},
+					{
+						"text": "More of the same thing, in place: rest the pointer on the anchor for a second and it grows over its neighbours, which never move. Use it when a card or tile has more to list than fits, and only when there is more to show; use `ui.popover` for a panel that asks something, and a tooltip for a few words."
+					},
+					{
+						"text": "`draw(el)` draws the content, and runs again on `update()` and after a redraw. For `mode: 'grow'` (the default) draw the anchor again with more in it: it lies at the anchor's place and width, grows down, or upwards when there is no room below, and the body of a `ui.card` scrolls when it is taller than the window. `mode: 'beside'` opens under or above the anchor instead, titled with `label`, `width` px wide. `label` is always the accessible name. `wait` is the rest in ms (1000)."
+					},
+					{
+						"text": "It closes 0.25 s after the pointer has left both the anchor and it, on Escape, when the anchor is scrolled, and when a drag starts; a drag that starts on it drags the anchor. The hover of a button, a link or a form control in the anchor wins, and so does that of anything `except` (a selector) matches. `triggers` are elements in the anchor that open it at once: they become reachable by Tab, and Enter moves the focus to the first control in it, or to what `focus` (a selector) matches."
+					},
+					{
+						"text": "In a view that empties and draws itself again, give an `id` that names the thing: call `ui.peek` again for the new anchor, and the open peek goes on there with its content drawn again, its scroll position and its focus kept. Without an `id`, or when the thing is gone, a redraw closes it. The handle has `isOpen()`, `open({ focus })`, `close()`, `update()` and `destroy()`; `onOpen(el)` and `onClose(reason)` report. One is open at a time, together with `ui.popover`: opening either closes the other, but a rest never closes an open popover."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "peeks",
+						"title": "Peeks"
+					},
+					{
+						"kind": "section",
+						"id": "popovers",
+						"title": "Popovers"
+					},
+					{
+						"kind": "section",
+						"id": "cards",
+						"title": "Cards"
+					}
+				]
+			},
+			{
 				"id": "ui-tooltip-project-apps-and-web-pages",
 				"title": "ui.tooltip (project apps and web pages)",
 				"level": 3,
@@ -2309,6 +2363,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "cards",
 						"title": "Cards"
+					},
+					{
+						"kind": "section",
+						"id": "peeks",
+						"title": "Peeks"
 					}
 				]
 			},
@@ -7375,6 +7434,41 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-peek-ui-peek",
+		"title": "ui.peek",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.peek(card.el, {\n  label: 'All tasks of Spring garden',\n  draw: (el) => drawCard(el, { all: true }), // the same card, with more in it\n  triggers: [count],                         // opens it at once on a click or Enter\n  id: garden.id,                             // stays open when the view draws itself again\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-peek",
+		"links": [
+			{
+				"kind": "section",
+				"id": "peeks",
+				"title": "Peeks"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-peek-ui-peek-app",
+		"title": "ui.peek",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { peek } from \"./ui-kit.js\";\n\npeek(card.el, {\n  label: 'All tasks of Spring garden',\n  draw: (el) => drawCard(el, { all: true }), // the same card, with more in it\n  triggers: [count],                         // opens it at once on a click or Enter\n  id: garden.id,                             // stays open when the view draws itself again\n});",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-peek",
+		"links": [
+			{
+				"kind": "section",
+				"id": "peeks",
+				"title": "Peeks"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-tooltip-project-apps-and-web-pages-ui-tooltip-project-apps-and-web-pages",
 		"title": "ui.tooltip (project apps and web pages)",
 		"kind": "app",
@@ -8600,6 +8694,7 @@ export const DS_SECTIONS = {
 	"month": "Month grid",
 	"frame-dialog": "Frame dialog",
 	"popovers": "Popovers",
+	"peeks": "Peeks",
 	"toc": "Table of contents",
 	"toc-groups": "Contents with groups",
 	"breadcrumbs": "Breadcrumbs",

@@ -32,6 +32,8 @@ export { hero } from "./hero";
 export type { HeroOptions, HeroHandle } from "./hero";
 export type { CalloutOptions, CalloutHandle, CalloutTone } from "./callout";
 export { popover } from "./popover";
+export { peek, PEEK_WAIT, PEEK_LEAVE } from "./peek";
+export type { PeekOptions, PeekHandle } from "./peek";
 export { toc } from "./toc";
 export type { TocItem, TocVariant, TocOptions, TocHandle } from "./toc";
 export { breadcrumbs } from "./breadcrumbs";

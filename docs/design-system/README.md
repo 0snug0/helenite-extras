@@ -60,7 +60,7 @@ Supported ranges: an exact `x.y.z`, `>=x.y.z`, and `^x.y.z`. For `0.y.z`, `^0.1.
 
 ## Parts
 
-The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` takes its anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
+The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
 
 ### ui.button
 
@@ -383,6 +383,25 @@ A floating panel at an anchor, for a short question or detail about one thing on
 Options: `title`, `icon`, `label` (its accessible name when there is no title), `quote` (what it is about, such as the selected text: a `<blockquote>` first in the body, as written), `side`, `trigger` (the control that opens and closes it, for one placed by a point or rectangle), `width` (px, 320), `returnFocus`, `document` (to draw a point in another window) and `onClose`. The handle has `el`, `head`, `body`, `footer` (hidden while empty), `titleEl`, `update` and `close`.
 
 Focus moves into it (to its first control, unless you focus one yourself); `focus: false` leaves focus where it is, for a peek that opens on hover. Escape, a click outside it and `close()` close it, and focus goes back to `returnFocus`, or to what had it before, unless the user has moved it elsewhere. Clicks on its anchor, its `trigger`, a menu or a suggestion list do not count as outside, so an anchor or trigger button decides itself what a second click does. One popover is open at a time. `onClose` gets why: `'escape'`, `'outside'` or `'close'`.
+
+### ui.peek
+
+```ts
+ui.peek(card.el, {
+  label: 'All tasks of Spring garden',
+  draw: (el) => drawCard(el, { all: true }), // the same card, with more in it
+  triggers: [count],                         // opens it at once on a click or Enter
+  id: garden.id,                             // stays open when the view draws itself again
+});
+```
+
+More of the same thing, in place: rest the pointer on the anchor for a second and it grows over its neighbours, which never move. Use it when a card or tile has more to list than fits, and only when there is more to show; use `ui.popover` for a panel that asks something, and a tooltip for a few words.
+
+`draw(el)` draws the content, and runs again on `update()` and after a redraw. For `mode: 'grow'` (the default) draw the anchor again with more in it: it lies at the anchor's place and width, grows down, or upwards when there is no room below, and the body of a `ui.card` scrolls when it is taller than the window. `mode: 'beside'` opens under or above the anchor instead, titled with `label`, `width` px wide. `label` is always the accessible name. `wait` is the rest in ms (1000).
+
+It closes 0.25 s after the pointer has left both the anchor and it, on Escape, when the anchor is scrolled, and when a drag starts; a drag that starts on it drags the anchor. The hover of a button, a link or a form control in the anchor wins, and so does that of anything `except` (a selector) matches. `triggers` are elements in the anchor that open it at once: they become reachable by Tab, and Enter moves the focus to the first control in it, or to what `focus` (a selector) matches.
+
+In a view that empties and draws itself again, give an `id` that names the thing: call `ui.peek` again for the new anchor, and the open peek goes on there with its content drawn again, its scroll position and its focus kept. Without an `id`, or when the thing is gone, a redraw closes it. The handle has `isOpen()`, `open({ focus })`, `close()`, `update()` and `destroy()`; `onOpen(el)` and `onClose(reason)` report. One is open at a time, together with `ui.popover`: opening either closes the other, but a rest never closes an open popover.
 
 ### ui.tooltip (project apps and web pages)
 

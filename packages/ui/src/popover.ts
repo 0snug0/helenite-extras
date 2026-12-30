@@ -52,7 +52,7 @@ export interface PopoverHandle {
 }
 
 /** The space kept between the popover and the window's edges, and between it and its anchor. */
-const MARGIN = 8;
+export const MARGIN = 8;
 const GAP = 6;
 /** The least height a popover is squeezed to when neither side of the anchor has room. */
 const MIN_HEIGHT = 160;
@@ -62,13 +62,38 @@ const LAYERS = ".menu, .suggestion-container, .notice-container";
 /** The popover open in each document: opening another closes it. */
 const openIn = new WeakMap<Document, () => void>();
 
+/** Whether a popover (or a peek, which is one) is open in `doc`. */
+export const popoverIn = (doc: Document): boolean => openIn.has(doc);
+
+export type PopoverPlacer = (el: HTMLElement, at: Box | null, side: "bottom" | "top", win: Window) => void;
+
+/** What `ui.peek` adds to a popover. Not part of the public options. */
+export interface PanelOptions extends PopoverOptions {
+  /** How it is placed. Default: under its anchor, or above it. */
+  place?: PopoverPlacer;
+  /** It belongs to its element anchor: it closes when the anchor leaves the page, is hidden, or is scrolled away. */
+  bound?: boolean;
+}
+
+export interface PanelHandle extends PopoverHandle {
+  /** The anchor was drawn again: go on at the new one. Placed on the next `update()`. */
+  setAnchor(el: Element): void;
+  /** `keep` leaves the element in the page, for its caller to remove. */
+  close(o?: { keep?: boolean }): void;
+}
+
 /**
  * A floating panel at an anchor (an element, a point or a caret's rectangle) with a title, a body and a footer. It stays
  * inside the window, flipping above the anchor or to its other edge when it has to, and closes on Escape or a click
  * outside it, giving focus back. `null` centers it. One is open at a time.
  */
 export function popover(at: PopoverAnchor | null, o: PopoverOptions = {}): PopoverHandle {
-  const anchor = at && "nodeType" in at ? at : null;
+  return panel(at, o);
+}
+
+/** The panel under `popover` and `peek`: drawing, placing and closing it, one per document. */
+export function panel(at: PopoverAnchor | null, o: PanelOptions = {}): PanelHandle {
+  let anchor = at && "nodeType" in at ? at : null;
   const doc = o.document ?? anchor?.ownerDocument ?? o.returnFocus?.ownerDocument ?? document;
   const win = doc.defaultView ?? window;
   openIn.get(doc)?.();
@@ -100,9 +125,9 @@ export function popover(at: PopoverAnchor | null, o: PopoverOptions = {}): Popov
   const update = (): void => {
     if (!open) return;
     if (anchor?.isConnected) rect = anchorRect(anchor);
-    place(el, rect, o.side ?? "bottom", win);
+    (o.place ?? place)(el, rect, o.side ?? "bottom", win);
   };
-  const close = (reason: PopoverCloseReason = "close"): void => {
+  const close = (reason: PopoverCloseReason = "close", keep = false): void => {
     if (!open) return;
     open = false;
     openIn.delete(doc);
@@ -114,7 +139,7 @@ export function popover(at: PopoverAnchor | null, o: PopoverOptions = {}): Popov
     removed.disconnect();
     // Focus goes back only if it was here (or went with the element): never taken from where the user has moved to.
     const had = el.contains(doc.activeElement) || lost(doc);
-    el.remove();
+    if (!keep) el.remove();
     const target = o.returnFocus ?? previous;
     const back = (): void => {
       if (target?.isConnected && target !== doc.body) target.focus({ preventScroll: true });
@@ -138,7 +163,11 @@ export function popover(at: PopoverAnchor | null, o: PopoverOptions = {}): Popov
     close("escape");
   };
   const onScroll = (e: Event): void => {
-    if (!el.contains(e.target as Node)) update();
+    if (el.contains(e.target as Node)) return;
+    const now = o.bound && anchor ? anchorRect(anchor) : null;
+    if (!now || !rect) update();
+    // A scroll elsewhere, or one that a redraw put back, leaves the anchor where it was.
+    else if (Math.abs(now.top - rect.top) > 1 || Math.abs(now.left - rect.left) > 1) close();
   };
   // On the element too, so an Escape from inside stops here; the document's takes one from anywhere else.
   el.addEventListener("keydown", onKey);
@@ -146,10 +175,17 @@ export function popover(at: PopoverAnchor | null, o: PopoverOptions = {}): Popov
   doc.addEventListener("mousedown", onMouseDown, true);
   doc.addEventListener("scroll", onScroll, true);
   win.addEventListener("resize", update);
-  const resized = typeof win.ResizeObserver === "function" ? new win.ResizeObserver(() => update()) : null;
+  const resized = typeof win.ResizeObserver === "function"
+    ? new win.ResizeObserver((entries) => {
+        // A hidden anchor (its tab went to the back) reports no size.
+        if (o.bound && entries.some((e) => e.target === anchor && !(e.target as HTMLElement).getClientRects().length)) close();
+        else update();
+      })
+    : null;
   resized?.observe(el);
+  if (o.bound && anchor) resized?.observe(anchor);
   const removed = new win.MutationObserver(() => {
-    if (!el.isConnected) close();
+    if (!el.isConnected || (o.bound && anchor && !anchor.isConnected)) close();
   });
   removed.observe(doc.body, { childList: true, subtree: true });
   openIn.set(doc, close);
@@ -162,7 +198,14 @@ export function popover(at: PopoverAnchor | null, o: PopoverOptions = {}): Popov
     if (o.focus !== false && !el.contains(doc.activeElement)) (el.querySelector<HTMLElement>(FOCUSABLE) ?? el).focus({ preventScroll: true });
   });
 
-  return { el, head, body, footer, titleEl, update, close: () => close() };
+  const setAnchor = (next: Element): void => {
+    if (!open) return;
+    if (o.bound && anchor) resized?.unobserve(anchor);
+    anchor = next;
+    if (o.bound) resized?.observe(next);
+  };
+
+  return { el, head, body, footer, titleEl, update, close: (how) => close("close", how?.keep), setAnchor };
 }
 
 /** Focus is nowhere: on the body, or on an element no longer in the page. */
@@ -171,7 +214,7 @@ function lost(doc: Document): boolean {
   return !a || a === doc.body || !a.isConnected;
 }
 
-interface Box { left: number; right: number; top: number; bottom: number }
+export interface Box { left: number; right: number; top: number; bottom: number }
 
 function anchorRect(at: PopoverAnchor | null): Box | null {
   if (!at) return null;
