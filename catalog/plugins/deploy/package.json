@@ -14,6 +14,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "@helenite/db-gateway": "workspace:*",
     "@supabase/auth-js": "^2.121.0",
     "firebase": "13.5.1",
     "obsidian": "1.14.4",

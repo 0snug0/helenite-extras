@@ -25,6 +25,8 @@ body {
   --hel-button-active-fg: var(--text-on-accent);
   --hel-snackbar-bg: var(--background-modifier-message);
   --hel-snackbar-fg: #fff;
+  --hel-qr-code-dark: #000; /* the same in light and dark: a code scans only as dark on light */
+  --hel-qr-code-light: #fff;
   --hel-page-readable-width: calc(var(--file-line-width) * 1.25); /* hel-page.is-readable: a guide's column */
 }
 
@@ -197,6 +199,13 @@ button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srg
 .hel-swatch.is-size > .hel-swatch-fill { flex: none; width: 0; max-width: 100%; background-color: var(--interactive-accent); }
 .hel-swatch:is(.is-font-family, .is-font-size, .is-font-weight) { width: 40px; overflow: hidden; color: var(--text-normal); font-size: var(--font-ui-medium); line-height: 1; white-space: nowrap; }
 .hel-swatch:is(.is-font-family, .is-font-size, .is-font-weight) > .hel-swatch-fill { width: auto; height: auto; }
+
+/* QR code (ui.qrCode): dark on white in every theme and in print, or a phone may not read it. Its width is set on the svg. */
+.hel-qr-code { flex: none; box-sizing: border-box; width: fit-content; max-width: 100%; overflow: hidden; border-radius: var(--radius-m); background-color: var(--hel-qr-code-light); forced-color-adjust: none; print-color-adjust: exact; }
+.hel-qr-code[hidden] { display: none; }
+.hel-qr-code > svg { display: block; max-width: 100%; height: auto; }
+.hel-qr-code-light { fill: var(--hel-qr-code-light); }
+.hel-qr-code-dark { fill: var(--hel-qr-code-dark); }
 /* Picker grid (ui.pickerGrid): one icon or colour of many, 32px cells that wrap. A checked icon cell fills with the accent; a colour cell is a round dot at full strength, ringed when checked. The buttons outrank base.css's button:not(.clickable-icon) and its :hover. */
 .hel-picker-grid { display: flex; flex-wrap: wrap; gap: var(--size-4-1); }
 .hel-picker-grid[hidden] { display: none; }

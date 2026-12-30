@@ -1,7 +1,6 @@
 // An app's database in Postgres: a schema and a role of its own. The gateway's own tables belong to the project's owner, so
 // the app's statements, which run as the role, cannot reach them, or anything else in the project.
-import { GatewayError, type Checked, type DbRow, type DbValue } from './db-rules';
-import { Shut, type Meta, type Phase, type Result, type Statement, type Store, type TableInfo } from './db-gateway';
+import { GatewayError, Shut, type Checked, type DbRow, type DbValue, type Meta, type Phase, type Result, type Statement, type Store, type TableInfo } from '@helenite/db-gateway';
 import { toPostgres } from './db-postgres';
 
 export interface PgAnswer { rows: Record<string, unknown>[]; count: number }

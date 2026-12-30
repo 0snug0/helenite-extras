@@ -20,7 +20,7 @@ export function drawStatus(el: HTMLElement): void {
   ui.callout(callouts, { tone: 'accent', solid: true, text: 'An agent is waiting on you.' });
 
   // A settings row's control area lays small things out side by side. (`ui.toolbar` is for controls.)
-  const labels = ui.settings.section(el, 'Badges, dots, counts, chips, avatars and swatches');
+  const labels = ui.settings.section(el, 'Badges, dots, counts, chips, avatars, swatches and a QR code');
   const row = (name: string) => new ui.settings.row(labels).setName(name).controlEl;
   ui.settings.tip(new ui.settings.row(labels).setName('Row with a tip').setDesc('Only the short line shows.').nameEl, 'Long detail goes in this info icon.');
   const badges = row('Badges');
@@ -46,6 +46,8 @@ export function drawStatus(el: HTMLElement): void {
   ui.swatch(values, { kind: 'shadow', value: 'var(--shadow-s)', label: '--shadow-s' });
   ui.swatch(values, { kind: 'size', value: 'var(--size-4-6)', label: '--size-4-6' });
   ui.swatch(values, { kind: 'font-family', value: 'var(--font-monospace)', label: '--font-monospace' });
+  // A Helenite from before this part does not have it.
+  if (ui.qrCode) ui.qrCode(row('QR code'), { text: 'https://helenite.app', label: 'Open helenite.app on your phone' });
 
   const readings = ui.settings.section(el, 'Meters');
   const inline = new ui.settings.row(readings).setName('Inline').controlEl;

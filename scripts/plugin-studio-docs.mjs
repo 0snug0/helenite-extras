@@ -35,7 +35,7 @@ export const GUIDES = [
 export const DS_SECTIONS = {
 	buttons: "Buttons", actions: "Standard actions", segmented: "Segmented control", "project-filter": "Project filter", menus: "Menus", modals: "Modals",
 	tables: "Tables", states: "States", badges: "Badges and status dots", notices: "Notices", controls: "Form controls",
-	tabs: "Tabs and toolbar", status: "Status, counts and chips", avatars: "Avatars", swatches: "Swatches",
+	tabs: "Tabs and toolbar", status: "Status, counts and chips", avatars: "Avatars", swatches: "Swatches", "qr-code": "QR code",
 	"picker-grids": "Icon and colour grids", callouts: "Callouts", cards: "Cards", disclosure: "Disclosure cards",
 	page: "Page spacing", responsive: "Responsive layouts", "master-detail": "List and item", drawer: "Drawer", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
 	month: "Month grid", "frame-dialog": "Frame dialog", popovers: "Popovers", peeks: "Peeks", toc: "Table of contents", "toc-groups": "Contents with groups", breadcrumbs: "Breadcrumbs", "check-lists": "Check lists",
@@ -58,7 +58,7 @@ export const PARTS = {
 	dialog: "plugin-only", modal: "modals", table: "tables", emptyState: "states", loadingState: "states", loadingLine: "loading-line", errorState: "states",
 	badge: "badges", statusDot: "badges", notice: "notices", field: "controls", textInput: "controls", searchInput: "controls",
 	slider: "controls", toggle: "controls", dropdown: "controls", tabs: "tabs", toolbar: "tabs", statusText: "status",
-	countBadge: "status", chip: "status", avatar: "avatars", swatch: "swatches", pickerGrid: "picker-grids", callout: "callouts",
+	countBadge: "status", chip: "status", avatar: "avatars", swatch: "swatches", qrCode: "qr-code", pickerGrid: "picker-grids", callout: "callouts",
 	card: "cards", disclosure: "disclosure", artwork: "artwork", mediaGrid: "media", mediaCard: "media", figures: "figures",
 	rating: "figures", statTiles: "figures", sectionHeading: "headings", monthGrid: "month", frameDialog: "frame-dialog",
 	popover: "popovers", peek: "peeks", toc: "toc", breadcrumbs: "breadcrumbs", markdownField: "plugin-only", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows",

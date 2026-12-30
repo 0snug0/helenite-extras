@@ -1,5 +1,5 @@
 // An app's SQL, written for SQLite and Postgres alike, as Postgres has to be told it to give the same answers.
-import { closing, type Token } from './db-rules';
+import { closing, type Token } from '@helenite/db-gateway';
 
 /** Where a pattern after `like` ends: one value, or several joined with ||. */
 function endOfValue(t: Token[], i: number): number {

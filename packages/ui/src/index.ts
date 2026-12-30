@@ -62,6 +62,8 @@ export { avatar } from "./avatar";
 export type { AvatarOptions } from "./avatar";
 export { swatch } from "./swatch";
 export type { SwatchOptions, SwatchKind } from "./swatch";
+export { qrCode } from "./qr-code";
+export type { QrCodeOptions } from "./qr-code";
 export { pickerGrid } from "./picker-grid";
 export type { PickerOption, PickerGridOptions, PickerGridHandle } from "./picker-grid";
 export { chat } from "./chat";

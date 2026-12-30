@@ -2,7 +2,7 @@
 import { ui, version } from 'helenite';
 import type { ButtonOptions, Field, MenuItemSpec, ActionId } from 'helenite';
 import type { DropdownHandle, FieldHandle, Tone, ToggleHandle } from 'helenite';
-import type { TableHandle, CardHandle, DisclosureHandle, CheckListHandle, FieldValues, MeterOptions, BarChartOptions, Thread, ThreadEntry, BoardCardHandle, AvatarOptions, SwatchOptions, PopoverHandle, ProjectFilterValue, OnlyHereHandle } from 'helenite';
+import type { TableHandle, CardHandle, DisclosureHandle, CheckListHandle, FieldValues, MeterOptions, BarChartOptions, Thread, ThreadEntry, BoardCardHandle, AvatarOptions, SwatchOptions, QrCodeOptions, PopoverHandle, ProjectFilterValue, OnlyHereHandle } from 'helenite';
 
 ui.button(document.body, { text: 'x' });
 const v: string = version;
@@ -97,6 +97,10 @@ const shade: SwatchOptions = { kind: 'color', value: 'var(--color-red)', label: 
 const chipOfColor: HTMLElement = ui.swatch(face, shade);
 // @ts-expect-error: not a kind of value.
 ui.swatch(chipOfColor, { kind: 'spacing', value: '4px', label: '--size-4-1' });
+const code: QrCodeOptions = { text: 'https://helenite.app', label: 'Open helenite.app on your phone', size: 240 };
+const drawnCode: HTMLElement = ui.qrCode(face, code);
+// @ts-expect-error: a QR code says what it opens.
+ui.qrCode(drawnCode, { text: 'https://helenite.app' });
 const step: DisclosureHandle = ui.disclosure(document.body, { title: 'Sync', summary: 'iCloud', onToggle: (open) => step.setOpen(open) });
 step.setSummary('Dropbox');
 // @ts-expect-error: a disclosure needs a title.

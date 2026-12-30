@@ -1,6 +1,7 @@
 // The gateway in front of an app's database at a host: who asks, and which call. The same for every host; what differs is
 // the `Store`. The calls and their answers are in docs/dev/app-database-hosts.md.
-import { check, GatewayError, isName, values, type Checked, type DbRow, type DbValue } from './db-rules';
+import { checkPass, type PassKey } from './pass';
+import { check, GatewayError, isName, values, type Checked, type DbRow, type DbValue } from './rules';
 
 export type Phase = 'loading' | 'open' | 'closed';
 export interface Meta {
@@ -38,14 +39,32 @@ export interface Store {
 /** The store refused a write because of the phase or a hold. */
 export class Shut extends Error {}
 
-export interface GatewayEnv {
+export interface Database {
   app: string;
-  /** The secret: a list of { name, sha256, owner }. */
-  keys: string | undefined;
   store: Store;
   now?: () => number;
 }
+export interface GatewayEnv extends Database {
+  /** The secret: a list of { name, sha256, owner }. */
+  keys: string | undefined;
+  /** Lets in the visitors of one web page, with passes Helenite signed. Without it no web page gets in. */
+  pass?: PassDoor;
+}
+export interface PassDoor {
+  /** This gateway's own address, as its passes name it. */
+  gateway: string;
+  /** The one origin whose pages may call, such as `https://ana.helenite.app`. */
+  origin: string;
+  /** Helenite's public keys: more than one while it changes them. */
+  keys: readonly PassKey[];
+}
 export interface You { name: string; owner: boolean }
+
+export type Op = 'state' | 'batch' | 'dump' | 'migrate' | 'phase' | 'load' | 'hold';
+/** What a visitor of an app's page may ask. */
+export const VISITOR_OPS: readonly Op[] = ['state', 'batch'];
+/** Someone the host itself let in, and the calls they may make. */
+export interface Caller { you: You; ops: readonly Op[] }
 
 export const LIMIT = { rows: 10_000, bytes: 10 * 1024 * 1024, statements: 1_000, body: 24 * 1024 * 1024 };
 const HOLD_MS = 900_000;
@@ -83,7 +102,9 @@ const shut = (m: Meta, now: number): GatewayError => {
   return new GatewayError('busy', 'The database was busy. Try again.', 409);
 };
 
-async function run(env: GatewayEnv, you: You, op: unknown, args: Record<string, unknown>): Promise<unknown> {
+/** `ops` is null for a key, which may ask for anything its owner may. */
+async function run(env: Database, you: You, ops: readonly Op[] | null, op: unknown, args: Record<string, unknown>): Promise<unknown> {
+  if (ops && !ops.includes(op as Op)) throw new GatewayError('not-allowed', 'This call is not open to you.', 403);
   const { store } = env;
   const now = (env.now ?? Date.now)();
   const owner = () => {
@@ -99,7 +120,7 @@ async function run(env: GatewayEnv, you: You, op: unknown, args: Record<string, 
   const open = async () => {
     const m = await store.meta();
     // While it is filled, only the one who fills it looks.
-    if (m.phase !== 'open' && !(m.phase === 'loading' && you.owner)) throw shut(m, now);
+    if (m.phase !== 'open' && !(m.phase === 'loading' && you.owner && (!ops || ops.includes('load')))) throw shut(m, now);
   };
 
   if (op === 'state') return state(args.schema === true);
@@ -177,27 +198,57 @@ async function run(env: GatewayEnv, you: You, op: unknown, args: Record<string, 
   return wrong(`No call ${String(op).slice(0, 40)}.`);
 }
 
-const answer = (status: number, body: unknown) =>
-  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
+type Extra = Record<string, string>;
+const answer = (status: number, body: unknown, more: Extra = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...more } });
 
-export async function serve(req: Request, env: GatewayEnv): Promise<Response> {
+/** Lets the caller in with `enter`, runs the one call in the body, and gives every failure as an answer. */
+async function reply(req: Request, env: Database, enter: () => Promise<{ you: You; ops: readonly Op[] | null }>, more?: Extra): Promise<Response> {
   try {
-    if (req.headers.has('origin')) throw new GatewayError('browser', 'A web page cannot use this database.', 403);
-    const you = await who(req.headers.get('x-helenite-key'), env.keys);
-    if (!you) throw new GatewayError('no-key', 'This key does not open the database.', 401);
+    const { you, ops } = await enter();
     if (req.method !== 'POST') throw new GatewayError('bad-request', 'Send a POST.', 405);
     if (Number(req.headers.get('content-length') ?? 0) > LIMIT.body) throw new GatewayError('too-large', 'That is too much at once.', 413);
     let body: { v?: unknown; op?: unknown; args?: unknown };
     try {
       body = await req.json();
     } catch {
-      return answer(400, { ok: false, error: { code: 'bad-request', message: 'The body is not JSON.' } });
+      throw new GatewayError('bad-request', 'The body is not JSON.');
     }
     if (body?.v !== 1) throw new GatewayError('bad-request', 'This gateway speaks version 1. Update Deploy, or Helenite.');
     const args = body.args && typeof body.args === 'object' ? (body.args as Record<string, unknown>) : {};
-    return answer(200, { ok: true, value: await run(env, you, body.op, args) });
+    return answer(200, { ok: true, value: await run(env, you, ops, body.op, args) }, more);
   } catch (e) {
-    if (e instanceof GatewayError) return answer(e.status, { ok: false, error: { code: e.code, message: e.message } });
-    return answer(500, { ok: false, error: { code: 'failed', message: (e as Error)?.message ?? 'The database failed.' } });
+    if (e instanceof GatewayError) return answer(e.status, { ok: false, error: { code: e.code, message: e.message } }, more);
+    return answer(500, { ok: false, error: { code: 'failed', message: (e as Error)?.message ?? 'The database failed.' } }, more);
   }
+}
+
+/**
+ * For a caller the host already knows, such as a visitor with a session: no key and no pass is looked at, and neither is
+ * `Origin`. The host has checked all of that before it calls this.
+ */
+export const serveCaller = (req: Request, env: Database, caller: Caller): Promise<Response> =>
+  reply(req, env, async () => ({ you: { name: caller.you.name, owner: caller.you.owner === true }, ops: caller.ops }));
+
+/** For a request from the network: a key, or, from the one web page `env.pass` names, a pass. */
+export async function serve(req: Request, env: GatewayEnv): Promise<Response> {
+  const origin = req.headers.get('origin');
+  const door = env.pass;
+  // A sandboxed frame and a file say "null", so that is never a page to trust.
+  if (door && origin !== null && origin !== 'null' && origin === door.origin) {
+    const cors = { 'access-control-allow-origin': origin, vary: 'Origin' };
+    // The browser asks first, without the pass.
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...cors, 'access-control-allow-methods': 'POST', 'access-control-allow-headers': 'content-type, x-helenite-pass', 'access-control-max-age': '600' } });
+    return reply(req, env, async () => {
+      const pass = await checkPass(req.headers.get('x-helenite-pass'), { app: env.app, gateway: door.gateway, keys: door.keys }, (env.now ?? Date.now)());
+      if (!pass) throw new GatewayError('no-pass', 'This pass does not open the database, or no longer. Ask for a new one.', 401);
+      return { you: { name: pass.email, owner: pass.owner }, ops: VISITOR_OPS };
+    }, cors);
+  }
+  return reply(req, env, async () => {
+    if (origin !== null) throw new GatewayError('browser', 'A web page cannot use this database.', 403);
+    const you = await who(req.headers.get('x-helenite-key'), env.keys);
+    if (!you) throw new GatewayError('no-key', 'This key does not open the database.', 401);
+    return { you, ops: null };
+  });
 }

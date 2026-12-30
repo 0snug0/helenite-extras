@@ -1,5 +1,5 @@
 // The text of an app's migration files.
-import { tokenize } from '../web/db-rules';
+import { tokenize } from '@helenite/db-gateway';
 
 /** The statements of a file, without empty ones. */
 export function splitStatements(sql: string): string[] {
