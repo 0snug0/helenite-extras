@@ -180,6 +180,7 @@ export const CLASSES = [
 	"hel-floating-resize",
 	"hel-floating-tab",
 	"hel-floating-title",
+	"hel-floating-title-actions",
 	"hel-frame-dialog",
 	"hel-frame-dialog-box",
 	"hel-has-overlay-badge",

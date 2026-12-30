@@ -38,8 +38,11 @@
 .hel-floating-panel[hidden], .hel-floating.is-open > .hel-floating-peek { display: none; }
 .hel-floating-head { display: flex; flex: none; align-items: center; gap: var(--size-2-1); min-width: 0; padding: var(--size-4-2) var(--size-4-2) var(--size-4-2) var(--size-4-3); border-block-end: var(--border-width) solid var(--background-modifier-border); cursor: grab; touch-action: none; user-select: none; }
 .hel-floating-head.is-dragging, .hel-floating-head.is-dragging * { cursor: grabbing; }
-.hel-floating-title { flex: 1; min-width: 0; }
-.hel-floating-actions { cursor: auto; display: flex; flex: none; align-items: center; gap: var(--size-2-1); }
+.hel-floating-title { flex: 0 1 auto; min-width: 0; }
+.hel-floating-title-actions, .hel-floating-actions { cursor: auto; display: flex; flex: none; align-items: center; gap: var(--size-2-1); }
+.hel-floating-title-actions { margin-inline-end: var(--size-4-3); }
+.hel-floating-title-actions:empty { display: none; }
+.hel-floating-actions { margin-inline-start: auto; }
 .hel-floating-name, .hel-floating button.hel-floating-name { display: flex; align-items: center; justify-content: flex-start; gap: var(--size-4-2); box-sizing: border-box; max-width: 100%; min-width: 0; height: auto; margin: 0; padding: var(--size-2-2) var(--size-2-3); border: 0; background: none; box-shadow: none; color: var(--text-normal); font-size: var(--font-ui-small); font-weight: var(--font-semibold); text-align: start; }
 .hel-floating button.hel-floating-name { cursor: pointer; }
 .hel-floating button.hel-floating-name:hover { background-color: var(--background-modifier-hover); }
