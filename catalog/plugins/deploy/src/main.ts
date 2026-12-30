@@ -73,7 +73,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     const accounts = (this.app as unknown as { accounts: { connect(type: string, el: HTMLElement, o: object): { cleanup?(): void } } }).accounts;
     const have = (await this.services.accounts.list(type)) ?? [];
     const saved = await ui.dialog<true>(this.app, {
-      title: have.length === 1 ? `Change the ${name} token` : `Add a ${name} token`,
+      title: have.length ? `Change the ${name} token` : `Add a ${name} token`,
       cancel: false,
       render: (body, ctx) => {
         try {
