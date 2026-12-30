@@ -243,6 +243,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-input` | `ui.textInput` (and the search box). `is-secret` for a password input; `is-multiline` for a `<textarea>` (`multiline: true`), plus `is-code` for source (`code: true`): monospace, unwrapped, on `--code-background`. Finesse Inputs: `--hel-ring` instead of a border (`--hel-ring-hover` on hover), `--hel-ring-focus` when focused, `--hel-error-ring` when `aria-invalid`, 50% on a secondary background when disabled, faint placeholder. |
 | `hel-search` | The `<input>` of `ui.searchInput`, inside Obsidian's `search-input-container` with its `search-input-clear-button`. Ringed and focused as `hel-input`. |
 | `hel-select` | `ui.dropdown`'s `<select>`, with `dropdown`. Frameless: no fill or ring at rest, as wide as the chosen option (`field-sizing: content`, at most its slot), the chevron close after the text, the `--background-modifier-hover` wash under the pointer, `--hel-ring-focus` on keyboard focus, 50% opacity when disabled, 6px corners (`--hel-control-radius`). Obsidian's `--dropdown-background`, `--dropdown-background-hover` and `--dropdown-padding`, and `--dropdown-shadow` / `--dropdown-shadow-hover`, set the look, so a theme can bring back a box. `is-framed` (and any dropdown in a `hel-field.is-fill`) draws the filled, ringed box from the `--hel-dropdown-framed-*` variables. `is-compact` is shorter. |
+| `is-once` | On a picker (a `hel-select` or a button) whose choice is for this time only: a 1px ring in `--interactive-accent`. `ui.once.mark` adds it, with the words in its name and tooltip. |
 | `hel-toggle` | The `<label>` of `ui.toggle`: the `checkbox-container` switch and the label text. `is-disabled` when disabled (50%). Finesse Toggles: the accent track when on, `--toggle-track-color` when off, each a step darker on hover; `--hel-ring-focus` around the switch on keyboard focus. |
 | `hel-toggle-label` | The toggle's label text. |
 | `hel-toggle-text` | `ui.toggle({ hint })`: the column beside the switch that holds the label and the hint (the toggle gets `has-hint`, and the switch sits at the top). |
@@ -603,6 +604,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `menu-item-icon` | The leading icon, muted. The trailing check of a `checked` item (`mod-checked`) is pushed to the end in normal text. |
 | `menu-separator` | A hairline between groups. |
 | `menu-item.is-danger` | A red label and icon, with a faint red wash on hover (`ui.menu` adds it for `danger: true`; Obsidian's `is-warning` looks the same). |
+| `menu-item.is-heading` | A line that is read, not picked: a group's label, or `ui.once.hint()`'s "⌘ click: this time only". Faint, small text at full strength. |
 
 `menu-item.is-danger` is Obsidian's `menu-item` with a red label and icon; `ui.menu` adds it for `danger: true` items. A `checked` item is Obsidian's `menu-item.mod-checked` with its check icon.
 

@@ -27,7 +27,11 @@ export function drawInputs(el: HTMLElement, app: App): () => void {
   ui.textInput(invalid.control, { type: 'number', value: '0' });
   invalid.setError('Enter a number above 0.');
   const kind = ui.field(fields, { label: 'Kind', inline: true });
-  ui.dropdown(kind.control, { options: [{ value: 'note', text: 'Note' }, { value: 'link', text: 'Link' }], value: 'note' });
+  // Picked with Cmd held, a kind is for this item only: the ring says so.
+  const kinds = ui.dropdown(kind.control, {
+    options: [{ value: 'note', text: 'Note' }, { value: 'link', text: 'Link' }], value: 'note', once: true,
+    onChange: (_kind, forOnce) => ui.once.mark(kinds.el, 'Kind', forOnce === true),
+  });
 
   const switches = ui.settings.section(el, 'Switches and sliders');
   const toggles = ui.toolbar(switches, { label: 'Switches' });
