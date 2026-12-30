@@ -55,7 +55,7 @@ The answer is JSON: `{ "ok": true, "value": … }`, or `{ "ok": false, "error": 
 
 ## The code someone is given
 
-`hdb1.` and the base64url of the JSON `{ "h": host, "a": address, "n": name, "p": app id, "k": key }`. A key is kept bound to its address: with another address in `db.json`, Helenite asks for a code and sends nothing.
+`helenite-db:` and the base64url of the JSON `{ "a": app id, "u": address, "h": host, "n": name, "k": key }`. A key is kept bound to its address: with another address in `db.json`, Helenite asks for a code and sends nothing.
 
 ## What Helenite offers Deploy
 

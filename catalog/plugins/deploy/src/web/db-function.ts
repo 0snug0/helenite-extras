@@ -5,7 +5,7 @@ import { serve } from './db-gateway';
 import { pgStore, type Pg } from './db-pg-store';
 
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (req: Request) => Promise<Response>): void };
-/** Put in when it is built for one app. */
+/** Written in front of the code when it is put online for one app (src/db/supabase.ts). */
 declare const HELENITE_APP: string;
 declare const HELENITE_KEYS: string;
 
@@ -20,4 +20,9 @@ const pg: Pg = (work) =>
   })) as any;
 const store = pgStore(pg, HELENITE_APP);
 
-Deno.serve((req) => serve(req, { app: HELENITE_APP, keys: Deno.env.get(HELENITE_KEYS), store }));
+// The list is in base64, so that a settings file cannot misread it.
+const keys = () => {
+  const text = Deno.env.get(HELENITE_KEYS);
+  return text ? atob(text) : undefined;
+};
+Deno.serve((req) => serve(req, { app: HELENITE_APP, keys: keys(), store }));

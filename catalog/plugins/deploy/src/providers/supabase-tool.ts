@@ -36,10 +36,14 @@ function told(e: unknown): Error {
   return new ToolError(message, /Authentication failed|Access token not provided|supabase login/i.test(message) ? 'signed-out' : 'failed');
 }
 
-export async function command<T>(args: string[], o: { file?: string; timeoutMs?: number } = {}): Promise<T> {
+export async function command<T>(args: string[], o: { file?: string; files?: Record<string, string>; timeoutMs?: number } = {}): Promise<T> {
   const cwd = workFolder();
   try {
     if (o.file !== undefined) fs.writeFileSync(path.join(cwd, 'query.sql'), o.file, { mode: 0o600 });
+    for (const [name, text] of Object.entries(o.files ?? {})) {
+      fs.mkdirSync(path.dirname(path.join(cwd, name)), { recursive: true });
+      fs.writeFileSync(path.join(cwd, name), text, { mode: 0o600 });
+    }
     const out = await supabase([...args, '--output-format', 'json', '--agent', 'no'], cwd, o.timeoutMs);
     const at = out.search(/[[{]/);
     return (at < 0 ? undefined : JSON.parse(out.slice(at))) as T;
@@ -113,3 +117,25 @@ export async function publishableKey(ref: string): Promise<string> {
 /** Runs SQL as the project's owner. The text goes in a file only this user can read, never on the command line. */
 export const sql = <T>(ref: string, text: string): Promise<T[]> =>
   command<T[]>(['db', 'query', `--remote=${ref}`, '--file', 'query.sql', '--yes'], { file: text, timeoutMs: 180_000 }).then((r) => (Array.isArray(r) ? r : []));
+
+/** Puts one Edge Function online. It is told apart from the project's others by its name, and none of those is touched. */
+export async function deployFunction(ref: string, name: string, code: string): Promise<void> {
+  // The function checks who asks by itself: Supabase's own check wants a token of the project's.
+  const files = { 'supabase/config.toml': `project_id = "${name}"\n\n[functions.${name}]\nverify_jwt = false\n`, [`supabase/functions/${name}/index.ts`]: code };
+  await command(['functions', 'deploy', name, `--remote=${ref}`, '--no-verify-jwt', '--use-api', '--yes'], { files, timeoutMs: 300_000 });
+}
+export const functions = async (ref: string): Promise<string[]> => {
+  const got = await command<{ functions?: { slug?: string; name?: string }[] } | { slug?: string; name?: string }[]>(['functions', 'list', `--remote=${ref}`]);
+  return (Array.isArray(got) ? got : (got?.functions ?? [])).map((f) => String(f.slug ?? f.name));
+};
+export const deleteFunction = (ref: string, name: string): Promise<unknown> => command(['functions', 'delete', name, `--remote=${ref}`, '--yes'], { timeoutMs: 120_000 });
+/** The value goes in a file only this user can read. A failure is told in this plugin's words, as the tool's could repeat it. */
+export async function setSecret(ref: string, name: string, value: string): Promise<void> {
+  try {
+    await command(['secrets', 'set', '--env-file', 'secret.env', `--remote=${ref}`, '--yes'], { files: { 'secret.env': `${name}=${value}\n` }, timeoutMs: 120_000 });
+  } catch (e) {
+    if (e instanceof ToolError && e.kind !== 'failed') throw e;
+    throw new ToolError('Supabase did not take the list of who can use the database. Try again in a minute.');
+  }
+}
+export const unsetSecret = (ref: string, name: string): Promise<unknown> => command(['secrets', 'unset', name, `--remote=${ref}`, '--yes'], { timeoutMs: 120_000 });

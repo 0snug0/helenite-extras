@@ -127,8 +127,9 @@ export class Things {
   constructor(private account: string, private worker: string) {}
 
   /** The account is named twice: the settings file does, but `r2 bucket list` does not read it. */
-  private run(args: string[], o: { settings?: Record<string, unknown>; timeoutMs?: number; input?: string; output?: string } = {}): Promise<string> {
+  private run(args: string[], o: { settings?: Record<string, unknown>; files?: Files; timeoutMs?: number; input?: string; output?: string } = {}): Promise<string> {
     return inFolder(async (dir) => {
+      if (o.files) writeFiles(dir, o.files);
       const settings = o.settings ?? { name: this.worker, account_id: this.account, compatibility_date: COMPATIBILITY_DATE, send_metrics: false };
       fs.writeFileSync(path.join(dir, 'wrangler.json'), JSON.stringify(settings, null, 2));
       const { stdout } = await wrangler([...args, '--config', 'wrangler.json'], dir, o.timeoutMs ?? 120_000, { CLOUDFLARE_ACCOUNT_ID: this.account, ...(o.output ? { WRANGLER_OUTPUT_FILE_PATH: path.join(dir, o.output) } : {}) }, o.input);
@@ -162,6 +163,10 @@ export class Things {
   async makeDatabase(name: string, location: string): Promise<void> {
     await this.run(['d1', 'create', name, '--location', location]);
   }
+  /** With everything in it. */
+  async deleteDatabase(name: string): Promise<void> {
+    await this.run(['d1', 'delete', name, '--skip-confirmation']);
+  }
 
   /** Which of these buckets are there. Throws `StorageOff` when the account has no file storage. */
   async buckets(names: string[]): Promise<Set<string>> {
@@ -193,9 +198,9 @@ export class Things {
     await this.run(['d1', 'migrations', 'apply', database, '--remote'], { settings, timeoutMs: 600_000 });
   }
 
-  /** Puts the Worker online, and gives its address. Its secrets stay. */
-  async deploy(settings: Record<string, unknown>): Promise<string> {
-    const lines = (await this.run(['deploy'], { settings, timeoutMs: 600_000, output: 'deployed.ndjson' })).split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  /** Puts the Worker online, and gives its address. Its secrets stay. `files`: its code, when it is not in a folder already. */
+  async deploy(settings: Record<string, unknown>, files?: Files): Promise<string> {
+    const lines = (await this.run(['deploy'], { settings, files, timeoutMs: 600_000, output: 'deployed.ndjson' })).split('\n').filter(Boolean).map((l) => JSON.parse(l));
     const targets: unknown[] = lines.find((l) => l.type === 'deploy')?.targets ?? [];
     // With or without https:// in front, by Wrangler's version.
     const host = targets.map((t) => /^(?:https:\/\/)?([\w.-]+\.workers\.dev)\/?$/.exec(String(t))?.[1]).find(Boolean);

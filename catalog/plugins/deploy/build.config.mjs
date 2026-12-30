@@ -18,6 +18,7 @@ export async function pageScript(name) {
     write: false,
     legalComments: 'none',
     logLevel: 'warning',
+    external: ['npm:*'], // fetched by Supabase, for an Edge Function
   });
   return out.outputFiles[0].text;
 }
