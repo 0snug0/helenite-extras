@@ -252,7 +252,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.ui.print({ svg, widthMm? })` | nothing: the user confirms in the system print dialog. The SVG (up to 1 MB, with its `xmlns`) is drawn as an image, so no script in it runs, centred on a blank page, `widthMm` wide (default 100). Resolves `true` once the dialog has closed, `false` if cancelled. |
 | `api.ui.saveFile({ name, data, encoding })` | nothing: the system save dialog, with `name` (a file name, no folders) filled in; the host writes `data` (`encoding` is `"utf8"` or `"base64"`, up to 10 MB) where the user chose. Resolves `{ saved }`; the app never learns the path. A frame cannot print or download by itself, and `api.vault.write` takes text only, so this is how an app hands out a PNG. One dialog at a time per app (`dialog-open`), at most 5 in 10 seconds (`dialog-rate`); a bad argument is refused with `invalid-spec`. An older Helenite has neither call: check that `api.ui.saveFile` exists before showing a button. |
 | `api.ui.overlay(on)` | nothing: lifts the frame over the whole window, below a host strip (see below) |
-| `api.agent.ask(text)` | `agent: true`; starts a new agent session with the text as its first prompt and resolves `true` once it started |
+| `api.agent.ask(text, { hidden?, model? })` | `agent: true`; starts a new agent session with the text as its first prompt and resolves `true` once it started. `hidden: true` gives it no tab, and `model` runs it on Claude Code with that model ([A session with no tab, or on a model you pick](#a-session-with-no-tab-or-on-a-model-you-pick)) |
 | `api.agent.complete(prompt, { model?, effort? })` | `agent: true`; resolves the model's reply text. A one-shot call in the main process through the Claude Code signed in on this computer (no API key): no tools, no MCP servers, no saved session. `model` is `sonnet` (the default), `opus`, `haiku` or `fable`; `effort` is `low`, `medium`, `high`, `xhigh` or `max` (left out, the CLI's default). Any other value is refused with `bad-request`; at most two run at once per app (`busy`); without Claude Code installed it fails with `unavailable`. |
 | `api.agent.picture(description, { saveTo? })` | `pictures: true`, and only from a view; resolves `{ bytes, type, saved }`, one square picture made on the user's Antigravity plan ([Making a picture](#making-a-picture)) |
 | `api.inbox.set(items)` | `inbox: { kinds }`; replaces the app's own items in the user's inbox (publisher `app:<id>`): `[{ id, kind, title, sub?, tone?, toneLabel?, tag?, created?, params? }]`, at most 200. An item whose `kind` is not declared is refused (`undeclared-kind`); an app cannot set another publisher's items. They are kept until it sets them again or the app is gone. Open in the inbox comes back to the app through `api.view.onNavigate` with the item's `params`. |
@@ -261,6 +261,20 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#project-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
 
 Every call is a message to the host, checked against the manifest in the main process. A refused call rejects with an error. The frame-side api is `packages/apps-runtime/src/sandbox/api.js`, and the checks are in `packages/apps-runtime/src/main/broker.ts`.
+
+### A session with no tab, or on a model you pick
+
+`api.agent.ask(text)` opens the session's tab in front of the user, on the harness and model new sessions use. For work the user need not watch:
+
+```js
+await api.agent.ask("Compare the waiting pictures with the book", { hidden: true, model: "sonnet" });
+```
+
+- **`hidden: true`**: no tab opens. The session is listed in Sessions, tagged hidden, where the user can open or end it. When it is done, it ends by the user's **Close finished sessions** setting: after 1 hour or 1 day, and after 1 day when that is Never.
+- **`model`**: one of `api.agent.askModels` (`fable`, `opus`, `sonnet`, `haiku`). The session then runs on Claude Code, also when the user's default harness is another. Leave it out for the user's own default, and offer that as the first choice.
+- **When it needs the user**: a permission or a question waits in the Inbox under Apps, with the app's name. Nobody may answer it, so show the work as failed after a while.
+- **Limits**: at most three hidden sessions of one app are at work at once; a fourth is refused with `busy`. Any other option value is refused with `bad-request`. When the session cannot start, the call rejects with a message to show.
+- **An older Helenite** has no `api.agent.askModels` and ignores the options: the session opens in a tab, on the user's default. Do not draw a model choice there.
 
 ### Making a picture
 
