@@ -5,7 +5,7 @@
 export const KINDS = [
 	{ value: "idea", text: "Not sure yet", detail: "Describe your idea. Your agent recommends what to make and draws it for you to approve." },
 	{ value: "plugin", text: "Plugin", detail: "Runs inside Helenite: views, commands, code blocks, settings. Uses the ui parts of the helenite module." },
-	{ value: "app", text: "Project app", detail: "A sandboxed app in this project's Apps folder, made from your notes. Built with Vite, drawn with design-system parts or theme variables." },
+	{ value: "app", text: "Project app", detail: "A sandboxed app in this project's Apps folder, with its own data or made from your notes. Built with Vite, drawn with design-system parts or theme variables." },
 	{ value: "theme", text: "Theme", detail: "A stylesheet over Helenite's variables and public hel- classes, for light and dark." },
 ];
 

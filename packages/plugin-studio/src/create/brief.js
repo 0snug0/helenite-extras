@@ -18,6 +18,8 @@ const fence = (text) => `\`\`\`sh\n${text}\n\`\`\``;
 const screensRule = (p) => `${textOf(SCREENS, p.screens)}: ${SCREENS.find((s) => s.value === p.screens).rule}`;
 const sizes = (p) => p.widgets.map((w) => textOf(WIDGET_SIZES, w)).join(", ");
 const widgetShows = (p) => p.widgetShows.replace(/\n+/g, "; ") || "propose it";
+/** Where an app keeps its data: the one rule, for the agent to decide by. */
+const STORAGE_GUIDE = `${ONLINE}packages/helenite-cc/skills/helenite-apps/storage.md`;
 const WIDGET_GUIDE = `${ONLINE}packages/helenite-cc/skills/helenite-plugin-creator/widgets.md`;
 
 /** The plugin-creator brief's rows: known from the form, or left for the agent to decide (marked unclear). */
@@ -90,7 +92,8 @@ function appText(p) {
 	const placement = `\n\nScreens: ${screensRule(p)} (the view's \`placement: [${p.placements.join(", ")}]\`).`;
 	const widget = p.widgets.length ? ` Add a widget in these sizes: ${sizes(p)}. It shows: ${widgetShows(p)}. Follow ${WIDGET_GUIDE}.` : "";
 	const notes = p.notes ? ` It reads notes from ${p.notes}: narrow vault.read to that.` : "";
-	return `${placement}${widget}${notes}`;
+	const data = `\n\nWhere its data is kept: decide it yourself with storage.md of the helenite-apps skill (${STORAGE_GUIDE}) and do not ask me about it. Say it in one plain sentence in the design note, under "Where your data is kept".`;
+	return `${placement}${widget}${notes}${data}`;
 }
 
 /** An idea's brief: the skill decides the kind, asks and draws, so there is nothing to scaffold yet. */

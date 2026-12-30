@@ -33,7 +33,7 @@ Read the idea, the `[Helenite]` context line and `helenite_context`. Look at the
 | The user says | Recommend, and why |
 | --- | --- |
 | "Make me an app that counts the words in the note I'm writing" | A plugin: "A project app can't follow what you type in a note. A plugin can." |
-| "An app for tracking the books I've read" | A project app: it has screens of its own, made from your notes |
+| "An app for tracking the books I've read" | A project app: it has screens and a list of its own |
 
 The user always gets the final pick: the wizard asks **What to make** even when they said "app". Leave that question out only when they insisted on a kind ("it must be a plugin").
 
@@ -46,19 +46,21 @@ Call `mcp__helenite__wizard` once, with at most these five steps, in this order.
 | What to make | A `choice` | Project app, Plugin, Theme; the recommended one first |
 | What it does | A `choice` with `multi: true` | Three to five features you propose, in plain words; recommend the ones a first version needs |
 | What screens is it for? | A `choice`, then a second `choice` "Add a widget?" with `multi: true` | Reactive (recommended: the whole thing at any width, side bar and phone too), Desktop only, Mobile only; widget Small, Medium, Large ([widgets.md](../helenite-plugin-creator/widgets.md)). Picking no size means no widget |
-| Where the information comes from | A `choice` | Your notes, A web service (name it, and say whether it needs a key), Typed by hand |
+| Where the information comes from | A `choice`. Leave the step out when the idea answers it | You add it in the app (recommended by default), Notes you already have (recommended, and moved to the top, only when step 2 found such notes), A web service (name it, and say whether it needs a key). One line of detail each |
 | How to build it | A `choice` | Work queue initiative (recommended: an initiative with one task per piece of work), Build here now (quick create in this chat) |
 
 Add one `text` field, "Anything else?", on the last step. A theme skips the Screens and Information steps.
 
+**Never ask how the data is stored.** You decide it with [storage.md](../helenite-apps/storage.md) and say it in the design note. No question, option or description uses the words database, table, host or scale unless the user did first. Build for one person or a few, unless the user says otherwise.
+
 ```json
 {
   "title": "Movie tracker",
-  "context": "I read your idea as: a list of the films you have watched and want to watch, with your ratings. I recommend a vault app, because it has screens and data of its own. Change anything that is wrong.",
+  "context": "I read your idea as: a list of the films you have watched and want to watch, with your ratings. I recommend a project app, because it has screens of its own. Change anything that is wrong.",
   "steps": [
     { "id": "kind", "title": "What to make", "fields": [
       { "type": "choice", "id": "kind", "label": "What should it be?", "options": [
-        { "label": "Vault app", "description": "Its own screens, made from your notes.", "recommended": true },
+        { "label": "Project app", "description": "Its own screens, which you open in a tab.", "recommended": true },
         { "label": "Plugin", "description": "Changes how Helenite or your notes behave." },
         { "label": "Theme", "description": "Looks only." } ] } ] },
     { "id": "features", "title": "What it does", "fields": [
@@ -77,9 +79,9 @@ Add one `text` field, "Anything else?", on the last step. A theme skips the Scre
         { "label": "Large", "description": "Fills the side panel, with tabs." } ] } ] },
     { "id": "source", "title": "Information", "fields": [
       { "type": "choice", "id": "source", "label": "Where does the information come from?", "options": [
-        { "label": "Your notes", "description": "One note per film. No key needed.", "recommended": true },
-        { "label": "A web service", "description": "Posters and details from a film database. Needs a free key." },
-        { "label": "Typed by hand", "description": "You add films in the app." } ] } ] },
+        { "label": "You add it in the app", "description": "You type in each film yourself.", "recommended": true },
+        { "label": "Notes you already have", "description": "Reads the notes in a folder you name." },
+        { "label": "A web service", "description": "Posters and details. Needs a free key." } ] } ] },
     { "id": "build", "title": "How to build it", "fields": [
       { "type": "choice", "id": "build", "label": "How should this be built?", "options": [
         { "label": "Work queue initiative", "description": "File an initiative with one task per piece of work, to start when you like.", "recommended": true },
@@ -99,13 +101,14 @@ Load `helenite-docs`, then write `Designs/<Name>.md` in the project:
    - the narrow view (Reactive: the whole thing rearranged, nothing removed; Desktop only needs none);
    - each widget size picked, following [widgets.md](../helenite-plugin-creator/widgets.md).
    A theme draws one sample screen twice, in its light and its dark colours.
-3. What needs a key or an account, and what is not possible yet.
+3. For an app, or a plugin that keeps data: a section **Where your data is kept**, in one plain sentence, picked and worded as [storage.md](../helenite-apps/storage.md) says. An app for more than one person adds that everyone uses it on this Mac, and that it can't be opened from other devices yet.
+4. What needs a key or an account, and what is not possible yet.
 
 Do not open it: the review in step 6 shows it. Run `note_render_check`, and look at each drawing with `view_screenshot` and `doc`, so the drawings are seen to draw.
 
 ## 6. Get approval
 
-Ask with `mcp__helenite__ask` and `review` (the note's path and a summary per section). If they want changes, change the drawings and ask again with only the changed sections.
+Ask with `mcp__helenite__ask` and `review` (the note's path and a summary per section, **Where your data is kept** among them). If they want changes, change the drawings and ask again with only the changed sections.
 
 In a queue session there is nobody to answer a wizard: take your recommendations, write them into the design note, and ask through `queue_close` with outcome needs-user, `questions` and the note in `docs`.
 
@@ -126,6 +129,7 @@ Turn the design into one initiative with one task per piece of work. The only fi
 
 **Approved decisions**
 - <one line each: the kind, features, screens, widget sizes, data sources, anything else the user said>
+- Where the data is kept: <the sentence from the design note>
 
 **Rules every task follows**
 - Read the design note first, and load `helenite-build-workflow`.
@@ -143,8 +147,9 @@ Add them in the order below, so each blocker has an id before a task names it. "
 | Project app task | Blocked by |
 | --- | --- |
 | Scaffold the app (`helenite-app-frameworks`), build it and open it | nothing |
-| One per data source or reference set the app reads, including the note format it uses | the scaffold |
-| One per screen in the design | the scaffold, and the data it shows |
+| The data, when the app has a database: one task that makes every table the design needs (`migrations/`) and its functions in `src/data/`, with `npm run check:db` clean | the scaffold |
+| One per other data source or reference set the app reads, including the note format it uses | the scaffold |
+| One per screen in the design. It adds no migration | the scaffold, and the data it shows |
 | One per widget size in the design | the screen whose data it shows |
 | One per "create entry" control (an add button and its form) | its screen |
 | Final check: design check, Back and Forward walk, screenshots in light and dark, `plugin_logs` empty | every other task |
@@ -164,7 +169,7 @@ Add them in the order below, so each blocker has an id before a task names it. "
 | One per part the design restyles beyond colours (type, side bars, tabs) | the scaffold |
 | Final check: design check, screenshots in light and dark | every other task |
 
-Leave out a row the design has nothing for.
+Leave out a row the design has nothing for. One task makes all the tables, so that two tasks never write the same migration number: a screen that turns out to need another column says so on the data task.
 
 **3. Leave it all in Backlog.** The user starts tickets. Never move one to another status, and never work one in this session.
 

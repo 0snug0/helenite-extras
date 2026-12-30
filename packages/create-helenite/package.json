@@ -19,8 +19,9 @@
   "scripts": {
     "prepack": "node vendor.mjs"
   },
-  "//": "devDependencies: what templates/app-docs imports, so Helenite Docs (packages/helenite-docs-app) builds with the template in place.",
+  "//": "devDependencies: what templates/app-docs imports, so Helenite Docs (packages/helenite-docs-app) builds with the template in place; and PGlite, which the template's scripts/check-db.mjs loads in the tests.",
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@mdx-js/rollup": "^3.1.0",
     "preact": "^10.29.0",
     "remark-gfm": "^4.0.0"

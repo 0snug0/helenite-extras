@@ -3,53 +3,19 @@
 // (test/fake-gh.mjs) and GitHub and the Hub are answered here, so no pull request is ever opened and nothing is fetched.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs';
-import { createRequire } from 'node:module';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { submit } from '../packages/create-helenite/submit.mjs';
+import { linkDependencies } from './link-dependencies.mjs';
 import { fakeGh } from './fake-gh.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bin = join(root, 'packages/create-helenite/bin.mjs');
 const SUBMIT = 'npx -y create-helenite@latest --submit .';
-// Where `pnpm install` put what a scaffolded project asks for: the workspace packages that depend on the same things.
-const HOMES = ['packages/create-helenite', 'packages/helenite-docs-app', 'packages/helenite-site-app', 'packages/community-hub', '.'].map((p) => join(root, p));
 const installed = existsSync(join(root, 'node_modules/esbuild'));
-
-/** The folder of an installed package, found from the workspace packages; null when none has it. */
-function packageDir(name) {
-  for (const home of HOMES) {
-    const at = join(home, 'node_modules', name);
-    if (existsSync(join(at, 'package.json'))) return realpathSync(at);
-  }
-  return null;
-}
-
-/**
- * Stands in for `npm install`, which needs the network: links every dependency the project's package.json names to
- * the copy this workspace has, and `vite` into .bin. A `file:` dependency is linked to the folder it names.
- */
-function linkDependencies(dir) {
-  const pkg = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'));
-  const modules = join(dir, 'node_modules');
-  for (const [name, spec] of Object.entries({ ...pkg.dependencies, ...pkg.devDependencies })) {
-    // Types only: the build leaves `obsidian` to the app (build.mjs marks it external).
-    if (name === 'obsidian') continue;
-    const from = spec.startsWith('file:') ? spec.slice('file:'.length) : packageDir(name);
-    assert.ok(from && existsSync(from), `${name} (${spec}) is not installed in this workspace`);
-    mkdirSync(dirname(join(modules, name)), { recursive: true });
-    symlinkSync(from, join(modules, name));
-  }
-  const vite = packageDir('vite');
-  if (vite && pkg.devDependencies?.vite) {
-    mkdirSync(join(modules, '.bin'), { recursive: true });
-    const { bin: bins } = createRequire(join(vite, 'package.json'))('./package.json');
-    symlinkSync(join(vite, typeof bins === 'string' ? bins : bins.vite), join(modules, '.bin/vite'));
-  }
-}
 
 /** GitHub and the Hub for a project that is not listed yet and has a release with `assets`. Any other address throws. */
 function fetcher(assets) {

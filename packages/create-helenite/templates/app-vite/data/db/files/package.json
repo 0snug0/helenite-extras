@@ -1,0 +1,4 @@
+{
+  "scripts": { "check:db": "node scripts/check-db.mjs" },
+  "devDependencies": { "@electric-sql/pglite": "^0.6.4" }
+}

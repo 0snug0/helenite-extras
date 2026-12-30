@@ -27,6 +27,9 @@ body {
 	.ds-stack { display: flex; flex-direction: column; gap: var(--ds-gap); }
 	.ds-row { display: flex; align-items: center; gap: var(--ds-gap); flex-wrap: wrap; }
 	.ds-row.is-between { justify-content: space-between; }
+	.ds-row.is-nowrap { flex-wrap: nowrap; }
+	.ds-row.is-nowrap > * { min-width: 0; overflow-wrap: anywhere; }
+	.ds-row.is-nowrap > .ds-button { flex: none; }
 	/* Responsive: columns that fit the container (--ds-min is the narrowest a column gets) and re-wrap as it resizes. */
 	.ds-grid { display: grid; gap: var(--ds-gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--ds-min, 14rem)), 1fr)); }
 	.ds-muted { color: var(--ds-muted); }
@@ -45,7 +48,10 @@ body {
 	.ds-button.is-ghost { background: transparent; border-color: transparent; }
 	.ds-button.is-ghost:hover:not(:disabled) { background: var(--ds-hover); }
 	.ds-button.is-danger { color: var(--ds-danger); }
+	.ds-button.is-icon { width: 2.25em; padding: 0; }
 	.ds-button.is-sm { height: 1.8em; padding: 0 .7em; font-size: .9em; }
+
+	.ds-icon { flex: none; width: var(--icon-s, 18px); height: var(--icon-s, 18px); }
 
 	.ds-input { box-sizing: border-box; width: 100%; height: 2.25em; padding: 0 .75em; font: inherit; color: var(--ds-text); background: var(--ds-surface); border: 1px solid var(--ds-border); border-radius: var(--ds-radius-sm); box-shadow: none; }
 	.ds-input:focus { outline: none; border-color: var(--ds-accent); box-shadow: 0 0 0 3px var(--ds-ring); }
@@ -63,6 +69,8 @@ body {
 	.ds-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ds-border); border-radius: var(--ds-radius); overflow: hidden; background: var(--ds-surface); }
 	.ds-list-item { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-gap); padding: .6em var(--ds-gap); color: var(--ds-text); }
 	.ds-list-item + .ds-list-item { border-top: 1px solid var(--ds-border); }
+	.ds-list-text { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.ds-list-meta { flex: none; color: var(--ds-muted); }
 	.ds-list-item.is-clickable { cursor: pointer; }
 	.ds-list-item.is-clickable:hover { background: var(--ds-hover); }
 

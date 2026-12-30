@@ -31,6 +31,7 @@ for template in app-vite app-docs app-site plugin; do
     install_with_retry
     npm run build
     if [ "$template" = plugin ]; then npm test; fi
+    if [ "$template" = app-vite ]; then npm run check:db; fi
   )
   echo "::endgroup::"
 done
