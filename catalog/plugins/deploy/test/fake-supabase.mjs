@@ -40,6 +40,22 @@ if (at === 'projects create') {
 }
 if (!s.projects.some((p) => p.id === remote)) fail(`no project ${remote}`);
 if (at === 'projects api-keys') await say({ keys: [{ name: 'anon', type: 'legacy', api_key: 'old' }, { name: 'default', type: 'publishable', api_key: 'sb_publishable_test' }, { name: 'default', type: 'secret', api_key: 'sb_secret_x··········' }], message: '' });
+s.functions ??= {};
+s.secrets ??= {};
+if (at === 'functions list') await say({ functions: Object.keys(s.functions).map((slug) => ({ slug, name: slug })), message: '' });
+if (at === 'functions deploy') {
+  if (!args.includes('--no-verify-jwt') || !args.includes('--use-api') || !args.includes('--yes')) fail('a flag is missing');
+  s.functions[args[2]] = fs.readFileSync(path.resolve(`supabase/functions/${args[2]}/index.ts`), 'utf8');
+  await say({ message: 'Deployed' });
+}
+if (at === 'functions delete') (delete s.functions[args[2]], await say({ message: 'Deleted' }));
+if (at === 'secrets set') {
+  const [name, ...value] = fs.readFileSync(path.resolve(flag('--env-file')), 'utf8').trim().split('=');
+  if (s.failSecret) fail(`could not set ${value.join('=')}`);
+  s.secrets[name] = value.join('=');
+  await say({ message: 'Finished' });
+}
+if (at === 'secrets unset') (delete s.secrets[args[2]], await say({ message: 'Finished' }));
 if (at === 'db query') {
   if (!args.includes('--yes')) fail('a yes is needed');
   const res = await fetch(process.env.FAKE_POSTGRES, { method: 'POST', body: fs.readFileSync(path.resolve(flag('--file')), 'utf8') });

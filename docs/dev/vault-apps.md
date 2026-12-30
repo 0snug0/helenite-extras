@@ -301,7 +301,7 @@ A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL t
 
 #### The SQL to write
 
-The same SQL runs on SQLite, Cloudflare D1 and Postgres, so that an app can move to a hosted database later without being rewritten. Helenite refuses the rest and says what to use.
+The same SQL runs on SQLite, Cloudflare D1 and Postgres, so that an app can move to a hosted database later without being rewritten: the Deploy plugin does it ([how](app-database-hosts.md)). Helenite refuses the rest and says what to use.
 
 - **Columns** are `text`, `bigint` or `double precision`. A date is UTC text from `db.now()`, yes or no is `bigint` 0 or 1, and JSON is text the app reads.
 - **Every table** has `id text primary key not null` (made with `db.id()`, never counted up) and `updated_at text not null`. An `update` that does not set `updated_at` is refused.

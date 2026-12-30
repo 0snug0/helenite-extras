@@ -1,6 +1,6 @@
 {
   "name": "@helenite/deploy",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,8 +8,9 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "node ../../../scripts/build-plugin.mjs deploy && vitest run",
     "test:rules": "node scripts/firestore-emulator.mjs npx vitest run test/rules.test.ts",
-    "test:worker": "node scripts/wrangler-dev.mjs npx vitest run test/workerd.test.ts",
-    "test:supabase": "node scripts/supabase-stack.mjs npx vitest run test/supabase-stack.test.ts"
+    "test:worker": "node scripts/wrangler-dev.mjs npx vitest run test/workerd.test.ts test/move-workerd.test.ts",
+    "test:supabase": "node scripts/supabase-stack.mjs npx vitest run test/supabase-stack.test.ts",
+    "test:supabase-db": "node scripts/db-function.mjs && node scripts/supabase-stack.mjs --function helenite-reading-list node_modules/.cache/db-function.ts npx vitest run test/move-supabase.test.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

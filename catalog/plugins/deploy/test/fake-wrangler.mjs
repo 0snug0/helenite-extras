@@ -48,6 +48,12 @@ if (command.startsWith('d1 create ')) {
   s.d1[args[2]] = { id: `id-of-${args[2]}`, applied: [] };
   say('Successfully created DB\n');
 }
+if (command.startsWith('d1 delete ')) {
+  if (!args.includes('--skip-confirmation')) fail('a yes is needed');
+  if (!s.d1[args[2]]) fail(`Couldn't find DB with name '${args[2]}'`);
+  delete s.d1[args[2]];
+  say('Deleted\n');
+}
 if (command.startsWith('d1 migrations apply ')) {
   const db = config.d1_databases.find((d) => d.database_name === args[3]);
   if (!args.includes('--remote')) fail('That would change a local copy.');
