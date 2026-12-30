@@ -32,6 +32,8 @@ export function drawCards(el: HTMLElement): () => void {
     onSelect: (id) => contents.setActive(id),
   });
 
+  drawPeek(el);
+
   ui.codeBlock(ui.settings.section(el, 'Code block'), "const card = ui.card(el, { title: 'Reading list', icon: 'file-text' });\nui.statusText(card.body, 'Synced a minute ago', 'success');", { label: 'Card code' });
 
   ui.diff(ui.settings.section(el, 'Changed lines'), [
@@ -125,4 +127,19 @@ export function drawCards(el: HTMLElement): () => void {
     closeDrawer();
     watch.stop();
   };
+}
+
+/** A card that lists two of its five notes: a rest of the pointer, or its last line, grows it to all of them. */
+function drawPeek(el: HTMLElement): void {
+  // A part newer than the app it runs in is not there: leave its section out rather than break the page.
+  if (!ui.peek) return;
+  const notes = ['Reading list', 'Ideas', 'Packing for the trip', 'Questions for Ada', 'Recipes to try'];
+  const draw = (parent: HTMLElement, count: number) => {
+    const card = ui.card(parent, { title: 'Pinned notes', compact: true });
+    for (const title of notes.slice(0, count)) ui.listRow(card.body, { title, icon: 'file-text' });
+    return card;
+  };
+  const card = draw(ui.settings.section(el, 'Card that grows'), 2);
+  const more = ui.button(card.body, { text: `+${notes.length - 2} more`, variant: 'link' });
+  ui.peek(card.el, { label: 'All pinned notes', draw: (parent) => void draw(parent, notes.length), triggers: [more.el] });
 }
