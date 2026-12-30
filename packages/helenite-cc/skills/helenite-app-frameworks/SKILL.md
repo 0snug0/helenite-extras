@@ -1,6 +1,6 @@
 ---
 name: helenite-app-frameworks
-description: Create or build a Helenite project app (a dashboard, tracker, or any app made from the project's notes; Vite, Preact, React) once its kind and design are settled; for a new idea load helenite-idea first. Says where the create-helenite scaffolder is in the packaged Helenite and how to author the app with a framework (Preact today, others as adapters) built by Vite into plain view.js and view.css, with useNotes over the user's markdown notes. For the manifest, the api and multi-page apps, see helenite-apps.
+description: Create or build a Helenite project app (a dashboard, tracker, or any app with its own data or made from notes; Vite, Preact, React) once its kind and design are settled; for a new idea load helenite-idea first. Says where the create-helenite scaffolder is in the packaged Helenite and how to author the app with a framework (Preact today, others as adapters) built by Vite into plain view.js and view.css, with a database of its own (useData) or the user's markdown notes (useNotes). For the manifest, the api and multi-page apps, see helenite-apps.
 ---
 
 # Apps with a framework and Vite
@@ -11,12 +11,12 @@ A framework is only an authoring layer. Vite compiles `src/` into `build/view.js
 
 ## When to use it
 
-- **Use it** for an app with more than one section, state (selected year, open panel, filters), or lists built from notes: dashboards, trackers, reading lists. The user asks for "an app from my notes".
+- **Use it** for an app with more than one section, state (selected year, open panel, filters), or lists of records or notes: dashboards, trackers, reading lists.
 - **Keep `--template app`** for a tiny single-card app. Keep hand-written pages that already work (the Media app's pages); migrate them one page at a time, only when asked.
 - Pages of a multi-page app can be built this way too: the built module's default export works as `(host, ctx)`.
 - **Use `--template app-site`** for a website or landing page: pages of sections (`<Hero>`, `<Features>`/`<Feature>`, `<Faq>`/`<Question>`, `<Cta>`) in `content/*.mdx`, listed in `content/site.json` (name, pages, the bar's button, footer). It reads no notes.
 - **Use `--template app-docs`** for documentation: pages in Mintlify's format (`content/docs.json` and `.mdx`).
-- Both content templates (not `app-vite`, whose pages need notes) also export a static website: `npm run build:web` writes `web/` in the project (one `index.html` per page, readable without script, plus `view.js`, `view.css`, `web.js` and `helenite.css`). It is not part of the project app. Serve it with `npx serve web`. Why Vite and not Astro or Next: `docs/dev/app-platforms.md` in helenite-extras.
+- Both content templates (not `app-vite`, whose pages need the project's data) also export a static website: `npm run build:web` writes `web/` in the project (one `index.html` per page, readable without script, plus `view.js`, `view.css`, `web.js` and `helenite.css`). It is not part of the project app. Serve it with `npx serve web`. Why Vite and not Astro or Next: `docs/dev/app-platforms.md` in helenite-extras.
 
 ## Start
 
@@ -33,9 +33,20 @@ cd "<vault>/Apps/My App" && npm install && npm run build     # npm run watch kee
 
 Frameworks available are the folders under `templates/app-vite/adapters/` (`preact` default, `vanilla`). The CLI lists them when `--framework` is wrong. Choose Preact unless the user names another; it has the React API you know.
 
+## Where the data is kept
+
+You decide it with [storage.md](../helenite-apps/storage.md), and do not ask the user. The scaffold starts with a database, which is right for most apps. Add `--data notes` when the rule says notes or a service.
+
+| `--data` | The starter |
+| --- | --- |
+| `db` (default) | `database: true`, `migrations/0001-start.sql`, `src/data/items.js` (all the SQL, with typed functions), `useData`, a list with a **+**, and `npm run check:db`. It asks for no notes |
+| `notes` | `vault.read` in `app.md`, and a list of the ten notes edited last, with `useNotes` |
+
+With a database: rename `items` to what the app keeps, in the migration and in `src/data/`, before the first open. Give each kind of record its own file in `src/data/`, never write SQL in a screen, and run `npm run check:db` after each change to either. Its first `npm install` is larger (a Postgres for the check, which is not part of the app).
+
 ## CSS framework and design system
 
-Both are optional layers over the framework adapter: `--style tailwind` (Tailwind v4 utilities such as `bg-surface text-muted rounded-theme`, mapped to the project theme's variables; no preflight reset) and `--design-system modern` (`Button`, `Card`, `Badge`, `Input`, `Tabs`, `Stat`, `List`, `EmptyState`, `Stack`, `Row` imported from `./ds`, restyled by the `--ds-*` tokens). Default for a polished app: `--design-system modern`, plus `--style tailwind` when the user wants utility classes. `create-helenite --list` shows what is installed; a layer folder can also be passed by path. Both resolve to the theme's variables, so light/dark and the project theme still apply.
+Both are optional layers over the framework adapter: `--style tailwind` (Tailwind v4 utilities such as `bg-surface text-muted rounded-theme`, mapped to the project theme's variables; no preflight reset) and `--design-system modern` (`Button`, `Card`, `Badge`, `Input`, `Tabs`, `Stat`, `List`, `EmptyState`, `Stack`, `Row`, `Icon` imported from `./ds`; an icon button is `<Button size="icon" aria-label="Add"><Icon name="plus" /></Button>`, restyled by the `--ds-*` tokens). Default for a polished app: `--design-system modern`, plus `--style tailwind` when the user wants utility classes. `create-helenite --list` shows what is installed; a layer folder can also be passed by path. Both resolve to the theme's variables, so light/dark and the project theme still apply.
 
 ## Responsive by default
 
@@ -57,10 +68,13 @@ src/main.jsx            export default defineApp(App)
 src/App.jsx             your components
 src/helenite/core.js    framework-free createNotes(api): query, cache, refresh, update (shared, do not fork)
 src/helenite/index.jsx  the adapter: defineApp, useApi, usePage, useNotes, useNote
+src/helenite/db.jsx     useData (with a database)
+src/data/<records>.js   the SQL and the functions the screens call (with a database)
+migrations/0001-*.sql   the tables (with a database)
 build/view.js, build/view.css   BUILD OUTPUT, git-ignored. Never edit; run the build.
 ```
 
-Edit `src/` and `app.md`, then `app_reload` (it builds first); with `npm run watch` running, the host reloads the open app when `build/` changes. Narrow `vault.read` in `app.md` to the folders the app needs, and add `vault.write` only if it edits notes.
+Edit `src/` and `app.md`, then `app_reload` (it builds first); with `npm run watch` running, the host reloads the open app when `build/` changes. An app that reads notes narrows `vault.read` in `app.md` to the folders it needs, and adds `vault.write` only if it edits notes.
 
 ## Back and Forward (required)
 
@@ -74,6 +88,10 @@ const [{ tab, item }, go] = useRoute({ tab: "recent", item: "" });
 Vanilla: `watchRoute({ tab: "recent" }, draw)` and `go({ tab: "all" })`. Both also take deep links, and work when the app is a page of a multi-page shell. Route values are short ids (letters, digits, `_ . : / -`, at most 10 keys): name a note by an id or an index, not by a path with spaces. Filters, sorting and expanded rows are not screens; `go(next, { replace: true })` updates the current step without adding one. A project made before `useRoute` existed: take `src/helenite/` from a freshly scaffolded app.
 
 Never draw a Back button; report each screen with `api.view.page` (here, `go` from `useRoute`) and let the tab's Back and Forward walk it. A detail screen or a wizard step is a route, so the tab's Back returns; keep "Next" in a wizard and make its step bar clickable. `design-check` fails an app with a "Back" / "Back to …" button, a lone `chevron-left` / `arrow-left` icon button, or `history.back()`.
+
+## Reading its database
+
+`useData(read)` returns `{ data, loading, error, refresh }`: `const { data: games = [] } = useData(list)`, with `list` from `src/data/games.js`. It reads again after every change, from this view, another one or an agent, so nothing calls `refresh` after a save. Pass what the read depends on as the second argument: `useData((db) => byYear(db, year), [year])`. To write, call the function with the api's db: `const { db } = useApi(); await add(db, title)`, and show the message when it fails.
 
 ## Reading notes
 
@@ -100,7 +118,7 @@ Adding a CSS framework or design system is the same idea: a layer folder (`templ
 
 ## Before telling the user it is done
 
-Build, `app_open`, look at it with real notes (`view_screenshot` target `helenite-app`), click each control, and check an empty project state and an error state. The first open shows the permission prompt over the app until the user allows it; say so rather than approving it yourself. Visit each screen and confirm the tab's Back and Forward buttons walk them. Read `plugin_logs` with the app id (an empty list is "no errors"). Run the design-system check, `node <create-helenite>/vendor/scripts/design-check.mjs <app folder>` (in a helenite-extras checkout, `node scripts/design-check.mjs <app folder>`), and fix what it names. Report what you saw, the log result, the design check and the `check:size` result.
+Build, `app_open`, look at it with real data (`view_screenshot` target `helenite-app`), click each control, and check the empty state and an error state. With a database, add something, reload, and see that it is still there. The first open shows the permission prompt over the app until the user allows it; say so rather than approving it yourself. Visit each screen and confirm the tab's Back and Forward buttons walk them. Read `plugin_logs` with the app id (an empty list is "no errors"). Run the design-system check, `node <create-helenite>/vendor/scripts/design-check.mjs <app folder>` (in a helenite-extras checkout, `node scripts/design-check.mjs <app folder>`), and fix what it names. Report what you saw, the log result, the design check, the `check:size` result and, with a database, the `check:db` result.
 
 ## Code rules
 

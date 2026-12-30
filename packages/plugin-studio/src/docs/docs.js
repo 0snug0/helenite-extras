@@ -4146,7 +4146,7 @@ export const GUIDES = [
 						"lang": "js"
 					},
 					{
-						"text": "Keep notes for what the user writes and reads as text, `api.store` for a few settings, and pictures and other files in the project with their path in a column."
+						"text": "What belongs in the database, in notes, in `api.store` or in a file is one rule, which the agents follow too: [Where an app keeps its data](../../packages/helenite-cc/skills/helenite-apps/storage.md). Keep all the SQL in `src/data/`, one file for each kind of record, so that screens never hold any. `create-helenite --template app-vite` starts that way."
 					},
 					{
 						"text": "`api.db` works the same in views, jobs and services. `onChange` also fires in the view that wrote. `tables` is `null` when the change came from a script, an import or an older copy, so draw everything then. Values are text, finite numbers, `true` and `false` (kept as 1 and 0) and `null`. One answer holds at most 10,000 rows or 10 MB, and a call that runs for 10 seconds is stopped with nothing changed."
@@ -4392,7 +4392,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "`--template app-vite` writes a Vite + Preact source tree (`--framework vanilla` writes the same without one) that builds into the plain `view.js` and `view.css` the frame loads, so nothing above changes. Components read notes with `useNotes({ from, where })` instead of calling `api.notes.query` by hand. The framework is an adapter folder, so another one is added without touching the data layer. Comparison and numbers: `docs/superpowers/specs/2026-11-19-vite-apps-spike.md`. A worked example with several pages, the UI kit drawn from Preact, settings for every folder and field, and unit tests of its pure helpers is the Work Home app: its source is `templates/work-home/setup/home-app`, built into `templates/work-home/Apps/Home` ([its README](../../templates/work-home/README.md))."
+						"text": "`--template app-vite` writes a Vite + Preact source tree (`--framework vanilla` writes the same without one) that builds into the plain `view.js` and `view.css` the frame loads, so nothing above changes. It starts with a [database](#database) and a list you can add to: components read it with `useData(list)`, the SQL is in `src/data/`, and `npm run check:db` runs the migrations and every statement on SQLite and Postgres. With `--data notes` it starts from notes, read with `useNotes({ from, where })` instead of calling `api.notes.query` by hand. The framework is an adapter folder, so another one is added without touching the data layer. Comparison and numbers: `docs/superpowers/specs/2026-11-19-vite-apps-spike.md`. A worked example with several pages, the UI kit drawn from Preact, settings for every folder and field, and unit tests of its pure helpers is the Work Home app: its source is `templates/work-home/setup/home-app`, built into `templates/work-home/Apps/Home` ([its README](../../templates/work-home/README.md))."
 					}
 				],
 				"links": []

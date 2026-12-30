@@ -5,7 +5,6 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, s
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { adopt } from './adopt.mjs';
-import { submit } from './submit.mjs';
 import { claudeMd, CODE_RULES, codeRulesFile, DEFAULT_PACKAGES_SOURCE, heleniteTypes, heleniteVersion, localPackages, packagesVersion, pagesShell, uiKitBundle, webStyles } from './assets.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -19,6 +18,9 @@ const FRAMEWORKS = existsSync(join(here, 'templates/app-vite/adapters')) ? readd
 // app-vite layers, the same shape as adapters: a folder under styles/ (a CSS framework) or design-systems/ (components and
 // tokens) holding layer.json ({ name, description, frameworks?, cssImports? }), files/ (copied over the project) and
 // frameworks/<adapter>/ (copied over it for that adapter only). `--style` / `--design-system` take a folder name or a path.
+// app-vite's data layer (templates/app-vite/data/<kind>, `--data`): what the starter keeps its data in. files/ is copied
+// always, frameworks/<adapter>/ for that adapter, and starters/<design system or none>/ holds the first screen.
+const DATA = ['db', 'notes'];
 const LAYER_KINDS = { style: 'styles', designSystem: 'design-systems' };
 const layersOf = (kind) => {
   const dir = join(here, 'templates/app-vite', LAYER_KINDS[kind]);
@@ -69,7 +71,7 @@ function parseSubmit(argv) {
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]… [--yes]\nCreate an app in the project\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--data db|notes] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]… [--yes]\nCreate an app in the project\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -77,7 +79,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', adopt: null, dryRun: false, style: 'none', designSystem: 'none', description: null, list: false, packagesVersion: null, packages: null };
+  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', adopt: null, dryRun: false, style: 'none', designSystem: 'none', data: null, description: null, list: false, packagesVersion: null, packages: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') {
@@ -93,7 +95,7 @@ function parseArgs(argv) {
       continue;
     }
     if (a === '--app-dir' || a.startsWith('--app-dir=')) fail("--app-dir is gone: create it in the app's own folder (<project>/Apps/<Name>); its build writes into build/ there.");
-    const m = /^--(template|name|id|description|framework|adopt|style|design-system|packages-version|packages)(?:=(.*))?$/.exec(a);
+    const m = /^--(template|name|id|description|framework|adopt|style|design-system|data|packages-version|packages)(?:=(.*))?$/.exec(a);
     if (m) {
       const value = m[2] ?? argv[++i];
       if (value === undefined || value === '') fail(`--${m[1]} needs a value.\n${USAGE}`);
@@ -104,7 +106,7 @@ function parseArgs(argv) {
   }
   if (out.list) {
     const row = (kind) => layersOf(kind).map((n) => `${n}: ${JSON.parse(readFileSync(join(here, 'templates/app-vite', LAYER_KINDS[kind], n, 'layer.json'), 'utf8')).description ?? ''}`);
-    console.log(['frameworks:', ...FRAMEWORKS.map((f) => `  ${f}`), 'styles (CSS frameworks):', '  none: plain CSS over the theme variables', ...row('style').map((r) => `  ${r}`), 'design systems:', '  none: no component set', ...row('designSystem').map((r) => `  ${r}`)].join('\n'));
+    console.log(['frameworks:', ...FRAMEWORKS.map((f) => `  ${f}`), 'styles (CSS frameworks):', '  none: plain CSS over the theme variables', ...row('style').map((r) => `  ${r}`), 'design systems:', '  none: no component set', ...row('designSystem').map((r) => `  ${r}`), 'data (what the starter keeps its data in):', '  db: a database of its own, with a first migration (default)', '  notes: the project\'s notes'].join('\n'));
     process.exit(0);
   }
   if (out.adopt) return out;
@@ -113,6 +115,9 @@ function parseArgs(argv) {
   if (!TEMPLATES.includes(out.template)) fail(`--template must be one of ${TEMPLATES.join(', ')}.\n${USAGE}`);
   if (CONTENT.has(out.template) && out.framework !== 'preact') fail(`--template ${out.template} is built with Preact (got --framework ${out.framework}).\n${USAGE}`);
   if (out.template !== 'app-vite' && (out.style !== 'none' || out.designSystem !== 'none')) fail(`--style and --design-system are for --template app-vite.\n${USAGE}`);
+  if (out.data !== null && out.template !== 'app-vite') fail(`--data is for --template app-vite.\n${USAGE}`);
+  if (out.template === 'app-vite') out.data ??= 'db';
+  if (out.data !== null && !DATA.includes(out.data)) fail(`--data must be one of ${DATA.join(', ')} (got "${out.data}").\n${USAGE}`);
   if (!FRAMEWORKS.includes(out.framework)) fail(`--framework must be one of ${FRAMEWORKS.join(', ')}.\n${USAGE}`);
   if (out.template === 'app-vite') for (const [kind, v] of [['style', out.style], ['designSystem', out.designSystem]]) if (v !== 'none') findLayer(kind, v, out.framework); // fail before anything is written
   return out;
@@ -125,7 +130,8 @@ const DESCRIPTIONS = {
   theme: 'A Helenite theme.',
   app: 'A starter Helenite app: a card with a table, a button and a notice.',
   'app-pages': 'A starter multi-page Helenite app: a nav bar and two pages (Home, About) that link to each other.',
-  'app-vite': 'A starter app built with Vite: it lists the notes it is allowed to read.',
+  'app-vite': 'A starter app built with Vite: a list you can add to, kept in its own database.',
+  'app-vite-notes': 'A starter app built with Vite: it lists the notes it is allowed to read.',
   'app-docs': 'A docs site: pages written in Mintlify\'s format (docs.json and .mdx), drawn with Helenite\'s design-system parts.',
   'app-site': 'A website: pages of sections (a hero, features, questions, a call to action) written in .mdx, drawn with Helenite\'s design-system parts.',
 };
@@ -156,6 +162,8 @@ const argv = process.argv.slice(2);
 const submitting = argv.some((a) => a === '--submit' || a.startsWith('--submit=')) ? parseSubmit(argv) : null;
 if (submitting) {
   try {
+    // Loaded here alone: the copy inside the Helenite app may come without it, and scaffolding must still work there.
+    const { submit } = await import('./submit.mjs');
     process.exit(await submit(submitting.dir, submitting.given, { yes: submitting.yes }));
   } catch (e) {
     fail(e.message);
@@ -184,7 +192,7 @@ const vars = {
   nameCss: name.replaceAll('*/', '* /'), // inside a CSS /* comment */
 };
 // One line, however it was typed.
-const description = args.description?.replace(/\s+/g, ' ').trim() || DESCRIPTIONS[args.template];
+const description = args.description?.replace(/\s+/g, ' ').trim() || DESCRIPTIONS[args.data === 'notes' ? 'app-vite-notes' : args.template];
 Object.assign(vars, { description, descriptionJson: JSON.stringify(description), descriptionYaml: JSON.stringify(description) });
 const extra = {};
 // The @helenite packages a Vite app or a plugin depends on: `file:` links to the ones shipped here (--packages local), or by version from npm (--packages npm, where `npm update` takes a newer one). Templates with
@@ -235,20 +243,27 @@ if (VITE.has(args.template)) {
   const pkgFile = join(dest, 'package.json');
   const pkg = JSON.parse(readFileSync(pkgFile, 'utf8'));
   Object.assign(pkg, JSON.parse(readFileSync(join(adapter, 'package.json'), 'utf8')));
-  // Layers over the adapter: the CSS framework, then the design system (which may replace App/main with a starter that uses it).
+  /** Copies a layer's folder over the project; its package.json merges in. */
+  const over = (from) => {
+    if (!existsSync(from)) return;
+    const own = join(from, 'package.json');
+    cpSync(from, dest, { recursive: true, filter: (src) => src !== own });
+    const add = existsSync(own) ? JSON.parse(readFileSync(own, 'utf8')) : {};
+    for (const k of Object.keys(add)) pkg[k] = typeof add[k] === 'object' ? { ...pkg[k], ...add[k] } : add[k];
+  };
+  // What the app keeps its data in, and the first screen that shows it, drawn with the design system when it has a starter for that.
+  if (args.data) {
+    const data = join(here, 'templates/app-vite/data', args.data);
+    const starter = layersOf('designSystem').includes(args.designSystem) && existsSync(join(data, 'starters', args.designSystem)) ? args.designSystem : 'none';
+    for (const sub of ['files', `frameworks/${args.framework}`, `starters/${starter}/files`, `starters/${starter}/${args.framework}`]) over(join(data, sub));
+  }
+  // Layers over that: the CSS framework, then the design system (one passed by path may replace App/main with a starter of its own).
   // Each layer's package.json dependencies merge in; its cssImports become @import lines at the top of src/style.css.
   const imports = [];
   for (const [kind, value] of [['style', args.style], ['designSystem', args.designSystem]]) {
     if (value === 'none') continue;
     const { dir, meta } = findLayer(kind, value, args.framework);
-    for (const sub of [join(dir, 'files'), join(dir, 'frameworks', args.framework)]) {
-      if (!existsSync(sub)) continue;
-      cpSync(sub, dest, { recursive: true, filter: (src) => basename(src) !== 'package.json' });
-      if (existsSync(join(sub, 'package.json'))) {
-        const add = JSON.parse(readFileSync(join(sub, 'package.json'), 'utf8'));
-        for (const k of Object.keys(add)) pkg[k] = typeof add[k] === 'object' ? { ...pkg[k], ...add[k] } : add[k];
-      }
-    }
+    for (const sub of [join(dir, 'files'), join(dir, 'frameworks', args.framework)]) over(sub);
     imports.push(...(meta.cssImports ?? []));
   }
   // app-docs: the docs renderer, its Vite plugin and sample pages over the Preact adapter. Its package.json adds the
@@ -257,9 +272,7 @@ if (VITE.has(args.template)) {
   // with app-docs (one source, in templates/app-docs, copied).
   if (CONTENT.has(args.template)) {
     const own = join(here, 'templates', args.template);
-    cpSync(own, dest, { recursive: true, filter: (src) => basename(src) !== 'package.json' || dirname(src) !== own });
-    const add = JSON.parse(readFileSync(join(own, 'package.json'), 'utf8'));
-    for (const k of Object.keys(add)) pkg[k] = typeof add[k] === 'object' ? { ...pkg[k], ...add[k] } : add[k];
+    over(own);
     if (args.template === 'app-site') {
       const docs = join(here, 'templates/app-docs');
       for (const [from, to] of [['vite.mdx.mjs', 'vite.mdx.mjs'], ['src/docs/Part.jsx', 'src/site/Part.jsx'], ['src/docs/scroll.js', 'src/site/scroll.js']]) cpSync(join(docs, from), join(dest, to));
@@ -317,7 +330,7 @@ const into = basename(dirname(dest));
 // Vite apps live in the vault's app folder: their source stays there and the build writes into build/.
 const viteNext = () => [
   `  cd ${shown} && npm install && npm run build   # writes build/view.js and build/view.css`,
-  '  Or ask Helenite to build it (app_reload, or Reload on the app): it installs and builds. Approve its permissions and open it with "Apps: Open app…".',
+  `  Or ask Helenite to build it (app_reload, or Reload on the app): it installs and builds. ${args.data === 'db' ? 'Open' : 'Approve its permissions and open'} it with "Apps: Open app…".`,
   local ? '  The @helenite packages come from this Helenite (helenite-packages/ or its extras), not npm: scaffold again with a newer Helenite to take a newer design system.' : `  npm update @helenite/ui${CONTENT.has(args.template) ? ' @helenite/ui-kit' : ''}   # takes a newer design system`,
   ...(into === 'Apps' ? [] : [`  Helenite only loads it from <vault>/Apps/${name}: this folder is not named Apps/, so create it there (or move it).`]),
 ];
@@ -346,6 +359,7 @@ const next = into === 'Apps' && (args.template === 'app' || args.template === 'a
   ],
   'app-vite': [
     ...viteNext(),
+    ...(args.data === 'db' ? ['  Its data is in a database of its own: tables in migrations/, SQL in src/data/. npm run check:db tries both.'] : []),
     '  Edit src/, and Helenite reloads the open app when build/ changes (npm run watch rebuilds on save).',
   ],
   'app-docs': [

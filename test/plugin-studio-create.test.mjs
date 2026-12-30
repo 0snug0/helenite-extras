@@ -193,6 +193,19 @@ test('app-vite: the project is made in the app folder and built into build/; an 
   assert.ok(openSteps(p).some((s) => s.includes("Apps/Eric's Books/src") && s.includes('Reload')));
 });
 
+test('an app starts with a database, or from notes when the form names a folder, and the agent decides without asking', (t) => {
+  const own = project({ kind: 'app', name: 'Games' });
+  assert.doesNotMatch(scaffoldCommand(own), /--data/, 'the database is the default');
+  for (const p of [own, project({ kind: 'app', name: 'Games', template: 'app' })]) assert.match(brief(p), /Where its data is kept: decide it yourself with storage\.md .*do not ask me about it\..*under "Where your data is kept"/);
+  for (const kind of ['plugin', 'theme']) assert.doesNotMatch(brief(project({ kind, name: 'Games' })), /storage\.md/);
+  const notes = project({ kind: 'app', name: 'Books', notes: 'Books/**' });
+  assert.match(scaffoldCommand(notes), / --data notes /);
+  assert.doesNotMatch(scaffoldCommand(project({ kind: 'app', name: 'Books', notes: 'Books/**', template: 'app' })), /--data/, 'only the Vite template takes it');
+  const dir = vault(t);
+  assert.equal(run(dir, scaffoldCommand(notes)).status, 0);
+  assert.match(readFileSync(join(dir, 'Apps/Books/app.md'), 'utf8'), /^vault: \{ read:/m);
+});
+
 test('typed control characters never reach the command or the brief', () => {
   const p = project({ name: 'Clean', description: 'one\x1b[201~\r\ntwo\x00three' });
   for (const text of [command(p), brief(p)]) assert.doesNotMatch(text, /[\x00-\x08\x0b-\x1f\x7f]/);

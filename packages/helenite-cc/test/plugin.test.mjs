@@ -90,6 +90,34 @@ test('idea skill hands an approved design to the work queue as an initiative wit
   assert.match(queue, /no app, plugin or theme files/);
 });
 
+test('where data goes is one rule in storage.md, which the skills, the apps guide and the Create page link to', () => {
+  const extras = join(root, '../..');
+  const rule = readFileSync(join(root, 'skills/helenite-apps/storage.md'), 'utf8');
+  const head = '| The data is | Keep it in |';
+  assert.ok(rule.includes(head));
+  for (const w of ['`api.db`', '`api.notes`', '`api.store`', 'a few friends or family', 'Where your data is kept', "It can't be opened from other devices yet", '`src/data/`', 'npm run check:db']) assert.ok(rule.includes(w), w);
+  const linking = { 'helenite-idea': '../helenite-apps/storage.md', 'helenite-app-frameworks': '../helenite-apps/storage.md', 'helenite-apps': 'storage.md' };
+  for (const [s, link] of Object.entries(linking)) assert.ok(readFileSync(join(root, 'skills', s, 'SKILL.md'), 'utf8').includes(`(${link})`), s);
+  const guide = readFileSync(join(extras, 'docs/dev/vault-apps.md'), 'utf8');
+  assert.match(guide, /\(\.\.\/\.\.\/packages\/helenite-cc\/skills\/helenite-apps\/storage\.md\)/);
+  assert.match(readFileSync(join(extras, 'packages/plugin-studio/src/create/brief.js'), 'utf8'), /skills\/helenite-apps\/storage\.md/);
+  // The table is in that file only: a copy would drift.
+  const others = [guide, ...readdirSync(join(root, 'skills')).map((s) => readFileSync(join(root, 'skills', s, 'SKILL.md'), 'utf8'))];
+  for (const text of others) assert.ok(!text.includes(head));
+});
+
+test('the idea wizard asks where the information comes from, and never how it is stored', () => {
+  const md = readFileSync(join(root, 'skills/helenite-idea/SKILL.md'), 'utf8');
+  const json = md.split('```json\n')[1].split('\n```')[0];
+  assert.doesNotMatch(json, /\b(databases?|tables?|hosts?|hosting|scale)\b|vault app/i);
+  const { options } = JSON.parse(json).steps.find((s) => s.id === 'source').fields[0];
+  assert.deepEqual(options.map((o) => o.label), ['You add it in the app', 'Notes you already have', 'A web service']);
+  assert.deepEqual(options.map((o) => !!o.recommended), [true, false, false]);
+  assert.match(md, /a section \*\*Where your data is kept\*\*/);
+  assert.match(md, /- Where the data is kept: <the sentence from the design note>/);
+  assert.match(md, /One per screen in the design\. It adds no migration/);
+});
+
 test('apps skill covers multi-page apps, read-only deep links and the app-pages template', () => {
   const md = readFileSync(join(root, 'skills/helenite-apps/SKILL.md'), 'utf8');
   assert.match(md, /## Multi-page apps/);

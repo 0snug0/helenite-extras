@@ -8,6 +8,8 @@ export const sourceDir = (p) => quote(p.source);
 /** What create-helenite is told: the folder, then the flags. */
 export function scaffoldArgs(p) {
 	const flags = [`--template ${p.template}`, `--name ${quote(p.name)}`];
+	// The Vite starter has a database of its own unless the app reads notes.
+	if (p.template === "app-vite" && p.notes) flags.push("--data notes");
 	if (p.id) flags.push(`--id ${p.id}`);
 	if (p.description) flags.push(`--description ${quote(oneLine(p.description))}`);
 	return `${quote(p.folder)} ${flags.join(" ")}`;
