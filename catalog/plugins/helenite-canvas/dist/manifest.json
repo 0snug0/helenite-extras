@@ -1,0 +1,11 @@
+{
+  "id": "helenite-canvas",
+  "name": "Canvas",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Opens a .canvas file as a canvas: notes, text, pictures and running apps side by side, joined by lines. The file stays in Obsidian's own format.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
