@@ -46,12 +46,12 @@ Call `mcp__helenite__wizard` once, with at most these five steps, in this order.
 | What to make | A `choice` | Project app, Plugin, Theme; the recommended one first |
 | What it does | A `choice` with `multi: true` | Three to five features you propose, in plain words; recommend the ones a first version needs |
 | What screens is it for? | A `choice`, then a second `choice` "Add a widget?" with `multi: true` | Reactive (recommended: the whole thing at any width, side bar and phone too), Desktop only, Mobile only; widget Small, Medium, Large ([widgets.md](../helenite-plugin-creator/widgets.md)). Picking no size means no widget |
-| Where the information comes from | A `choice`. Leave the step out when the idea answers it | You add it in the app (recommended by default), Notes you already have (recommended, and moved to the top, only when step 2 found such notes), A web service (name it, and say whether it needs a key). One line of detail each |
+| Where the information comes from | A `choice`. Leave the step out when the idea answers it (unless you need a service's address) | You add it in the app (recommended by default), Notes you already have (recommended, and moved to the top, only when step 2 found such notes), A web service (name it, and say whether it needs a key). One line of detail each |
 | How to build it | A `choice` | Work queue initiative (recommended: an initiative with one task per piece of work), Build here now (quick create in this chat) |
 
 Add one `text` field, "Anything else?", on the last step. A theme skips the Screens and Information steps.
 
-**Never ask how the data is stored.** You decide it with [storage.md](../helenite-apps/storage.md) and say it in the design note. No question, option or description uses the words database, table, host or scale unless the user did first. Build for one person or a few, unless the user says otherwise.
+**Never ask how the data is stored.** You decide it with [storage.md](../helenite-apps/storage.md) and say it in the design note. No question, option or description uses the words database, table, host or scale unless the user did first. When they named a service to keep the data in, add one `text` question to step 4 for its address ("Leave it empty if you do not have it yet"), and never ask for the key: the app takes it itself (`api.secrets.prompt`). Build for one person or a few, unless the user says otherwise.
 
 ```json
 {
@@ -147,7 +147,7 @@ Add them in the order below, so each blocker has an id before a task names it. "
 | Project app task | Blocked by |
 | --- | --- |
 | Scaffold the app (`helenite-app-frameworks`), build it and open it | nothing |
-| The data, when the app has a database: one task that makes every table the design needs (`migrations/`) and its functions in `src/data/`, with `npm run check:db` clean | the scaffold |
+| The data, when the app has a database: one task that makes every table the design needs (`migrations/`) and its functions in `src/data/`, with `npm run check:db` clean. When the user named a service instead: one task that makes the tables there and the functions in `src/data/` that call it | the scaffold |
 | One per other data source or reference set the app reads, including the note format it uses | the scaffold |
 | One per screen in the design. It adds no migration | the scaffold, and the data it shows |
 | One per widget size in the design | the screen whose data it shows |

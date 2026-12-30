@@ -30,11 +30,11 @@ Every app's design note has a section **Where your data is kept**, in plain word
 - Database: "Your games are kept in a small database inside this project, on this Mac. If you would rather have a note for each game, say so."
 - Notes: "Each entry is a note in `Journal/`, which you can read and change without the app."
 - A service: "Your plants are kept in your Supabase project. The app needs its address and a key."
-- An app for more than one person, kept in the database, adds: "Everyone uses it on this Mac. It can't be opened from other devices yet."
+- An app for more than one person, kept in the database, adds: "Everyone uses it on this Mac. It can't be opened from other devices yet." Leave phones out of the wizard for such an app, so that nobody expects to open it on theirs.
 
 ## Build it
 
-`create-helenite --template app-vite` starts with a database: `database: true`, `migrations/0001-start.sql`, `src/data/items.js` and a list you can add to. `--data notes` starts from notes instead. Use it when the table says notes, or a service.
+`create-helenite --template app-vite` starts with a database: `database: true`, `migrations/0001-start.sql`, `src/data/items.js` and a list you can add to. `--data notes` starts from notes instead. Use it when the table says notes, or a service: then replace the notes it reads with functions in `src/data/` that call the service through `api.net`, and drop `vault.read` from `app.md`.
 
 - **All SQL is in `src/data/`**, one file for each kind of record. A file exports `sql` (every statement, as text) and typed functions that take `db` first. Screens call the functions and never hold SQL. The files import nothing from the screens, so a script can load them.
 - **Screens read with `useData(list)`** from `src/helenite/db.jsx` (vanilla: `watchData(db, list, draw)` from `src/helenite/watch-data.js`). It gives `{ data, loading, error, refresh }` and reads again after every change. A read that depends on a value takes it as a dependency: `useData((db) => search(db, text), [text])`.
