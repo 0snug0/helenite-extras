@@ -70,6 +70,11 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       searchInput: typeof searchInput;
       toggle: typeof toggle;
       dropdown: typeof dropdown;
+      once: {
+          hint: () => import("helenite/internal/ui/src/index").MenuItemSpec[];
+          isOnce: (e?: MouseEvent | KeyboardEvent) => boolean;
+          mark: (el: HTMLElement, label: string, on: boolean) => void;
+      };
       slider: typeof slider;
       tabs: typeof tabs;
       toolbar: typeof toolbar;
@@ -174,6 +179,11 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           searchInput: typeof searchInput;
           toggle: typeof toggle;
           dropdown: typeof dropdown;
+          once: {
+              hint: () => import("helenite/internal/ui/src/index").MenuItemSpec[];
+              isOnce: (e?: MouseEvent | KeyboardEvent) => boolean;
+              mark: (el: HTMLElement, label: string, on: boolean) => void;
+          };
           slider: typeof slider;
           tabs: typeof tabs;
           toolbar: typeof toolbar;
@@ -289,6 +299,7 @@ declare module 'helenite/internal/ui/src/index' {
   export { toggle } from "helenite/internal/ui/src/toggle";
   export type { ToggleOptions, ToggleHandle } from "helenite/internal/ui/src/toggle";
   export { dropdown, selectMenu } from "helenite/internal/ui/src/dropdown";
+  export { once } from "helenite/internal/ui/src/once";
   export type { DropdownOptions, DropdownHandle } from "helenite/internal/ui/src/dropdown";
   export { tabs } from "helenite/internal/ui/src/tabs";
   export type { TabSpec, TabsOptions, TabsHandle } from "helenite/internal/ui/src/tabs";
@@ -450,7 +461,11 @@ declare module 'helenite/internal/ui/src/menu' {
       checked?: boolean;
       /** Shown on hover. Host-only: ui-kit's bridge menu ignores it. */
       tooltip?: string;
-      onClick: () => unknown;
+      /**
+       * Gets the click or key that picked it, for a choice that asks which keys were held (`ui.once`). Host-only: in a
+       * project app's menu there is none.
+       */
+      onClick: (e?: MouseEvent | KeyboardEvent) => unknown;
   } | "separator";
   /** Where a menu opens, besides its point: the document to draw in (a popout's), and a least width (a dropdown's own). */
   export interface MenuOpenOptions {
@@ -813,7 +828,15 @@ declare module 'helenite/internal/ui/src/dropdown' {
       label?: string;
       /** A shorter dropdown for toolbars and table rows. */
       compact?: boolean;
-      onChange?: (v: T) => void;
+      /**
+       * Takes a pick for this time only: a last line in the menu says to hold Cmd (Ctrl on Windows and Linux), and
+       * `onChange` is told. You keep such a pick apart from what is saved, and ring the dropdown with `ui.once.mark`. While
+       * it is ringed, picking the same choice again without the key fires `onChange` too: it is to be kept. Host-only: a
+       * project app's menu does not say which keys were held.
+       */
+      once?: boolean;
+      /** `forOnce`: picked for this time only (with `once`). */
+      onChange?: (v: T, forOnce?: boolean) => void;
   }
   export interface DropdownHandle<T extends string> {
       el: HTMLSelectElement;
@@ -828,6 +851,24 @@ declare module 'helenite/internal/ui/src/dropdown' {
   export function selectMenu(select: HTMLSelectElement): void;
   /** A `<select>` with Obsidian's `dropdown` class, so a theme's dropdown look applies. Its list opens in the menu. */
   export function dropdown<T extends string>(parent: HTMLElement, o: DropdownOptions<T>): DropdownHandle<T>;
+}
+
+declare module 'helenite/internal/ui/src/once' {
+  import type { MenuItemSpec } from "helenite/internal/ui/src/menu";
+  /** The menu's last line, which says how. Put it after the choices of a menu whose `onClick` asks `isOnce`. */
+  function hint(): MenuItemSpec[];
+  /** Whether the click or key that picked a menu item (what its `onClick` gets) means this time only. */
+  function isOnce(e?: MouseEvent | KeyboardEvent): boolean;
+  /**
+   * Rings a picker whose choice is for this time only, and says so in its name and tooltip; `on: false` takes it back.
+   * `label`: the picker's name. Call it again after you set the picker's `title`.
+   */
+  function mark(el: HTMLElement, label: string, on: boolean): void;
+  export const once: {
+      hint: typeof hint;
+      isOnce: typeof isOnce;
+      mark: typeof mark;
+  };
 }
 
 declare module 'helenite/internal/ui/src/tabs' {

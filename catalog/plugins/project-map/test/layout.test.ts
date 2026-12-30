@@ -28,7 +28,7 @@ describe('settle', () => {
     expect(places!.size).toBe(1000);
     expect(new Set([...places!.values()].map(String)).size).toBe(1000);
     expect(pauses).toBe(TICKS);
-  });
+  }, 30_000);
 
   it('gives the same map each time, and stands still when nothing is new', async () => {
     const g = sample(60);

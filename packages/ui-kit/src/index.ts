@@ -11,7 +11,7 @@ export * from "./components/rolling-example";
 export {
   STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, drawer, floatingButton, floatingBox, FLOATING_PANEL_SIZE, FORMATS,
   button, splitButton, joinMenu, segmented, projectFilter, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid,
-  field, textInput, searchInput, slider, sliderFill, sliderValue, toggle, dropdown, selectMenu, tabs, toolbar, callout, hero, card, disclosure, checkList, choiceList, listRow, listGroup,
+  field, textInput, searchInput, slider, sliderFill, sliderValue, toggle, dropdown, selectMenu, once, tabs, toolbar, callout, hero, card, disclosure, checkList, choiceList, listRow, listGroup,
   popover, peek, toc, breadcrumbs, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, diff, meter, barChart, chat, omnibox, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
   installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, tooltipContent, TOOLTIP_DELAY,
 } from "@helenite/ui";

@@ -21,6 +21,7 @@ export type { TextInputOptions, SearchInputOptions, SliderOptions, SliderValue }
 export { toggle } from "./toggle";
 export type { ToggleOptions, ToggleHandle } from "./toggle";
 export { dropdown, selectMenu } from "./dropdown";
+export { once } from "./once";
 export type { DropdownOptions, DropdownHandle } from "./dropdown";
 export { tabs } from "./tabs";
 export type { TabSpec, TabsOptions, TabsHandle } from "./tabs";

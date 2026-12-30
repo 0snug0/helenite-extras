@@ -234,6 +234,7 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .menu .menu-item { gap: var(--size-4-2); padding: var(--size-2-3) var(--size-4-2); border-radius: var(--hel-menu-item-radius); }
 .menu .menu-item.selected, .menu .menu-item:hover { background-color: var(--background-modifier-hover); }
 .menu .menu-item.is-disabled { opacity: 0.5; pointer-events: none; }
+.menu .menu-item.is-heading.is-disabled { opacity: 1; }
 .menu .menu-item-icon { color: var(--text-muted); }
 .menu .menu-item.mod-checked .menu-item-icon.mod-checked { margin-inline-start: auto; color: var(--text-normal); }
 .menu .menu-item.is-danger:hover, .menu .menu-item.is-warning:hover { background-color: color-mix(in srgb, var(--text-error) 10%, transparent); }

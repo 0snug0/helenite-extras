@@ -2019,9 +2019,9 @@ export const GUIDES = [
 									"Obsidian's switch (`checkbox-container`) with its label; Space and Enter flip it. `setValue` does not call `onChange`. `hideLabel` keeps the label as the switch's accessible name without showing it, for a row that shows the name elsewhere."
 								],
 								[
-									"`dropdown(parent, { options: [{ value, text }], groups?: [{ label, options }], value?, label?, compact?, onChange? })`",
+									"`dropdown(parent, { options: [{ value, text }], groups?: [{ label, options }], value?, label?, compact?, once?, onChange? })`",
 									"`{ el, setValue, setDisabled }`",
-									"Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. `groups` adds choices under headings after `options` (which may be empty or hold ungrouped choices first, such as \"All\"): native `<optgroup>`s, shown in the menu as a non-clickable heading above each group's choices (a menu item with `heading: true`); a group with no options is skipped, and `value`, `setValue` and `onChange` work across groups. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a project app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list."
+									"Obsidian's `dropdown`, frameless like the New session bar's pickers: no box at rest, a wash on hover, a focus ring, as wide as the chosen option. Add `is-framed` to its `el` for the filled, ringed box (a fill field's dropdown has it already). `compact` is shorter, for toolbars and rows. `groups` adds choices under headings after `options` (which may be empty or hold ungrouped choices first, such as \"All\"): native `<optgroup>`s, shown in the menu as a non-clickable heading above each group's choices (a menu item with `heading: true`); a group with no options is skipped, and `value`, `setValue` and `onChange` work across groups. Its list opens in the design-system menu (a check on the value, at least as wide as the control), never the native one, so every dropdown looks the same; Obsidian's `DropdownComponent` (a Settings row's `addDropdown`) does too, and so does a project app's, through the host. In `@helenite/ui` and `@helenite/ui-kit`, `selectMenu(select)` gives a `<select>` you made yourself the same list. `once: true` takes a pick for this time only (below)."
 								],
 								[
 									"`slider(parent, { min, max, step?, value, label, onChange })`",
@@ -2038,6 +2038,20 @@ export const GUIDES = [
 					},
 					{
 						"text": "`label` on an input part is its accessible name when there is no visible label; give one whenever the part is not in a field."
+					},
+					{
+						"heading": "A pick for this time only",
+						"level": 4
+					},
+					{
+						"text": "For a picker whose choice is also what the next one starts with (the New session box's model): a choice made with ⌘ held (Ctrl on Windows and Linux) counts once and is not saved. `ui.dropdown` with `once: true` ends its menu with \"⌘ click: this time only\" and calls `onChange(value, forOnce)`. Keep such a pick apart from what you save, and call `ui.once.mark(el, label, on)` after each change: it rings the picker in the accent colour and adds \"this time only\" to its name and tooltip. While it is ringed, picking the same choice without the key calls `onChange` too, to keep it. Offer a way back and a way to keep it beside the picker. A setting's own picker does not take it."
+					},
+					{
+						"code": "let saved = 'sonnet', now = saved;\nconst model = ui.dropdown(el, {\n  label: 'Model', value: now, once: true, options: [{ value: 'sonnet', text: 'Sonnet' }, { value: 'haiku', text: 'Haiku' }],\n  onChange: (v, forOnce) => { now = v; if (!forOnce) saved = v; ui.once.mark(model.el, 'Model', now !== saved); },\n});\nui.menu([{ title: 'Codex', onClick: (e) => pick('codex', ui.once.isOnce(e)) }, ...ui.once.hint()], event); // a menu of your own",
+						"lang": "ts"
+					},
+					{
+						"text": "A project app's menus do not say which keys were held, so leave `once` off there."
 					}
 				],
 				"links": [
@@ -2045,6 +2059,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "controls",
 						"title": "Form controls"
+					},
+					{
+						"kind": "section",
+						"id": "menus",
+						"title": "Menus"
 					}
 				]
 			},
@@ -7319,6 +7338,28 @@ export const EXAMPLES = [
 			}
 		],
 		"derived": true
+	},
+	{
+		"id": "parts-ui-field-and-the-input-parts-a-pick-for-this-time-only",
+		"title": "A pick for this time only",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "let saved = 'sonnet', now = saved;\nconst model = ui.dropdown(el, {\n  label: 'Model', value: now, once: true, options: [{ value: 'sonnet', text: 'Sonnet' }, { value: 'haiku', text: 'Haiku' }],\n  onChange: (v, forOnce) => { now = v; if (!forOnce) saved = v; ui.once.mark(model.el, 'Model', now !== saved); },\n});\nui.menu([{ title: 'Codex', onClick: (e) => pick('codex', ui.once.isOnce(e)) }, ...ui.once.hint()], event); // a menu of your own",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-field-and-the-input-parts",
+		"links": [
+			{
+				"kind": "section",
+				"id": "controls",
+				"title": "Form controls"
+			},
+			{
+				"kind": "section",
+				"id": "menus",
+				"title": "Menus"
+			}
+		]
 	},
 	{
 		"id": "parts-ui-tabs-ui-toolbar-ui-tabs-ui-toolbar",
