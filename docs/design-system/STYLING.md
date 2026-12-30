@@ -80,6 +80,7 @@ Forwarding does not widen the app's access. An `inherit` app can read the theme'
 | `--hel-floating-height` | `440px` (`ui.floatingButton` sets it) | Its height |
 | `--hel-floating-dx`, `--hel-floating-dy` | `0px` (`ui.floatingButton` sets them) | How far the panel was dragged from its place above the tab, to the right and up |
 | `--hel-floating-lift` | `0px` (`ui.floatingBox` sets it) | How far a box that grew is held up, so that it ends inside its parent |
+| `--hel-floating-most`, `--hel-floating-next` | computed | The tallest a `hel-floating-box` is drawn, and where its tab's left side stands beside the floating button's. Read only |
 | `--hel-floating-w`, `--hel-floating-h`, `--hel-floating-left` | computed | The size the panel (or the peek) is drawn at, and the panel's left side, once held inside the parent. Read only: set the ones above |
 | `--hel-toc-width` | `15rem` | The width of the list a `hel-toc.is-ticks` shows over the page |
 | `--hel-toc-indent` | `var(--size-4-3)` | How far each level of a `hel-toc` entry sits in from the one above |
