@@ -33,8 +33,8 @@ export const PERMISSIONS = [
   'Account: Access: Apps and Policies, Edit',
   'Account: Access: Organizations, Identity Providers, and Groups, Edit',
   'Account: D1, Edit',
-  'Account: Workers Scripts, Edit',
+  'Account: Workers product, Editor role',
 ];
-export const DOMAIN_PERMISSIONS = ['Zone: Zone, Read', 'Zone: DNS, Read'];
+export const DOMAIN_PERMISSIONS = ['Zone: Zone, Read', 'Zone: DNS, Read', 'Zone: Workers Routes, Edit'];
 /** Cloudflare's own link to the token page of the account that is open there. */
 export const TOKEN_PAGE = 'https://dash.cloudflare.com/?to=/:account/api-tokens';
