@@ -4025,8 +4025,8 @@ export const GUIDES = [
 									"nothing: lifts the frame over the whole window, below a host strip (see below)"
 								],
 								[
-									"`api.agent.ask(text)`",
-									"`agent: true`; starts a new agent session with the text as its first prompt and resolves `true` once it started"
+									"`api.agent.ask(text, { hidden?, model? })`",
+									"`agent: true`; starts a new agent session with the text as its first prompt and resolves `true` once it started. `hidden: true` gives it no tab, and `model` runs it on Claude Code with that model ([A session with no tab, or on a model you pick](#a-session-with-no-tab-or-on-a-model-you-pick))"
 								],
 								[
 									"`api.agent.complete(prompt, { model?, effort? })`",
@@ -4081,6 +4081,30 @@ export const GUIDES = [
 						"title": "Copy to clipboard"
 					}
 				]
+			},
+			{
+				"id": "a-session-with-no-tab-or-on-a-model-you-pick",
+				"title": "A session with no tab, or on a model you pick",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "`api.agent.ask(text)` opens the session's tab in front of the user, on the harness and model new sessions use. For work the user need not watch:"
+					},
+					{
+						"code": "await api.agent.ask(\"Compare the waiting pictures with the book\", { hidden: true, model: \"sonnet\" });",
+						"lang": "js"
+					},
+					{
+						"list": [
+							"**`hidden: true`**: no tab opens. The session is listed in Sessions, tagged hidden, where the user can open or end it. When it is done, it ends by the user's **Close finished sessions** setting: after 1 hour or 1 day, and after 1 day when that is Never.",
+							"**`model`**: one of `api.agent.askModels` (`fable`, `opus`, `sonnet`, `haiku`). The session then runs on Claude Code, also when the user's default harness is another. Leave it out for the user's own default, and offer that as the first choice.",
+							"**When it needs the user**: a permission or a question waits in the Inbox under Apps, with the app's name. Nobody may answer it, so show the work as failed after a while.",
+							"**Limits**: at most three hidden sessions of one app are at work at once; a fourth is refused with `busy`. Any other option value is refused with `bad-request`. When the session cannot start, the call rejects with a message to show.",
+							"**An older Helenite** has no `api.agent.askModels` and ignores the options: the session opens in a tab, on the user's default. Do not draw a model choice there."
+						]
+					}
+				],
+				"links": []
 			},
 			{
 				"id": "making-a-picture",
