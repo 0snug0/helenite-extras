@@ -79,6 +79,7 @@ Forwarding does not widen the app's access. An `inherit` app can read the theme'
 | `--hel-floating-width` | `372px` (`ui.floatingButton` sets it) | The width of a `hel-floating-panel` |
 | `--hel-floating-height` | `440px` (`ui.floatingButton` sets it) | Its height |
 | `--hel-floating-dx`, `--hel-floating-dy` | `0px` (`ui.floatingButton` sets them) | How far the panel was dragged from its place above the tab, to the right and up |
+| `--hel-floating-lift` | `0px` (`ui.floatingBox` sets it) | How far a box that grew is held up, so that it ends inside its parent |
 | `--hel-floating-w`, `--hel-floating-h`, `--hel-floating-left` | computed | The size the panel (or the peek) is drawn at, and the panel's left side, once held inside the parent. Read only: set the ones above |
 | `--hel-toc-width` | `15rem` | The width of the list a `hel-toc.is-ticks` shows over the page |
 | `--hel-toc-indent` | `var(--size-4-3)` | How far each level of a `hel-toc` entry sits in from the one above |
@@ -298,7 +299,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | Class | What it is |
 | --- | --- |
 | `hel-floating-host` | Set on the parent: positions it, so the layer covers it. |
-| `hel-floating` | The layer over the parent, a size container that takes no clicks of its own, on `--layer-cover`; `is-open` while the panel is. It declares `--hel-floating-button`, `--hel-floating-inset` and `--hel-floating-above`. |
+| `hel-floating` | The layer over the parent, a size container that takes no clicks of its own, on `--layer-cover`; `is-open` while the panel is, `is-front` on the one last used, `is-over-dialog` on one opened from a dialog. It declares `--hel-floating-button`, `--hel-floating-inset` and `--hel-floating-above`. |
 | `hel-floating-button` | The tab, `--hel-floating-tab-width` by `--hel-floating-tab-height`. |
 | `hel-floating-icon` | Its chevron, which the states animate. |
 | `hel-floating-panel` | The panel, `--hel-floating-above` from the bottom, `--hel-floating-width` by `--hel-floating-height` and never larger than the parent. A chat's message actions in it sit over the bubble's corner. |
@@ -311,6 +312,8 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-floating-body` | The panel's content; scrolls. |
 | `hel-floating-foot` | Under the body, for the message box. Hidden while empty. |
 | `hel-floating-resize` | The handle at the panel's free top corner; shows on hover and keyboard focus. |
+| `hel-floating-box` | `ui.floatingBox`'s panel, also `hel-floating-panel`: `560px` wide by default, hanging from its top in the middle and as tall as its content; `is-sized` once it has a height of its own. Its layer is `is-box`. |
+| `hel-floating-tab` | The minimized box's tab, also `hel-floating-button`: right of the floating button's, or left of it at the end of the edge; `is-alone` in the middle when there is none. |
 | `hel-floating-peek` | The short message above the tab; `is-clickable` when a click on it does something. |
 | `hel-floating-peek-head` | The peek's status dot and title, then the caller's buttons. |
 | `hel-floating-peek-title` | The peek's title, a button when it is clickable; cut with an ellipsis. |

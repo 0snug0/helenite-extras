@@ -1,5 +1,6 @@
-// ui.floatingButton: a tab on the bottom edge of the view, with a small conversation in its panel.
-import { ui, type FloatingPeek } from 'helenite';
+// ui.floatingButton: a tab on the bottom edge of the view, with a small conversation in its panel. ui.floatingBox: a note
+// written beside the page, minimized to a tab of its own.
+import { ui, type FloatingBoxHandle, type FloatingPeek } from 'helenite';
 import type SampleDesignSystemPlugin from '../main';
 
 /** Puts the tab over `host` and its controls in `el`. Returns what removes it. */
@@ -54,5 +55,20 @@ export function drawFloating(el: HTMLElement, plugin: SampleDesignSystemPlugin, 
       });
     },
   });
-  return () => orb.destroy();
+  let box: FloatingBoxHandle | null = null;
+  if (ui.floatingBox)
+    ui.button(controls, {
+      text: 'Floating box',
+      onClick: () => {
+        // One at a time: the button brings back the one that is there.
+        if (box) return box.restore();
+        box = ui.floatingBox(host, { title: 'New note', icon: 'notebook-pen', onClose: () => (box = null) });
+        ui.composer(box.body, { layout: 'card', submitIcon: 'arrow-up', placeholder: 'Write while you look at the page', onSubmit: () => box?.close() });
+        box.restore();
+      },
+    });
+  return () => {
+    box?.close();
+    orb.destroy();
+  };
 }

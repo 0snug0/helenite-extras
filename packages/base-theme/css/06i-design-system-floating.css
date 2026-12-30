@@ -4,6 +4,12 @@
 .hel-floating-host { position: relative; }
 .hel-floating { --hel-floating-at: 50; --hel-floating-tab-width: var(--size-4-12); --hel-floating-tab-height: var(--size-4-3); --hel-floating-tab-raised: var(--size-4-4); --hel-floating-inset: var(--size-4-4); --hel-floating-above: var(--size-4-6); position: absolute; inset: 0; z-index: var(--layer-cover); overflow: hidden; container: hel-floating / size; pointer-events: none; }
 .hel-floating > * { position: absolute; pointer-events: auto; }
+/* under the tabs: over the main area they stay in reach while the panel fills a narrow window, and a press there would drag the window */
+.workspace-split.mod-root > .hel-floating { inset-block-start: var(--header-height); }
+/* of two over one parent, the one last used; over a dialog when it was opened from one */
+.hel-floating.is-front { z-index: calc(var(--layer-cover) + 1); }
+.hel-floating.is-over-dialog { z-index: calc(var(--layer-modal) + 1); }
+.hel-floating button.hel-floating-button[hidden] { display: none; }
 .hel-floating button.hel-floating-button { inset-block-end: 0; left: clamp(var(--size-4-2), calc(var(--hel-floating-at) * 1cqw - var(--hel-floating-tab-width) / 2), calc(100cqw - var(--hel-floating-tab-width) - var(--size-4-2))); z-index: 2; box-sizing: border-box; display: flex; align-items: center; justify-content: center; width: var(--hel-floating-tab-width); height: var(--hel-floating-tab-height); min-width: 0; min-height: 0; margin: 0; padding: 0; overflow: hidden; border: var(--border-width) solid var(--background-modifier-border); border-block-end: 0; border-radius: var(--radius-m) var(--radius-m) 0 0; background-color: var(--background-secondary); box-shadow: var(--shadow-s); color: var(--text-muted); opacity: 1; cursor: pointer; transition: height 120ms ease; }
 .hel-floating button.hel-floating-button:hover { height: var(--hel-floating-tab-raised); background-color: var(--background-secondary); color: var(--text-normal); }
 .hel-floating button.hel-floating-button:focus-visible { height: var(--hel-floating-tab-raised); outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
@@ -58,6 +64,16 @@
 .hel-floating button.hel-floating-resize:hover { background: none; box-shadow: none; }
 .hel-floating-panel:hover > .hel-floating-resize::after, .hel-floating-resize:focus-visible::after { opacity: 1; }
 
+/* floating box (ui.floatingBox): the panel hanging from its top in the middle of the parent, as tall as what is in it until
+   it is resized. --hel-floating-lift holds one that grew inside the parent. Its tab stands right of the floating button's,
+   left of it where the edge ends (the clamp is 0 or the whole way over), and in the middle when there is none. */
+.hel-floating-box { --hel-floating-at: 50; --hel-floating-w: min(var(--hel-floating-width, 560px), calc(100cqw - 2 * var(--hel-floating-inset))); --hel-floating-most: calc(100cqh - var(--hel-floating-above) - var(--size-4-2)); top: max(var(--size-4-2), calc(var(--size-4-12) - var(--hel-floating-dy, 0px) - var(--hel-floating-lift, 0px))); bottom: auto; height: auto; max-height: var(--hel-floating-most); outline: none; }
+.hel-floating-box.is-sized { height: min(var(--hel-floating-height), var(--hel-floating-most)); }
+.hel-floating-box > .hel-floating-body { padding-block-start: var(--size-4-3); }
+.hel-floating button.hel-floating-tab { --hel-floating-w: var(--size-4-9); --hel-floating-next: calc(clamp(var(--size-4-2), calc(var(--hel-floating-at) * 1cqw - var(--hel-floating-tab-width) / 2), calc(100cqw - var(--hel-floating-tab-width) - var(--size-4-2))) + var(--hel-floating-tab-width) + var(--size-4-2)); left: calc(var(--hel-floating-next) - clamp(0px, calc((var(--hel-floating-next) + var(--hel-floating-w) + var(--size-4-2) - 100cqw) * 999), calc(var(--hel-floating-tab-width) + var(--hel-floating-w) + 2 * var(--size-4-2)))); width: var(--hel-floating-w); height: var(--size-4-5); color: var(--text-normal); }
+.hel-floating button.hel-floating-tab.is-alone { left: calc(50cqw - var(--hel-floating-w) / 2); }
+.hel-floating button.hel-floating-tab:is(:hover, :focus-visible) { height: var(--size-4-6); }
+
 .hel-floating-peek { --hel-floating-w: min(320px, calc(100cqw - var(--size-4-4))); inset-block-end: var(--hel-floating-above); left: clamp(var(--size-4-2), calc(var(--hel-floating-at) * 1cqw - var(--hel-floating-w) / 2), calc(100cqw - var(--size-4-2) - var(--hel-floating-w))); width: var(--hel-floating-w); max-height: calc(100cqh - var(--hel-floating-above) - var(--size-4-2)); overflow-y: auto; padding: var(--size-4-3); font-size: var(--font-ui-small); }
 .hel-floating-peek.is-clickable { cursor: pointer; }
 .hel-floating-peek-head { display: flex; align-items: center; gap: var(--size-4-2); min-width: 0; margin-block-end: var(--size-2-2); color: var(--text-muted); font-size: var(--font-ui-smaller); }
@@ -68,7 +84,7 @@
 
 /* a narrow parent: the panel takes its width and height, above the tab, and is not dragged */
 @container hel-floating (max-width: 480px) {
-  .hel-floating-panel { left: var(--size-4-2); right: var(--size-4-2); inset-block: var(--size-4-2) var(--hel-floating-above); width: auto; height: auto; }
+  .hel-floating-panel, .hel-floating-box.is-sized { left: var(--size-4-2); right: var(--size-4-2); inset-block: var(--size-4-2) var(--hel-floating-above); width: auto; height: auto; max-height: none; }
   .hel-floating-head { cursor: auto; }
   .hel-floating-resize, .hel-floating button.hel-floating-resize { display: none; }
 }
