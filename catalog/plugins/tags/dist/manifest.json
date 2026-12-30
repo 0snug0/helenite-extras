@@ -1,0 +1,11 @@
+{
+  "id": "tags",
+  "name": "Tags",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A side pane with your tags and their notes, tags you can click, and suggestions as you type #.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
