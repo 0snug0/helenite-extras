@@ -20,14 +20,36 @@ export interface Draft {
   anyone?: boolean;
 }
 
-export type DeployState = { screen: 'online' | 'providers' | 'new' } | { screen: 'agents'; provider: string } | { screen: 'secrets'; id: string } | { screen: 'check'; draft: Draft };
+/** Which database to move where. An agent fills in the first two. */
+export interface DbDraft {
+  app: string;
+  to: 'cloudflare' | 'supabase' | 'here' | 'shared';
+  /** The account or project at the host. */
+  place: string;
+}
+const TO = ['cloudflare', 'supabase', 'here', 'shared'];
+
+export type DbState = { screen: 'databases' } | { screen: 'move'; move?: DbDraft } | { screen: 'move-check'; move: DbDraft } | { screen: 'moving' | 'db-people'; app: string };
+export type DeployState = DbState | { screen: 'online' | 'providers' | 'new' } | { screen: 'agents'; provider: string } | { screen: 'secrets'; id: string } | { screen: 'check'; draft: Draft };
 
 const texts = (raw: unknown): Record<string, string> => Object.fromEntries(Object.entries(raw && typeof raw === 'object' ? raw : {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
+
+function databaseState(s: { screen?: unknown; app?: unknown; move?: any } | null): DbState | null {
+  const m = s?.move;
+  const move: DbDraft | null = m && typeof m.app === 'string' && m.app && TO.includes(m.to) ? { app: m.app, to: m.to, place: typeof m.place === 'string' ? m.place : '' } : null;
+  if (s?.screen === 'databases') return { screen: 'databases' };
+  if (s?.screen === 'move') return { screen: 'move', ...(move ? { move } : {}) };
+  if (s?.screen === 'move-check') return move ? { screen: 'move-check', move } : { screen: 'move' };
+  if ((s?.screen === 'moving' || s?.screen === 'db-people') && typeof s.app === 'string') return { screen: s.screen, app: s.app };
+  return null;
+}
 
 /** Saved state; anything unusable becomes the list. */
 export function parseState(raw: unknown): DeployState {
   const s = (raw && typeof raw === 'object' ? raw : {}) as { screen?: unknown; provider?: unknown; id?: unknown; draft?: any };
   const d = s.draft;
+  const db = databaseState(raw as any);
+  if (db) return db;
   if (s.screen === 'check' && d && [d.folder, d.provider].every((v) => typeof v === 'string' && v) && typeof d.project === 'string' && Array.isArray(d.others)) {
     return { screen: 'check', draft: { folder: d.folder, provider: d.provider, project: d.project, newProject: d.newProject === true, ...(typeof d.account === 'string' ? { account: d.account } : {}), ...(d.anyone === true ? { anyone: true } : {}), extra: texts(d.extra), others: d.others.filter((x: unknown) => typeof x === 'string') } };
   }

@@ -22,6 +22,8 @@ export interface DbApp {
   folder: string;
   /** It has a Worker of its own, with a sync that works offline. */
   own: boolean;
+  /** It uses `api.db`. */
+  database: boolean;
 }
 export interface AppState { app: DbApp; where: Where; info: Info | null; /** Why it could not be read. */ error?: string }
 
@@ -51,7 +53,8 @@ export interface DatabasesHost {
   hosts: DbHost[];
   state: State;
   database(id: string): AppDatabase | null;
-  changed(): void;
+  /** `now`: a move went on, and nothing else changed. */
+  changed(now?: 'moving'): void;
   sleep(ms: number): Promise<void>;
   mac?: string;
 }
@@ -77,6 +80,7 @@ export class Databases {
     return (this.o.mac ?? os.hostname().replace(/\.local$/, '').replace(/-/g, ' ')).slice(0, 40) || 'This Mac';
   }
 
+  /** The apps with a database: `api.db`, or one behind a Worker of their own. */
   apps(): DbApp[] {
     let names: string[] = [];
     try {
@@ -87,7 +91,7 @@ export class Databases {
       const dir = path.join(this.o.root, APPS, n);
       try {
         const fm = parse(splitFrontmatter(fs.readFileSync(path.join(dir, 'app.md'), 'utf8')).yaml ?? '');
-        if (fm?.['helenite-app'] === 1 && typeof fm.id === 'string' && fm.database === true) out.push({ id: fm.id, name: String(fm.name ?? fm.id), folder: `${APPS}/${n}`, own: hasWorker(dir) });
+        if (fm?.['helenite-app'] === 1 && typeof fm.id === 'string' && (fm.database === true || hasWorker(dir))) out.push({ id: fm.id, name: String(fm.name ?? fm.id), folder: `${APPS}/${n}`, own: hasWorker(dir), database: fm.database === true });
       } catch {
         // No app, or one Helenite says is damaged.
       }
@@ -105,19 +109,34 @@ export class Databases {
     return db;
   }
 
-  async list(): Promise<AppState[]> {
-    return Promise.all(this.apps().map(async (app): Promise<AppState> => {
-      try {
-        const db = this.db(app.id);
-        const where = await db('where').catch((e) => {
-          throw /no operation/i.test((e as Error).message) ? new Error('This Helenite cannot move databases yet. Update Helenite.') : e;
-        });
-        const info = where.at === 'hosted' && where.state !== 'ready' ? null : await db('info');
-        return { app, where, info };
-      } catch (e) {
-        return { app, where: { at: 'here', backup: null }, info: null, error: (e as Error).message };
-      }
-    }));
+  /** Where one app's database is. */
+  async look(app: DbApp): Promise<AppState> {
+    try {
+      const db = this.db(app.id);
+      const where = await db('where').catch((e) => {
+        throw /no operation/i.test((e as Error).message) ? new Error('This Helenite cannot move databases yet. Update Helenite.') : e;
+      });
+      await this.settle(app.id, where);
+      const info = where.at === 'hosted' && where.state !== 'ready' ? null : await db('info');
+      return { app, where, info };
+    } catch (e) {
+      return { app, where: { at: 'here', backup: null }, info: null, error: (e as Error).message };
+    }
+  }
+  list(): Promise<AppState[]> {
+    return Promise.all(this.apps().filter((a) => a.database).map((a) => this.look(a)));
+  }
+
+  /** Helenite says which database is used. The records follow, also when Helenite stopped right after a switch. */
+  private async settle(app: string, where: Where): Promise<void> {
+    if (this.moving(app)) return;
+    let changed = false;
+    for (const d of this.o.state.databases.filter((x) => x.app === app)) {
+      const used = where.at === 'hosted' && !!d.address && d.address === where.address;
+      const state = used ? 'live' : d.state === 'live' ? 'old' : d.state;
+      if (state !== d.state) (d.state = state), (changed = true);
+    }
+    if (changed) await this.o.state.save();
   }
 
   /** The record of the database an app uses, or of one it moved away from. */
@@ -189,11 +208,11 @@ export class Databases {
     if (this.moving(app.id)) throw new Error(`${app.name} is being moved already.`);
     const move = new Move({
       app, db: this.db(app.id), migrations: readMigrations(path.join(this.o.root, app.folder)), to, mac: this.mac,
-      saved: () => this.o.state.save(), changed: () => this.o.changed(), sleep: this.o.sleep,
+      saved: () => this.o.state.save(), changed: () => this.o.changed('moving'), sleep: this.o.sleep,
     });
     this.moves.set(app.id, { move, draft: d, from: plan.from });
     void move.run().then(async () => {
-      if (move.state !== 'done') return;
+      if (move.state !== 'done') return this.o.changed();
       const before = this.record(app.id);
       if (before && before !== to?.record) before.state = 'old';
       if (to) Object.assign(to.record, { state: 'live', at: Date.now() });
@@ -204,6 +223,13 @@ export class Databases {
     return move;
   }
 
+  /** What a move that stopped asked for, also after a restart. */
+  unfinished(app: string): MoveDraft | null {
+    const last = this.moves.get(app);
+    if (last?.move.state === 'failed') return last.draft;
+    const h = this.record(app, 'making');
+    return h && !this.moving(app) ? { app, to: h.host, place: h.project } : null;
+  }
   /** Deletes what a move that did not finish made. */
   async removeUnfinished(app: string): Promise<void> {
     const h = this.record(app, 'making');

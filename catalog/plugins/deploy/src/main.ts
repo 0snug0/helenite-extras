@@ -1,9 +1,14 @@
 // Deploy: puts an app or a site of this project online with the user's own cloud provider.
 import { FileSystemAdapter, getIcon, Plugin, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
+import { cloudflareDb } from './db/cloudflare';
+import { Databases } from './db/databases';
+import { appDatabase } from './db/helenite';
+import { supabaseDb } from './db/supabase';
 import { Deploys, type Secret } from './deploys';
 import { openDeploy, parseEmails, VIEW_DEPLOY } from './nav';
 import { providers } from './providers';
+import { supabase } from './providers/supabase';
 import { holds, notOurs, waitsForTakeOver } from './providers/cloudflare-made';
 import type { Online } from './providers/types';
 import { appServices, type Services } from './services';
@@ -22,6 +27,7 @@ function shapes(names: string[]): Record<string, unknown> {
 
 export default class DeployPlugin extends Plugin implements ViewHost {
   deploys: Deploys | null = null;
+  databases: Databases | null = null;
   broken = '';
   readonly trouble = new Map<string, string>();
   private services: Services = appServices(this.app);
@@ -32,6 +38,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     this.addCommand({ id: 'open', name: 'Show', icon: 'cloud-upload', callback: () => void openDeploy(this.app, { screen: 'online' }) });
     this.addCommand({ id: 'open-right', name: 'Show in right sidebar', icon: 'cloud-upload', callback: () => void openDeploy(this.app, { screen: 'online' }, true) });
     this.addCommand({ id: 'put-online', name: 'Put online', icon: 'plus', callback: () => void openDeploy(this.app, { screen: 'new' }) });
+    this.addCommand({ id: 'databases', name: 'Show databases', icon: 'database', callback: () => void openDeploy(this.app, { screen: 'databases' }) });
     this.app.workspace.onLayoutReady(() => void this.bringAllBack());
   }
 
@@ -40,9 +47,13 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     const root = adapter instanceof FileSystemAdapter ? adapter.getBasePath() : ((adapter as any).basePath ?? '');
     try {
       this.deploys = new Deploys({ root, configDir, providers: providers(this.services), icons: shapes, flush: () => this.flush(), changed: () => this.changed() });
+      this.databases = new Databases({
+        root, hosts: [cloudflareDb, supabaseDb(supabase(this.services), this.services)], state: this.deploys.state, database: appDatabase, sleep: this.services.sleep,
+        changed: (now) => this.eachView((v) => v.databaseChanged(now === 'moving')),
+      });
       this.broken = '';
     } catch (e) {
-      this.deploys = null;
+      this.deploys = this.databases = null;
       this.broken = (e as Error).message;
     }
   }
@@ -53,7 +64,10 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   }
 
   private changed(): void {
-    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_DEPLOY)) if (leaf.view instanceof DeployView) leaf.view.changed();
+    this.eachView((v) => v.changed());
+  }
+  private eachView(run: (v: DeployView) => void): void {
+    for (const leaf of this.app.workspace.getLeavesOfType(VIEW_DEPLOY)) if (leaf.view instanceof DeployView) run(leaf.view);
   }
 
   openUrl(url: string): void {

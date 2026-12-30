@@ -74,6 +74,16 @@ A website or docs project (`create-helenite --template app-site` or `app-docs`) 
 
 The **Deploy** plugin puts an app or a site online with your own Firebase, Cloudflare, or Supabase with Netlify or AWS account instead of Helenite's servers. Netlify or AWS Amplify alone is enough for a site. A folder with its own server (a `Dockerfile`) runs on your own Google Cloud Run, which needs a billing account and can cost money; it gets no notes. An app with its own Cloudflare Worker (a `wrangler.jsonc`) goes online with its database, file storage and secrets, and Deploy can take over one that is online already; that app decides itself who can open it. Cloudflare can use your own domain, and people sign in there with a code sent by email. With Firebase and Supabase they sign in with Google. Only the people you name can open any other app, and what they change comes back into your notes. Add it from [Community plugins](/build/community-hub#install-something), then run the command **Deploy: Put online**. Its [README](https://github.com/0snug0/helenite-extras/blob/main/catalog/plugins/deploy/README.md) says what is sent and what can cost money.
 
+### Move an app's database to your account
+
+An app with its own database keeps it on your Mac. To use it on a second Mac or share it with a few people, run **Deploy: Show databases** and press Move on the app's row. It goes to your Cloudflare or Supabase account, and comes back the same way.
+
+- **Check** shows the cost and the free limits before anything is made.
+- Every row is compared before the app switches. If something fails, the app keeps the database it had.
+- The old database is kept as a backup until you remove it.
+- A hosted database needs the network to save. Without it you see the last copy.
+- **Who can use it** makes a code for each person or device, and shuts one out again.
+
 ## What is uploaded
 
 - The app's own files.

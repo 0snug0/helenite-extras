@@ -43,5 +43,7 @@ jobs:
         run: pnpm --filter @helenite/deploy test:worker
       - name: Test Deploy's row security in Supabase's local stack
         run: pnpm --filter @helenite/deploy test:supabase
+      - name: Deploy's databases in Supabase's runtime
+        run: pnpm --filter @helenite/deploy test:supabase-db
       - name: Pack the release artifact
         run: node scripts/release-artifact.mjs --version 0.0.0-ci

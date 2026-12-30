@@ -21,6 +21,28 @@ It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Net
 
 Then add the app's address to the ones Firebase signs people in on: the list names it and links to the settings page. This is needed once for each app, and Firebase's tool cannot do it. The reminder goes at the next Update.
 
+## Move an app's database
+
+An app with a database of its own (`database: true`) keeps it in a file on your Mac. The **Databases** tab moves it to your own **Cloudflare** or **Supabase** account, so a second Mac or a few people can use it, and back. The app itself does not change.
+
+1. On **Databases**, press Move on the app's row. Or ask an agent to: it fills in the form, and you press the buttons.
+2. Pick where to, and the account (Cloudflare) or project (Supabase).
+3. **Check** says what it costs and the free limits, what is made, how many rows are sent and what changes. It makes nothing.
+4. **Move** makes the database, runs the app's migrations, checks that a stranger is refused, copies the rows, compares every value and only then switches the app. Until that last step the app has the database it had, also after an error, **Stop** or a crash. The old database is kept as a backup until you remove it.
+
+| | Cloudflare | Supabase |
+| --- | --- | --- |
+| What is made | A D1 database and a Worker, `helenite-<app id>` | A schema in the project's Postgres and an Edge Function, `helenite-<app id>` |
+| Needs | Wrangler, signed in. No token, no Zero Trust | The Supabase tool (version 3), signed in |
+| Free | 500 MB a database, 100,000 rows written a day | 500 MB and two active projects; a project pauses after a week with little use |
+
+- **The network.** A hosted database needs it to save. Without it you see the last copy.
+- **Who can use it** gives each person or device a code of its own, shown once, and shuts one out at once. Everyone let in can read and change all of the app's data. The key is in your keychain, and never in the project. The host keeps only its fingerprint.
+- **Tables.** The Mac that moved the database updates them. Open the app there first after an update with new migrations.
+- **Not here.** An app with its own Worker keeps its own sync. Firebase is not offered: its Postgres costs money after a trial, and Firestore cannot run these queries.
+
+How the parts talk to each other is in [app-database-hosts.md](https://github.com/0snug0/helenite-extras/blob/main/docs/dev/app-database-hosts.md).
+
 ## Put a server on Google Cloud Run
 
 A folder in `Apps/` with a `Dockerfile` is a server. Cloud Run builds it from that file and runs it. It gets no notes. Your server has to listen on the port in `PORT` (8080).
