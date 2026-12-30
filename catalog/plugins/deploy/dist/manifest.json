@@ -1,0 +1,42 @@
+{
+  "id": "deploy",
+  "name": "Deploy",
+  "version": "0.3.0",
+  "minAppVersion": "1.4.0",
+  "description": "Puts an app, a site or a server online with the cloud provider you already use, for only the people you name. One list shows what is online, who can open it and what needs an update.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": {
+    "version": "^0.1.0",
+    "accounts": {
+      "main": "accounts.js",
+      "accountTypes": [
+        {
+          "type": "cloudflare",
+          "name": "Cloudflare",
+          "hosts": [
+            "https://api.cloudflare.com"
+          ],
+          "secrets": [
+            "TOKEN"
+          ],
+          "capabilities": [
+            {
+              "id": "apps.manage",
+              "label": "Set who can open your online apps, and reach their notes",
+              "risk": "high"
+            }
+          ],
+          "methods": {
+            "account": "apps.manage",
+            "request": "apps.manage"
+          }
+        }
+      ]
+    }
+  },
+  "permissions": [
+    "shell"
+  ]
+}
