@@ -10,3 +10,9 @@ test('the state an agent opens the form with is kept, and anything else becomes 
   expect(parseState({ screen: 'databases' })).toEqual({ screen: 'databases' });
   expect(parseState(null)).toEqual({ screen: 'online' });
 });
+
+test('the form is opened with an app picked', () => {
+  expect(parseState({ screen: 'new', folder: 'Apps/Media' })).toEqual({ screen: 'new', folder: 'Apps/Media' });
+  expect(parseState({ screen: 'new', folder: 3 })).toEqual({ screen: 'new' });
+  expect(parseState({ screen: 'online', folder: 'Apps/Media' })).toEqual({ screen: 'online' });
+});

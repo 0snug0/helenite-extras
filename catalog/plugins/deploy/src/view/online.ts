@@ -1,5 +1,6 @@
 // The list of what is online.
 import { ui, type MenuItemSpec } from 'helenite';
+import { ago } from '../ago';
 import type { Status } from '../deploys';
 import { waitsForTakeOver } from '../providers/cloudflare-made';
 import type { Online } from '../providers/types';
@@ -18,18 +19,6 @@ export function peopleText(o: Online): string {
   if (!o.people) return 'Anyone';
   if (o.people.length === 1 && o.people[0] === o.account.toLowerCase()) return 'Only me';
   return o.people.length === 1 ? '1 person' : `${o.people.length} people`;
-}
-
-/** "2 hours ago"; a date after a week. */
-export function ago(at: number, now = Date.now()): string {
-  const min = Math.floor((now - at) / 60_000);
-  if (min < 1) return 'just now';
-  const say = (n: number, what: string) => `${n} ${what}${n === 1 ? '' : 's'} ago`;
-  if (min < 60) return say(min, 'minute');
-  if (min < 24 * 60) return say(Math.floor(min / 60), 'hour');
-  if (min < 7 * 24 * 60) return say(Math.floor(min / (24 * 60)), 'day');
-  const d = new Date(at);
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(d.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
 }
 
 function statusText(o: Online, status: Status): string {

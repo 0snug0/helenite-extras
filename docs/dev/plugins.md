@@ -137,6 +137,45 @@ this.register(inbox.publish({
 - Apps publish through the app host, as publisher `app:<id>`, with the kinds their app manifest declares (`inbox: { kinds }`); see [vault-apps.md](./vault-apps.md).
 - The user can mute a publisher in the Agent inbox settings. Its items then leave the Inbox pane and the rail peek; a mount with a filter still shows them.
 
+## Fixing a failed command
+
+A ticket in the Work queue can hold a command that the user runs there. When one fails, the queue gives what it printed to every enabled plugin with a `runFix` method. It shows the first answer above the output, as one sentence with one button. Answer when the output asks for something your plugin can do. The Deploy plugin does, for errors that say to press **Update** on one of the project's apps.
+
+```ts
+interface RunFix {
+  id: string;                       // the same fix gets the same id
+  text: string;                     // one sentence, shown as plain text
+  action?: {                        // left out: the queue offers Ask an agent
+    label: string;
+    leaves?: boolean;               // it opens something: the ticket's dialog closes first
+    run(step: (text: string) => void): Promise<void>; // `step` shows progress; reject with why
+  };
+  done?: string;                    // said after `run` resolves, such as "Media is updated."
+  failed?: { label: string; run(): Promise<void> }; // the button after `run` rejects
+}
+
+class MyPlugin extends Plugin {
+  async runFix(output: string, about: { command: string }): Promise<RunFix | null> {
+    if (!output.includes('press Update on Media in My plugin')) return null;
+    return {
+      id: 'update:media',
+      text: 'This command needs Media updated first.',
+      action: { label: 'Update Media', run: (step) => this.update('media', step) },
+      done: 'Media is updated.',
+    };
+  }
+}
+```
+
+- `output` is plain text: the last 200 lines, with wrapped lines joined and no colour codes. `about.command` is the command that failed.
+- **Never save, log or send the output.** It can hold passwords.
+- Return `null` for anything you do not know. A plugin that throws, or takes more than 3 seconds, counts as no answer. So look at what you have, and do not ask the network.
+- Check what is really there, and do not repeat what the output says: the app may be up to date already, or not be yours.
+- Nothing runs by itself. `action.run` and `failed.run` are called only when the user clicks their button, which can be long after you answered: look again before you change anything. The command runs again only on the user's own click too.
+- `text`, `done`, each step and the reason of a rejection are shown as plain text, not as markdown or HTML.
+- With `leaves`, no progress and no `done` are shown, and a rejection becomes a notice. The `failed` button always closes the dialog first.
+- When a fix with a `done` worked and the command then fails with a fix of the same `id`, the queue does not offer it again. It says so, and offers Ask an agent. Give an answer such as "it is up to date already" the same `id` as the update.
+
 ## Back and Forward
 
 **Required.** Every view a plugin registers must work with the Back and Forward buttons at the top of its tab. Helenite records a tab's history from view states: whatever the user would call "another screen" (a tab inside the view, an opened item, a wizard step) belongs in `getState` / `setState`, and the view moves there by asking its leaf. Drawing the new screen straight from a click handler leaves Back doing nothing.

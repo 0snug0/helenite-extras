@@ -452,6 +452,33 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "fixing-a-failed-command",
+				"title": "Fixing a failed command",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "A ticket in the Work queue can hold a command that the user runs there. When one fails, the queue gives what it printed to every enabled plugin with a `runFix` method. It shows the first answer above the output, as one sentence with one button. Answer when the output asks for something your plugin can do. The Deploy plugin does, for errors that say to press **Update** on one of the project's apps."
+					},
+					{
+						"code": "interface RunFix {\n  id: string;                       // the same fix gets the same id\n  text: string;                     // one sentence, shown as plain text\n  action?: {                        // left out: the queue offers Ask an agent\n    label: string;\n    leaves?: boolean;               // it opens something: the ticket's dialog closes first\n    run(step: (text: string) => void): Promise<void>; // `step` shows progress; reject with why\n  };\n  done?: string;                    // said after `run` resolves, such as \"Media is updated.\"\n  failed?: { label: string; run(): Promise<void> }; // the button after `run` rejects\n}\n\nclass MyPlugin extends Plugin {\n  async runFix(output: string, about: { command: string }): Promise<RunFix | null> {\n    if (!output.includes('press Update on Media in My plugin')) return null;\n    return {\n      id: 'update:media',\n      text: 'This command needs Media updated first.',\n      action: { label: 'Update Media', run: (step) => this.update('media', step) },\n      done: 'Media is updated.',\n    };\n  }\n}",
+						"lang": "ts"
+					},
+					{
+						"list": [
+							"`output` is plain text: the last 200 lines, with wrapped lines joined and no colour codes. `about.command` is the command that failed.",
+							"**Never save, log or send the output.** It can hold passwords.",
+							"Return `null` for anything you do not know. A plugin that throws, or takes more than 3 seconds, counts as no answer. So look at what you have, and do not ask the network.",
+							"Check what is really there, and do not repeat what the output says: the app may be up to date already, or not be yours.",
+							"Nothing runs by itself. `action.run` and `failed.run` are called only when the user clicks their button, which can be long after you answered: look again before you change anything. The command runs again only on the user's own click too.",
+							"`text`, `done`, each step and the reason of a rejection are shown as plain text, not as markdown or HTML.",
+							"With `leaves`, no progress and no `done` are shown, and a rejection becomes a notice. The `failed` button always closes the dialog first.",
+							"When a fix with a `done` worked and the command then fails with a fix of the same `id`, the queue does not offer it again. It says so, and offers Ask an agent. Give an answer such as \"it is up to date already\" the same `id` as the update."
+						]
+					}
+				],
+				"links": []
+			},
+			{
 				"id": "back-and-forward",
 				"title": "Back and Forward",
 				"level": 2,

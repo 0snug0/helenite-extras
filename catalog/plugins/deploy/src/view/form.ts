@@ -21,6 +21,14 @@ export class FormScreen {
   /** The account was filled in as the only one, not picked. */
   private only = false;
 
+  /** Picks what to put online. The rest stays as it was filled in, but people named for one app are not named for the next. */
+  choose(folder: string): void {
+    if (folder === this.draft.folder) return;
+    Object.assign(this.draft, { folder, others: [], anyone: false });
+    this.named = false;
+    this.typed = null;
+  }
+
   draw(body: HTMLElement, s: Screen): void {
     const d = this.draft;
     const all = s.deploys.sources();
@@ -38,12 +46,7 @@ export class FormScreen {
       drop.el.dataset.deployFocus = label;
       return (m: string) => (row.setDesc(m), row.descEl.addClass('mod-warning'), drop.el.focus());
     };
-    pick('What', source.kind === 'worker' ? 'An app with its own Cloudflare Worker (wrangler.jsonc)' : source.kind === 'server' ? 'A folder with its own server (Dockerfile)' : 'An app or a site of this project', all.map((x) => ({ value: x.folder, text: x.name })), source.folder, (v) => {
-      // People named for one app are not named for the next.
-      Object.assign(d, { folder: v, others: [], anyone: false });
-      this.named = false;
-      this.typed = null;
-    });
+    pick('What', source.kind === 'worker' ? 'An app with its own Cloudflare Worker (wrangler.jsonc)' : source.kind === 'server' ? 'A folder with its own server (Dockerfile)' : 'An app or a site of this project', all.map((x) => ({ value: x.folder, text: x.name })), source.folder, (v) => this.choose(v));
 
     const state = providerState(s, provider.id, source.kind);
     const ready = state.state === 'ready' && state.value.state === 'ready' ? state.value : null;
