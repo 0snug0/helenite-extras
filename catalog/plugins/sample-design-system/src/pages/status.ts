@@ -50,9 +50,10 @@ export function drawStatus(el: HTMLElement): void {
   if (ui.qrCode) ui.qrCode(row('QR code'), { text: 'https://helenite.app', label: 'Open helenite.app on your phone' });
 
   const readings = ui.settings.section(el, 'Meters');
-  const inline = new ui.settings.row(readings).setName('Inline').controlEl;
-  ui.meter(inline, { label: 'Storage', value: 30, text: '30%', tone: 'success' });
-  ui.meter(inline, { label: 'Quota', value: 75, text: '75%', tone: 'warning' });
+  // One to a row, so that they fit in a narrow pane.
+  const inline = (name: string) => new ui.settings.row(readings).setName(name).controlEl;
+  ui.meter(inline('Inline'), { label: 'Storage', value: 30, text: '30%', tone: 'success' });
+  ui.meter(inline('Inline, nearly full'), { label: 'Quota', value: 75, text: '75%', tone: 'warning' });
   ui.meter(readings, { layout: 'stacked', label: 'Monthly budget', value: 96, text: '$48 of $50', sub: 'resets in 3 days', tone: 'danger' });
 
   const added = [2, 5, 3, 0, 6, 8, 4, 7, 1, 9].map((value, i) => ({ day: `Nov ${i + 12}`, value }));
