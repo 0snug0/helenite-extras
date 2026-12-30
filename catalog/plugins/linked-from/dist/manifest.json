@@ -1,0 +1,11 @@
+{
+  "id": "linked-from",
+  "name": "Linked from",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A side pane with the tickets, notes and agent sessions that point at the note you have open.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
