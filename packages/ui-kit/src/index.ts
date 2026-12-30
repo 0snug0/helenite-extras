@@ -12,7 +12,7 @@ export {
   STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, drawer, floatingButton, FLOATING_PANEL_SIZE, FORMATS,
   button, splitButton, joinMenu, segmented, projectFilter, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid,
   field, textInput, searchInput, slider, sliderFill, sliderValue, toggle, dropdown, selectMenu, tabs, toolbar, callout, hero, card, disclosure, checkList, choiceList, listRow, listGroup,
-  popover, toc, breadcrumbs, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, diff, meter, barChart, chat, omnibox, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
+  popover, peek, toc, breadcrumbs, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, diff, meter, barChart, chat, omnibox, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
   installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, tooltipContent, TOOLTIP_DELAY,
 } from "@helenite/ui";
 export type {
@@ -25,6 +25,6 @@ export type {
   KeyValueRow, CodeBlockOptions, DiffLine, DiffLineAction, DiffLineKind, DiffOptions, DiffPlace, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, MenuRenderer, DrawnFields,
   ActionId, PaneHeaderAction, ListDensity, Pane, PaneRegion, PaneOptions, PaneWatch,
   Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle,
-  AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle,
+  AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle,
   TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, TooltipRect, TooltipInstallOptions, TooltipContent,
 } from "@helenite/ui";

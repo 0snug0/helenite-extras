@@ -48,6 +48,7 @@ Open Settings, **Design system**. It draws every part, live in the current theme
 | Cards moved between columns (a kanban board) | `ui.board` |
 | A banner or inline message | `ui.callout` |
 | A small panel at a button or a caret, without blocking the page | `ui.popover` |
+| More of a card or tile than fits, on a rest of the pointer, over its neighbours | `ui.peek` |
 | A table of contents beside a long page, or ticks beside a narrow one; a sidebar of pages in groups that fold | `ui.toc` (`group: true` for a group row) |
 | Where a page sits among its parents, on one line | `ui.breadcrumbs` |
 | Comments and replies, with event lines between them | `ui.thread`, a `ui.card` per comment; `ui.threadText` for its text |

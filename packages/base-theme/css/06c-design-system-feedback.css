@@ -38,6 +38,19 @@
 .hel-popover-footer { display: flex; flex: none; align-items: center; gap: var(--size-4-2); padding: var(--size-4-2) var(--size-4-4); border-top: 1px solid var(--background-modifier-border); background: var(--background-primary-alt); }
 .hel-popover-footer:empty { display: none; }
 
+/* peek (ui.peek): a popover opened by a rest of the pointer. Grown, it lies over its anchor and draws nothing of its own
+   but the shadow; a card in it scrolls in its body, so its title and footer stay. */
+.hel-peek { overscroll-behavior: contain; animation: hel-peek-in 0.12s ease-out; }
+.hel-peek.is-carried { visibility: hidden; pointer-events: none; }
+.hel-peek.is-grow { max-width: none; border: 0; overflow: visible; box-shadow: var(--shadow-l); font-size: inherit; line-height: inherit; }
+.hel-peek.is-grow > .hel-popover-body { gap: 0; padding: 0; border-radius: inherit; corner-shape: inherit; }
+.hel-peek.is-grow > .hel-popover-body:has(> .hel-card) { overflow: visible; }
+.hel-peek.is-grow > .hel-popover-body > .hel-card { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.hel-peek.is-grow > .hel-popover-body > .hel-card > * { flex: none; }
+.hel-peek.is-grow > .hel-popover-body > .hel-card > .hel-card-body { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+@keyframes hel-peek-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .hel-peek { animation: none; } }
+
 /* key-value list (Finesse-style, from the tokens; Finesse has none): a muted key column and the value in normal text, rows split by a hairline.
    The rows share the list's two columns (subgrid), so the values line up. A list value keeps its bullets off and stacks with a small gap. */
 .hel-kv { display: grid; grid-template-columns: fit-content(40%) minmax(0, 1fr); column-gap: var(--size-4-4); margin: 0 0 var(--size-4-3); font-size: var(--font-ui-small); line-height: var(--line-height-tight); }

@@ -41,6 +41,7 @@ A tooltip shows only when it says something the screen does not, and never two a
 | A short figure or mark, such as `2 / 5` | Tooltip: what it means | 0.5 s |
 | Words already on screen in full | Nothing | |
 | Details that are nowhere on screen, such as a date | Put them in the row, or in a peek | |
+| More of the same thing, such as all the tasks of a card that lists three | `ui.peek`: it grows in place, and never moves its neighbours | 1 s |
 | Something you must know before you act | Text on the screen, never a hover | |
 
 Both tooltips enforce two of these: a label whose words can all be read in its element shows nothing (or the cut text in full, under the cut part), and the `title` of everything around the pointer is held aside until it leaves.

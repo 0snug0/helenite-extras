@@ -9,7 +9,7 @@ declare module 'helenite' {
   export const ui: typeof heleniteModule.ui;
   /** What waits on the user: mount it cut down to your own items, or publish your own kinds of item to it. */
   export const inbox: typeof heleniteModule.inbox;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
@@ -23,6 +23,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { onlyHere } from 'helenite/internal/obsidian-api/src/ui/design/only-here';
   import { saves } from 'helenite/internal/obsidian-api/src/ui/design/saves';
   import { popover } from 'helenite/internal/obsidian-api/src/ui/design/popover';
+  import { peek } from 'helenite/internal/obsidian-api/src/ui/design/peek';
   import { drawer } from 'helenite/internal/obsidian-api/src/ui/design/drawer';
   import { floatingButton } from 'helenite/internal/obsidian-api/src/ui/design/floating';
   import { notice } from 'helenite/internal/obsidian-api/src/ui/design/notice';
@@ -31,7 +32,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { scopeBar } from 'helenite/internal/obsidian-api/src/ui/scope-bar';
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
   import { inbox } from 'helenite/internal/obsidian-api/src/inbox';
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, } from 'helenite/internal/ui/src/index';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, } from 'helenite/internal/ui/src/index';
   export type { ConfirmOptions, PromptOptions, ChooseOptions, FormOptions } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   export type { DialogOptions, DialogAction, DialogContext, DialogSidePanel } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   export type { MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -77,6 +78,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       card: typeof card;
       disclosure: typeof disclosure;
       popover: typeof popover;
+      peek: typeof peek;
       toc: typeof toc;
       checkList: typeof checkList;
       choiceList: typeof choiceList;
@@ -179,6 +181,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           card: typeof card;
           disclosure: typeof disclosure;
           popover: typeof popover;
+          peek: typeof peek;
           toc: typeof toc;
           checkList: typeof checkList;
           choiceList: typeof choiceList;
@@ -295,6 +298,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { HeroOptions, HeroHandle } from "helenite/internal/ui/src/hero";
   export type { CalloutOptions, CalloutHandle, CalloutTone } from "helenite/internal/ui/src/callout";
   export { popover } from "helenite/internal/ui/src/popover";
+  export { peek } from "helenite/internal/ui/src/peek";
+  export type { PeekOptions, PeekHandle } from "helenite/internal/ui/src/peek";
   export { toc } from "helenite/internal/ui/src/toc";
   export type { TocItem, TocVariant, TocOptions, TocHandle } from "helenite/internal/ui/src/toc";
   export { breadcrumbs } from "helenite/internal/ui/src/breadcrumbs";
@@ -1019,12 +1024,91 @@ declare module 'helenite/internal/ui/src/popover' {
       update(): void;
       close(): void;
   }
+  /** The space kept between the popover and the window's edges, and between it and its anchor. */
+  export const MARGIN = 8;
+  /** Whether a popover (or a peek, which is one) is open in `doc`. */
+  export const popoverIn: (doc: Document) => boolean;
+  export type PopoverPlacer = (el: HTMLElement, at: Box | null, side: "bottom" | "top", win: Window) => void;
+  /** What `ui.peek` adds to a popover. Not part of the public options. */
+  export interface PanelOptions extends PopoverOptions {
+      /** How it is placed. Default: under its anchor, or above it. */
+      place?: PopoverPlacer;
+      /** It belongs to its element anchor: it closes when the anchor leaves the page, is hidden, or is scrolled away. */
+      bound?: boolean;
+  }
+  export interface PanelHandle extends PopoverHandle {
+      /** The anchor was drawn again: go on at the new one. Placed on the next `update()`. */
+      setAnchor(el: Element): void;
+      /** `keep` leaves the element in the page, for its caller to remove. */
+      close(o?: {
+          keep?: boolean;
+      }): void;
+  }
   /**
    * A floating panel at an anchor (an element, a point or a caret's rectangle) with a title, a body and a footer. It stays
    * inside the window, flipping above the anchor or to its other edge when it has to, and closes on Escape or a click
    * outside it, giving focus back. `null` centers it. One is open at a time.
    */
   export function popover(at: PopoverAnchor | null, o?: PopoverOptions): PopoverHandle;
+  /** The panel under `popover` and `peek`: drawing, placing and closing it, one per document. */
+  export function panel(at: PopoverAnchor | null, o?: PanelOptions): PanelHandle;
+  export interface Box {
+      left: number;
+      right: number;
+      top: number;
+      bottom: number;
+  }
+}
+
+declare module 'helenite/internal/ui/src/peek' {
+  import { type PopoverCloseReason } from "helenite/internal/ui/src/popover";
+  /** How long the pointer rests on the anchor before the peek opens, and how long it may be away before it closes, in ms. */
+  export const PEEK_WAIT = 1000;
+  export const PEEK_LEAVE = 250;
+  export interface PeekOptions {
+      /** Draws the content: for `grow`, the anchor again with more in it. Called each time it opens, and by `update()`. */
+      draw: (body: HTMLElement) => void;
+      /** `grow` (default) lies over the anchor, at the same place and width; `beside` opens under it, or above it. */
+      mode?: "grow" | "beside";
+      /** How long the pointer rests before it opens, in ms. Default 1000. */
+      wait?: number;
+      /** The accessible name. A `beside` peek shows it as its title. */
+      label: string;
+      /** The width in px of a `beside` peek. Default `--hel-popover-width` (320px). */
+      width?: number;
+      /**
+       * Names what the anchor shows, in a view that draws itself again: a peek of the same `id` stays open on the new
+       * anchor with its content drawn again. Without it a redraw closes the peek.
+       */
+      id?: string;
+      /** A selector for things in the anchor with a hover of their own, which wins. Buttons, links and form controls always do. */
+      except?: string;
+      /** Elements in the anchor that open it at once on a click or Enter: how the keyboard reaches it. */
+      triggers?: HTMLElement[];
+      /** A selector for what takes the focus when Enter opened it. Default: the first control. */
+      focus?: string;
+      onOpen?: (el: HTMLElement) => void;
+      onClose?: (reason: PopoverCloseReason) => void;
+  }
+  export interface PeekHandle {
+      isOpen(): boolean;
+      /** Opens it now. `focus` moves the focus into it. */
+      open(o?: {
+          focus?: boolean;
+      }): void;
+      /** Closes it; it does not open again until the pointer has left the anchor. */
+      close(): void;
+      /** Draws the content again, keeping the scroll position and the focus. */
+      update(): void;
+      /** Closes it and takes the listeners off the anchor. */
+      destroy(): void;
+  }
+  /**
+   * More of the same thing: rest on `anchor` and it grows in place (or opens beside it), over its neighbours, which never
+   * move. It closes when the pointer has left, on Escape, when the anchor is scrolled and when a drag starts. A
+   * `ui.popover` with a rest before it: one of the two is open at a time.
+   */
+  export function peek(anchor: HTMLElement, o: PeekOptions): PeekHandle;
 }
 
 declare module 'helenite/internal/ui/src/toc' {
@@ -3195,6 +3279,12 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/popover' {
    * under it. The scope's parent is the one below, so hotkeys behave as they did.
    */
   export function popover(at: PopoverAnchor | null, o?: PopoverOptions): PopoverHandle;
+}
+
+declare module 'helenite/internal/obsidian-api/src/ui/design/peek' {
+  import type { PeekHandle, PeekOptions } from 'helenite/internal/ui/src/index';
+  /** `ui.peek`: the design-system part with a key scope while it is open, as `ui.popover` has. */
+  export function peek(anchor: HTMLElement, o: PeekOptions): PeekHandle;
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/design/drawer' {

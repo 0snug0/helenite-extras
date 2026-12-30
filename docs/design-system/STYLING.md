@@ -289,6 +289,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-popover-body` | The popover's content; scrolls when the popover is capped. |
 | `hel-popover-quote` | The `<blockquote>` of the `quote` option: muted text as written behind a hairline rail, scrolling past `--hel-popover-quote-max-height`. |
 | `hel-popover-footer` | The footer slot (`PopoverHandle.footer`): a strip under the body with a hairline above and a wash. Hidden while empty. |
+| `hel-peek` | `ui.peek`: also a `hel-popover`, faded in (not under reduced motion). `is-grow` lies over its anchor at the anchor's width, with no border or padding of its own and `--shadow-l` around it; the body of a `hel-card` in it scrolls. `is-beside` looks like any popover. `is-carried` hides it while its anchor is dragged. |
 
 ### Floating button
 
