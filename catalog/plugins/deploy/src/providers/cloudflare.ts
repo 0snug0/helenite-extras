@@ -8,6 +8,7 @@ import { checkDomain, domainError } from './cloudflare-domain';
 import { CloudflareSession, oneTimePin, team } from './cloudflare-session';
 import { skillText, SKILL_PATH } from './cloudflare-skill';
 import { signedIn, TOOL } from './cloudflare-tool';
+import { cloudflareWorker } from './cloudflare-worker-app';
 import { slugId } from './slug';
 import type { Plan, Provider, ToolState } from './types';
 
@@ -29,10 +30,11 @@ export function cloudflare(services: Services): Provider {
     return (who?.accounts ?? []).filter((a) => all.some((t) => t.identity === a.id));
   };
 
-  return {
+  const self: Provider = {
     id: 'cloudflare',
     name: 'Cloudflare',
-    kinds: ['app', 'site'],
+    kinds: ['app', 'site', 'worker'],
+    for: (kind) => (kind === 'worker' ? ownWorker : undefined),
     install: 'npm install -g wrangler',
     signIn: `${TOOL} login`,
     script,
@@ -115,4 +117,6 @@ export function cloudflare(services: Services): Provider {
       skill: { path: SKILL_PATH, text: skillText },
     },
   };
+  const ownWorker = cloudflareWorker({ id: self.id, name: self.name, install: self.install, signIn: self.signIn, script, pages: self.pages });
+  return self;
 }

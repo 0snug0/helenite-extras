@@ -1,9 +1,10 @@
 // Deploy: puts an app or a site of this project online with the user's own cloud provider.
 import { FileSystemAdapter, getIcon, Plugin, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
-import { Deploys } from './deploys';
+import { Deploys, type Secret } from './deploys';
 import { openDeploy, parseEmails, VIEW_DEPLOY } from './nav';
 import { providers } from './providers';
+import { holds, notOurs, waitsForTakeOver } from './providers/cloudflare-made';
 import type { Online } from './providers/types';
 import { appServices, type Services } from './services';
 import type { Brought } from './sync';
@@ -144,7 +145,55 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     });
   }
 
+  async changeSecret(o: Online, secret: Secret): Promise<boolean> {
+    let value = '';
+    const saved = await ui.dialog<true>(this.app, {
+      title: `${secret.set ? 'Change' : 'Set'} ${secret.name}`,
+      render: (body, ctx) => {
+        const f = ui.field(body, { label: secret.set ? 'New value' : 'Value', hint: secret.description, fill: true });
+        ui.textInput(f.control, { secret: true, onInput: (v) => ((value = v), ctx.setError(null)), onEnter: () => ctx.button('save')?.el.click() });
+      },
+      actions: [{ id: 'save', text: 'Save', variant: 'primary', onClick: async (ctx) => {
+        await this.deploys!.setSecret(o, secret.name, value.trim());
+        ctx.close(true);
+      } }],
+    });
+    return saved === true;
+  }
+
+  clearSecret(o: Online, secret: Secret): Promise<boolean> {
+    return ui.confirm(this.app, {
+      title: `Clear ${secret.name}?`,
+      message: `${o.source.name} stops having it at once.`,
+      action: 'Clear',
+      danger: true,
+      onConfirm: () => this.deploys!.setSecret(o, secret.name, null),
+    });
+  }
+
+  /** An app with its own Worker: its data always stays, and a Worker this plugin never replaced does too. */
+  private async removeWorker(o: Online): Promise<void> {
+    const provider = this.deploys!.provider(o.provider, o.source.kind);
+    const left = notOurs(o) ? holds(o).filter((h) => h.made).map((h) => `the ${h.what} ${h.name}`) : provider.leaves(o);
+    const stay = left.length ? ` In ${provider.name}, ${new Intl.ListFormat('en').format(left)} stay${left.length === 1 ? 's' : ''}, with everything in ${left.length === 1 ? 'it' : 'them'}.` : '';
+    await ui.confirm(this.app, {
+      title: notOurs(o) ? `Take ${o.source.name} off this list?` : `Take ${o.source.name} offline?`,
+      message: waitsForTakeOver(o)
+        ? `Deploy did not take over ${o.id}. It stays online as it is.${stay}`
+        : notOurs(o)
+          ? `Deploy has not put it online.${stay}`
+          : `The Worker ${o.id} and its secrets are deleted. ${o.url ? `${o.url} stops working for good, and so does everything that uses it.` : 'Everything that uses it stops working.'} The app in this project stays.${stay}`,
+      action: 'Remove',
+      danger: !notOurs(o),
+      onConfirm: async () => {
+        await this.deploys!.remove(o);
+        this.trouble.delete(o.id);
+      },
+    });
+  }
+
   async remove(o: Online): Promise<void> {
+    if (o.source.kind === 'worker') return this.removeWorker(o);
     const provider = this.deploys!.provider(o.provider);
     const stays = provider.leaves(o);
     const isApp = o.source.kind === 'app';

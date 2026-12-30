@@ -1,6 +1,7 @@
 // The list of what is online.
 import { ui, type MenuItemSpec } from 'helenite';
 import type { Status } from '../deploys';
+import { waitsForTakeOver } from '../providers/cloudflare-made';
 import type { Online } from '../providers/types';
 import type { Screen } from './view';
 
@@ -13,6 +14,7 @@ const DOT: Record<Status, { tone: 'success' | 'warning' | 'danger'; label: strin
 };
 
 export function peopleText(o: Online): string {
+  if (o.source.kind === 'worker') return 'Its own sign-in';
   if (!o.people) return 'Anyone';
   if (o.people.length === 1 && o.people[0] === o.account.toLowerCase()) return 'Only me';
   return o.people.length === 1 ? '1 person' : `${o.people.length} people`;
@@ -32,6 +34,7 @@ export function ago(at: number, now = Date.now()): string {
 
 function statusText(o: Online, status: Status): string {
   if (status === 'changed') return 'changed since the last update';
+  if (waitsForTakeOver(o)) return 'not taken over yet';
   if (status === 'failed') return 'update failed, the old version is still online';
   if (status === 'never') return 'not online yet';
   if (status === 'removing') return 'not fully removed';
@@ -83,7 +86,8 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
   const open = { id: 'open', icon: 'arrow-up-right', label: 'Open', onClick: () => host.openUrl(o.url) };
   const who = { id: 'people', icon: 'users', label: 'Who can open it', onClick: () => void host.choosePeople(o) };
   const update = { id: 'update', icon: 'cloud-upload', label: 'Update', onClick: () => void host.update(o) };
-  const change = status === 'removing' ? [] : [...(o.source.kind !== 'site' && o.people ? [who] : []), update];
+  const secrets = { id: 'secrets', icon: 'key', label: 'Secrets', onClick: () => s.go({ screen: 'secrets', id: o.id }) };
+  const change = status === 'removing' ? [] : [...(o.source.kind !== 'site' && o.people ? [who] : []), ...(o.source.kind === 'worker' && isUp ? [secrets] : []), update];
   const item = (a: typeof open) => ({ title: a.label, icon: a.icon, onClick: a.onClick });
   const more = (all: boolean): MenuItemSpec[] => [
     ...(all && isUp ? [item(open)] : []),
@@ -98,8 +102,8 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
     title: o.source.name,
     tag: peopleText(o),
     sub,
-    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : 'Anyone'}${o.url ? `\n${o.url}` : ''}`,
-    dot: busy ? { tone: 'accent', label: busy, pulse: true } : DOT[status],
+    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : peopleText(o)}${o.url ? `\n${o.url}` : ''}`,
+    dot: busy ? { tone: 'accent', label: busy, pulse: true } : waitsForTakeOver(o) ? { tone: 'danger', label: 'Not taken over yet' } : DOT[status],
     actions: [
       ...(isUp ? [open] : []),
       ...(busy || s.compact ? [] : change),

@@ -12,8 +12,10 @@ import type { PageConfig } from './web/db';
 /** This app or site cannot go online as it is; the message says why. */
 export class PackError extends Error {}
 
-/** `server`: a folder with its own server, told by its Dockerfile. */
-export type Kind = 'app' | 'site' | 'server';
+/** `server`: a folder with its own server, told by its Dockerfile. `worker`: an app with its own Cloudflare Worker, told by its wrangler.jsonc. */
+export type Kind = 'app' | 'site' | 'server' | 'worker';
+
+export const WORKER_CONFIG = 'wrangler.jsonc';
 
 /** An app of the project, by its folder. */
 export interface Source {
@@ -39,7 +41,7 @@ const CODE = /\.(js|mjs|css|json)$/i;
 const ASSET = /\.(svg|png|jpe?g|webp|gif|avif|ico|woff2?|ttf|otf|wasm|mp3|wav|ogg|mp4|webm)$/i;
 const NOT_SERVED_DIRS = ['node_modules', 'src', 'build', 'tests', 'test', 'jobs'];
 const NOT_SERVED = /^(package(-lock)?\.json|tsconfig.*\.json|helenite\.json)$|\.(config|test)\.[cm]?js$/i;
-const SECRET = /(^|\/)[^/]*(\.creds[^/]*|\.pem|\.key|\.p12|\.pfx)$|(^|\/)(credentials|secrets?|service-?account[^/]*)\.json$/i;
+export const SECRET = /(^|\/)[^/]*(\.creds[^/]*|\.pem|\.key|\.p12|\.pfx)$|(^|\/)(credentials|secrets?|service-?account[^/]*)\.json$/i;
 /** Names the page itself uses. */
 const WRITTEN = ['index.html', 'web.js', 'helenite.css'];
 /** Firebase answers everything under `__` itself; on Cloudflare the Worker answers `/__deploy/`. */
@@ -62,24 +64,25 @@ function front(dir: string): Record<string, any> {
 /** A project made with create-helenite's site or docs template, once `build:web` has written its pages. */
 const isSite = (dir: string) => (has(dir, 'content/site.json') || has(dir, 'content/docs.json')) && has(dir, 'web/index.html');
 
-/** The name of a server folder: its app.md's when it has one that reads, else the folder's. */
-function serverSource(dir: string, n: string): Source {
+/** A folder told by a file of its own. Its name is its app.md's when it has one that reads, else the folder's. */
+function folderSource(kind: Kind, dir: string, n: string): Source {
   let fm: Record<string, any> = {};
   try {
     fm = front(dir);
   } catch {}
-  return { kind: 'server', folder: `${APPS}/${n}`, id: String(fm.id ?? n), name: String(fm.name ?? n) };
+  return { kind, folder: `${APPS}/${n}`, id: String(fm.id ?? n), name: String(fm.name ?? n) };
 }
 
-const isServer = (dir: string) => {
+const hasFile = (dir: string, name: string) => {
   try {
-    return fs.lstatSync(path.join(dir, 'Dockerfile')).isFile();
+    return fs.lstatSync(path.join(dir, name)).isFile();
   } catch {
     return false;
   }
 };
+export const hasWorker = (dir: string): boolean => hasFile(dir, WORKER_CONFIG);
 
-/** The project's apps, sites and servers, by name. One whose app.md cannot be read is left out: Helenite shows that itself. */
+/** The project's apps, sites, servers and Workers, by name. One whose app.md cannot be read is left out: Helenite shows that itself. */
 export function sources(root: string): Source[] {
   const out: Source[] = [];
   let names: string[] = [];
@@ -89,8 +92,9 @@ export function sources(root: string): Source[] {
   for (const n of names) {
     const dir = path.join(root, APPS, n);
     if (n.startsWith('.')) continue;
-    if (isServer(dir)) {
-      out.push(serverSource(dir, n));
+    const own = hasWorker(dir) ? 'worker' : hasFile(dir, 'Dockerfile') ? 'server' : null;
+    if (own) {
+      out.push(folderSource(own, dir, n));
       continue;
     }
     if (!has(dir, 'app.md')) continue;
@@ -115,7 +119,7 @@ const DESKTOP_ONLY: [string, string][] = [
 export function manifest(root: string, source: Source, configDir: string): Manifest {
   const dir = path.join(root, source.folder);
   const site = { ...source, entry: '', style: null, read: [], write: [], settings: {}, code: false };
-  if (source.kind === 'server') return site;
+  if (source.kind === 'server' || source.kind === 'worker') return site;
   const fm = front(dir);
   if (fm.backend !== undefined && fm.backend !== null) throw new PackError(`${source.name} has a backend, which cannot run online.`);
   if (source.kind === 'site') return site;
@@ -150,7 +154,7 @@ export function savedData(root: string, id: string, configDir: string): Record<s
 }
 
 /** Every file under `dir`: no links, dot names or `node_modules`, nor the top folders in `skip`. */
-function walk(dir: string, skip: readonly string[] = [], rel = ''): string[] {
+export function walk(dir: string, skip: readonly string[] = [], rel = ''): string[] {
   const out: string[] = [];
   for (const e of fs.readdirSync(path.join(dir, rel), { withFileTypes: true })) {
     if (e.name.startsWith('.')) continue;

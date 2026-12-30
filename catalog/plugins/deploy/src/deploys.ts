@@ -3,9 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import helenite from 'page:helenite.css';
 import { hash, projectNotes } from './local';
-import { access, appFiles, appPage, executables, filesHash, iconNames, manifest, PackError, savedData, serverFiles, siteFiles, sources, type Files, type Manifest, type Source } from './pack';
+import { access, appFiles, appPage, executables, filesHash, iconNames, manifest, PackError, savedData, serverFiles, siteFiles, sources, type Files, type Kind, type Manifest, type Source } from './pack';
 import { mayRead, mayWrite } from './paths';
+import { notOurs } from './providers/cloudflare-made';
 import type { Online, Plan, Provider, Session } from './providers/types';
+import { pageFiles, readWorker, workerFiles } from './providers/worker-config';
 import { openState, type State } from './state';
 import { bringBack, update, type Brought, type SyncDeps } from './sync';
 
@@ -39,6 +41,12 @@ export interface Checked extends Plan {
   settings: boolean;
 }
 
+export interface Secret {
+  name: string;
+  description: string;
+  set: boolean;
+}
+
 export type Status = 'online' | 'changed' | 'failed' | 'never' | 'removing';
 
 const settingsHash = (m: Manifest) => hash(JSON.stringify([m.name, m.settings]));
@@ -59,10 +67,11 @@ export class Deploys {
     return this.host.providers;
   }
 
-  provider(id: string): Provider {
+  /** With a kind: the provider as it is for things of that kind. */
+  provider(id: string, kind?: Kind): Provider {
     const p = this.host.providers.find((x) => x.id === id);
     if (!p) throw new Error(`This version of the plugin does not know ${id}.`);
-    return p;
+    return (kind && p.for?.(kind)) ?? p;
   }
 
   /** Writes the skill that tells agents what a provider holds for this project's apps. */
@@ -88,7 +97,19 @@ export class Deploys {
     return manifest(this.host.root, now, this.host.configDir);
   }
 
+  private dir(source: Source): string {
+    return path.join(this.host.root, source.folder);
+  }
+
+  /** The app as it is now, which is put online the way it was. */
+  private now(o: Online): Manifest {
+    const kind = this.sources().find((s) => s.folder === o.source.folder)?.kind;
+    if (kind && (kind === 'worker') !== (o.source.kind === 'worker')) throw new PackError(`${o.source.name} ${kind === 'worker' ? 'has a wrangler.jsonc of its own now' : 'has no wrangler.jsonc any more'}. Remove it here, then put it online again.`);
+    return this.manifest(o.source);
+  }
+
   private files(m: Manifest): Files {
+    if (m.kind === 'worker') return workerFiles(readWorker(this.dir(m)));
     if (m.kind === 'server') return serverFiles(this.host.root, m);
     return m.kind === 'site' ? siteFiles(this.host.root, m) : appFiles(this.host.root, m);
   }
@@ -102,9 +123,12 @@ export class Deploys {
   async check(r: Request): Promise<Checked> {
     await this.host.flush();
     const m = this.manifest(r.source);
-    const files = this.files(m);
+    const p = this.provider(r.provider, m.kind);
+    this.newId(p, r);
+    // Of an app with its own Worker, only the page files can be counted: Wrangler packs its code.
+    const files = m.kind === 'worker' ? pageFiles(readWorker(this.dir(m))) : this.files(m);
     const isApp = m.kind === 'app';
-    const plan = await this.provider(r.provider).plan({ ...r, extra: r.extra ?? {}, open: !r.people });
+    const plan = await p.plan({ ...r, extra: r.extra ?? {}, open: !r.people, dir: this.dir(m) });
     return {
       ...plan,
       notes: isApp ? this.notesOf(access(m)) : [],
@@ -120,7 +144,7 @@ export class Deploys {
     if (o.at === undefined) return 'never';
     if (o.error) return 'failed';
     try {
-      const m = this.manifest(o.source);
+      const m = this.now(o);
       if (filesHash(this.files(m)) !== o.pages) return 'changed';
       if (m.kind !== 'app') return 'online';
       const a = access(m);
@@ -135,10 +159,18 @@ export class Deploys {
     }
   }
 
+  /** An app with its own Worker has one place online, so it is in the list once. */
+  private newId(p: Provider, r: Request): string {
+    const id = p.newId(r.source, this.dir(r.source));
+    const same = this.state.all().find((o) => o.id === id || (r.source.kind === 'worker' && o.source.kind === 'worker' && o.source.folder === r.source.folder));
+    if (same) throw new Error(`${same.source.name} is in the list already${same.source.folder === r.source.folder ? '' : `, and its Worker is called ${id} too`}. Update it there.`);
+    return id;
+  }
+
   async put(r: Request): Promise<Online> {
-    const p = this.provider(r.provider);
+    const p = this.provider(r.provider, r.source.kind);
     if (r.source.kind === 'app' && !r.people?.length) throw new Error('Choose who can open it.');
-    const id = p.newId(r.source);
+    const id = this.newId(p, r);
     // Refuse what cannot go online before anything is made.
     this.files(this.manifest(r.source));
     const extra = Object.fromEntries(Object.entries(r.extra ?? {}).filter(([, v]) => v));
@@ -154,9 +186,9 @@ export class Deploys {
   update(o: Online): Promise<Brought> {
     return this.work(o, 'Starting…', async (step) => {
       if (o.made.removing) throw new Error(`${o.source.name} is being removed.`);
-      const p = this.provider(o.provider);
-      const m = this.manifest(o.source);
-      const files = this.files(m);
+      const p = this.provider(o.provider, o.source.kind);
+      const m = this.now(o);
+      let files = this.files(m);
       if (o.made.project === 'to make') {
         step(`Making the project ${o.project}…`);
         // One that is there was made by a try that stopped. Some providers give it an id of their own.
@@ -184,6 +216,11 @@ export class Deploys {
           await this.state.save();
         }
         if (m.kind === 'server') await s.prepare({ name: m.name, settings: {}, access: { read: '', write: '' }, people: o.people ?? [], data: {} }, step);
+        if (m.kind === 'worker') {
+          // Its build runs first, so what is sent is there only after.
+          await s.prepare({ name: m.name, settings: {}, access: { read: '', write: '' }, people: [], data: {} }, step);
+          files = this.files(m);
+        }
         await s.publish({
           ...(m.kind === 'server' ? { exec: executables(this.host.root, m, files) } : {}),
           spa: m.kind === 'app',
@@ -216,8 +253,30 @@ export class Deploys {
       }), true);
   }
 
+  /** The secrets an app asks for and those it has, by name. No value can be read. */
+  async secrets(o: Online): Promise<Secret[]> {
+    const set = await this.session(o, async (s) => (await s.secrets?.list()) ?? []);
+    const named = this.provider(o.provider, o.source.kind).secretNotes?.(this.dir(o.source)) ?? [];
+    return [
+      ...named.map((n) => ({ ...n, set: set.includes(n.name) })),
+      ...set.filter((name) => !named.some((n) => n.name === name)).map((name) => ({ name, description: 'On the Worker, but not named in package.json.', set: true })),
+    ];
+  }
+
+  /** Saves a secret, or clears it when there is no value. It counts at once. */
+  setSecret(o: Online, name: string, value: string | null): Promise<void> {
+    if (value === '') return Promise.reject(new Error('Type the value.'));
+    return this.work(o, 'Changing a secret…', () =>
+      this.session(o, async (s) => {
+        if (!s.secrets) throw new Error(`${o.source.name} has no secrets.`);
+        await (value === null ? s.secrets.clear(name) : s.secrets.set(name, value));
+      }), true);
+  }
+
   /** Shuts people out, brings their changes back, then deletes. When bringing back fails, nothing is deleted. */
   remove(o: Online): Promise<Brought & { data?: string }> {
+    // Nothing of it was put online, so there is nothing to sign in for or to delete.
+    if (notOurs(o)) return this.work(o, 'Removing…', async () => (await this.state.drop(o.id), { written: [], beside: [], failed: [] }), true);
     return this.work(o, 'Bringing notes back…', async (step) => {
       const done = await this.session(o, async (s) => {
         let brought: Brought & { data?: string } = { written: [], beside: [], failed: [] };
@@ -291,7 +350,7 @@ export class Deploys {
   }
 
   private async session<T>(o: Online, fn: (s: Session) => Promise<T>): Promise<T> {
-    const s = await this.provider(o.provider).open(o, () => this.state.save());
+    const s = await this.provider(o.provider, o.source.kind).open(o, () => this.state.save(), this.dir(o.source));
     try {
       return await fn(s);
     } finally {

@@ -28,6 +28,8 @@ export interface RunOptions {
   /** Variables set for it. */
   with?: Record<string, string>;
   timeoutMs?: number;
+  /** Given on its input, for what must not be seen on a command line. */
+  input?: string;
 }
 
 export function toolEnv(without: readonly string[] = [], more: Record<string, string> = {}): NodeJS.ProcessEnv {
@@ -43,18 +45,35 @@ export interface Ran {
 
 export function run(tool: string, args: string[], o: RunOptions): Promise<Ran> {
   return new Promise((resolve, reject) => {
-    execFile(tool, args, { cwd: o.cwd, env: toolEnv(o.without, o.with), maxBuffer: 64 * 1024 * 1024, timeout: o.timeoutMs ?? 120_000 }, (err, stdout, stderr) => {
+    const child = execFile(tool, args, { cwd: o.cwd, env: toolEnv(o.without, o.with), maxBuffer: 64 * 1024 * 1024, timeout: o.timeoutMs ?? 120_000 }, (err, stdout, stderr) => {
       if (!err) return resolve({ stdout, stderr });
       const e = err as NodeJS.ErrnoException & { killed?: boolean };
       if (e.code === 'ENOENT') return reject(new ToolError(`"${tool}" is not installed.`, 'missing'));
       if (/env: node: No such file/.test(stderr)) return reject(new ToolError(`"${tool}" needs Node, which was not found.`, 'missing'));
       if (e.killed) return reject(new ToolError(`"${tool}" took too long and was stopped.`));
       reject(Object.assign(new ToolError(stderr.trim() || e.message), { stdout }));
-    }).stdin?.end();
+    });
+    // A tool that stops before it read its input is told by how it ended.
+    child.stdin?.on('error', () => {});
+    child.stdin?.end(o.input);
   });
 }
 
 /** Starts a tool that is spoken to over its input and output. */
 export function start(tool: string, args: string[], o: RunOptions): ChildProcessWithoutNullStreams {
   return spawn(tool, args, { cwd: o.cwd, env: toolEnv(o.without, o.with), stdio: 'pipe' });
+}
+
+/** The last lines a command said: a build says a lot, and why it failed comes last. */
+const lastWords = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, '').split('\n').map((l) => l.trimEnd()).filter(Boolean).slice(-8).join('\n');
+
+/** Runs a command line of the app's own, as its developer would in a terminal. */
+export async function runLine(line: string, o: RunOptions): Promise<void> {
+  try {
+    // Helenite's own settings for Node are not the command's: npm would leave out what a build needs.
+    await run('/bin/sh', ['-c', line], { ...o, without: [...(o.without ?? []), 'NODE_ENV', 'ELECTRON_RUN_AS_NODE', 'NODE_OPTIONS'] });
+  } catch (e) {
+    const { message, stdout } = e as ToolError & { stdout?: string };
+    throw new ToolError(stdout === undefined ? message.replace('"/bin/sh"', `"${line}"`) : `"${line}" failed. ${lastWords(`${stdout}\n${message}`)}`);
+  }
 }

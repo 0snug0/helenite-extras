@@ -1,7 +1,7 @@
 // The Deploy view: what is online, the providers, and the form that puts something online.
 import { ItemView, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
-import type { Deploys } from '../deploys';
+import type { Deploys, Secret } from '../deploys';
 import { parseState, VIEW_DEPLOY, type DeployState } from '../nav';
 import type { Online } from '../providers/types';
 import { drawAgents } from './agents';
@@ -9,6 +9,7 @@ import { drawCheck } from './check';
 import { FormScreen } from './form';
 import { drawOnline } from './online';
 import { drawProviders } from './providers';
+import { drawSecrets } from './secrets';
 
 export interface ViewHost {
   readonly deploys: Deploys | null;
@@ -26,6 +27,9 @@ export interface ViewHost {
   bringBack(o: Online): Promise<void>;
   choosePeople(o: Online): Promise<void>;
   remove(o: Online): Promise<void>;
+  /** Asks for the new value, or whether to clear it. True when it was done. */
+  changeSecret(o: Online, secret: Secret): Promise<boolean>;
+  clearSecret(o: Online, secret: Secret): Promise<boolean>;
   refresh(): Promise<void>;
 }
 
@@ -125,7 +129,7 @@ export class DeployView extends ItemView {
       again.el.dataset.deployFocus = 'refresh';
       const put = ui.button(bar, { variant: 'icon', icon: 'plus', label: 'Put online', disabled: !deploys, onClick: () => go({ screen: 'new' }) });
       put.el.dataset.deployFocus = 'new';
-    } else bar.createEl('b', { cls: 'deploy-title', text: state.screen === 'agents' ? (deploys?.providers.find((p) => p.id === state.provider)?.agents?.title ?? 'Agents') : screen === 'new' ? 'Put online' : 'Check' });
+    } else bar.createEl('b', { cls: 'deploy-title', text: state.screen === 'secrets' ? `${deploys?.state.get(state.id)?.source.name ?? 'App'}: secrets` : state.screen === 'agents' ? (deploys?.providers.find((p) => p.id === state.provider)?.agents?.title ?? 'Agents') : screen === 'new' ? 'Put online' : 'Check' });
 
     const body = (this.body = el.createDiv({ cls: 'deploy-body' }));
     if (!deploys) return void ui.errorState(body, this.host.broken, () => void this.host.refresh(), { variant: 'pane' });
@@ -133,6 +137,7 @@ export class DeployView extends ItemView {
     if (state.screen === 'online') drawOnline(body, s);
     else if (state.screen === 'providers') drawProviders(body, s);
     else if (state.screen === 'agents') drawAgents(body, s, state.provider);
+    else if (state.screen === 'secrets') drawSecrets(body, s, deploys.state.get(state.id));
     else if (state.screen === 'check') drawCheck(body, s, state.draft, () => (this.form = new FormScreen()));
     else this.form.draw(body, s);
     body.scrollTop = this.scrolls.get(screen) ?? 0;
