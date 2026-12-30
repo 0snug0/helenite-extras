@@ -495,6 +495,7 @@ export const VARIABLES = [
 	"--hel-ring-card",
 	"--hel-ring-focus",
 	"--hel-ring-hover",
+	"--hel-ring-once",
 	"--hel-ring-overlay",
 	"--hel-segment-active-bg",
 	"--hel-segment-active-fg",

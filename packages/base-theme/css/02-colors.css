@@ -48,6 +48,7 @@
   --hel-ring-card: 0 0 0 1px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.04);
   --hel-ring-overlay: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 8px 24px rgba(15, 23, 42, 0.12), 0 24px 48px rgba(15, 23, 42, 0.10);
   --hel-ring-focus: 0 0 0 1px var(--interactive-accent), 0 0 0 4px hsla(var(--interactive-accent-hsl), 0.15);
+  --hel-ring-once: inset 0 0 0 1px var(--interactive-accent);
   --background-modifier-cover: rgba(15, 23, 42, 0.25);
 }
 

@@ -16,7 +16,11 @@ export type MenuItemSpec =
       checked?: boolean;
       /** Shown on hover. Host-only: ui-kit's bridge menu ignores it. */
       tooltip?: string;
-      onClick: () => unknown;
+      /**
+       * Gets the click or key that picked it, for a choice that asks which keys were held (`ui.once`). Host-only: in a
+       * project app's menu there is none.
+       */
+      onClick: (e?: MouseEvent | KeyboardEvent) => unknown;
     }
   | "separator";
 

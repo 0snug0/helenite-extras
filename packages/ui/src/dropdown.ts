@@ -1,5 +1,6 @@
 import { joinField } from "./field";
 import { openMenu, type MenuItemSpec } from "./menu";
+import { once } from "./once";
 
 export interface DropdownOptions<T extends string> {
   /** The choices; they come first, so they may be empty or hold ungrouped ones (such as "All"). */
@@ -11,7 +12,15 @@ export interface DropdownOptions<T extends string> {
   label?: string;
   /** A shorter dropdown for toolbars and table rows. */
   compact?: boolean;
-  onChange?: (v: T) => void;
+  /**
+   * Takes a pick for this time only: a last line in the menu says to hold Cmd (Ctrl on Windows and Linux), and
+   * `onChange` is told. You keep such a pick apart from what is saved, and ring the dropdown with `ui.once.mark`. While
+   * it is ringed, picking the same choice again without the key fires `onChange` too: it is to be kept. Host-only: a
+   * project app's menu does not say which keys were held.
+   */
+  once?: boolean;
+  /** `forOnce`: picked for this time only (with `once`). */
+  onChange?: (v: T, forOnce?: boolean) => void;
 }
 
 export interface DropdownHandle<T extends string> {
@@ -23,6 +32,8 @@ export interface DropdownHandle<T extends string> {
 // Keys that open a closed select's list: the menu takes their place so the native one never shows.
 const OPEN_KEYS = new Set([" ", "Enter", "ArrowDown", "ArrowUp", "F4"]);
 const BOUND = new WeakSet<HTMLSelectElement>();
+/** The dropdowns that take a pick for this time only, and whether the one being made is. */
+const ONCE = new WeakMap<HTMLSelectElement, boolean>();
 
 /**
  * Opens `select`'s choices in the design-system menu (a check on the picked one, the whole list at once) instead of the
@@ -41,11 +52,19 @@ export function selectMenu(select: HTMLSelectElement): void {
       title: o.textContent ?? o.value,
       checked: o.value === select.value,
       disabled: o.disabled || o.parentElement?.matches("optgroup:disabled") === true,
-      onClick: () => {
-        if (o.value === select.value) return;
+      onClick: (e) => {
+        const takes = ONCE.has(select);
+        const forOnce = takes && once.isOnce(e);
+        // The choice it has already: nothing to do, but for one picked for this time only and now picked to stay.
+        if (o.value === select.value && (forOnce || !takes || !select.classList.contains("is-once"))) return;
         select.value = o.value;
-        select.dispatchEvent(new Event("input", { bubbles: true }));
-        select.dispatchEvent(new Event("change", { bubbles: true }));
+        if (takes) ONCE.set(select, forOnce);
+        try {
+          select.dispatchEvent(new Event("input", { bubbles: true }));
+          select.dispatchEvent(new Event("change", { bubbles: true }));
+        } finally {
+          if (takes) ONCE.set(select, false);
+        }
       },
     });
     const items: MenuItemSpec[] = [];
@@ -56,6 +75,7 @@ export function selectMenu(select: HTMLSelectElement): void {
         items.push({ title: child.label, heading: true, disabled: true, onClick: () => {} }, ...opts.map(item));
       } else if (child instanceof HTMLOptionElement) items.push(item(child));
     }
+    if (ONCE.has(select) && items.length) items.push(...once.hint());
     openMenu(
       items,
       { x: r.left, y: r.bottom },
@@ -94,7 +114,8 @@ export function dropdown<T extends string>(parent: HTMLElement, o: DropdownOptio
     el.appendChild(group);
   }
   if (o.value !== undefined) el.value = o.value;
-  el.addEventListener("change", () => o.onChange?.(el.value as T));
+  if (o.once) ONCE.set(el, false);
+  el.addEventListener("change", () => (o.once ? o.onChange?.(el.value as T, ONCE.get(el)) : o.onChange?.(el.value as T)));
   selectMenu(el);
   joinField(parent, el);
   parent.appendChild(el);
