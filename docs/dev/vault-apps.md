@@ -76,6 +76,7 @@ What it does, for people reading the note.
 | `agent` | `true` to start an agent session with `api.agent.ask`, and to draft text with `api.agent.complete`. |
 | `pictures` | `true` to have pictures made with `api.agent.picture`. Apart from `agent`: a line of its own in the permission prompt, because it uses the limits of the user's Antigravity plan and sends it the words and pictures the app picks. |
 | `inbox` | `{ kinds: [...] }`: the kinds of item the app may put in the user's inbox with `api.inbox`, each an id or `{ id, label, icon }` (a Lucide icon). The labels name the kinds in the Inbox's settings. |
+| `database` | `true` for a SQLite database of the app's own, made from the numbered files in `migrations/` ([Database](#database)). Nothing to approve: it reaches only the app's own data. |
 | `code` | `true` to run code the app builds while it runs: the frame also allows `blob:` modules ([Running code the app builds](#running-code-the-app-builds)). |
 | `jobs` | [Background jobs](#background-jobs): `id`, `entry`, `every` (`30s`, `15m`, `2h`, `1d`), `timeout` (`120s` when left out). |
 | `agentJobs` | Headless agent runs. Declared and shown in the permission prompt, but Helenite does not run them yet. |
@@ -234,6 +235,11 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.notes.query({ from, where })` | `vault.read`; returns `[{ path, basename, frontmatter, mtime }]` |
 | `api.notes.update(path, patch)` | `vault.write`; patches frontmatter (`null` deletes a key) |
 | `api.store.get(key)`, `set`, `delete`, `all` | nothing: the app's own JSON store |
+| `api.db.query(sql, params)` | `database: true` ([Database](#database)); the rows of one `select` |
+| `api.db.run(sql, params)` | `database: true`; one `insert`, `update` or `delete`, resolves `{ changes }` |
+| `api.db.batch([[sql, params], …])` | `database: true`; several statements as one transaction, all or none, resolves a result for each |
+| `api.db.onChange(cb)` | `database: true`; `cb({ tables })` after every change, returns an unsubscribe |
+| `api.db.id()`, `api.db.now()` | nothing: a new row's id, and the time now as text |
 | `api.net.fetch({ url, method, headers, body })` | the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. Resolves `{ status, headers, text, json }`; add `as: "bytes"` for the body as a `Uint8Array` (up to 10 MB, code `too-large`; a status of 400 or more always rejects; not in a published app). |
 | `api.secrets.status()`, `api.secrets.prompt(name)`, `api.secrets.import(name)` | a declared secret; `import` also needs its `from`, the keychain item it copies (`false` when there is no such item). There is no way to read a secret's value. |
 | `api.secrets.signIn(name)` | a declared secret with `https://login.salesforce.com` in its `hosts` (and so in `net`), and only from a view; any other secret, a job or a service is refused with `denied`, and a published app never has it. Opens Salesforce's sign-in (the only one there is) in the system browser and stores the refresh token in the secret; the app never sees it. The OAuth client id is the app's `salesforceClientId` setting, else Helenite's own. Resolves `true` when saved; `false` when cancelled, after 5 minutes, or when a newer sign-in replaced it (one at a time; closing the browser tab is not noticed). Rejects with `failed` and a message to show when the browser did not open, port 2576 is in use, or Salesforce answered with an error or sent no refresh token, and with `unavailable` where there is no browser to open. Unless it is `true` the secret is unchanged. Then use the token as `{{secret:NAME}}` in `api.net.fetch`, for example with `grant_type=refresh_token`. An older Helenite lacks it: check `typeof api.secrets.signIn === "function"`. |
@@ -261,6 +267,89 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.settings`, `api.app`, `api.view` | nothing: read-only values. `api.view` is `{ id, placement, params, onNavigate, onPlacement }`: `params` is a frozen `{}` or string map, `onNavigate(cb)` returns an unsubscribe (see Pages and deep links); `placement` follows the tab when it is moved to another pane, and `onPlacement(cb)` says so (see [panes.md](./panes.md#project-apps)). Typed in `packages/apps-runtime/src/sandbox/api.d.ts`. |
 
 Every call is a message to the host, checked against the manifest in the main process. A refused call rejects with an error. The frame-side api is `packages/apps-runtime/src/sandbox/api.js`, and the checks are in `packages/apps-runtime/src/main/broker.ts`.
+
+### Database
+
+An app that keeps records of its own (books, orders, runs) gives them a database. Say so in `app.md` and add a first migration; the database is there when the app first opens, with nothing to install and no question to the user.
+
+```yaml
+database: true
+```
+
+```sql
+-- migrations/0001-start.sql
+create table books (
+  id text primary key not null,
+  title text not null,
+  pages bigint,
+  updated_at text not null
+);
+```
+
+```js
+const { db } = api;
+await db.run("insert into books (id, title, updated_at) values (?, ?, ?)", [db.id(), "Dune", db.now()]);
+const books = await db.query("select id, title from books where title like ? order by title", ["%dune%"]);
+const off = db.onChange(({ tables }) => draw()); // call off() when the view closes
+```
+
+Keep notes for what the user writes and reads as text, `api.store` for a few settings, and pictures and other files in the project with their path in a column.
+
+`api.db` works the same in views, jobs and services. `onChange` also fires in the view that wrote. `tables` is `null` when the change came from a script, an import or an older copy, so draw everything then. Values are text, finite numbers, `true` and `false` (kept as 1 and 0) and `null`. One answer holds at most 10,000 rows or 10 MB, and a call that runs for 10 seconds is stopped with nothing changed.
+
+A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `migration-failed`, or `unavailable`. Visitors of a published app cannot use its database.
+
+#### The SQL to write
+
+The same SQL runs on SQLite, Cloudflare D1 and Postgres, so that an app can move to a hosted database later without being rewritten. Helenite refuses the rest and says what to use.
+
+- **Columns** are `text`, `bigint` or `double precision`. A date is UTC text from `db.now()`, yes or no is `bigint` 0 or 1, and JSON is text the app reads.
+- **Every table** has `id text primary key not null` (made with `db.id()`, never counted up) and `updated_at text not null`. An `update` that does not set `updated_at` is refused.
+- **Values** always go in as `?`, never joined into the SQL. One statement in each call.
+- **Names** are `lower_snake`, without quotes. Give an expression a name: `count(*) as total`.
+- **Insert or update** is `insert … on conflict (id) do update set title = excluded.title, updated_at = excluded.updated_at`.
+- **Functions:** `count`, `sum`, `avg`, `min`, `max`, `coalesce`, `nullif`, `lower`, `upper`, `length`, `abs`, `trim`, `ltrim`, `rtrim`, `replace`, `substr`, `row_number`, `rank`, `dense_rank`, `lag`, `lead`. Do dates, rounding and JSON in the app.
+- **Not available:** triggers, views, full-text search and `pragma`.
+
+#### Migrations
+
+A change to the tables is a new file with the next number: `migrations/0002-ratings.sql`. Each file runs once, in order, and whole or not at all. A copy of the database is made before it runs. When one fails, the data stays as it was, and the app shows the file, the reason, **Try again** and **Fix with agent**.
+
+Never edit a file that has run where there is data: Helenite refuses it. While every table is still empty you may, and the database is made again from the files.
+
+#### Where it is, copies and moving it
+
+The database is `.helenite/apps/<id>/db.nosync/app.db`, with its copies in `db-backups/` beside it: the last 10 made before a migration and the last 7 daily ones. Git, iCloud and Dropbox leave the live file alone. Google Drive and OneDrive cannot be told to, so App info warns about them.
+
+App info (right-click the app in Apps) shows the size, the tables and the last copy. It exports and imports the data, goes back to a copy and shows the file in Finder. An export is text, one JSON object a line: first the app, its migration number and its tables, then every row as `{ "table": "books", "row": { … } }`.
+
+An agent looks at the data with `app_db_read` and changes it with `app_db_write`, which shows the user the exact statements to allow or deny.
+
+#### From a script
+
+A script outside Helenite, such as a Python job, may open the file while the app is in use. Keep to these rules:
+
+- Open it with `mode=rw`, so that a wrong path is an error and not a new, empty database.
+- Wait up to 10 seconds for a lock, and keep each transaction short: fetch from the network first, then write.
+- Set `updated_at` on every row you write, and use text ids.
+- Never create or change tables: that is what the app's migrations are for.
+
+```python
+import sqlite3, uuid
+from contextlib import closing
+from datetime import datetime, timezone
+from pathlib import Path
+
+path = Path("/path/to/project/.helenite/apps/reading-list/db.nosync/app.db")
+now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+
+with closing(sqlite3.connect(f"{path.as_uri()}?mode=rw", uri=True, timeout=10)) as db:
+    db.execute("pragma foreign_keys = on")
+    with db:  # one transaction: all of it, or none
+        db.execute("insert into books (id, title, updated_at) values (?, ?, ?)", (str(uuid.uuid4()), "Dune", now))
+```
+
+An open view hears of the write within about a second.
 
 ### A session with no tab, or on a model you pick
 
