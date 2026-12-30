@@ -12,6 +12,7 @@ Start with [getting-started.md](./getting-started.md): a working plugin in five 
 | [panes.md](./panes.md) | A design per pane: side panel, main area, bottom dock and embed; `ui.watchPane`, the patterns, and project apps' placement. |
 | [themes.md](./themes.md) | Variables, public classes, light and dark, snippets, and what reaches project apps. |
 | [vault-apps.md](./vault-apps.md) | `app.md`, views, the capability `api`, `@helenite/ui-kit`, and the sandbox. |
+| [app-database-hosts.md](./app-database-hosts.md) | Where a moved app database lives: the gateway at Cloudflare or Supabase, its protocol, and what Helenite offers Deploy. |
 | [app-platforms.md](./app-platforms.md) | Why project apps are built with Vite and Preact (Astro, Next, SvelteKit compared), and the static web export of `app-site` and `app-docs`. |
 | [testing.md](./testing.md) | Unit tests, the plugin test harness, typechecking against `@helenite/types`, screenshots. |
 | [publishing.md](./publishing.md) | Sharing a plugin, theme or app today. |

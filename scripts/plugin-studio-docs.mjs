@@ -20,6 +20,7 @@ export const GUIDES = [
 	{ id: "design-system", file: "docs/dev/design-system.md", kind: "plugin" },
 	{ id: "parts", file: "docs/design-system/README.md", kind: "plugin" },
 	{ id: "vault-apps", file: "docs/dev/vault-apps.md", kind: "app" },
+	{ id: "app-database-hosts", file: "docs/dev/app-database-hosts.md", kind: "app" },
 	{ id: "panes", file: "docs/dev/panes.md", kind: "plugin" },
 	{ id: "themes", file: "docs/dev/themes.md", kind: "theme" },
 	{ id: "testing", file: "docs/dev/testing.md", kind: "plugin" },
