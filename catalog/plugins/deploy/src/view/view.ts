@@ -125,7 +125,7 @@ export class DeployView extends ItemView {
       case 'move': return 'Move database';
       case 'moving': {
         const to = databases?.moves.get(state.app)?.draft.to ?? databases?.unfinished(state.app)?.to;
-        return `Moving ${app}${to ? ` to ${to === 'here' ? 'this Mac' : databases!.host(to).name}` : ''}`;
+        return `${databases?.moves.get(state.app)?.move.state === 'done' ? 'Moved' : 'Moving'} ${app}${to ? ` to ${to === 'here' ? 'this Mac' : databases!.host(to).name}` : ''}`;
       }
       case 'db-people': return `${app}: who can use it`;
       default: return 'Check';

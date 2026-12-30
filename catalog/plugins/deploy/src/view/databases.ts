@@ -72,9 +72,9 @@ function drawRow(body: HTMLElement, s: Screen, a: AppState): void {
     const at = row.querySelector('[data-action="more"]')!.getBoundingClientRect();
     ui.menu(menu(false), { x: at.left, y: at.bottom });
   } }] : [];
-  const place = where.at === 'here' ? 'This Mac' : db.host(where.host).name;
+  const place = a.error ? undefined : where.at === 'here' ? 'This Mac' : db.host(where.host).name;
   const row = ui.listRow(body, {
-    title: app.name, tag: place, sub: l.sub, tooltip: `${app.name}\n${l.sub}`, dot: { tone: l.tone, label: l.label, pulse: l.pulse },
+    title: app.name, ...(place ? { tag: place } : {}), sub: l.sub, tooltip: `${app.name}\n${l.sub}`, dot: { tone: l.tone, label: l.label, pulse: l.pulse },
     actions: [...(s.compact ? [] : main), ...more],
     ...(moving ? { onClick: show.onClick } : {}),
     ...(menu(true).length ? { menu: () => menu(true) } : {}),
