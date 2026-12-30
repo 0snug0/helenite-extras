@@ -235,6 +235,8 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .menu .menu-item.selected, .menu .menu-item:hover { background-color: var(--background-modifier-hover); }
 .menu .menu-item.is-disabled { opacity: 0.5; pointer-events: none; }
 .menu .menu-item-icon { color: var(--text-muted); }
+/* One icon in a menu gives every item its column, so the words start on one line; a heading is left where it was. */
+.menu:has(.menu-item-icon:not(.mod-checked, .mod-submenu) > *) .menu-item:not(.is-label) .menu-item-icon:not(.mod-checked, .mod-submenu) { min-width: var(--icon-size); }
 .menu .menu-item.mod-checked .menu-item-icon.mod-checked { margin-inline-start: auto; color: var(--text-normal); }
 .menu .menu-item.is-danger:hover, .menu .menu-item.is-warning:hover { background-color: color-mix(in srgb, var(--text-error) 10%, transparent); }
 .menu .menu-item.is-danger .menu-item-icon, .menu .menu-item.is-warning .menu-item-icon { color: var(--text-error); }
