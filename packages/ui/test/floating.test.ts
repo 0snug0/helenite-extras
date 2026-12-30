@@ -36,6 +36,15 @@ describe("floatingButton", () => {
     expect(f.button.querySelector("svg")).toBe(svg);
   });
 
+  it("has a slot between the title and the end of the head, which a new title keeps", () => {
+    const { panel } = floatingButton(host());
+    const beside = panel.titleActions.appendChild(document.createElement("button"));
+    panel.title({ text: "Plan" });
+    panel.title({ text: "Another" });
+    expect([...panel.head.children].map((c) => c.className)).toEqual(["hel-floating-title", "hel-floating-title-actions", "hel-floating-actions"]);
+    expect(panel.titleActions.firstChild).toBe(beside);
+  });
+
   it("opens and closes its panel from the button and Escape, and gives focus back", () => {
     const seen: boolean[] = [];
     const f = floatingButton(host(), { onToggle: (o) => seen.push(o) });

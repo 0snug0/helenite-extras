@@ -2537,8 +2537,10 @@ declare module 'helenite/internal/ui/src/floating' {
   }
   export interface FloatingPanel {
       el: HTMLElement;
-      /** The line across the top: the title, then `actions`. */
+      /** The line across the top: the title, `titleActions`, then `actions`. */
       head: HTMLElement;
+      /** Icon buttons right after the title, for what belongs to what it names. Not shown while empty. */
+      titleActions: HTMLElement;
       /** Icon buttons at the end of the head, each with a label. */
       actions: HTMLElement;
       /** Scrolls. Draw the conversation into it. */
@@ -2649,7 +2651,8 @@ declare module 'helenite/internal/ui/src/floating-move' {
       reset(): void;
   }
   /**
-   * Lets the panel be dragged by its head, but not by the buttons in `.hel-floating-actions`. The offset from its place
+   * Lets the panel be dragged by its head, but not by the buttons in `.hel-floating-actions` or
+   * `.hel-floating-title-actions`. The offset from its place
    * above the tab (or from the middle, for one that hangs from its top) is two CSS variables, which CSS holds inside the
    * area; nothing keeps it. Escape during a drag puts the panel back where the drag started, a double click on the head puts
    * it where it started out.

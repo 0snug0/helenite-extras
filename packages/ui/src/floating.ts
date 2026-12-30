@@ -58,8 +58,10 @@ export interface FloatingTitle {
 
 export interface FloatingPanel {
   el: HTMLElement;
-  /** The line across the top: the title, then `actions`. */
+  /** The line across the top: the title, `titleActions`, then `actions`. */
   head: HTMLElement;
+  /** Icon buttons right after the title, for what belongs to what it names. Not shown while empty. */
+  titleActions: HTMLElement;
   /** Icon buttons at the end of the head, each with a label. */
   actions: HTMLElement;
   /** Scrolls. Draw the conversation into it. */
@@ -148,6 +150,7 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
   panelEl.setAttribute("aria-label", o.label ?? "Messages");
   const head = make(panelEl, "div", ["hel-floating-head"]);
   const titleEl = make(head, "div", ["hel-floating-title"]);
+  const titleActions = make(head, "div", ["hel-floating-title-actions"]);
   const actions = make(head, "div", ["hel-floating-actions"]);
   const body = make(panelEl, "div", ["hel-floating-body"]);
   const foot = make(panelEl, "div", ["hel-floating-foot"]);
@@ -239,6 +242,7 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
   const panel: FloatingPanel = {
     el: panelEl,
     head,
+    titleActions,
     actions,
     body,
     foot,

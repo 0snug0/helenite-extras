@@ -103,6 +103,14 @@ describe("dragging the panel", () => {
     expect(f.box()).toMatchObject({ left: 314, top: 136 });
   });
 
+  it("is not put back by a double click on a button beside the title", () => {
+    const f = make();
+    const beside = f.panel.titleActions.appendChild(document.createElement("button"));
+    drag(f.panel.head, -100, -50);
+    beside.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    expect(f.box()).toMatchObject({ left: 214, top: 86 });
+  });
+
   it("goes back to where the drag started on Escape, and stays open", () => {
     const f = make();
     drag(f.panel.head, -100, -50);
@@ -134,6 +142,9 @@ describe("dragging the panel", () => {
   it("does not start from an action, in a narrow parent, or once the button was let go elsewhere", () => {
     const f = make();
     drag(f.panel.actions.appendChild(document.createElement("button")), -100, 0);
+    expect(f.box().left).toBe(314);
+    const beside = f.panel.titleActions.appendChild(document.createElement("button"));
+    drag(beside, -100, 0);
     expect(f.box().left).toBe(314);
     point(f.panel.head, "pointerdown", 500, 300);
     point(f.panel.head, "pointermove", 400, 300, 0);

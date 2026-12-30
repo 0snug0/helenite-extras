@@ -4,6 +4,8 @@ const DRAG_PX = 6;
 export const FLOATING_EDGE = 8;
 /** A parent this wide or less has its width filled by the panel, which then stays put (`@container hel-floating`). */
 const NARROW = 480;
+/** A press on the head's buttons is theirs. */
+const BUTTONS = ".hel-floating-actions, .hel-floating-title-actions";
 
 export interface FloatingMoveOptions {
   panel: HTMLElement;
@@ -30,7 +32,8 @@ export interface FloatingMove {
 }
 
 /**
- * Lets the panel be dragged by its head, but not by the buttons in `.hel-floating-actions`. The offset from its place
+ * Lets the panel be dragged by its head, but not by the buttons in `.hel-floating-actions` or
+ * `.hel-floating-title-actions`. The offset from its place
  * above the tab (or from the middle, for one that hangs from its top) is two CSS variables, which CSS holds inside the
  * area; nothing keeps it. Escape during a drag puts the panel back where the drag started, a double click on the head puts
  * it where it started out.
@@ -103,7 +106,7 @@ export function floatingMove({ panel, head, within, below }: FloatingMoveOptions
     end();
     swallow = false;
     const on = e.target as Element;
-    if (e.button !== 0 || on.closest(".hel-floating-actions") || (within.clientWidth > 0 && within.clientWidth <= NARROW)) return;
+    if (e.button !== 0 || on.closest(BUTTONS) || (within.clientWidth > 0 && within.clientWidth <= NARROW)) return;
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: { ...offset }, box: { left: panel.offsetLeft, top: panel.offsetTop }, moving: false };
     // At once, as a quick pull is off the head by its first move; on the button itself, so that a press stays its click.
     (on.closest("button") ?? head).setPointerCapture?.(e.pointerId);
@@ -151,7 +154,7 @@ export function floatingMove({ panel, head, within, below }: FloatingMoveOptions
     e.stopPropagation();
   }, true);
   head.addEventListener("dblclick", (e) => {
-    if ((e.target as Element).closest(".hel-floating-actions")) return;
+    if ((e.target as Element).closest(BUTTONS)) return;
     draw(0, 0);
     fit();
   });

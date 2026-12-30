@@ -304,8 +304,9 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-floating-button` | The tab, `--hel-floating-tab-width` by `--hel-floating-tab-height`. |
 | `hel-floating-icon` | Its chevron, which the states animate. |
 | `hel-floating-panel` | The panel, `--hel-floating-above` from the bottom, `--hel-floating-width` by `--hel-floating-height` and never larger than the parent. A chat's message actions in it sit over the bubble's corner. |
-| `hel-floating-head` | The line across its top: title, then actions. The panel is dragged by it; `is-dragging` meanwhile. |
+| `hel-floating-head` | The line across its top: title, title actions, then actions. The panel is dragged by it; `is-dragging` meanwhile. |
 | `hel-floating-title` | The title's slot. |
+| `hel-floating-title-actions` | The icon buttons right after the title. Hidden while empty. |
 | `hel-floating-actions` | The icon buttons at the end of the head. |
 | `hel-floating-name` | The title: a status dot, the text and, when it is a button, a chevron. |
 | `hel-floating-name-text` | The title's text, cut with an ellipsis. |
