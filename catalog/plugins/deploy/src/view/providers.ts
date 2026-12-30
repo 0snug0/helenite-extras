@@ -1,9 +1,14 @@
 // The providers and whether each can be used on this computer.
 import { ui } from 'helenite';
+import type { Kind } from '../pack';
 import type { Provider, ProviderAction, ToolState } from '../providers/types';
 import type { Screen } from './view';
 
-export const providerState = (s: Screen, id: string) => s.load<ToolState>(`state:${id}`, () => s.deploys.provider(id).state());
+/** With a kind: whether it can be used for things of that kind. */
+export const providerState = (s: Screen, id: string, kind?: Kind) => {
+  const p = s.deploys.provider(id, kind);
+  return s.load<ToolState>(p === s.deploys.provider(id) ? `state:${id}` : `state:${id}:${kind}`, () => p.state());
+};
 
 const LOOK = {
   ready: { tone: 'success', label: 'Ready' },

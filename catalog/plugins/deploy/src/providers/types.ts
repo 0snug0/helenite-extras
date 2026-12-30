@@ -53,6 +53,12 @@ export interface Plan {
   facts: string[];
   /** What the user has to do once, after it is online. */
   after?: string[];
+  /** What is there already and is used as it is. */
+  found?: string[];
+  /** What is there is put online by something else until now: this name, and its code is replaced. */
+  takesOver?: string;
+  /** Commands run on this computer first, and in which folder. */
+  runs?: { command: string; folder: string }[];
   /** The project's name, where its id says nothing. */
   project?: string;
   /** What the user has to do once before it can go online, and where. */
@@ -82,6 +88,8 @@ export interface Session {
   remove(step: (text: string) => void): Promise<void>;
   /** After a step failed: deletes what this session made, and only that. A provider without it finishes on the next try. */
   undo?(): Promise<void>;
+  /** The names of the secrets that are set, and changing one. A value goes in and never comes out. */
+  secrets?: { list(): Promise<string[]>; set(name: string, value: string): Promise<void>; clear(name: string): Promise<void> };
   /** Looks again whether what only the user can do (`Online.todo`) is done. */
   look?(): Promise<void>;
   close(): void;
@@ -118,6 +126,8 @@ export interface Provider {
   id: string;
   name: string;
   kinds: Kind[];
+  /** Another provider in its place for things of this kind, with a state, form and steps of its own. */
+  for?(kind: Kind): Provider | undefined;
   install: string;
   signIn: string;
   /** The page's own code, which signs people in and runs the app. Built from src/web/<id>.ts. */
@@ -128,7 +138,7 @@ export interface Provider {
     signIn: string;
     emails: string;
     /** What `project` is there. The row shows when there is something to pick or a new one can be made. */
-    project: { label: string; hint: string };
+    project: { label: string; hint: string; /** The row always shows, and with more than one nothing is picked for the user. */ pick?: boolean };
     /** Who can get the app's page files. */
     files: string;
     fields: ExtraField[];
@@ -141,12 +151,15 @@ export interface Provider {
   projects(account: string): Promise<{ id: string; name: string }[]>;
   /** Makes a new project when something is put online in it, and gives its id. `check` says what is wrong with a name, or null. */
   newProject?: { check(id: string): string | null; create(account: string, id: string): Promise<string> };
-  newId(source: Source): string;
+  /** `dir`, here and below: the app's own folder on this computer. */
+  newId(source: Source, dir: string): string;
   address(o: { id: string; project: string; extra: Record<string, string> }): Promise<string>;
   /** The provider's own pages for it: logs, use and costs. */
   pages(record: Online): { name: string; url: string }[];
-  plan(o: { account: string; project: string; newProject: boolean; source: Source; extra: Record<string, string>; /** Anyone may open it. */ open?: boolean }): Promise<Plan>;
-  open(record: Online, saved: () => Promise<void>): Promise<Session>;
+  plan(o: { account: string; project: string; newProject: boolean; source: Source; extra: Record<string, string>; /** Anyone may open it. */ open?: boolean; dir: string }): Promise<Plan>;
+  open(record: Online, saved: () => Promise<void>, dir: string): Promise<Session>;
+  /** The secrets the app asks for, in its own words. */
+  secretNotes?(dir: string): { name: string; description: string }[];
   /** What stays after Remove, that only the user can delete. */
   leaves(record: Online): string[];
   /** Where that is, when it is not the provider's own name. */

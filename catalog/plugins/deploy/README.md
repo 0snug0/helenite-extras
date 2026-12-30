@@ -2,7 +2,7 @@
 
 Puts an app, a site or a server of your project online with the cloud account you already have, for only the people you name. One list shows what is online, who can open it and what needs an update. Open it with **Deploy: Show**, in a tab, or **Deploy: Show in right sidebar**.
 
-It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Netlify or AWS**. A site can also go on **Netlify** or **AWS Amplify** alone, and a folder with its own server goes on **Google Cloud Run** ([below](#put-a-server-on-google-cloud-run)). The **Providers** tab says what is missing for each and gives the command to copy.
+It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Netlify or AWS**. A site can also go on **Netlify** or **AWS Amplify** alone, a folder with its own server goes on **Google Cloud Run** ([below](#put-a-server-on-google-cloud-run)), and an app with its own **Cloudflare Worker** goes on Cloudflare ([below](#put-an-app-with-its-own-cloudflare-worker-online)). The **Providers** tab says what is missing for each and gives the command to copy.
 
 | | Firebase | Cloudflare | Supabase, pages on Netlify |
 | --- | --- | --- | --- |
@@ -45,6 +45,31 @@ Anyone with a role on the whole Google Cloud project that opens IAP or invokes C
 **Accounts Helenite keeps to chosen projects** are refused, as for AWS below.
 
 **Remove** deletes the service, its images and its source files. The project, the shared `cloud-run-source-deploy` repository and bucket, the APIs it turned on and your OAuth client stay.
+
+## Put an app with its own Cloudflare Worker online
+
+A folder in `Apps/` with a `wrangler.jsonc` brings its own Worker. Deploy builds it, makes the database (D1) and file storage (R2) it names, and puts it online. If they are in your account already, Deploy takes them over. The app may use the network, secrets and jobs, as Deploy runs its code as it is and sends no notes.
+
+**The app's own code decides who can open it.** Deploy adds no sign-in and does not check it.
+
+1. Install Wrangler and sign in: `npm install -g wrangler`, then `wrangler login`. No token and no Zero Trust are needed.
+2. In **Put online**, pick the app and the Cloudflare account. With several accounts you pick one yourself: in the wrong one, Deploy would find nothing and make an empty database.
+3. **Check** lists what it found in the account, what it makes, the command it runs on this computer and what it sends. It runs and changes nothing.
+4. Press **Put online**, or **Take over** when the Worker is online already. Its code and settings are replaced, also plain variables set in Cloudflare's dashboard. Its address, data and secrets stay.
+
+**Update** runs `build.command` in the app's folder, makes what is missing, runs the database changes in `migrations_dir` that are not online yet, and uploads the Worker.
+
+**What `wrangler.jsonc` may hold:** `$schema`, `name`, `main`, `compatibility_date`, `compatibility_flags`, `workers_dev`, `preview_urls`, `d1_databases`, `r2_buckets`, `assets`, `build`, `vars` and `observability`. Any other setting is refused by name, `routes` too, since Wrangler takes over a domain in use without asking. Paths have to stay in the app's folder. Leave out `database_id`: databases and file storage are found by name.
+
+**A name is not changed once it is online.** Update refuses a new name for the Worker, the database or the file storage, and a database that is gone, so you never get an empty one in place of yours.
+
+**Secrets** (the key on the row) shows which secrets are set, and changes or clears one. Values are kept by Cloudflare and cannot be shown again. The app names and describes its secrets in its `package.json`:
+
+```json
+{ "cloudflare": { "bindings": { "API_KEY": { "description": "What it is for" } } } }
+```
+
+**Remove** deletes the Worker and its secrets, and everything that uses its address stops. The database and the file storage always stay. If a take-over never finished, Remove only takes the row off the list.
 
 ## Set up AWS
 
@@ -104,7 +129,7 @@ The app's saved data (`store`) is copied once, when the app first goes online. F
 - **Cost on Netlify.** On the free plan each update of the pages takes 15 of 300 credits, so about 20 a month for all your sites together. When they run out, Netlify pauses all your sites until the next month. The plugin skips the pages when they did not change, so sending notes alone costs nothing. On a paid plan, more credits cost money.
 - **Supabase pauses a free project** after a week without use. Resume it in Supabase. Nothing is lost for a year. On a paid plan, each project adds to the bill.
 - On Supabase, a person's account has to be opened by Google alone. Someone who also linked another service to it is refused.
-- Apps that fetch from the network, use secrets, run jobs, call an agent or have a backend cannot go online.
+- Apps that fetch from the network, use secrets, run jobs, call an agent or have a backend cannot go online, unless they bring their own Cloudflare Worker.
 - A note can be 900 KB at most.
 - An update works only with the account it was put online with.
 - Remove leaves the Firebase project, its web app registration and Google sign-in, Cloudflare's sign-in by code and your domain's certificate, or the Supabase project, its Google sign-in and the accounts of people who signed in, as other things may use them.
@@ -120,6 +145,7 @@ It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `
 | `src/providers/types.ts` | What a provider has to do. Add one as a file beside it and a line in `index.ts` |
 | `src/providers/firebase*.ts` | Firebase: its steps, its tool, its access rules |
 | `src/providers/cloudflare*.ts` | Cloudflare: its steps, Wrangler, its web API, the domain check |
+| `src/providers/cloudflare-worker-app.ts`, `worker-config.ts`, `cloudflare-made.ts` | An app with its own Worker: its steps, its `wrangler.jsonc`, and what of it was made or found |
 | `src/providers/parts.ts`, `pair.ts` | A provider made of two: one keeps the notes, one serves the pages. A page host alone puts a site online |
 | `src/providers/supabase*.ts` | Supabase: its steps, its tool, the tables and who may use them |
 | `src/providers/netlify*.ts` | Netlify: a page host, and its tool |
@@ -137,6 +163,8 @@ The order that keeps notes private: the database, its rules, who may open the ap
 On Firebase, an app gets its own Hosting site. All apps of a Firebase project share one database, `helenite-apps`, that this plugin makes. A database of that name it did not make is refused.
 
 On Cloudflare, an app gets a Worker, a D1 database and an Access application of its own. The rule in Access comes first, then an empty Worker that a stranger's request must not get past, then the notes, then the pages. The Worker does not rely on Access alone: it checks the signed `Cf-Access-Jwt-Assertion` header of each request (signature, team, app, times) and looks the email up in the app's own list. Wrangler replaces a domain's DNS record without asking when it has no terminal, so the plugin checks that the domain is free before each deploy.
+
+For an app with its own Worker, `Provider.for(kind)` gives a provider of its own, so a missing token never stands in its way. Wrangler gets a settings file in a temporary folder, with full paths, the account and the database's id, and without `build`. The account is also in `CLOUDFLARE_ACCOUNT_ID`, as `wrangler r2 bucket list` does not read the file. A secret's value goes in on Wrangler's input, and a failure is told without Wrangler's words, which could repeat it.
 
 On Supabase, all apps of a project share three tables in `public` and one in a schema of the plugin's own, which the web API does not show. Every table has row security, everything Supabase grants by default is taken away, and signed-in people get only the right to read, for the apps that list them. Writes go through three functions that check the person and the path. A person counts by the Google identity Supabase Auth keeps for them, not by the email in their token. Before the first note, the plugin asks for each table with the page's own key and no sign-in, and goes on only when Postgres itself refuses. Tables of the same names it did not make are refused. The last app takes them away.
 

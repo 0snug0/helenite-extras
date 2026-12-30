@@ -5,16 +5,21 @@ import { ui } from 'helenite';
 import { parseEmails, type Draft } from '../nav';
 import type { Source } from '../pack';
 import type { ExtraField, Provider } from '../providers/types';
+import { ownSignIn } from './own-sign-in';
 import { drawFixHere, providerState } from './providers';
 import type { Loaded, Screen } from './view';
 
 const NEW = ' new';
+/** Who can open it is a list of people. */
+const listed = (source: Source) => source.kind === 'app' || source.kind === 'server';
 
 export class FormScreen {
   /** What is picked. Kept while the view is open, so Back finds it. */
   draft: Draft = { folder: '', provider: '', project: '', newProject: false, extra: {}, others: [] };
   private named = false;
   private typed: string | null = null;
+  /** The account was filled in as the only one, not picked. */
+  private only = false;
 
   draw(body: HTMLElement, s: Screen): void {
     const d = this.draft;
@@ -22,7 +27,7 @@ export class FormScreen {
     if (!all.length) return void ui.emptyState(body, 'This project has no app or site to put online.');
     const source = all.find((x) => x.folder === d.folder) ?? all[0]!;
     d.folder = source.folder;
-    const fits = s.deploys.providers.filter((p) => p.kinds.includes(source.kind));
+    const fits = s.deploys.providers.filter((p) => p.kinds.includes(source.kind)).map((p) => s.deploys.provider(p.id, source.kind));
     const provider = fits.find((p) => p.id === d.provider) ?? fits[0]!;
     d.provider = provider.id;
     const form = body.createDiv({ cls: 'deploy-form' });
@@ -33,14 +38,14 @@ export class FormScreen {
       drop.el.dataset.deployFocus = label;
       return (m: string) => (row.setDesc(m), row.descEl.addClass('mod-warning'), drop.el.focus());
     };
-    pick('What', source.kind === 'server' ? 'A folder with its own server (Dockerfile)' : 'An app or a site of this project', all.map((x) => ({ value: x.folder, text: x.name })), source.folder, (v) => {
+    pick('What', source.kind === 'worker' ? 'An app with its own Cloudflare Worker (wrangler.jsonc)' : source.kind === 'server' ? 'A folder with its own server (Dockerfile)' : 'An app or a site of this project', all.map((x) => ({ value: x.folder, text: x.name })), source.folder, (v) => {
       // People named for one app are not named for the next.
       Object.assign(d, { folder: v, others: [], anyone: false });
       this.named = false;
       this.typed = null;
     });
 
-    const state = providerState(s, provider.id);
+    const state = providerState(s, provider.id, source.kind);
     const ready = state.state === 'ready' && state.value.state === 'ready' ? state.value : null;
     const who = state.state === 'ready' && 'account' in state.value ? state.value.account : null;
     const refused = state.state === 'ready' && state.value.state === 'refused';
@@ -66,7 +71,7 @@ export class FormScreen {
       noAccount = (m) => (row.setDesc(m), row.descEl.addClass('mod-warning'), drop.el.focus());
     }
 
-    const projects: Loaded<{ id: string; name: string }[]> = asks && !account ? { state: 'ready', value: [] } : s.load(`projects:${provider.id}:${account}`, () => provider.projects(account));
+    const projects: Loaded<{ id: string; name: string }[]> = asks && !account ? { state: 'ready', value: [] } : s.load(`projects:${provider.id}:${source.kind === 'worker'}:${account}`, () => provider.projects(account));
     if (projects.state === 'failed') {
       ui.callout(form, { tone: 'danger', text: projects.error, action: { text: 'Try again', onClick: () => (s.forget(), s.redraw()) } });
       return;
@@ -74,14 +79,16 @@ export class FormScreen {
     if (projects.state === 'loading') return void ui.loadingState(form, 'Reading your projects…');
     const list = projects.value;
     const { newProject } = provider;
+    const { label: projectLabel, hint: projectHint, pick: picks } = provider.form.project;
     // Where the account is picked, so is the project: nothing is taken for the user.
-    if (asks) {
-      if (!list.some((p) => p.id === d.project)) d.project = '';
+    if (asks || (picks && list.length !== 1)) {
+      if (this.only || !list.some((p) => p.id === d.project)) d.project = '';
+      this.only = false;
     } else if (!d.newProject && !list.some((p) => p.id === d.project)) Object.assign(d, list[0] ? { project: list[0].id } : { project: '', newProject: !!newProject });
+    if (picks && list.length === 1) this.only = true;
     if (d.newProject && !d.project) d.project = `helenite-${randomBytes(3).toString('hex')}`;
-    const { label: projectLabel, hint: projectHint } = provider.form.project;
     let noProject = (_m: string) => {};
-    if (newProject || asks || list.length > 1) noProject = pick(projectLabel, projectHint, [...(asks ? [{ value: '', text: account ? 'Pick a project' : 'Pick an account first' }] : []), ...list.map((p) => ({ value: p.id, text: p.name === p.id ? p.id : `${p.name} (${p.id})` })), ...(newProject ? [{ value: NEW, text: 'Create a new project' }] : [])], d.newProject ? NEW : d.project,
+    if (newProject || asks || picks || list.length > 1) noProject = pick(projectLabel, projectHint, [...(asks ? [{ value: '', text: account ? 'Pick a project' : 'Pick an account first' }] : picks && list.length !== 1 ? [{ value: '', text: 'Pick an account' }] : []), ...list.map((p) => ({ value: p.id, text: p.name === p.id ? p.id : picks && list.filter((x) => x.name === p.name).length === 1 ? p.name : `${p.name} (${p.id})` })), ...(newProject ? [{ value: NEW, text: 'Create a new project' }] : [])], d.newProject ? NEW : d.project,
       (v) => Object.assign(d, v === NEW ? { project: '', newProject: true } : { project: v, newProject: false }));
     let idError: ((m: string | null) => void) | null = null;
     if (d.newProject) {
@@ -93,10 +100,12 @@ export class FormScreen {
     const fields = provider.form.fields.map((x) => this.extra(form, s, provider, x));
 
     const peopleError = this.people(form, s, source, provider, account);
+    if (source.kind === 'worker') ownSignIn(form, source);
     if (provider.form.warning) ui.callout(form, { tone: 'warning', text: provider.form.warning });
     this.end(form, 'Check', () => {
       if (asks && !account) return noAccount('Pick an account.');
       if (asks && !d.project) return noProject('Pick a project.');
+      if (picks && !d.project) return noProject('Pick an account.');
       const wrong = d.newProject ? newProject?.check(d.project) : null;
       if (wrong) return idError?.(wrong);
       if (d.newProject && list.some((p) => p.id === d.project)) return idError?.('You have a project with this name. Pick it above.');
@@ -105,7 +114,7 @@ export class FormScreen {
         if (no) return wrong(no);
       }
       let others: string[] = [];
-      if (source.kind !== 'site' && this.named && !d.anyone) {
+      if (listed(source) && this.named && !d.anyone) {
         try {
           others = parseEmails(this.typed ?? d.others.join(', ')).filter((e) => e !== account.toLowerCase());
           if (!others.length) throw new Error('Name at least one other person.');
@@ -114,7 +123,7 @@ export class FormScreen {
         }
       }
       d.others = others;
-      s.go({ screen: 'check', draft: { ...d } });
+      s.go({ screen: 'check', draft: { ...d, ...(source.kind === 'worker' ? { extra: {} } : {}) } });
     });
   }
 
@@ -138,13 +147,12 @@ export class FormScreen {
 
   private people(form: HTMLElement, s: Screen, source: Source, provider: Provider, account: string): (m: string) => void {
     const d = this.draft;
-    const listed = source.kind !== 'site';
     if (d.others.length && this.typed === null) this.named = true;
-    const hint = source.kind === 'app' ? provider.form.signIn : source.kind === 'server' ? 'It gets no notes' : 'A site has no notes, and no sign-in';
+    const hint = source.kind === 'app' ? provider.form.signIn : source.kind === 'worker' ? provider.form.signIn : source.kind === 'server' ? 'It gets no notes' : 'A site has no notes, and no sign-in';
     const row = new Setting(form).setName('Who can open it').setDesc(hint);
     const anyone = { value: 'anyone', text: 'Anyone' };
-    const options = listed ? [{ value: 'me', text: 'Only me' }, { value: 'named', text: 'People I name' }, ...(source.kind === 'server' ? [anyone] : [])] : [anyone];
-    const value = !listed || d.anyone ? 'anyone' : this.named ? 'named' : 'me';
+    const options = source.kind === 'worker' ? [{ value: 'own', text: 'Its own sign-in' }] : listed(source) ? [{ value: 'me', text: 'Only me' }, { value: 'named', text: 'People I name' }, ...(source.kind === 'server' ? [anyone] : [])] : [anyone];
+    const value = source.kind === 'worker' ? 'own' : !listed(source) || d.anyone ? 'anyone' : this.named ? 'named' : 'me';
     const drop = ui.dropdown(row.controlEl, { label: 'Who can open it', options, value, onChange: (v) => ((this.named = v === 'named'), (d.anyone = v === 'anyone'), s.redraw()) });
     drop.el.dataset.deployFocus = 'who';
     if (value !== 'named') return () => {};

@@ -1,4 +1,5 @@
 // A skill that tells agents with access to the Cloudflare account which things belong to Deploy.
+import { holds } from './cloudflare-made';
 import type { Online } from './types';
 
 export const SKILL_PATH = '.claude/skills/deploy-cloudflare/SKILL.md';
@@ -6,7 +7,7 @@ export const SKILL_PATH = '.claude/skills/deploy-cloudflare/SKILL.md';
 export function skillText(online: Online[], listFile: string): string {
   const ours = online.filter((o) => o.provider === 'cloudflare');
   const line = (o: Online) => {
-    const parts = [`Worker \`${o.id}\``, ...(o.source.kind === 'app' ? [`D1 database \`${o.id}\``, `Access application \`Helenite: ${o.id}\``] : []), ...(o.extra?.domain ? [`domain \`${o.extra.domain}\` and its DNS record`] : [])];
+    const parts = [`Worker \`${o.id}\``, ...(o.source.kind === 'app' ? [`D1 database \`${o.id}\``, `Access application \`Helenite: ${o.id}\``] : []), ...(o.source.kind === 'worker' ? holds(o).map((h) => `${h.what} \`${h.name}\``) : []), ...(o.extra?.domain ? [`domain \`${o.extra.domain}\` and its DNS record`] : [])];
     return `- ${parts.join(', ')} (account \`${o.project}\`)`;
   };
   return `---

@@ -3,6 +3,8 @@
 .deploy-toolbar { flex: none; flex-wrap: nowrap; min-height: var(--input-height); padding: var(--size-4-3) var(--deploy-side) var(--size-4-2); }
 .deploy-toolbar .hel-tabs { flex: none; overflow: visible; }
 .deploy-form .hel-select { max-width: 100%; text-overflow: ellipsis; }
+.deploy-form .setting-item-control { max-width: 60%; min-width: 0; }
+.deploy-body > * + .deploy-form { margin-top: var(--size-4-3); }
 .deploy-gap { flex: 1; }
 .deploy-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .deploy-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--size-2-1) var(--deploy-side) var(--size-4-6); }
