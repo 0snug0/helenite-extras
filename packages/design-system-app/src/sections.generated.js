@@ -206,6 +206,19 @@ for (const [kind, token] of [['color', '--interactive-accent'], ['radius', '--ra
   ['font-family', '--font-monospace'], ['font-size', '--font-ui-large'], ['font-weight', '--font-bold']])
   ui.swatch(el, { kind, value: 'var(' + token + ')', label: token }); // 'size' draws a bar that long
 } },
+{ id: "qr-code", title: "QR code", row: false, code: "// Dark on white in every theme. Say beside it what it opens: the address, for someone who is already on the phone.\nconst beside = (text, options) => {\n  const row = ui.toolbar(el, { label: options.label });\n  ui.qrCode(row, options);\n  ui.statusText(row, text);\n};\nconst address = 'https://ana.helenite.app/reading-list';\nbeside(address, { text: address, label: 'Open Reading list on your phone' });\n// A long text makes a finer code: give it more room.\nconst invitation = address + '?invite=' + 'k7Qw2Zr9'.repeat(18);\nbeside('An invitation, ' + invitation.length + ' characters', { text: invitation, label: 'Open the invitation on your phone', size: 240 });", run: (ui, el) => {
+// Dark on white in every theme. Say beside it what it opens: the address, for someone who is already on the phone.
+const beside = (text, options) => {
+  const row = ui.toolbar(el, { label: options.label });
+  ui.qrCode(row, options);
+  ui.statusText(row, text);
+};
+const address = 'https://ana.helenite.app/reading-list';
+beside(address, { text: address, label: 'Open Reading list on your phone' });
+// A long text makes a finer code: give it more room.
+const invitation = address + '?invite=' + 'k7Qw2Zr9'.repeat(18);
+beside('An invitation, ' + invitation.length + ' characters', { text: invitation, label: 'Open the invitation on your phone', size: 240 });
+} },
 { id: "picker-grids", title: "Icon and colour grids", row: false, code: "const icon = ui.field(el, { label: 'Icon', fill: true }); // the field names the grid\nui.pickerGrid(icon.control, {\n  options: ['folder', 'book', 'star', 'music', 'code', 'rocket'].map((name) => ({ value: name, label: name, icon: name })),\n  value: 'folder',\n  onChange: (v) => {},\n});\nui.pickerGrid(el, {\n  label: 'Colour',\n  options: ['red', 'orange', 'yellow', 'green', 'blue', 'purple'].map((name) => ({ value: name, label: name, color: 'var(--color-' + name + ')' })),\n  value: 'blue',\n  onChange: (v) => {},\n});", run: (ui, el) => {
 const icon = ui.field(el, { label: 'Icon', fill: true }); // the field names the grid
 ui.pickerGrid(icon.control, {

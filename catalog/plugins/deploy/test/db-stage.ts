@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { PGlite, types } from '@electric-sql/pglite';
 import { splitStatements } from '../src/db/sql';
 import { d1Store, type D1 } from '../src/web/db-d1';
-import { serve, type Store } from '../src/web/db-gateway';
+import { serve, type Store } from '@helenite/db-gateway';
 import { pgStore, type Pg } from '../src/web/db-pg-store';
 import { openDb } from './sqlite';
 

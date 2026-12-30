@@ -12,7 +12,7 @@ import type { AppDatabase, HostId, Target } from '../src/db/helenite';
 import { keyList } from '../src/db/keys';
 import type { State } from '../src/state';
 import { d1Store } from '../src/web/db-d1';
-import { serve, type Store } from '../src/web/db-gateway';
+import { serve, type Store } from '@helenite/db-gateway';
 import { pgStore } from '../src/web/db-pg-store';
 import { APP, d1, migrations, pglite, SAMPLE } from './db-stage';
 import { openDb } from './sqlite';

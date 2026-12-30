@@ -1,7 +1,6 @@
 // An app's database in Cloudflare D1, which is SQLite. A D1 batch is a transaction, but nothing in it can branch: a write
 // carries a statement that fails when the database is not open.
-import { GatewayError, type Checked, type DbRow } from './db-rules';
-import { Shut, type Meta, type Phase, type Result, type Statement, type Store, type TableInfo } from './db-gateway';
+import { GatewayError, Shut, type Checked, type DbRow, type Meta, type Phase, type Result, type Statement, type Store, type TableInfo } from '@helenite/db-gateway';
 
 export interface D1Statement {
   bind(...values: unknown[]): D1Statement;

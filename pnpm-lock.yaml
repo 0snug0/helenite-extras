@@ -54,6 +54,9 @@ importers:
       '@electric-sql/pglite':
         specifier: ^0.6.4
         version: 0.6.4
+      '@helenite/db-gateway':
+        specifier: workspace:*
+        version: link:../../../packages/db-gateway
       '@supabase/auth-js':
         specifier: ^2.121.0
         version: 2.121.0
@@ -479,6 +482,8 @@ importers:
         specifier: ^4.0.0
         version: 4.0.1
 
+  packages/db-gateway: {}
+
   packages/demos:
     dependencies:
       '@helenite/ui-kit':
@@ -648,6 +653,9 @@ importers:
       happy-dom:
         specifier: ^20.0.0
         version: 20.14.6
+      jsqr:
+        specifier: ^1.4.0
+        version: 1.4.0
 
   packages/ui-kit:
     dependencies:
@@ -3334,6 +3342,9 @@ packages:
 
   jsonc-parser@3.3.1:
     resolution: {integrity: sha512-HUgH65KyejrUFPvHFPbqOY0rsFip3Bo5wb4ngvdi1EpCYWUQDC5V+Y7mZws+DLkr4M//zQJoanu1SP+87Dv1oQ==}
+
+  jsqr@1.4.0:
+    resolution: {integrity: sha512-dxLob7q65Xg2DvstYkRpkYtmKm2sPJ9oFhrhmudT1dZvNFFTlroai3AWSpLey/w5vMcLBXRgOJsbXpdN9HzU/A==}
 
   klona@2.0.6:
     resolution: {integrity: sha512-dhG34DXATL5hSxJbIexCft8FChFXtmskoZYnoPWjXQuebWYCNkVeV3KkGegCK9CP1oswI/vQibS2GY7Em/sJJA==}
@@ -7032,6 +7043,8 @@ snapshots:
       - utf-8-validate
 
   jsonc-parser@3.3.1: {}
+
+  jsqr@1.4.0: {}
 
   klona@2.0.6: {}
 

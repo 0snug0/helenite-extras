@@ -17,6 +17,7 @@ export const APP_DEMOS = [
 	{ id: "project-filter", title: "Project filter", after: "segmented" },
 	{ id: "secret-prompt", title: "Secret prompt", after: "modals" },
 	{ id: "badges", title: "Badges and status dots", after: "states" },
+	{ id: "qr-code", title: "QR code", after: "swatches" },
 	{ id: "loading-line", title: "Loading line", after: "states" },
 	{ id: "pane-context", title: "Pane context", after: "responsive" },
 	{ id: "watch-format", title: "Width formats", after: "responsive" },

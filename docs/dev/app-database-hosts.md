@@ -4,7 +4,17 @@ An app calls `api.db` and never knows where its rows are ([Database](vault-apps.
 
 ## The gateway
 
-A Worker in front of a D1 database, or a Supabase Edge Function in front of a schema of its own in Postgres. Both answer the same calls. Its source is `catalog/plugins/deploy/src/web/db-*.ts`.
+A Worker in front of a D1 database, or a Supabase Edge Function in front of a schema of its own in Postgres. Both answer the same calls.
+
+Who gets in, which SQL is let through and the calls are the package `@helenite/db-gateway` (`packages/db-gateway`). It uses Web APIs only, so it runs in a Worker, Node and Deno, and it knows no host. A host brings a `Store`, the database itself. Deploy's two are `catalog/plugins/deploy/src/web/db-d1.ts` and `db-pg-store.ts`.
+
+There are three ways in:
+
+| Way | Function | May ask |
+|---|---|---|
+| A key, from a device | `serve(request, { app, store, keys })` | Any `op`; those marked owner only with an owner's key |
+| A caller the host already knows | `serveCaller(request, { app, store }, { you, ops })` | The `op`s in `ops` |
+| [A pass](#a-pass-for-a-page-at-helenite), from one web page | `serve(request, { …, pass: { gateway, origin, keys } })` | `state` and `batch` |
 
 A call is `POST` to the gateway's address:
 
@@ -32,7 +42,9 @@ The answer is JSON: `{ "ok": true, "value": … }`, or `{ "ok": false, "error": 
 | `code` | Status | Means |
 |---|---|---|
 | `no-key` | 401 | No key, a wrong one, or one that was shut out. The answer is the same for all three |
-| `browser` | 403 | The request has an `Origin` header. There are no CORS headers either |
+| `browser` | 403 | The request has an `Origin` header, and not the one origin of `pass`. There are no CORS headers either |
+| `no-pass` | 401 | From the page of `pass`: no pass, or one that is refused, whatever the reason. Ask Helenite for a new one |
+| `not-allowed` | 403 | This `op` is not among those the caller may ask |
 | `not-owner` | 403 | Only the device that moved it may do this |
 | `held` | 423 | It is being moved: reading works, a write does not |
 | `loading` | 423 | The move into it is not finished |
@@ -42,6 +54,43 @@ The answer is JSON: `{ "ok": true, "value": … }`, or `{ "ok": false, "error": 
 **What it checks by itself.** One statement at a time, only `select`, `insert`, `update`, `delete` and `with`, only the functions of the portable set, no quoted names, and no name that starts with `_helenite`, `sqlite_`, `pragma_` or `pg_`. Helenite checks its full rules first. A write and the check that it is allowed are one transaction, so `hold` and `closed` leave no gap.
 
 **Keys.** 32 random bytes, as base64url. The gateway's secret `KEYS` is `[{ "name", "sha256", "owner" }]`, at most 30. A key is never in the database, in a file of the project, in a log or in an error.
+
+## A caller the host already knows
+
+A host that has its own way to tell who asks, such as Helenite's relay with a visitor's session, uses `serveCaller`. It hands over `you` (`{ name, owner }`, the name being the email) and `ops`, the list of calls allowed. For a visitor that is `VISITOR_OPS`: `state` and `batch`. Being the owner adds nothing to the list, and an `op` on the list that is for owners still needs `owner: true`.
+
+`serveCaller` looks at no key, no pass and no `Origin`. The host checks the session and the `Origin` before it calls. Anyone who may not `load` gets `loading` until the database is filled, the owner too.
+
+## A pass, for a page at Helenite
+
+An app's pages can be at Helenite while its database is in the user's own account. The page then calls the user's gateway from the browser, with a pass: Helenite signs who the visitor is, and the gateway checks it. Helenite never has the gateway's key, and the gateway has only Helenite's public keys. Deploy does not switch this on yet: without `pass`, a gateway refuses every web page as before.
+
+A pass is a compact JWS (RFC 7515), signed with ECDSA on P-256 and SHA-256 (`ES256`):
+
+```json
+{ "alg": "ES256", "typ": "helenite-pass+jwt", "kid": "2026-12" }
+{ "aud": "https://helenite-reading-list.example.workers.dev", "app": "reading-list", "email": "ana@example.com", "owner": false, "iat": 1798621200, "exp": 1798621500 }
+```
+
+`aud` is the gateway's address, exactly as in `db.json`. The email is in lower case. A pass ends 5 minutes after it is signed.
+
+- **`newPassKey(kid)`** makes a pair: `signer`, which stays at Helenite, and `key`, the public JWK with its `kid`, which gateways get.
+- **`signPass({ app, email, owner, gateway }, signer)`** gives the text.
+- **`checkPass(text, { app, gateway, keys })`** gives `{ app, email, owner, gateway }`, or `null`.
+
+**What `checkPass` checks.** The algorithm is fixed: a header with another `alg`, `none` included, another `typ` or a `crit` is refused. The `kid` must be of a key on the list, and the signature that key's. Then `aud` and `app` must be this gateway and this app, and `exp` in the future, but at most 6 minutes ahead (the clocks may differ by one). Each part has one spelling only, so a pass with any character changed is refused.
+
+**To change keys**, add the new public key to every gateway's list, sign with the new one, and take the old key off the list 5 minutes later or more.
+
+The page sends the pass in the header `x-helenite-pass`, with the body of any other call:
+
+```http
+origin: https://ana.helenite.app
+content-type: application/json
+x-helenite-pass: <the pass>
+```
+
+The gateway answers only the origin it was given, compared as a whole; `null` is never one. It answers the browser's `OPTIONS` request with 204, and puts `access-control-allow-origin` on every answer to that page, so the page can read `no-pass` and ask for a new pass. From that page a key is not looked at, and without an `Origin` a pass is not. A pass can be used again until it ends: it is no one-time code.
 
 ## What is in the project
 

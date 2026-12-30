@@ -752,6 +752,10 @@ export const GUIDES = [
 									"`ui.swatch`"
 								],
 								[
+									"An address to open on a phone",
+									"`ui.qrCode`, beside the address as text"
+								],
+								[
 									"How full something is (context, a quota, a budget), on one line, stacked, as a bare bar or as a small ring",
 									"`ui.meter`"
 								],
@@ -978,6 +982,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "swatches",
 						"title": "Swatches"
+					},
+					{
+						"kind": "section",
+						"id": "qr-code",
+						"title": "QR code"
 					},
 					{
 						"kind": "section",
@@ -1459,7 +1468,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, floating box, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, QR code, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, floating box, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
 					}
 				],
 				"links": [
@@ -1719,6 +1728,27 @@ export const GUIDES = [
 					{
 						"kind": "tokens",
 						"title": "Tokens"
+					}
+				]
+			},
+			{
+				"id": "ui-qrcode",
+				"title": "ui.qrCode",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "ui.qrCode(el, { text: 'https://ana.helenite.app/reading-list', label: 'Open Reading list on your phone' });\nui.qrCode(el, { text: address, label: 'Open this page on your phone', size: 240 });",
+						"lang": "ts"
+					},
+					{
+						"text": "A QR code for a phone's camera, usually of an address. It is drawn on the spot, so the text goes nowhere. It is dark on white in every theme, with the white edge a reader needs; `size` is its width and height in px with that edge (default 176), and it shrinks in a narrower place. `label` says what the code opens, for a screen reader: put the address itself beside the code as text or a link, for someone who is already on the phone. A long text makes a finer code, so give one over about 200 characters a larger `size`; over 2,331 bytes throws a `RangeError`. Returns the element."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "qr-code",
+						"title": "QR code"
 					}
 				]
 			},
@@ -3430,7 +3460,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, composer, keyValue, codeBlock, diff, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, composer, keyValue, codeBlock, diff, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open."
 					},
 					{
 						"text": "An app that inherits the theme (the default) gets the host's resolved theme variables on its frame's `body`, so they match the host exactly, and the theme's and snippets' CSS restyle the parts (see [STYLING.md](./STYLING.md)). The frame's page background always stays transparent, whatever a theme or snippet paints on `html` or `body`; to paint a background, style an element inside the app."
@@ -4434,7 +4464,7 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `toc`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
+							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `qrCode`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `toc`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
 							"**Posters, scores, calendars and big dialogs** are `mediaGrid` and `mediaCard`, `figures`, `rating`, `statTiles`, `sectionHeading`, `monthGrid` and the kit's `frameDialog`, all styled by the design system, so an app needs no CSS for them. The movie-tv template's Media app is the worked example.",
 							"**The kit's own parts** (`cardGrid`, `posterRow`, `picker`, `calendarStrip`) need `packages/ui-kit/src/ui-kit.css`: copy it into the app and `@import` it from `view.css`.",
 							"**Icons**: any Lucide name works (`icon: \"terminal\"`, or `renderIcon(el, \"file-text\")`). A frame has no Obsidian icon set, so the kit carries the standard action icons and a few more, which draw at once, and asks the host for any other name (`api.ui.icons`), which draws a moment later: call `setBridge(api)`. A name the host does not know only sets `data-icon`. An app made before this gets it by taking a new `ui-kit.js` (or, built with Vite, by `npm update`). `setIconRenderer` replaces the renderer.",
@@ -4490,6 +4520,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "swatches",
 						"title": "Swatches"
+					},
+					{
+						"kind": "section",
+						"id": "qr-code",
+						"title": "QR code"
 					},
 					{
 						"kind": "section",
@@ -5000,7 +5035,39 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A Worker in front of a D1 database, or a Supabase Edge Function in front of a schema of its own in Postgres. Both answer the same calls. Its source is `catalog/plugins/deploy/src/web/db-*.ts`."
+						"text": "A Worker in front of a D1 database, or a Supabase Edge Function in front of a schema of its own in Postgres. Both answer the same calls."
+					},
+					{
+						"text": "Who gets in, which SQL is let through and the calls are the package `@helenite/db-gateway` (`packages/db-gateway`). It uses Web APIs only, so it runs in a Worker, Node and Deno, and it knows no host. A host brings a `Store`, the database itself. Deploy's two are `catalog/plugins/deploy/src/web/db-d1.ts` and `db-pg-store.ts`."
+					},
+					{
+						"text": "There are three ways in:"
+					},
+					{
+						"table": {
+							"head": [
+								"Way",
+								"Function",
+								"May ask"
+							],
+							"rows": [
+								[
+									"A key, from a device",
+									"`serve(request, { app, store, keys })`",
+									"Any `op`; those marked owner only with an owner's key"
+								],
+								[
+									"A caller the host already knows",
+									"`serveCaller(request, { app, store }, { you, ops })`",
+									"The `op`s in `ops`"
+								],
+								[
+									"[A pass](#a-pass-for-a-page-at-helenite), from one web page",
+									"`serve(request, { …, pass: { gateway, origin, keys } })`",
+									"`state` and `batch`"
+								]
+							]
+						}
 					},
 					{
 						"text": "A call is `POST` to the gateway's address:"
@@ -5085,7 +5152,17 @@ export const GUIDES = [
 								[
 									"`browser`",
 									"403",
-									"The request has an `Origin` header. There are no CORS headers either"
+									"The request has an `Origin` header, and not the one origin of `pass`. There are no CORS headers either"
+								],
+								[
+									"`no-pass`",
+									"401",
+									"From the page of `pass`: no pass, or one that is refused, whatever the reason. Ask Helenite for a new one"
+								],
+								[
+									"`not-allowed`",
+									"403",
+									"This `op` is not among those the caller may ask"
 								],
 								[
 									"`not-owner`",
@@ -5120,6 +5197,64 @@ export const GUIDES = [
 					},
 					{
 						"text": "**Keys.** 32 random bytes, as base64url. The gateway's secret `KEYS` is `[{ \"name\", \"sha256\", \"owner\" }]`, at most 30. A key is never in the database, in a file of the project, in a log or in an error."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "a-caller-the-host-already-knows",
+				"title": "A caller the host already knows",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "A host that has its own way to tell who asks, such as Helenite's relay with a visitor's session, uses `serveCaller`. It hands over `you` (`{ name, owner }`, the name being the email) and `ops`, the list of calls allowed. For a visitor that is `VISITOR_OPS`: `state` and `batch`. Being the owner adds nothing to the list, and an `op` on the list that is for owners still needs `owner: true`."
+					},
+					{
+						"text": "`serveCaller` looks at no key, no pass and no `Origin`. The host checks the session and the `Origin` before it calls. Anyone who may not `load` gets `loading` until the database is filled, the owner too."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "a-pass-for-a-page-at-helenite",
+				"title": "A pass, for a page at Helenite",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "An app's pages can be at Helenite while its database is in the user's own account. The page then calls the user's gateway from the browser, with a pass: Helenite signs who the visitor is, and the gateway checks it. Helenite never has the gateway's key, and the gateway has only Helenite's public keys. Deploy does not switch this on yet: without `pass`, a gateway refuses every web page as before."
+					},
+					{
+						"text": "A pass is a compact JWS (RFC 7515), signed with ECDSA on P-256 and SHA-256 (`ES256`):"
+					},
+					{
+						"code": "{ \"alg\": \"ES256\", \"typ\": \"helenite-pass+jwt\", \"kid\": \"2026-12\" }\n{ \"aud\": \"https://helenite-reading-list.example.workers.dev\", \"app\": \"reading-list\", \"email\": \"ana@example.com\", \"owner\": false, \"iat\": 1798621200, \"exp\": 1798621500 }",
+						"lang": "json"
+					},
+					{
+						"text": "`aud` is the gateway's address, exactly as in `db.json`. The email is in lower case. A pass ends 5 minutes after it is signed."
+					},
+					{
+						"list": [
+							"**`newPassKey(kid)`** makes a pair: `signer`, which stays at Helenite, and `key`, the public JWK with its `kid`, which gateways get.",
+							"**`signPass({ app, email, owner, gateway }, signer)`** gives the text.",
+							"**`checkPass(text, { app, gateway, keys })`** gives `{ app, email, owner, gateway }`, or `null`."
+						]
+					},
+					{
+						"text": "**What `checkPass` checks.** The algorithm is fixed: a header with another `alg`, `none` included, another `typ` or a `crit` is refused. The `kid` must be of a key on the list, and the signature that key's. Then `aud` and `app` must be this gateway and this app, and `exp` in the future, but at most 6 minutes ahead (the clocks may differ by one). Each part has one spelling only, so a pass with any character changed is refused."
+					},
+					{
+						"text": "**To change keys**, add the new public key to every gateway's list, sign with the new one, and take the old key off the list 5 minutes later or more."
+					},
+					{
+						"text": "The page sends the pass in the header `x-helenite-pass`, with the body of any other call:"
+					},
+					{
+						"code": "origin: https://ana.helenite.app\ncontent-type: application/json\nx-helenite-pass: <the pass>",
+						"lang": "http"
+					},
+					{
+						"text": "The gateway answers only the origin it was given, compared as a whole; `null` is never one. It answers the browser's `OPTIONS` request with 204, and puts `access-control-allow-origin` on every answer to that page, so the page can read `no-pass` and ask for a new pass. From that page a key is not looked at, and without an `Origin` a pass is not. A pass can be used again until it ends: it is no one-time code."
 					}
 				],
 				"links": []
@@ -7329,6 +7464,23 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-qrcode-ui-qrcode",
+		"title": "ui.qrCode",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.qrCode(el, { text: 'https://ana.helenite.app/reading-list', label: 'Open Reading list on your phone' });\nui.qrCode(el, { text: address, label: 'Open this page on your phone', size: 240 });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-qrcode",
+		"links": [
+			{
+				"kind": "section",
+				"id": "qr-code",
+				"title": "QR code"
+			}
+		]
+	},
+	{
 		"id": "parts-ui-pickergrid-ui-pickergrid",
 		"title": "ui.pickerGrid",
 		"kind": "plugin",
@@ -9224,6 +9376,7 @@ export const DS_SECTIONS = {
 	"status": "Status, counts and chips",
 	"avatars": "Avatars",
 	"swatches": "Swatches",
+	"qr-code": "QR code",
 	"picker-grids": "Icon and colour grids",
 	"callouts": "Callouts",
 	"cards": "Cards",

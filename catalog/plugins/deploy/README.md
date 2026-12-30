@@ -176,6 +176,7 @@ It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `
 | `src/limited.ts` | Refuses an AWS or Google account Helenite keeps to chosen projects |
 | `src/accounts.ts`, `src/cloudflare-token.ts` | The account type that keeps the Cloudflare token, and the only requests it lets through |
 | `src/web/cloudflare-worker.ts`, `cloudflare-jwt.ts` | The Worker: who gets in, and which notes they may read and write |
+| `src/web/db-*.ts` | An app's database at a host: the Worker and the Edge Function, and the two databases. The gateway itself is `packages/db-gateway` |
 | `src/pack.ts` | The page files. Follows `packages/publish/src/hosted/bundle.ts` of the Helenite repository |
 | `src/sync.ts` | Notes, both ways, without losing text |
 | `src/web/` | The page: sign-in, and the `api` an app gets online. Bundled into `main.js` as text |

@@ -1,7 +1,7 @@
 // The Edge Function in front of an app's schema in Supabase. Supabase gives it the project's own way into Postgres; what
 // comes in is checked here, as the function is deployed without Supabase's check of a token.
 import postgres from 'npm:postgres@3.4.7';
-import { serve } from './db-gateway';
+import { serve } from '@helenite/db-gateway';
 import { pgStore, type Pg } from './db-pg-store';
 
 declare const Deno: { env: { get(name: string): string | undefined }; serve(handler: (req: Request) => Promise<Response>): void };

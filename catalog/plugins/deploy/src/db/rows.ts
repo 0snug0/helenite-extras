@@ -1,7 +1,7 @@
 // The export file of an app's database (JSON lines: a header, then one row a line, each table's by id): what is in it,
 // what a host could not take, the order its rows go in, and whether another export is the same.
 import fs from 'node:fs';
-import type { DbRow, DbValue } from '../web/db-rules';
+import type { DbRow, DbValue } from '@helenite/db-gateway';
 
 export interface Header { app: string; migration: number; tables: { name: string; columns: string[]; rows: number }[] }
 interface Line { table: string; row: DbRow }

@@ -43,6 +43,8 @@ Forwarding does not widen the app's access. An `inherit` app can read the theme'
 | `--hel-progress-height` | `6px` | The thickness of a loading bar |
 | `--hel-slider-track` | `6px` | The thickness of a `hel-slider`'s track (a length, not a colour) |
 | `--hel-slider-thumb` | `#fff` | The fill of its thumb |
+| `--hel-qr-code-dark` | `#000` | The modules of a `hel-qr-code`. The same in light and dark: keep it dark on light, or a phone may not read it |
+| `--hel-qr-code-light` | `#fff` | What is behind them, the quiet zone included |
 | `--hel-bar-chart-height` | `110px` | The height of a `hel-bar-chart`'s columns |
 | `--hel-bar-chart-color` | `var(--interactive-accent)` | The colour of its bars |
 | `--hel-tab-indicator` | `var(--text-normal)` | The underline of the chosen `hel-tab` |
@@ -225,6 +227,8 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `is-armed` | `ui.button` with `armed`: the second click of a two-click delete, a danger fill at the same size. |
 | `hel-frame-dialog` / `hel-frame-dialog-box` | `frameDialog` in `@helenite/ui-kit`: a large dialog an app draws itself (`--hel-frame-dialog-width`, `--hel-frame-dialog-height`). |
 | `hel-swatch-fill` | The part of a swatch the value is set on, inline: its background, corners, shadow or width, or the "Aa" of a font. |
+| `hel-qr-code` | `ui.qrCode`: an image named by its label, with `--radius-m` corners. It holds one `svg`, whose width is the `size` option, never wider than the place it is in. |
+| `hel-qr-code-dark` / `hel-qr-code-light` | The modules of the code, and the white behind them with its quiet zone. |
 | `hel-picker-grid` | `ui.pickerGrid`: a radio group of 32px cells that wrap. |
 | `hel-picker-cell` | One cell, a `radio` button. Checked (`aria-checked`), an icon cell takes `--hel-button-active-bg` and `--hel-button-active-fg`. `is-color` is a round colour cell. |
 | `hel-picker-icon` / `hel-picker-dot` | An icon cell's icon, and a colour cell's 22px round dot (the colour set inline), ringed in `--text-normal` when checked. |

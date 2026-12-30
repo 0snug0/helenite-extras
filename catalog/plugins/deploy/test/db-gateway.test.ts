@@ -1,7 +1,7 @@
 // The gateway: who gets in, what it lets through, and the same answers on SQLite and Postgres.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { PGlite } from '@electric-sql/pglite';
-import { check } from '../src/web/db-rules';
+import { check } from '@helenite/db-gateway';
 import { toPostgres } from '../src/web/db-postgres';
 import { APP, AT, Gateway, newKey, onD1, onPostgres, SAMPLE, sha } from './db-stage';
 
