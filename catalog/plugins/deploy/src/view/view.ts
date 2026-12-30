@@ -74,12 +74,17 @@ export class DeployView extends ItemView {
   getViewType(): string { return VIEW_DEPLOY; }
   getDisplayText(): string { return 'Deploy'; }
   getIcon(): string { return 'cloud-upload'; }
-  getState(): Record<string, unknown> { return { ...this.state }; }
+  getState(): Record<string, unknown> {
+    // What is picked in the form now, so Back finds that and not what it was opened with.
+    return this.state.screen === 'new' && this.form.draft.folder ? { screen: 'new', folder: this.form.draft.folder } : { ...this.state };
+  }
 
   async setState(state: unknown, result: ViewStateResult): Promise<void> {
     this.keepScroll();
     this.state = parseState(state);
     if (this.state.screen === 'check') this.form.draft = { ...this.state.draft };
+    const { folder } = this.state.screen === 'new' ? this.state : {};
+    if (folder && this.host.deploys?.sources().some((x) => x.folder === folder)) this.form.choose(folder);
     if (this.state.screen === 'move' && this.state.move) this.moveForm.draft = { ...this.state.move };
     this.loaded.clear();
     this.stale.clear();

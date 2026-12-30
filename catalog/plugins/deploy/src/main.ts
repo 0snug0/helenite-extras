@@ -11,6 +11,7 @@ import { providers } from './providers';
 import { supabase } from './providers/supabase';
 import { holds, notOurs, waitsForTakeOver } from './providers/cloudflare-made';
 import type { Online } from './providers/types';
+import { runFix, type RunFix } from './run-fix';
 import { appServices, type Services } from './services';
 import type { Brought } from './sync';
 import { DeployView, type ViewHost } from './view/view';
@@ -137,14 +138,23 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   }
 
   async update(o: Online): Promise<void> {
+    // The row and the line above the list say why.
+    await this.send(o).catch(() => {});
+  }
+
+  private async send(o: Online, heard?: (text: string) => void): Promise<void> {
     try {
-      const got = await this.deploys!.update(o);
+      const got = await this.deploys!.update(o, heard);
       this.trouble.delete(o.id);
       this.tell(o, got, true);
-    } catch {
-      // The row and the line above the list say why.
+    } finally {
+      this.changed();
     }
-    this.changed();
+  }
+
+  /** Helenite's work queue asks this when a command on a ticket failed (docs/dev/plugins.md). */
+  async runFix(output: string): Promise<RunFix | null> {
+    return this.deploys && runFix(output, { deploys: this.deploys, update: (o, heard) => this.send(o, heard), open: (state) => openDeploy(this.app, state) });
   }
 
   async choosePeople(o: Online): Promise<void> {

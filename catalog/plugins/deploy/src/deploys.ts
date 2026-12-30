@@ -184,8 +184,8 @@ export class Deploys {
     return o;
   }
 
-  /** Brings changed notes back, then puts everything online as it is in the project. Also finishes a first try that failed. */
-  update(o: Online): Promise<Brought> {
+  /** Brings changed notes back, then puts everything online as it is in the project. Also finishes a first try that failed. `heard` gets each step. */
+  update(o: Online, heard?: (text: string) => void): Promise<Brought> {
     return this.work(o, 'Starting…', async (step) => {
       if (o.made.removing) throw new Error(`${o.source.name} is being removed.`);
       const p = this.provider(o.provider, o.source.kind);
@@ -232,7 +232,7 @@ export class Deploys {
         Object.assign(o, { source: { kind: m.kind, folder: m.folder, id: m.id, name: m.name }, pages: filesHash(files), at: Date.now() }, m.kind === 'app' ? { settings: settingsHash(m) } : {});
         return brought;
       }));
-    });
+    }, false, heard);
   }
 
   /** Brings back what changed online, and sends nothing. */
@@ -361,9 +361,9 @@ export class Deploys {
   }
 
   /** One thing at a time. `quiet` leaves the row's own state alone when it fails: what is online did not change. */
-  private work<T>(o: Online, first: string, fn: (step: (text: string) => void) => Promise<T>, quiet = false): Promise<T> {
+  private work<T>(o: Online, first: string, fn: (step: (text: string) => void) => Promise<T>, quiet = false, heard?: (text: string) => void): Promise<T> {
     if (this.busy.has(o.id)) return Promise.reject(new Error(`${o.source.name} is being worked on. Wait until that is done.`));
-    const step = (text: string) => (this.busy.set(o.id, text), this.host.changed());
+    const step = (text: string) => (this.busy.set(o.id, text), this.host.changed(), heard?.(text));
     step(first);
     const run = this.last.then(async () => {
       try {

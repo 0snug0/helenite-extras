@@ -30,7 +30,7 @@ export interface DbDraft {
 const TO = ['cloudflare', 'supabase', 'here', 'shared'];
 
 export type DbState = { screen: 'databases' } | { screen: 'move'; move?: DbDraft } | { screen: 'move-check'; move: DbDraft } | { screen: 'moving' | 'db-people'; app: string };
-export type DeployState = DbState | { screen: 'online' | 'providers' | 'new' } | { screen: 'agents'; provider: string } | { screen: 'secrets'; id: string } | { screen: 'check'; draft: Draft };
+export type DeployState = DbState | { screen: 'online' | 'providers' } | { screen: 'new'; /** The app or site to pick. */ folder?: string } | { screen: 'agents'; provider: string } | { screen: 'secrets'; id: string } | { screen: 'check'; draft: Draft };
 
 const texts = (raw: unknown): Record<string, string> => Object.fromEntries(Object.entries(raw && typeof raw === 'object' ? raw : {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
 
@@ -46,7 +46,7 @@ function databaseState(s: { screen?: unknown; app?: unknown; move?: any } | null
 
 /** Saved state; anything unusable becomes the list. */
 export function parseState(raw: unknown): DeployState {
-  const s = (raw && typeof raw === 'object' ? raw : {}) as { screen?: unknown; provider?: unknown; id?: unknown; draft?: any };
+  const s = (raw && typeof raw === 'object' ? raw : {}) as { screen?: unknown; provider?: unknown; id?: unknown; folder?: unknown; draft?: any };
   const d = s.draft;
   const db = databaseState(raw as any);
   if (db) return db;
@@ -55,7 +55,8 @@ export function parseState(raw: unknown): DeployState {
   }
   if (s.screen === 'agents' && typeof s.provider === 'string') return { screen: 'agents', provider: s.provider };
   if (s.screen === 'secrets' && typeof s.id === 'string') return { screen: 'secrets', id: s.id };
-  return { screen: s.screen === 'providers' || s.screen === 'new' ? s.screen : 'online' };
+  if (s.screen === 'new') return { screen: 'new', ...(typeof s.folder === 'string' ? { folder: s.folder } : {}) };
+  return { screen: s.screen === 'providers' ? 'providers' : 'online' };
 }
 
 export async function openDeploy(app: App, state: DeployState, right = false): Promise<void> {
