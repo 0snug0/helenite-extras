@@ -329,7 +329,7 @@ declare module 'helenite/internal/ui/src/index' {
   export { choiceList } from "helenite/internal/ui/src/choice-list";
   export type { ChoiceOption, ChoiceListOptions, ChoiceListSingleOptions, ChoiceListMultiOptions, ChoiceListHandle } from "helenite/internal/ui/src/choice-list";
   export { listRow, listGroup } from "helenite/internal/ui/src/list-row";
-  export type { ListRowOptions, ListRowElement, ListRowPicture, ListRowAction, ListRowChip, ListGroupOptions } from "helenite/internal/ui/src/list-row";
+  export type { ListRowOptions, ListRowElement, ListRowPicture, ListRowAction, ListRowChip, ListGroupAction, ListGroupOptions } from "helenite/internal/ui/src/list-row";
   export { composer } from "helenite/internal/ui/src/composer";
   export type { ComposerOptions, ComposerHandle, ComposerField, ComposerAttachment, SlashCommand } from "helenite/internal/ui/src/composer";
   export { board } from "helenite/internal/ui/src/board";
@@ -1501,9 +1501,15 @@ declare module 'helenite/internal/ui/src/list-row' {
   }
   /** A row in a sidebar pane list. Returns the row. */
   export function listRow(parent: HTMLElement, o: ListRowOptions): ListRowElement;
+  export interface ListGroupAction extends ListRowAction {
+      /** A switch: drawn pressed when true. Leave it out for a plain action. */
+      pressed?: boolean;
+  }
   export interface ListGroupOptions {
       title: string;
       count?: number;
+      /** Icon buttons in the header, before the count. Always shown, and pressing one does not toggle the group. */
+      actions?: ListGroupAction[];
       collapsed?: boolean;
       /** Gets the new state (`true` when now collapsed). */
       onToggle?: (collapsed: boolean) => void;

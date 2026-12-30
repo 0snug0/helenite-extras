@@ -331,6 +331,9 @@
 .hel-list-group-chevron svg { width: var(--icon-xs); height: var(--icon-xs); }
 :where(.hel-list-group-chevron.is-collapsed) svg { transform: rotate(-90deg); }
 .hel-list-group-count { margin-left: auto; font-weight: var(--font-normal); font-variant-numeric: tabular-nums; color: var(--text-faint); }
+.hel-list-group-actions { display: flex; flex: none; gap: var(--size-2-1); margin-left: auto; margin-block: calc(-1 * var(--size-4-1)); } /* the header keeps its height */
+.hel-list-group-actions > .hel-list-group-action { box-sizing: border-box; width: calc(var(--icon-size) + var(--size-4-1)); height: calc(var(--icon-size) + var(--size-4-1)); padding: 0; }
+.hel-list-group-actions + .hel-list-group-count { margin-left: 0; }
 .hel-list-group-body[hidden] { display: none; }
 /* The pane header: its icon buttons on a hairline, so the list below reads as its own surface. The padding and flex row
    repeat Obsidian's nav-header spacing (03), so an app frame, which loads only this file, draws it the same. */

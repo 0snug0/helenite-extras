@@ -199,6 +199,8 @@ export const CLASSES = [
 	"hel-kv-row",
 	"hel-kv-value",
 	"hel-list-group",
+	"hel-list-group-action",
+	"hel-list-group-actions",
 	"hel-list-group-body",
 	"hel-list-group-chevron",
 	"hel-list-group-count",

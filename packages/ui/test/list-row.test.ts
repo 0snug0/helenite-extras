@@ -228,6 +228,29 @@ describe("listGroup", () => {
   });
 });
 
+describe("listGroup actions", () => {
+  it("draws icon buttons before the count, which never toggle the group", () => {
+    const onToggle = vi.fn();
+    const onClick = vi.fn();
+    const g = listGroup(host(), { title: "Backlog", count: 5, onToggle, actions: [{ icon: "plane", label: "Autopilot", id: "autopilot", pressed: true, onClick }, { icon: "plus", label: "New", onClick: () => {} }] });
+    const [plane, plus] = [...g.el.querySelectorAll<HTMLElement>(".hel-list-group-header .hel-list-group-action")];
+    expect(plane!.getAttribute("aria-label")).toBe("Autopilot");
+    expect(plane!.dataset.action).toBe("autopilot");
+    expect(plane!.getAttribute("aria-pressed")).toBe("true");
+    expect(plus!.hasAttribute("aria-pressed")).toBe(false);
+    expect(plane!.parentElement!.nextElementSibling!.className).toBe("hel-list-group-count");
+    plane!.click();
+    key(plane!, "Enter");
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onToggle).not.toHaveBeenCalled();
+    expect(g.body.hidden).toBe(false);
+  });
+
+  it("draws no box without actions", () => {
+    expect(listGroup(host(), { title: "Today", actions: [] }).el.querySelector(".hel-list-group-actions")).toBeNull();
+  });
+});
+
 describe("frame safety (list parts)", () => {
   it("draw into the parent's document", () => {
     const doc = document.implementation.createHTMLDocument("frame");
