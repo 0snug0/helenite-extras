@@ -1,5 +1,5 @@
 // create-helenite --template app-vite --data db|notes: what each starter holds, and the database one for real: its
-// migration and SQL run in SQLite behind the api an app gets, its screen is built and used in jsdom, and check:db is run.
+// migration and SQL run in SQLite behind the api an app gets, on the Mac and online, its screen is built and used in jsdom, and check:db is run.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { linkDependencies } from './link-dependencies.mjs';
+import { online } from './web-page.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bin = join(root, 'packages/create-helenite/bin.mjs');
@@ -25,6 +26,12 @@ const npm = (dir, script) => {
   const r = spawnSync('npm', ['run', script], { cwd: dir, encoding: 'utf8' });
   return { status: r.status, out: `${r.stdout}${r.stderr}` };
 };
+
+/** The same, as the app gets it at a Helenite address: the web shim asks the page around its frame (test/web-page.mjs). */
+async function openOnline(dir, document) {
+  const files = readdirSync(join(dir, 'migrations')).sort().map((f) => readFileSync(join(dir, 'migrations', f), 'utf8'));
+  return (await (await online(files)).browser({ document })).api.db;
+}
 
 /** The app's `api.db` over a real SQLite database made by its own migrations. */
 async function openDb(dir) {
@@ -94,55 +101,59 @@ for (const framework of ['preact', 'vanilla']) for (const ds of ['none', 'modern
     globalThis.document = window.document;
     t.after(() => Object.assign(globalThis, before));
     const { default: mount } = await import(pathToFileURL(join(dir, 'build/view.js')).href);
-    const db = await openDb(dir);
-
-    const a = window.document.getElementById('a');
-    const close = await mount(a, { db });
-    await until('the empty state', () => a.textContent.includes('Nothing here yet'));
-    assert.match(a.textContent, /Press \+ to add the first one\./);
-    const add = () => a.querySelector('button[aria-label="Add"]');
-    const key = (el, name) => el.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true }));
-
-    add().click();
-    await until('the line opens', () => a.querySelector('input'));
-    key(a.querySelector('input'), 'Escape');
-    await until('Esc closes it', () => !a.querySelector('input'));
-
-    add().click();
-    await until('the line opens again, with the focus', () => a.querySelector('input') && window.document.activeElement === a.querySelector('input'));
-    const input = a.querySelector('input');
-    input.value = '  Cascadia ';
-    input.dispatchEvent(new window.Event('input', { bubbles: true }));
-    a.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
-    await until('the item shows', () => a.querySelectorAll('li').length === 1);
-    assert.equal(a.querySelector('li').textContent, 'CascadiaToday');
-    await until('the line is closed', () => !a.querySelector('input'));
-    assert.doesNotMatch(a.textContent, /Nothing here yet/);
-    await close();
-    assert.equal(db.listeners.size, 0, 'closing the view lets go of the database');
-    assert.equal(a.innerHTML, '');
-
-    const b = window.document.getElementById('b');
-    const closeAgain = await mount(b, { db });
-    await until('the item is still there', () => b.querySelector('li')?.textContent === 'CascadiaToday');
-    await closeAgain();
-
-    // A database that cannot be read says so.
-    const closeFailed = await mount(b, { db: { ...db, query: async () => { throw new Error('no such table'); } } });
-    await until('the error shows', () => /Could not read the list: no such table/.test(b.textContent));
-    await closeFailed();
+    for (const db of [await openDb(dir), await openOnline(dir, window.document)]) await use(window, mount, db);
   });
+}
+
+/** Uses the app as a person does, on a database that starts empty. */
+async function use(window, mount, db) {
+  const a = window.document.getElementById('a');
+  const close = await mount(a, { db });
+  await until('the empty state', () => a.textContent.includes('Nothing here yet'));
+  assert.match(a.textContent, /Press \+ to add the first one\./);
+  const add = () => a.querySelector('button[aria-label="Add"]');
+  const key = (el, name) => el.dispatchEvent(new window.KeyboardEvent('keydown', { key: name, bubbles: true }));
+
+  add().click();
+  await until('the line opens', () => a.querySelector('input'));
+  key(a.querySelector('input'), 'Escape');
+  await until('Esc closes it', () => !a.querySelector('input'));
+
+  add().click();
+  await until('the line opens again, with the focus', () => a.querySelector('input') && window.document.activeElement === a.querySelector('input'));
+  const input = a.querySelector('input');
+  input.value = '  Cascadia ';
+  input.dispatchEvent(new window.Event('input', { bubbles: true }));
+  a.querySelector('form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }));
+  await until('the item shows', () => a.querySelectorAll('li').length === 1);
+  assert.equal(a.querySelector('li').textContent, 'CascadiaToday');
+  await until('the line is closed', () => !a.querySelector('input'));
+  assert.doesNotMatch(a.textContent, /Nothing here yet/);
+  await close();
+  if (db.listeners) assert.equal(db.listeners.size, 0, 'closing the view lets go of the database');
+  assert.equal(a.innerHTML, '');
+
+  const b = window.document.getElementById('b');
+  const closeAgain = await mount(b, { db });
+  await until('the item is still there', () => b.querySelector('li')?.textContent === 'CascadiaToday');
+  await closeAgain();
+
+  // A database that cannot be read says so.
+  const closeFailed = await mount(b, { db: { ...db, query: async () => { throw new Error('no such table'); } } });
+  await until('the error shows', () => /Could not read the list: no such table/.test(b.textContent));
+  await closeFailed();
 }
 
 test('the data functions rename and remove', { skip }, async (t) => {
   const { dir } = scaffold(t);
   const items = await import(pathToFileURL(join(dir, 'src/data/items.js')).href);
-  const db = await openDb(dir);
-  const id = await items.add(db, 'Azul');
-  await items.rename(db, id, 'Azul: Summer Pavilion');
-  assert.deepEqual((await items.list(db)).map((i) => i.title), ['Azul: Summer Pavilion']);
-  await items.remove(db, id);
-  assert.deepEqual(await items.list(db), []);
+  for (const db of [await openDb(dir), await openOnline(dir)]) {
+    const id = await items.add(db, 'Azul');
+    await items.rename(db, id, 'Azul: Summer Pavilion');
+    assert.deepEqual((await items.list(db)).map((i) => i.title), ['Azul: Summer Pavilion']);
+    await items.remove(db, id);
+    assert.deepEqual(await items.list(db), []);
+  }
 });
 
 test('check:db names what does not run on both, a bad file name and SQL in a screen', { skip }, (t) => {

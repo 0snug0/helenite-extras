@@ -1,4 +1,4 @@
-// The types of `api.db`, the app's own database, for the JSDoc in src/data/. Helenite provides the database itself.
+// The types of `api.db`, the app's own database, and of `api.visitor()`, for the JSDoc in src/data/. Helenite provides both.
 export type DbValue = string | number | boolean | null;
 
 export interface Db {
@@ -15,3 +15,12 @@ export interface Db {
 	/** The time now, as every date is kept: UTC text. */
 	now(): string;
 }
+
+/** Who has the app open. In an older Helenite `api.visitor` is not there: check `typeof api.visitor === "function"`. */
+export interface Visitor {
+	/** Null when nobody is signed in, or when it is not known. */
+	email: string | null;
+	/** Whether the app is theirs. */
+	owner: boolean;
+}
+export type GetVisitor = () => Promise<Visitor>;

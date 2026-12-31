@@ -175,6 +175,10 @@ const WEB_BASE = `/* The web export's page: what an app frame gets from Helenite
 html, body { margin: 0; padding: 0; }
 body { background: var(--background-primary); color: var(--text-normal); font-family: var(--font-interface); font-size: var(--font-text-size, 15px); -webkit-font-smoothing: antialiased; }
 #app { min-height: 100vh; padding: 0 var(--size-4-4); box-sizing: border-box; }
+/* The strip for no connection (web-shim/strip.js) has room of its own: while it is there, the app scrolls below it. */
+#helenite-strip { flex: none; margin: 0; }
+body:has(> #helenite-strip) { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+body:has(> #helenite-strip) > #app { flex: 1; min-height: 0; overflow: auto; }
 a { color: var(--text-accent); text-decoration: none; cursor: pointer; }
 a:hover { text-decoration: underline; }
 a.hel-button, a.hel-tab { text-decoration: none; }

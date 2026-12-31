@@ -240,6 +240,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.db.batch([[sql, params], …])` | `database: true`; several statements as one transaction, all or none, resolves a result for each |
 | `api.db.onChange(cb)` | `database: true`; `cb({ tables })` after every change, returns an unsubscribe |
 | `api.db.id()`, `api.db.now()` | nothing: a new row's id, and the time now as text |
+| `api.visitor()` | nothing: who has the app open, `{ email, owner }` ([Who has it open](#who-has-it-open)). An older Helenite lacks it: check `typeof api.visitor === "function"` |
 | `api.net.fetch({ url, method, headers, body })` | the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. Resolves `{ status, headers, text, json }`; add `as: "bytes"` for the body as a `Uint8Array` (up to 10 MB, code `too-large`; a status of 400 or more always rejects; not in a published app). |
 | `api.secrets.status()`, `api.secrets.prompt(name)`, `api.secrets.import(name)` | a declared secret; `import` also needs its `from`, the keychain item it copies (`false` when there is no such item). There is no way to read a secret's value. |
 | `api.secrets.signIn(name)` | a declared secret with `https://login.salesforce.com` in its `hosts` (and so in `net`), and only from a view; any other secret, a job or a service is refused with `denied`, and a published app never has it. Opens Salesforce's sign-in (the only one there is) in the system browser and stores the refresh token in the secret; the app never sees it. The OAuth client id is the app's `salesforceClientId` setting, else Helenite's own. Resolves `true` when saved; `false` when cancelled, after 5 minutes, or when a newer sign-in replaced it (one at a time; closing the browser tab is not noticed). Rejects with `failed` and a message to show when the browser did not open, port 2576 is in use, or Salesforce answered with an error or sent no refresh token, and with `unavailable` where there is no browser to open. Unless it is `true` the secret is unchanged. Then use the token as `{{secret:NAME}}` in `api.net.fetch`, for example with `grant_type=refresh_token`. An older Helenite lacks it: check `typeof api.secrets.signIn === "function"`. |
@@ -297,7 +298,29 @@ What belongs in the database, in notes, in `api.store` or in a file is one rule,
 
 `api.db` works the same in views, jobs and services. `onChange` also fires in the view that wrote. `tables` is `null` when the change came from a script, an import or an older copy, so draw everything then. Values are text, finite numbers, `true` and `false` (kept as 1 and 0) and `null`. One answer holds at most 10,000 rows or 10 MB, and a call that runs for 10 seconds is stopped with nothing changed.
 
-A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `over-limit` (the plan at Helenite is full), `migration-failed`, or `unavailable`. Visitors of a published app cannot use its database.
+A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `over-limit` (the plan at Helenite is full), `migration-failed`, or `unavailable`. `err.message` is a sentence to show.
+
+#### Online
+
+At a Helenite address `api.db` is the same: the same calls, codes and tables, for everyone who may open the app. An app needs no change and no new code for it. One made before this only has to be put online again, which gives its page the new web shim. A page anywhere else has no database: every call there rejects with `unavailable`.
+
+- **Rows come fresh from the database.** Nothing is kept in the browser, and nothing waits to be saved later.
+- **What others change** arrives through `onChange` within about 15 seconds while the page is in front, and when someone comes back to it. `tables` can name a few tables too many. It is `null` after a time without a connection.
+- **No connection:** Helenite shows a strip above the app, and takes it away by itself. What the app drew stays on screen. A change is refused at once with `unavailable` and "Nothing was saved", so keep what was typed and show `err.message`. The same strip says when someone is signed out, no longer let in, or when the data was moved.
+- **An answer that got lost:** `unavailable`, and the message says that the change may have been saved or not. Do not send it again by yourself.
+- **Being moved** is `busy`, and a full plan is `over-limit`.
+
+While the strip shows, the app scrolls below it. Give the app's own header `position: sticky`, not `fixed`: a fixed one lies over the strip.
+
+#### Who has it open
+
+`await api.visitor()` answers `{ email, owner }`, always, so there is no missing answer to check for. Use it to show who added what. It is no lock: everyone who may open the app can change all of its data.
+
+| Where | `email` | `owner` |
+|---|---|---|
+| Online, signed in | the visitor's; `null` when it is not known, such as after an invite link | whether the app is theirs |
+| Online with nobody signed in, or a page that is not at a Helenite address | `null` | `false` |
+| In the Mac app | the Helenite account's; `null` without one | `true`; `false` for a database someone else gave a code for |
 
 #### The SQL to write
 

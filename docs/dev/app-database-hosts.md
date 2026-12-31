@@ -79,6 +79,8 @@ The relay keeps a database for each app that asks for one, whether or not its pa
 | `db.batch` | `[{ statements, tables }]` | `batch`, as above |
 | `visitor` | | `{ email, owner }`. `email` is null for someone who came by an invite link. The whole answer is null when nobody is signed in |
 
+The app's side is the web shim, which makes `api.db` and `api.visitor()` of these: `packages/create-helenite/web-shim/db.js`. What an app sees of it is in [Database, Online](vault-apps.md#online).
+
 The page posts the call to `<app>/_relay/db`, with the visitor's session. The relay checks on every call that `Origin` is the address itself, that the session stands, and that the app still lets this person in. `you.name` in `state` is the email, or empty. These answers come only here:
 
 | `code` | Status | Means, and what the page of the app can do |
@@ -91,6 +93,16 @@ The page posts the call to `<app>/_relay/db`, with the visitor's session. The re
 | `offline` | | From the page: there is no connection, and nothing was sent |
 | `lost` | | From the page: no answer came. A change may have been saved or not: look before trying again |
 | `unavailable` | | From the page: it does not know this method |
+
+**What the app is told.** The shim gives every refusal one of the codes of `api.db`:
+
+| From the page or the relay | `err.code` | Also |
+|---|---|---|
+| `offline`, `lost`, `no-session`, `not-invited`, `moved` | `unavailable` | The strip above the app. After `lost` it asks for `state` once: when that is answered, a read is `timeout` and a change "may have been saved or not", with no strip |
+| `no-database`, `unavailable` | `unavailable` | |
+| `held`, `loading`, `busy` | `busy` | |
+| `constraint`, `bad-request`, `not-portable`, `too-large`, `over-limit`, `timeout` | the same | |
+| anything else | `failed` | |
 
 **Limits** are the account's, over all its databases: the space, and the rows changed in a month. A changed row counts once more for each index it is in. Changing a row is still possible when only the space is full, as long as the database does not grow. Nothing is deleted at a limit, also not when a plan ends.
 

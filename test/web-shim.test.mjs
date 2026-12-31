@@ -1,7 +1,11 @@
 // The web shim (create-helenite templates/web) over `data.json`, the read-only note copy of a hosted vault app.
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import { test } from "node:test";
 import { followLinks, framed, webApi } from "../packages/create-helenite/templates/web/src/web/web.js";
+import { stripOf } from "../packages/create-helenite/web-shim/strip.js";
+import { joinShim, staleFiles } from "../scripts/web-shim.mjs";
+import { load, skip } from "./web-page.mjs";
 
 const note = (path, frontmatter = {}, text = `# ${path}\n`) => ({ path, text, frontmatter, mtime: 1000, version: "0123456789abcdef" });
 const DATA = { version: 1, notes: [note("Books/b.md", { status: "done" }), note("Books/a.md", { status: "reading" }), note("Books/old/c.md", { status: "done" }), note("Films/d.md")] };
@@ -159,4 +163,29 @@ test("no page around it: a window of its own, an embedded site, and a frame nobo
 	assert.equal(await framed(own.win, ""), null);
 	assert.equal(await framed({ ...fakeWin(), parent: {}, origin: "https://example.com" }, ""), null);
 	assert.equal(await framed(sealed().win, "", { wait: 5 }), null);
+});
+
+test("web.js and its copy are what the parts in web-shim/ give", () => {
+	assert.deepEqual(staleFiles(), [], "run node scripts/web-shim.mjs");
+	assert.throws(() => joinShim((part) => (part === "menu" ? "export function framed() {}" : part === "frame" ? "export function framed() {}" : "")), /both declare framed/);
+});
+
+test("the strip is the design system's callout with its action", { skip }, async () => {
+	const { JSDOM } = createRequire(new URL("../packages/helenite-docs-app/package.json", import.meta.url))("jsdom");
+	const { callout } = await load("export * from './packages/ui/src/callout';");
+	const { window } = new JSDOM('<div id="app"></div><div id="ui"></div>');
+	const { document } = window;
+	const strip = stripOf(window);
+	for (const action of [{ text: "Try again" }, undefined]) {
+		document.getElementById("ui").replaceChildren();
+		const { el } = callout(document.getElementById("ui"), { tone: "warning", live: true, text: "No connection.", action });
+		strip.show({ text: "No connection.", action: action && { ...action, run() {} } });
+		const mine = document.body.firstElementChild;
+		assert.equal(mine.id, "helenite-strip");
+		const same = mine.cloneNode(true);
+		same.removeAttribute("id");
+		assert.ok(same.isEqualNode(el), `${same.outerHTML}\n${el.outerHTML}`);
+	}
+	strip.show(null);
+	assert.equal(document.body.firstElementChild.id, "app");
 });
