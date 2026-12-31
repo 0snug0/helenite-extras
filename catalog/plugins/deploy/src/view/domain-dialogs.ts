@@ -27,7 +27,7 @@ export async function askRemoveDomain(app: App, domains: Domains, o: Online): Pr
   const stays = `${o.source.name} stays online at ${bare(o.url)}.`;
   await ui.confirm(app, {
     title: `Remove ${host}?`,
-    message: state === 'adding' ? `It is not added any further. ${stays}` : `${host} stops working. ${stays}\n\nThe certificate stays in Cloudflare.`,
+    message: state === 'adding' ? `It is not added any further. ${stays}` : `${host} stops working. ${stays} The certificate stays in Cloudflare.`,
     action: 'Remove',
     danger: true,
     onConfirm: async () => {
