@@ -74,6 +74,20 @@ test('idea skill recommends a kind, asks a wizard, draws mockups and waits for a
   }
 });
 
+test('a request for an app loads helenite-idea first, which offers a Claude artifact as one kind', () => {
+  const addendum = readFileSync(join(root, 'prompts/addendum.md'), 'utf8');
+  const rule = addendum.split('\n').find((l) => l.startsWith('- Asked to create or make an app'));
+  for (const w of ['in any wording', 'whether or not Helenite is named', 'Load the skill helenite-idea FIRST', '`claude-artifacts`\' `guide`', 'names an artifact', 'another platform']) assert.ok(rule.includes(w), w);
+  const md = readFileSync(join(root, 'skills/helenite-idea/SKILL.md'), 'utf8');
+  for (const w of ['whether or not Helenite is named', '| **Claude artifact** |', 'only when the `claude-artifacts` tools are there', 'Put online', 'Never drop that need silently']) assert.ok(md.includes(w), w);
+  assert.match(md.split('\n---')[0], /claude-artifacts included/);
+  const kinds = JSON.parse(md.split('```json\n')[1].split('\n```')[0]).steps[0].fields[0].options;
+  assert.deepEqual(kinds.map((o) => o.label), ['Project app', 'Claude artifact', 'Plugin', 'Theme']);
+  const build = readFileSync(join(root, 'skills/helenite-app-frameworks/SKILL.md'), 'utf8');
+  for (const w of ['--artifact', 'build:artifact', 'publish_files', 'declare_capabilities', 'db_list', 'app_db_write']) assert.ok(build.includes(w), w);
+  assert.doesNotMatch(readFileSync(join(root, 'skills/helenite-apps/storage.md'), 'utf8'), /can't be opened from other devices/);
+});
+
 test('idea skill hands an approved design to the work queue as an initiative with tasks', () => {
   const md = readFileSync(join(root, 'skills/helenite-idea/SKILL.md'), 'utf8');
   const queue = md.split('### Work queue initiative (default)')[1].split('### Build here now')[0];
@@ -95,7 +109,7 @@ test('where data goes is one rule in storage.md, which the skills, the apps guid
   const rule = readFileSync(join(root, 'skills/helenite-apps/storage.md'), 'utf8');
   const head = '| The data is | Keep it in |';
   assert.ok(rule.includes(head));
-  for (const w of ['`api.db`', '`api.notes`', '`api.store`', 'a few friends or family', 'Where your data is kept', "It can't be opened from other devices yet", '`src/data/`', 'npm run check:db']) assert.ok(rule.includes(w), w);
+  for (const w of ['`api.db`', '`api.notes`', '`api.store`', 'a few friends or family', 'Where your data is kept', 'It can be put online to use from a phone', '`src/data/`', 'npm run check:db']) assert.ok(rule.includes(w), w);
   const linking = { 'helenite-idea': '../helenite-apps/storage.md', 'helenite-app-frameworks': '../helenite-apps/storage.md', 'helenite-apps': 'storage.md' };
   for (const [s, link] of Object.entries(linking)) assert.ok(readFileSync(join(root, 'skills', s, 'SKILL.md'), 'utf8').includes(`(${link})`), s);
   const guide = readFileSync(join(extras, 'docs/dev/vault-apps.md'), 'utf8');
