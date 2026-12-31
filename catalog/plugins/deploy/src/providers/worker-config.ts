@@ -17,6 +17,14 @@ export interface WorkerConfig {
   /** Every name the Worker's code gets something by, secrets apart. */
   bindings: string[];
   raw: Record<string, any>;
+  /** It takes the people and the Google client from Deploy (`helenite.signIn` in its package.json). */
+  signIn: SignInPaths | null;
+}
+
+/** Paths on the app's own address: where Google sends people back to, and one that refuses whoever is not signed in. */
+export interface SignInPaths {
+  callback: string;
+  private: string;
 }
 
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -94,6 +102,29 @@ function named(value: unknown, kind: keyof typeof NAMES, at: string): string {
   return value;
 }
 
+/** Null when the app does not say that it takes part. */
+function signInPaths(dir: string): SignInPaths | null {
+  const file = path.join(dir, 'package.json');
+  if (!fs.existsSync(file)) return null;
+  const text = fs.readFileSync(file, 'utf8');
+  let said: unknown;
+  try {
+    said = JSON.parse(text)?.helenite?.signIn;
+  } catch (e) {
+    // Taking it for an app that does not take part would leave its people as they are.
+    if (text.includes('"signIn"')) throw new PackError(`package.json cannot be read. ${(e as Error).message}`);
+  }
+  if (said === undefined || said === null) return null;
+  const here = 'https://app.invalid';
+  const read = (key: keyof SignInPaths): string => {
+    const p = isObj(said) ? said[key] : undefined;
+    const ok = typeof p === 'string' && /^\/[^\s\\#]*$/.test(p) && URL.canParse(p, here) && new URL(p, here).origin === here && !(key === 'callback' && p.includes('?'));
+    if (!ok) throw new PackError(`package.json: helenite.signIn.${key} has to be a path of the app that starts with /.`);
+    return p;
+  };
+  return { callback: read('callback'), private: read('private') };
+}
+
 /** Reads and checks the settings. Nothing is run, and nothing outside the folder is read. */
 export function readWorker(folder: string): WorkerConfig {
   if (!hasWorker(folder)) throw new PackError(`There is no ${WORKER_CONFIG} in the app’s folder.`);
@@ -130,6 +161,7 @@ export function readWorker(folder: string): WorkerConfig {
     buckets: [...new Set(buckets)],
     bindings: [...[...(c.d1_databases ?? []), ...(c.r2_buckets ?? []), c.assets].map((b) => b?.binding).filter(Boolean), ...Object.keys(c.vars ?? {})],
     raw: c,
+    signIn: signInPaths(dir),
   };
 }
 

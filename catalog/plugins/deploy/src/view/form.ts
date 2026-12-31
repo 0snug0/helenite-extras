@@ -6,6 +6,7 @@ import { parseEmails, type Draft } from '../nav';
 import type { Source } from '../pack';
 import type { ExtraField, Provider } from '../providers/types';
 import { ownSignIn } from './own-sign-in';
+import { CLOSED, EVERYONE, GOOGLE, NAMED, NOBODY, NO_ONE } from './sign-in-words';
 import { drawFixHere, providerState } from './providers';
 import type { Loaded, Screen } from './view';
 
@@ -17,6 +18,8 @@ export class FormScreen {
   /** What is picked. Kept while the view is open, so Back finds it. */
   draft: Draft = { folder: '', provider: '', project: '', newProject: false, extra: {}, others: [] };
   private named = false;
+  /** Who can open it was picked, not suggested. */
+  private picked = false;
   private typed: string | null = null;
   /** The account was filled in as the only one, not picked. */
   private only = false;
@@ -24,8 +27,8 @@ export class FormScreen {
   /** Picks what to put online. The rest stays as it was filled in, but people named for one app are not named for the next. */
   choose(folder: string): void {
     if (folder === this.draft.folder) return;
-    Object.assign(this.draft, { folder, others: [], anyone: false });
-    this.named = false;
+    Object.assign(this.draft, { folder, others: [], anyone: false, who: undefined });
+    this.named = this.picked = false;
     this.typed = null;
   }
 
@@ -103,7 +106,7 @@ export class FormScreen {
     const fields = provider.form.fields.map((x) => this.extra(form, s, provider, x));
 
     const peopleError = this.people(form, s, source, provider, account);
-    if (source.kind === 'worker') ownSignIn(form, source);
+    if (source.kind === 'worker' && !s.deploys.signInPaths(source)) ownSignIn(form, source);
     if (provider.form.warning) ui.callout(form, { tone: 'warning', text: provider.form.warning });
     this.end(form, 'Check', () => {
       if (asks && !account) return noAccount('Pick an account.');
@@ -117,10 +120,10 @@ export class FormScreen {
         if (no) return wrong(no);
       }
       let others: string[] = [];
-      if (listed(source) && this.named && !d.anyone) {
+      if ((listed(source) || source.kind === 'worker') && this.named && !d.anyone) {
         try {
-          others = parseEmails(this.typed ?? d.others.join(', ')).filter((e) => e !== account.toLowerCase());
-          if (!others.length) throw new Error('Name at least one other person.');
+          others = parseEmails(this.typed ?? d.others.join(', ')).filter((e) => source.kind === 'worker' || e !== account.toLowerCase());
+          if (!others.length) throw new Error(source.kind === 'worker' ? 'Name at least one person.' : 'Name at least one other person.');
         } catch (e) {
           return peopleError((e as Error).message);
         }
@@ -150,16 +153,22 @@ export class FormScreen {
 
   private people(form: HTMLElement, s: Screen, source: Source, provider: Provider, account: string): (m: string) => void {
     const d = this.draft;
-    if (d.others.length && this.typed === null) this.named = true;
-    const hint = source.kind === 'app' ? provider.form.signIn : source.kind === 'worker' ? provider.form.signIn : source.kind === 'server' ? 'It gets no notes' : 'A site has no notes, and no sign-in';
-    const row = new Setting(form).setName('Who can open it').setDesc(hint);
+    const takesPart = !!s.deploys.signInPaths(source);
+    const { people } = s.deploys.signIn.now;
+    if (d.others.length && this.typed === null) this.named = this.picked = true;
+    else if (d.who || d.anyone) this.picked = true;
+    // A new one starts with everyone in Sign-in, once there is someone.
+    if (!this.picked) d.who = takesPart || (listed(source) && people.length) ? 'list' : undefined;
+    const hint = d.who === 'none' ? CLOSED : takesPart ? GOOGLE : source.kind === 'app' ? provider.form.signIn : source.kind === 'worker' ? provider.form.signIn : source.kind === 'server' ? 'It gets no notes' : 'A site has no notes, and no sign-in';
+    const row = new Setting(form).setName('Who can open it').setDesc(d.who === 'list' ? `${hint}. ${people.join(', ') || NOBODY}` : hint);
     const anyone = { value: 'anyone', text: 'Anyone' };
-    const options = source.kind === 'worker' ? [{ value: 'own', text: 'Its own sign-in' }] : listed(source) ? [{ value: 'me', text: 'Only me' }, { value: 'named', text: 'People I name' }, ...(source.kind === 'server' ? [anyone] : [])] : [anyone];
-    const value = source.kind === 'worker' ? 'own' : !listed(source) || d.anyone ? 'anyone' : this.named ? 'named' : 'me';
-    const drop = ui.dropdown(row.controlEl, { label: 'Who can open it', options, value, onChange: (v) => ((this.named = v === 'named'), (d.anyone = v === 'anyone'), s.redraw()) });
+    const list = { value: 'list', text: EVERYONE };
+    const options = takesPart ? [list, { value: 'named', text: NAMED }, { value: 'none', text: NO_ONE }] : source.kind === 'worker' ? [{ value: 'own', text: 'Its own sign-in' }] : listed(source) ? [list, { value: 'me', text: 'Only me' }, { value: 'named', text: NAMED }, ...(source.kind === 'server' ? [anyone] : [])] : [anyone];
+    const value = source.kind === 'worker' && !takesPart ? 'own' : d.who ? d.who : !listed(source) || d.anyone ? 'anyone' : this.named ? 'named' : 'me';
+    const drop = ui.dropdown(row.controlEl, { label: 'Who can open it', options, value, onChange: (v) => ((this.picked = true), (this.named = v === 'named'), (d.anyone = v === 'anyone'), (d.who = v === 'list' || v === 'none' ? v : undefined), s.redraw()) });
     drop.el.dataset.deployFocus = 'who';
     if (value !== 'named') return () => {};
-    const e = ui.field(form, { label: provider.form.emails, hint: `Separated by commas. ${account || 'Your account'} can always open it.`, fill: true });
+    const e = ui.field(form, { label: provider.form.emails || 'Their emails', hint: source.kind === 'worker' ? 'Separated by commas. Only for this app.' : `Separated by commas. ${account || 'Your account'} can always open it.`, fill: true });
     ui.textInput(e.control, { value: this.typed ?? this.draft.others.join(', '), placeholder: 'ana@example.com, sam@example.com', onInput: (v) => ((this.typed = v), e.setError(null)) });
     return (m) => e.setError(m);
   }

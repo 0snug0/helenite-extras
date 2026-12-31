@@ -170,7 +170,7 @@ export const cloudrun = (services: Services): Provider => ({
   signIn: `${TOOL} auth login`,
   script: '',
   form: {
-    signIn: 'They sign in with Google',
+    signIn: 'They sign in with Google', method: 'Google',
     emails: 'Their Google emails',
     project: { label: 'Project', hint: 'Your Google Cloud project' },
     files: 'Sent to Google to build',

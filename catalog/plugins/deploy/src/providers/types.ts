@@ -27,6 +27,9 @@ export interface OwnDomain {
   replaces: string[];
 }
 
+/** Who can open an app: everyone in Sign-in, people named for it, or no one (an own Worker only). */
+export type Who = 'list' | 'own' | 'none';
+
 /** One app or site that is online, or was started. Kept in the project's config folder (state.ts). */
 export interface Online {
   /** Its name with the provider: the site, and the app's key in the database. */
@@ -41,6 +44,12 @@ export interface Online {
   extra?: Record<string, string>;
   /** Lower-case emails. Null: anyone, for a site. */
   people: string[] | null;
+  /** Absent: `own`, and for an own Worker that takes part in Sign-in `list`. */
+  who?: Who;
+  /** An own Worker that takes part: what it was last given, and the addresses its code online says. `saved`: of the client. */
+  signedIn?: { client: string; saved: number; people: string[]; callback: string; private: string };
+  /** It did not refuse a stranger, or that could not be checked. */
+  door?: { state: 'open' | 'odd' | 'unknown'; why: string };
   url: string;
   domain?: OwnDomain;
   /** What this plugin made for it, noted as soon as it exists, so that Remove finds it. */
@@ -90,6 +99,16 @@ export interface Plan {
   first?: { text: string; url: string }[];
 }
 
+/** What an app with its own Worker gets of Sign-in. */
+export interface SignInGiven {
+  /** Null: the one it has stays. */
+  client: { id: string; secret: string; saved: number } | null;
+  /** No one: its web page is closed. */
+  people: string[];
+  callback: string;
+  private: string;
+}
+
 export interface Setup {
   name: string;
   settings: Record<string, unknown>;
@@ -97,13 +116,15 @@ export interface Setup {
   people: string[];
   /** The app's saved data on this computer, for an app that is new online. */
   data: Record<string, unknown>;
+  /** For an own Worker that takes part in Sign-in. */
+  signIn?: SignInGiven;
 }
 
 /** Work on one app: the tool is running, with one account and one project. */
 export interface Session {
   /** The database, its access rules, then who may open the app. Throws unless a stranger is refused afterwards. */
   prepare(o: Setup, step: (text: string) => void): Promise<void>;
-  setPeople(o: Pick<Setup, 'people' | 'access'>): Promise<void>;
+  setPeople(o: Pick<Setup, 'people' | 'access' | 'signIn'>): Promise<void>;
   notes: OnlineNotes;
   /** What the app saved online, by key. */
   data(): Promise<Record<string, unknown>>;
@@ -161,6 +182,8 @@ export interface Provider {
   form: {
     /** How people prove who they are. */
     signIn: string;
+    /** The same in a few words, for a row. */
+    method?: string;
     emails: string;
     /** What `project` is there. The row shows when there is something to pick or a new one can be made. */
     project: { label: string; hint: string; /** The row always shows, and with more than one nothing is picked for the user. */ pick?: boolean };
@@ -187,6 +210,8 @@ export interface Provider {
   secretNotes?(dir: string): { name: string; description: string }[];
   /** The work on an address of the user's own for something that is online. Throws `NeedsToken` without a token. */
   domain?(record: Online): Promise<WorkerDomain>;
+  /** Opens an app that takes part in Sign-in as a stranger, and notes in the record what came of it. */
+  door?(record: Online): Promise<void>;
   /** What stays after Remove, that only the user can delete. */
   leaves(record: Online): string[];
   /** Where that is, when it is not the provider's own name. */

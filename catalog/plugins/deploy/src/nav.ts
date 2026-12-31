@@ -18,6 +18,8 @@ export interface Draft {
   others: string[];
   /** A server anyone can open. Otherwise only the account and `others`. */
   anyone?: boolean;
+  /** Everyone in Sign-in, or no one. Otherwise `others`. */
+  who?: 'list' | 'none';
 }
 
 /** Which database to move where. An agent fills in the first two. */
@@ -30,7 +32,7 @@ export interface DbDraft {
 const TO = ['cloudflare', 'supabase', 'here', 'shared'];
 
 export type DbState = { screen: 'databases' } | { screen: 'move'; move?: DbDraft } | { screen: 'move-check'; move: DbDraft } | { screen: 'moving' | 'db-people'; app: string };
-export type DeployState = DbState | { screen: 'online' | 'providers' } | { screen: 'new'; /** The app or site to pick. */ folder?: string } | { screen: 'agents'; provider: string } | { screen: 'secrets'; id: string } | { screen: 'domain'; id: string; /** The address to check. */ host?: string } | { screen: 'check'; draft: Draft };
+export type DeployState = DbState | { screen: 'online' | 'providers' | 'sign-in' } | { screen: 'new'; /** The app or site to pick. */ folder?: string } | { screen: 'agents'; provider: string } | { screen: 'secrets'; id: string } | { screen: 'domain'; id: string; /** The address to check. */ host?: string } | { screen: 'check'; draft: Draft };
 
 const texts = (raw: unknown): Record<string, string> => Object.fromEntries(Object.entries(raw && typeof raw === 'object' ? raw : {}).filter((e): e is [string, string] => typeof e[1] === 'string'));
 
@@ -51,13 +53,13 @@ export function parseState(raw: unknown): DeployState {
   const db = databaseState(raw as any);
   if (db) return db;
   if (s.screen === 'check' && d && [d.folder, d.provider].every((v) => typeof v === 'string' && v) && typeof d.project === 'string' && Array.isArray(d.others)) {
-    return { screen: 'check', draft: { folder: d.folder, provider: d.provider, project: d.project, newProject: d.newProject === true, ...(typeof d.account === 'string' ? { account: d.account } : {}), ...(d.anyone === true ? { anyone: true } : {}), extra: texts(d.extra), others: d.others.filter((x: unknown) => typeof x === 'string') } };
+    return { screen: 'check', draft: { folder: d.folder, provider: d.provider, project: d.project, newProject: d.newProject === true, ...(typeof d.account === 'string' ? { account: d.account } : {}), ...(d.anyone === true ? { anyone: true } : {}), ...(d.who === 'list' || d.who === 'none' ? { who: d.who } : {}), extra: texts(d.extra), others: d.others.filter((x: unknown) => typeof x === 'string') } };
   }
   if (s.screen === 'agents' && typeof s.provider === 'string') return { screen: 'agents', provider: s.provider };
   if (s.screen === 'secrets' && typeof s.id === 'string') return { screen: 'secrets', id: s.id };
   if (s.screen === 'domain' && typeof s.id === 'string') return { screen: 'domain', id: s.id, ...(typeof s.host === 'string' && s.host ? { host: s.host } : {}) };
   if (s.screen === 'new') return { screen: 'new', ...(typeof s.folder === 'string' ? { folder: s.folder } : {}) };
-  return { screen: s.screen === 'providers' ? 'providers' : 'online' };
+  return { screen: s.screen === 'providers' || s.screen === 'sign-in' ? s.screen : 'online' };
 }
 
 export async function openDeploy(app: App, state: DeployState, right = false): Promise<void> {

@@ -40,6 +40,7 @@ export function cloudflare(services: Services): Provider {
     script,
     form: {
       signIn: 'They get a code by email',
+      method: 'A code by email',
       emails: 'Their emails',
       project: { label: 'Account', hint: 'Your Cloudflare account' },
       files: 'Only for these people',

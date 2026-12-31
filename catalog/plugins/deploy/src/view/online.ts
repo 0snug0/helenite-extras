@@ -5,6 +5,7 @@ import type { Status } from '../deploys';
 import { addressOf } from '../domains';
 import { waitsForTakeOver } from '../providers/cloudflare-made';
 import type { Online } from '../providers/types';
+import { drawBehind, drawDoor, hasPeople, whoText } from './sign-in';
 import type { Screen } from './view';
 
 const DOT: Record<Status, { tone: 'success' | 'warning' | 'danger'; label: string }> = {
@@ -14,13 +15,6 @@ const DOT: Record<Status, { tone: 'success' | 'warning' | 'danger'; label: strin
   never: { tone: 'danger', label: 'Not online yet' },
   removing: { tone: 'danger', label: 'Not fully removed' },
 };
-
-export function peopleText(o: Online): string {
-  if (o.source.kind === 'worker') return 'Its own sign-in';
-  if (!o.people) return 'Anyone';
-  if (o.people.length === 1 && o.people[0] === o.account.toLowerCase()) return 'Only me';
-  return o.people.length === 1 ? '1 person' : `${o.people.length} people`;
-}
 
 function statusText(o: Online, status: Status): string {
   if (status === 'changed') return 'changed since the last update';
@@ -40,6 +34,7 @@ export function drawOnline(body: HTMLElement, s: Screen): void {
     return;
   }
   drawTrouble(body, s, all);
+  drawBehind(body, s);
   for (const o of all) drawNotes(body, s, o);
   for (const o of all) drawRow(body, s, o);
 }
@@ -64,6 +59,7 @@ function drawNotes(body: HTMLElement, s: Screen, o: Online): void {
   if (s.deploys.busy.has(o.id)) return;
   const { name } = o.source;
   if (o.error) ui.callout(body, { tone: 'danger', text: `${name}: ${o.error}`, action: { text: 'Try again', onClick: () => void (o.made.removing ? s.host.remove(o) : s.host.update(o)) } });
+  drawDoor(body, s, o);
   if (o.todo) ui.callout(body, { tone: 'warning', text: `${name}: ${o.todo.text}`, action: { variant: 'icon', icon: 'arrow-up-right', label: 'Open the settings', onClick: () => s.host.openUrl(o.todo!.url) } });
 }
 
@@ -77,7 +73,7 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
   const who = { id: 'people', icon: 'users', label: 'Who can open it', onClick: () => void host.choosePeople(o) };
   const update = { id: 'update', icon: 'cloud-upload', label: 'Update', onClick: () => void host.update(o) };
   const secrets = { id: 'secrets', icon: 'key', label: 'Secrets', onClick: () => s.go({ screen: 'secrets', id: o.id }) };
-  const change = status === 'removing' ? [] : [...(o.source.kind !== 'site' && o.people ? [who] : []), ...(o.source.kind === 'worker' && isUp ? [secrets] : []), update];
+  const change = status === 'removing' ? [] : [...(hasPeople(s, o) ? [who] : []), ...(o.source.kind === 'worker' && isUp ? [secrets] : []), update];
   const item = (a: typeof open) => ({ title: a.label, icon: a.icon, onClick: a.onClick });
   const more = (all: boolean): MenuItemSpec[] => [
     ...(all && isUp ? [item(open)] : []),
@@ -90,12 +86,14 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
   ];
   // Named once it is the app's.
   const own = o.domain && o.domain.state !== 'adding' ? o.domain.host : '';
+  const people = o.source.kind === 'worker' && !o.signedIn ? 'Its own sign-in' : whoText(s, o, 'Everyone in Sign-in');
+  const names = o.signedIn?.people.length ? o.signedIn.people : o.people;
   const sub = [provider.name, ...(busy ? [busy] : [...(own ? [own] : []), ...(s.compact ? [] : [statusText(o, status)])])].join(' · ');
   const row = ui.listRow(body, {
     title: o.source.name,
-    tag: peopleText(o),
+    tag: people,
     sub,
-    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : peopleText(o)}${own ? `\nhttps://${own}` : ''}${o.url ? `\n${o.url}` : ''}`,
+    tooltip: `${o.source.name}\n${names ? names.join(', ') : people}${own ? `\nhttps://${own}` : ''}${o.url ? `\n${o.url}` : ''}`,
     dot: busy ? { tone: 'accent', label: busy, pulse: true } : waitsForTakeOver(o) ? { tone: 'danger', label: 'Not completed yet' } : DOT[status],
     actions: [
       ...(isUp ? [open] : []),

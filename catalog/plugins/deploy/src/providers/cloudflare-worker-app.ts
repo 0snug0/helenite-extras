@@ -8,8 +8,9 @@ import type { Services } from '../services';
 import { FOUND, holds, MADE, notOurs } from './cloudflare-made';
 import { LOCATION } from './cloudflare-session';
 import { deleteWorker, OTHER_SIGN_INS, signedIn, StorageOff, Things } from './cloudflare-tool';
-import type { Online, Plan, Provider, Session, ToolState } from './types';
+import type { Online, Plan, Provider, Session, Setup, SignInGiven, ToolState } from './types';
 import { readWorker, realSettings, secretNotes, type WorkerConfig } from './worker-config';
+import { at, SIGN_IN, tryDoor } from './worker-door';
 import { openDomain } from './worker-domain';
 
 const dash = (account: string, page: string) => `https://dash.cloudflare.com/${account}${page}`;
@@ -47,6 +48,9 @@ class WorkerSession implements Session {
   private readonly things: Things;
   private config: WorkerConfig | null = null;
   private ids = new Map<string, string>();
+  private signIn: SignInGiven | undefined;
+  /** The Worker was there before this run. */
+  private existed = false;
 
   constructor(private record: Online, private saved: () => Promise<void>, private dir: string, private services: Services) {
     this.things = new Things(record.project, record.id);
@@ -81,12 +85,14 @@ class WorkerSession implements Session {
   }
 
   /** Builds, then makes what is missing. What could stop it is looked at before anything is run. */
-  async prepare(_o: unknown, step: (text: string) => void): Promise<void> {
+  async prepare(o: Setup, step: (text: string) => void): Promise<void> {
     step('Looking in your Cloudflare account…');
     const w = readWorker(this.dir);
     this.checkNames(w);
     const there = await look(this.things, w);
     this.checkThere(w, there);
+    this.signIn = o.signIn;
+    this.existed = !!there.secrets;
     if (there.secrets) await this.note('worker', FOUND);
     if (w.build) {
       step('Building…');
@@ -133,6 +139,13 @@ class WorkerSession implements Session {
   async publish(o: Parameters<Session['publish']>[0], step: (text: string) => void): Promise<void> {
     // Looks at the page files once more, which are refused when one looks like a secret.
     o.build(null);
+    const { record, signIn } = this;
+    // One that is online already has the settings before the code that needs them. A new one is closed without them.
+    if (signIn && this.existed) {
+      step('Setting who can sign in…');
+      await this.give(signIn);
+      if (record.signedIn) await this.given({ ...signIn, callback: record.signedIn.callback, private: record.signedIn.private });
+    }
     step('Uploading the Worker…');
     // Noted before it is there, so that Remove finds what a stopped try left.
     const isNew = !this.record.made.worker;
@@ -146,6 +159,46 @@ class WorkerSession implements Session {
       }
       throw e;
     }
+    if (!signIn) {
+      if (!record.signedIn) return;
+      // Its code does not read them any more, and decides by itself.
+      for (const key of ['signedIn', 'who', 'door'] as const) delete record[key];
+      record.people = null;
+      return this.saved();
+    }
+    if (!this.existed) {
+      step('Setting who can sign in…');
+      await this.give(signIn);
+    }
+    await this.given(signIn);
+    step('Checking that strangers are refused…');
+    const fresh = record.at === undefined && record.made.worker === MADE;
+    await noteDoor(this.services, record, fresh);
+    if (fresh && record.door?.state === 'open') {
+      const { why } = record.door;
+      await deleteWorker(record.project, record.id);
+      for (const key of ['signedIn', 'door'] as const) delete record[key];
+      delete record.made.worker;
+      record.url = '';
+      await this.saved();
+      throw new ToolError(`The app is open to strangers, so its Worker was deleted again. ${why}`);
+    }
+    await this.saved();
+  }
+
+  /** Sets the secrets in one request. What is not there needs no deleting. */
+  private async give(g: SignInGiven): Promise<void> {
+    const there = await this.secrets.list();
+    const values: Record<string, string | null> = { ...(g.client ? { [SIGN_IN.id]: g.client.id, [SIGN_IN.secret]: g.client.secret } : {}) };
+    if (g.people.length) values[SIGN_IN.people] = g.people.join(',');
+    else if (there.includes(SIGN_IN.people)) values[SIGN_IN.people] = null;
+    if (Object.keys(values).length) await this.things.setSecrets(values);
+  }
+
+  private async given(g: SignInGiven): Promise<void> {
+    const had = this.record.signedIn;
+    this.record.signedIn = { client: g.client?.id ?? had?.client ?? '', saved: g.client?.saved ?? had?.saved ?? 0, people: g.people, callback: g.callback, private: g.private };
+    await this.saved();
   }
 
   /** The user's own address first, then the Worker, and its secrets with it. Its data is never deleted. */
@@ -175,9 +228,21 @@ class WorkerSession implements Session {
     },
   };
 
-  async setPeople(): Promise<void> {}
+  async setPeople(o: Pick<Setup, 'signIn'>): Promise<void> {
+    if (!o.signIn) return;
+    await this.give(o.signIn);
+    await this.given(o.signIn);
+    await noteDoor(this.services, this.record, false);
+    await this.saved();
+  }
   data = async (): Promise<Record<string, unknown>> => ({});
   close(): void {}
+}
+
+async function noteDoor(services: Services, record: Online, fresh: boolean): Promise<void> {
+  const door = await tryDoor(services, at(record, record.signedIn!.private), fresh);
+  if (door) record.door = door;
+  else delete record.door;
 }
 
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
@@ -189,6 +254,7 @@ export function cloudflareWorker(base: Pick<Provider, 'id' | 'name' | 'install' 
     kinds: ['worker'],
     form: {
       signIn: 'Decided by the app',
+      method: 'Google',
       emails: '',
       project: { label: 'Account', hint: 'Your Cloudflare account', pick: true },
       files: '',
@@ -239,6 +305,9 @@ export function cloudflareWorker(base: Pick<Provider, 'id' | 'name' | 'install' 
     },
 
     leaves: (record) => [...holds(record).map((h) => `the ${h.what} ${h.name}`), ...(record.domain && record.domain.state !== 'adding' ? [`the certificate for ${record.domain.host}`] : [])],
+    door: async (record) => {
+      if (record.signedIn) await noteDoor(services, record, false);
+    },
     domain: (record) => openDomain(services, record),
     secretNotes: (dir) => secretNotes(readWorker(dir)),
   };

@@ -183,7 +183,7 @@ export const supabase = (services: Services): DataProvider => ({
   install: 'brew install supabase/tap/supabase',
   signIn: `${TOOL} login`,
   script,
-  form: { signIn: 'They sign in with Google', emails: 'Their Google emails', project: { label: 'Project', hint: 'Your Supabase project' }, fields: [] },
+  form: { signIn: 'They sign in with Google', method: 'Google', emails: 'Their Google emails', project: { label: 'Project', hint: 'Your Supabase project' }, fields: [] },
 
   async state(): Promise<ToolState> {
     try {

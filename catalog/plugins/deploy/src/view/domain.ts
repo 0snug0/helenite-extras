@@ -4,6 +4,7 @@ import { CLOUDFLARE_ACCOUNT } from '../cloudflare-token';
 import { hostOf, type Look, type Problem } from '../domains';
 import type { Link, Online, OwnDomain } from '../providers/types';
 import { bare } from './domain-dialogs';
+import { googleAddress } from './sign-in-dialogs';
 import type { Screen } from './view';
 
 const LOOK = {
@@ -104,7 +105,8 @@ export class DomainScreen {
     }
     if (look.ours !== 'on') part(box, 'What is made', [`A DNS record for ${look.host}`, 'A certificate. Its name appears in public certificate logs']);
     part(box, 'Not in the way, and kept', look.kept);
-    ui.callout(box, { tone: 'warning', text: `${o.source.name}’s own code decides who can open it, here too. A sign-in you set up in Cloudflare Access for the workers.dev address does not cover this one.` });
+    if (o.signedIn) ui.callout(box, { tone: 'warning', text: `The people from Sign-in can open it here too, once https://${look.host}${o.signedIn.callback} is added to the Google client.` });
+    else ui.callout(box, { tone: 'warning', text: `${o.source.name}’s own code decides who can open it, here too. A sign-in you set up in Cloudflare Access for the workers.dev address does not cover this one.` });
     button(s, box, [{ text: 'Add', primary: true, onClick: () => this.add(s, o, look) }]);
   }
 
@@ -159,6 +161,7 @@ export class DomainScreen {
     });
     row.addClass('deploy-provider');
     for (const b of Array.from(row.querySelectorAll<HTMLElement>('[data-action]'))) b.dataset.deployFocus = `domain:${b.dataset.action}`;
+    if (o.signedIn && d.state !== 'adding') googleAddress(box.createDiv(), s, 'Address for the Google client', `https://${d.host}${o.signedIn.callback}`);
     ui.keyValue(box, [{ key: 'Also at', value: bare(o.url) }]);
     if (d.state !== 'waiting' || busy) return;
     box.createDiv({ cls: 'deploy-fact', text: 'You can leave this page. Cloudflare goes on by itself.' });

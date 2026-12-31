@@ -68,11 +68,49 @@ Anyone with a role on the whole Google Cloud project that opens IAP or invokes C
 
 **Remove** deletes the service, its images and its source files. The project, the shared `cloud-run-source-deploy` repository and bucket, the APIs it turned on and your OAuth client stay.
 
+## Sign-in: one place for who can open your apps
+
+The **Sign-in** tab holds one list of people and one Google client, for all your projects.
+
+- **People** can open every app that says **Everyone in Sign-in**. Adding or removing someone counts at once in the apps of the open project. In another project, a line above its list says that Sign-in changed: press **Apply** there. The last person cannot be removed.
+- **One app can differ.** The people button on its row, here or on **Online**, picks everyone in Sign-in, people you name for it, or, for an app with its own Worker, no one, which closes its web page. An app that was online before you made the list keeps its people until you change them. New ones start with the list. The account an app with notes was put online with can always open it.
+- **How people sign in** depends on the app, and is shown on its row: Google for an app with its own Worker and on Firebase and Supabase, a code by email for other apps on Cloudflare.
+- **The Google client** is only for apps with their own Worker. Make one of the type **Web application** in [Google's console](https://console.cloud.google.com/auth/clients), add each app's address to it (the copy button on its row), then type its ID and secret in Deploy. The secret goes to your Mac's keychain, never into a file of the project. Programs you run on this Mac could read it, as they can Wrangler's own sign-in. When it is not there, as on a second Mac, Deploy asks for it.
+
+If an app could not be changed, a red line says that it still lets in the people from before, until **Try again** works.
+
+### What an app with its own Worker does to take part
+
+It says so in its `package.json`, with two paths on its own address:
+
+```json
+{ "helenite": { "signIn": { "callback": "/web/auth/callback", "private": "/web/changes" } } }
+```
+
+`callback` is where Google sends people back to. `private` answers 401 or 403 to a `GET` without a sign-in. Deploy opens it as a stranger after each update and each change of the people or the client. A red line says when it was not refused, and a new Worker that lets a stranger in is deleted again.
+
+Deploy sets three secrets on the Worker, in one request:
+
+| Secret | Holds |
+| --- | --- |
+| `SIGN_IN_GOOGLE_ID` | The client ID |
+| `SIGN_IN_GOOGLE_SECRET` | The client secret |
+| `SIGN_IN_PEOPLE` | Emails in lower case, separated by commas. Absent when no one may sign in |
+
+The app must:
+
+- be closed when any of the three is missing;
+- let in only an email that Google says is verified (`email_verified`) and that is on the list;
+- look at the list on **every** request, so that a removed person's session ends at once;
+- keep other doors, such as a sync with a key of its own, apart from this.
+
+When the Worker is online already, **Update** sets the secrets before it uploads the new code. A new Worker gets them right after, and is closed until then. Without people or a client in Sign-in, Update asks for them and changes nothing.
+
 ## Put an app with its own Cloudflare Worker online
 
 A folder in `Apps/` with a `wrangler.jsonc` brings its own Worker. Deploy builds it, makes the database (D1) and file storage (R2) it names, and puts it online. If they are in your account already, Deploy takes them over. The app may use the network, secrets and jobs, as Deploy runs its code as it is and sends no notes.
 
-**The app's own code decides who can open it.** Deploy adds no sign-in and does not check it.
+**Who can open it** comes from [Sign-in](#sign-in-one-place-for-who-can-open-your-apps) when the app says that it takes part. Otherwise the app's own code decides: Deploy then adds no sign-in and does not check it.
 
 1. Install Wrangler and sign in: `npm install -g wrangler`, then `wrangler login`. No token and no Zero Trust are needed, except a token for [your own domain](#your-own-domain-for-such-an-app).
 2. In **Put online**, pick the app and the Cloudflare account. With several accounts you pick one yourself: in the wrong one, Deploy would find nothing and make an empty database.
@@ -106,7 +144,7 @@ The page then says whether the address waits for its certificate, works or faile
 
 **Remove** on that page takes the address off and nothing else. The certificate stays in Cloudflare. What was replaced does not come back.
 
-The app's own code decides who can open it at the new address too. A sign-in you set up in Cloudflare Access for the `workers.dev` address does not cover it.
+For an app that takes part in Sign-in, the page shows the address to add to the Google client: until then no one can sign in at the new address. Any other app's own code decides who can open it there too. A sign-in you set up in Cloudflare Access for the `workers.dev` address does not cover it.
 
 ## Set up AWS
 
@@ -172,13 +210,14 @@ The app's saved data (`store`) is copied once, when the app first goes online. F
 - Remove leaves the Firebase project, its web app registration and Google sign-in, Cloudflare's sign-in by code and your domain's certificate, or the Supabase project, its Google sign-in and the accounts of people who signed in, as other things may use them.
 - On Cloudflare, a first try that fails takes away what it made.
 
-It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `netlify`, `aws` and `gcloud`. The list of what is online is in the project's config folder, in `deploy.json`: emails and addresses, no passwords.
+It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `netlify`, `aws` and `gcloud`. The list of what is online is in the project's config folder, in `deploy.json`: emails and addresses, no passwords. The list of people in Sign-in and the Google client's ID are in the plugin's own settings, and the client's secret is in the keychain (`security`).
 
 ## Development
 
 | File | What it does |
 | --- | --- |
 | `src/deploys.ts` | The order of work, the same for every provider |
+| `src/sign-in.ts`, `src/keychain.ts`, `src/providers/worker-door.ts` | Sign-in: the people and the Google client, which app has what of it, the client's secret, and the check as a stranger |
 | `src/providers/types.ts` | What a provider has to do. Add one as a file beside it and a line in `index.ts` |
 | `src/providers/firebase*.ts` | Firebase: its steps, its tool, its access rules |
 | `src/providers/cloudflare*.ts` | Cloudflare: its steps, Wrangler, its web API, the domain check |
