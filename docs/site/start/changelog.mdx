@@ -7,7 +7,10 @@ Each entry is a day. The newest is at the top.
 
 ## 30 December 2026
 
-- **Build.** An app with a database can run at a Helenite address with no change to its code, and says so in a strip when there is no connection or you are signed out. The new call `api.visitor()` tells an app who has it open. Helenite cannot put the database there yet; that comes next. See [Published apps on a phone](/build/mobile#without-a-connection).
+- **Build.** Choose **Put online** in an app's menu and it opens in any browser, on a laptop or a phone, at an address of its own. Scan the code on screen with your phone. Only you can open it until you add someone by email or send an invite link. See [Publishing](/build/publish#put-an-app-online).
+- **Build.** Choose where an app's data lives: on your Mac, at Helenite, so the app also works with your Mac off, or in your own Cloudflare or Supabase account. **App info** moves it later. See [Publishing](/build/publish#choose-where-its-data-lives).
+- **Build.** An app that asks something in a dialog or a menu can now do so in a browser too. See [Published apps on a phone](/build/mobile#how-an-app-runs-outside-helenite).
+- **Build.** An app with a database can run at a Helenite address with no change to its code, and says so in a strip when there is no connection or you are signed out. The new call `api.visitor()` tells an app who has it open. See [Published apps on a phone](/build/mobile#without-a-connection).
 - **Build.** A site or app made with create-helenite can run in the sealed frame that Helenite puts around a hosted app: its pages, links and saved settings keep working there. Run `npm run build:web` again after you update a site’s `src/web/web.js`. See [Mobile](/build/mobile#how-an-app-runs-outside-helenite).
 - **Plan.** Backlog splits into **Ready** and **To approve**, so you can approve a design without moving its ticket. Turn on Backlog autopilot and the queue moves ready tickets to Up next while there is room and your weekly use is on pace. See [Work Queue](/ship/queue#backlog-autopilot).
 - **Build.** New design system part `ui.qrCode`: show an address as a QR code for a phone, readable in dark mode too. See [Plugin API](/build/plugin-api).

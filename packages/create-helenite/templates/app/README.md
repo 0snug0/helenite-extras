@@ -42,7 +42,6 @@ Edit `view.js` and save: Helenite reloads the app's open views.
 ## What works in a frame today
 
 - The parts that draw into the page (`button`, `table`, `card`, `field`, `toggle`, `tabs`, `callout` and the rest) work fully.
-- `notice` works once `setBridge(api)` has run, but the host drops its options for now, so `kind` and `timeoutMs` are ignored.
-- `confirm`, `prompt`, `choose`, `form` and `menu` need the host to draw app modals and menus, which is not built yet. They do not open in an app today. Their signatures are final, so code written against them will start working when that lands.
+- `notice`, `confirm`, `prompt`, `choose`, `form` and `menu` work once `setBridge(api)` has run, in Helenite and in a browser.
 
 To update `ui-kit.js`, scaffold a new app with create-helenite and copy its `ui-kit.js` over this one.

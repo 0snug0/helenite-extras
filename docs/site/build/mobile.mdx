@@ -11,9 +11,9 @@ A published app is a web page, so it opens on a phone like any other page. Helen
 
 ## Open it
 
-1. Publish the app or site. In **Settings → Publishing**, use **Copy link** on its row.
-2. Send the link to the phone and open it in the phone's browser.
-3. Sign in if the publication is not for **Anyone**: open your invite link on the phone, or sign in with Google. See [Access and domains](/build/publish-access).
+1. Choose **Put online** in the app's menu. When it is online, a code is on screen.
+2. Point the phone's camera at the code and open the link. **Online address** in the same menu shows the code again.
+3. Sign in with Google, unless you made the app public. See [Access and domains](/build/publish-access).
 
 On the same Wi-Fi, a publication with **Reach** set to **Local network** opens at your computer's address, without a `helenite.app` account. Visitors still sign in.
 
@@ -28,6 +28,7 @@ In Helenite, an app's view gets its `api` from the app host. On the web, a small
 | `api.vault.read`, `api.vault.list` and `api.notes.query` read your notes | They read a read-only copy of the notes, when the page was published with one. Without it there are no notes |
 | `api.db` is the app's database | At a Helenite address it is the same database for everyone who may open the app. On any other site there is none |
 | `api.visitor()` is you | It is whoever signed in, or nobody |
+| `api.ui.modal` and `api.ui.menu` are drawn by Helenite | They are drawn over the page, with the same look |
 | `api.workspace.openUrl` opens a link | It opens the link in the browser |
 | The theme is yours | Light or dark follows the phone's system setting |
 
@@ -72,7 +73,7 @@ A published app is an ordinary web address. Use your phone browser's own "Add to
 
 The app's source includes a thin iPhone app. It signs in to your `helenite.app` account, lists **Your apps** and **Shared with you**, and opens each one full screen at its normal address, with Back, Forward, Reload and All apps at the bottom.
 
-To sign it in, tap Sign in on the phone, then on the computer open **Settings → Publishing** and use **Sign in a phone** on the **Account** row. Type the **Code** the phone shows. The phone can then see the list of your apps. It still signs in to each app like any visitor.
+To sign it in, tap Sign in on the phone, then on the computer open **Settings → Publishing** and choose **Sign in a phone** in the `...` menu of the **Account** row. Type the **Code** the phone shows. The phone can then see the list of your apps. It still signs in to each app like any visitor.
 
 ## Settings
 
@@ -80,10 +81,9 @@ There are no phone settings. The audience and the address are set in **Settings 
 
 ## Limits
 
-- A hosted app cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. Writes to the note copy are refused.
+- An app at Helenite cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. Writes to the note copy are refused.
 - The note copy is as old as your last **Publish changes**.
-- An app served from this computer is offline when Helenite is closed or the computer sleeps. A hosted one stays up.
-- Helenite does not put an app's database at a Helenite address yet. Until it does, an app with a database cannot be used there.
+- An app served from this computer is offline when Helenite is closed or the computer sleeps. One at Helenite stays up.
 - Helenite ships no web app manifest and no offline cache. A page added to the home screen is a shortcut to the address and needs a connection.
 - There are no push notifications on a phone.
 - The iPhone app is in the source as an Xcode project. This guide cannot confirm that it is available to download.
