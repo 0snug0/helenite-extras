@@ -81,6 +81,13 @@ Open the agent and click **Run now** (the play icon). A session starts as that a
 
 The drawer lists the agent's runs, each with a status such as **Running**, **Succeeded**, **Failed** or **Waiting for you**. Click a run for its details. The arrow icon on a run opens its session. A run that a trigger left waiting says why, when it expires, and has **Run** and **Dismiss**. A missed schedule and its catch-up run show as one run.
 
+### Stop a run
+
+Click the square on a running run to stop its session. With two or more running, the square above the list stops all of them, after asking. A stopped run reads **Stopped** and does not count as failed. What it made so far stays, and the arrow opens the session again to carry on.
+
+- A session working on a ticket asks first, and its ticket moves to **Needs you** so the queue does not start it again.
+- Stopping leaves the agent's triggers on. Agents that start when this one ends do not start after a stop.
+
 ## Use the built-in agents
 
 Helenite seeds two agents:
