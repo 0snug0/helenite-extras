@@ -273,6 +273,20 @@ const more = ui.disclosure(el, { title: 'About this project', summary: '128 note
 more.peek.append('Last synced a minute ago.');
 more.body.append('The project is in ~/Notes.');
 } },
+{ id: "link-cards", title: "Link cards, pictures and long text", row: false, code: "ui.linkCard(el, { icon: 'list-todo', title: 'APP-12 Show the packing list', meta: 'Working', onClick: () => ui.notice('Opens the ticket') });\n// a choice between drawings; onEnlarge adds the button on each\nconst draw = (at, name) => ui.card(at, { title: name, compact: true }).body.append('Tent, stove, map');\nui.pictureChoice(el, {\n  label: 'Which layout?',\n  options: ['One list', 'A card per person'].map((label) => ({ label, draw: (at) => draw(at, label) })),\n  onPick: (i) => ui.notice(i ? 'A card per person' : 'One list'),\n});\n// what is longer than its lines gets \"Show all\"\nconst text = el.createDiv();\ntext.append('The list was split by person, and each person has a card with what they carry. '.repeat(12));\nui.clip(text, { lines: 3 });", run: (ui, el) => {
+ui.linkCard(el, { icon: 'list-todo', title: 'APP-12 Show the packing list', meta: 'Working', onClick: () => ui.notice('Opens the ticket') });
+// a choice between drawings; onEnlarge adds the button on each
+const draw = (at, name) => ui.card(at, { title: name, compact: true }).body.append('Tent, stove, map');
+ui.pictureChoice(el, {
+  label: 'Which layout?',
+  options: ['One list', 'A card per person'].map((label) => ({ label, draw: (at) => draw(at, label) })),
+  onPick: (i) => ui.notice(i ? 'A card per person' : 'One list'),
+});
+// what is longer than its lines gets "Show all"
+const text = el.createDiv();
+text.append('The list was split by person, and each person has a card with what they carry. '.repeat(12));
+ui.clip(text, { lines: 3 });
+} },
 { id: "page", title: "Page spacing", row: false, code: "// hel-page goes on what holds a view's content: it pads it, and stacked cards and states do not touch\nconst page = el.createDiv({ cls: 'hel-page' });\nui.card(page, { title: 'Reading list', icon: 'file-text' }).body.setText('Notes and links.');\nui.disclosure(page, { title: 'About this list', summary: 'Notes and links' });\nui.emptyState(page, 'Nothing here yet.');\nui.errorState(page, 'Could not load the items.', () => {});", run: (ui, el) => {
 // hel-page goes on what holds a view's content: it pads it, and stacked cards and states do not touch
 const page = el.createDiv({ cls: 'hel-page' });

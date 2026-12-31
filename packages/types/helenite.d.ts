@@ -13,7 +13,7 @@ declare module 'helenite' {
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
-  import { avatar, badge, barChart, board, breadcrumbs, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, qrCode, table, tabs, textInput, chat, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
+  import { avatar, badge, barChart, board, breadcrumbs, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, qrCode, table, tabs, textInput, chat, clip, linkCard, pictureChoice, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -99,6 +99,9 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       meter: typeof meter;
       barChart: typeof barChart;
       chat: typeof chat;
+      clip: typeof clip;
+      linkCard: typeof linkCard;
+      pictureChoice: typeof pictureChoice;
       floatingButton: typeof floatingButton;
       floatingBox: typeof floatingBox;
       omnibox: typeof omnibox;
@@ -210,6 +213,9 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           meter: typeof meter;
           barChart: typeof barChart;
           chat: typeof chat;
+          clip: typeof clip;
+          linkCard: typeof linkCard;
+          pictureChoice: typeof pictureChoice;
           floatingButton: typeof floatingButton;
           floatingBox: typeof floatingBox;
           omnibox: typeof omnibox;
@@ -349,6 +355,12 @@ declare module 'helenite/internal/ui/src/index' {
   export { pickerGrid } from "helenite/internal/ui/src/picker-grid";
   export type { PickerOption, PickerGridOptions, PickerGridHandle } from "helenite/internal/ui/src/picker-grid";
   export { chat } from "helenite/internal/ui/src/chat";
+  export { clip } from "helenite/internal/ui/src/clip";
+  export type { ClipOptions } from "helenite/internal/ui/src/clip";
+  export { linkCard } from "helenite/internal/ui/src/link-card";
+  export type { LinkCardOptions } from "helenite/internal/ui/src/link-card";
+  export { pictureChoice } from "helenite/internal/ui/src/picture-choice";
+  export type { PictureChoiceHandle, PictureChoiceOptions, PictureOption } from "helenite/internal/ui/src/picture-choice";
   export { omnibox } from "helenite/internal/ui/src/omnibox";
   export type { OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle } from "helenite/internal/ui/src/omnibox";
   export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions } from "helenite/internal/ui/src/chat";
@@ -1956,6 +1968,63 @@ declare module 'helenite/internal/ui/src/chat' {
   }
   /** A conversation drawn as chat: bubbles on two sides or flat messages, system lines, dividers and folds. */
   export function chat(parent: HTMLElement, o?: ChatOptions): Chat;
+}
+
+declare module 'helenite/internal/ui/src/clip' {
+  export interface ClipOptions {
+      /** How many lines show before the rest is cut. Default 12. */
+      lines?: number;
+      open?: boolean;
+      onToggle?: (open: boolean) => void;
+  }
+  /**
+   * Cuts `el` to its first lines, with "Show all" right after it. Measured as it is drawn and as it grows, so what fits
+   * has no button. It keeps to attributes, so the caller may set `el`'s classes and children anew.
+   */
+  export function clip(el: HTMLElement, o?: ClipOptions): {
+      setOpen(open: boolean): void;
+  };
+}
+
+declare module 'helenite/internal/ui/src/link-card' {
+  export interface LinkCardOptions {
+      /** A Lucide icon for what it is, such as `list-todo` for a ticket or `file-text` for a document. */
+      icon: string;
+      title: string;
+      /** One muted word or two at the end: where it stands, or where it is. */
+      meta?: string;
+      /** What a hover adds, such as the whole path. A title cut short already shows whole. */
+      tooltip?: string;
+      onClick: (e: MouseEvent) => void;
+  }
+  /** One line in a box that opens the thing it names: a ticket or a document, under the message that is about it. */
+  export function linkCard(parent: HTMLElement, o: LinkCardOptions): HTMLButtonElement;
+}
+
+declare module 'helenite/internal/ui/src/picture-choice' {
+  export interface PictureOption {
+      /** Under the picture, and the button's name. */
+      label: string;
+      /** A muted line under the label. */
+      description?: string;
+      /** Draws the picture: an image, a drawn mockup. It is only looked at, never pressed. */
+      draw: (el: HTMLElement) => void;
+  }
+  export interface PictureChoiceOptions {
+      options: readonly PictureOption[];
+      /** The group's accessible name: what is asked. */
+      label: string;
+      onPick: (index: number) => void;
+      /** Shows a picture at its full size. Without it there is no button for that. */
+      onEnlarge?: (index: number) => void;
+  }
+  export interface PictureChoiceHandle {
+      el: HTMLElement;
+      /** Nothing can be picked while an answer is on its way. */
+      setDisabled(d: boolean): void;
+  }
+  /** A choice between pictures: each is a button, side by side while there is room. A press picks it at once. */
+  export function pictureChoice(parent: HTMLElement, o: PictureChoiceOptions): PictureChoiceHandle;
 }
 
 declare module 'helenite/internal/ui/src/omnibox' {

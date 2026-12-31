@@ -1468,7 +1468,7 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, QR code, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, floating box, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, QR code, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, link card, picture choice, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, floating box, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text."
 					}
 				],
 				"links": [
@@ -2768,6 +2768,94 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-linkcard",
+				"title": "ui.linkCard",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "ui.linkCard(el, { icon: 'list-todo', title: 'APP-12 Show the packing list', meta: 'Working', onClick: openTicket });\nui.linkCard(el, { icon: 'file-text', title: 'Packing lists.md', tooltip: 'Designs/Packing lists.md', onClick: openDoc });",
+						"lang": "ts"
+					},
+					{
+						"text": "One line in a box that opens the ticket or document a message names. `meta` is a muted word or two at the end, such as where it stands; `tooltip` is for what the line does not show, such as the whole path. A title too long for the line is cut and its hover shows it whole. For a list of things use `ui.listRow` in a `ui.listGroup`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "link-cards",
+						"title": "Link cards, pictures and long text"
+					},
+					{
+						"kind": "section",
+						"id": "list-rows",
+						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "tooltips",
+						"title": "Tooltips"
+					}
+				]
+			},
+			{
+				"id": "ui-picturechoice",
+				"title": "ui.pictureChoice",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const pick = ui.pictureChoice(el, {\n  label: 'Which layout?',\n  options: [\n    { label: 'One list', draw: (at) => at.createEl('img', { attr: { src: oneList, alt: '' } }) },\n    { label: 'A card per person', description: 'Wraps when narrow', draw: (at) => at.createEl('img', { attr: { src: cards, alt: '' } }) },\n  ],\n  onPick: (i) => answer(i),\n  onEnlarge: (i) => showLarge(i),\n});\npick.setDisabled(true); // while the answer is on its way",
+						"lang": "ts"
+					},
+					{
+						"text": "A choice between drawings, side by side while there is room and one under another when narrow. A press picks at once. The picture itself is never pressed, so a drawn mockup in it does not react. `onEnlarge` adds a button on each picture that shows it at full size, such as in `ui.dialog`. For options in words use `ui.choiceList`."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "link-cards",
+						"title": "Link cards, pictures and long text"
+					},
+					{
+						"kind": "section",
+						"id": "plugin-only",
+						"title": "Plugin-only parts"
+					},
+					{
+						"kind": "section",
+						"id": "choice-lists",
+						"title": "Choice lists"
+					}
+				]
+			},
+			{
+				"id": "ui-clip",
+				"title": "ui.clip",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const text = el.createDiv();\nui.threadText(text, longAnswer);\nconst cut = ui.clip(text, { lines: 12, onToggle: (open) => remember(open) });\ncut.setOpen(true);",
+						"lang": "ts"
+					},
+					{
+						"text": "Cuts an element to its first lines, with \"Show all\" under it. It is measured as it is drawn, as it grows and as the pane changes width, so what fits has no button. Call it after the element is in the page. `open` starts it open, for a redraw."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "threads",
+						"title": "Comment threads"
+					},
+					{
+						"kind": "section",
+						"id": "link-cards",
+						"title": "Link cards, pictures and long text"
+					}
+				]
+			},
+			{
 				"id": "ui-floatingbutton",
 				"title": "ui.floatingButton",
 				"level": 3,
@@ -3466,7 +3554,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, composer, keyValue, codeBlock, diff, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, linkCard, pictureChoice, clip, composer, keyValue, codeBlock, diff, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open."
 					},
 					{
 						"text": "An app that inherits the theme (the default) gets the host's resolved theme variables on its frame's `body`, so they match the host exactly, and the theme's and snippets' CSS restyle the parts (see [STYLING.md](./STYLING.md)). The frame's page background always stays transparent, whatever a theme or snippet paints on `html` or `body`; to paint a background, style an element inside the app."
@@ -4582,7 +4670,7 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `qrCode`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `toc`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
+							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `qrCode`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `linkCard`, `pictureChoice`, `clip`, `toc`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
 							"**Posters, scores, calendars and big dialogs** are `mediaGrid` and `mediaCard`, `figures`, `rating`, `statTiles`, `sectionHeading`, `monthGrid` and the kit's `frameDialog`, all styled by the design system, so an app needs no CSS for them. The movie-tv template's Media app is the worked example.",
 							"**The kit's own parts** (`cardGrid`, `posterRow`, `picker`, `calendarStrip`) need `packages/ui-kit/src/ui-kit.css`: copy it into the app and `@import` it from `view.css`.",
 							"**Icons**: any Lucide name works (`icon: \"terminal\"`, or `renderIcon(el, \"file-text\")`). A frame has no Obsidian icon set, so the kit carries the standard action icons and a few more, which draw at once, and asks the host for any other name (`api.ui.icons`), which draws a moment later: call `setBridge(api)`. A name the host does not know only sets `data-icon`. An app made before this gets it by taking a new `ui-kit.js` (or, built with Vite, by `npm update`). `setIconRenderer` replaces the renderer.",
@@ -4688,6 +4776,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "list-rows",
 						"title": "List rows and groups"
+					},
+					{
+						"kind": "section",
+						"id": "link-cards",
+						"title": "Link cards, pictures and long text"
 					},
 					{
 						"kind": "section",
@@ -9007,6 +9100,121 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-linkcard-ui-linkcard",
+		"title": "ui.linkCard",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.linkCard(el, { icon: 'list-todo', title: 'APP-12 Show the packing list', meta: 'Working', onClick: openTicket });\nui.linkCard(el, { icon: 'file-text', title: 'Packing lists.md', tooltip: 'Designs/Packing lists.md', onClick: openDoc });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-linkcard",
+		"links": [
+			{
+				"kind": "section",
+				"id": "link-cards",
+				"title": "Link cards, pictures and long text"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-linkcard-ui-linkcard-app",
+		"title": "ui.linkCard",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { linkCard } from \"./ui-kit.js\";\n\nlinkCard(el, { icon: 'list-todo', title: 'APP-12 Show the packing list', meta: 'Working', onClick: openTicket });\nlinkCard(el, { icon: 'file-text', title: 'Packing lists.md', tooltip: 'Designs/Packing lists.md', onClick: openDoc });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-linkcard",
+		"links": [
+			{
+				"kind": "section",
+				"id": "link-cards",
+				"title": "Link cards, pictures and long text"
+			}
+		],
+		"derived": true
+	},
+	{
+		"id": "parts-ui-picturechoice-ui-picturechoice",
+		"title": "ui.pictureChoice",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const pick = ui.pictureChoice(el, {\n  label: 'Which layout?',\n  options: [\n    { label: 'One list', draw: (at) => at.createEl('img', { attr: { src: oneList, alt: '' } }) },\n    { label: 'A card per person', description: 'Wraps when narrow', draw: (at) => at.createEl('img', { attr: { src: cards, alt: '' } }) },\n  ],\n  onPick: (i) => answer(i),\n  onEnlarge: (i) => showLarge(i),\n});\npick.setDisabled(true); // while the answer is on its way",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-picturechoice",
+		"links": [
+			{
+				"kind": "section",
+				"id": "link-cards",
+				"title": "Link cards, pictures and long text"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-picturechoice-ui-picturechoice-app",
+		"title": "ui.pictureChoice",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { pictureChoice } from \"./ui-kit.js\";\n\nconst pick = pictureChoice(el, {\n  label: 'Which layout?',\n  options: [\n    { label: 'One list', draw: (at) => at.createEl('img', { attr: { src: oneList, alt: '' } }) },\n    { label: 'A card per person', description: 'Wraps when narrow', draw: (at) => at.createEl('img', { attr: { src: cards, alt: '' } }) },\n  ],\n  onPick: (i) => answer(i),\n  onEnlarge: (i) => showLarge(i),\n});\npick.setDisabled(true); // while the answer is on its way",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-picturechoice",
+		"links": [
+			{
+				"kind": "section",
+				"id": "link-cards",
+				"title": "Link cards, pictures and long text"
+			}
+		],
+		"derived": true
+	},
+	{
+		"id": "parts-ui-clip-ui-clip",
+		"title": "ui.clip",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const text = el.createDiv();\nui.threadText(text, longAnswer);\nconst cut = ui.clip(text, { lines: 12, onToggle: (open) => remember(open) });\ncut.setOpen(true);",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-clip",
+		"links": [
+			{
+				"kind": "section",
+				"id": "threads",
+				"title": "Comment threads"
+			},
+			{
+				"kind": "section",
+				"id": "link-cards",
+				"title": "Link cards, pictures and long text"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-clip-ui-clip-app",
+		"title": "ui.clip",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { threadText, clip } from \"./ui-kit.js\";\n\nconst text = el.createDiv();\nthreadText(text, longAnswer);\nconst cut = clip(text, { lines: 12, onToggle: (open) => remember(open) });\ncut.setOpen(true);",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-clip",
+		"links": [
+			{
+				"kind": "section",
+				"id": "threads",
+				"title": "Comment threads"
+			},
+			{
+				"kind": "section",
+				"id": "link-cards",
+				"title": "Link cards, pictures and long text"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-floatingbutton-ui-floatingbutton",
 		"title": "ui.floatingButton",
 		"kind": "plugin",
@@ -9678,6 +9886,7 @@ export const DS_SECTIONS = {
 	"callouts": "Callouts",
 	"cards": "Cards",
 	"disclosure": "Disclosure cards",
+	"link-cards": "Link cards, pictures and long text",
 	"page": "Page spacing",
 	"responsive": "Responsive layouts",
 	"master-detail": "List and item",
