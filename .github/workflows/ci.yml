@@ -2,6 +2,8 @@
 # need the app's runtime skip themselves here and run from the app's repository instead.
 # Built output is not in git: this job builds everything a release ships first (so the tests that look at the build run),
 # and packs the release artifact, so a change that would break the release fails here, before it merges.
+# Deploy's tests in Google's, Cloudflare's and Supabase's runtimes are half of the job's time, so they run only when
+# Deploy or what it uses changed.
 name: CI
 
 on:
@@ -23,6 +25,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the commit and its first parent: what a pull request, or a squash merge, changed
+      - id: changes
+        run: |
+          if git diff --name-only HEAD^1 HEAD | grep -E '^(catalog/plugins/deploy/|packages/(db-gateway|create-helenite)/|pnpm-lock\.yaml$|\.github/workflows/ci\.yml$)'; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: pnpm/action-setup@v4 # the version comes from package.json's packageManager
       - uses: actions/setup-node@v4
         with:
@@ -33,17 +42,22 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm check:size
-      - uses: actions/setup-java@v4 # for Google's Firestore emulator
+      - if: steps.changes.outputs.deploy == 'true'
+        uses: actions/setup-java@v4 # for Google's Firestore emulator
         with:
           distribution: temurin
           java-version: 21
-      - name: Test Deploy's access rules in the Firestore emulator
+      - if: steps.changes.outputs.deploy == 'true'
+        name: Test Deploy's access rules in the Firestore emulator
         run: pnpm --filter @helenite/deploy test:rules
-      - name: Test Deploy's Worker in Cloudflare's runtime
+      - if: steps.changes.outputs.deploy == 'true'
+        name: Test Deploy's Worker in Cloudflare's runtime
         run: pnpm --filter @helenite/deploy test:worker
-      - name: Test Deploy's row security in Supabase's local stack
+      - if: steps.changes.outputs.deploy == 'true'
+        name: Test Deploy's row security in Supabase's local stack
         run: pnpm --filter @helenite/deploy test:supabase
-      - name: Deploy's databases in Supabase's runtime
+      - if: steps.changes.outputs.deploy == 'true'
+        name: Deploy's databases in Supabase's runtime
         run: pnpm --filter @helenite/deploy test:supabase-db
       - name: Pack the release artifact
         run: node scripts/release-artifact.mjs --version 0.0.0-ci
