@@ -1,0 +1,15 @@
+.tags-view { display: flex; flex-direction: column; gap: var(--size-4-2); overflow: hidden; padding: var(--size-4-2); }
+.tags-head { display: flex; flex: none; align-items: center; gap: var(--size-4-1); }
+.tags-head .search-input-container { flex: 1; min-width: 0; margin: 0; }
+.tags-list { flex: 1; min-height: 0; overflow-y: auto; }
+/* A tag under its parent, and a tag's notes under it. */
+.tags-list .hel-list-row { margin-inline-start: calc(var(--tags-depth, 0) * var(--size-4-4)); }
+
+.suggestion-container.tag-suggest { max-width: calc(100vw - 8px); }
+.tag-suggest .suggestion-item { display: flex; align-items: center; gap: var(--size-4-2); }
+.tag-suggest .suggestion-content { flex: 1; min-width: 0; }
+.tag-suggest .suggestion-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag-suggest .suggestion-flair { color: var(--text-muted); }
+
+/* In Live Preview a click on a tag opens it. */
+.markdown-source-view.is-live-preview .cm-hashtag { cursor: var(--cursor-link); }
