@@ -22,6 +22,22 @@ export const ask: Ask = (url, headers = {}) =>
     req.on('error', reject);
   });
 
+/** Sends JSON. A failure names only the reason, never the headers, which can hold a sign-in. */
+export type Post = (url: string, headers: Record<string, string>, body: unknown) => Promise<{ status: number; text: string }>;
+export const post: Post = (url, headers, body) =>
+  new Promise((resolve, reject) => {
+    const bytes = Buffer.from(JSON.stringify(body));
+    const req = https.request(url, { method: 'POST', headers: { 'user-agent': 'Helenite-Deploy/0.1', 'content-type': 'application/json', 'content-length': bytes.length, ...headers }, timeout: 20_000 }, (res) => {
+      const parts: Buffer[] = [];
+      res.on('data', (p: Buffer) => parts.push(p));
+      res.on('error', reject);
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, text: Buffer.concat(parts).toString('utf8') }));
+    });
+    req.on('timeout', () => req.destroy(new Error('No answer in 20 seconds.')));
+    req.on('error', reject);
+    req.end(bytes);
+  });
+
 /** Sends a file to an upload address a provider gave, which carries its own permission. */
 export function upload(url: string, bytes: Buffer): Promise<void> {
   const to = new URL(url);

@@ -22,6 +22,14 @@ if (args[0] === 'whoami') {
   process.stdout.write(JSON.stringify(s.email ? { loggedIn: true, email: s.email, accounts: s.accounts } : { loggedIn: false }));
   process.exit(s.email ? 0 : 1);
 }
+if (args[0] === 'auth') {
+  if (s.oldWrangler) fail(`Unknown arguments: ${args.slice(1).join(', ')}, auth`);
+  if (!s.email) fail('Not logged in. Please run `wrangler login` to authenticate.');
+  if (process.env.WRANGLER_WRITE_LOGS !== 'false') fail('The sign-in would be in a log.');
+  save();
+  process.stdout.write(JSON.stringify({ type: 'oauth', token: s.oddToken ? undefined : 'WRANGLERS-SIGN-IN' }));
+  process.exit(s.oddToken ? 1 : 0);
+}
 const config = JSON.parse(fs.readFileSync(path.resolve(args[args.indexOf('--config') + 1]), 'utf8'));
 const command = args.slice(0, args.findIndex((a) => a.startsWith('--'))).join(' ');
 const say = (text) => (save(), process.stdout.write(text), process.exit(0));

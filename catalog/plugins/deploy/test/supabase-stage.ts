@@ -129,6 +129,7 @@ beforeEach(async () => {
   t.services = {
     sleep: async () => {},
     accounts: { list: async () => null, call: async () => { throw new Error('no accounts'); } },
+    post: async () => { throw new Error('unexpected'); },
     ask: (url) => {
       set((s) => s.calls.push(`stranger asks ${new URL(url).pathname}`));
       return answer(new URL(url));

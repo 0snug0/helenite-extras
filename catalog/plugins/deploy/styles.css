@@ -16,6 +16,11 @@
 .deploy-form > .callout, .deploy-form > .hel-callout { margin: 0; }
 .deploy-list { margin: 0; font-size: var(--font-ui-medium); padding-inline-start: var(--size-4-5); }
 .deploy-fact { color: var(--text-muted); font-size: var(--font-ui-small); }
+.deploy-live { display: flex; flex-direction: column; gap: var(--size-4-2); padding: 0 var(--size-4-2) var(--size-4-3) var(--size-4-6); font-size: var(--font-ui-small); overflow-wrap: anywhere; }
+.deploy-live .hel-meter, .deploy-form .hel-meter { margin: 0; }
+.deploy-use { cursor: pointer; }
+.deploy-use .hel-meter-text { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.deploy-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-4-3); }
 .deploy-fix:empty { display: none; }
 .deploy-fix { padding: var(--size-2-2) 0 var(--size-4-3); }
 .deploy-provider .hel-list-row-actions { opacity: 1; visibility: visible; pointer-events: auto; }

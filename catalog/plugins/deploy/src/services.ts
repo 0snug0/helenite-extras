@@ -1,6 +1,6 @@
 // What a provider may need from the app around it, so that tests can stand in for it.
 import type { App } from 'obsidian';
-import { ask, type Ask } from './http';
+import { ask, post, type Ask, type Post } from './http';
 
 export interface StoredAccount {
   id: string;
@@ -17,6 +17,7 @@ export interface Accounts {
 export interface Services {
   accounts: Accounts;
   ask: Ask;
+  post: Post;
   sleep(ms: number): Promise<void>;
 }
 
@@ -24,6 +25,7 @@ export function appServices(app: App): Services {
   const accounts = () => (app as any).accounts;
   return {
     ask,
+    post,
     sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
     accounts: {
       async list(type) {

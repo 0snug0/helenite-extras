@@ -11,7 +11,7 @@ export const OTHER_SIGN_INS = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 
 /** The runtime's behaviour the Worker was tested with. */
 export const COMPATIBILITY_DATE = '2026-12-01';
 
-function wrangler(args: string[], cwd: string, timeoutMs: number, more: Record<string, string> = {}, input?: string) {
+export function wrangler(args: string[], cwd: string, timeoutMs: number, more: Record<string, string> = {}, input?: string) {
   return run(TOOL, args, { cwd, without: OTHER_SIGN_INS, with: { WRANGLER_SEND_METRICS: 'false', WRANGLER_LOG_PATH: path.join(cwd, 'logs'), ...more }, timeoutMs, input });
 }
 

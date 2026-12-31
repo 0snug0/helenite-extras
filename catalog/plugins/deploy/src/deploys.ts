@@ -7,12 +7,14 @@ import { access, appFiles, appPage, executables, filesHash, iconNames, manifest,
 import { mayRead, mayWrite } from './paths';
 import { notOurs } from './providers/cloudflare-made';
 import { Domains } from './domains';
+import { Jobs } from './jobs';
 import type { Online, Plan, Provider, Session, Who } from './providers/types';
 import { pageFiles, readWorker, workerFiles, type SignInPaths } from './providers/worker-config';
 import { isSignInName } from './providers/worker-door';
 import { Lacks, SignIn, type SignInStore } from './sign-in';
 import { openState, type State } from './state';
 import { bringBack, update, type Brought, type SyncDeps } from './sync';
+import { Usage } from './usage';
 
 export interface DeployHost {
   root: string;
@@ -71,6 +73,9 @@ export class Deploys {
   readonly domains: Domains;
   /** Who can sign in, for all projects. */
   readonly signIn: SignIn;
+  /** What the accounts used today, and the long jobs the apps report. */
+  readonly usage: Usage;
+  readonly jobs: Jobs;
   private last: Promise<unknown> = Promise.resolve();
 
   constructor(private host: DeployHost) {
@@ -86,6 +91,8 @@ export class Deploys {
       busy: (o) => this.busy.has(o.id),
       changed: () => host.changed(),
     });
+    this.jobs = new Jobs(host.root, host.configDir);
+    this.usage = new Usage({ root: host.root, configDir: host.configDir, state: this.state, provider: (o) => this.provider(o.provider, o.source.kind), busy: () => this.busy.size > 0, changed: () => host.changed() });
     this.signIn = new SignIn({
       store: host.signIn,
       state: this.state,
@@ -340,7 +347,7 @@ export class Deploys {
   /** Shuts people out, brings their changes back, then deletes. When bringing back fails, nothing is deleted. */
   remove(o: Online): Promise<Brought & { data?: string }> {
     // Nothing of it was put online, so there is nothing to sign in for or to delete.
-    if (notOurs(o)) return this.work(o, 'Removing…', async () => (await this.state.drop(o.id), { written: [], beside: [], failed: [] }), true);
+    if (notOurs(o)) return this.work(o, 'Removing…', async () => (await this.drop(o), { written: [], beside: [], failed: [] }), true);
     return this.work(o, 'Bringing notes back…', async (step) => {
       const done = await this.session(o, async (s) => {
         let brought: Brought & { data?: string } = { written: [], beside: [], failed: [] };
@@ -366,9 +373,15 @@ export class Deploys {
         }
         return brought;
       });
-      await this.state.drop(o.id);
+      await this.drop(o);
       return done;
     }, true);
+  }
+
+  /** Off the list, with the jobs it reported, unless the same app is online somewhere else too. */
+  private async drop(o: Online): Promise<void> {
+    await this.state.drop(o.id);
+    if (!this.state.all().some((x) => x.source.id === o.source.id)) this.jobs.drop(o.source.id);
   }
 
   /** Saved data that differs from the app's own here is kept as a file next to it. */

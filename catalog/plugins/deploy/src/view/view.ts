@@ -19,6 +19,7 @@ import { drawPeople, letIn } from './people';
 import { drawProviders } from './providers';
 import { drawSecrets } from './secrets';
 import { drawSignIn } from './sign-in';
+import { drawUsage } from './usage';
 
 /** The pages with a tab. In a compact pane there is no room for four, so they are one dropdown. */
 const PAGES = [{ id: 'online', text: 'Online' }, { id: 'databases', text: 'Databases' }, { id: 'providers', text: 'Providers' }, { id: 'sign-in', text: 'Sign-in' }] as const;
@@ -115,6 +116,7 @@ export class DeployView extends ItemView {
     result.history = true;
     await super.setState(state, result);
     this.draw();
+    if (this.state.screen === 'online' || this.state.screen === 'usage') void this.host.deploys?.usage.refresh();
   }
 
   async onOpen(): Promise<void> {
@@ -132,7 +134,7 @@ export class DeployView extends ItemView {
 
   /** Something changed in the plugin. A form being filled in is left alone. */
   changed(): void {
-    if (this.state.screen === 'online' || this.state.screen === 'sign-in' || (this.state.screen === 'domain' && !this.domain.typing)) this.draw();
+    if (['online', 'sign-in', 'usage'].includes(this.state.screen) || (this.state.screen === 'domain' && !this.domain.typing)) this.draw();
   }
   /** The same for a database. `moving`: only how far a move is. */
   databaseChanged(moving: boolean): void {
@@ -152,6 +154,7 @@ export class DeployView extends ItemView {
     switch (state.screen) {
       case 'secrets': return `${deploys?.state.get(state.id)?.source.name ?? 'App'}: secrets`;
       case 'domain': return `${deploys?.state.get(state.id)?.source.name ?? 'App'}: your own domain`;
+      case 'usage': return `${deploys?.usage.account(state.account)?.provider ?? 'Provider'}: use today`;
       case 'agents': return deploys?.providers.find((p) => p.id === state.provider)?.agents?.title ?? 'Agents';
       case 'new': return 'Put online';
       case 'move': return 'Move database';
@@ -213,6 +216,11 @@ export class DeployView extends ItemView {
         put.el.dataset.deployFocus = 'new';
       }
     } else bar.createEl('b', { cls: 'deploy-title', text: this.title() });
+    if (state.screen === 'usage') {
+      bar.createSpan({ cls: 'deploy-gap' });
+      const again = ui.button(bar, { variant: 'icon', icon: 'refresh-cw', label: 'Refresh', disabled: !deploys?.usage.account(state.account), onClick: () => void deploys?.usage.refresh({ force: true, account: state.account }) });
+      again.el.dataset.deployFocus = 'refresh';
+    }
     if (state.screen === 'db-people' && databases?.record(state.app)) {
       bar.createSpan({ cls: 'deploy-gap' });
       const plus = ui.button(bar, { variant: 'icon', icon: 'plus', label: 'Let someone in', onClick: () => void letIn(this.app, this.host, databases, state.app) });
@@ -233,6 +241,7 @@ export class DeployView extends ItemView {
     else if (state.screen === 'sign-in') drawSignIn(body, s);
     else if (state.screen === 'agents') drawAgents(body, s, state.provider);
     else if (state.screen === 'secrets') drawSecrets(body, s, deploys.state.get(state.id));
+    else if (state.screen === 'usage') drawUsage(body, s, state.account);
     else if (state.screen === 'domain') this.domain.draw(body, s, deploys.state.get(state.id), state.host);
     else if (state.screen === 'check') drawCheck(body, s, state.draft, () => (this.form = new FormScreen()));
     else this.form.draw(body, s);
