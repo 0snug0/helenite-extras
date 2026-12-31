@@ -101,6 +101,13 @@ export function storeSuite(which: string, make: () => Promise<{ gateway: Gateway
       expect(tables[1].columns).toContainEqual({ name: 'weight', type: 'double precision' });
     });
 
+    it('gives back the rows of a table with many columns', async () => {
+      const names = Array.from({ length: 90 }, (_, i) => `c${i}`);
+      await g.call('migrate', { number: 3, name: '0003-wide.sql', hash: 'wide', statements: [`create table wide (id text primary key, ${names.map((n) => `${n} text`).join(', ')})`] });
+      await g.one(`insert into wide (id, ${names.join(', ')}) values (?, ${names.map(() => '?').join(', ')})`, ['w1', ...names], ['wide']);
+      expect(await g.call('dump', { table: 'wide', after: null })).toEqual({ rows: [{ id: 'w1', ...Object.fromEntries(names.map((n) => [n, n])) }], more: false });
+    });
+
     it('takes more values than D1 binds', async () => {
       const ids = Array.from({ length: 150 }, (_, i) => `b${i}`);
       for (const id of ids.slice(0, 3)) await add(g, id, 'x');

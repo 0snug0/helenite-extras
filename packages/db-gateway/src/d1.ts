@@ -28,6 +28,13 @@ const COUNT_ALL = `insert into _helenite_changes (name, n) select name, 1 from (
 const MAX_BOUND = 100;
 const PAGE = { rows: 1_000, bytes: 2_000_000 };
 
+/** Terms added up in pairs: one after the other, each is a level deeper, and Cloudflare's SQLite stops at 100 levels. */
+function sum(terms: string[]): string {
+  if (terms.length < 2) return terms[0] ?? '0';
+  const half = terms.length >> 1;
+  return `(${sum(terms.slice(0, half))} + ${sum(terms.slice(half))})`;
+}
+
 /** With too many values to bind, they go in as one JSON text, and each `?` takes its own out of it. */
 export function bound(s: Pick<Statement, 'sql' | 'tokens' | 'values'>): { sql: string; values: unknown[] } {
   if (s.values.length <= MAX_BOUND) return { sql: s.sql, values: s.values };
@@ -120,8 +127,8 @@ export function d1Store(db: D1, date = () => new Date().toISOString()): Store {
     },
     async dump(table, after) {
       const columns = (await columnsOf(table)).map((c) => c.name);
-      const size = columns.map((c) => `coalesce(length(${c}), 0) + 8`).join(' + ');
-      const page = `select ${columns.join(', ')}, count(*) over () as _helenite_all, sum(${size}) over (order by id) - (${size}) as _helenite_before from (select * from ${table}${after === null ? '' : ' where id > ?'} order by id limit ${PAGE.rows + 1})`;
+      const size = sum([String(columns.length * 8), ...columns.map((c) => `coalesce(length(${c}), 0)`)]);
+      const page = `select ${columns.join(', ')}, count(*) over () as _helenite_all, sum(${size}) over (order by id) - ${size} as _helenite_before from (select * from ${table}${after === null ? '' : ' where id > ?'} order by id limit ${PAGE.rows + 1})`;
       const got = await rows(`select * from (${page}) where _helenite_before < ${PAGE.bytes} order by id limit ${PAGE.rows}`, ...(after === null ? [] : [after]));
       const more = got.length > 0 && Number(got[0]!._helenite_all) > got.length;
       return { rows: got.map(({ _helenite_all, _helenite_before, ...row }) => row), more };
