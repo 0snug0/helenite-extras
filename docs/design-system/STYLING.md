@@ -300,7 +300,7 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 
 ### Floating button
 
-`ui.floatingButton`: a small tab on the bottom edge of its parent, the panel and the peek above it. While the focus is in the panel it has `--hel-ring-focus`, a filled head and a bright name; a card composer in it then keeps a thin line. In a parent 480px wide or less the panel takes its whole width, has no resize handle and is not dragged. While closed with something to tell, the tab has `is-ask`, `is-error`, `is-reply` or `is-working`.
+`ui.floatingButton`: a small tab on the bottom edge of its parent, the panel and the peek above it. While the focus is in the panel it has `--hel-ring-focus`, a filled head and a bright name; a card composer in it then keeps a thin line. In a parent 480px wide or less the panel takes its whole width, has no resize zones and is not dragged. While closed with something to tell, the tab has `is-ask`, `is-error`, `is-reply` or `is-working`.
 
 | Class | What it is |
 | --- | --- |
@@ -318,7 +318,9 @@ Each control also carries Obsidian's class for the same control, so a theme's lo
 | `hel-floating-chevron` | The chevron of a clickable title. |
 | `hel-floating-body` | The panel's content; scrolls. |
 | `hel-floating-foot` | Under the body, for the message box. Hidden while empty. |
-| `hel-floating-resize` | The handle at the panel's free top corner; shows on hover and keyboard focus. |
+| `hel-floating-resize` | The button in the panel's top start corner that the arrow keys resize it by; shows on keyboard focus. |
+| `hel-floating-grips` | The frame beside the panel, anchored to it, that holds the zones it is pulled by. |
+| `hel-floating-grip` | One zone, 8px with 6 outside the panel: `is-n`, `is-s`, `is-e`, `is-w`, `is-ne`, `is-nw`, `is-se` or `is-sw`. An accent line shows on hover and while it is pulled (`is-pulling`). |
 | `hel-floating-box` | `ui.floatingBox`'s panel, also `hel-floating-panel`: `560px` wide by default, hanging from its top in the middle and as tall as its content; `is-sized` once it has a height of its own. Its layer is `is-box`. |
 | `hel-floating-tab` | The minimized box's tab, also `hel-floating-button`: right of the floating button's, or left of it at the end of the edge; `is-alone` in the middle when there is none. |
 | `hel-floating-peek` | The short message above the tab; `is-clickable` when a click on it does something. |

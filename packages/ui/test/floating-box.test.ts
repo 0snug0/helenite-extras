@@ -80,17 +80,32 @@ describe("moving and resizing", () => {
     expect(f.at().top).toBe(56);
   });
 
-  it("is resized by its corner with the far one in place, and gives its size back as null on a double click", () => {
+  it("is resized by a side or corner with the others in place, and gives its size back as null on a double click", () => {
     const onResize = vi.fn();
     const f = make({ onResize });
-    const corner = f.box.querySelector(".hel-floating-resize")!;
-    drag(corner, -40, -20);
+    const zone = (side: string) => f.el.querySelector(`.hel-floating-grip.is-${side}`)!;
+    drag(zone("nw"), -40, -20);
     expect(f.at()).toEqual({ left: 180, top: 28, width: 600, height: 320 });
     expect(onResize).toHaveBeenLastCalledWith({ width: 600, height: 320 });
-    corner.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    drag(zone("e"), 30, 90);
+    expect(f.at()).toEqual({ left: 180, top: 28, width: 630, height: 320 });
+    drag(zone("s"), 90, 50);
+    expect(f.at()).toEqual({ left: 180, top: 28, width: 630, height: 370 });
+    drag(zone("s"), 0, 2000);
+    expect(f.at()).toMatchObject({ top: 28, height: H - ABOVE - 28 });
+    zone("n").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
     expect(onResize).toHaveBeenLastCalledWith(null);
-    expect(f.at()).toMatchObject({ width: 560, height: 300 });
+    expect(f.at()).toEqual({ left: 220, top: HOME, width: 560, height: 300 });
     expect(make({ size: { width: 480, height: 400 } }).at()).toMatchObject({ width: 480, height: 400 });
+  });
+
+  it("is not made taller by a pull that does not ask for it, though shorter than the smallest", () => {
+    content = 180;
+    const f = make();
+    drag(f.el.querySelector(".hel-floating-grip.is-w")!, -20, 0);
+    expect(f.at()).toEqual({ left: 200, top: HOME, width: 580, height: 180 });
+    drag(f.el.querySelector(".hel-floating-grip.is-s")!, 0, -50);
+    expect(f.at()).toMatchObject({ top: HOME, height: 180 });
   });
 });
 

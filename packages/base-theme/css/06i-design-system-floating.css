@@ -62,10 +62,38 @@
   .hel-chat-message > .hel-chat-actions:empty { display: none; }
 }
 
-.hel-floating-resize, .hel-floating button.hel-floating-resize { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: 1; width: var(--size-4-3); height: var(--size-4-3); min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; cursor: nwse-resize; touch-action: none; }
-.hel-floating-resize::after { content: ""; position: absolute; inset: var(--size-2-2) 0 0 var(--size-2-2); border-block-start: 2px solid var(--text-faint); border-inline-start: 2px solid var(--text-faint); opacity: 0; transition: opacity 120ms ease; }
-.hel-floating button.hel-floating-resize:hover { background: none; box-shadow: none; }
-.hel-floating-panel:hover > .hel-floating-resize::after, .hel-floating-resize:focus-visible::after { opacity: 1; }
+/* resizing: a button in the panel's top start corner for the arrow keys, and a zone on every side and corner, 8px with
+   6 outside. The panel clips what is outside it, so the zones are in a frame beside it, anchored to it. */
+.hel-floating-resize, .hel-floating button.hel-floating-resize { position: absolute; inset-block-start: 0; inset-inline-start: 0; z-index: 1; width: var(--size-4-3); height: var(--size-4-3); min-width: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.hel-floating-resize::after { content: ""; position: absolute; inset: var(--size-2-2) 0 0 var(--size-2-2); border-block-start: 2px solid var(--interactive-accent); border-inline-start: 2px solid var(--interactive-accent); opacity: 0; transition: opacity 120ms ease; }
+.hel-floating-resize:focus-visible::after { opacity: 1; }
+.hel-floating { anchor-scope: --hel-floating-panel; }
+.hel-floating-panel { anchor-name: --hel-floating-panel; }
+.hel-floating > .hel-floating-grips { position: absolute; position-anchor: --hel-floating-panel; top: anchor(top); left: anchor(left); width: anchor-size(width); height: anchor-size(height); z-index: 1; pointer-events: none; }
+.hel-floating-panel[hidden] + .hel-floating-grips { display: none; }
+.hel-floating-grip { position: absolute; pointer-events: auto; touch-action: none; }
+.hel-floating-grip::after { content: ""; position: absolute; border: 0 solid var(--interactive-accent); opacity: 0; transition: opacity 120ms ease; }
+.hel-floating-grip:hover::after, .hel-floating-grip.is-pulling::after { opacity: 1; }
+.hel-floating-grip:is(.is-n, .is-s) { left: var(--size-4-3); right: var(--size-4-3); height: var(--size-4-2); cursor: ns-resize; }
+.hel-floating-grip:is(.is-e, .is-w) { top: var(--size-4-3); bottom: var(--size-4-3); width: var(--size-4-2); cursor: ew-resize; }
+.hel-floating-grip:is(.is-ne, .is-nw, .is-se, .is-sw) { width: calc(var(--size-4-3) + var(--size-2-3)); height: calc(var(--size-4-3) + var(--size-2-3)); }
+.hel-floating-grip:is(.is-nw, .is-se) { cursor: nwse-resize; }
+.hel-floating-grip:is(.is-ne, .is-sw) { cursor: nesw-resize; }
+.hel-floating-grip:is(.is-n, .is-ne, .is-nw) { top: calc(var(--size-2-3) * -1); }
+.hel-floating-grip:is(.is-s, .is-se, .is-sw) { bottom: calc(var(--size-2-3) * -1); }
+.hel-floating-grip:is(.is-w, .is-nw, .is-sw) { left: calc(var(--size-2-3) * -1); }
+.hel-floating-grip:is(.is-e, .is-ne, .is-se) { right: calc(var(--size-2-3) * -1); }
+.hel-floating-grip:is(.is-n, .is-s)::after { left: 0; right: 0; }
+.hel-floating-grip:is(.is-e, .is-w)::after { top: 0; bottom: 0; }
+.hel-floating-grip:is(.is-ne, .is-nw, .is-se, .is-sw)::after { inset: var(--size-2-3); }
+.hel-floating-grip.is-n::after { top: var(--size-2-3); border-top-width: 2px; }
+.hel-floating-grip.is-s::after { bottom: var(--size-2-3); border-bottom-width: 2px; }
+.hel-floating-grip.is-w::after { left: var(--size-2-3); border-left-width: 2px; }
+.hel-floating-grip.is-e::after { right: var(--size-2-3); border-right-width: 2px; }
+.hel-floating-grip.is-nw::after { border-width: 2px 0 0 2px; }
+.hel-floating-grip.is-ne::after { border-width: 2px 2px 0 0; }
+.hel-floating-grip.is-sw::after { border-width: 0 0 2px 2px; }
+.hel-floating-grip.is-se::after { border-width: 0 2px 2px 0; }
 
 /* floating box (ui.floatingBox): the panel hanging from its top in the middle of the parent, as tall as what is in it until
    it is resized. --hel-floating-lift holds one that grew inside the parent. Its tab stands right of the floating button's,
@@ -89,5 +117,5 @@
 @container hel-floating (max-width: 480px) {
   .hel-floating-panel, .hel-floating-box.is-sized { left: var(--size-4-2); right: var(--size-4-2); inset-block: var(--size-4-2) var(--hel-floating-above); width: auto; height: auto; max-height: none; }
   .hel-floating-head { cursor: auto; }
-  .hel-floating-resize, .hel-floating button.hel-floating-resize { display: none; }
+  .hel-floating-resize, .hel-floating button.hel-floating-resize, .hel-floating > .hel-floating-grips { display: none; }
 }

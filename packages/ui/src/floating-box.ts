@@ -56,7 +56,7 @@ let ids = 0;
 
 /**
  * A box that floats over `parent` without blocking it, for something the user writes while looking at the page. It opens
- * in the middle, is dragged by its top line and resized by its top corner, and its minus puts it away as a small tab on
+ * in the middle, is dragged by its top line and resized by any side or corner, and its minus puts it away as a small tab on
  * the bottom edge, beside the one of a `floatingButton` on the same parent. In a narrow parent it fills it.
  */
 export function floatingBox(parent: HTMLElement, o: FloatingBoxOptions): FloatingBoxHandle {
