@@ -75,7 +75,7 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
   end.addClass('deploy-end');
   // Something has to be set up first: look again when it is.
   if (c.first?.length) return void ui.button(end, { text: 'Check again', variant: 'primary', onClick: () => (s.forget(), s.redraw()) });
-  const b = ui.button(end, { text: c.takesOver ? 'Take over' : 'Put online', variant: 'primary', onClick: () => {
+  const b = ui.button(end, { text: c.takesOver ? 'Complete' : 'Put online', variant: 'primary', onClick: () => {
     b.setDisabled(true);
     sent();
     // The row in the list shows how it goes, and the error when it fails.

@@ -23,7 +23,7 @@ export function peopleText(o: Online): string {
 
 function statusText(o: Online, status: Status): string {
   if (status === 'changed') return 'changed since the last update';
-  if (waitsForTakeOver(o)) return 'not taken over yet';
+  if (waitsForTakeOver(o)) return 'not completed yet';
   if (status === 'failed') return 'update failed, the old version is still online';
   if (status === 'never') return 'not online yet';
   if (status === 'removing') return 'not fully removed';
@@ -92,7 +92,7 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
     tag: peopleText(o),
     sub,
     tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : peopleText(o)}${o.url ? `\n${o.url}` : ''}`,
-    dot: busy ? { tone: 'accent', label: busy, pulse: true } : waitsForTakeOver(o) ? { tone: 'danger', label: 'Not taken over yet' } : DOT[status],
+    dot: busy ? { tone: 'accent', label: busy, pulse: true } : waitsForTakeOver(o) ? { tone: 'danger', label: 'Not completed yet' } : DOT[status],
     actions: [
       ...(isUp ? [open] : []),
       ...(busy || s.compact ? [] : change),

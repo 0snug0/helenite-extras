@@ -77,7 +77,7 @@ A folder in `Apps/` with a `wrangler.jsonc` brings its own Worker. Deploy builds
 1. Install Wrangler and sign in: `npm install -g wrangler`, then `wrangler login`. No token and no Zero Trust are needed.
 2. In **Put online**, pick the app and the Cloudflare account. With several accounts you pick one yourself: in the wrong one, Deploy would find nothing and make an empty database.
 3. **Check** lists what it found in the account, what it makes, the command it runs on this computer and what it sends. It runs and changes nothing.
-4. Press **Put online**, or **Take over** when the Worker is online already. Its code and settings are replaced, also plain variables set in Cloudflare's dashboard. Its address, data and secrets stay.
+4. Press **Put online**, or **Complete** when the Worker is online already. Its code and settings are replaced, also plain variables set in Cloudflare's dashboard. Its address, data and secrets stay.
 
 **Update** runs `build.command` in the app's folder, makes what is missing, runs the database changes in `migrations_dir` that are not online yet, and uploads the Worker.
 
@@ -91,7 +91,7 @@ A folder in `Apps/` with a `wrangler.jsonc` brings its own Worker. Deploy builds
 { "cloudflare": { "bindings": { "API_KEY": { "description": "What it is for" } } } }
 ```
 
-**Remove** deletes the Worker and its secrets, and everything that uses its address stops. The database and the file storage always stay. If a take-over never finished, Remove only takes the row off the list.
+**Remove** deletes the Worker and its secrets, and everything that uses its address stops. The database and the file storage always stay. If **Complete** never finished, Remove only takes the row off the list.
 
 ## Set up AWS
 

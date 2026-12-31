@@ -93,7 +93,7 @@ describe('taking over what is online', () => {
     expect(changes()).toEqual(['d1 migrations apply media-sync --remote', 'deploy']);
   });
 
-  it('leaves the Worker alone when it is removed before the take-over finished', async () => {
+  it('leaves the Worker alone when it is removed before it was completed', async () => {
     config({ build: { command: 'echo the reason >&2; exit 3' } });
     await expect(t.deploys.put(request())).rejects.toThrow('the reason');
     expect(changes()).toEqual([]);
@@ -112,7 +112,7 @@ describe('taking over what is online', () => {
     expect(changes().filter((c) => c.startsWith('delete'))).toEqual([]);
   });
 
-  it('removes the Worker once it was taken over, and never its data', async () => {
+  it('removes the Worker once it was completed, and never its data', async () => {
     const o = await t.deploys.put(request());
     expect(t.deploys.provider('cloudflare', 'worker').leaves(o)).toEqual(['the database media-sync', 'the file storage media-sync']);
     forget();
