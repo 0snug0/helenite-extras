@@ -1,6 +1,6 @@
 // What a release is made of. Built output is not in git: CI builds it (`pnpm build:release`), adds it to the release
 // tag's commit (so the app's plugin browser can read it at the tag) and packs it with the rest into the release artifact
-// (so Helenite's packaging can pin it by version and checksum).
+// (a built copy of the repository, with its checksum).
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
