@@ -2,6 +2,30 @@
 // provider is whole (Firebase, Cloudflare), or joined in pair.ts from a data provider and a page host (parts.ts).
 import type { Files, Kind, Source } from '../pack';
 import type { Marks, OnlineNotes } from '../sync';
+import type { WorkerDomain } from './worker-domain';
+
+/** A page of the provider's, and what the button that opens it is called. */
+export interface Link {
+  url: string;
+  label: string;
+}
+
+/** The user's own address of an app with its own Worker, beside its workers.dev one. */
+export interface OwnDomain {
+  host: string;
+  zone: { id: string; name: string };
+  /** `adding`: it is not the app's yet. That stays when a step stopped. */
+  state: 'adding' | 'waiting' | 'active' | 'failed';
+  /** Why it is not added, or failed. */
+  why?: string;
+  link?: Link;
+  /** What helps: going on with adding, or looking at what is there now. Absent: trying the address again. */
+  fix?: 'retry' | 'check';
+  /** When it was added. */
+  since?: number;
+  /** What the user agreed to replace, by its key. Nothing else is. */
+  replaces: string[];
+}
 
 /** One app or site that is online, or was started. Kept in the project's config folder (state.ts). */
 export interface Online {
@@ -18,6 +42,7 @@ export interface Online {
   /** Lower-case emails. Null: anyone, for a site. */
   people: string[] | null;
   url: string;
+  domain?: OwnDomain;
   /** What this plugin made for it, noted as soon as it exists, so that Remove finds it. */
   made: Record<string, string>;
   /** When it was last put online whole. Absent: it never was. */
@@ -160,6 +185,8 @@ export interface Provider {
   open(record: Online, saved: () => Promise<void>, dir: string): Promise<Session>;
   /** The secrets the app asks for, in its own words. */
   secretNotes?(dir: string): { name: string; description: string }[];
+  /** The work on an address of the user's own for something that is online. Throws `NeedsToken` without a token. */
+  domain?(record: Online): Promise<WorkerDomain>;
   /** What stays after Remove, that only the user can delete. */
   leaves(record: Online): string[];
   /** Where that is, when it is not the provider's own name. */

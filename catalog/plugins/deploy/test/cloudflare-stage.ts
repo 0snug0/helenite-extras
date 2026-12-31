@@ -22,7 +22,7 @@ const { methods } = await import('../src/accounts');
 
 export const ACCOUNT = 'a'.repeat(32);
 export const TEAM = 'rivera.cloudflareaccess.com';
-const ZONE = 'f'.repeat(32);
+export const ZONE = 'f'.repeat(32);
 
 export const t = {} as {
   root: string;
@@ -33,7 +33,12 @@ export const t = {} as {
   pins: any[];
   team: string | null;
   subdomain: string | null;
-  records: Record<string, string>;
+  /** A type alone, or whole records. */
+  records: Record<string, string | { id: string; type: string; content: string }[]>;
+  zones: { id: string; name: string; status: string }[];
+  routes: { id: string; pattern: string; script: string | null }[];
+  /** What asking an address over HTTPS gives, by host. */
+  edge: Record<string, number | string>;
   tokens: { id: string; label: string; identity: string }[] | null;
   /** What the web API was asked, in order, with Wrangler's calls in between. */
   calls: () => string[];
@@ -95,11 +100,26 @@ function answer(method: string, url: URL, body: any): { status: number; body: an
     const s = cloud();
     if (b === 'subdomain') return t.subdomain ? ok({ subdomain: t.subdomain }) : no(404, 'not found', 10007);
     if (b === 'scripts') return s.workers[id!] ? ok({}) : no(404, 'not found', 10007);
+    if (method === 'PUT') {
+      const had = s.domains[body.hostname];
+      if (had && had !== body.service && !body.override_existing_origin) return no(409, 'Hostname is already in use by another Worker.', 100116);
+      const dns = t.records[body.hostname];
+      if (dns && typeof dns !== 'string' && dns.some((r) => r.type !== 'TXT') && !body.override_existing_dns_record) return no(409, 'Hostname already has externally managed DNS records.', 100117);
+      if (dns && typeof dns !== 'string') t.records[body.hostname] = dns.filter((r) => r.type === 'TXT');
+      return set((x) => (x.domains[body.hostname] = body.service)), ok({ id: `id-${body.service}`, ...body });
+    }
     if (method === 'DELETE') return set((x) => { for (const [h, w] of Object.entries(x.domains)) if (`id-${w}` === id) delete x.domains[h]; }), ok(null);
     return ok(Object.entries<string>(s.domains).filter(([h]) => h === q.get('hostname')).map(([hostname, service]) => ({ id: `id-${service}`, hostname, service })));
   }
-  if (id === 'dns_records' || at.endsWith('/dns_records')) return ok(t.records[q.get('name')!] ? [{ type: t.records[q.get('name')!] }] : []);
-  if (a === 'zones') return ok(q.get('name') === 'rivera.example' && q.get('account.id') === ACCOUNT ? [{ id: ZONE, status: 'active' }] : []);
+  if (at.endsWith('/dns_records')) {
+    const found = t.records[q.get('name')!];
+    return ok(!found ? [] : typeof found === 'string' ? [{ type: found }] : found);
+  }
+  if (at.includes('/workers/routes')) {
+    if (method === 'DELETE') return (t.routes = t.routes.filter((r) => r.id !== at.split('/').pop())), ok(null);
+    return ok(t.routes);
+  }
+  if (a === 'zones') return ok(q.get('account.id') === ACCOUNT ? t.zones.filter((z) => !q.get('name') || z.name === q.get('name')) : []);
   return no(404, `unexpected ${method} ${at}`);
 }
 
@@ -124,12 +144,13 @@ beforeEach(() => {
   file = path.join(t.root, '.cloud.json');
   fs.writeFileSync(file, JSON.stringify({ email: 'Sam@x.example', accounts: [{ id: ACCOUNT, name: 'Rivera' }], calls: [], workers: {}, domains: {} }));
   Object.assign(process.env, { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, FAKE_CLOUDFLARE: file, CLOUDFLARE_API_TOKEN: 'someone-elses' });
-  Object.assign(t, { dbs: new Map(), apps: new Map(), pins: [], team: TEAM, subdomain: 'rivera', records: {}, tokens: [{ id: 't1', label: 'Cloudflare', identity: ACCOUNT }], hook: null, stranger: 'access', calls: () => cloud().calls });
+  Object.assign(t, { dbs: new Map(), apps: new Map(), pins: [], team: TEAM, subdomain: 'rivera', records: {}, zones: [{ id: ZONE, name: 'rivera.example', status: 'active' }], routes: [], edge: {}, tokens: [{ id: 't1', label: 'Cloudflare', identity: ACCOUNT }], hook: null, stranger: 'access', calls: () => cloud().calls });
   t.services = {
     sleep: async () => {},
     accounts: {
       list: async () => t.tokens,
       call: async (account, method, args) => {
+        if (account === 't1' && method === 'account') return { id: ACCOUNT, name: 'Rivera' };
         if (account !== 't1' || method !== 'request') throw new Error('no such account');
         return methods.request({ config: { accountId: ACCOUNT } }, {
           fetch: async (r) => {
@@ -144,6 +165,9 @@ beforeEach(() => {
     ask: async (url) => {
       const { host } = new URL(url);
       set((s) => s.calls.push('stranger asks'));
+      const edge = t.edge[host];
+      if (typeof edge === 'string') throw new Error(edge);
+      if (edge) return { status: edge, location: null, text: '' };
       const s = cloud();
       const worker = s.domains[host] ?? host.split('.')[0];
       if (!s.workers[worker]) throw new Error('getaddrinfo ENOTFOUND');

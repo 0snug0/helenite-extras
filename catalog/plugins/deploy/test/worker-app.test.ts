@@ -162,7 +162,8 @@ describe('a first time in an empty account', () => {
 
 describe('what is refused before anything is run or made', () => {
   it.each<[string, object, string]>([
-    ['routes', { routes: ['example.com/*'] }, 'setting routes'],
+    ['routes', { routes: ['example.com/*'] }, 'choose Add your own domain in its menu'],
+    ['a route', { route: 'example.com/*' }, 'does not use routes'],
     ['a setting inside another', { d1_databases: [{ ...CONFIG.d1_databases[0], remote: true }] }, 'd1_databases[0].remote'],
     ['an unknown environment', { env: {} }, 'setting env'],
     ['no address', { workers_dev: false }, 'no address'],

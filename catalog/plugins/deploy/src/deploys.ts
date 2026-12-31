@@ -6,6 +6,7 @@ import { hash, projectNotes } from './local';
 import { access, appFiles, appPage, executables, filesHash, iconNames, manifest, PackError, savedData, serverFiles, siteFiles, sources, type Files, type Kind, type Manifest, type Source } from './pack';
 import { mayRead, mayWrite } from './paths';
 import { notOurs } from './providers/cloudflare-made';
+import { Domains } from './domains';
 import type { Online, Plan, Provider, Session } from './providers/types';
 import { pageFiles, readWorker, workerFiles } from './providers/worker-config';
 import { openState, type State } from './state';
@@ -58,10 +59,23 @@ export class Deploys {
   readonly state: State;
   /** What is being done now, by app id. */
   readonly busy = new Map<string, string>();
+  /** The user's own addresses. */
+  readonly domains: Domains;
   private last: Promise<unknown> = Promise.resolve();
 
   constructor(private host: DeployHost) {
     this.state = openState(host.root, host.configDir);
+    this.domains = new Domains({
+      state: this.state,
+      open: async (o) => {
+        const p = this.provider(o.provider, o.source.kind);
+        if (!p.domain) throw new Error(`${o.source.name} cannot have an address of your own.`);
+        return p.domain(o);
+      },
+      work: (o, first, fn) => this.work(o, first, fn, true),
+      busy: (o) => this.busy.has(o.id),
+      changed: () => host.changed(),
+    });
   }
 
   /** Suggested first. */

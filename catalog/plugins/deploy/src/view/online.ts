@@ -2,6 +2,7 @@
 import { ui, type MenuItemSpec } from 'helenite';
 import { ago } from '../ago';
 import type { Status } from '../deploys';
+import { addressOf } from '../domains';
 import { waitsForTakeOver } from '../providers/cloudflare-made';
 import type { Online } from '../providers/types';
 import type { Screen } from './view';
@@ -72,7 +73,7 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
   const status = deploys.status(o);
   const provider = deploys.provider(o.provider);
   const isUp = o.at !== undefined && status !== 'removing';
-  const open = { id: 'open', icon: 'arrow-up-right', label: 'Open', onClick: () => host.openUrl(o.url) };
+  const open = { id: 'open', icon: 'arrow-up-right', label: 'Open', onClick: () => host.openUrl(addressOf(o)) };
   const who = { id: 'people', icon: 'users', label: 'Who can open it', onClick: () => void host.choosePeople(o) };
   const update = { id: 'update', icon: 'cloud-upload', label: 'Update', onClick: () => void host.update(o) };
   const secrets = { id: 'secrets', icon: 'key', label: 'Secrets', onClick: () => s.go({ screen: 'secrets', id: o.id }) };
@@ -82,16 +83,19 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
     ...(all && isUp ? [item(open)] : []),
     ...(all || s.compact ? change.map((a) => ({ ...item(a), disabled: !!busy })) : []),
     ...(o.source.kind === 'app' && isUp ? [{ title: 'Bring changed notes back', icon: 'cloud-download', disabled: !!busy, onClick: () => void host.bringBack(o) }] : []),
-    ...(o.url ? [{ title: 'Copy the address', icon: 'copy', onClick: () => host.copy(o.url) }] : []),
+    ...(o.source.kind === 'worker' && isUp ? [{ title: o.domain ? 'Your own domain' : 'Add your own domain', icon: 'globe', onClick: () => s.go({ screen: 'domain', id: o.id }) }] : []),
+    ...(o.url ? [{ title: 'Copy the address', icon: 'copy', onClick: () => host.copy(addressOf(o)) }] : []),
     ...provider.pages(o).map((p) => ({ title: `Open in ${p.name}`, icon: 'external-link', onClick: () => host.openUrl(p.url) })),
     { title: 'Remove…', icon: 'trash-2', danger: true, disabled: !!busy, onClick: () => void host.remove(o) },
   ];
-  const sub = busy ? `${provider.name} · ${busy}` : s.compact ? provider.name : `${provider.name} · ${statusText(o, status)}`;
+  // Named once it is the app's.
+  const own = o.domain && o.domain.state !== 'adding' ? o.domain.host : '';
+  const sub = [provider.name, ...(busy ? [busy] : [...(own ? [own] : []), ...(s.compact ? [] : [statusText(o, status)])])].join(' · ');
   const row = ui.listRow(body, {
     title: o.source.name,
     tag: peopleText(o),
     sub,
-    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : peopleText(o)}${o.url ? `\n${o.url}` : ''}`,
+    tooltip: `${o.source.name}\n${o.people ? o.people.join(', ') : peopleText(o)}${own ? `\nhttps://${own}` : ''}${o.url ? `\n${o.url}` : ''}`,
     dot: busy ? { tone: 'accent', label: busy, pulse: true } : waitsForTakeOver(o) ? { tone: 'danger', label: 'Not completed yet' } : DOT[status],
     actions: [
       ...(isUp ? [open] : []),

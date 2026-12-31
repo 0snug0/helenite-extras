@@ -17,7 +17,8 @@ export interface State {
 }
 
 const usable = (o: any): o is Online =>
-  !!o && typeof o === 'object' && [o.id, o.provider, o.account, o.project, o.url, o.source?.folder, o.source?.name].every((v) => typeof v === 'string') && typeof o.made === 'object' && typeof o.marks === 'object';
+  !!o && typeof o === 'object' && [o.id, o.provider, o.account, o.project, o.url, o.source?.folder, o.source?.name].every((v) => typeof v === 'string') && typeof o.made === 'object' && typeof o.marks === 'object' &&
+  (o.domain === undefined || (typeof o.domain?.host === 'string' && typeof o.domain.zone?.id === 'string' && Array.isArray(o.domain.replaces)));
 
 const usableDatabase = (d: any): d is Hosted =>
   !!d && typeof d === 'object' && [d.app, d.appName, d.host, d.account, d.project, d.place, d.name, d.address, d.state].every((v) => typeof v === 'string') && Array.isArray(d.keys) && typeof d.made === 'object';

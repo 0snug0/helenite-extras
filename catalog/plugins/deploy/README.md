@@ -74,14 +74,14 @@ A folder in `Apps/` with a `wrangler.jsonc` brings its own Worker. Deploy builds
 
 **The app's own code decides who can open it.** Deploy adds no sign-in and does not check it.
 
-1. Install Wrangler and sign in: `npm install -g wrangler`, then `wrangler login`. No token and no Zero Trust are needed.
+1. Install Wrangler and sign in: `npm install -g wrangler`, then `wrangler login`. No token and no Zero Trust are needed, except a token for [your own domain](#your-own-domain-for-such-an-app).
 2. In **Put online**, pick the app and the Cloudflare account. With several accounts you pick one yourself: in the wrong one, Deploy would find nothing and make an empty database.
 3. **Check** lists what it found in the account, what it makes, the command it runs on this computer and what it sends. It runs and changes nothing.
 4. Press **Put online**, or **Complete** when the Worker is online already. Its code and settings are replaced, also plain variables set in Cloudflare's dashboard. Its address, data and secrets stay.
 
 **Update** runs `build.command` in the app's folder, makes what is missing, runs the database changes in `migrations_dir` that are not online yet, and uploads the Worker.
 
-**What `wrangler.jsonc` may hold:** `$schema`, `name`, `main`, `compatibility_date`, `compatibility_flags`, `workers_dev`, `preview_urls`, `d1_databases`, `r2_buckets`, `assets`, `build`, `vars` and `observability`. Any other setting is refused by name, `routes` too, since Wrangler takes over a domain in use without asking. Paths have to stay in the app's folder. Leave out `database_id`: databases and file storage are found by name.
+**What `wrangler.jsonc` may hold:** `$schema`, `name`, `main`, `compatibility_date`, `compatibility_flags`, `workers_dev`, `preview_urls`, `d1_databases`, `r2_buckets`, `assets`, `build`, `vars` and `observability`. Any other setting is refused by name, `routes` too, since it can take over an address in use without asking: add your own domain in Deploy instead. Paths have to stay in the app's folder. Leave out `database_id`: databases and file storage are found by name.
 
 **A name is not changed once it is online.** Update refuses a new name for the Worker, the database or the file storage, and a database that is gone, so you never get an empty one in place of yours.
 
@@ -91,7 +91,22 @@ A folder in `Apps/` with a `wrangler.jsonc` brings its own Worker. Deploy builds
 { "cloudflare": { "bindings": { "API_KEY": { "description": "What it is for" } } } }
 ```
 
-**Remove** deletes the Worker and its secrets, and everything that uses its address stops. The database and the file storage always stay. If **Complete** never finished, Remove only takes the row off the list.
+**Remove** deletes the Worker and its secrets, and everything that uses its address stops. The database and the file storage always stay. If **Complete** never finished, Remove only takes the row off the list. An address of your own is taken off first.
+
+### Your own domain for such an app
+
+Once the app is online, **Add your own domain** in its menu gives it an address such as `tools.example.com`, beside its `workers.dev` one, which keeps working. An app can have one. It is free in Deploy.
+
+1. The domain has to be in the same Cloudflare account, and this needs [a token](#set-up-cloudflare): Workers product Editor, Zone Read, DNS Read and Workers Routes Edit. The first two groups of the token form are enough. When one is missing, Deploy names it.
+2. Type the address and press **Check**. It only reads. It names what uses the address: a DNS record, a wildcard record, a route or another Worker. Mail and text records are not in the way and are kept.
+3. **Add** makes a Cloudflare custom domain: Cloudflare makes the DNS record and the certificate.
+4. If the address is in use, **Replace…** lists what is replaced or deleted and asks once more. It covers only what you saw: when something else is there by then, Deploy stops. It never touches a wildcard route, which serves other addresses too, or an NS record.
+
+The page then says whether the address waits for its certificate, works or failed, and why. Deploy finds out by opening the address, and looks again every 15 seconds while the page is open. When adding stops halfway, **Try again** goes on with what you agreed to.
+
+**Remove** on that page takes the address off and nothing else. The certificate stays in Cloudflare. What was replaced does not come back.
+
+The app's own code decides who can open it at the new address too. A sign-in you set up in Cloudflare Access for the `workers.dev` address does not cover it.
 
 ## Set up AWS
 
@@ -107,10 +122,10 @@ Pages go to [AWS Amplify Hosting](https://docs.aws.amazon.com/amplify/hosting/us
 
 1. Turn this plugin on for **all projects**, in Settings, Plugins. Helenite keeps account tokens only for plugins that are on everywhere.
 2. Install Wrangler and sign in: `npm install -g wrangler`, then `wrangler login`.
-3. On **Providers**, press **Add a token** (the key) on Cloudflare's row. The form lists the permissions to give it and opens Cloudflare's token page. The token goes to your keychain. This plugin uses it for the sign-in rules, the notes and your domain.
+3. On **Providers**, press **Add a token** (the key) on Cloudflare's row. The form lists the permissions to give it, grouped by what needs them, and opens Cloudflare's token page. The token goes to your keychain. This plugin uses it for the sign-in rules, the notes and your domain.
 4. [Set up Zero Trust](https://developers.cloudflare.com/cloudflare-one/setup/) once in the account. Cloudflare asks for payment details, also for the free plan, which covers 50 people. **Check** says so when it is not done.
 
-Your own domain has to be in the same Cloudflare account. An address that already has a DNS record or belongs to another Worker is refused, so nothing that works today is replaced.
+For an app that shows your notes, your own domain has to be in the same Cloudflare account. An address that already has a DNS record or belongs to another Worker is refused, so nothing that works today is replaced.
 
 ### Let agents use Cloudflare
 
@@ -168,6 +183,7 @@ It asks for the `shell` permission, to run `firebase`, `wrangler`, `supabase`, `
 | `src/providers/firebase*.ts` | Firebase: its steps, its tool, its access rules |
 | `src/providers/cloudflare*.ts` | Cloudflare: its steps, Wrangler, its web API, the domain check |
 | `src/providers/cloudflare-worker-app.ts`, `worker-config.ts`, `cloudflare-made.ts` | An app with its own Worker: its steps, its `wrangler.jsonc`, and what of it was made or found |
+| `src/domains.ts`, `src/providers/worker-domain.ts` | An app's own domain: the order of work, and what is asked of Cloudflare |
 | `src/providers/parts.ts`, `pair.ts` | A provider made of two: one keeps the notes, one serves the pages. A page host alone puts a site online |
 | `src/providers/supabase*.ts` | Supabase: its steps, its tool, the tables and who may use them |
 | `src/providers/netlify*.ts` | Netlify: a page host, and its tool |
@@ -187,7 +203,7 @@ On Firebase, an app gets its own Hosting site. All apps of a Firebase project sh
 
 On Cloudflare, an app gets a Worker, a D1 database and an Access application of its own. The rule in Access comes first, then an empty Worker that a stranger's request must not get past, then the notes, then the pages. The Worker does not rely on Access alone: it checks the signed `Cf-Access-Jwt-Assertion` header of each request (signature, team, app, times) and looks the email up in the app's own list. Wrangler replaces a domain's DNS record without asking when it has no terminal, so the plugin checks that the domain is free before each deploy.
 
-For an app with its own Worker, `Provider.for(kind)` gives a provider of its own, so a missing token never stands in its way. Wrangler gets a settings file in a temporary folder, with full paths, the account and the database's id, and without `build`. The account is also in `CLOUDFLARE_ACCOUNT_ID`, as `wrangler r2 bucket list` does not read the file. A secret's value goes in on Wrangler's input, and a failure is told without Wrangler's words, which could repeat it.
+For an app with its own Worker, `Provider.for(kind)` gives a provider of its own, so a missing token never stands in its way. Wrangler gets a settings file in a temporary folder, with full paths, the account and the database's id, and without `build`. The account is also in `CLOUDFLARE_ACCOUNT_ID`, as `wrangler r2 bucket list` does not read the file. Its own domain goes through Cloudflare's web API and not Wrangler, which replaces what is there when it has no terminal and cannot read DNS records. The API's override flags are sent only for what the user agreed to, so something that came in between ends in a 409. Cloudflare documents only the flag for another Worker's domain; if it refuses to replace a DNS record, Deploy says which one to delete. A secret's value goes in on Wrangler's input, and a failure is told without Wrangler's words, which could repeat it.
 
 On Supabase, all apps of a project share three tables in `public` and one in a schema of the plugin's own, which the web API does not show. Every table has row security, everything Supabase grants by default is taken away, and signed-in people get only the right to read, for the apps that list them. Writes go through three functions that check the person and the path. A person counts by the Google identity Supabase Auth keeps for them, not by the email in their token. Before the first note, the plugin asks for each table with the page's own key and no sign-in, and goes on only when Postgres itself refuses. Tables of the same names it did not make are refused. The last app takes them away.
 
