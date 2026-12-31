@@ -548,6 +548,18 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-chat-fold-toggle` | The button that opens the fold, with a `hel-chat-fold-chevron` that turns when it is open. |
 | `hel-chat-fold-chevron` | The fold's chevron. |
 | `hel-chat-fold-body` | What the fold holds: a chat of its own. |
+| `hel-link-card` | `ui.linkCard`: one line in a box that opens what it names. |
+| `hel-link-card-icon` | Its icons: `is-kind` at the start, `is-open` (the arrow) at the end. |
+| `hel-link-card-title` | The name, cut to one line. |
+| `hel-link-card-meta` | The muted words at the end. |
+| `hel-picture-choice` | `ui.pictureChoice`: a grid of pictures to pick from. |
+| `hel-picture-choice-cell` | One picture and its enlarge button. |
+| `hel-picture-choice-pick` | The button that picks it. |
+| `hel-picture-choice-picture` | Where the picture is drawn, cut at a height. |
+| `hel-picture-choice-label` | The words under the picture. |
+| `hel-picture-choice-description` | The muted line under those. |
+| `hel-picture-choice-enlarge` | The icon button over the picture that shows it larger. |
+| `hel-clip-more` | `ui.clip`: the "Show all" line. The cut element has `data-clip` (`cut`, `open` or `fits`) and `--hel-clip-lines`. |
 
 ### Address bar
 

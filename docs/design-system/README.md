@@ -60,7 +60,7 @@ Supported ranges: an exact `x.y.z`, `>=x.y.z`, and `^x.y.z`. For `0.y.z`, `^0.1.
 
 ## Parts
 
-The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, QR code, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, floating box, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
+The parts that draw into the page (button, segmented, table, the states, badge, dot, status text, count badge, chip, avatar, swatch, QR code, picker grid, the form controls, tabs, toolbar, callout, card, disclosure, check list, choice list, list row and group, link card, picture choice, table of contents, composer, key-value list, code block, thread, chat, address bar (omnibox), floating button, floating box, action, menu button, the settings parts) take the element to draw into as their first argument and append to it; `ui.paneHeader` puts itself first in its pane. `ui.popover` and `ui.peek` take their anchor first. Modals take `app` first, `ui.menu` takes an event or point, and `ui.notice` takes only its text.
 
 ### ui.button
 
@@ -677,6 +677,43 @@ A conversation drawn as chat, for talk between the user and agents. `message()` 
 
 `reactions([{ emoji, count, mine, label, onClick }])` is a row under the message, in either look: `mine` outlines the reader's own, `label` is its tooltip, and one without `onClick` is only shown. `replies({ count, face, onClick })` is the message's last line, such as "2 replies", which opens its thread. Each call replaces what was there; `[]` and `null` take it away. Emoji are for reactions only: buttons stay icons.
 
+### ui.linkCard
+
+```ts
+ui.linkCard(el, { icon: 'list-todo', title: 'APP-12 Show the packing list', meta: 'Working', onClick: openTicket });
+ui.linkCard(el, { icon: 'file-text', title: 'Packing lists.md', tooltip: 'Designs/Packing lists.md', onClick: openDoc });
+```
+
+One line in a box that opens the ticket or document a message names. `meta` is a muted word or two at the end, such as where it stands; `tooltip` is for what the line does not show, such as the whole path. A title too long for the line is cut and its hover shows it whole. For a list of things use `ui.listRow` in a `ui.listGroup`.
+
+### ui.pictureChoice
+
+```ts
+const pick = ui.pictureChoice(el, {
+  label: 'Which layout?',
+  options: [
+    { label: 'One list', draw: (at) => at.createEl('img', { attr: { src: oneList, alt: '' } }) },
+    { label: 'A card per person', description: 'Wraps when narrow', draw: (at) => at.createEl('img', { attr: { src: cards, alt: '' } }) },
+  ],
+  onPick: (i) => answer(i),
+  onEnlarge: (i) => showLarge(i),
+});
+pick.setDisabled(true); // while the answer is on its way
+```
+
+A choice between drawings, side by side while there is room and one under another when narrow. A press picks at once. The picture itself is never pressed, so a drawn mockup in it does not react. `onEnlarge` adds a button on each picture that shows it at full size, such as in `ui.dialog`. For options in words use `ui.choiceList`.
+
+### ui.clip
+
+```ts
+const text = el.createDiv();
+ui.threadText(text, longAnswer);
+const cut = ui.clip(text, { lines: 12, onToggle: (open) => remember(open) });
+cut.setOpen(true);
+```
+
+Cuts an element to its first lines, with "Show all" under it. It is measured as it is drawn, as it grows and as the pane changes width, so what fits has no button. Call it after the element is in the page. `open` starts it open, for a redraw.
+
 ### ui.floatingButton
 
 ```ts
@@ -1019,7 +1056,7 @@ Project apps (the sandboxed micro-apps that live in the project) get the same pa
 import { button, segmented, table, emptyState, badge, statusDot, field, textInput, toggle, dropdown, tabs, callout, card, disclosure, listRow, mediaCard, cardGrid, picker, setBridge, confirm, prompt, choose, form, menu, notice } from '@helenite/ui-kit';
 ```
 
-The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, composer, keyValue, codeBlock, diff, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open.
+The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, linkCard, pictureChoice, clip, composer, keyValue, codeBlock, diff, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open.
 
 An app that inherits the theme (the default) gets the host's resolved theme variables on its frame's `body`, so they match the host exactly, and the theme's and snippets' CSS restyle the parts (see [STYLING.md](./STYLING.md)). The frame's page background always stays transparent, whatever a theme or snippet paints on `html` or `body`; to paint a background, style an element inside the app.
 

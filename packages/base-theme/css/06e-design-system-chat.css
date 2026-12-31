@@ -86,3 +86,28 @@ button.hel-chat-quote:focus-visible { outline: 2px solid var(--interactive-accen
 .hel-chat button.hel-chat-replies { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--size-2-3); width: auto; height: auto; min-width: 0; margin: 0; padding: var(--size-2-1) 0; border: 0; border-radius: var(--radius-s); background: none; box-shadow: none; color: var(--text-accent); font: inherit; font-size: var(--font-ui-smaller); cursor: pointer; }
 .hel-chat button.hel-chat-replies:hover { background: none; text-decoration: underline; }
 .hel-chat button:is(.hel-chat-reaction, .hel-chat-replies):focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+/* clip (ui.clip): long text cut to its first lines, fading out over the last, with "Show all" under it */
+[data-clip="cut"] { max-height: calc(var(--hel-clip-lines, 12) * 1lh); overflow: hidden; }
+[data-clip="cut"] { mask-image: linear-gradient(to top, transparent, black 2lh); }
+.hel-clip-more[hidden] { display: none; }
+.hel-clip-more { font-size: var(--font-ui-smaller); }
+/* link card (ui.linkCard): one line in a box that opens the ticket or document it names */
+button.hel-link-card { display: flex; align-items: center; justify-content: flex-start; gap: var(--size-4-2); box-sizing: border-box; width: 100%; min-width: 0; height: auto; margin: 0; padding: var(--size-2-3) var(--size-4-2); border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-m); background: var(--background-primary); box-shadow: none; color: var(--text-normal); font: inherit; font-size: var(--font-ui-small); text-align: start; cursor: pointer; }
+button.hel-link-card:hover { background: var(--background-modifier-hover); }
+button.hel-link-card:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+.hel-link-card-icon { display: inline-flex; flex: none; color: var(--text-muted); }
+.hel-link-card-icon svg { width: var(--icon-s); height: var(--icon-s); }
+.hel-link-card-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hel-link-card-meta { flex: none; max-width: 40%; overflow: hidden; color: var(--text-muted); font-size: var(--font-ui-smaller); text-overflow: ellipsis; white-space: nowrap; }
+/* picture choice (ui.pictureChoice): drawings to pick from, side by side while each has room */
+.hel-picture-choice { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: var(--size-4-2); min-width: 0; }
+.hel-picture-choice-cell { position: relative; display: flex; min-width: 0; }
+button.hel-picture-choice-pick { display: flex; flex: 1; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: var(--size-4-1); box-sizing: border-box; min-width: 0; height: auto; margin: 0; padding: var(--size-4-1); border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-m); background: none; box-shadow: none; color: var(--text-normal); font: inherit; font-size: var(--font-ui-small); text-align: start; white-space: normal; cursor: pointer; }
+button.hel-picture-choice-pick:hover:not(:disabled) { border-color: var(--interactive-accent); background: none; }
+button.hel-picture-choice-pick:focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
+button.hel-picture-choice-pick:disabled { opacity: 0.6; cursor: default; }
+.hel-picture-choice-picture { max-height: 11rem; min-height: 3.5rem; overflow: hidden; border-radius: var(--radius-s); background-color: var(--background-secondary); pointer-events: none; }
+.hel-picture-choice-picture img { display: block; width: 100%; height: auto; }
+.hel-picture-choice-label { padding-inline: var(--size-2-1); overflow-wrap: anywhere; }
+.hel-picture-choice-description { padding-inline: var(--size-2-1); color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.hel-picture-choice .hel-picture-choice-enlarge { position: absolute; inset-block-start: var(--size-4-2); inset-inline-end: var(--size-4-2); border: var(--border-width) solid var(--background-modifier-border); background-color: var(--background-primary); }
