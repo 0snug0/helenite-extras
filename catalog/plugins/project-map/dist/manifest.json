@@ -1,0 +1,11 @@
+{
+  "id": "project-map",
+  "name": "Project map",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A living picture of a project: its tickets, agent sessions and notes as dots, joined by what made what, with a replay from its first day.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
