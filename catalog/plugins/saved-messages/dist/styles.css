@@ -1,0 +1,12 @@
+/* A name and the start of its text, each cut to one line; the name is in the normal font, as it is not a command. */
+/* hel-ignore restyle: the approved design has names in the normal font; the part draws command names only */
+.saved-messages-list .hel-composer-menu-name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-interface); }
+.saved-messages-list .hel-composer-menu-desc { flex: 1 1 30%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A settings row is one line of text, however long the message is; its buttons stay beside it. */
+.saved-messages-settings .setting-item-info { min-width: 0; }
+.saved-messages-settings .setting-item-name, .saved-messages-settings .setting-item-description { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saved-messages-settings .setting-item-control { flex: none; }
+
+.saved-messages-dialog { display: flex; flex-direction: column; gap: var(--size-4-3); }
+.saved-messages-dialog textarea { resize: vertical; }
