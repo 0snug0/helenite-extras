@@ -14,21 +14,17 @@ const db = (databaseId: string, rowsWritten: number, rowsRead: number) => ({ dim
 const worker = (scriptName: string, requests: number) => ({ dimensions: { scriptName }, sum: { requests } });
 const line = (o: Online, compact = false) => useLine(t.deploys.usage.of(o)!, o.source.name, Date.now(), compact);
 const everyFile = (dir: string): string => fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && !e.parentPath.includes('.bin')).map((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'utf8')).join('\n');
-const env = process.env.TZ;
+// Once for the file: the stage puts a plain object in place of `process.env` after each test, which sets no time zone.
+process.env.TZ = 'America/Los_Angeles';
 
 beforeEach(async () => {
-  process.env.TZ = 'America/Los_Angeles';
   vi.useFakeTimers({ toFake: ['Date'], now: NOON });
   set((s) => (s.d1 = { 'media-db': { id: 'd-1' }, 'media-sync': { id: 'd-2' }, trips: { id: 'd-3' } }));
   t.statistics = { [ACCOUNT]: { databases: [db('d-1', 78_100, 471_000), db('d-2', 1_400, 487_000), db('d-3', 1_900, 24_000)], workers: [worker('media-sync', 3_900), worker('trips', 310)] } };
   await t.deploys.state.add(structuredClone(MEDIA));
   await t.deploys.state.add(structuredClone(TRIPS));
 });
-afterEach(() => {
-  vi.useRealTimers();
-  if (env === undefined) delete process.env.TZ;
-  else process.env.TZ = env;
-});
+afterEach(() => void vi.useRealTimers());
 
 describe('two apps in one account', () => {
   it('asks once, and says the account’s use and each app’s share', async () => {
