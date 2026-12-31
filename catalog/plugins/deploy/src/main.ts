@@ -1,6 +1,7 @@
 // Deploy: puts an app or a site of this project online with the user's own cloud provider.
 import { FileSystemAdapter, getIcon, Plugin, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
+import { calls, linesOf } from './calls';
 import { cloudflareDb } from './db/cloudflare';
 import { Databases } from './db/databases';
 import { appDatabase } from './db/helenite';
@@ -21,6 +22,8 @@ import type { SignInStore } from './sign-in';
 import { askClient, askDrop, askPerson, askWho } from './view/sign-in-dialogs';
 import { DeployView, type ViewHost } from './view/view';
 
+const USE_EVERY_MS = 15 * 60_000;
+
 /** Lucide's shapes for icon names, as a page's kit takes them: [tag, attributes] pairs. */
 function shapes(names: string[]): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -36,6 +39,11 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   databases: Databases | null = null;
   broken = '';
   readonly trouble = new Map<string, string>();
+  /** What apps and other plugins can ask (docs/dev/plugins.md). */
+  readonly calls = calls(() => this.deploys, () => this.changed());
+  private stopWatch: () => void = () => {};
+  /** The lines under the rows as they were last drawn. */
+  private lines = '';
   private services: Services = appServices(this.app);
   /** In the plugin's own settings, which are for all projects (`helenite.settings` in the manifest). */
   private store: SignInStore = {
@@ -52,7 +60,11 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     this.addCommand({ id: 'put-online', name: 'Put online', icon: 'plus', callback: () => void openDeploy(this.app, { screen: 'new' }) });
     this.addCommand({ id: 'sign-in', name: 'Show who can sign in', icon: 'users', callback: () => void openDeploy(this.app, { screen: 'sign-in' }) });
     this.addCommand({ id: 'databases', name: 'Show databases', icon: 'database', callback: () => void openDeploy(this.app, { screen: 'databases' }) });
-    this.app.workspace.onLayoutReady(() => void this.bringAllBack());
+    this.register(() => this.stopWatch());
+    this.registerInterval(window.setInterval(() => void this.deploys?.usage.refresh(), USE_EVERY_MS));
+    // A job goes quiet, and a day ends, without anything being written.
+    this.registerInterval(window.setInterval(() => this.tick(), 60_000));
+    this.app.workspace.onLayoutReady(() => void this.bringAllBack().then(() => this.deploys?.usage.refresh()));
   }
 
   private start(): void {
@@ -60,6 +72,8 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     const root = adapter instanceof FileSystemAdapter ? adapter.getBasePath() : ((adapter as any).basePath ?? '');
     try {
       this.deploys = new Deploys({ root, configDir, providers: providers(this.services), icons: shapes, flush: () => this.flush(), changed: () => this.changed(), signIn: this.store });
+      this.stopWatch();
+      this.stopWatch = this.deploys.jobs.watch(() => this.changed());
       void this.deploys.signIn.read().then(() => this.changed(), () => {});
       this.databases = new Databases({
         root, hosts: [cloudflareDb, supabaseDb(supabase(this.services), this.services)], state: this.deploys.state, database: appDatabase, sleep: this.services.sleep,
@@ -75,6 +89,13 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   /** What is typed in an open note is saved a moment later: save it now, so it is seen and not written over. */
   private async flush(): Promise<void> {
     for (const leaf of this.app.workspace.getLeavesOfType('markdown')) await (leaf.view as { save?(): Promise<void> }).save?.();
+  }
+
+  private tick(): void {
+    if (!this.deploys || !this.app.workspace.getLeavesOfType(VIEW_DEPLOY).length) return;
+    const now = JSON.stringify(this.deploys.state.all().map((o) => linesOf(this.deploys!, o)));
+    if (now !== this.lines) this.changed();
+    this.lines = now;
   }
 
   private changed(): void {
@@ -121,6 +142,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     await this.deploys?.signIn.read().catch((e) => ui.notice((e as Error).message, { kind: 'error' }));
     this.changed();
     await this.bringAllBack();
+    await this.deploys?.usage.refresh({ force: true });
   }
 
   private async bringAllBack(): Promise<void> {

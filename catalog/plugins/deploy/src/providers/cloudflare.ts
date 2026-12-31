@@ -8,6 +8,7 @@ import { checkDomain, domainError } from './cloudflare-domain';
 import { CloudflareSession, oneTimePin, team } from './cloudflare-session';
 import { skillText, SKILL_PATH } from './cloudflare-skill';
 import { signedIn, TOOL } from './cloudflare-tool';
+import { cloudflareUsage } from './cloudflare-usage';
 import { cloudflareWorker } from './cloudflare-worker-app';
 import { slugId } from './slug';
 import type { Plan, Provider, ToolState } from './types';
@@ -30,6 +31,7 @@ export function cloudflare(services: Services): Provider {
     return (who?.accounts ?? []).filter((a) => all.some((t) => t.identity === a.id));
   };
 
+  const usage = cloudflareUsage(services);
   const self: Provider = {
     id: 'cloudflare',
     name: 'Cloudflare',
@@ -101,6 +103,8 @@ export function cloudflare(services: Services): Provider {
       return new CloudflareSession(await apiOf(record.project), services, record, saved);
     },
 
+    usage,
+
     leaves: (record) => [
       ...(record.made.pin ? ['the sign-in by code'] : []),
       ...(record.extra?.domain ? [`the certificate for ${record.extra.domain}`] : []),
@@ -118,6 +122,6 @@ export function cloudflare(services: Services): Provider {
       skill: { path: SKILL_PATH, text: skillText },
     },
   };
-  const ownWorker = cloudflareWorker({ id: self.id, name: self.name, install: self.install, signIn: self.signIn, script, pages: self.pages }, services);
+  const ownWorker = cloudflareWorker({ id: self.id, name: self.name, install: self.install, signIn: self.signIn, script, pages: self.pages, usage }, services);
   return self;
 }

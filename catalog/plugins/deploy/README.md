@@ -21,6 +21,46 @@ It works with **Firebase**, **Cloudflare**, and **Supabase with its pages on Net
 
 Then add the app's address to the ones Firebase signs people in on: the list names it and links to the settings page. This is needed once for each app, and Firebase's tool cannot do it. The reminder goes at the next Update.
 
+## Today's use, limits and running jobs
+
+Under each app on **Cloudflare**, a line says how much of the free plan's limits is used today: rows written to databases (100,000), rows read (5,000,000) and requests to Workers (100,000). It shows the limit that is closest to full, how much of it is this app's, and when it starts again. The bar turns orange at 80% and red when the limit is used up. The app does nothing for it.
+
+- **The whole account shares the limits**, so two apps in one account show the same bar. Click the line, or **Use today** in the row's menu, for all three limits and what used them.
+- **The plan.** Deploy cannot see which plan you have. Pick **Paid** there once, and the limits go.
+- **When.** Deploy reads the numbers when you open it, when you press Refresh and every 15 minutes. Cloudflare can be some minutes behind. Without a connection you see the last numbers of today and their time.
+- **How.** Deploy asks Cloudflare's statistics with the sign-in Wrangler has (`wrangler auth token`). It holds that sign-in for one request that only reads, and never saves, logs or shows it.
+
+### Show how far a long job is
+
+An app or a script reports a job in a file of its own, and its bar shows under the app's row. It works with every provider, and while Helenite is closed.
+
+```json
+// .helenite/deploy/media/first-copy.json: the app's id, then a name you choose for the job
+{ "version": 1, "name": "First copy of the tables", "done": 19900, "total": 33089, "unit": "rows",
+  "state": "paused", "until": "2027-01-01T00:00:00Z", "at": "2026-12-31T17:14:00Z",
+  "text": "Media stops itself at 80,000 row writes a day, to leave room for its sync." }
+```
+
+| Key | |
+| --- | --- |
+| `version`, `name`, `state` | Needed. `state` is `running`, `paused`, `failed` or `done` |
+| `done`, `total`, `unit` | How far it is. Without a `total` there is no bar |
+| `until` | When a paused job goes on |
+| `at` | When you wrote it. Left out: when the file was changed |
+| `text` | One sentence, shown as plain text. Cut after 200 characters |
+
+Write the file whole, to another name first and then rename it, so that Deploy never reads half of one. A running job with no news for an hour says that it may have stopped. A finished one stays for a day. Deploy shows 20 for each app. **Remove** deletes the app's folder.
+
+### Read it from another plugin
+
+```js
+const deploy = app.plugins.plugins.deploy;
+const [media] = await deploy.calls.online({ app: 'media' }); // no `app`: everything that is online
+for (const line of media.lines) ui.meter(el, line);          // the same lines as in Deploy
+```
+
+Each has `id`, `name`, `url`, `status`, `usage` (null when it is not known), `jobs` and `lines`. No emails, accounts or sign-ins are in it.
+
 ## Move an app's database
 
 An app with a database of its own (`database: true`) keeps it in a file on your Mac. The **Databases** tab moves it to your own **Cloudflare** or **Supabase** account, so a second Mac or a few people can use it, and back. The app itself does not change.

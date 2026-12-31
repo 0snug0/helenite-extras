@@ -17,6 +17,11 @@ test('the form is opened with an app picked', () => {
   expect(parseState({ screen: 'online', folder: 'Apps/Media' })).toEqual({ screen: 'online' });
 });
 
+test('the limits of an account are a screen', () => {
+  expect(parseState({ screen: 'usage', account: 'abc' })).toEqual({ screen: 'usage', account: 'abc' });
+  expect(parseState({ screen: 'usage' })).toEqual({ screen: 'online' });
+});
+
 test('an address of the user’s own has its form and its Check', () => {
   expect(parseState({ screen: 'domain', id: 'media-sync' })).toEqual({ screen: 'domain', id: 'media-sync' });
   expect(parseState({ screen: 'domain', id: 'media-sync', host: 'tools.example.com' })).toEqual({ screen: 'domain', id: 'media-sync', host: 'tools.example.com' });

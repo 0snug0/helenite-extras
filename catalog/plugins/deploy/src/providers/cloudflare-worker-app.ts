@@ -248,7 +248,7 @@ async function noteDoor(services: Services, record: Online, fresh: boolean): Pro
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Cloudflare, for an app with its own Worker. `base` is the provider it stands in for. */
-export function cloudflareWorker(base: Pick<Provider, 'id' | 'name' | 'install' | 'signIn' | 'script' | 'pages'>, services: Services): Provider {
+export function cloudflareWorker(base: Pick<Provider, 'id' | 'name' | 'install' | 'signIn' | 'script' | 'pages' | 'usage'>, services: Services): Provider {
   return {
     ...base,
     kinds: ['worker'],

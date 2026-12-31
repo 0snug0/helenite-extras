@@ -14,6 +14,8 @@ export interface State {
   save(): Promise<void>;
   /** The databases of apps at a host, those moved away from and kept included. */
   readonly databases: Hosted[];
+  /** Provider accounts on a paid plan, by their id. The others are on the free one. */
+  readonly plans: Record<string, 'paid'>;
 }
 
 const usable = (o: any): o is Online =>
@@ -30,6 +32,7 @@ export function openState(root: string, configDir: string): State {
   const file = path.join(root, configDir, FILE);
   let online: Online[] = [];
   let databases: Hosted[] = [];
+  let plans: Record<string, 'paid'> = {};
   if (fs.existsSync(file)) {
     let read: any;
     try {
@@ -38,11 +41,12 @@ export function openState(root: string, configDir: string): State {
     if (read?.version !== 1 || !Array.isArray(read.online) || !read.online.every(usable) || !(read.databases ?? []).every?.(usableDatabase)) throw new Error(`${configDir}/${FILE}, the list of what is online, is damaged or from a newer version. Nothing was changed.`);
     online = read.online;
     databases = read.databases ?? [];
+    plans = Object.fromEntries(Object.entries(read.plans ?? {}).filter((e): e is [string, 'paid'] => e[1] === 'paid'));
   }
   const save = async () => {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(tmp, `${JSON.stringify({ version: 1, online, ...(databases.length ? { databases } : {}) }, null, 2)}\n`, { mode: 0o600 });
+    fs.writeFileSync(tmp, `${JSON.stringify({ version: 1, online, ...(databases.length ? { databases } : {}), ...(Object.keys(plans).length ? { plans } : {}) }, null, 2)}\n`, { mode: 0o600 });
     fs.renameSync(tmp, file);
   };
   return {
@@ -52,5 +56,6 @@ export function openState(root: string, configDir: string): State {
     drop: (id) => ((online = online.filter((o) => o.id !== id)), save()),
     save,
     databases,
+    plans,
   };
 }

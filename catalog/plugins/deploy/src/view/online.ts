@@ -5,6 +5,7 @@ import type { Status } from '../deploys';
 import { addressOf } from '../domains';
 import { waitsForTakeOver } from '../providers/cloudflare-made';
 import type { Online } from '../providers/types';
+import { drawLive } from './live';
 import { drawBehind, drawDoor, hasPeople, whoText } from './sign-in';
 import type { Screen } from './view';
 
@@ -36,7 +37,10 @@ export function drawOnline(body: HTMLElement, s: Screen): void {
   drawTrouble(body, s, all);
   drawBehind(body, s);
   for (const o of all) drawNotes(body, s, o);
-  for (const o of all) drawRow(body, s, o);
+  for (const o of all) {
+    drawRow(body, s, o);
+    drawLive(body, s, o);
+  }
 }
 
 /** Why notes could not be brought back, once for all the apps it stopped (signed out, no connection). */
@@ -80,6 +84,7 @@ function drawRow(body: HTMLElement, s: Screen, o: Online): void {
     ...(all || s.compact ? change.map((a) => ({ ...item(a), disabled: !!busy })) : []),
     ...(o.source.kind === 'app' && isUp ? [{ title: 'Bring changed notes back', icon: 'cloud-download', disabled: !!busy, onClick: () => void host.bringBack(o) }] : []),
     ...(o.source.kind === 'worker' && isUp ? [{ title: o.domain ? 'Your own domain' : 'Add your own domain', icon: 'globe', onClick: () => s.go({ screen: 'domain', id: o.id }) }] : []),
+    ...(deploys.usage.of(o) ? [{ title: 'Use today', icon: 'gauge', onClick: () => s.go({ screen: 'usage', account: o.project }) }] : []),
     ...(o.url ? [{ title: 'Copy the address', icon: 'copy', onClick: () => host.copy(addressOf(o)) }] : []),
     ...provider.pages(o).map((p) => ({ title: `Open in ${p.name}`, icon: 'external-link', onClick: () => host.openUrl(p.url) })),
     { title: 'Remove…', icon: 'trash-2', danger: true, disabled: !!busy, onClick: () => void host.remove(o) },
