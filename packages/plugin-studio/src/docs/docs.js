@@ -1691,11 +1691,11 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"code": "ui.avatar(el, { text: 'Ada Lovelace' });           // reads \"AL\", announced as \"Ada Lovelace\"\nui.avatar(el, { text: 'CC', size: 'small' });      // initials as given",
+						"code": "ui.avatar(el, { text: 'Ada Lovelace' });           // reads \"AL\", announced as \"Ada Lovelace\"\nui.avatar(el, { text: 'CC', size: 'small' });      // initials as given\nui.avatar(el, { text: 'Marcus', color: 'blue' });  // tinted, to tell people apart",
 						"lang": "ts"
 					},
 					{
-						"text": "A person or an agent as initials in a circle. `size` is `small` (20px), `medium` (28px, the default) or `large` (40px). A name is cut to the first and last word's initial; one word of one or two characters, or a count such as `+12`, is shown whole, a longer word by its first character; letters are drawn in capitals; empty text reads `?`. The whole text is the avatar's accessible name and tooltip, so pass the full name when you have it."
+						"text": "A person or an agent as initials in a circle. `size` is `small` (20px), `medium` (28px, the default) or `large` (40px). A name is cut to the first and last word's initial; one word of one or two characters, or a count such as `+12`, is shown whole, a longer word by its first character; letters are drawn in capitals; empty text reads `?`. `color` tints the circle with a theme colour (`red`, `orange`, `yellow`, `green`, `cyan`, `blue`, `purple` or `pink`); it is grey without one. The whole text is the avatar's accessible name and tooltip, so pass the full name when you have it."
 					}
 				],
 				"links": [
@@ -2741,11 +2741,14 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"code": "const talk = ui.chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nui.threadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nui.threadText(answer.body, 'A, chat bubbles');\nui.statusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+						"code": "const talk = ui.chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nui.threadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nui.threadText(answer.body, 'A, chat bubbles');\nui.statusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');\n\nconst room = ui.chat(el, { look: 'flat' });        // more than two people talk\nconst built = room.message({ author: 'Marcus', role: 'Engineer', face: { text: 'Marcus', color: 'blue' }, meta: '9:31 AM' });\nui.threadText(built.body, 'The map works, the list is next.');\nbuilt.fold({ summary: 'Edited 3 files, ran 2 commands · 6m' }).body.system('Edited map.ts');\nroom.message({ side: 'end', author: 'You', face: { text: 'You' }, meta: '9:40 AM' });",
 						"lang": "ts"
 					},
 					{
 						"text": "A conversation drawn as chat, for talk between the user and agents. `message()` adds a bubble: `side: 'end'` is the reader's own (right, accent tint, no name), the default `start` side has an avatar (`icon`, a Lucide name) and `author` and `meta` above the bubble. `grouped` continues the message above by the same author with no avatar or name. Draw the text into `body`, a status under it into `foot`, chips into `head`, and icon buttons (with tooltips) into `actions`, which show on hover or focus. `quote(text, onClick)` puts a one-line quote of what the message answers above the bubble. `system(text)` is a centred muted line; `tone: 'warning'` adds a warning icon and colour. `divider(text)` is a rule with text in the middle. `fold({ summary, more })` is a centred row whose button opens `body`, a chat of its own. Like `ui.thread` it does not update itself: empty it and redraw."
+					},
+					{
+						"text": "`look: 'flat'` is for a talk of more than two, where left and right no longer say who: every message runs across the whole width on the start side with a face, a name and a time, the reader's own too (`author: 'You'`), and its actions lie over its top edge. Give the list no side padding: the messages bring their own, so the hover reaches both edges. `face: { text, color }` draws the author's initials as the avatar in either look, and `role` is small beside the name; leave it out where the name says it already. A message's own `fold({ summary })` is one small line under it for the work behind it."
 					}
 				],
 				"links": [
@@ -7608,7 +7611,7 @@ export const EXAMPLES = [
 		"title": "ui.avatar",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "ui.avatar(el, { text: 'Ada Lovelace' });           // reads \"AL\", announced as \"Ada Lovelace\"\nui.avatar(el, { text: 'CC', size: 'small' });      // initials as given",
+		"code": "ui.avatar(el, { text: 'Ada Lovelace' });           // reads \"AL\", announced as \"Ada Lovelace\"\nui.avatar(el, { text: 'CC', size: 'small' });      // initials as given\nui.avatar(el, { text: 'Marcus', color: 'blue' });  // tinted, to tell people apart",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-avatar",
@@ -7625,7 +7628,7 @@ export const EXAMPLES = [
 		"title": "ui.avatar",
 		"kind": "app",
 		"lang": "js",
-		"code": "import { avatar } from \"./ui-kit.js\";\n\navatar(el, { text: 'Ada Lovelace' });           // reads \"AL\", announced as \"Ada Lovelace\"\navatar(el, { text: 'CC', size: 'small' });      // initials as given",
+		"code": "import { avatar } from \"./ui-kit.js\";\n\navatar(el, { text: 'Ada Lovelace' });           // reads \"AL\", announced as \"Ada Lovelace\"\navatar(el, { text: 'CC', size: 'small' });      // initials as given\navatar(el, { text: 'Marcus', color: 'blue' });  // tinted, to tell people apart",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-avatar",
@@ -8904,7 +8907,7 @@ export const EXAMPLES = [
 		"title": "ui.chat",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "const talk = ui.chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nui.threadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nui.threadText(answer.body, 'A, chat bubbles');\nui.statusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+		"code": "const talk = ui.chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nui.threadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nui.threadText(answer.body, 'A, chat bubbles');\nui.statusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');\n\nconst room = ui.chat(el, { look: 'flat' });        // more than two people talk\nconst built = room.message({ author: 'Marcus', role: 'Engineer', face: { text: 'Marcus', color: 'blue' }, meta: '9:31 AM' });\nui.threadText(built.body, 'The map works, the list is next.');\nbuilt.fold({ summary: 'Edited 3 files, ran 2 commands · 6m' }).body.system('Edited map.ts');\nroom.message({ side: 'end', author: 'You', face: { text: 'You' }, meta: '9:40 AM' });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-chat",
@@ -8926,7 +8929,7 @@ export const EXAMPLES = [
 		"title": "ui.chat",
 		"kind": "app",
 		"lang": "js",
-		"code": "import { chat, threadText, statusText } from \"./ui-kit.js\";\n\nconst talk = chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nthreadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nthreadText(answer.body, 'A, chat bubbles');\nstatusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');",
+		"code": "import { chat, threadText, statusText } from \"./ui-kit.js\";\n\nconst talk = chat(el);\nconst early = talk.fold({ summary: 'Started session 32dda9af · Moved to Doing', more: '2 more' });\nearly.body.system('Preparing');\nconst asked = talk.message({ author: 'Session 32dda9af', icon: 'bot', meta: '6:24 AM' });\nthreadText(asked.body, 'Which layout?');\nconst answer = talk.message({ side: 'end', meta: '6:26 AM' });\nanswer.quote('Session 32dda9af: Which layout?', () => asked.el.scrollIntoView());\nthreadText(answer.body, 'A, chat bubbles');\nstatusText(answer.foot, 'Sent to session 32dda9af');\ntalk.system('The session ended without closing this ticket.', { tone: 'warning' });\ntalk.divider('Session 7cd13873 took over');\n\nconst room = chat(el, { look: 'flat' });        // more than two people talk\nconst built = room.message({ author: 'Marcus', role: 'Engineer', face: { text: 'Marcus', color: 'blue' }, meta: '9:31 AM' });\nthreadText(built.body, 'The map works, the list is next.');\nbuilt.fold({ summary: 'Edited 3 files, ran 2 commands · 6m' }).body.system('Edited map.ts');\nroom.message({ side: 'end', author: 'You', face: { text: 'You' }, meta: '9:40 AM' });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-chat",
