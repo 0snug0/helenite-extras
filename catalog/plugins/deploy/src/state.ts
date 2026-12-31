@@ -18,6 +18,8 @@ export interface State {
 
 const usable = (o: any): o is Online =>
   !!o && typeof o === 'object' && [o.id, o.provider, o.account, o.project, o.url, o.source?.folder, o.source?.name].every((v) => typeof v === 'string') && typeof o.made === 'object' && typeof o.marks === 'object' &&
+  (o.who === undefined || ['list', 'own', 'none'].includes(o.who)) &&
+  (o.signedIn === undefined || ([o.signedIn?.client, o.signedIn?.callback, o.signedIn?.private].every((v) => typeof v === 'string') && Array.isArray(o.signedIn.people))) &&
   (o.domain === undefined || (typeof o.domain?.host === 'string' && typeof o.domain.zone?.id === 'string' && Array.isArray(o.domain.replaces)));
 
 const usableDatabase = (d: any): d is Hosted =>

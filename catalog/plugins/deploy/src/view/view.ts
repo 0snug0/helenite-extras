@@ -18,6 +18,10 @@ import { drawOnline } from './online';
 import { drawPeople, letIn } from './people';
 import { drawProviders } from './providers';
 import { drawSecrets } from './secrets';
+import { drawSignIn } from './sign-in';
+
+/** The pages with a tab. In a compact pane there is no room for four, so they are one dropdown. */
+const PAGES = [{ id: 'online', text: 'Online' }, { id: 'databases', text: 'Databases' }, { id: 'providers', text: 'Providers' }, { id: 'sign-in', text: 'Sign-in' }] as const;
 
 export interface ViewHost {
   readonly deploys: Deploys | null;
@@ -36,6 +40,14 @@ export interface ViewHost {
   bringBack(o: Online): Promise<void>;
   choosePeople(o: Online): Promise<void>;
   remove(o: Online): Promise<void>;
+  /** Each asks, saves for all projects, then gives it to this project's apps. True when it was saved. */
+  addPerson(): Promise<boolean>;
+  dropPerson(person: string): Promise<boolean>;
+  changeClient(): Promise<boolean>;
+  /** Gives the apps that are behind what changed in Sign-in. */
+  applySignIn(): Promise<void>;
+  /** Opens it as a stranger again. */
+  checkDoor(o: Online): Promise<void>;
   /** Asks for the new value, or whether to clear it. True when it was done. */
   changeSecret(o: Online, secret: Secret): Promise<boolean>;
   clearSecret(o: Online, secret: Secret): Promise<boolean>;
@@ -120,7 +132,7 @@ export class DeployView extends ItemView {
 
   /** Something changed in the plugin. A form being filled in is left alone. */
   changed(): void {
-    if (this.state.screen === 'online' || (this.state.screen === 'domain' && !this.domain.typing)) this.draw();
+    if (this.state.screen === 'online' || this.state.screen === 'sign-in' || (this.state.screen === 'domain' && !this.domain.typing)) this.draw();
   }
   /** The same for a database. `moving`: only how far a move is. */
   databaseChanged(moving: boolean): void {
@@ -186,12 +198,17 @@ export class DeployView extends ItemView {
     const compact = this.watch.pane.compact;
     const bar = ui.toolbar(el, { label: 'Deploy', sticky: true });
     bar.addClass('deploy-toolbar');
-    if (screen === 'online' || screen === 'databases' || screen === 'providers') {
-      ui.tabs(bar, { tabs: [{ id: 'online', text: 'Online' }, { id: 'databases', text: 'Databases' }, { id: 'providers', text: 'Providers' }], value: screen, onSelect: (id) => go({ screen: id }) });
+    const page = PAGES.find((p) => p.id === screen)?.id;
+    if (page) {
+      if (compact) ui.dropdown(bar, { label: 'Page', options: PAGES.map((p) => ({ value: p.id, text: p.text })), value: page, onChange: (id) => go({ screen: id }) }).el.dataset.deployFocus = 'page';
+      else ui.tabs(bar, { tabs: [...PAGES], value: page, onSelect: (id) => go({ screen: id }) });
       bar.createSpan({ cls: 'deploy-gap' });
-      const again = ui.button(bar, { variant: 'icon', icon: 'refresh-cw', label: 'Refresh', disabled: !deploys, onClick: () => (forget(), screen === 'online' ? void this.host.refresh() : this.draw()) });
+      const again = ui.button(bar, { variant: 'icon', icon: 'refresh-cw', label: 'Refresh', disabled: !deploys, onClick: () => (forget(), screen === 'online' || screen === 'sign-in' ? void this.host.refresh() : this.draw()) });
       again.el.dataset.deployFocus = 'refresh';
-      if (screen !== 'databases') {
+      if (screen === 'sign-in') {
+        const plus = ui.button(bar, { variant: 'icon', icon: 'plus', label: 'Add a person', disabled: !deploys, onClick: () => void this.host.addPerson() });
+        plus.el.dataset.deployFocus = 'person';
+      } else if (screen !== 'databases') {
         const put = ui.button(bar, { variant: 'icon', icon: 'plus', label: 'Put online', disabled: !deploys, onClick: () => go({ screen: 'new' }) });
         put.el.dataset.deployFocus = 'new';
       }
@@ -213,6 +230,7 @@ export class DeployView extends ItemView {
     else if (state.screen === 'moving') drawMoving(body, s, state.app);
     else if (state.screen === 'db-people') drawPeople(body, s, state.app);
     else if (state.screen === 'providers') drawProviders(body, s);
+    else if (state.screen === 'sign-in') drawSignIn(body, s);
     else if (state.screen === 'agents') drawAgents(body, s, state.provider);
     else if (state.screen === 'secrets') drawSecrets(body, s, deploys.state.get(state.id));
     else if (state.screen === 'domain') this.domain.draw(body, s, deploys.state.get(state.id), state.host);

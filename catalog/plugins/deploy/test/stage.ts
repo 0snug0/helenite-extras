@@ -8,6 +8,7 @@ import type { Deploys as DeploysType, Request } from '../src/deploys';
 import { hash } from '../src/local';
 import { firebase } from '../src/providers/firebase';
 import type { Online } from '../src/providers/types';
+import { signInStore } from './sign-in-store';
 
 vi.mock('page:firebase.js', () => ({ default: '/* page script */' }));
 vi.mock('page:helenite.css', () => ({ default: '/* styles */' }));
@@ -42,7 +43,7 @@ settings:
   greeting: { type: text, default: HELLO-SETTING }
 ---
 `;
-export const make = () => new Deploys({ root: t.root, configDir: '.helenite', providers: [firebase], icons: () => ({}), flush: async () => {}, changed: () => {} });
+export const make = () => new Deploys({ root: t.root, configDir: '.helenite', providers: [firebase], icons: () => ({}), flush: async () => {}, changed: () => {}, signIn: signInStore() });
 export const request = (more: Partial<Request> = {}): Request => ({ source: t.deploys.sources()[0]!, provider: 'firebase', account: 'Sam@x.example', project: PROJECT, newProject: false, people: ['sam@x.example', 'ana@x.example'], ...more });
 
 beforeEach(() => {

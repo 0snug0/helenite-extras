@@ -217,6 +217,15 @@ export class Things {
       throw new ToolError(`Cloudflare did not take the new value of ${name}.${code ? ` ${code}` : ''} Try again in a minute.`);
     }
   }
+  /** Several in one request, so that none counts without the others. Null deletes one, which has to be there. */
+  async setSecrets(values: Record<string, string | null>): Promise<void> {
+    try {
+      await this.run(['secret', 'bulk'], { input: JSON.stringify(values) });
+    } catch (e) {
+      const code = /\[code: \d+\]/.exec((e as Error).message)?.[0];
+      throw new ToolError(`Cloudflare did not take the new sign-in settings.${code ? ` ${code}` : ''} Try again in a minute.`);
+    }
+  }
   async clearSecret(name: string): Promise<void> {
     await this.run(['secret', 'delete', name]);
   }

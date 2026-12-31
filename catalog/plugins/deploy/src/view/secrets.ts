@@ -16,9 +16,11 @@ export function drawSecrets(body: HTMLElement, s: Screen, o: Online | undefined)
   const got = s.load('secrets', () => s.deploys.secrets(o));
   if (got.state === 'loading') return void ui.loadingState(body, 'Reading the secrets…');
   if (got.state === 'failed') return void ui.errorState(body, got.error, again);
+  const elsewhere = s.deploys.signIn.takesPart(o) ? 'The people and the Google client are set in Sign-in, not here.' : '';
   if (!got.value.length) {
     ui.emptyState(body, 'This app names no secrets.');
     const how = body.createDiv({ cls: 'deploy-form' });
+    if (elsewhere) how.createDiv({ cls: 'deploy-fact', text: elsewhere });
     ui.codeBlock(how, NAMING, { title: 'Name them in its package.json', onCopy: (code) => s.host.copy(code) });
     return;
   }
@@ -41,4 +43,5 @@ export function drawSecrets(body: HTMLElement, s: Screen, o: Online | undefined)
     if (x.set) act('x', 'Clear', () => s.host.clearSecret(o, x));
   }
   box.createDiv({ cls: 'deploy-fact', text: 'Kept by Cloudflare, not in this project. A saved value cannot be shown again. A change is live at once.' });
+  if (elsewhere) box.createDiv({ cls: 'deploy-fact', text: elsewhere });
 }

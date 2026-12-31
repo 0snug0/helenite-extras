@@ -7,8 +7,10 @@ import { access, appFiles, appPage, executables, filesHash, iconNames, manifest,
 import { mayRead, mayWrite } from './paths';
 import { notOurs } from './providers/cloudflare-made';
 import { Domains } from './domains';
-import type { Online, Plan, Provider, Session } from './providers/types';
-import { pageFiles, readWorker, workerFiles } from './providers/worker-config';
+import type { Online, Plan, Provider, Session, Who } from './providers/types';
+import { pageFiles, readWorker, workerFiles, type SignInPaths } from './providers/worker-config';
+import { isSignInName } from './providers/worker-door';
+import { Lacks, SignIn, type SignInStore } from './sign-in';
 import { openState, type State } from './state';
 import { bringBack, update, type Brought, type SyncDeps } from './sync';
 
@@ -21,6 +23,8 @@ export interface DeployHost {
   /** Saves notes that are open with changes, before notes are read or written. */
   flush(): Promise<void>;
   changed(): void;
+  /** The people and the Google client of all projects. */
+  signIn: SignInStore;
 }
 
 export interface Request {
@@ -32,6 +36,8 @@ export interface Request {
   /** The provider's own fields, by id. */
   extra?: Record<string, string>;
   people: string[] | null;
+  /** Whether `people` or everyone in Sign-in can open it. */
+  who?: Who;
 }
 
 export interface Checked extends Plan {
@@ -40,6 +46,8 @@ export interface Checked extends Plan {
   /** The app's saved data goes along. */
   data: boolean;
   settings: boolean;
+  /** What Sign-in has to have first. */
+  lacks?: Lacks;
 }
 
 export interface Secret {
@@ -61,6 +69,8 @@ export class Deploys {
   readonly busy = new Map<string, string>();
   /** The user's own addresses. */
   readonly domains: Domains;
+  /** Who can sign in, for all projects. */
+  readonly signIn: SignIn;
   private last: Promise<unknown> = Promise.resolve();
 
   constructor(private host: DeployHost) {
@@ -76,6 +86,27 @@ export class Deploys {
       busy: (o) => this.busy.has(o.id),
       changed: () => host.changed(),
     });
+    this.signIn = new SignIn({
+      store: host.signIn,
+      state: this.state,
+      paths: (o) => this.signInPaths(o.source),
+      work: (o, first, fn) => this.work(o, first, fn, true),
+      session: (o, fn) => this.session(o, fn),
+      door: async (o) => this.provider(o.provider, o.source.kind).door?.(o),
+      busy: (o) => this.busy.has(o.id),
+      idle: () => this.last,
+      changed: () => host.changed(),
+    });
+  }
+
+  /** What an app with its own Worker says of its sign-in. Null: its own code decides, or its files cannot be read. */
+  signInPaths(source: Source): SignInPaths | null {
+    if (source.kind !== 'worker') return null;
+    try {
+      return readWorker(this.dir(source)).signIn;
+    } catch {
+      return null;
+    }
   }
 
   /** Suggested first. */
@@ -145,8 +176,12 @@ export class Deploys {
     const files = m.kind === 'worker' ? pageFiles(readWorker(this.dir(m))) : this.files(m);
     const isApp = m.kind === 'app';
     const plan = await p.plan({ ...r, extra: r.extra ?? {}, open: !r.people, dir: this.dir(m) });
+    const paths = m.kind === 'worker' ? readWorker(this.dir(m)).signIn : null;
+    const lacks = paths && (await this.signIn.given(r, paths, true).then(() => null, (e) => { if (e instanceof Lacks) return e; throw e; }));
     return {
       ...plan,
+      ...(paths ? { after: [...(plan.after ?? []), 'Add the app’s address to the Google client, or no one can sign in. The Sign-in page has it to copy.'] } : {}),
+      ...(lacks ? { lacks } : {}),
       notes: isApp ? this.notesOf(access(m)) : [],
       files: [...files].map(([p, b]) => ({ path: p, size: b.length })),
       data: isApp && Object.keys(savedData(this.host.root, m.id, this.host.configDir)).length > 0,
@@ -162,6 +197,10 @@ export class Deploys {
     try {
       const m = this.now(o);
       if (filesHash(this.files(m)) !== o.pages) return 'changed';
+      if (m.kind === 'worker') {
+        const paths = this.signInPaths(m);
+        if (paths?.callback !== o.signedIn?.callback || paths?.private !== o.signedIn?.private) return 'changed';
+      }
       if (m.kind !== 'app') return 'online';
       const a = access(m);
       if (settingsHash(m) !== o.settings || a.read !== o.access?.read || a.write !== o.access?.write) return 'changed';
@@ -191,7 +230,7 @@ export class Deploys {
     this.files(this.manifest(r.source));
     const extra = Object.fromEntries(Object.entries(r.extra ?? {}).filter(([, v]) => v));
     const url = await p.address({ id, project: r.project, extra });
-    const o: Online = { id, source: r.source, provider: p.id, account: r.account, project: r.project, ...(Object.keys(extra).length ? { extra } : {}), people: r.people, url, made: {}, marks: {} };
+    const o: Online = { id, source: r.source, provider: p.id, account: r.account, project: r.project, ...(Object.keys(extra).length ? { extra } : {}), people: r.people, ...(r.who ? { who: r.who } : {}), url, made: {}, marks: {} };
     if (r.newProject) o.made.project = 'to make';
     await this.state.add(o);
     await this.update(o);
@@ -205,6 +244,11 @@ export class Deploys {
       const p = this.provider(o.provider, o.source.kind);
       const m = this.now(o);
       let files = this.files(m);
+      // Read first, so that nothing is changed when something of it is missing.
+      const paths = m.kind === 'worker' ? readWorker(this.dir(m)).signIn : null;
+      const signIn = paths ? await this.signIn.given(o, paths, true) : undefined;
+      if (o.who === 'list') await this.signIn.read();
+      const people = this.signIn.peopleOf(o);
       if (o.made.project === 'to make') {
         step(`Making the project ${o.project}…`);
         // One that is there was made by a try that stopped. Some providers give it an id of their own.
@@ -221,8 +265,9 @@ export class Deploys {
           // First by the old patterns: a note people could write until now must not be lost to the new ones.
           if (old) brought = await this.bring(o, s, step);
           if (brought.failed[0]) throw new Error(`${brought.failed[0].path} changed online and could not be brought back: ${brought.failed[0].why}`);
-          await s.prepare({ name: m.name, settings: m.settings, access: now, people: o.people ?? [], data: o.at === undefined ? savedData(this.host.root, m.id, this.host.configDir) : {} }, step);
+          await s.prepare({ name: m.name, settings: m.settings, access: now, people, data: o.at === undefined ? savedData(this.host.root, m.id, this.host.configDir) : {} }, step);
           o.access = old ?? now;
+          o.people = people;
           await this.state.save();
           step('Sending notes…');
           const either = (path: string) => mayWrite(now.write, path) || (!!old && mayWrite(old.write, path));
@@ -231,10 +276,13 @@ export class Deploys {
           o.access = now;
           await this.state.save();
         }
-        if (m.kind === 'server') await s.prepare({ name: m.name, settings: {}, access: { read: '', write: '' }, people: o.people ?? [], data: {} }, step);
+        if (m.kind === 'server') {
+          await s.prepare({ name: m.name, settings: {}, access: { read: '', write: '' }, people, data: {} }, step);
+          if (o.people) o.people = people;
+        }
         if (m.kind === 'worker') {
           // Its build runs first, so what is sent is there only after.
-          await s.prepare({ name: m.name, settings: {}, access: { read: '', write: '' }, people: [], data: {} }, step);
+          await s.prepare({ name: m.name, settings: {}, access: { read: '', write: '' }, people: [], data: {}, ...(signIn ? { signIn } : {}) }, step);
           files = this.files(m);
         }
         await s.publish({
@@ -258,30 +306,30 @@ export class Deploys {
     }), true);
   }
 
+  /** Names who can open one app. The list of Sign-in does not count for it from then on. */
   setPeople(o: Online, people: string[]): Promise<void> {
     // Who may open a site, or a server anyone can, is not a list.
-    if (o.source.kind === 'site' || !o.people || !people.length) throw new Error('Choose who can open it.');
-    return this.work(o, 'Changing who can open it…', () =>
-      this.session(o, async (s) => {
-        // Before it was ever set up, there is nothing online to change yet.
-        if (o.access || o.source.kind === 'server') await s.setPeople({ people, access: o.access ?? { read: '', write: '' } });
-        o.people = people;
-      }), true);
+    if (o.source.kind === 'site' || (o.source.kind !== 'worker' && !o.people) || !people.length) throw new Error('Choose who can open it.');
+    return this.signIn.choose(o, 'own', people);
   }
 
   /** The secrets an app asks for and those it has, by name. No value can be read. */
   async secrets(o: Online): Promise<Secret[]> {
     const set = await this.session(o, async (s) => (await s.secrets?.list()) ?? []);
-    const named = this.provider(o.provider, o.source.kind).secretNotes?.(this.dir(o.source)) ?? [];
+    const all = this.provider(o.provider, o.source.kind).secretNotes?.(this.dir(o.source)) ?? [];
+    // Those Deploy sets by itself are changed in Sign-in only.
+    const theirs = (name: string) => !(isSignInName(name) && this.signIn.takesPart(o));
+    const named = all.filter((n) => theirs(n.name));
     return [
       ...named.map((n) => ({ ...n, set: set.includes(n.name), named: true })),
-      ...set.filter((name) => !named.some((n) => n.name === name)).map((name) => ({ name, description: 'On the Worker, but not named in package.json.', set: true, named: false })),
+      ...set.filter((name) => theirs(name) && !named.some((n) => n.name === name)).map((name) => ({ name, description: 'On the Worker, but not named in package.json.', set: true, named: false })),
     ];
   }
 
   /** Saves a secret, or clears it when there is no value. It counts at once. */
   setSecret(o: Online, name: string, value: string | null): Promise<void> {
     if (value === '') return Promise.reject(new Error('Type the value.'));
+    if (isSignInName(name) && this.signIn.takesPart(o)) return Promise.reject(new Error(`${name} is set in Sign-in.`));
     return this.work(o, 'Changing a secret…', () =>
       this.session(o, async (s) => {
         if (!s.secrets) throw new Error(`${o.source.name} has no secrets.`);
