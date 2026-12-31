@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { BUILT, PUBLISHED, fixSpecifiers, withExtension } from '../scripts/release-packages.mjs';
+import { BUILT, PUBLISHED, fixSpecifiers, withExtension, withVersion } from '../scripts/release-packages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const bin = join(root, 'packages/create-helenite/bin.mjs');
@@ -88,4 +88,17 @@ test('a built file\'s relative imports get the extension Node needs', (t) => {
   assert.equal(readFileSync(join(dir, 'index.js'), 'utf8'), 'export * from "./a.js";\nimport { b } from "./components/b.js";\nexport { c } from "./components/index.js";\nimport x from "@helenite/ui";\nconst y = import("./a.js");\n');
   assert.equal(readFileSync(join(dir, 'index.d.ts'), 'utf8'), 'export * from "./a.js";\n');
   assert.equal(withExtension('./ui-kit.css', dir), './ui-kit.css');
+});
+
+test('the version is in package.json while the packages are packed, and out again when that fails', (t) => {
+  const dir = mkdtempSync(join(tmpdir(), 'packages-version-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'package.json');
+  const text = '{ "name": "x", "version": "0.1.0" }';
+  writeFileSync(file, text);
+  const version = () => JSON.parse(readFileSync(file, 'utf8')).version;
+  assert.equal(withVersion([file], '9.9.9', version), '9.9.9');
+  assert.equal(readFileSync(file, 'utf8'), text);
+  assert.throws(() => withVersion([file], '9.9.9', () => { throw new Error('pack failed'); }), /pack failed/);
+  assert.equal(readFileSync(file, 'utf8'), text);
 });

@@ -1,8 +1,8 @@
 // Usage: node scripts/release-artifact.mjs [--version X.Y.Z] [--out <dir>]
 // Packs a built checkout (`pnpm build:release`) into <out>/helenite-extras-<version>.tar.gz, with a .sha256 beside it and
 // release.json naming both. The archive holds one folder, helenite-extras-<version>/, with the repository's own paths
-// (release-files.mjs says which) and a release.json of its own. Helenite's packaging pins one of these by version and
-// checksum (packaging/extras-release.json in the app's repository).
+// (release-files.mjs says which) and a release.json of its own. Helenite's packaging does not use it: it builds
+// what the app ships from its extras submodule's commit.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
