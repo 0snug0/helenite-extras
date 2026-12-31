@@ -1,0 +1,11 @@
+{
+  "id": "outline",
+  "name": "Outline",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A side pane with the headings of the note you are in: it marks where you are and a click goes there.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
