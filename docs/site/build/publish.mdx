@@ -50,12 +50,16 @@ Open **Settings → Publishing**, or run the command **Publishing: Open publishi
 
 A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the project. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app. See [create-helenite](/build/create#export-a-docs-site-or-website-as-static-pages).
 
-## Publish notes or the Work queue
+## Put the Work queue online
+
+**Publish an app** has **Work queue** first, and the globe in the queue's header does the same. The page is at `/queue` of your address, works with your Mac off, and is for you alone. It counts as one of your apps. See [The queue from another device](/ship/queue-remote#put-the-queue-online).
+
+## Publish notes, or Helenite's pages for others
 
 Under **Published**, the `...` button has what is not an app with an address of its own:
 
 - **This project's notes**: the whole project, or the folders you pick. Settings folders and `Apps` are never published.
-- **Work queue, Agents and Sessions**: Helenite's own pages, for [another device](/ship/queue-remote).
+- **Work queue, Agents and Sessions**: Helenite's own pages, for [people you let in](/ship/queue-remote#publish-a-remote-page-for-others).
 - **An app from this Mac**: an app for your local network or a tunnel, where you choose whether visitors can **View** or **Edit**. With Edit they change notes through the app and use its network access, with your saved keys.
 
 Your Mac serves all three, so they are offline when Helenite is closed or the Mac sleeps.

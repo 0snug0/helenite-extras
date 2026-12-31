@@ -1,16 +1,55 @@
 ---
 title: "The queue from another device"
-description: "Read and file tickets from a phone or another computer, and answer sessions from the Claude app."
+description: "Read and change tickets from any browser, also while your computer is off, and answer sessions from the Claude app."
 ---
 
-You can reach the Work Queue away from your desk in two ways. A remote publication puts the queue on a web page for your other devices, where you can read tickets, file new ones and reorder them. Remote Control lets you follow and answer the queue's sessions from the Claude app. Helenite keeps running on your computer in both cases: the other device only talks to it.
+You can reach the Work Queue away from your desk in three ways:
+
+| | What it is for | With your computer off |
+| --- | --- | --- |
+| **The queue online** | You read, file and change tickets in any browser | Works; what you change waits |
+| **A remote page** | You let others see the queue, Agents or Sessions | Does not work |
+| **Remote Control** | You follow and answer a ticket's session in the Claude app | Does not work |
 
 ## Open it
 
-- Remote page: in **Settings → Publishing**, open the `...` menu beside **Publish an app**, choose **Work queue, Agents and Sessions**, then open the publication's address on the other device.
-- Remote Control: turn on **Remote Control** in [Queue settings](/ship/queue-settings), then open the Claude app.
+- The queue online: click the globe in the queue's header, or open `<your name>.helenite.app/queue` on the other device.
+- Remote page: open the publication's address, which its row in **Settings → Publishing** copies.
+- Remote Control: open the Claude app and find the session by its ticket.
 
-## Publish the queue as a remote page
+## Put the queue online
+
+1. Click the globe in the queue's header. In a narrow pane it is **Put online** in the `...` menu. **Settings → Publishing → Publish an app** has it too: Work queue is the first choice.
+2. The first time, choose **Continue with Google** and pick your address. You do this once for all your apps.
+3. Read what goes along, and choose **Put online**. You can close the window meanwhile.
+
+The queue now has its address, with a code to scan with your phone. The globe reads **Online address** and brings that window back.
+
+Every ticket goes along, of all your projects, finished and archived ones too, with its description and log. Pictures stay on your Mac; the page shows their names.
+
+Only you can open the page. You cannot add people, send invite links or make it public: for that, use a [remote page](#publish-a-remote-page-for-others).
+
+## Use the queue online
+
+The list has what needs you, what runs, Up next, Backlog and Done, each row with its project. Search looks through all of them. Open a ticket to read it with its log. The pencil changes it, and the plus files a new one in the project you pick.
+
+Your tickets stay notes on your Mac, and the page has a copy. What happens on your Mac is on the page within seconds, and what you change on the page is saved to your notes while Helenite is open.
+
+### While your computer is off
+
+The page says since when, and still shows every ticket. What you change is marked **waiting** and is saved when Helenite opens. Open the ticket to see what waits, or **Undo** it. A new ticket gets its number then.
+
+### When both sides changed a ticket
+
+If you changed one field and your Mac another, both are kept. If it was the same field, your Mac's stays and the page tells you so. Your text is not lost: **Edit again** puts it back in the form.
+
+### Stop publishing
+
+In **Settings → Publishing**, open the `...` menu of the **Work queue** row and choose **Stop publishing**. What still waits is saved to your notes first. Then the page and the copy are deleted. Your tickets stay on your Mac.
+
+## Publish a remote page for others
+
+A remote page is served by your computer. Use it to show the queue to someone else, or to reach Agents and Sessions from another device.
 
 1. Open **Settings → Publishing**. Publishing has to be set up first: see [Publishing and addresses](/build/publish).
 2. Open the `...` menu beside **Publish an app** and choose **Work queue, Agents and Sessions**.
@@ -22,27 +61,18 @@ You can reach the Work Queue away from your desk in two ways. A remote publicati
 
 You can change the apps and the access later in the publication's row.
 
-## Read tickets on the remote page
+The page lists the open tickets with their descriptions. If a ticket changed on your computer while you were editing, the page reads it again instead of overwriting it.
 
-The page lists every open ticket that is not archived. Tickets that are waiting for you come first, then those being prepared, built or tested, then Up next, then Backlog. Open a ticket to read its description.
+## What you can change from another device
 
-## File and change tickets remotely
-
-With **Edit** access you can:
-
-- Create a ticket with a title, an optional description and a priority from 0 to 5. It always starts in Backlog.
-- Change a ticket's title, description and priority.
-- Move a ticket to Backlog, Up next or Dropped.
-
-What the page refuses:
+This holds for the queue online, and for a remote page with **Edit** access.
 
 | Ticket | What you can change |
 | --- | --- |
-| Waiting in Backlog or Up next | Title, description, priority and status |
+| A new one | Title, description and priority; it starts in Backlog |
+| Waiting in Backlog or Up next | Title, description and priority, and move it to Backlog, Up next or Dropped |
 | Being prepared, built or tested, or waiting for you | Priority and description only |
 | Done or dropped | Nothing |
-
-If the ticket changed on your computer while you were editing, the page reads it again instead of overwriting it.
 
 ## Answer sessions from the Claude app
 
@@ -58,14 +88,16 @@ If a session could not start with Remote Control, the ticket's log says so and t
 
 - **Send a design approval to your phone after** sends an unanswered design approval to the Claude app: see [Test, review and merge](/ship/queue-review#approve-from-your-phone).
 - **Remote Control** is a queue setting, off by default. See [Queue settings](/ship/queue-settings).
-- The remote page's **Apps**, **Work queue access** and audience are set per publication in **Settings → Publishing**. See [Access and domains](/build/publish-access).
+- A remote page's **Apps**, **Work queue access** and audience are set per publication in **Settings → Publishing**. See [Access and domains](/build/publish-access).
 
 ## Limits
 
-- Helenite must be open on your computer. If the queue is not running there, the page says the work queue is not running on the laptop.
-- From another device you cannot start a ticket, answer a ticket's question, mark one done or change one that is finished.
-- A title is at most 200 characters and a description at most 20,000.
-- The remote page does not show a ticket's log or its documents.
+- From another device you cannot start a ticket, answer a ticket's question or mark one done.
+- An account has one Work queue online, of one Mac. A second Mac is told so.
+- The copy counts towards what your account can keep at Helenite: 50 MB free, for all your apps together. When it is full, the page says so and stands still. The queue on your Mac goes on.
+- Helenite's servers can read what is stored there. The tickets of all your projects are in the copy.
+- A title is at most 200 characters. A description is at most 100,000 on the queue online and 20,000 on a remote page.
+- A remote page does not show a ticket's log or its documents, and needs Helenite open on your computer.
 
 ## Related
 
