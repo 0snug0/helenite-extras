@@ -93,6 +93,8 @@ The apps in `Apps/` are not catalog entries: they come with a clone of this repo
 
 ## Releasing
 
+Merge pull requests with a merge commit (`gh pr merge --merge`), never a squash. Helenite's pull request is open at the same time and its `extras` submodule names the head of this branch: a merge commit keeps that commit on main, while a squash makes a new one and leaves Helenite pointing at a commit main does not have, which its packaging and pointer sync refuse.
+
 Every merge to main that passes CI is a release; nobody tags by hand. `.github/workflows/release.yml` runs after CI on main and:
 
 1. Works out the version, `<major>.<minor>.<commits on main>` (major and minor from the root `package.json`; `scripts/release-files.mjs`). Bump them there for a breaking or a notable change.

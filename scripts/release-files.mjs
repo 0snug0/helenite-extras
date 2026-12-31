@@ -74,8 +74,9 @@ export function catalogGaps(root, shipped) {
 }
 
 /**
- * The release version: `<major>.<minor>` from package.json's version, then the number of commits on main. Main only
- * grows by squash merges, so the number rises by one per merge and anyone can work it out again from the commit.
+ * The release version: `<major>.<minor>` from package.json's version, then the number of commits on main. The
+ * number rises with every merge (a merge commit also counts the branch's commits) and anyone can work it out again
+ * from the commit.
  * HELENITE_EXTRAS_VERSION overrides it.
  */
 export function releaseVersion(root, env = process.env) {
