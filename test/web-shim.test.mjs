@@ -140,6 +140,43 @@ test("in a sealed frame store, copy and links go through the page", async () => 
 	assert.deepEqual(sent.at(-1), { helenite: 1, type: "app", path: "docs/start/" });
 });
 
+test("openApp goes to an app the page around says is online, and says so when it is not", async () => {
+	const { win, sent } = sealed({ init: { ...INIT, apps: { lorebook: "/lorebook/" } } });
+	const page = await framed(win, "");
+	const { workspace } = webApi({ win, config: { id: "media", pages: [], opens: ["lorebook", "trips"] }, base: "/reading/_relay/f/t/", page });
+	assert.equal(await workspace.openApp("lorebook", { params: { page: "story", story: "a/b", none: undefined } }), true);
+	assert.deepEqual(sent.at(-1), { helenite: 1, type: "app", path: "/lorebook/?page=story&story=a%2Fb" });
+	await workspace.openApp("media", { params: { page: "tv", id: "7" } });
+	assert.deepEqual(sent.at(-1), { helenite: 1, type: "load", path: "tv/?id=7" });
+	const before = sent.length;
+	await assert.rejects(() => workspace.openApp("trips"), { code: "not-online", message: "It is not online at this address." });
+	for (const id of ["tasks", "//example.com", "https://example.com", "../x", "constructor"]) await assert.rejects(() => workspace.openApp(id), { code: "denied" });
+	assert.equal(sent.length, before);
+});
+
+test("openApp with a page around that names no apps, and on a site of its own", async () => {
+	const old = sealed({ init: INIT });
+	const framedApi = webApi({ win: old.win, config: { id: "media", pages: [], opens: ["lorebook"] }, page: await framed(old.win, "") });
+	await assert.rejects(() => framedApi.workspace.openApp("lorebook"), { code: "not-online" });
+	const win = fakeWin();
+	const went = [];
+	win.location.assign = (url) => went.push(url);
+	const site = webApi({ win, config: { ...PAGES, apps: { docs: "docs/" } }, base: "/x/" });
+	await site.workspace.openApp("docs", { params: { page: "start", at: "one" } });
+	assert.deepEqual(went, ["/x/docs/start/?at=one"]);
+	await assert.rejects(() => site.workspace.openApp("nothing"), { code: "not-online" });
+});
+
+test("a page reported again adds nothing, whatever the order and wherever its page is in the address", async () => {
+	const { win, sent } = sealed({ init: { base: "https://eric.example/media/", path: "?page=tv&b=2&a=1" } });
+	const { view } = webApi({ win, config: { id: "media", pages: [] }, page: await framed(win, "") });
+	const before = sent.length;
+	view.page({ a: "1", b: "2", page: "tv" });
+	assert.equal(sent.length, before);
+	view.page({ a: "1", page: "tv" });
+	assert.deepEqual(sent.at(-1), { helenite: 1, type: "route", path: "tv/?a=1", replace: false });
+});
+
 test("plain links in a sealed frame open in the page around it", async () => {
 	const { win, sent, click } = sealed({ init: INIT });
 	followLinks(win, "/reading/_relay/f/t/", PAGES, await framed(win, ""));
