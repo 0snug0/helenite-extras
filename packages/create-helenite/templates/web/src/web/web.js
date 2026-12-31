@@ -90,7 +90,8 @@ const FRAME_WAIT_MS = 4000;
 /**
  * The page around a sealed frame, or null when there is none: the window is not framed, has an origin of its own (a site
  * someone embeds), or nobody answers. `doc` is this document's path under the app's root; the answer carries the app's
- * public address (`base`) and the path in the address bar (`path`, with query and hash).
+ * public address (`base`), the path in the address bar (`path`, with query and hash) and the account's other apps that are
+ * online (`apps`, id to address), which an older page leaves out.
  */
 export function framed(win, doc, { wait = FRAME_WAIT_MS } = {}) {
 	if (win.parent === win || win.origin !== "null") return Promise.resolve(null);
@@ -102,6 +103,7 @@ export function framed(win, doc, { wait = FRAME_WAIT_MS } = {}) {
 		base: "",
 		/** The path in the address bar now, under the app's root. */
 		path: "",
+		apps: {},
 		/** `route` (the app moved), `load` (open another path of the app afresh), `app` and `open`. */
 		send,
 		route(path, replace) { page.path = path; send({ type: "route", path, replace }); },
@@ -116,7 +118,7 @@ export function framed(win, doc, { wait = FRAME_WAIT_MS } = {}) {
 			if (e.source !== win.parent || m?.helenite !== 1) return;
 			if (m.type === "init") {
 				win.clearTimeout(timer);
-				resolve(Object.assign(page, { base: m.base, path: m.path }));
+				resolve(Object.assign(page, { base: m.base, path: m.path, apps: m.apps ?? {} }));
 			} else if (m.type === "result") {
 				const call = calls.get(m.id);
 				calls.delete(m.id);
@@ -745,8 +747,9 @@ const visitorOf = (page) => async () => {
 
 
 /**
- * The capability api a web page gives the app. `config` is `{ id, pages: [{ page }], settings?, apps? }` (no pages for a
- * vault app, which names its own; `apps` maps a Helenite app's id to its address under the site's root, for `openApp`); `base` the site root's path ("/" or "/docs/"); `icons(names)` answers the kit's icon
+ * The capability api a web page gives the app. `config` is `{ id, pages: [{ page }], settings?, apps?, opens? }` (no pages for a
+ * vault app, which names its own; `apps` maps a Helenite app's id to its address under the site's root, for `openApp`, and
+ * `opens` lists the apps a vault app may open, its `uses.opens`); `base` the site root's path ("/" or "/docs/"); `icons(names)` answers the kit's icon
  * requests (Lucide shapes by name); `page` the page around a sealed frame (`framed`), when there is one.
  */
 export function webApi({ win = window, config, base = "/", icons = async () => ({}), page: around = null }) {
@@ -769,13 +772,23 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		const route = at && !params.at ? { ...params, at } : params;
 		return page ? { ...route, page } : route;
 	};
+	const given = (params) => Object.entries(params ?? {}).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)]);
+	const queryOf = (params) => {
+		const query = new URLSearchParams(given(params)).toString();
+		return query ? `?${query}` : "";
+	};
 	const urlOf = (params) => {
 		const { page, ...rest } = params ?? {};
-		const query = new URLSearchParams(Object.entries(rest).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)])).toString();
-		return `${root}${pathOfPage(typeof page === "string" && page ? page : "index")}${query ? `?${query}` : ""}`;
+		return `${root}${pathOfPage(typeof page === "string" && page ? page : "index")}${queryOf(rest)}`;
+	};
+	/** The same route, whatever the order of its params: another app's link has the page in the query, not in the path. */
+	const sameRoute = (a, b) => {
+		const flat = (params) => JSON.stringify(given({ page: "index", ...params }).sort(([x], [y]) => (x < y ? -1 : 1)));
+		return flat(a) === flat(b);
 	};
 	const key = (k) => `helenite:${config.id}:${k}`;
-	const unavailable = async () => { throw Object.assign(new Error("This is not available on the web."), { code: "unavailable" }); };
+	const refused = (code, message) => Object.assign(new Error(message), { code });
+	const unavailable = async () => { throw refused("unavailable", "This is not available on the web."); };
 	return {
 		...notesApi(win, base),
 		settings: Object.freeze({ ...config.settings }),
@@ -793,7 +806,7 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 			page(params, { replace = false } = {}) {
 				const url = urlOf(params);
 				const { pathname, search } = place.here();
-				if (url === `${pathname}${search}` && !replace) return;
+				if (!replace && (url === `${pathname}${search}` || sameRoute(params, routeOf()))) return;
 				place.go(url, replace);
 			},
 			onNavigate: (cb) => place.onMove(() => cb(routeOf())),
@@ -801,15 +814,25 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		},
 		workspace: {
 			openUrl: (url) => { if (around) around.send({ type: "open", url: String(url) }); else win.open(url, "_blank", "noopener"); },
-			openApp: (id, { params } = {}) => {
-				const to = config.apps?.[id];
-				if (typeof to !== "string") return;
+			openApp: async (id, { params } = {}) => {
+				if (config.opens && id !== config.id && !config.opens.includes(id)) throw refused("denied", `This app may open only itself and the apps in its uses.opens, not ${id}`);
+				if (id === config.id) {
+					const url = urlOf(params);
+					if (around) around.send({ type: "load", path: url.slice(root.length) });
+					else win.location.assign(url);
+					return true;
+				}
+				// At a Helenite address the page around says which of the account's apps are online, each time it opens. Such an
+				// app may be served from a computer, which reads its page from the query.
+				const near = around?.apps?.[id];
+				const to = typeof near === "string" ? near : config.apps?.[id];
+				if (typeof to !== "string") throw refused("not-online", "It is not online at this address.");
 				const { page, ...rest } = params ?? {};
-				const query = new URLSearchParams(rest).toString();
-				const path = `${to}${page ? pathOfPage(page) : ""}${query ? `?${query}` : ""}`;
-				// At a Helenite address the other app is this one's neighbour, not a folder of it.
+				const path = to === near ? `${to}${queryOf(params)}` : `${to}${page ? pathOfPage(page) : ""}${queryOf(rest)}`;
+				// The other app is this one's neighbour there, not a folder of it.
 				if (around) around.send({ type: "app", path });
 				else win.location.assign(`${base}${path}`);
+				return true;
 			},
 			openNote: () => {},
 		},

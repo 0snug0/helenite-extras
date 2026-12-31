@@ -247,7 +247,7 @@ Helenite imports `entry` as an ES module and calls its default export with `root
 | `api.workspace.openNote(path, { newTab, background })` | `vault.read`. `newTab` opens a focused new tab; with `background: true` the tab opens behind the current one. |
 | `api.workspace.openUrl(url)` | nothing (`http` and `https` links only) |
 | `api.workspace.reveal(path)` | `vault.read` for the path, and a click. Shows the file or folder in Finder; `denied` from a job or service, `not-found` when nothing is there |
-| `api.workspace.openApp(id, { params })` | `id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links) |
+| `api.workspace.openApp(id, { params })` | `id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links). Online it can fail: [Opening another app online](#opening-another-app-online) |
 | `api.workspace.openListing(kind, id)` | nothing but a click. Opens Community plugins on an item of the registry: `kind` is `"plugin"`, `"theme"` or `"app"`, `id` the entry's id. It only opens the window: the user installs from there. Resolves `true` when it opened and `false` when it cannot (Community plugins is off); `denied` without a click. An older Helenite, a published app and a website lack it: check `typeof api.workspace.openListing === "function"` before showing a button |
 | `api.apps.call(app, name, args)` | `<app>.<name>` in `uses.calls` (see [Runtime calls](#runtime-calls)) |
 | `api.calls.handle(name, fn)` | only in the app's service: a name in its own `provides.calls` |
@@ -451,6 +451,31 @@ One app can have many pages. The host gives a view string params, and the app de
 A deep link is a request from whoever wrote the note or called `openApp`, so an app must treat params as read-only input: open a page, focus or highlight an item, never change a service or the project because of them.
 
 Every `openApp(id, { params })` on an open tab is forwarded to the app, even with the same params as last time (the user may have navigated inside the app since); a call without `params` only reveals the tab. The tab does not remember the params: after the frame has them they are dropped from its saved state, so a restored tab reopens on the page the app itself remembers (the shell keeps it per placement as `shell:last:<placement>`; embeds do not touch it).
+
+### Opening another app online
+
+At a Helenite address `openApp` goes to the other app in the same tab, so the browser's Back returns. It works from an app served from your computer and from one Helenite hosts, to either kind. The rules are the desktop's: the app itself, and the ids in `uses.opens`, of the same project. It resolves `true`, or rejects with a `code`:
+
+| `err.code` | When |
+| --- | --- |
+| `not-online` | The other app is not online at this address, or this visitor may not open it. `err.message` says "It is not online at this address." |
+| `denied` | The id is not in `uses.opens` |
+
+Helenite shows nothing itself, so catch it and say so:
+
+```js
+try {
+	await api.workspace.openApp("media");
+} catch (e) {
+	api.ui.notice(`Could not open Media: ${e.message}`);
+}
+```
+
+The other app is looked up each time, so one put online later is found without publishing this one again. A hosted app published before this existed needs **Publish changes** once, to open others and to be found by them.
+
+### Many calls online
+
+An app served from your computer reads files with `api.vault.readBytes` online too, as on the desktop, for the paths in its `vault.read`. A hosted app cannot (`unavailable`): only its notes are copied. The page sends at most 8 calls at a time, 6 of them `readBytes`, and the rest wait their turn, so an app may ask for 40 pictures at once. Two more codes exist online: `offline` when the computer cannot be reached, and `busy` when there were too many requests for over a minute.
 
 Navigating hides a page's pane; it does not unmount it. A page that opens anything outside its pane (a modal on `document.body`, the overlay) closes it in `ctx.onHide(cb)`, which the shell calls when another page is shown (it returns an unsubscribe, like `ctx.onParams`). Media's release picker does this in `core/modal.js`.
 

@@ -4088,7 +4088,7 @@ export const GUIDES = [
 								],
 								[
 									"`api.workspace.openApp(id, { params })`",
-									"`id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links)"
+									"`id` in `uses.opens`, or the app's own id; `params` open the app's view on a page (see Pages and deep links). Online it can fail: [Opening another app online](#opening-another-app-online)"
 								],
 								[
 									"`api.workspace.openListing(kind, id)`",
@@ -4489,12 +4489,6 @@ export const GUIDES = [
 					},
 					{
 						"text": "Every `openApp(id, { params })` on an open tab is forwarded to the app, even with the same params as last time (the user may have navigated inside the app since); a call without `params` only reveals the tab. The tab does not remember the params: after the frame has them they are dropped from its saved state, so a restored tab reopens on the page the app itself remembers (the shell keeps it per placement as `shell:last:<placement>`; embeds do not touch it)."
-					},
-					{
-						"text": "Navigating hides a page's pane; it does not unmount it. A page that opens anything outside its pane (a modal on `document.body`, the overlay) closes it in `ctx.onHide(cb)`, which the shell calls when another page is shown (it returns an unsubscribe, like `ctx.onParams`). Media's release picker does this in `core/modal.js`."
-					},
-					{
-						"text": "The multi-page shell (a nav bar, one pane per page kept alive, an error pane with Retry, a router) is `--template app-pages`: `node packages/create-helenite/bin.mjs my-app --template app-pages`. It copies `router.js` and `shell.js` from `templates/movie-tv/Apps/Media`, the worked example with four pages. The agent skill `helenite-apps` has the rules for building one."
 					}
 				],
 				"links": [
@@ -4504,6 +4498,68 @@ export const GUIDES = [
 						"title": "Buttons"
 					}
 				]
+			},
+			{
+				"id": "opening-another-app-online",
+				"title": "Opening another app online",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "At a Helenite address `openApp` goes to the other app in the same tab, so the browser's Back returns. It works from an app served from your computer and from one Helenite hosts, to either kind. The rules are the desktop's: the app itself, and the ids in `uses.opens`, of the same project. It resolves `true`, or rejects with a `code`:"
+					},
+					{
+						"table": {
+							"head": [
+								"`err.code`",
+								"When"
+							],
+							"rows": [
+								[
+									"`not-online`",
+									"The other app is not online at this address, or this visitor may not open it. `err.message` says \"It is not online at this address.\""
+								],
+								[
+									"`denied`",
+									"The id is not in `uses.opens`"
+								]
+							]
+						}
+					},
+					{
+						"text": "Helenite shows nothing itself, so catch it and say so:"
+					},
+					{
+						"code": "try {\n\tawait api.workspace.openApp(\"media\");\n} catch (e) {\n\tapi.ui.notice(`Could not open Media: ${e.message}`);\n}",
+						"lang": "js"
+					},
+					{
+						"text": "The other app is looked up each time, so one put online later is found without publishing this one again. A hosted app published before this existed needs **Publish changes** once, to open others and to be found by them."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "notices",
+						"title": "Notices"
+					}
+				]
+			},
+			{
+				"id": "many-calls-online",
+				"title": "Many calls online",
+				"level": 3,
+				"blocks": [
+					{
+						"text": "An app served from your computer reads files with `api.vault.readBytes` online too, as on the desktop, for the paths in its `vault.read`. A hosted app cannot (`unavailable`): only its notes are copied. The page sends at most 8 calls at a time, 6 of them `readBytes`, and the rest wait their turn, so an app may ask for 40 pictures at once. Two more codes exist online: `offline` when the computer cannot be reached, and `busy` when there were too many requests for over a minute."
+					},
+					{
+						"text": "Navigating hides a page's pane; it does not unmount it. A page that opens anything outside its pane (a modal on `document.body`, the overlay) closes it in `ctx.onHide(cb)`, which the shell calls when another page is shown (it returns an unsubscribe, like `ctx.onParams`). Media's release picker does this in `core/modal.js`."
+					},
+					{
+						"text": "The multi-page shell (a nav bar, one pane per page kept alive, an error pane with Retry, a router) is `--template app-pages`: `node packages/create-helenite/bin.mjs my-app --template app-pages`. It copies `router.js` and `shell.js` from `templates/movie-tv/Apps/Media`, the worked example with four pages. The agent skill `helenite-apps` has the rules for building one."
+					}
+				],
+				"links": []
 			},
 			{
 				"id": "authoring-with-a-framework-spike",
@@ -9448,6 +9504,23 @@ export const EXAMPLES = [
 				"kind": "section",
 				"id": "buttons",
 				"title": "Buttons"
+			}
+		]
+	},
+	{
+		"id": "vault-apps-opening-another-app-online-opening-another-app-online",
+		"title": "Opening another app online",
+		"kind": "app",
+		"lang": "js",
+		"code": "try {\n\tawait api.workspace.openApp(\"media\");\n} catch (e) {\n\tapi.ui.notice(`Could not open Media: ${e.message}`);\n}",
+		"guide": "vault-apps",
+		"guideTitle": "Project apps",
+		"section": "opening-another-app-online",
+		"links": [
+			{
+				"kind": "section",
+				"id": "notices",
+				"title": "Notices"
 			}
 		]
 	},
