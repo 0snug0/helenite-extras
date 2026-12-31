@@ -81,6 +81,14 @@ It reaches one of these at a time. For **Internet**, set **Tunnel** to **Cloudfl
 
 The **Deploy** plugin puts an app or a site online with your own Firebase, Cloudflare, or Supabase with Netlify or AWS account instead of Helenite's servers. Netlify or AWS Amplify alone is enough for a site. A folder with its own server (a `Dockerfile`) runs on your own Google Cloud Run, which needs a billing account and can cost money; it gets no notes. An app with its own Cloudflare Worker (a `wrangler.jsonc`) goes online with its database, file storage and secrets, also when its Worker is online already. **Add your own domain** in its menu gives it an address such as `tools.example.com`; Deploy first shows what uses that address and replaces nothing unless you say so. Cloudflare can use your own domain, and people sign in there with a code sent by email. With Firebase and Supabase they sign in with Google. Only the people you name can open any other app, and what they change comes back into your notes. Add it from [Community plugins](/build/community-hub#install-something), then run the command **Deploy: Put online**. Its [README](https://github.com/0snug0/helenite-extras/blob/main/catalog/plugins/deploy/README.md) says what is sent and what can cost money.
 
+### See today's use and running jobs
+
+On Cloudflare, a line under each app in Deploy says how much of the free plan's limits is used today and when they start again. The app does nothing for it. All apps in one Cloudflare account share these limits.
+
+- Click the line for all limits and what used them: rows written, rows read and requests.
+- If you pay for the Workers plan, pick **Paid** there once. That plan has no limit for a day.
+- A long job, such as a first copy of your data, shows its own bar when the app or a script reports it in a small file. See [the file's format](https://github.com/0snug0/helenite-extras/blob/main/catalog/plugins/deploy/README.md#show-how-far-a-long-job-is).
+
 ### Choose who can sign in
 
 The **Sign-in** tab in Deploy holds one list of people, for all your projects. Everyone on it can open each app that says **Everyone in Sign-in**, and adding or removing someone counts at once.

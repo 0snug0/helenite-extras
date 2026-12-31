@@ -19,6 +19,7 @@
 .deploy-live { display: flex; flex-direction: column; gap: var(--size-4-2); padding: 0 var(--size-4-2) var(--size-4-3) var(--size-4-6); font-size: var(--font-ui-small); overflow-wrap: anywhere; }
 .deploy-live .hel-meter, .deploy-form .hel-meter { margin: 0; }
 .deploy-use { cursor: pointer; }
+/* hel-ignore restyle: the approved design has the reading quieter than what it measures (docs/design/heleniteex-211.md) */
 .deploy-use .hel-meter-text { color: var(--text-muted); font-size: var(--font-ui-smaller); }
 .deploy-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-4-3); }
 .deploy-fix:empty { display: none; }

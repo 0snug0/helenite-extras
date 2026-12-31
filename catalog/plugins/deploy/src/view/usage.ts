@@ -27,7 +27,8 @@ export function drawUsage(body: HTMLElement, s: Screen, account: string): void {
   const plan = form.createDiv({ cls: 'deploy-plan' });
   const label = `${use.planName} of this account`;
   plan.createSpan({ text: label });
-  ui.segmented(plan, { label, options: [{ value: 'free', text: 'Free' }, { value: 'paid', text: 'Paid' }], value: use.plan, onChange: (v) => void usage.setPlan(account, v === 'paid' ? 'paid' : 'free') });
+  const pick = ui.segmented(plan, { ariaLabel: label, options: [{ value: 'free', text: 'Free' }, { value: 'paid', text: 'Paid' }], value: use.plan, onChange: (v) => void usage.setPlan(account, v === 'paid' ? 'paid' : 'free') });
+  pick.el.querySelectorAll('button').forEach((b, i) => (b.dataset.deployFocus = `plan:${i}`));
   const paid = use.plan === 'paid';
   for (const l of use.limits) {
     const sub = byText(l);

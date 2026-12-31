@@ -80,6 +80,7 @@ it('has no limit on the paid plan, which is kept', async () => {
   await t.deploys.usage.refresh();
   await t.deploys.usage.setPlan(ACCOUNT, 'paid');
   expect(line(MEDIA)).toEqual({ layout: 'inline', label: 'Row writes today', text: '81,400 · 79,500 by Media' });
+  expect(line(MEDIA, true)).toMatchObject({ label: 'Row writes today', text: '81,400' });
   expect(JSON.parse(fs.readFileSync(path.join(t.root, '.helenite/deploy.json'), 'utf8')).plans).toEqual({ [ACCOUNT]: 'paid' });
   await t.deploys.usage.setPlan(ACCOUNT, 'free');
   expect(JSON.parse(fs.readFileSync(path.join(t.root, '.helenite/deploy.json'), 'utf8')).plans).toBeUndefined();

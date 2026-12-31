@@ -29,7 +29,7 @@ export function useLine(use: AccountUse & { mine: Record<string, number> }, app:
   const line = (label: string, text: string, more: Partial<Line> = {}): Line => ({ layout: 'inline', label, text, ...more });
   if (use.at === undefined || !use.limits.length) return line('Use today', use.error && !use.reading ? 'could not be read' : 'reading…');
   const l = use.limits.reduce((a, b) => (b.used / b.free > a.used / a.free ? b : a));
-  const label = compact ? l.label : `${l.label} today`;
+  const label = compact && use.plan === 'free' ? l.label : `${l.label} today`;
   const old = use.error ? [`read at ${clock(use.at, now)}`] : [];
   const by = compact ? [] : [`${num(l.by.length ? use.mine[l.id]! : 0)} by ${app}`];
   if (use.plan === 'paid') return line(label, [num(l.used), ...by, ...old].join(' · '));
@@ -39,7 +39,7 @@ export function useLine(use: AccountUse & { mine: Record<string, number> }, app:
 }
 
 export function jobLine(job: Job | BadJob, file: string, now: number): Line {
-  if ('bad' in job) return { layout: 'stacked', label: job.id, text: 'cannot be read', tone: 'warning', sub: `${file} is not a job as Deploy knows it.` };
+  if ('bad' in job) return { layout: 'stacked', label: job.id, text: 'cannot be read', tone: 'warning', sub: `${file} is damaged, or has no name or state.` };
   const { done, total, unit, state, text } = job;
   const amount = done === undefined ? '' : `${num(done)}${total ? ` of ${num(total)}` : ''}${unit ? ` ${unit}` : ''}`;
   const quietSince = now - Math.max(job.at, state === 'paused' ? (job.until ?? Infinity) : 0) > HOUR;
