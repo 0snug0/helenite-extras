@@ -189,7 +189,7 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-chip` | `ui.chip`. Tones as for badges. Finesse Chips: the badge treatment (a 10% tint of the tone, `--hel-chip-tone`, inside a hairline ring of it, medium weight, the tone's text colour; normal text for warning) with `--hel-chip-radius` corners (default `--hel-control-radius`, 6px) and no border. |
 | `hel-chip-icon` | A chip's leading icon (`icon`), the size of the chip's text. Hidden from screen readers. |
 | `hel-chip-remove` | A chip's × button. Also has `clickable-icon`. Fades up and gets a hover fill; `--hel-ring-focus` on keyboard focus. |
-| `hel-avatar` | `ui.avatar`: initials in a circle, named for screen readers (and in its tooltip) by the whole text. Finesse Avatars: a soft muted tint inside a hairline ring, medium weight, `--text-normal` text, so light and dark follow the theme. Sizes: `is-small` (20px), `is-medium` (28px, the default), `is-large` (40px). |
+| `hel-avatar` | `ui.avatar`: initials in a circle, named for screen readers (and in its tooltip) by the whole text. Finesse Avatars: a soft muted tint inside a hairline ring, medium weight, `--text-normal` text, so light and dark follow the theme. Sizes: `is-small` (20px), `is-medium` (28px, the default), `is-large` (40px). A colour (`is-red` to `is-pink`) sets `--hel-avatar-color`, which tints the circle and its ring. |
 | `hel-swatch` | `ui.swatch`: one CSS value on show, an image named by its label. Kinds: `is-color`, `is-radius`, `is-shadow` (a 28px square), `is-size` (a 64px track, tinted by `--hel-progress-track`), `is-font-family`, `is-font-size`, `is-font-weight` (a 40px box). |
 | `hel-art` / `hel-art-image` | `ui.artwork`: a poster at 2:3 (`--hel-art-ratio`) and its picture, a background image. `is-missing` shows the title on a wash instead; a clickable one is a link that lifts on hover. |
 | `hel-media-grid` | `ui.mediaGrid`: `is-grid` (equal columns, none narrower than `--hel-media-min`, 150px) or `is-strip` (one row that scrolls sideways). |
@@ -519,12 +519,13 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 
 | Class | What it is |
 | --- | --- |
-| `hel-chat` | `ui.chat`: a conversation drawn as chat (Finesse has none, so it is drawn from the tokens). |
+| `hel-chat` | `ui.chat`: a conversation drawn as chat (Finesse has none, so it is drawn from the tokens). `is-flat` (`look: 'flat'`) puts every message on the start side over the whole width, with no bubble; the lines between them start where the text does (`--hel-chat-indent`). |
 | `hel-chat-message` | One message: an avatar and a column. `is-end` is the reader's own (right side, accent tint, no avatar or name); `is-grouped` continues the message above by the same author (no avatar, closer); `is-warning` rings the bubble in orange; `is-flash` rings it in the accent for a moment after its quote is clicked. |
-| `hel-chat-avatar` | The `hel-avatar` beside a start-side message. |
+| `hel-chat-avatar` | The `hel-avatar` beside a start-side message, or beside every message of a flat chat: an icon or the author's initials. |
 | `hel-chat-column` | The message's head, quote, bubble and foot, one above another. |
 | `hel-chat-head` | The `hel-chat-author` name, the `hel-chat-meta` time and any chips, above the bubble. |
 | `hel-chat-author` | The author's name. |
+| `hel-chat-role` | What the author does, faint beside the name. |
 | `hel-chat-meta` | A faint line beside the name: the time. |
 | `hel-chat-quote` | A one-line quote of what the message answers, above the bubble; a click goes to it. |
 | `hel-chat-bubble` | The message's text. |
@@ -534,7 +535,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-chat-system-icon` | The warning icon of an `is-warning` system line. |
 | `hel-chat-system-text` | The words of a system line, wrapped anywhere. |
 | `hel-chat-divider` | A rule with text in the middle. |
-| `hel-chat-fold` | A centred row that folds lines away; `is-open` when its body shows. |
+| `hel-chat-fold` | A centred row that folds lines away; `is-open` when its body shows. Under a message it is one small muted line on the text's edge. |
 | `hel-chat-fold-row` | The fold's summary line, with its `hel-chat-fold-toggle` button. |
 | `hel-chat-fold-toggle` | The button that opens the fold, with a `hel-chat-fold-chevron` that turns when it is open. |
 | `hel-chat-fold-chevron` | The fold's chevron. |

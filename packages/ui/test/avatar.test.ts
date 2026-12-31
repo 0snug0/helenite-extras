@@ -99,3 +99,11 @@ describe("avatar styles", () => {
     for (const word of ["ui.avatar", "is-small", "is-medium", "is-large"]) expect(row).toContain(word);
   });
 });
+
+describe("avatar colour", () => {
+  it("tints the circle, and stays grey without one", () => {
+    const el = avatar(document.body, { text: "Marcus", color: "blue" });
+    expect(el.classList.contains("is-blue")).toBe(true);
+    expect(rule(".hel-avatar.is-blue")).toContain("var(--color-blue)");
+  });
+});

@@ -1,11 +1,24 @@
+import { avatar, type AvatarColor } from "./avatar";
 import { renderIcon } from "./icons";
 import { make } from "./states";
 
+export interface ChatOptions {
+  /**
+   * `bubbles` (default): the reader's messages on the right, everyone else's on the left. `flat`: every message on the
+   * left across the whole width, each with its face, name and time, for a talk of more than two.
+   */
+  look?: "bubbles" | "flat";
+}
+
 export interface ChatMessageOptions {
-  /** `end` is the reader's own message (right, accent bubble, no name); `start` (default) is anyone else's. */
+  /** `end` is the reader's own message (right, accent bubble, no name; drawn like the others in the `flat` look); `start` (default) is anyone else's. */
   side?: "start" | "end";
   /** Who said it, above the bubble on the `start` side. */
   author?: string;
+  /** What the author does, small beside the name, such as "Engineer". */
+  role?: string;
+  /** The author's initials as the avatar, instead of `icon`: a name, cut to its initials, and a colour of their own. */
+  face?: { text: string; color?: AvatarColor };
   /** A Lucide icon for the avatar beside a `start` message, such as `bot` or `cog`. */
   icon?: string;
   /** When, beside the author (or under the bubble on the `end` side). */
@@ -28,6 +41,8 @@ export interface ChatMessage {
   actions: HTMLElement;
   /** A one-line quote of what this message answers, above the bubble; `onClick` goes to it. */
   quote(text: string, onClick?: () => void): HTMLElement;
+  /** One small line under the message that opens to show the work behind it, such as "Edited 3 files, ran 2 commands". */
+  fold(o: ChatFoldOptions): ChatFold;
 }
 
 export interface ChatFold {
@@ -63,12 +78,13 @@ export interface Chat {
 
 let folds = 0;
 
-/** A conversation drawn as chat: bubbles on two sides, centred system lines, dividers and folds. */
-export function chat(parent: HTMLElement): Chat {
-  return list(make(parent, "div", ["hel-chat"]));
+/** A conversation drawn as chat: bubbles on two sides or flat messages, system lines, dividers and folds. */
+export function chat(parent: HTMLElement, o: ChatOptions = {}): Chat {
+  const flat = o.look === "flat";
+  return list(make(parent, "div", flat ? ["hel-chat", "is-flat"] : ["hel-chat"]), flat);
 }
 
-function list(el: HTMLElement): Chat {
+function list(el: HTMLElement, flat = false): Chat {
   return {
     el,
     message(o = {}) {
@@ -76,20 +92,18 @@ function list(el: HTMLElement): Chat {
       const row = make(el, "div", ["hel-chat-message", `is-${side}`]);
       if (o.grouped) row.classList.add("is-grouped");
       if (o.tone === "warning") row.classList.add("is-warning");
-      if (side === "start") {
-        const avatar = make(row, "span", ["hel-avatar", "is-small", "hel-chat-avatar"]);
-        avatar.setAttribute("aria-hidden", "true");
-        if (o.icon && !o.grouped) renderIcon(avatar, o.icon);
-      }
+      const named = flat || side === "start";
+      if (named) picture(row, o, flat);
       const col = make(row, "div", ["hel-chat-column"]);
       const head = make(col, "div", ["hel-chat-head"]);
-      if (side === "start" && !o.grouped) {
+      if (named && !o.grouped) {
         if (o.author) make(head, "span", ["hel-chat-author"], o.author);
+        if (o.role) make(head, "span", ["hel-chat-role"], o.role);
         if (o.meta) make(head, "span", ["hel-chat-meta"], o.meta);
       }
       const body = make(col, "div", ["hel-chat-bubble"]);
       const foot = make(col, "div", ["hel-chat-foot"]);
-      if (side === "end" && o.meta) make(foot, "span", ["hel-chat-meta"], o.meta);
+      if (!named && o.meta) make(foot, "span", ["hel-chat-meta"], o.meta);
       const actions = make(row, "div", ["hel-chat-actions"]);
       return {
         el: row, head, body, foot, actions,
@@ -102,6 +116,7 @@ function list(el: HTMLElement): Chat {
           col.insertBefore(q, body);
           return q;
         },
+        fold: (f) => fold(col, f),
       };
     },
     system(text, o = {}) {
@@ -121,30 +136,46 @@ function list(el: HTMLElement): Chat {
       line.setAttribute("role", "separator");
       return line;
     },
-    fold(o) {
-      const wrap = make(el, "div", ["hel-chat-fold"]);
-      const row = make(wrap, "div", ["hel-chat-system", "hel-chat-fold-row"]);
-      if (o.more) make(row, "span", ["hel-chat-system-text"], o.summary);
-      const toggle = make(row, "button", ["hel-chat-fold-toggle"], o.more ?? o.summary) as HTMLButtonElement;
-      toggle.type = "button";
-      const chevron = make(toggle, "span", ["hel-chat-fold-chevron"]);
-      chevron.setAttribute("aria-hidden", "true");
-      renderIcon(chevron, "chevron-right");
-      const inner = list(make(wrap, "div", ["hel-chat", "hel-chat-fold-body"]));
-      inner.el.id = `hel-chat-fold-${++folds}`;
-      toggle.setAttribute("aria-controls", inner.el.id);
-      const setOpen = (open: boolean) => {
-        wrap.classList.toggle("is-open", open);
-        toggle.setAttribute("aria-expanded", String(open));
-        inner.el.hidden = !open;
-      };
-      setOpen(o.open ?? false);
-      toggle.addEventListener("click", () => {
-        const next = !wrap.classList.contains("is-open");
-        setOpen(next);
-        o.onToggle?.(next);
-      });
-      return { el: wrap, toggle, body: inner, setOpen, isOpen: () => wrap.classList.contains("is-open") };
-    },
+    fold: (o) => fold(el, o),
   };
+}
+
+/** The avatar beside a message: the name is written next to it, so a screen reader passes over it. */
+function picture(row: HTMLElement, o: ChatMessageOptions, flat: boolean): void {
+  const shown = o.grouped ? undefined : o.face;
+  const el = shown
+    ? avatar(row, { ...shown, size: flat ? "medium" : "small" })
+    : make(row, "span", ["hel-avatar", flat ? "is-medium" : "is-small"]);
+  el.classList.add("hel-chat-avatar");
+  el.removeAttribute("role");
+  el.removeAttribute("aria-label");
+  el.removeAttribute("title");
+  el.setAttribute("aria-hidden", "true");
+  if (!shown && o.icon && !o.grouped) renderIcon(el, o.icon);
+}
+
+function fold(parent: HTMLElement, o: ChatFoldOptions): ChatFold {
+  const wrap = make(parent, "div", ["hel-chat-fold"]);
+  const row = make(wrap, "div", ["hel-chat-system", "hel-chat-fold-row"]);
+  if (o.more) make(row, "span", ["hel-chat-system-text"], o.summary);
+  const toggle = make(row, "button", ["hel-chat-fold-toggle"], o.more ?? o.summary) as HTMLButtonElement;
+  toggle.type = "button";
+  const chevron = make(toggle, "span", ["hel-chat-fold-chevron"]);
+  chevron.setAttribute("aria-hidden", "true");
+  renderIcon(chevron, "chevron-right");
+  const inner = list(make(wrap, "div", ["hel-chat", "hel-chat-fold-body"]));
+  inner.el.id = `hel-chat-fold-${++folds}`;
+  toggle.setAttribute("aria-controls", inner.el.id);
+  const setOpen = (open: boolean) => {
+    wrap.classList.toggle("is-open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    inner.el.hidden = !open;
+  };
+  setOpen(o.open ?? false);
+  toggle.addEventListener("click", () => {
+    const next = !wrap.classList.contains("is-open");
+    setOpen(next);
+    o.onToggle?.(next);
+  });
+  return { el: wrap, toggle, body: inner, setOpen, isOpen: () => wrap.classList.contains("is-open") };
 }

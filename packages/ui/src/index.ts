@@ -59,7 +59,7 @@ export type { MeterOptions } from "./meter";
 export { barChart } from "./bar-chart";
 export type { BarChartOptions, BarChartBucket } from "./bar-chart";
 export { avatar } from "./avatar";
-export type { AvatarOptions } from "./avatar";
+export type { AvatarColor, AvatarOptions } from "./avatar";
 export { swatch } from "./swatch";
 export type { SwatchOptions, SwatchKind } from "./swatch";
 export { qrCode } from "./qr-code";
@@ -69,7 +69,7 @@ export type { PickerOption, PickerGridOptions, PickerGridHandle } from "./picker
 export { chat } from "./chat";
 export { omnibox } from "./omnibox";
 export type { OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle } from "./omnibox";
-export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions } from "./chat";
+export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions } from "./chat";
 export { thread, threadText } from "./thread";
 export type { ThreadOptions, Thread, ThreadEntry } from "./thread";
 export { codeBlock } from "./code-block";
