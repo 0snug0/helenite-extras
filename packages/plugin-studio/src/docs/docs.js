@@ -4053,6 +4053,10 @@ export const GUIDES = [
 									"nothing: a new row's id, and the time now as text"
 								],
 								[
+									"`api.visitor()`",
+									"nothing: who has the app open, `{ email, owner }` ([Who has it open](#who-has-it-open)). An older Helenite lacks it: check `typeof api.visitor === \"function\"`"
+								],
+								[
 									"`api.net.fetch({ url, method, headers, body })`",
 									"the origin in `net`. Runs in the main process, so CORS does not apply. `{{secret:NAME}}` in the url, a header or a string body is filled in for the secret's hosts. Resolves `{ status, headers, text, json }`; add `as: \"bytes\"` for the body as a `Uint8Array` (up to 10 MB, code `too-large`; a status of 400 or more always rejects; not in a published app)."
 								],
@@ -4209,7 +4213,59 @@ export const GUIDES = [
 						"text": "`api.db` works the same in views, jobs and services. `onChange` also fires in the view that wrote. `tables` is `null` when the change came from a script, an import or an older copy, so draw everything then. Values are text, finite numbers, `true` and `false` (kept as 1 and 0) and `null`. One answer holds at most 10,000 rows or 10 MB, and a call that runs for 10 seconds is stopped with nothing changed."
 					},
 					{
-						"text": "A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `over-limit` (the plan at Helenite is full), `migration-failed`, or `unavailable`. Visitors of a published app cannot use its database."
+						"text": "A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `over-limit` (the plan at Helenite is full), `migration-failed`, or `unavailable`. `err.message` is a sentence to show."
+					},
+					{
+						"heading": "Online",
+						"level": 4
+					},
+					{
+						"text": "At a Helenite address `api.db` is the same: the same calls, codes and tables, for everyone who may open the app. An app needs no change and no new code for it. One made before this only has to be put online again, which gives its page the new web shim. A page anywhere else has no database: every call there rejects with `unavailable`."
+					},
+					{
+						"list": [
+							"**Rows come fresh from the database.** Nothing is kept in the browser, and nothing waits to be saved later.",
+							"**What others change** arrives through `onChange` within about 15 seconds while the page is in front, and when someone comes back to it. `tables` can name a few tables too many. It is `null` after a time without a connection.",
+							"**No connection:** Helenite shows a strip above the app, and takes it away by itself. What the app drew stays on screen. A change is refused at once with `unavailable` and \"Nothing was saved\", so keep what was typed and show `err.message`. The same strip says when someone is signed out, no longer let in, or when the data was moved.",
+							"**An answer that got lost:** `unavailable`, and the message says that the change may have been saved or not. Do not send it again by yourself.",
+							"**Being moved** is `busy`, and a full plan is `over-limit`."
+						]
+					},
+					{
+						"text": "While the strip shows, the app scrolls below it. Give the app's own header `position: sticky`, not `fixed`: a fixed one lies over the strip."
+					},
+					{
+						"heading": "Who has it open",
+						"level": 4
+					},
+					{
+						"text": "`await api.visitor()` answers `{ email, owner }`, always, so there is no missing answer to check for. Use it to show who added what. It is no lock: everyone who may open the app can change all of its data."
+					},
+					{
+						"table": {
+							"head": [
+								"Where",
+								"`email`",
+								"`owner`"
+							],
+							"rows": [
+								[
+									"Online, signed in",
+									"the visitor's; `null` when it is not known, such as after an invite link",
+									"whether the app is theirs"
+								],
+								[
+									"Online with nobody signed in, or a page that is not at a Helenite address",
+									"`null`",
+									"`false`"
+								],
+								[
+									"In the Mac app",
+									"the Helenite account's; `null` without one",
+									"`true`; `false` for a database someone else gave a code for"
+								]
+							]
+						}
 					},
 					{
 						"heading": "The SQL to write",
@@ -5269,6 +5325,9 @@ export const GUIDES = [
 						}
 					},
 					{
+						"text": "The app's side is the web shim, which makes `api.db` and `api.visitor()` of these: `packages/create-helenite/web-shim/db.js`. What an app sees of it is in [Database, Online](vault-apps.md#online)."
+					},
+					{
 						"text": "The page posts the call to `<app>/_relay/db`, with the visitor's session. The relay checks on every call that `Origin` is the address itself, that the session stands, and that the app still lets this person in. `you.name` in `state` is the email, or empty. These answers come only here:"
 					},
 					{
@@ -5318,6 +5377,45 @@ export const GUIDES = [
 									"`unavailable`",
 									"",
 									"From the page: it does not know this method"
+								]
+							]
+						}
+					},
+					{
+						"text": "**What the app is told.** The shim gives every refusal one of the codes of `api.db`:"
+					},
+					{
+						"table": {
+							"head": [
+								"From the page or the relay",
+								"`err.code`",
+								"Also"
+							],
+							"rows": [
+								[
+									"`offline`, `lost`, `no-session`, `not-invited`, `moved`",
+									"`unavailable`",
+									"The strip above the app. After `lost` it asks for `state` once: when that is answered, a read is `timeout` and a change \"may have been saved or not\", with no strip"
+								],
+								[
+									"`no-database`, `unavailable`",
+									"`unavailable`",
+									""
+								],
+								[
+									"`held`, `loading`, `busy`",
+									"`busy`",
+									""
+								],
+								[
+									"`constraint`, `bad-request`, `not-portable`, `too-large`, `over-limit`, `timeout`",
+									"the same",
+									""
+								],
+								[
+									"anything else",
+									"`failed`",
+									""
 								]
 							]
 						}
@@ -7140,7 +7238,8 @@ export const GUIDES = [
 					{
 						"list": [
 							"`index.html` for each page (`/`, `/pricing/`, ...), holding the page already drawn, so it reads without script and can be indexed. Buttons that go to a page (`data-href`) are written as plain links.",
-							"`view.js` and `view.css` (the files the project gets), and `web.js`, which mounts the app live over the drawn page. The route follows the address bar through `history`, `openUrl` opens a link, `store` is `localStorage` (at a Helenite address the app runs in a sealed frame, which has neither: the shim then asks the page around it, by the messages in Helenite's `packages/relay-protocol/README.md`), and there are no notes, unless a `data.json` note copy sits beside it (a hosted project app): `vault.read`, `vault.list` and `notes.query` then answer from it, and writes are refused.",
+							"`view.js` and `view.css` (the files the project gets), and `web.js`, which mounts the app live over the drawn page. The route follows the address bar through `history`, `openUrl` opens a link, `store` is `localStorage` (at a Helenite address the app runs in a sealed frame, which has neither: the shim then asks the page around it, by the messages in Helenite's `packages/relay-protocol/README.md`), and there are no notes, unless a `data.json` note copy sits beside it (a hosted project app): `vault.read`, `vault.list` and `notes.query` then answer from it, and writes are refused. `api.db` and `api.visitor()` come from the page around that frame too, and only from there ([Database, Online](vault-apps.md#online)).",
+							"The shim's source is in parts, `packages/create-helenite/web-shim/`, which `node scripts/web-shim.mjs` joins into that one `web.js`. Edit a part, never `web.js`.",
 							"`helenite.css`: the design system, the base theme's variables, the menu and a page base. Light or dark follows the visitor's system (`prefers-color-scheme`), in this file only, so the app's own CSS still uses theme variables alone.",
 							"Lucide icons beyond ui-kit's own set come from the `lucide` package at build time and are embedded in each page."
 						]

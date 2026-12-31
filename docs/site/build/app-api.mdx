@@ -54,6 +54,10 @@ On a Mac, a two-finger swipe walks these screens too. An app that uses sideways 
 | Call | Needs |
 |---|---|
 | `api.store.get(key)`, `set(key, value)`, `delete(key)`, `all()` | Nothing. The app's own JSON store. |
+| `api.db.query(sql, params)`, `api.db.run(sql, params)`, `api.db.batch(statements)` | `database: true`. The app's own database: read rows, change rows, or do several things as one. |
+| `api.db.onChange(cb)` | `database: true`. Calls `cb({ tables })` after every change, whoever made it. |
+| `api.db.id()`, `api.db.now()` | Nothing. A new row's id, and the time now as text. |
+| `api.visitor()` | Nothing. Resolves `{ email, owner }`: who has the app open, and whether it is theirs. `email` is `null` when it is not known. |
 | `api.net.fetch({ url, method, headers, body })` | The origin in `net`. Resolves `{ status, headers, text, json }`. A status of 400 or more rejects unless you pass `throw: false`. `as: "bytes"` resolves a `Uint8Array`, up to 10 MB. |
 | `api.secrets.status()` | Resolves a map of each declared secret name to whether it is set. |
 | `api.secrets.prompt(name)` | Opens Helenite's own dialog to save a declared secret. Resolves `true` when saved. |
@@ -160,6 +164,7 @@ A menu that `api.ui.menu` opens from a right-click also ends with Helenite's **N
 - A view cannot reach the network, Node or Helenite's own window. `api` is the only way out of the frame.
 - A background job gets the same `api`, but no opt-in permission and no `api.workspace.reveal` or `api.workspace.openListing`.
 - A published app gets a smaller `api`. See [Published apps on a phone](/build/mobile).
+- An older Helenite lacks `api.visitor`. Check `typeof api.visitor === "function"` before you call it.
 - The types are in `packages/apps-runtime/src/sandbox/api.d.ts` in the app's source.
 
 ## Related
