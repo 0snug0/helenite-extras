@@ -1,6 +1,8 @@
-// An app's database in Cloudflare D1, which is SQLite. A D1 batch is a transaction, but nothing in it can branch: a write
-// carries a statement that fails when the database is not open.
-import { GatewayError, Shut, type Checked, type DbRow, type Meta, type Phase, type Result, type Statement, type Store, type TableInfo } from '@helenite/db-gateway';
+// An app's database in SQLite, asked as Cloudflare's D1 is: a list of statements that is one transaction. Nothing in it can
+// branch, so a write carries a statement that fails when the database is not open. Deploy hands it D1 itself, and
+// Helenite's relay the storage of a Durable Object, so both run the same SQL.
+import { Shut, type Meta, type Phase, type Result, type Statement, type Store, type TableInfo } from './gateway';
+import { GatewayError, type Checked, type DbRow } from './rules';
 
 export interface D1Statement {
   bind(...values: unknown[]): D1Statement;
@@ -19,7 +21,8 @@ const SETUP = [
 ];
 /** Adds a row, and so fails, unless the database may be changed now. */
 const GUARD = "insert into _helenite_guard (ok) select null from _helenite_state where not (phase = 'open' and hold_until <= ?)";
-const TABLES = "select name from sqlite_master where type = 'table' and name not like '\\_helenite%' escape '\\' and name not like 'sqlite\\_%' escape '\\' and name not like '\\_cf%' escape '\\'";
+/** The app's own: not the gateway's, SQLite's or Cloudflare's, nor those of its local runtime. */
+const TABLES = "select name from sqlite_master where type = 'table' and name not like '\\_helenite%' escape '\\' and name not like 'sqlite\\_%' escape '\\' and name not like '\\_cf%' escape '\\' and name not like '\\_\\_miniflare%' escape '\\'";
 const COUNT_ALL = `insert into _helenite_changes (name, n) select name, 1 from (${TABLES}) where true on conflict (name) do update set n = n + 1`;
 /** D1 binds at most this many values to one statement. */
 const MAX_BOUND = 100;

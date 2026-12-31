@@ -35,14 +35,14 @@ function decode(part: string): Uint8Array<ArrayBuffer> {
   return out;
 }
 const pack = (value: unknown): string => encode(text.encode(JSON.stringify(value)));
-const unpack = (part: string): any => JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(decode(part)));
+const unpack = (part: string): any => JSON.parse(new TextDecoder('utf-8', { fatal: true, ignoreBOM: false }).decode(decode(part)));
 /** Only the public parts, whatever else the key carries. */
 const publicJwk = ({ kty, crv, x, y }: PassKey) => ({ kty, crv, x, y });
 
 /** A new pair: the signer stays at Helenite, `key` goes to the gateways. */
 export async function newPassKey(kid: string): Promise<{ signer: PassSigner; key: PassKey }> {
   const pair = (await crypto.subtle.generateKey(CURVE, true, ['sign', 'verify'])) as CryptoKeyPair;
-  const { kty, crv, x, y, d } = (await crypto.subtle.exportKey('jwk', pair.privateKey)) as Record<string, string>;
+  const { kty, crv, x, y, d } = (await crypto.subtle.exportKey('jwk', pair.privateKey)) as JsonWebKey;
   const key: PassKey = { kid, kty: kty!, crv: crv!, x: x!, y: y! };
   return { signer: { ...key, d: d! }, key };
 }
