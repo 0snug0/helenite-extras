@@ -183,7 +183,7 @@ export function floatingButton(parent: HTMLElement, o: FloatingOptions = {}): Fl
     o.onMove?.(at);
   });
   const move = floatingMove({ panel: panelEl, head, within: el });
-  floatingResize({ panel: panelEl, within: el, size: o.size ?? FLOATING_PANEL_SIZE, move, middle, onResize: (size) => size && o.onResize?.(size) });
+  floatingResize({ panel: panelEl, within: el, size: o.size ?? FLOATING_PANEL_SIZE, move, onResize: (size) => size && o.onResize?.(size) });
 
   let open = false;
   let current: FloatingState = o.state ?? {};

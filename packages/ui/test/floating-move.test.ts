@@ -165,39 +165,70 @@ describe("dragging the panel", () => {
   });
 });
 
-describe("resizing the panel where it stands", () => {
-  const corner = (f: ReturnType<typeof make>) => f.panel.el.querySelector(".hel-floating-resize")!;
-
-  it("grows to both sides above the tab, with the corner under the pointer", () => {
-    for (const at of [50, 40, 60]) {
-      const f = make({ at });
-      const { left } = f.box();
-      drag(corner(f), -40, -20);
-      expect(f.box()).toMatchObject({ left: left - 40, width: 452, height: 460 });
-    }
+describe("pulling the panel's sides and corners", () => {
+  const zone = (f: ReturnType<typeof make>, side: string) => f.el.querySelector(`.hel-floating-grip.is-${side}`)!;
+  // Above the tab: { left: 314, top: 136, width: 372, height: 440 }, its right side at 686 and its bottom at 576.
+  it.each([
+    ["n", { left: 314, top: 106, width: 372, height: 470 }],
+    ["s", { left: 314, top: 136, width: 372, height: 410 }],
+    ["e", { left: 314, top: 136, width: 342, height: 440 }],
+    ["w", { left: 284, top: 136, width: 402, height: 440 }],
+    ["ne", { left: 314, top: 106, width: 342, height: 470 }],
+    ["nw", { left: 284, top: 106, width: 402, height: 470 }],
+    ["se", { left: 314, top: 136, width: 342, height: 410 }],
+    ["sw", { left: 284, top: 136, width: 402, height: 410 }],
+  ])("moves only what is pulled: %s", (side, after) => {
+    const onResize = vi.fn();
+    const f = make({ onResize });
+    drag(zone(f, side), -30, -30);
+    expect(f.box()).toEqual(after);
+    expect(onResize).toHaveBeenCalledExactlyOnceWith({ width: after.width, height: after.height });
   });
 
-  it("keeps the corner under the pointer when the far side reaches the edge", () => {
-    const f = make({ at: 70 });
-    drag(corner(f), -140, 0);
-    expect(f.box()).toMatchObject({ left: 514 - 140, width: W - INSET - 374 });
+  it("stops at the area's edges, at the tab below and at the smallest size", () => {
+    const f = make();
+    drag(zone(f, "nw"), -2000, -2000);
+    expect(f.box()).toEqual({ left: EDGE, top: EDGE, width: 678, height: 568 });
+    drag(zone(f, "se"), 2000, 2000);
+    expect(f.box()).toEqual({ left: EDGE, top: EDGE, width: W - 2 * INSET, height: 568 });
+    drag(zone(f, "nw"), 2000, 2000);
+    expect(f.box()).toEqual({ left: EDGE + W - 2 * INSET - 280, top: 576 - 240, width: 280, height: 240 });
+    drag(zone(f, "s"), 0, -2000);
+    expect(f.box()).toMatchObject({ top: 336, height: 240 });
   });
 
-  it("keeps the far corner in place once dragged, or beside an end of the edge", () => {
+  it("is pulled from where it was dragged to, and its bottom comes up but not past the tab", () => {
     const f = make();
     drag(f.panel.head, -100, -50);
-    drag(corner(f), -40, -20);
-    expect(f.box()).toEqual({ left: 174, top: 66, width: 412, height: 460 });
-    const g = make({ at: 0 });
-    drag(corner(g), 40, 0);
-    expect(g.box()).toMatchObject({ left: INSET + 40, width: 332 });
+    drag(zone(f, "se"), 40, 20);
+    expect(f.box()).toEqual({ left: 214, top: 86, width: 412, height: 460 });
+    drag(zone(f, "s"), 0, 500);
+    expect(f.box()).toMatchObject({ top: 86, height: 490 });
   });
 
-  it("stops at the parent's edge", () => {
+  it("is its normal size above the tab again after a double click on any zone", () => {
+    const onResize = vi.fn();
+    const f = make({ size: { width: 500, height: 300 }, onResize });
+    drag(f.panel.head, -100, -50);
+    zone(f, "e").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+    expect(f.box()).toEqual({ left: 314, top: 136, width: 372, height: 440 });
+    expect(onResize).toHaveBeenLastCalledWith({ width: 372, height: 440 });
+  });
+
+  it("keeps frames out of the pointer's way while a zone is pulled", () => {
     const f = make();
-    drag(f.panel.head, -300, -100);
-    drag(corner(f), -400, -400);
-    expect(f.box()).toEqual({ left: EDGE, top: EDGE, width: 378, height: 468 });
+    pull(zone(f, "e"), 10, 0);
+    expect(document.body.classList.contains("is-grabbing")).toBe(true);
+    point(zone(f, "e"), "pointerup", 510, 300, 0);
+    expect(document.body.classList.contains("is-grabbing")).toBe(false);
+  });
+
+  it("has one Tab stop for it, and no zones in a narrow parent", () => {
+    const f = make();
+    expect(f.el.querySelectorAll("button.hel-floating-resize")).toHaveLength(1);
+    expect(f.el.querySelector(".hel-floating-grips button, .hel-floating-grips [tabindex]")).toBeNull();
+    expect(f.el.querySelectorAll(".hel-floating-grip")).toHaveLength(8);
+    expect(designSystemCss()).toMatch(/max-width: 480px\) \{[\s\S]*?\.hel-floating > \.hel-floating-grips \{ display: none; \}/);
   });
 });
 

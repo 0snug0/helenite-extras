@@ -17,12 +17,10 @@ export interface FloatingMoveOptions {
 }
 
 export interface FloatingMove {
-  /** The panel is away from its place above the tab. */
-  moved(): boolean;
-  /** Puts the panel's left side at `left` px in its area, at the height it has. */
-  left(left: number): void;
   /** Puts the panel's top left corner there in its area. */
   place(left: number, top: number): void;
+  /** The lowest the panel's bottom goes in its area, px. */
+  floor(): number;
   /** Lifts a panel that hangs from its top as far as it needs to end inside its area; it comes down again once it can. */
   fit(): void;
   /** Gives up a drag under way. */
@@ -160,9 +158,8 @@ export function floatingMove({ panel, head, within, below }: FloatingMoveOptions
   });
 
   return {
-    moved: () => offset.x !== 0 || offset.y !== 0,
-    left: (left) => draw(left - home().left, offset.y),
     place,
+    floor: () => (below === undefined ? home().top + panel.offsetHeight : within.clientHeight - below),
     fit,
     stop: end,
     reset() {

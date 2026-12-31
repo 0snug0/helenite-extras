@@ -112,14 +112,13 @@ describe("floatingButton", () => {
     const style = f.panel.el.style;
     expect(style.getPropertyValue("--hel-floating-width")).toBe("400px");
     const handle = f.panel.el.querySelector(".hel-floating-resize")!;
-    // Centred, the panel grows both ways: the width changes by twice the step.
     press(handle, "ArrowLeft");
-    expect(onResize).toHaveBeenLastCalledWith({ width: 432, height: 500 });
+    expect(onResize).toHaveBeenLastCalledWith({ width: 416, height: 500 });
     press(handle, "ArrowUp");
-    expect(onResize).toHaveBeenLastCalledWith({ width: 432, height: 516 });
+    expect(onResize).toHaveBeenLastCalledWith({ width: 416, height: 516 });
     press(handle, "ArrowRight");
     expect(onResize).toHaveBeenLastCalledWith({ width: 400, height: 516 });
-    handle.dispatchEvent(new MouseEvent("dblclick"));
+    f.el.querySelector(".hel-floating-grip.is-n")!.dispatchEvent(new MouseEvent("dblclick"));
     expect(onResize).toHaveBeenLastCalledWith({ width: 372, height: 440 });
   });
 
