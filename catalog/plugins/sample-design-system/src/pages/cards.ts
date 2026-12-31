@@ -25,6 +25,12 @@ export function drawCards(el: HTMLElement): () => void {
     { key: 'Secrets', value: [], empty: 'None' },
   ]);
 
+  // Only shown here: a page of your own opens the step, and reports it to the tab's history.
+  ui.breadcrumbs(ui.settings.section(el, 'Breadcrumbs'), {
+    items: [{ id: 'garden', text: 'Garden' }, { id: 'beds', text: 'Beds' }, { id: 'roses', text: 'Roses' }],
+    onSelect: (id) => ui.notice(`Open ${id}`),
+  });
+
   // A table of contents: a panel that folds from its head beside a wide page, ticks beside a narrow one.
   const contents = ui.toc(ui.settings.section(el, 'Table of contents'), {
     items: [{ id: 'card', text: 'Card' }, { id: 'disclosure', text: 'Disclosure', level: 2 }, { id: 'code', text: 'Code block' }],
