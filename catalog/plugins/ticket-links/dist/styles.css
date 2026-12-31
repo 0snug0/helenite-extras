@@ -1,0 +1,13 @@
+.ticket-link { white-space: nowrap; cursor: var(--cursor-link); }
+.ticket-link .hel-status-dot { display: inline-block; margin-inline-end: var(--size-2-2); vertical-align: baseline; }
+.ticket-link:focus-visible { outline: 2px solid var(--background-modifier-border-focus); border-radius: var(--radius-s); }
+
+/* The button of an open checklist line stands in the margin before its box, out of the text's way. */
+.task-list-item:has(> .ticket-make) { position: relative; }
+.ticket-make { --icon-size: var(--icon-xs); position: absolute; inset-inline-end: 100%; top: 0; margin-inline-end: var(--size-2-1); display: flex; align-items: center; height: 1lh; opacity: 0; }
+.task-list-item:hover:not(:has(.task-list-item:hover)) > .ticket-make, .ticket-make:is(:focus-within, [data-state="busy"]) { opacity: 1; }
+.ticket-make[data-state="busy"] svg { animation: ticket-make-spin 1.2s linear infinite; }
+.cm-content .ticket-make { display: none; }
+@keyframes ticket-make-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ticket-make[data-state="busy"] svg { animation: none; } }
+@media print { .ticket-make { display: none; } }
