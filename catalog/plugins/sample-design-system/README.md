@@ -27,7 +27,7 @@ Copy `dist/manifest.json` and `dist/main.js` into `<vault>/.helenite/plugins/sam
 | `src/pages/board.ts` | `board`, `moreButton`; in a side panel the same items as `listGroup`s ([panes](../../../docs/dev/panes.md)) |
 | `src/pages/inputs.ts` | `button`, `field`, `textInput`, `toggle`, `slider`, `checkList`, `choiceList`, `pickerGrid`, `composer` |
 | `src/pages/status.ts` | `callout`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `qrCode`, `meter`, `barChart`, `loadingState`, `loadingLine`, `emptyState`, `errorState`, `settings.row` |
-| `src/pages/cards.ts` | `card`, `disclosure`, `toc`, `keyValue`, `codeBlock`, `diff`, `peek`, `thread`, `threadText` |
+| `src/pages/cards.ts` | `card`, `disclosure`, `breadcrumbs`, `toc`, `keyValue`, `codeBlock`, `diff`, `peek`, `thread`, `threadText` |
 | `src/pages/dialogs.ts` | `confirm`, `prompt`, `choose`, `form`, `dialog`, `popover`, `menu`, `menuButton`, `action`, `STANDARD_ACTIONS` |
 | `src/pages/floating.ts` | `floatingButton`, with `chat` and `composer` in its panel; `floatingBox` |
 | `src/item-parts.ts` | `table`, a delete `action`, a menu's items, `dialog` with a side panel |
