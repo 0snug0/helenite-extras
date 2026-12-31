@@ -1,0 +1,11 @@
+{
+  "id": "finished",
+  "name": "Finished",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A calendar of the tickets your agents finished: a day's list by project, and one click to put it in that day's daily note.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
