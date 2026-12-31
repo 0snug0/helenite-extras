@@ -4,7 +4,6 @@ import { d1Store } from '@helenite/db-gateway';
 import { d1 } from '@helenite/db-gateway/testing/sqlite';
 import { APP, Gateway } from '@helenite/db-gateway/testing/stage';
 import { pgStore, type Pg } from '../src/web/db-pg-store';
-import { openDb } from './sqlite';
 
 export { d1 } from '@helenite/db-gateway/testing/sqlite';
 export { APP, AT, Gateway, migrations, newKey, SAMPLE, sha } from '@helenite/db-gateway/testing/stage';
