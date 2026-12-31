@@ -144,7 +144,7 @@ function main() {
         console.log(`::warning::Publishing to npm failed, so the packages are only attached to the release: ${String(e.message).split('\n')[0]}`);
       }
     }
-    // The release workflow's scaffold check runs only when the packages reached npm.
+    // The release workflow's scaffold check job runs only when the packages reached npm.
     if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `published=${published}\n`);
   }
 }
