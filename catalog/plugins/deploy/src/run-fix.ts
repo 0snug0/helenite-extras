@@ -55,7 +55,7 @@ export function runFix(output: string, host: FixHost): RunFix | null {
   const { o, status } = here.map((o) => ({ o, status: deploys.status(o) })).sort((a, b) => ORDER.indexOf(a.status) - ORDER.indexOf(b.status))[0]!;
   if (status === 'removing') return { id: `removing:${o.id}`, text: `${name} is not fully removed from Deploy. Finish that there first.`, action: list };
   // It is in the list already, so the form refuses it: its row takes it over.
-  if (waitsForTakeOver(o)) return { id: `take-over:${o.id}`, text: `${name} is not taken over in Deploy yet. Finish that there first.`, action: list };
+  if (waitsForTakeOver(o)) return { id: `take-over:${o.id}`, text: `${name} is not completed in Deploy yet. Finish it there first.`, action: list };
   // The same id as the update: when that was just done and the command fails again, the queue says so.
   const id = `update:${o.id}`;
   if (status === 'online') return { id, text: `${name} is up to date in Deploy, last updated ${ago(o.at!)}.` };

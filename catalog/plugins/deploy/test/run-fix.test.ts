@@ -92,11 +92,11 @@ it('does not put one online again that was removed since', async () => {
   expect(t.deploys.state.all()).toEqual([]);
 });
 
-it('opens the list for a Worker that waits to be taken over', async () => {
+it('opens the list for a Worker that waits to be completed', async () => {
   set((s) => Object.assign(s, { workers: { 'media-sync': { config: {}, files: {}, script: 'the old one' } }, failOn: 'deploy' }));
   await expect(put()).rejects.toThrow();
   const fix = ask()!;
-  expect(fix).toMatchObject({ text: 'Media is not taken over in Deploy yet. Finish that there first.', action: { label: 'Open Deploy', leaves: true } });
+  expect(fix).toMatchObject({ text: 'Media is not completed in Deploy yet. Finish it there first.', action: { label: 'Open Deploy', leaves: true } });
   await fix.action!.run(() => {});
   expect(open).toHaveBeenCalledWith({ screen: 'online' });
 });

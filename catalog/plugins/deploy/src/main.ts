@@ -212,7 +212,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     await ui.confirm(this.app, {
       title: notOurs(o) ? `Take ${o.source.name} off this list?` : `Take ${o.source.name} offline?`,
       message: waitsForTakeOver(o)
-        ? `Deploy did not take over ${o.id}. It stays online as it is.${stay}`
+        ? `Putting ${o.id} online was never completed. It stays online as it is.${stay}`
         : notOurs(o)
           ? `Deploy has not put it online.${stay}`
           : `The Worker ${o.id} and its secrets are deleted. ${o.url ? `${o.domain ? `${o.url} and https://${o.domain.host} stop` : `${o.url} stops`} working for good, and so does everything that uses ${o.domain ? 'them' : 'it'}.` : 'Everything that uses it stops working.'} The app in this project stays.${stay}`,
