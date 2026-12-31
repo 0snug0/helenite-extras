@@ -1,74 +1,77 @@
 ---
 title: "Publishing and addresses"
-description: "Open a project or an app at a web address, served by your computer or by Helenite."
+description: "Put an app at a web address of its own, and open it in any browser, on a laptop or a phone."
 ---
 
-Publishing puts a project, a folder of notes or an app at a web address, for anyone or only the people you invite. You choose where it is served from: your own computer while Helenite is open, or Helenite's servers, which keep a copy up when your computer is off. Who may open it is on [Access and domains](/build/publish-access).
+Put an app online and it opens in any browser, on a laptop or a phone, at an address such as `eric.helenite.app/reading-list`. Only you can open it until you let others in. Its pages are at Helenite, or your Mac serves them. You can also publish a project's notes, and Helenite's own Work queue. Who may open what is on [Access and domains](/build/publish-access).
 
 <Note>
   `helenite.app` is not switched on yet, so no `helenite.app` address below works until it is. Publishing to this computer or your local network does not need it.
 </Note>
 
-## Open it
+## Put an app online
 
-Open **Settings → Publishing**, or run the command **Publishing: Open publishing settings**.
+1. Right-click the app in the Apps pane, or open the `...` menu of the open app, and choose **Put online**.
+2. The first time, choose **Continue with Google** and pick your address. You do this once for all your apps. Setup offers the same step.
+3. For an app with a database, pick [where its data lives](#choose-where-its-data-lives).
+4. Choose **Put online**. Helenite builds the app for the web, uploads it and moves its data. You can close the window meanwhile.
 
-## Two ways to serve
+The app now has its address, with buttons to open it in the browser, copy the link and choose who can see it. To open it on a phone, point the camera at the code, sign in with Google and, for an icon, tap Share, then **Add to Home Screen**.
 
-| | This computer | Helenite (hosted) |
+The menu item now reads **Online address** and brings that window back.
+
+If something fails, the window says what to do next. The app keeps working on your Mac, and its data stays where it was.
+
+## Choose where its data lives
+
+| | Opens in a browser | Who can read it |
 |---|---|---|
-| What you can publish | A project or folder, or an app | An app or a site |
-| Address | `username.helenite.app/name` | `name-username.helenite.app` |
-| While your computer is off | Offline | Still up |
-| Where your content is | Only on your computer; visits pass through | A copy is stored by Helenite |
-| Visitors can write | If you let them edit | No |
+| **Helenite** | Also with your Mac off | You, the people you let in, and Helenite's servers |
+| **This Mac** | While your Mac is on and Helenite is open | You and the people you let in |
+| **My own backend** | Also with your Mac off | You and the people you let in, in your own Cloudflare or Supabase account |
 
-## Turn the server on and pick its reach
+You choose when you put the app online, and can change it later in its **App info** window. Every row is copied and compared before the app switches. While it moves, the app can be read but not changed.
 
-1. Switch **Server** on. It serves what you publish from this computer, while Helenite is open.
-2. Pick a **Reach**:
+**My own backend** is set up by the [Deploy plugin](#move-a-database-to-your-account).
+
+## Your home page
+
+Your address itself is a page with your apps, for your eyes only at first. In **Settings → Publishing**, the pencil on the **Home page** row changes your name, the line under it and your links. In the `...` menu of an app online, **Use as my home page** shows that app there instead.
+
+## See what is online
+
+Open **Settings → Publishing**, or run the command **Publishing: Open publishing settings**. **Account** shows your plan and how much of it you use. Under **Published**, each app has its path, who can see it and where its data is.
+
+- **Publish changes** uploads the app again. The old version stays up until the new one is there, and stays up if the upload fails. The copy of your notes is renewed too. Data in a database needs no publishing.
+- **Copy link** copies its address.
+- The `...` menu has **Online address**, **Open in the browser**, **Who can see it**, **Deployments** (the last 10 versions, to roll back to) and **Stop publishing**. That takes the address away for everyone; data at Helenite comes back to your Mac first.
+
+### Sites
+
+A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the project. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app. See [create-helenite](/build/create#export-a-docs-site-or-website-as-static-pages).
+
+## Publish notes or the Work queue
+
+Under **Published**, the `...` button has what is not an app with an address of its own:
+
+- **This project's notes**: the whole project, or the folders you pick. Settings folders and `Apps` are never published.
+- **Work queue, Agents and Sessions**: Helenite's own pages, for [another device](/ship/queue-remote).
+- **An app from this Mac**: an app for your local network or a tunnel, where you choose whether visitors can **View** or **Edit**. With Edit they change notes through the app and use its network access, with your saved keys.
+
+Your Mac serves all three, so they are offline when Helenite is closed or the Mac sleeps.
+
+## Pick how far this Mac reaches
+
+What your Mac serves follows **Server** and **Reach**, lower on the same page. Putting an app online with its data on this Mac sets both for you.
 
 | Reach | Who can open the address |
 |---|---|
 | **This computer** | Only browsers on this computer |
 | **Local network** | Devices on the same network, at this computer's address |
-| **Helenite address** | Anyone you allow, through `helenite.app`. Your computer connects out, so it needs no tunnel |
+| **Helenite address** | Anyone you allow, at your Helenite address. Your Mac connects out, so it needs no tunnel |
 | **Internet** | Anyone you allow, through a Cloudflare quick tunnel (when `cloudflared` is installed) or your own address |
 
-3. For **Helenite address**, choose **Claim username** on the **Account** row first. A username is lowercase letters and digits, with no hyphens.
-4. For **Internet**, set **Tunnel** to **Cloudflare quick tunnel** or **My own address**, and type the **Public address** for the second.
-5. **Address** shows where you are served. **Copy** copies it.
-
-<Frame caption="Settings, Publishing.">
-  <img src="/images/build/publishing.png" alt="The Publishing page with the server switch, account, reach and address" />
-</Frame>
-
-## Publish a project or an app from this computer
-
-1. Under **Published**, choose **Publish this project** or **Publish an app**.
-2. Give it a **Title**, which visitors see.
-3. For a project, pick **Folders** to publish only those, or none for the whole project. Settings folders and `Apps` are never published.
-4. For an app, pick the **App**. It runs for visitors with the permissions you gave it on this computer.
-5. Set **Visitors can** to **View** or **Edit**. Edit lets them change notes through the app and use its network access, with your saved keys.
-6. Pick **Who can see it** and choose **Publish**.
-
-Each published row has buttons for **Who can see it**, **Copy link**, **Open as me** and **Stop publishing**.
-
-## Publish a hosted app or site
-
-1. **Publish an app**, then **Served from: Helenite**.
-2. Pick the **Name**. It starts as the project's name. The address is shown as you type.
-3. Pick **Who can see it**: Anyone, Everyone I invited, Chosen people, or Only me.
-4. Check **What is uploaded** (**Show files** lists them). The eye button previews it in your browser, from your computer.
-5. **Publish**.
-
-Each publication has its own address. **Publish changes** uploads a new version; the old one stays live until the new one is fully uploaded, and stays live if the upload fails. Changes to your notes are not uploaded until you publish again.
-
-The `...` menu has **Open as me**, **Who can see it**, **Deployments** (the last 10 versions, to roll back to) and **Stop publishing**, which deletes the site and its files from Helenite.
-
-### Sites
-
-A website or docs project (`create-helenite --template app-site` or `app-docs`) is uploaded as static pages once you have run `npm run build:web` in it and its `web/` folder is in the app's folder in the project. Run it again after changing the site: Helenite refuses to publish pages older than the app. Without `build:web`, the project is published like any other app. See [create-helenite](/build/create#export-a-docs-site-or-website-as-static-pages).
+It reaches one of these at a time. For **Internet**, set **Tunnel** to **Cloudflare quick tunnel** or **My own address**, and type the **Public address** for the second.
 
 ## Use your own cloud account
 
@@ -86,35 +89,36 @@ An app with its own database keeps it on your Mac. To use it on a second Mac or 
 
 ## What is uploaded
 
-- The app's own files.
+For an app at Helenite:
+
+- The app's own files and its saved settings.
+- Its database, when you keep the data at Helenite.
 - A read-only copy of the Markdown notes its `vault.read` permission names, with their properties. Other files it reads (`.json`, `.csv`, images in the project) are not copied.
-- The app's saved settings.
 
-Config folders, dot files and files that look like secrets are never uploaded. The copy is encrypted where it is stored, but not end to end: Helenite's servers can read it. Do not publish an app that reads notes you would not put on a server.
+Config folders, dot files and files that look like secrets are never uploaded. What is stored is encrypted on disk, but not end to end: Helenite's servers can read it. Do not put an app online that reads notes you would not put on a server.
 
-## What a hosted app can do
+An app served from your Mac uploads nothing. Visits pass through Helenite.
 
-It reads the copy and keeps `store` in the visitor's browser. It cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. Apps with a backend cannot be hosted. See [Published apps on a phone](/build/mobile).
+## What an app can do online
 
-## Settings
-
-Everything on this page is in **Settings → Publishing**: **Server**, **Account**, **Reach**, **Tunnel**, **Public address** and **Address**, then the **Published** list. **People**, **Sign-in** and **Sign everyone out** are on [Access and domains](/build/publish-access).
+It uses its database, asks in dialogs and menus, and keeps `store` in the visitor's browser. At Helenite it cannot write notes, use your secrets or accounts, fetch from the network, run jobs or call an agent. See [Published apps on a phone](/build/mobile).
 
 ## Limits
 
 | | Free | Plan |
 |---|---|---|
-| Hosted sites | 1 | 10 |
-| Size of the live files, all sites together | 100 MB | 1 GB |
+| Apps at Helenite | 3 | 10 |
+| Data at Helenite, all apps together | 50 MB | 1 GB |
+| Size of the uploaded files, all apps together | 100 MB | 1 GB |
 | Visits (requests) a month | 100,000 | 1,000,000 |
 | People invited | 5 | 1,000 |
-| Custom domains | No | Yes |
+| Your own domain | No | Yes |
 
-One file is at most 25 MB, and a site has at most 10,000 files. Past the month's requests, visitors see that the site is over its limit. If a plan lapses, what is published stays up within the Free limit on requests.
+Your home page and what your Mac serves do not count as apps. At the limit, Helenite says so before it uploads anything.
 
-What is served from this computer is offline whenever Helenite is closed or the computer sleeps.
+One file is at most 25 MB, and an app has at most 10,000 files. Past the month's requests, visitors see that the app is over its limit. If a plan lapses, what is online stays up within the Free limit on requests.
 
-A site used for phishing or malware is taken down. Every page Helenite writes itself has a **Report this address** link.
+An app used for phishing or malware is taken down. Every page Helenite writes itself has a **Report this address** link.
 
 ## Related
 

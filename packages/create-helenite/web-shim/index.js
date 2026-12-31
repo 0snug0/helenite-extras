@@ -13,6 +13,7 @@ import { databaseOf, visitorOf } from "./db.js";
 import { framed, placeOf } from "./frame.js";
 import { followLinks, pathOfPage } from "./links.js";
 import { menuOf } from "./menu.js";
+import { modalOf } from "./modal.js";
 import { notesApi } from "./notes.js";
 
 /**
@@ -97,7 +98,7 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		},
 		ui: {
 			icons,
-			modal: async () => ({ action: null, values: {} }),
+			modal: modalOf(win),
 			copy: (text) => (around ? around.call("copy", String(text)) : win.navigator.clipboard.writeText(text)),
 			notice(text) {
 				const el = doc.createElement("div");

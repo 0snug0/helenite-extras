@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = 'packages/create-helenite/web-shim';
 /** A part comes after those it imports. */
-const PARTS = ['notes', 'frame', 'links', 'menu', 'strip', 'sql', 'db', 'index'];
+const PARTS = ['notes', 'frame', 'links', 'menu', 'modal', 'strip', 'sql', 'db', 'index'];
 /** What `web.js` exports. Any other `export` is between the parts only. */
 const PUBLIC = ['pathOfPage', 'framed', 'webApi', 'followLinks'];
 
