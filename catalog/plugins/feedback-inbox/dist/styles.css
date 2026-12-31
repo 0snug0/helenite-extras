@@ -1,0 +1,6 @@
+.workspace-leaf-content[data-type="feedback-inbox"] > .view-content.feedback-inbox-view { padding: 0; overflow: hidden; }
+.feedback-inbox-rows { padding: var(--size-4-2); }
+.feedback-inbox-meta { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-muted); font-size: var(--font-ui-small); }
+.feedback-inbox-report { padding: var(--size-4-3) var(--size-4-4); overflow-wrap: anywhere; user-select: text; }
+.feedback-inbox-report pre { white-space: pre-wrap; }
+.feedback-inbox-report > div > :first-child { margin-top: 0; }

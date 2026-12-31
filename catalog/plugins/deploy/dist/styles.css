@@ -1,0 +1,33 @@
+/* Layout only: colours, type and spacing come from the design system's parts and variables. */
+.deploy-view { display: flex; flex-direction: column; padding: 0; overflow: hidden; --deploy-side: max(var(--size-4-3), calc((100% - var(--hel-page-readable-width)) / 2)); }
+.deploy-toolbar { flex: none; flex-wrap: nowrap; min-height: var(--input-height); padding: var(--size-4-3) var(--deploy-side) var(--size-4-2); }
+.deploy-toolbar .hel-tabs { flex: none; overflow: visible; }
+.deploy-form .hel-select { max-width: 100%; text-overflow: ellipsis; }
+.deploy-form .setting-item-control { max-width: 60%; min-width: 0; }
+.deploy-body > * + .deploy-form { margin-top: var(--size-4-3); }
+.deploy-gap { flex: 1; }
+.deploy-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deploy-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--size-2-1) var(--deploy-side) var(--size-4-6); }
+.deploy-body > .callout, .deploy-body > .hel-callout { margin-bottom: var(--size-4-2); overflow-wrap: anywhere; }
+.deploy-empty { display: flex; flex-direction: column; align-items: center; gap: var(--size-4-2); padding-top: var(--size-4-8); }
+.deploy-form { display: flex; flex-direction: column; gap: var(--size-4-3); overflow-wrap: anywhere; }
+.deploy-end { justify-content: flex-end; position: sticky; bottom: 0; z-index: 1; margin: 0; padding: var(--size-4-2) 0 var(--size-4-6); border-top: 1px solid var(--background-modifier-border); background: var(--background-primary); }
+.deploy-body:has(.deploy-end) { padding-bottom: 0; scroll-padding-bottom: calc(var(--input-height) + var(--size-4-6)); }
+.deploy-form > .callout, .deploy-form > .hel-callout { margin: 0; }
+.deploy-list { margin: 0; font-size: var(--font-ui-medium); padding-inline-start: var(--size-4-5); }
+.deploy-fact { color: var(--text-muted); font-size: var(--font-ui-small); }
+.deploy-live { display: flex; flex-direction: column; gap: var(--size-4-2); padding: 0 var(--size-4-2) var(--size-4-3) var(--size-4-6); font-size: var(--font-ui-small); overflow-wrap: anywhere; }
+.deploy-live .hel-meter, .deploy-form .hel-meter { margin: 0; }
+.deploy-use { cursor: pointer; }
+/* hel-ignore restyle: the approved design has the reading quieter than what it measures (docs/design/heleniteex-211.md) */
+.deploy-use .hel-meter-text { color: var(--text-muted); font-size: var(--font-ui-smaller); }
+.deploy-plan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-4-3); }
+.deploy-fix:empty { display: none; }
+.deploy-fix { padding: var(--size-2-2) 0 var(--size-4-3); }
+.deploy-provider .hel-list-row-actions { opacity: 1; visibility: visible; pointer-events: auto; }
+.deploy-form .hel-code-block, .deploy-form pre, .deploy-fix pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.deploy-form .setting-item-description.mod-warning { color: var(--text-error); }
+.deploy-body > .hel-heading { margin-top: var(--size-4-4); }
+.deploy-body > .hel-heading:first-child { margin-top: 0; }
+.deploy-rows .setting-item-name { overflow-wrap: anywhere; }
+.deploy-address .setting-item-info { min-width: 0; overflow-wrap: anywhere; }

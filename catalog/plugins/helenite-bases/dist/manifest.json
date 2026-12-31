@@ -1,0 +1,26 @@
+{
+  "id": "helenite-bases",
+  "name": "Bases",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Tables and boards you can edit, over the notes of a project (.base files) or over a Cloudflare database of your own, so your other computers see the same rows.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": {
+    "version": "^0.1.0",
+    "accounts": {
+      "main": "accounts.js",
+      "accountTypes": [
+        {
+          "type": "cloudflare",
+          "name": "Cloudflare (Bases)",
+          "hosts": ["https://api.cloudflare.com"],
+          "secrets": ["TOKEN"],
+          "capabilities": [{ "id": "rows.manage", "label": "Read and change the rows of your online bases", "risk": "medium" }],
+          "methods": { "account": "rows.manage", "request": "rows.manage" }
+        }
+      ]
+    }
+  }
+}
