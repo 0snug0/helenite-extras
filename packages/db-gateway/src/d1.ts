@@ -21,7 +21,8 @@ const SETUP = [
 ];
 /** Adds a row, and so fails, unless the database may be changed now. */
 const GUARD = "insert into _helenite_guard (ok) select null from _helenite_state where not (phase = 'open' and hold_until <= ?)";
-const TABLES = "select name from sqlite_master where type = 'table' and name not like '\\_helenite%' escape '\\' and name not like 'sqlite\\_%' escape '\\' and name not like '\\_cf%' escape '\\'";
+/** The app's own: not the gateway's, SQLite's or Cloudflare's, nor those of its local runtime. */
+const TABLES = "select name from sqlite_master where type = 'table' and name not like '\\_helenite%' escape '\\' and name not like 'sqlite\\_%' escape '\\' and name not like '\\_cf%' escape '\\' and name not like '\\_\\_miniflare%' escape '\\'";
 const COUNT_ALL = `insert into _helenite_changes (name, n) select name, 1 from (${TABLES}) where true on conflict (name) do update set n = n + 1`;
 /** D1 binds at most this many values to one statement. */
 const MAX_BOUND = 100;

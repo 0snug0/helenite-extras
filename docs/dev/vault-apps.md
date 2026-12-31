@@ -297,7 +297,7 @@ What belongs in the database, in notes, in `api.store` or in a file is one rule,
 
 `api.db` works the same in views, jobs and services. `onChange` also fires in the view that wrote. `tables` is `null` when the change came from a script, an import or an older copy, so draw everything then. Values are text, finite numbers, `true` and `false` (kept as 1 and 0) and `null`. One answer holds at most 10,000 rows or 10 MB, and a call that runs for 10 seconds is stopped with nothing changed.
 
-A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `migration-failed`, or `unavailable`. Visitors of a published app cannot use its database.
+A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `over-limit` (the plan at Helenite is full), `migration-failed`, or `unavailable`. Visitors of a published app cannot use its database.
 
 #### The SQL to write
 

@@ -4209,7 +4209,7 @@ export const GUIDES = [
 						"text": "`api.db` works the same in views, jobs and services. `onChange` also fires in the view that wrote. `tables` is `null` when the change came from a script, an import or an older copy, so draw everything then. Values are text, finite numbers, `true` and `false` (kept as 1 and 0) and `null`. One answer holds at most 10,000 rows or 10 MB, and a call that runs for 10 seconds is stopped with nothing changed."
 					},
 					{
-						"text": "A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `migration-failed`, or `unavailable`. Visitors of a published app cannot use its database."
+						"text": "A call that fails rejects with `err.code`: `not-declared`, `not-portable` (SQL that would not move; the message says what to write), `bad-request`, `constraint`, `busy`, `timeout`, `too-large`, `over-limit` (the plan at Helenite is full), `migration-failed`, or `unavailable`. Visitors of a published app cannot use its database."
 					},
 					{
 						"heading": "The SQL to write",
@@ -5024,7 +5024,10 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "An app calls `api.db` and never knows where its rows are ([Database](vault-apps.md#database)). This page is the contract between the three parts that let them be somewhere else: the **gateway** Deploy puts at the host, **Helenite**, which is the gateway's client, and **Deploy**, which moves the rows. The design is `docs/design/heleniteex-205.md`."
+						"text": "An app calls `api.db` and never knows where its rows are ([Database](vault-apps.md#database)). This page is the contract between the three parts that let them be somewhere else: the **gateway** at the host, **Helenite**, which is the gateway's client, and **Deploy**, which puts a gateway in the user's own account and moves the rows. The design is `docs/design/heleniteex-205.md`."
+					},
+					{
+						"text": "There are three hosts: `cloudflare` and `supabase`, in the user's own account, and `helenite`, [the relay behind helenite.app](#a-database-at-helenite)."
 					}
 				],
 				"links": []
@@ -5035,10 +5038,10 @@ export const GUIDES = [
 				"level": 2,
 				"blocks": [
 					{
-						"text": "A Worker in front of a D1 database, or a Supabase Edge Function in front of a schema of its own in Postgres. Both answer the same calls."
+						"text": "A Worker in front of a D1 database, a Supabase Edge Function in front of a schema of its own in Postgres, or Helenite's relay in front of a Durable Object with its own SQLite. All answer the same calls."
 					},
 					{
-						"text": "Who gets in, which SQL is let through and the calls are the package `@helenite/db-gateway` (`packages/db-gateway`). It uses Web APIs only, so it runs in a Worker, Node and Deno, and it knows no host. A host brings a `Store`, the database itself. Deploy's two are `catalog/plugins/deploy/src/web/db-d1.ts` and `db-pg-store.ts`."
+						"text": "Who gets in, which SQL is let through and the calls are the package `@helenite/db-gateway` (`packages/db-gateway`). It uses Web APIs only, so it runs in a Worker, Node and Deno, and it knows no host. A host brings a `Store`, the database itself. For SQLite that is the package's `d1Store`, which D1 and the relay share; for Postgres it is Deploy's `catalog/plugins/deploy/src/web/db-pg-store.ts`. A new `Store` runs the package's tests, `testing/suite.ts`."
 					},
 					{
 						"text": "There are three ways in:"
@@ -5185,6 +5188,16 @@ export const GUIDES = [
 									"It was moved away and is closed for good"
 								],
 								[
+									"`over-limit`",
+									"413",
+									"Only at Helenite: the plan is full. Nothing can be added; reading, deleting and `dump` go on. The message is a sentence for the screen"
+								],
+								[
+									"`busy`",
+									"409, 429",
+									"Only at Helenite: it is being put back to an earlier day, or a page asks too much at once. Nothing was done; try again"
+								],
+								[
 									"`constraint`, `bad-request`, `not-portable`, `too-large`, `timeout`, `failed`",
 									"4xx, 5xx",
 									"As in `api.db`"
@@ -5211,6 +5224,112 @@ export const GUIDES = [
 					},
 					{
 						"text": "`serveCaller` looks at no key, no pass and no `Origin`. The host checks the session and the `Origin` before it calls. Anyone who may not `load` gets `loading` until the database is filled, the owner too."
+					}
+				],
+				"links": []
+			},
+			{
+				"id": "a-database-at-helenite",
+				"title": "A database at Helenite",
+				"level": 2,
+				"blocks": [
+					{
+						"text": "The relay keeps a database for each app that asks for one, whether or not its pages are online. The calls are the ones above. What differs is who gets in, and that a plan has limits."
+					},
+					{
+						"text": "**A computer** has a key, as at the other hosts, and may ask everything. The address is on the relay's own origin, `https://helenite.app/_relay/db/<username>/<id>`, never on the account's own address, where apps are shown. The computer makes its key and sends the relay only the hash, with the account's token: `DATABASE_PATHS` in `packages/relay-protocol` of the Helenite repo, which also has listing, removing and going back to an earlier day. A key goes when its computer is signed out of the account."
+					},
+					{
+						"text": "**A visitor** of the app has a session, and no key. An app at Helenite runs in a frame without an origin, so it cannot reach the database by itself. It asks the page around it, with the messages of the frame (`{helenite: 1, type: \"call\", id, method, args: […]}`, answered by `result`):"
+					},
+					{
+						"table": {
+							"head": [
+								"`method`",
+								"`args`",
+								"Answers"
+							],
+							"rows": [
+								[
+									"`db.state`",
+									"`[{ schema?: true }]` or none",
+									"`state`, as above"
+								],
+								[
+									"`db.batch`",
+									"`[{ statements, tables }]`",
+									"`batch`, as above"
+								],
+								[
+									"`visitor`",
+									"",
+									"`{ email, owner }`. `email` is null for someone who came by an invite link. The whole answer is null when nobody is signed in"
+								]
+							]
+						}
+					},
+					{
+						"text": "The page posts the call to `<app>/_relay/db`, with the visitor's session. The relay checks on every call that `Origin` is the address itself, that the session stands, and that the app still lets this person in. `you.name` in `state` is the email, or empty. These answers come only here:"
+					},
+					{
+						"table": {
+							"head": [
+								"`code`",
+								"Status",
+								"Means, and what the page of the app can do"
+							],
+							"rows": [
+								[
+									"`no-session`",
+									"401",
+									"Signed out, or the session ended. Reload the page to sign in"
+								],
+								[
+									"`not-invited`",
+									"403",
+									"This person is not on the app's list any more"
+								],
+								[
+									"`no-database`",
+									"404",
+									"The app has no database at Helenite, or was taken offline"
+								],
+								[
+									"`browser`",
+									"403",
+									"The call came from another origin than the app's address"
+								],
+								[
+									"`not-allowed`",
+									"403",
+									"Any `op` but `state` and `batch`"
+								],
+								[
+									"`offline`",
+									"",
+									"From the page: there is no connection, and nothing was sent"
+								],
+								[
+									"`lost`",
+									"",
+									"From the page: no answer came. A change may have been saved or not: look before trying again"
+								],
+								[
+									"`unavailable`",
+									"",
+									"From the page: it does not know this method"
+								]
+							]
+						}
+					},
+					{
+						"text": "**Limits** are the account's, over all its databases: the space, and the rows changed in a month. A changed row counts once more for each index it is in. Changing a row is still possible when only the space is full, as long as the database does not grow. Nothing is deleted at a limit, also not when a plan ends."
+					},
+					{
+						"text": "**An app with a database can never be open to anyone.** The relay refuses it, and refuses a database for an app that is."
+					},
+					{
+						"text": "**An earlier day.** The relay can put a database back to any moment of the last 30 days, and undo that. Every change count then goes up, so a computer or a page that compares them reads the rows again."
 					}
 				],
 				"links": []
@@ -5272,7 +5391,7 @@ export const GUIDES = [
 						"lang": "json"
 					},
 					{
-						"text": "`host` is `cloudflare` or `supabase`. It is written to a temporary file and renamed, and that is the switch."
+						"text": "`host` is `cloudflare`, `supabase` or `helenite`. It is written to a temporary file and renamed, and that is the switch."
 					}
 				],
 				"links": []
@@ -5363,7 +5482,7 @@ export const GUIDES = [
 						}
 					},
 					{
-						"text": "An agent's `app_db_move` opens Deploy at the filled-in form: the view `deploy` with the state `{ screen: \"move\", move: { app: <id>, to: \"cloudflare\" | \"supabase\" | \"here\" } }`."
+						"text": "An agent's `app_db_move` opens Deploy at the filled-in form: the view `deploy` with the state `{ screen: \"move\", move: { app: <id>, to: \"cloudflare\" | \"supabase\" | \"here\" } }`. Deploy does not move to or from `helenite`: Helenite does that itself."
 					}
 				],
 				"links": []
