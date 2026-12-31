@@ -33,6 +33,18 @@ cd "<vault>/Apps/My App" && npm install && npm run build     # npm run watch kee
 
 Frameworks available are the folders under `templates/app-vite/adapters/` (`preact` default, `vanilla`). The CLI lists them when `--framework` is wrong. Choose Preact unless the user names another; it has the React API you know.
 
+## As a Claude artifact
+
+When the user picked a Claude artifact (`helenite-idea`), one source makes both: the project app, where the user points at parts of it and files tickets (right-click, **New ticket about this**), and one self-contained page published as the artifact. What is entered lives in the artifact.
+
+1. Scaffold with `--artifact` (Preact and a database only): `node <create-helenite>/bin.mjs "<vault>/Apps/<Name>" --template app-vite --artifact --design-system modern --name "<Name>"`.
+2. Build the screens as usual. For every file of `src/data/` the screens import, keep a twin in `src/data-artifact/` with the same functions over `db.all`, `db.set`, `db.update` and `db.remove` (`src/artifact/db.js`): one collection for each table, one document for each row. Screens never tell the two apart. Keep joins and sums in plain code.
+3. `npm run build && npm run build:artifact` writes `build/` and `artifact/index.html`.
+4. Publish with the `claude-artifacts` tools: its `guide` first (the pages topic), then `publish_files` with `artifact/index.html` as `index.html`, then `declare_capabilities` with `{"db": {}}` (`read_declaration` first for the version). Check with `db_list` on each collection the screens use.
+5. Put the artifact's `url` and `slug` in `src/artifact-link.js` and in `app.md`, run `npm run build`, and reload the app. It now says it is a copy and saves nothing.
+6. **Bring data over** (when the user asks): `db_list` each collection, replace the app's rows with `app_db_write` (delete and insert, one call), and set `dataFrom` in `src/artifact-link.js` to today. No sync code.
+7. **A change from a ticket:** edit the source, build both, republish the same artifact (the slug in `src/artifact-link.js`, with its `base_version`).
+
 ## Where the data is kept
 
 You decide it with [storage.md](../helenite-apps/storage.md), and do not ask the user. The scaffold starts with a database, which is right for most apps. Add `--data notes` when the rule says notes or a service.

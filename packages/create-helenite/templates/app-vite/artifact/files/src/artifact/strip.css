@@ -1,0 +1,3 @@
+/* The line that says this is a copy: it stays on top while the app scrolls. */
+.artifact-strip { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--size-4-2); padding: var(--size-4-1) var(--size-4-3); background: var(--background-secondary); border-bottom: var(--border-width) solid var(--background-modifier-border); color: var(--text-muted); font-size: var(--font-ui-small); }
+.artifact-strip > span:first-child { min-width: 0; overflow-wrap: anywhere; }

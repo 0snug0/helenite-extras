@@ -1,10 +1,15 @@
 import { make } from "./states";
 
+/** A theme colour to tint an avatar with, so several people are told apart at a glance. */
+export type AvatarColor = "red" | "orange" | "yellow" | "green" | "cyan" | "blue" | "purple" | "pink";
+
 export interface AvatarOptions {
   /** Who or what it stands for: initials ("AB") or a full name ("Ada Lovelace"), which is cut to its initials. */
   text: string;
   /** 20px, 28px (the default) or 40px across. */
   size?: "small" | "medium" | "large";
+  /** Tints the circle; grey when omitted. The name says who it is, never the colour alone. */
+  color?: AvatarColor;
 }
 
 /** A letter, digit or emoji: what an initial may be, so brackets and dashes around a name are passed over. */
@@ -31,6 +36,7 @@ export function avatar(parent: HTMLElement, o: AvatarOptions): HTMLElement {
   const upper = short.toUpperCase();
   // A capital that is longer than its letter ("ß" is "SS") would not fit the circle.
   const el = make(parent, "span", ["hel-avatar", `is-${o.size ?? "medium"}`], upper.length === short.length ? upper : short);
+  if (o.color) el.classList.add(`is-${o.color}`);
   el.title = name;
   el.setAttribute("role", "img");
   el.setAttribute("aria-label", name);

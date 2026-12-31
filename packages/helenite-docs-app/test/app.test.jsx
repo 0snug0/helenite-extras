@@ -181,9 +181,11 @@ describe("Helenite Docs", () => {
 
 	it("draws callouts and the Where it lives list on a feature page", async () => {
 		await open({ params: { page: "build/publish" } });
-		expect(root.querySelector(".hdocs-page .hel-callout").textContent).toMatch(/not switched on/);
 		expect(root.textContent).toContain("Where it lives");
 		expect(root.textContent).toContain("core-publish");
+		await cleanup(); root.remove();
+		await open({ params: { page: "ship/browser" } });
+		expect(root.querySelector(".hdocs-page .hel-callout")).not.toBeNull();
 	});
 
 	it("draws in a sidebar and an embed", async () => {

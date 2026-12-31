@@ -9,7 +9,7 @@ declare module 'helenite' {
   export const ui: typeof heleniteModule.ui;
   /** What waits on the user: mount it cut down to your own items, or publish your own kinds of item to it. */
   export const inbox: typeof heleniteModule.inbox;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, QrCodeOptions, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, FloatingBoxOptions, FloatingBoxHandle, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarColor, AvatarOptions, SwatchOptions, SwatchKind, QrCodeOptions, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, FloatingBoxOptions, FloatingBoxHandle, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
@@ -32,7 +32,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { scopeBar } from 'helenite/internal/obsidian-api/src/ui/scope-bar';
   import { Setting } from 'helenite/internal/obsidian-api/src/ui/setting';
   import { inbox } from 'helenite/internal/obsidian-api/src/inbox';
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarOptions, SwatchOptions, SwatchKind, QrCodeOptions, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, FloatingBoxOptions, FloatingBoxHandle, } from 'helenite/internal/ui/src/index';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarColor, AvatarOptions, SwatchOptions, SwatchKind, QrCodeOptions, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, FloatingBoxOptions, FloatingBoxHandle, } from 'helenite/internal/ui/src/index';
   export type { ConfirmOptions, PromptOptions, ChooseOptions, FormOptions } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   export type { DialogOptions, DialogAction, DialogContext, DialogSidePanel } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   export type { MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -341,7 +341,7 @@ declare module 'helenite/internal/ui/src/index' {
   export { barChart } from "helenite/internal/ui/src/bar-chart";
   export type { BarChartOptions, BarChartBucket } from "helenite/internal/ui/src/bar-chart";
   export { avatar } from "helenite/internal/ui/src/avatar";
-  export type { AvatarOptions } from "helenite/internal/ui/src/avatar";
+  export type { AvatarColor, AvatarOptions } from "helenite/internal/ui/src/avatar";
   export { swatch } from "helenite/internal/ui/src/swatch";
   export type { SwatchOptions, SwatchKind } from "helenite/internal/ui/src/swatch";
   export { qrCode } from "helenite/internal/ui/src/qr-code";
@@ -351,7 +351,7 @@ declare module 'helenite/internal/ui/src/index' {
   export { chat } from "helenite/internal/ui/src/chat";
   export { omnibox } from "helenite/internal/ui/src/omnibox";
   export type { OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle } from "helenite/internal/ui/src/omnibox";
-  export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions } from "helenite/internal/ui/src/chat";
+  export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions } from "helenite/internal/ui/src/chat";
   export { thread, threadText } from "helenite/internal/ui/src/thread";
   export type { ThreadOptions, Thread, ThreadEntry } from "helenite/internal/ui/src/thread";
   export { codeBlock } from "helenite/internal/ui/src/code-block";
@@ -1771,11 +1771,15 @@ declare module 'helenite/internal/ui/src/bar-chart' {
 }
 
 declare module 'helenite/internal/ui/src/avatar' {
+  /** A theme colour to tint an avatar with, so several people are told apart at a glance. */
+  export type AvatarColor = "red" | "orange" | "yellow" | "green" | "cyan" | "blue" | "purple" | "pink";
   export interface AvatarOptions {
       /** Who or what it stands for: initials ("AB") or a full name ("Ada Lovelace"), which is cut to its initials. */
       text: string;
       /** 20px, 28px (the default) or 40px across. */
       size?: "small" | "medium" | "large";
+      /** Tints the circle; grey when omitted. The name says who it is, never the colour alone. */
+      color?: AvatarColor;
   }
   /** Initials in a circle, for a person or an agent. A screen reader hears the whole `text`. */
   export function avatar(parent: HTMLElement, o: AvatarOptions): HTMLElement;
@@ -1851,11 +1855,26 @@ declare module 'helenite/internal/ui/src/picker-grid' {
 }
 
 declare module 'helenite/internal/ui/src/chat' {
+  import { type AvatarColor } from "helenite/internal/ui/src/avatar";
+  export interface ChatOptions {
+      /**
+       * `bubbles` (default): the reader's messages on the right, everyone else's on the left. `flat`: every message on the
+       * left across the whole width, each with its face, name and time, for a talk of more than two.
+       */
+      look?: "bubbles" | "flat";
+  }
   export interface ChatMessageOptions {
-      /** `end` is the reader's own message (right, accent bubble, no name); `start` (default) is anyone else's. */
+      /** `end` is the reader's own message (right, accent bubble, no name; drawn like the others in the `flat` look); `start` (default) is anyone else's. */
       side?: "start" | "end";
       /** Who said it, above the bubble on the `start` side. */
       author?: string;
+      /** What the author does, small beside the name, such as "Engineer". */
+      role?: string;
+      /** The author's initials as the avatar, instead of `icon`: a name, cut to its initials, and a colour of their own. */
+      face?: {
+          text: string;
+          color?: AvatarColor;
+      };
       /** A Lucide icon for the avatar beside a `start` message, such as `bot` or `cog`. */
       icon?: string;
       /** When, beside the author (or under the bubble on the `end` side). */
@@ -1877,6 +1896,32 @@ declare module 'helenite/internal/ui/src/chat' {
       actions: HTMLElement;
       /** A one-line quote of what this message answers, above the bubble; `onClick` goes to it. */
       quote(text: string, onClick?: () => void): HTMLElement;
+      /** One small line under the message that opens to show the work behind it, such as "Edited 3 files, ran 2 commands". */
+      fold(o: ChatFoldOptions): ChatFold;
+      /** The row of reactions under the message. Each call replaces it; an empty list takes it away. */
+      reactions(list: readonly ChatReaction[]): void;
+      /** The line under the message that opens its thread, such as "2 replies". Each call replaces it; `null` takes it away. */
+      replies(o: ChatRepliesOptions | null): void;
+  }
+  export interface ChatReaction {
+      emoji: string;
+      /** How many gave it, beside the emoji. */
+      count?: number;
+      /** The reader gave it: outlined in the accent, and `aria-pressed`. */
+      mine?: boolean;
+      /** Who gave it or what a press does: its tooltip and accessible name, such as "The engineer has read it". */
+      label: string;
+      /** Gives it or takes it back. Without it the reaction is only shown. */
+      onClick?(): void;
+  }
+  export interface ChatRepliesOptions {
+      count: number;
+      /** Who replied last, as a small face before the count. */
+      face?: {
+          text: string;
+          color?: AvatarColor;
+      };
+      onClick(): void;
   }
   export interface ChatFold {
       el: HTMLElement;
@@ -1909,8 +1954,8 @@ declare module 'helenite/internal/ui/src/chat' {
       /** A centred row that opens to show what it folds away. */
       fold(o: ChatFoldOptions): ChatFold;
   }
-  /** A conversation drawn as chat: bubbles on two sides, centred system lines, dividers and folds. */
-  export function chat(parent: HTMLElement): Chat;
+  /** A conversation drawn as chat: bubbles on two sides or flat messages, system lines, dividers and folds. */
+  export function chat(parent: HTMLElement, o?: ChatOptions): Chat;
 }
 
 declare module 'helenite/internal/ui/src/omnibox' {

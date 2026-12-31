@@ -75,6 +75,12 @@ export const CLASSES = [
 	"hel-chat-message",
 	"hel-chat-meta",
 	"hel-chat-quote",
+	"hel-chat-reaction",
+	"hel-chat-reaction-count",
+	"hel-chat-reaction-emoji",
+	"hel-chat-reactions",
+	"hel-chat-replies",
+	"hel-chat-role",
 	"hel-chat-system",
 	"hel-chat-system-icon",
 	"hel-chat-system-text",
@@ -411,6 +417,7 @@ export const CLASSES = [
 ];
 export const VARIABLES = [
 	"--hel-art-ratio",
+	"--hel-avatar-color",
 	"--hel-badge-radius",
 	"--hel-badge-tone",
 	"--hel-bar-chart-color",
@@ -422,6 +429,7 @@ export const VARIABLES = [
 	"--hel-callout-solid-fg",
 	"--hel-card-min",
 	"--hel-card-radius",
+	"--hel-chat-indent",
 	"--hel-chip-radius",
 	"--hel-chip-tone",
 	"--hel-column-min",

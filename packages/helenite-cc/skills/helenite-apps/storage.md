@@ -30,7 +30,8 @@ Every app's design note has a section **Where your data is kept**, in plain word
 - Database: "Your games are kept in a small database inside this project, on this Mac. If you would rather have a note for each game, say so."
 - Notes: "Each entry is a note in `Journal/`, which you can read and change without the app."
 - A service: "Your plants are kept in your Supabase project. The app needs its address and a key."
-- An app for more than one person, kept in the database, adds: "Everyone uses it on this Mac. It can't be opened from other devices yet." Leave phones out of the wizard for such an app, so that nobody expects to open it on theirs. Build nothing extra for later: once Helenite can put a database at its address, the same app works there unchanged. Pin a header with `position: sticky`, never `fixed`, so that it leaves room for the strip shown there without a connection.
+- An app for more than one person, kept in the database, adds: "Everyone uses it on this Mac. It can be put online to use from a phone." Build nothing extra for that: the same app works there unchanged. Pin a header with `position: sticky`, never `fixed`, so that it leaves room for the strip shown there without a connection.
+- A Claude artifact: "What you enter in the artifact is kept in the artifact, at claude.ai. The copy in Helenite is for looking and for asking for changes; ask your agent to bring the latest data over."
 
 ## Build it
 

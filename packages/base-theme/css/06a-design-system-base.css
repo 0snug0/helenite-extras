@@ -188,6 +188,16 @@ button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srg
 .hel-avatar[hidden] { display: none; }
 .hel-avatar.is-small { width: 20px; height: 20px; font-size: calc(var(--font-ui-smaller) * 0.8); }
 .hel-avatar.is-large { width: 40px; height: 40px; font-size: var(--font-ui-medium); }
+/* a person's own colour: a tint on the page, so the initials keep the text colour's contrast in light and dark */
+.hel-avatar.is-red { --hel-avatar-color: var(--color-red); }
+.hel-avatar.is-orange { --hel-avatar-color: var(--color-orange); }
+.hel-avatar.is-yellow { --hel-avatar-color: var(--color-yellow); }
+.hel-avatar.is-green { --hel-avatar-color: var(--color-green); }
+.hel-avatar.is-cyan { --hel-avatar-color: var(--color-cyan); }
+.hel-avatar.is-blue { --hel-avatar-color: var(--color-blue); }
+.hel-avatar.is-purple { --hel-avatar-color: var(--color-purple); }
+.hel-avatar.is-pink { --hel-avatar-color: var(--color-pink); }
+.hel-avatar:is(.is-red, .is-orange, .is-yellow, .is-green, .is-cyan, .is-blue, .is-purple, .is-pink) { background-color: color-mix(in srgb, var(--hel-avatar-color) 26%, var(--background-primary)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hel-avatar-color) 34%, transparent); }
 /* Swatch (ui.swatch): one CSS value on show in a 28px square; the value is set inline on the fill. A size is a bar on a 64px track, a font "Aa" in a 40px box. */
 .hel-swatch { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: 28px; height: 28px; vertical-align: middle; }
 .hel-swatch[hidden] { display: none; }

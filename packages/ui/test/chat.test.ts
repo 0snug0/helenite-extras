@@ -75,6 +75,75 @@ describe("chat", () => {
     expect(chat(host()).fold({ summary: "5 progress notes", open: true }).toggle.textContent).toBe("5 progress notes");
   });
 
+  it("flat: everyone has a face, a name and a time, the reader too, and the role only when given", () => {
+    const c = chat(host(), { look: "flat" });
+    expect([...c.el.classList]).toEqual(["hel-chat", "is-flat"]);
+    const them = c.message({ author: "Marcus", role: "Engineer", face: { text: "Marcus", color: "blue" }, meta: "9:31 AM" });
+    const me = c.message({ side: "end", author: "You", face: { text: "You" }, meta: "9:40 AM" });
+    const face = them.el.querySelector(".hel-chat-avatar")!;
+    expect([...face.classList]).toEqual(["hel-avatar", "is-medium", "is-blue", "hel-chat-avatar"]);
+    expect(face.textContent).toBe("M");
+    expect(face.getAttribute("aria-hidden")).toBe("true"); // the name is beside it
+    expect(face.hasAttribute("title")).toBe(false);
+    expect([...them.head.children].map((e) => e.textContent)).toEqual(["Marcus", "Engineer", "9:31 AM"]);
+    expect([...me.head.children].map((e) => e.textContent)).toEqual(["You", "9:40 AM"]);
+    expect(me.el.querySelector(".hel-chat-avatar")!.textContent).toBe("Y");
+    expect(me.foot.childElementCount).toBe(0);
+  });
+
+  it("a face replaces the icon in bubbles too, and a grouped message shows neither", () => {
+    const c = chat(host());
+    const m = c.message({ author: "Designer", icon: "bot", face: { text: "Designer" } });
+    expect(m.el.querySelector(".hel-chat-avatar.is-small")!.textContent).toBe("D");
+    expect(c.message({ face: { text: "Designer" }, grouped: true }).el.querySelector(".hel-chat-avatar")!.textContent).toBe("");
+  });
+
+  it("a fold under a message is its last line and opens on its own", () => {
+    const m = chat(host(), { look: "flat" }).message({ author: "Engineer" });
+    const f = m.fold({ summary: "Edited 3 files · 6m" });
+    expect(m.body.parentElement!.lastElementChild).toBe(f.el);
+    f.body.system("Edited map.ts");
+    f.toggle.click();
+    expect(f.body.el.hidden).toBe(false);
+  });
+
+  it("reactions: one that can be pressed is a button, one that is only shown is not, and each call replaces the row", () => {
+    const m = chat(host(), { look: "flat" }).message({ author: "Engineer" });
+    let pressed = 0;
+    const draw = (mine: boolean) => m.reactions([
+      { emoji: "👍", count: 1, mine, label: "You", onClick: () => { pressed++; draw(!mine); } },
+      { emoji: "👀", label: "The engineer has read it" },
+    ]);
+    draw(true);
+    const row = () => [...m.el.querySelectorAll<HTMLElement>(".hel-chat-reactions > *")];
+    expect(row().map((e) => [e.tagName, e.textContent, e.title])).toEqual([["BUTTON", "👍1", "You"], ["SPAN", "👀", "The engineer has read it"]]);
+    expect(row()[0]!.getAttribute("aria-pressed")).toBe("true");
+    row()[0]!.focus();
+    row()[0]!.click();
+    expect(pressed).toBe(1);
+    expect(row()[0]!.getAttribute("aria-pressed")).toBe("false");
+    expect(document.activeElement).toBe(row()[0]); // drawn again, the focus stays
+    m.reactions([]);
+    expect(m.el.querySelector(".hel-chat-reactions")).toBeNull();
+  });
+
+  it("replies: the last line, under the work and the reactions, whichever came first", () => {
+    const m = chat(host(), { look: "flat" }).message({ author: "Designer" });
+    let opened = 0;
+    m.replies({ count: 1, onClick: () => {} });
+    m.replies({ count: 2, face: { text: "Designer", color: "purple" }, onClick: () => opened++ });
+    m.reactions([{ emoji: "🎉", label: "You" }]);
+    m.fold({ summary: "Edited 3 files" });
+    const under = [...m.body.parentElement!.children].slice(-3).map((e) => e.classList[0]);
+    expect(under).toEqual(["hel-chat-fold", "hel-chat-reactions", "hel-chat-replies"]);
+    const line = m.el.querySelector<HTMLButtonElement>(".hel-chat-replies")!;
+    expect(line.textContent).toBe("D2 replies");
+    line.click();
+    expect(opened).toBe(1);
+    m.replies(null);
+    expect(m.el.querySelector(".hel-chat-replies")).toBeNull();
+  });
+
   it("is styled from tokens only", () => {
     const rules = css.split("\n").filter((l) => /^\.hel-chat|^button\.hel-chat|^@(container|media).*hel-chat/.test(l));
     expect(rules.length).toBeGreaterThan(10);

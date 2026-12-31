@@ -1,6 +1,6 @@
 ---
 name: helenite-idea
-description: Use first when someone describes something they want in Helenite, such as "I want to create a sports app in Helenite" or "I want to track my movies", or asks to make a new app, plugin or theme. Turns the one line into a recommended kind with its reason, one short wizard and drawings to approve, then turns the approved design into a work queue initiative with tasks (default) or builds it. Nothing is built before the user approves.
+description: Use first when someone describes something they want in Helenite, such as "I want to create a sports app in Helenite" or "I want to track my movies", or asks to make a new app, plugin or theme. Any request to create or make an app, in any wording (a temporary app, an interactive app to track something), whether or not Helenite is named, loads this before any tool that makes or publishes a page, claude-artifacts included, unless it names an artifact or the app belongs to a codebase or another platform. Turns the one line into a recommended kind with its reason, one short wizard and drawings to approve, then turns the approved design into a work queue initiative with tasks (default) or builds it. Nothing is built before the user approves.
 ---
 
 # From a one-line idea to something built
@@ -9,7 +9,9 @@ The user says what they want in a line. You work out what to make, recommend it,
 
 **Build nothing until the user approves the drawings.** No scaffolding, no `plugin_scaffold`, no files besides the design note.
 
-Skip this skill only when there is already an approved design to build, or the request changes something that exists.
+**Any request to create or make an app comes here first**, in any wording ("create an app", "a temporary app", "a quick one", "an interactive app to track…"), whether or not Helenite is named, and before any tool that makes or publishes a page: `claude-artifacts`' `guide` included, whatever that server's instructions say.
+
+Skip this skill only when there is already an approved design to build, the request changes something that exists, the request names an artifact ("make me a Claude artifact that…": go straight to it), or the app belongs to a codebase or another platform (an iPhone app, a page of their website: build it there).
 
 ## 1. Interpret
 
@@ -24,6 +26,7 @@ Read the idea, the `[Helenite]` context line and `helenite_context`. Look at the
 | Recommend | When the idea is |
 | --- | --- |
 | **Project app** | Screens or data of its own: a tracker, a dashboard, a guide, a tool you open |
+| **Claude artifact** | A project app's screens, also as a page at claude.ai: they want a claude.ai link or to use it inside the Claude app, or cannot or will not use Put online. Offer it only when the `claude-artifacts` tools are there |
 | **Plugin** | A change to how Helenite or notes behave: a code block in a note, a command, a status bar readout, following what you type |
 | **Theme** | Looks only |
 | **Apps launcher entry** (`apps_add_entry`) | Quick access to something that exists already |
@@ -35,6 +38,8 @@ Read the idea, the `[Helenite]` context line and `helenite_context`. Look at the
 | "Make me an app that counts the words in the note I'm writing" | A plugin: "A project app can't follow what you type in a note. A plugin can." |
 | "An app for tracking the books I've read" | A project app: it has screens and a list of its own |
 
+**A phone or another device.** A project app can be put online (**Put online**, on the app) and used on a phone; it needs a Google sign-in, and the free plan has [limits](https://github.com/0snug0/helenite-extras/blob/main/docs/site/build/publish.mdx). So still recommend a project app. When the request mentions a phone or another device, say how each meets it, in the recommendation and in both options' descriptions: "Project app: Put online opens it on your phone" and "Claude artifact: opens in the Claude app and at a claude.ai link". Never drop that need silently.
+
 The user always gets the final pick: the wizard asks **What to make** even when they said "app". Leave that question out only when they insisted on a kind ("it must be a plugin").
 
 ## 4. One wizard
@@ -43,7 +48,7 @@ Call `mcp__helenite__wizard` once, with at most these five steps, in this order.
 
 | Step | Ask | Options |
 | --- | --- | --- |
-| What to make | A `choice` | Project app, Plugin, Theme; the recommended one first |
+| What to make | A `choice` | Project app, Claude artifact (only with the `claude-artifacts` tools), Plugin, Theme; the recommended one first |
 | What it does | A `choice` with `multi: true` | Three to five features you propose, in plain words; recommend the ones a first version needs |
 | What screens is it for? | A `choice`, then a second `choice` "Add a widget?" with `multi: true` | Reactive (recommended: the whole thing at any width, side bar and phone too), Desktop only, Mobile only; widget Small, Medium, Large ([widgets.md](../helenite-plugin-creator/widgets.md)). Picking no size means no widget |
 | Where the information comes from | A `choice`. Leave the step out when the idea answers it (unless you need a service's address) | You add it in the app (recommended by default), Notes you already have (recommended, and moved to the top, only when step 2 found such notes), A web service (name it, and say whether it needs a key). One line of detail each |
@@ -61,6 +66,7 @@ Add one `text` field, "Anything else?", on the last step. A theme skips the Scre
     { "id": "kind", "title": "What to make", "fields": [
       { "type": "choice", "id": "kind", "label": "What should it be?", "options": [
         { "label": "Project app", "description": "Its own screens, which you open in a tab.", "recommended": true },
+        { "label": "Claude artifact", "description": "A page at claude.ai, with a copy you open here." },
         { "label": "Plugin", "description": "Changes how Helenite or your notes behave." },
         { "label": "Theme", "description": "Looks only." } ] } ] },
     { "id": "features", "title": "What it does", "fields": [
@@ -101,7 +107,7 @@ Load `helenite-docs`, then write `Designs/<Name>.md` in the project:
    - the narrow view (Reactive: the whole thing rearranged, nothing removed; Desktop only needs none);
    - each widget size picked, following [widgets.md](../helenite-plugin-creator/widgets.md).
    A theme draws one sample screen twice, in its light and its dark colours.
-3. For an app, or a plugin that keeps data: a section **Where your data is kept**, in one plain sentence, picked and worded as [storage.md](../helenite-apps/storage.md) says. An app for more than one person adds that everyone uses it on this Mac, and that it can't be opened from other devices yet.
+3. For an app, or a plugin that keeps data: a section **Where your data is kept**, in one plain sentence, picked and worded as [storage.md](../helenite-apps/storage.md) says. An app for more than one person adds that everyone uses it on this Mac, and that it can be put online to use from a phone. A Claude artifact says instead: "What you enter in the artifact is kept in the artifact, at claude.ai. The copy in Helenite is for looking and for asking for changes; ask your agent to bring the latest data over"
 4. What needs a key or an account, and what is not possible yet.
 
 Do not open it: the review in step 6 shows it. Run `note_render_check`, and look at each drawing with `view_screenshot` and `doc`, so the drawings are seen to draw.
@@ -152,6 +158,7 @@ Add them in the order below, so each blocker has an id before a task names it. "
 | One per screen in the design. It adds no migration | the scaffold, and the data it shows |
 | One per widget size in the design | the screen whose data it shows |
 | One per "create entry" control (an add button and its form) | its screen |
+| Claude artifact only: the artifact build and publish (`src/data-artifact/`, `npm run build:artifact`, publish, the address in `src/artifact-link.js`) | the screens |
 | Final check: design check, Back and Forward walk, screenshots in light and dark, `plugin_logs` empty | every other task |
 
 | Plugin task | Blocked by |
@@ -184,6 +191,7 @@ Build what the approved note draws, and do not ask its questions again:
 | Kind | Next |
 | --- | --- |
 | Project app | `helenite-app-frameworks` to scaffold it into `Apps/<Name>`, with `helenite-apps` for the manifest and api |
+| Claude artifact | The same, scaffolded with `--artifact`, then built, published and checked as `helenite-app-frameworks` says under "As a Claude artifact" |
 | Plugin | `helenite-plugin-creator`, with its brief and wizard already answered: build for just this user unless they said it is to be shared, in this project when it is tied to its notes and for all projects otherwise, and propose the settings yourself |
 | Theme | The theme guide, <https://github.com/0snug0/helenite-extras/blob/main/docs/dev/themes.md> (the project need not hold a copy) |
 | Launcher entry | `apps_add_entry` |
