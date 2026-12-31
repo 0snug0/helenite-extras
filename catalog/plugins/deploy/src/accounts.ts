@@ -2,7 +2,7 @@
 // every window while the plugin is on for all projects. Requests carry `{{secret:TOKEN}}`, which Helenite fills in.
 import { Plugin } from 'obsidian';
 import { ui } from 'helenite';
-import { API, DOMAIN_PERMISSIONS, PERMISSIONS, requestUrl, TOKEN_PAGE, type ApiRequest } from './cloudflare-token';
+import { API, PERMISSIONS, requestUrl, TOKEN_PAGE, type ApiRequest } from './cloudflare-token';
 import { ask } from './http';
 
 interface Stored { config?: Record<string, unknown> }
@@ -38,13 +38,11 @@ export const methods = {
 };
 
 function connect(el: HTMLElement, ctx: { accountId?: string; save(o: object): Promise<unknown> }): void {
-  const list = (title: string, items: string[]) => {
+  for (const { title, items } of PERMISSIONS) {
     el.createEl('p', { text: title });
     const ul = el.createEl('ul');
     for (const text of items) ul.createEl('li', { text });
-  };
-  list('Make an API token in Cloudflare with these permissions, for the one account you use:', PERMISSIONS);
-  list('For your own domain, also:', DOMAIN_PERMISSIONS);
+  }
   ui.button(el.createEl('p'), { text: 'Open Cloudflare’s token page', icon: 'arrow-up-right', onClick: () => void window.open(TOKEN_PAGE) });
   const token = ui.field(el, { label: 'Token', hint: 'Kept in your keychain. No project or agent can read it.', fill: true });
   const input = ui.textInput(token.control, { secret: true, onInput: () => token.setError(null) });

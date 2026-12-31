@@ -2,12 +2,14 @@
 import { ItemView, type App, type ViewStateResult, type WorkspaceLeaf } from 'obsidian';
 import { ui } from 'helenite';
 import type { Deploys, Secret } from '../deploys';
+import type { Look, Problem } from '../domains';
 import { parseState, VIEW_DEPLOY, type DeployState } from '../nav';
 import type { Online } from '../providers/types';
 import type { Databases } from '../db/databases';
 import { drawAgents } from './agents';
 import { drawCheck } from './check';
 import { drawDatabases } from './databases';
+import { DomainScreen } from './domain';
 import { FormScreen } from './form';
 import { drawMoveCheck } from './move-check';
 import { MoveForm } from './move-form';
@@ -37,6 +39,10 @@ export interface ViewHost {
   /** Asks for the new value, or whether to clear it. True when it was done. */
   changeSecret(o: Online, secret: Secret): Promise<boolean>;
   clearSecret(o: Online, secret: Secret): Promise<boolean>;
+  /** Asks once more before what is at an address is replaced. */
+  confirmReplace(o: Online, look: Look): Promise<boolean>;
+  /** Asks, then takes the address off. Gives why it could not, when a page in Cloudflare helps. */
+  removeDomain(o: Online): Promise<Problem | null>;
   refresh(): Promise<void>;
 }
 
@@ -51,6 +57,8 @@ export interface Screen {
   redraw(): void;
   /** Runs once per visit to a screen, and redraws when it is there. */
   load<T>(key: string, get: () => Promise<T>): Loaded<T>;
+  /** Whether this visit to the screen is still going on. */
+  here(): boolean;
   /** Forgets what `load` got, to ask again. */
   forget(key?: string): void;
 }
@@ -63,6 +71,8 @@ export class DeployView extends ItemView {
   private stale = new Map<string, Loaded<unknown>>();
   private form = new FormScreen();
   private moveForm = new MoveForm();
+  private domain = new DomainScreen();
+  private visit = 0;
   private watch: ReturnType<typeof ui.watchPane> | null = null;
   private body: HTMLElement | null = null;
   private scrolls = new Map<string, number>();
@@ -86,6 +96,8 @@ export class DeployView extends ItemView {
     const { folder } = this.state.screen === 'new' ? this.state : {};
     if (folder && this.host.deploys?.sources().some((x) => x.folder === folder)) this.form.choose(folder);
     if (this.state.screen === 'move' && this.state.move) this.moveForm.draft = { ...this.state.move };
+    this.visit++;
+    this.domain.stop();
     this.loaded.clear();
     this.stale.clear();
     result.history = true;
@@ -100,13 +112,15 @@ export class DeployView extends ItemView {
   }
   onResize(): void { this.watch?.refresh(); }
   async onClose(): Promise<void> {
+    this.visit++;
+    this.domain.stop();
     this.watch?.stop();
     this.watch = null;
   }
 
   /** Something changed in the plugin. A form being filled in is left alone. */
   changed(): void {
-    if (this.state.screen === 'online') this.draw();
+    if (this.state.screen === 'online' || (this.state.screen === 'domain' && !this.domain.typing)) this.draw();
   }
   /** The same for a database. `moving`: only how far a move is. */
   databaseChanged(moving: boolean): void {
@@ -125,6 +139,7 @@ export class DeployView extends ItemView {
     const app = 'app' in state ? (databases?.apps().find((a) => a.id === state.app)?.name ?? state.app) : '';
     switch (state.screen) {
       case 'secrets': return `${deploys?.state.get(state.id)?.source.name ?? 'App'}: secrets`;
+      case 'domain': return `${deploys?.state.get(state.id)?.source.name ?? 'App'}: your own domain`;
       case 'agents': return deploys?.providers.find((p) => p.id === state.provider)?.agents?.title ?? 'Agents';
       case 'new': return 'Put online';
       case 'move': return 'Move database';
@@ -189,7 +204,8 @@ export class DeployView extends ItemView {
 
     const body = (this.body = el.createDiv({ cls: 'deploy-body' }));
     if (!deploys || !databases) return void ui.errorState(body, this.host.broken, () => void this.host.refresh(), { variant: 'pane' });
-    const s: Screen = { host: this.host, deploys, databases, app: this.app, compact, go, forget, redraw: () => this.draw(), load: (k, g) => this.once(k, g) };
+    const { visit } = this;
+    const s: Screen = { here: () => this.visit === visit, host: this.host, deploys, databases, app: this.app, compact, go, forget, redraw: () => this.draw(), load: (k, g) => this.once(k, g) };
     if (state.screen === 'online') drawOnline(body, s);
     else if (state.screen === 'databases') drawDatabases(body, s);
     else if (state.screen === 'move') this.moveForm.draw(body, s);
@@ -199,6 +215,7 @@ export class DeployView extends ItemView {
     else if (state.screen === 'providers') drawProviders(body, s);
     else if (state.screen === 'agents') drawAgents(body, s, state.provider);
     else if (state.screen === 'secrets') drawSecrets(body, s, deploys.state.get(state.id));
+    else if (state.screen === 'domain') this.domain.draw(body, s, deploys.state.get(state.id), state.host);
     else if (state.screen === 'check') drawCheck(body, s, state.draft, () => (this.form = new FormScreen()));
     else this.form.draw(body, s);
     body.scrollTop = this.scrolls.get(screen) ?? 0;

@@ -117,6 +117,6 @@ export function cloudflare(services: Services): Provider {
       skill: { path: SKILL_PATH, text: skillText },
     },
   };
-  const ownWorker = cloudflareWorker({ id: self.id, name: self.name, install: self.install, signIn: self.signIn, script, pages: self.pages });
+  const ownWorker = cloudflareWorker({ id: self.id, name: self.name, install: self.install, signIn: self.signIn, script, pages: self.pages }, services);
   return self;
 }
