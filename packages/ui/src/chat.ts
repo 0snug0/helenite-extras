@@ -43,6 +43,29 @@ export interface ChatMessage {
   quote(text: string, onClick?: () => void): HTMLElement;
   /** One small line under the message that opens to show the work behind it, such as "Edited 3 files, ran 2 commands". */
   fold(o: ChatFoldOptions): ChatFold;
+  /** The row of reactions under the message. Each call replaces it; an empty list takes it away. */
+  reactions(list: readonly ChatReaction[]): void;
+  /** The line under the message that opens its thread, such as "2 replies". Each call replaces it; `null` takes it away. */
+  replies(o: ChatRepliesOptions | null): void;
+}
+
+export interface ChatReaction {
+  emoji: string;
+  /** How many gave it, beside the emoji. */
+  count?: number;
+  /** The reader gave it: outlined in the accent, and `aria-pressed`. */
+  mine?: boolean;
+  /** Who gave it or what a press does: its tooltip and accessible name, such as "The engineer has read it". */
+  label: string;
+  /** Gives it or takes it back. Without it the reaction is only shown. */
+  onClick?(): void;
+}
+
+export interface ChatRepliesOptions {
+  count: number;
+  /** Who replied last, as a small face before the count. */
+  face?: { text: string; color?: AvatarColor };
+  onClick(): void;
 }
 
 export interface ChatFold {
@@ -105,6 +128,7 @@ function list(el: HTMLElement, flat = false): Chat {
       const foot = make(col, "div", ["hel-chat-foot"]);
       if (!named && o.meta) make(foot, "span", ["hel-chat-meta"], o.meta);
       const actions = make(row, "div", ["hel-chat-actions"]);
+      const under = lines(col);
       return {
         el: row, head, body, foot, actions,
         quote(text, onClick) {
@@ -116,7 +140,13 @@ function list(el: HTMLElement, flat = false): Chat {
           col.insertBefore(q, body);
           return q;
         },
-        fold: (f) => fold(col, f),
+        fold(f) {
+          const made = fold(col, f);
+          under.last(made.el);
+          return made;
+        },
+        reactions: under.reactions,
+        replies: under.replies,
       };
     },
     system(text, o = {}) {
@@ -138,6 +168,66 @@ function list(el: HTMLElement, flat = false): Chat {
     },
     fold: (o) => fold(el, o),
   };
+}
+
+/** What stands last under a message: its reactions, then the way into its thread. A fold goes above both. */
+function lines(col: HTMLElement) {
+  let row: HTMLElement | null = null;
+  let thread: HTMLElement | null = null;
+  return {
+    last(el: HTMLElement): void {
+      const at = row ?? thread;
+      if (at) col.insertBefore(el, at);
+    },
+    reactions(list: readonly ChatReaction[]): void {
+      const active = col.ownerDocument.activeElement as HTMLElement | null;
+      const had = row?.contains(active) ? active!.dataset.emoji : undefined;
+      row?.remove();
+      row = null;
+      if (!list.length) return;
+      row = make(col, "div", ["hel-chat-reactions"]);
+      if (thread) col.insertBefore(row, thread);
+      for (const r of list) {
+        const el = reaction(row, r);
+        if (had === r.emoji) el.focus({ preventScroll: true });
+      }
+    },
+    replies(o: ChatRepliesOptions | null): void {
+      const had = !!thread && thread === col.ownerDocument.activeElement;
+      thread?.remove();
+      thread = null;
+      if (!o) return;
+      const el = make(col, "button", ["hel-chat-replies"]) as HTMLButtonElement;
+      thread = el;
+      el.type = "button";
+      if (o.face) {
+        const face = avatar(el, { ...o.face, size: "small" });
+        for (const a of ["role", "aria-label", "title"]) face.removeAttribute(a);
+        face.setAttribute("aria-hidden", "true");
+      }
+      make(el, "span", [], `${o.count} ${o.count === 1 ? "reply" : "replies"}`);
+      el.addEventListener("click", () => o.onClick());
+      if (had) el.focus({ preventScroll: true });
+    },
+  };
+}
+
+function reaction(row: HTMLElement, r: ChatReaction): HTMLElement {
+  const el = make(row, r.onClick ? "button" : "span", ["hel-chat-reaction"]);
+  if (r.mine) el.classList.add("is-mine");
+  el.dataset.emoji = r.emoji;
+  el.setAttribute("aria-label", r.label);
+  el.title = r.label;
+  make(el, "span", ["hel-chat-reaction-emoji"], r.emoji);
+  if (r.count !== undefined) make(el, "span", ["hel-chat-reaction-count"], String(r.count));
+  if (!r.onClick) {
+    el.setAttribute("role", "img");
+    return el;
+  }
+  (el as HTMLButtonElement).type = "button";
+  el.setAttribute("aria-pressed", String(!!r.mine));
+  el.addEventListener("click", () => r.onClick!());
+  return el;
 }
 
 /** The avatar beside a message: the name is written next to it, so a screen reader passes over it. */

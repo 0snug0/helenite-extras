@@ -69,7 +69,7 @@ export type { PickerOption, PickerGridOptions, PickerGridHandle } from "./picker
 export { chat } from "./chat";
 export { omnibox } from "./omnibox";
 export type { OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle } from "./omnibox";
-export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions } from "./chat";
+export type { Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions } from "./chat";
 export { thread, threadText } from "./thread";
 export type { ThreadOptions, Thread, ThreadEntry } from "./thread";
 export { codeBlock } from "./code-block";
