@@ -2714,24 +2714,26 @@ declare module 'helenite/internal/ui/src/floating-resize' {
   }
   /** The panel's size when the caller kept none, and the smallest it is dragged to. */
   export const FLOATING_PANEL_SIZE: FloatingSize;
+  /** The sides and corners a panel is pulled by, as on a map: `n` is its top, `w` its left. */
+  export const FLOATING_SIDES: readonly ["n", "s", "e", "w", "ne", "nw", "se", "sw"];
+  export type FloatingSide = (typeof FLOATING_SIDES)[number];
   export interface FloatingResizeOptions {
       panel: HTMLElement;
       /** The element the panel floats in: it caps the size. */
       within: HTMLElement;
       /** `null`, for one that hangs from its top: CSS sizes it, by what is in it. */
       size: FloatingSize | null;
-      /** The panel hangs from its top: its far bottom corner always stays, and its default is no size of its own. */
+      /** The panel hangs from its top: its default is no size of its own. */
       hangs?: boolean;
-      /** Where the panel stands: away from the middle, its far bottom corner stays while the near one is dragged. */
+      /** Where the panel stands: it is put so that the sides not pulled stay. */
       move: FloatingMove;
-      /** The middle of the tab, px from the area's left side. */
-      middle?: () => number;
       /** `null`: its default again, when that is no size of its own. */
       onResize: ((size: FloatingSize | null) => void) | undefined;
   }
   /**
-   * The handle at the panel's top start corner: drag it, use the arrow keys, or double-click for the default size. CSS
-   * keeps the panel inside its area whatever size is asked for, and hides the handle where the panel fills the width.
+   * Lets every side and corner of the panel be pulled, moving only what is pulled; a double click gives the default size
+   * in the default place. The zones are in a frame beside the panel, which clips what is outside it; CSS anchors the frame
+   * to the panel and hides it where the panel fills the width. The top start corner is also a button for the arrow keys.
    */
   export function floatingResize(o: FloatingResizeOptions): void;
 }
@@ -2748,12 +2750,10 @@ declare module 'helenite/internal/ui/src/floating-move' {
       below?: number;
   }
   export interface FloatingMove {
-      /** The panel is away from its place above the tab. */
-      moved(): boolean;
-      /** Puts the panel's left side at `left` px in its area, at the height it has. */
-      left(left: number): void;
       /** Puts the panel's top left corner there in its area. */
       place(left: number, top: number): void;
+      /** The lowest the panel's bottom goes in its area, px. */
+      floor(): number;
       /** Lifts a panel that hangs from its top as far as it needs to end inside its area; it comes down again once it can. */
       fit(): void;
       /** Gives up a drag under way. */
@@ -2817,7 +2817,7 @@ declare module 'helenite/internal/ui/src/floating-box' {
   }
   /**
    * A box that floats over `parent` without blocking it, for something the user writes while looking at the page. It opens
-   * in the middle, is dragged by its top line and resized by its top corner, and its minus puts it away as a small tab on
+   * in the middle, is dragged by its top line and resized by any side or corner, and its minus puts it away as a small tab on
    * the bottom edge, beside the one of a `floatingButton` on the same parent. In a narrow parent it fills it.
    */
   export function floatingBox(parent: HTMLElement, o: FloatingBoxOptions): FloatingBoxHandle;
