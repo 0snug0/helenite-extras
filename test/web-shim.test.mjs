@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { followLinks, framed, webApi } from "../packages/create-helenite/templates/web/src/web/web.js";
+import { joinShim, staleFiles } from "../scripts/web-shim.mjs";
 
 const note = (path, frontmatter = {}, text = `# ${path}\n`) => ({ path, text, frontmatter, mtime: 1000, version: "0123456789abcdef" });
 const DATA = { version: 1, notes: [note("Books/b.md", { status: "done" }), note("Books/a.md", { status: "reading" }), note("Books/old/c.md", { status: "done" }), note("Films/d.md")] };
@@ -159,4 +160,9 @@ test("no page around it: a window of its own, an embedded site, and a frame nobo
 	assert.equal(await framed(own.win, ""), null);
 	assert.equal(await framed({ ...fakeWin(), parent: {}, origin: "https://example.com" }, ""), null);
 	assert.equal(await framed(sealed().win, "", { wait: 5 }), null);
+});
+
+test("web.js and its copy are what the parts in web-shim/ give", () => {
+	assert.deepEqual(staleFiles(), [], "run node scripts/web-shim.mjs");
+	assert.throws(() => joinShim((part) => (part === "menu" ? "export function framed() {}" : part === "frame" ? "export function framed() {}" : "")), /both declare framed/);
 });
