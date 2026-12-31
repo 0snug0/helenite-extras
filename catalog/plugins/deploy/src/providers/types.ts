@@ -1,6 +1,7 @@
 // What the plugin needs of a provider. Each one is a file in this folder; the view and the order of work are shared. A
 // provider is whole (Firebase, Cloudflare), or joined in pair.ts from a data provider and a page host (parts.ts).
 import type { Files, Kind, Source } from '../pack';
+import type { Hosted } from '../db/host';
 import type { Marks, OnlineNotes } from '../sync';
 import type { WorkerDomain } from './worker-domain';
 
@@ -168,6 +169,32 @@ export interface Agents {
   skill: { path: string; text(online: Online[], listFile: string): string };
 }
 
+/** A limit of the provider's free plan for a day (UTC). The whole account shares it. */
+export interface Limit {
+  id: string;
+  /** "Rows written", and in front of a bar in the list "Row writes". */
+  title: string;
+  label: string;
+  free: number;
+}
+/** What one thing in the account used of a limit. `part` tells whose it is, and is empty when no app's can be told. */
+export interface Used {
+  limit: string;
+  part: string;
+  name: string;
+  used: number;
+}
+/** How a provider tells what an account used today. */
+export interface DayUse {
+  /** What the plan that sets the limits is called. */
+  plan: string;
+  limits: Limit[];
+  /** `account`: the record's `project`. Only reads. */
+  read(account: string, day: string): Promise<Used[]>;
+  /** What in the account is this app's. */
+  parts(record: Online, databases: Hosted[]): string[];
+}
+
 export interface Provider {
   id: string;
   name: string;
@@ -212,6 +239,8 @@ export interface Provider {
   domain?(record: Online): Promise<WorkerDomain>;
   /** Opens an app that takes part in Sign-in as a stranger, and notes in the record what came of it. */
   door?(record: Online): Promise<void>;
+  /** What the account used of the free limits today. Absent: it cannot be told. */
+  usage?: DayUse;
   /** What stays after Remove, that only the user can delete. */
   leaves(record: Online): string[];
   /** Where that is, when it is not the provider's own name. */

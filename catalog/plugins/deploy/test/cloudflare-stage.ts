@@ -49,6 +49,9 @@ export const t = {} as {
   /** What a Worker of the user's own answers a stranger on a path of its own: a status, or no answer. One a time from a list. */
   door: number | string | (number | string)[];
   signIn: ReturnType<typeof signInStore>;
+  /** What Cloudflare's statistics answer, by account; and each request to them. */
+  statistics: Record<string, { databases: unknown[]; workers: unknown[] }> | string;
+  asked: { headers: Record<string, string>; body: any }[];
 };
 let file: string;
 const env = { ...process.env };
@@ -148,7 +151,7 @@ beforeEach(() => {
   file = path.join(t.root, '.cloud.json');
   fs.writeFileSync(file, JSON.stringify({ email: 'Sam@x.example', accounts: [{ id: ACCOUNT, name: 'Rivera' }], calls: [], workers: {}, domains: {} }));
   Object.assign(process.env, { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, FAKE_CLOUDFLARE: file, CLOUDFLARE_API_TOKEN: 'someone-elses' });
-  Object.assign(t, { dbs: new Map(), apps: new Map(), pins: [], team: TEAM, subdomain: 'rivera', records: {}, zones: [{ id: ZONE, name: 'rivera.example', status: 'active' }], routes: [], edge: {}, tokens: [{ id: 't1', label: 'Cloudflare', identity: ACCOUNT }], hook: null, stranger: 'access', door: 401, signIn: signInStore(), calls: () => cloud().calls });
+  Object.assign(t, { dbs: new Map(), apps: new Map(), pins: [], team: TEAM, subdomain: 'rivera', records: {}, zones: [{ id: ZONE, name: 'rivera.example', status: 'active' }], routes: [], edge: {}, tokens: [{ id: 't1', label: 'Cloudflare', identity: ACCOUNT }], hook: null, stranger: 'access', door: 401, statistics: {}, asked: [], signIn: signInStore(), calls: () => cloud().calls });
   t.services = {
     sleep: async () => {},
     accounts: {
@@ -164,6 +167,14 @@ beforeEach(() => {
           },
         }, args as any);
       },
+    },
+    post: async (url, headers, body: any) => {
+      if (url !== 'https://api.cloudflare.com/client/v4/graphql' || !String(body.query).startsWith('query ')) throw new Error(`unexpected ${url}`);
+      t.asked.push({ headers, body });
+      if (typeof t.statistics === 'string') throw new Error(t.statistics);
+      if (headers.authorization !== 'Bearer WRANGLERS-SIGN-IN') return { status: 400, text: '{"success":false}' };
+      const found = t.statistics[body.variables.account];
+      return { status: 200, text: JSON.stringify(found ? { data: { viewer: { accounts: [found] } }, errors: null } : { data: null, errors: [{ message: 'Account not found', extensions: { code: 'authz' } }] }) };
     },
     // What the edge answers someone with no sign-in.
     ask: async (url) => {
