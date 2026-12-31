@@ -1,7 +1,7 @@
 // The web shim (create-helenite templates/web) over `data.json`, the read-only note copy of a hosted vault app.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { webApi } from "../packages/create-helenite/templates/web/src/web/web.js";
+import { followLinks, framed, webApi } from "../packages/create-helenite/templates/web/src/web/web.js";
 
 const note = (path, frontmatter = {}, text = `# ${path}\n`) => ({ path, text, frontmatter, mtime: 1000, version: "0123456789abcdef" });
 const DATA = { version: 1, notes: [note("Books/b.md", { status: "done" }), note("Books/a.md", { status: "reading" }), note("Books/old/c.md", { status: "done" }), note("Films/d.md")] };
@@ -78,4 +78,85 @@ test("settings come from the config; net and secrets are refused", async () => {
 	assert.equal(a.settings.folder, "Books");
 	await assert.rejects(() => a.net.fetch("https://example.com"), /not available/);
 	assert.deepEqual(await a.secrets.status(), {});
+});
+
+/** A sealed frame's window: an opaque origin, no storage and no history, and a page around it that answers. */
+function sealed({ init, answer } = {}) {
+	const sent = [];
+	const heard = {};
+	const parent = { postMessage(m) { sent.push(m); if (m.type === "hello" && init) say({ type: "init", ...init }); if (m.type === "call" && answer) say({ type: "result", id: m.id, ...answer(m) }); } };
+	const win = {
+		parent, origin: "null", sent, setTimeout, clearTimeout,
+		location: { pathname: "/reading/_relay/f/t/", search: "", href: "https://eric.example/reading/_relay/f/t/", host: "eric.example" },
+		get localStorage() { throw new Error("SecurityError"); },
+		get history() { throw new Error("SecurityError"); },
+		document: { title: "Reading", addEventListener(type, cb) { heard[`doc:${type}`] = cb; }, getElementById: () => null },
+		addEventListener(type, cb) { heard[type] = cb; },
+	};
+	const say = (m, source = parent) => heard.message({ source, data: { helenite: 1, ...m } });
+	return { win, sent, say, click: (href, more = {}) => {
+		let prevented = false;
+		heard["doc:click"]({ type: "click", preventDefault() { prevented = true; }, target: { closest: () => ({ getAttribute: () => href, target: "" }) }, ...more });
+		return prevented;
+	} };
+}
+const INIT = { base: "https://eric.example/reading/", path: "guides/start/?q=1#two" };
+const PAGES = { id: "s", pages: [{ page: "index" }, { page: "guides/start" }] };
+
+test("in a sealed frame the route is the page's, and moves by message", async () => {
+	const { win, sent, say } = sealed({ init: INIT });
+	const page = await framed(win, "guides/start/");
+	assert.deepEqual(sent[0], { helenite: 1, type: "hello", path: "guides/start/", title: "Reading" });
+	const { view } = webApi({ win, config: PAGES, base: "/reading/_relay/f/t/", page });
+	assert.deepEqual(view.params, { q: "1", page: "guides/start", at: "two" });
+	assert.equal(view.url({ page: "guides/start" }), "/reading/guides/start/");
+	view.page({ page: "index", tab: "a" });
+	assert.deepEqual(sent.at(-1), { helenite: 1, type: "route", path: "?tab=a", replace: false });
+	const seen = [];
+	const stop = view.onNavigate((r) => seen.push(r));
+	say({ type: "navigate", path: "guides/start/" });
+	say({ type: "navigate", path: "" }, {}); // not from the page around it
+	assert.deepEqual(seen, [{ page: "guides/start" }]);
+	stop();
+	say({ type: "navigate", path: "" });
+	assert.equal(seen.length, 1);
+});
+
+test("in a sealed frame store, copy and links go through the page", async () => {
+	const { win, sent } = sealed({ init: INIT, answer: (m) => (m.method === "store.get" ? { ok: true, value: { n: 1 } } : m.method === "copy" ? { ok: false, error: { code: "denied", message: "No." } } : { ok: true }) });
+	const page = await framed(win, "");
+	const a = webApi({ win, config: { ...PAGES, apps: { docs: "docs/" } }, base: "/reading/_relay/f/t/", page });
+	assert.deepEqual(await a.store.get("list"), { n: 1 });
+	await a.store.set("list", [1]);
+	assert.deepEqual(sent.at(-1), { helenite: 1, type: "call", id: 2, method: "store.set", args: ["list", [1]] });
+	await assert.rejects(() => a.ui.copy("x"), { code: "denied" });
+	a.workspace.openUrl("https://example.com");
+	assert.deepEqual(sent.at(-1), { helenite: 1, type: "open", url: "https://example.com" });
+	a.workspace.openApp("docs", { params: { page: "start" } });
+	assert.deepEqual(sent.at(-1), { helenite: 1, type: "app", path: "docs/start/" });
+});
+
+test("plain links in a sealed frame open in the page around it", async () => {
+	const { win, sent, click } = sealed({ init: INIT });
+	followLinks(win, "/reading/_relay/f/t/", PAGES, await framed(win, ""));
+	const last = () => { const { helenite, ...m } = sent.at(-1); return m; };
+	assert.equal(click("guides/start/#b"), true);
+	assert.deepEqual(last(), { type: "load", path: "guides/start/#b" });
+	click("/guides/start");
+	assert.deepEqual(last(), { type: "load", path: "guides/start" });
+	click("guides/start/", { metaKey: true });
+	assert.deepEqual(last(), { type: "open", url: "https://eric.example/reading/guides/start/" });
+	click("https://example.com/x");
+	assert.deepEqual(last(), { type: "open", url: "https://example.com/x" });
+	const before = sent.length;
+	assert.equal(click("guides/start/", { defaultPrevented: true }), false);
+	assert.equal(sent.length, before);
+});
+
+test("no page around it: a window of its own, an embedded site, and a frame nobody answers", async () => {
+	const own = sealed();
+	own.win.parent = own.win;
+	assert.equal(await framed(own.win, ""), null);
+	assert.equal(await framed({ ...fakeWin(), parent: {}, origin: "https://example.com" }, ""), null);
+	assert.equal(await framed(sealed().win, "", { wait: 5 }), null);
 });
