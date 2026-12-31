@@ -1,0 +1,5 @@
+/* A wide diagram keeps its size and scrolls. */
+.diagrams-block { overflow-x: auto; margin-block: var(--size-4-3); }
+.diagrams-block > svg { display: block; margin-inline: auto; max-width: none; }
+/* Live Preview draws blocks in the editor's font. */
+.block-language-mermaid { font-family: var(--font-interface); }
