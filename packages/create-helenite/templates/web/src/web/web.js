@@ -3,6 +3,10 @@
 // read-only copy from `data.json` beside this file, when the page is published with one (a hosted vault app); without it
 // there are no notes. scripts/build-web.mjs draws each page with it at build time; in the browser it mounts the app live over
 // the drawn page. create-helenite copies it into app-docs and app-site projects; it is not part of the vault app.
+//
+// At a Helenite address the app runs in a sealed frame: an opaque origin, with no storage and no address of its own. The
+// page around it keeps both, and the shim asks it by message (`framed` below). The messages are written down in Helenite's
+// packages/relay-protocol/README.md, "The app's frame". Everywhere else the shim uses the browser itself.
 
 /** A page's address under the site's root: "index" is "", "guides/start" is "guides/start/". */
 export const pathOfPage = (page) => (page === "index" ? "" : `${page.replace(/\/index$/, "")}/`);
@@ -89,32 +93,104 @@ function notesApi(win, base) {
 	};
 }
 
+/** How long a sealed frame waits for the page around it before it runs without one. */
+const FRAME_WAIT_MS = 4000;
+
+/**
+ * The page around a sealed frame, or null when there is none: the window is not framed, has an origin of its own (a site
+ * someone embeds), or nobody answers. `doc` is this document's path under the app's root; the answer carries the app's
+ * public address (`base`) and the path in the address bar (`path`, with query and hash).
+ */
+export function framed(win, doc, { wait = FRAME_WAIT_MS } = {}) {
+	if (win.parent === win || win.origin !== "null") return Promise.resolve(null);
+	const calls = new Map();
+	const moved = new Set();
+	let next = 1;
+	const send = (message) => win.parent.postMessage({ helenite: 1, ...message }, "*");
+	const page = {
+		base: "",
+		/** The path in the address bar now, under the app's root. */
+		path: "",
+		/** `route` (the app moved), `load` (open another path of the app afresh), `app` and `open`. */
+		send,
+		route(path, replace) { page.path = path; send({ type: "route", path, replace }); },
+		/** A call the page answers: `store.get`, `copy`. */
+		call: (method, ...args) => new Promise((ok, fail) => { calls.set(next, { ok, fail }); send({ type: "call", id: next++, method, args }); }),
+		onMove(cb) { moved.add(cb); return () => moved.delete(cb); },
+	};
+	return new Promise((resolve) => {
+		const timer = win.setTimeout(() => resolve(null), wait);
+		win.addEventListener("message", (e) => {
+			const m = e.data;
+			if (e.source !== win.parent || m?.helenite !== 1) return;
+			if (m.type === "init") {
+				win.clearTimeout(timer);
+				resolve(Object.assign(page, { base: m.base, path: m.path }));
+			} else if (m.type === "result") {
+				const call = calls.get(m.id);
+				calls.delete(m.id);
+				if (m.ok) call?.ok(m.value);
+				else call?.fail(Object.assign(new Error(m.error?.message ?? "This did not work."), { code: m.error?.code ?? "unavailable" }));
+			} else if (m.type === "navigate") {
+				page.path = m.path;
+				for (const cb of moved) cb();
+			}
+		});
+		send({ type: "hello", path: doc, title: win.document.title });
+	});
+}
+
+/** Where the app is and how it moves: the browser's address bar, or the page around a sealed frame. */
+function placeOf(win, base, page) {
+	if (!page) {
+		return {
+			root: base,
+			here: () => win.location,
+			go: (url, replace) => win.history[replace ? "replaceState" : "pushState"](null, "", url),
+			onMove(cb) { win.addEventListener("popstate", cb); return () => win.removeEventListener("popstate", cb); },
+		};
+	}
+	const root = new URL(page.base).pathname;
+	return {
+		root,
+		here: () => new URL(page.path, page.base),
+		go(url, replace) {
+			const to = new URL(url, page.base);
+			page.route(`${to.pathname.slice(root.length)}${to.search}${to.hash}`, replace);
+		},
+		onMove: page.onMove,
+	};
+}
+
 /**
  * The capability api a web page gives the app. `config` is `{ id, pages: [{ page }], settings?, apps? }` (no pages for a
  * vault app, which names its own; `apps` maps a Helenite app's id to its address under the site's root, for `openApp`); `base` the site root's path ("/" or "/docs/"); `icons(names)` answers the kit's icon
- * requests (Lucide shapes by name).
+ * requests (Lucide shapes by name); `page` the page around a sealed frame (`framed`), when there is one.
  */
-export function webApi({ win = window, config, base = "/", icons = async () => ({}) }) {
+export function webApi({ win = window, config, base = "/", icons = async () => ({}), page: around = null }) {
 	const doc = win.document;
+	const place = placeOf(win, base, around);
+	const { root } = place;
 	// An address typed by hand may not decode ("%ZZ"); it is then taken as it is.
 	const decoded = (s) => { try { return decodeURI(s); } catch { return s; } };
 	const pageOfPath = (pathname) => {
-		const rel = decoded(pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\/+/, "")).replace(/index\.html$/, "");
+		const rel = decoded(pathname.startsWith(root) ? pathname.slice(root.length) : pathname.replace(/^\/+/, "")).replace(/index\.html$/, "");
 		const found = config.pages.find((p) => pathOfPage(p.page) === rel || pathOfPage(p.page) === `${rel}/`);
 		return found ? found.page : rel.replace(/\/+$/, "") || (config.pages.length ? "index" : undefined);
 	};
 	const routeOf = () => {
-		const params = Object.fromEntries(new URLSearchParams(win.location.search));
-		const page = pageOfPath(win.location.pathname);
+		const { pathname, search, hash } = place.here();
+		const params = Object.fromEntries(new URLSearchParams(search));
+		const page = pageOfPath(pathname);
 		// A section in the address ("/features/#run") is the route's `at`.
-		const at = decoded((win.location.hash ?? "").slice(1));
+		const at = decoded((hash ?? "").slice(1));
 		const route = at && !params.at ? { ...params, at } : params;
 		return page ? { ...route, page } : route;
 	};
 	const urlOf = (params) => {
 		const { page, ...rest } = params ?? {};
 		const query = new URLSearchParams(Object.entries(rest).filter(([, v]) => v !== undefined && v !== null).map(([k, v]) => [k, String(v)])).toString();
-		return `${base}${pathOfPage(typeof page === "string" && page ? page : "index")}${query ? `?${query}` : ""}`;
+		return `${root}${pathOfPage(typeof page === "string" && page ? page : "index")}${query ? `?${query}` : ""}`;
 	};
 	const key = (k) => `helenite:${config.id}:${k}`;
 	let menuOpen = null;
@@ -132,28 +208,33 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 			web: true,
 			page(params, { replace = false } = {}) {
 				const url = urlOf(params);
-				if (url === `${win.location.pathname}${win.location.search}` && !replace) return;
-				win.history[replace ? "replaceState" : "pushState"](null, "", url);
+				const { pathname, search } = place.here();
+				if (url === `${pathname}${search}` && !replace) return;
+				place.go(url, replace);
 			},
-			onNavigate(cb) {
-				const on = () => cb(routeOf());
-				win.addEventListener("popstate", on);
-				return () => win.removeEventListener("popstate", on);
-			},
+			onNavigate: (cb) => place.onMove(() => cb(routeOf())),
 			onPlacement: () => () => {},
 		},
 		workspace: {
-			openUrl: (url) => { win.open(url, "_blank", "noopener"); },
+			openUrl: (url) => { if (around) around.send({ type: "open", url: String(url) }); else win.open(url, "_blank", "noopener"); },
 			openApp: (id, { params } = {}) => {
 				const to = config.apps?.[id];
 				if (typeof to !== "string") return;
 				const { page, ...rest } = params ?? {};
 				const query = new URLSearchParams(rest).toString();
-				win.location.assign(`${base}${to}${page ? pathOfPage(page) : ""}${query ? `?${query}` : ""}`);
+				const path = `${to}${page ? pathOfPage(page) : ""}${query ? `?${query}` : ""}`;
+				// At a Helenite address the other app is this one's neighbour, not a folder of it.
+				if (around) around.send({ type: "app", path });
+				else win.location.assign(`${base}${path}`);
 			},
 			openNote: () => {},
 		},
-		store: {
+		store: around ? {
+			get: (k) => around.call("store.get", String(k)),
+			set: async (k, v) => { await around.call("store.set", String(k), v); },
+			delete: async (k) => { await around.call("store.delete", String(k)); },
+			all: () => around.call("store.all"),
+		} : {
 			get: async (k) => { const v = win.localStorage.getItem(key(k)); return v === null ? undefined : JSON.parse(v); },
 			set: async (k, v) => { win.localStorage.setItem(key(k), JSON.stringify(v)); },
 			delete: async (k) => { win.localStorage.removeItem(key(k)); },
@@ -162,7 +243,7 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 		ui: {
 			icons,
 			modal: async () => ({ action: null, values: {} }),
-			copy: (text) => win.navigator.clipboard.writeText(text),
+			copy: (text) => (around ? around.call("copy", String(text)) : win.navigator.clipboard.writeText(text)),
 			notice(text) {
 				const el = doc.createElement("div");
 				el.className = "web-notice";
@@ -214,6 +295,41 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 	};
 }
 
+/**
+ * Plain links in a sealed frame. The frame cannot open a tab or move the address bar, so the page around it does: a link
+ * to this app opens there, any other in a new tab. Links the app handles itself (`preventDefault`) are left to it.
+ */
+export function followLinks(win, base, config, page) {
+	const doc = win.document;
+	const follow = (e) => {
+		const a = e.target?.closest?.("a[href]");
+		if (!a || e.defaultPrevented || (e.type === "auxclick" && e.button !== 1)) return;
+		const href = a.getAttribute("href");
+		const url = new URL(href, win.location.href);
+		if (href.startsWith("#")) {
+			// Its own section: scroll there, and keep it in the address.
+			const to = doc.getElementById(decodeURIComponent(href.slice(1)));
+			if (!to) return;
+			e.preventDefault();
+			to.scrollIntoView();
+			page.route(`${page.path.split("#")[0]}${href}`, true);
+			return;
+		}
+		e.preventDefault();
+		const newTab = e.type === "auxclick" || e.metaKey || e.ctrlKey || e.shiftKey || (a.target && a.target !== "_self");
+		const rest = `${url.search}${url.hash}`;
+		const own = config.pages.some((p) => `/${pathOfPage(p.page)}` === (url.pathname.endsWith("/") ? url.pathname : `${url.pathname}/`));
+		let path = null;
+		if (url.host === win.location.host && url.pathname.startsWith(base)) path = `${url.pathname.slice(base.length)}${rest}`;
+		else if (href.startsWith("/") && !href.startsWith("//") && own) path = `${url.pathname.slice(1)}${rest}`;
+		if (path === null) page.send({ type: "open", url: url.href });
+		else if (newTab) page.send({ type: "open", url: new URL(path, page.base).href });
+		else page.send({ type: "load", path });
+	};
+	doc.addEventListener("click", follow);
+	doc.addEventListener("auxclick", follow);
+}
+
 /** In the browser: reads the page's config, then mounts view.js live in place of the drawn page. */
 async function start() {
 	const data = document.getElementById("helenite-web");
@@ -224,7 +340,9 @@ async function start() {
 	const shapes = config.icons ?? {};
 	const icons = async (names) => Object.fromEntries(names.filter((n) => shapes[n]).map((n) => [n, shapes[n]]));
 	const { default: mount } = await import(new URL(config.entry ?? "view.js", import.meta.url).href);
-	const api = webApi({ config, base, icons });
+	const page = await framed(window, `${location.pathname.slice(base.length)}${location.search}${location.hash}`);
+	const api = webApi({ config, base, icons, page });
+	if (page) followLinks(window, base, config, page);
 	root.replaceChildren();
 	mount(root, api);
 }
