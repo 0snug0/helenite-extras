@@ -1,0 +1,21 @@
+/* The arrow sits in the note's own margin, so the text never moves. */
+.markdown-preview-sizer > * > :is(h1, h2, h3, h4, h5, h6):has(> .fold-headings-arrow), .cm-line.fold-headings-line { position: relative; }
+/* hel-ignore restyle: as tall as one line of its heading, whatever the level, and narrow enough for the margin of a narrow pane */
+.fold-headings-arrow.hel-button { position: absolute; inset-inline-end: calc(100% + var(--size-2-1)); top: 0; width: var(--size-4-6); min-width: 0; height: 1lh; padding: 0; font-size: inherit; line-height: inherit; opacity: 0; }
+.fold-headings-arrow svg { width: var(--icon-s); height: var(--icon-s); }
+:is(h1, h2, h3, h4, h5, h6):hover > .fold-headings-arrow, .fold-headings-line:hover .fold-headings-arrow, .fold-headings-folded .fold-headings-arrow, .fold-headings-arrow:focus-visible { opacity: 1; }
+/* The editor's lines have a little padding of their own. */
+.fold-headings-place > .fold-headings-arrow.hel-button { inset-inline-end: calc(100% - var(--size-4-1)); }
+/* Takes no room, so it never wraps to a line of its own. */
+.fold-headings-dots, .markdown-preview-view .fold-headings-folded::after { display: inline-block; width: 0; text-indent: var(--size-4-1); white-space: nowrap; color: var(--text-faint); }
+.markdown-preview-view .fold-headings-folded::after { content: "…"; }
+.fold-headings-dots { cursor: var(--cursor); }
+
+/* Out of sight, yet laid out: Find in note finds the text, and a drawing in it is drawn at its real width. */
+@media screen {
+  .markdown-preview-sizer > .fold-headings-hidden { position: absolute; inset-inline: 0; height: 0; margin: 0; overflow: hidden; }
+}
+@media print {
+  .fold-headings-arrow.hel-button { display: none; }
+  .markdown-preview-view .fold-headings-folded::after { content: none; }
+}
