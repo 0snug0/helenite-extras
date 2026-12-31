@@ -530,6 +530,11 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-chat-quote` | A one-line quote of what the message answers, above the bubble; a click goes to it. |
 | `hel-chat-bubble` | The message's text. |
 | `hel-chat-foot` | A status under the bubble. |
+| `hel-chat-reactions` | The row of reactions under a message. |
+| `hel-chat-reaction` | One reaction, a button when it can be pressed; `is-mine` is the reader's own, outlined in the accent. Holds `hel-chat-reaction-emoji` and `hel-chat-reaction-count`. |
+| `hel-chat-reaction-emoji` | The emoji. |
+| `hel-chat-reaction-count` | How many gave it. |
+| `hel-chat-replies` | The last line under a message, which opens its thread: a small face and the number of replies. |
 | `hel-chat-actions` | Icon buttons that show on hover or focus. |
 | `hel-chat-system` | A centred muted line; `is-warning` adds the `hel-chat-system-icon` and the warning colour. `hel-chat-system-text` holds the words. |
 | `hel-chat-system-icon` | The warning icon of an `is-warning` system line. |

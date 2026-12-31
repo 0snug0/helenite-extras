@@ -666,12 +666,16 @@ const room = ui.chat(el, { look: 'flat' });        // more than two people talk
 const built = room.message({ author: 'Marcus', role: 'Engineer', face: { text: 'Marcus', color: 'blue' }, meta: '9:31 AM' });
 ui.threadText(built.body, 'The map works, the list is next.');
 built.fold({ summary: 'Edited 3 files, ran 2 commands · 6m' }).body.system('Edited map.ts');
+built.reactions([{ emoji: '👍', count: 1, mine: true, label: 'You', onClick: takeBack }]);
+built.replies({ count: 2, face: { text: 'Marcus', color: 'blue' }, onClick: openThread });
 room.message({ side: 'end', author: 'You', face: { text: 'You' }, meta: '9:40 AM' });
 ```
 
 A conversation drawn as chat, for talk between the user and agents. `message()` adds a bubble: `side: 'end'` is the reader's own (right, accent tint, no name), the default `start` side has an avatar (`icon`, a Lucide name) and `author` and `meta` above the bubble. `grouped` continues the message above by the same author with no avatar or name. Draw the text into `body`, a status under it into `foot`, chips into `head`, and icon buttons (with tooltips) into `actions`, which show on hover or focus. `quote(text, onClick)` puts a one-line quote of what the message answers above the bubble. `system(text)` is a centred muted line; `tone: 'warning'` adds a warning icon and colour. `divider(text)` is a rule with text in the middle. `fold({ summary, more })` is a centred row whose button opens `body`, a chat of its own. Like `ui.thread` it does not update itself: empty it and redraw.
 
 `look: 'flat'` is for a talk of more than two, where left and right no longer say who: every message runs across the whole width on the start side with a face, a name and a time, the reader's own too (`author: 'You'`), and its actions lie over its top edge. Give the list no side padding: the messages bring their own, so the hover reaches both edges. `face: { text, color }` draws the author's initials as the avatar in either look, and `role` is small beside the name; leave it out where the name says it already. A message's own `fold({ summary })` is one small line under it for the work behind it.
+
+`reactions([{ emoji, count, mine, label, onClick }])` is a row under the message, in either look: `mine` outlines the reader's own, `label` is its tooltip, and one without `onClick` is only shown. `replies({ count, face, onClick })` is the message's last line, such as "2 replies", which opens its thread. Each call replaces what was there; `[]` and `null` take it away. Emoji are for reactions only: buttons stay icons.
 
 ### ui.floatingButton
 

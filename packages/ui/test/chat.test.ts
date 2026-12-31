@@ -107,6 +107,43 @@ describe("chat", () => {
     expect(f.body.el.hidden).toBe(false);
   });
 
+  it("reactions: one that can be pressed is a button, one that is only shown is not, and each call replaces the row", () => {
+    const m = chat(host(), { look: "flat" }).message({ author: "Engineer" });
+    let pressed = 0;
+    const draw = (mine: boolean) => m.reactions([
+      { emoji: "👍", count: 1, mine, label: "You", onClick: () => { pressed++; draw(!mine); } },
+      { emoji: "👀", label: "The engineer has read it" },
+    ]);
+    draw(true);
+    const row = () => [...m.el.querySelectorAll<HTMLElement>(".hel-chat-reactions > *")];
+    expect(row().map((e) => [e.tagName, e.textContent, e.title])).toEqual([["BUTTON", "👍1", "You"], ["SPAN", "👀", "The engineer has read it"]]);
+    expect(row()[0]!.getAttribute("aria-pressed")).toBe("true");
+    row()[0]!.focus();
+    row()[0]!.click();
+    expect(pressed).toBe(1);
+    expect(row()[0]!.getAttribute("aria-pressed")).toBe("false");
+    expect(document.activeElement).toBe(row()[0]); // drawn again, the focus stays
+    m.reactions([]);
+    expect(m.el.querySelector(".hel-chat-reactions")).toBeNull();
+  });
+
+  it("replies: the last line, under the work and the reactions, whichever came first", () => {
+    const m = chat(host(), { look: "flat" }).message({ author: "Designer" });
+    let opened = 0;
+    m.replies({ count: 1, onClick: () => {} });
+    m.replies({ count: 2, face: { text: "Designer", color: "purple" }, onClick: () => opened++ });
+    m.reactions([{ emoji: "🎉", label: "You" }]);
+    m.fold({ summary: "Edited 3 files" });
+    const under = [...m.body.parentElement!.children].slice(-3).map((e) => e.classList[0]);
+    expect(under).toEqual(["hel-chat-fold", "hel-chat-reactions", "hel-chat-replies"]);
+    const line = m.el.querySelector<HTMLButtonElement>(".hel-chat-replies")!;
+    expect(line.textContent).toBe("D2 replies");
+    line.click();
+    expect(opened).toBe(1);
+    m.replies(null);
+    expect(m.el.querySelector(".hel-chat-replies")).toBeNull();
+  });
+
   it("is styled from tokens only", () => {
     const rules = css.split("\n").filter((l) => /^\.hel-chat|^button\.hel-chat|^@(container|media).*hel-chat/.test(l));
     expect(rules.length).toBeGreaterThan(10);

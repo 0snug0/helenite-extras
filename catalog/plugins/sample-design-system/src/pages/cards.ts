@@ -86,6 +86,7 @@ export function drawCards(el: HTMLElement): () => void {
   const built = room.message({ author: 'Marcus', role: 'Engineer', face: { text: 'Marcus', color: 'blue' }, meta: '9:31 AM' });
   ui.threadText(built.body, 'The map works, the list is next.');
   built.fold({ summary: 'Edited 3 files, ran 2 commands' }).body.system('Edited map.ts');
+  built.reactions([{ emoji: '👍', count: 1, mine: true, label: 'You' }]);
   ui.threadText(room.message({ side: 'end', author: 'You', face: { text: 'You' }, meta: '9:40 AM' }).body, 'Keep the old page until this is done.');
 
   // An address bar: a location at rest, a box with grouped results once clicked.

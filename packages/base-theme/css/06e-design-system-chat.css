@@ -74,3 +74,15 @@ button.hel-chat-quote:focus-visible { outline: 2px solid var(--interactive-accen
 .hel-chat-column > .hel-chat-fold .hel-chat-system, .hel-chat.is-flat > .hel-chat-fold .hel-chat-system { align-self: stretch; justify-content: flex-start; text-align: start; }
 .hel-chat-column > .hel-chat-fold .hel-chat-fold-body { gap: var(--size-2-2); }
 .hel-chat .hel-chat-column > .hel-chat-fold button.hel-chat-fold-toggle { max-width: 100%; color: var(--text-muted); white-space: normal; text-align: start; }
+/* under a message, in either look: its reactions, then the line that opens its thread */
+.hel-chat-reactions { display: flex; flex-wrap: wrap; gap: var(--size-4-1); padding-block-start: var(--size-2-1); }
+.hel-chat-message.is-end > .hel-chat-column > .hel-chat-reactions { justify-content: flex-end; }
+.hel-chat.is-flat > .hel-chat-message > .hel-chat-column > .hel-chat-reactions { justify-content: flex-start; }
+.hel-chat .hel-chat-reaction { display: inline-flex; align-items: center; gap: var(--size-4-1); box-sizing: border-box; width: auto; height: auto; min-width: 0; margin: 0; padding: var(--size-2-1) var(--size-2-3); border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-xl); background: var(--background-secondary); box-shadow: none; color: var(--text-muted); font-size: var(--font-ui-smaller); font-weight: var(--font-normal); line-height: var(--line-height-tight); cursor: default; }
+.hel-chat .hel-chat-reaction.is-mine { border-color: var(--interactive-accent); color: var(--text-normal); }
+.hel-chat button.hel-chat-reaction { cursor: pointer; }
+.hel-chat button.hel-chat-reaction:hover { background: var(--background-modifier-hover); }
+.hel-chat-reaction-count { font-variant-numeric: tabular-nums; }
+.hel-chat button.hel-chat-replies { display: inline-flex; align-items: center; align-self: flex-start; gap: var(--size-2-3); width: auto; height: auto; min-width: 0; margin: 0; padding: var(--size-2-1) 0; border: 0; border-radius: var(--radius-s); background: none; box-shadow: none; color: var(--text-accent); font: inherit; font-size: var(--font-ui-smaller); cursor: pointer; }
+.hel-chat button.hel-chat-replies:hover { background: none; text-decoration: underline; }
+.hel-chat button:is(.hel-chat-reaction, .hel-chat-replies):focus-visible { outline: 2px solid var(--interactive-accent); outline-offset: 2px; }
