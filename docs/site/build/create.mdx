@@ -54,6 +54,19 @@ This flag applies to `app-vite` only. An agent picks it for you and says so in t
 
 After you change the tables or the SQL, run `npm run check:db`. It tries them on SQLite and on Postgres, so the app can move to a host later. The first `npm install` is about 27 MB larger for it; the app itself is not.
 
+## Make it a Claude artifact too
+
+Add `--artifact` to an `app-vite` app (Preact, with a database) to get the same screens as one self-contained page you can publish as a [Claude artifact](https://claude.ai). Ask your agent for an app and choose **Claude artifact**, and it does all of this.
+
+```sh
+npx create-helenite "Readings" --template app-vite --artifact --name "Readings"
+cd "Readings" && npm install && npm run build && npm run build:artifact
+```
+
+`build:artifact` writes `artifact/index.html`. What you enter in the artifact stays in the artifact, at claude.ai. The app in Helenite is a copy: a line at its top says from when, it saves nothing, and you can right-click any part of it to file a ticket. Ask your agent to bring the latest data over.
+
+To use an app on a phone you do not need this: choose [**Put online**](/build/publish#put-an-app-online).
+
 ## Pick a framework and a style
 
 These flags apply to `app-vite` only.

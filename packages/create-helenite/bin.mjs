@@ -71,7 +71,7 @@ function parseSubmit(argv) {
 // The name is a folder name for themes and apps, so no slash and no leading dot; and no control characters or line
 // separators (U+2028, U+2029). Quotes, backslashes and the like are fine: each place a name lands escapes it.
 const BAD_NAME = /[/\u0000-\u001f\u007f\u2028\u2029]|^\./;
-const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--data db|notes] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]… [--yes]\nCreate an app in the project\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
+const USAGE = 'Usage: node packages/create-helenite/bin.mjs <dir> --template plugin|theme|app|app-pages|app-vite|app-docs|app-site [--name "My thing"] [--id my-thing] [--description "What it does"] [--framework preact] [--style none|tailwind] [--design-system none|modern] [--data db|notes] [--artifact] [--packages local|npm] [--packages-version X.Y.Z] | --adopt <old-project-dir> [--dry-run] | --submit <dir> [--repo owner/name] [--category "Productivity"] [--author "Name"] [--screenshot https://…]… [--yes]\nCreate an app in the project\'s app folder: <vault>/Apps/<Name>. Its build writes into build/ there.';
 
 function fail(message) {
   console.error(`create-helenite: ${message}`);
@@ -79,7 +79,7 @@ function fail(message) {
 }
 
 function parseArgs(argv) {
-  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', adopt: null, dryRun: false, style: 'none', designSystem: 'none', data: null, description: null, list: false, packagesVersion: null, packages: null };
+  const out = { dir: null, template: null, name: null, id: null, framework: 'preact', adopt: null, dryRun: false, style: 'none', designSystem: 'none', data: null, description: null, list: false, artifact: false, packagesVersion: null, packages: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '-h' || a === '--help') {
@@ -88,6 +88,11 @@ function parseArgs(argv) {
     }
     if (a === '--list') {
       out.list = true;
+      continue;
+    }
+    // app-vite: a second build of the same screens as one page, for a Claude artifact.
+    if (a === '--artifact') {
+      out.artifact = true;
       continue;
     }
     if (a === '--dry-run') {
@@ -118,6 +123,7 @@ function parseArgs(argv) {
   if (out.data !== null && out.template !== 'app-vite') fail(`--data is for --template app-vite.\n${USAGE}`);
   if (out.template === 'app-vite') out.data ??= 'db';
   if (out.data !== null && !DATA.includes(out.data)) fail(`--data must be one of ${DATA.join(', ')} (got "${out.data}").\n${USAGE}`);
+  if (out.artifact && (out.template !== 'app-vite' || out.framework !== 'preact' || out.data !== 'db')) fail(`--artifact is for --template app-vite with Preact and --data db.\n${USAGE}`);
   if (!FRAMEWORKS.includes(out.framework)) fail(`--framework must be one of ${FRAMEWORKS.join(', ')}.\n${USAGE}`);
   if (out.template === 'app-vite') for (const [kind, v] of [['style', out.style], ['designSystem', out.designSystem]]) if (v !== 'none') findLayer(kind, v, out.framework); // fail before anything is written
   return out;
@@ -135,6 +141,16 @@ const DESCRIPTIONS = {
   'app-docs': 'A docs site: pages written in Mintlify\'s format (docs.json and .mdx), drawn with Helenite\'s design-system parts.',
   'app-site': 'A website: pages of sections (a hero, features, questions, a call to action) written in .mdx, drawn with Helenite\'s design-system parts.',
 };
+// What app.md says about an app that is also a Claude artifact.
+const ARTIFACT_NOTES = `## The Claude artifact
+
+The same screens are also a Claude artifact. \`npm run build:artifact\` writes \`artifact/index.html\`, one page, which your agent publishes with the \`db\` capability. \`src/artifact-link.js\` holds the artifact's address, its slug and the date its data was last brought over.
+
+- What is entered lives in the artifact. Once it is published, the app here is a copy and saves nothing.
+- To bring data over, your agent reads the artifact's collections, replaces the app's rows with them and sets \`dataFrom\`.
+- Each file of \`src/data/\` that the screens import has a twin in \`src/data-artifact/\`, with the same functions over documents.
+- After a change, build both and republish the same artifact.
+`;
 const titleOf = (id) => id.split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 
 function names(args) {
@@ -203,7 +219,7 @@ const deps = {};
 // (helenite-packages/), so it keeps building wherever the vault goes; a checkout's package folders are linked in place.
 const source = args.packages ?? (args.packagesVersion ? 'npm' : DEFAULT_PACKAGES_SOURCE);
 if (source !== 'local' && source !== 'npm') fail(`--packages must be local or npm (got "${source}").`);
-const needs = args.template === 'plugin' ? ['types'] : VITE.has(args.template) ? ['ui', ...(CONTENT.has(args.template) ? ['ui-kit'] : [])] : [];
+const needs = args.template === 'plugin' ? ['types'] : VITE.has(args.template) ? ['ui', ...(CONTENT.has(args.template) || args.artifact ? ['ui-kit'] : [])] : [];
 const local = needs.length && source === 'local' ? localPackages() : null;
 // Asked for by name, local packages must be here; by default a copy without them (packed with npm pack) uses npm.
 if (needs.length && args.packages === 'local' && !local) fail('no local @helenite packages here (no vendor/packages/ and no helenite-extras checkout). Pass --packages npm.');
@@ -233,6 +249,7 @@ if (CONTENT.has(args.template)) {
   // The web export's stylesheet: the frame's base, the design system and the base theme, light or dark by the visitor's system.
   extra['src/web/helenite.css'] = webStyles();
 }
+if (args.artifact) extra['src/web/helenite.css'] = webStyles();
 
 mkdirSync(dest, { recursive: true });
 if (VITE.has(args.template)) {
@@ -265,6 +282,15 @@ if (VITE.has(args.template)) {
     const { dir, meta } = findLayer(kind, value, args.framework);
     for (const sub of [join(dir, 'files'), join(dir, 'frameworks', args.framework)]) over(sub);
     imports.push(...(meta.cssImports ?? []));
+  }
+  // --artifact: the second build and its own entry and store, over the adapter's main file. The web shim is the one
+  // templates/web keeps.
+  if (args.artifact) {
+    over(join(here, 'templates/app-vite/artifact/files'));
+    mkdirSync(join(dest, 'src/web'), { recursive: true });
+    cpSync(join(here, 'templates/web/src/web/web.js'), join(dest, 'src/web/web.js'));
+    writeFileSync(join(dest, 'gitignore'), `${readFileSync(join(dest, 'gitignore'), 'utf8').trimEnd()}\nartifact/\n`);
+    writeFileSync(join(dest, 'app.md'), `${readFileSync(join(dest, 'app.md'), 'utf8').trimEnd()}\n\n${ARTIFACT_NOTES}`);
   }
   // app-docs: the docs renderer, its Vite plugin and sample pages over the Preact adapter. Its package.json adds the
   // MDX build and its scripts.
@@ -359,6 +385,7 @@ const next = into === 'Apps' && (args.template === 'app' || args.template === 'a
   ],
   'app-vite': [
     ...viteNext(),
+    ...(args.artifact ? ['  npm run build:artifact writes artifact/index.html, one page to publish as a Claude artifact (with the db capability).', '  Keep src/data-artifact/ in step with src/data/, and the address in src/artifact-link.js.'] : []),
     ...(args.data === 'db' ? ['  Its data is in a database of its own: tables in migrations/, SQL in src/data/. npm run check:db tries both.'] : []),
     '  Edit src/, and Helenite reloads the open app when build/ changes (npm run watch rebuilds on save).',
   ],
