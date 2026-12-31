@@ -9,6 +9,7 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import type { Deploys as DeploysType, Request } from '../src/deploys';
 import type { Services } from '../src/services';
 import { openDb, rows, type Db } from './sqlite';
+import { signInStore } from './sign-in-store';
 
 vi.mock('obsidian', () => ({ Plugin: class {} }));
 vi.mock('helenite', () => ({ ui: {} }));
@@ -45,6 +46,9 @@ export const t = {} as {
   /** Answers a request itself, in place of the account. */
   hook: ((method: string, path: string) => { status: number; body: any } | undefined) | null;
   stranger: 'access' | 'open';
+  /** What a Worker of the user's own answers a stranger on a path of its own: a status, or no answer. One a time from a list. */
+  door: number | string | (number | string)[];
+  signIn: ReturnType<typeof signInStore>;
 };
 let file: string;
 const env = { ...process.env };
@@ -144,7 +148,7 @@ beforeEach(() => {
   file = path.join(t.root, '.cloud.json');
   fs.writeFileSync(file, JSON.stringify({ email: 'Sam@x.example', accounts: [{ id: ACCOUNT, name: 'Rivera' }], calls: [], workers: {}, domains: {} }));
   Object.assign(process.env, { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, FAKE_CLOUDFLARE: file, CLOUDFLARE_API_TOKEN: 'someone-elses' });
-  Object.assign(t, { dbs: new Map(), apps: new Map(), pins: [], team: TEAM, subdomain: 'rivera', records: {}, zones: [{ id: ZONE, name: 'rivera.example', status: 'active' }], routes: [], edge: {}, tokens: [{ id: 't1', label: 'Cloudflare', identity: ACCOUNT }], hook: null, stranger: 'access', calls: () => cloud().calls });
+  Object.assign(t, { dbs: new Map(), apps: new Map(), pins: [], team: TEAM, subdomain: 'rivera', records: {}, zones: [{ id: ZONE, name: 'rivera.example', status: 'active' }], routes: [], edge: {}, tokens: [{ id: 't1', label: 'Cloudflare', identity: ACCOUNT }], hook: null, stranger: 'access', door: 401, signIn: signInStore(), calls: () => cloud().calls });
   t.services = {
     sleep: async () => {},
     accounts: {
@@ -163,7 +167,7 @@ beforeEach(() => {
     },
     // What the edge answers someone with no sign-in.
     ask: async (url) => {
-      const { host } = new URL(url);
+      const { host, pathname } = new URL(url);
       set((s) => s.calls.push('stranger asks'));
       const edge = t.edge[host];
       if (typeof edge === 'string') throw new Error(edge);
@@ -171,6 +175,11 @@ beforeEach(() => {
       const s = cloud();
       const worker = s.domains[host] ?? host.split('.')[0];
       if (!s.workers[worker]) throw new Error('getaddrinfo ENOTFOUND');
+      if (pathname !== '/') {
+        const d = Array.isArray(t.door) ? (t.door.length > 1 ? t.door.shift()! : t.door[0]!) : t.door;
+        if (typeof d === 'string') throw new Error(d);
+        return { status: d, location: null, text: '' };
+      }
       if (t.stranger === 'access' && [...t.apps.values()].some((a) => a.domain === host)) return { status: 302, location: `https://${t.team}/cdn-cgi/access/login/${host}`, text: '' };
       return { status: 200, location: null, text: 'hello' };
     },
@@ -180,7 +189,7 @@ beforeEach(() => {
   write('Chores/Dishes.md', 'SECRET-DISHES');
   write('Private/Diary.md', 'SECRET-DIARY');
   write('.helenite/apps/chores/store.json', '{"seen":"STORED-VALUE"}');
-  t.deploys = new Deploys({ root: t.root, configDir: '.helenite', providers: [cloudflare(t.services)], icons: () => ({}), flush: async () => {}, changed: () => {} });
+  t.deploys = new Deploys({ root: t.root, configDir: '.helenite', providers: [cloudflare(t.services)], icons: () => ({}), flush: async () => {}, changed: () => {}, signIn: t.signIn });
 });
 afterEach(() => {
   process.env = { ...env };

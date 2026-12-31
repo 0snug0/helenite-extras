@@ -8,6 +8,7 @@ import type { Request } from '../src/deploys';
 import { cloudrun, sourceBucket } from '../src/providers/cloudrun';
 import { others } from '../src/providers/cloudrun-tool';
 import type { Services } from '../src/services';
+import { signInStore } from './sign-in-store';
 
 vi.mock('page:helenite.css', () => ({ default: '/* styles */' }));
 const { Deploys } = await import('../src/deploys');
@@ -46,7 +47,7 @@ beforeEach(() => {
   write('Apps/Booking server/node_modules/a/index.js', '');
   stranger = 403;
   const services = { ask: async () => ({ status: stranger, location: null, text: '' }), sleep: async () => {} } as unknown as Services;
-  deploys = new Deploys({ root, configDir: '.helenite', providers: [cloudrun(services)], icons: () => ({}), flush: async () => {}, changed: () => {} });
+  deploys = new Deploys({ root, configDir: '.helenite', providers: [cloudrun(services)], icons: () => ({}), flush: async () => {}, changed: () => {}, signIn: signInStore() });
 });
 afterEach(() => {
   vi.unstubAllGlobals();

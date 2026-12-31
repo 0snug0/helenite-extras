@@ -11,6 +11,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 import type { Deploys as DeploysType, Request } from '../src/deploys';
 import type { Services } from '../src/services';
 import { lock } from './cloud-file.mjs';
+import { signInStore } from './sign-in-store';
 
 vi.mock('page:supabase.js', () => ({ default: '/* page script */' }));
 vi.mock('page:helenite.css', () => ({ default: '/* styles */' }));
@@ -138,7 +139,7 @@ beforeEach(async () => {
   write('Chores/Dishes.md', 'SECRET-DISHES');
   write('Private/Diary.md', 'SECRET-DIARY');
   write('.helenite/apps/chores/store.json', '{"seen":"STORED-VALUE"}');
-  t.deploys = new Deploys({ root: t.root, configDir: '.helenite', providers: [pair(supabase(t.services), netlify), pair(supabase(t.services), aws(t.services)), alone(netlify), alone(aws(t.services))], icons: () => ({}), flush: async () => {}, changed: () => {} });
+  t.deploys = new Deploys({ root: t.root, configDir: '.helenite', providers: [pair(supabase(t.services), netlify), pair(supabase(t.services), aws(t.services)), alone(netlify), alone(aws(t.services))], icons: () => ({}), flush: async () => {}, changed: () => {}, signIn: signInStore() });
 });
 afterEach(() => {
   process.env = { ...env };

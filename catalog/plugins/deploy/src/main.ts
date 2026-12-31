@@ -8,7 +8,8 @@ import { supabaseDb } from './db/supabase';
 import { Deploys, type Secret } from './deploys';
 import type { Look, Problem } from './domains';
 import { askReplace, askRemoveDomain } from './view/domain-dialogs';
-import { openDeploy, parseEmails, VIEW_DEPLOY } from './nav';
+import { keychain } from './keychain';
+import { openDeploy, VIEW_DEPLOY } from './nav';
 import { providers } from './providers';
 import { supabase } from './providers/supabase';
 import { holds, notOurs, waitsForTakeOver } from './providers/cloudflare-made';
@@ -16,6 +17,8 @@ import type { Online } from './providers/types';
 import { runFix, type RunFix } from './run-fix';
 import { appServices, type Services } from './services';
 import type { Brought } from './sync';
+import type { SignInStore } from './sign-in';
+import { askClient, askDrop, askPerson, askWho } from './view/sign-in-dialogs';
 import { DeployView, type ViewHost } from './view/view';
 
 /** Lucide's shapes for icon names, as a page's kit takes them: [tag, attributes] pairs. */
@@ -34,6 +37,12 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   broken = '';
   readonly trouble = new Map<string, string>();
   private services: Services = appServices(this.app);
+  /** In the plugin's own settings, which are for all projects (`helenite.settings` in the manifest). */
+  private store: SignInStore = {
+    read: async () => (await this.loadData())?.signIn,
+    write: async (signIn) => this.saveData({ ...(await this.loadData()), signIn }),
+    secret: keychain(),
+  };
 
   async onload(): Promise<void> {
     this.start();
@@ -41,6 +50,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     this.addCommand({ id: 'open', name: 'Show', icon: 'cloud-upload', callback: () => void openDeploy(this.app, { screen: 'online' }) });
     this.addCommand({ id: 'open-right', name: 'Show in right sidebar', icon: 'cloud-upload', callback: () => void openDeploy(this.app, { screen: 'online' }, true) });
     this.addCommand({ id: 'put-online', name: 'Put online', icon: 'plus', callback: () => void openDeploy(this.app, { screen: 'new' }) });
+    this.addCommand({ id: 'sign-in', name: 'Show who can sign in', icon: 'users', callback: () => void openDeploy(this.app, { screen: 'sign-in' }) });
     this.addCommand({ id: 'databases', name: 'Show databases', icon: 'database', callback: () => void openDeploy(this.app, { screen: 'databases' }) });
     this.app.workspace.onLayoutReady(() => void this.bringAllBack());
   }
@@ -49,7 +59,8 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     const { adapter, configDir } = this.app.vault as typeof this.app.vault & { configDir: string };
     const root = adapter instanceof FileSystemAdapter ? adapter.getBasePath() : ((adapter as any).basePath ?? '');
     try {
-      this.deploys = new Deploys({ root, configDir, providers: providers(this.services), icons: shapes, flush: () => this.flush(), changed: () => this.changed() });
+      this.deploys = new Deploys({ root, configDir, providers: providers(this.services), icons: shapes, flush: () => this.flush(), changed: () => this.changed(), signIn: this.store });
+      void this.deploys.signIn.read().then(() => this.changed(), () => {});
       this.databases = new Databases({
         root, hosts: [cloudflareDb, supabaseDb(supabase(this.services), this.services)], state: this.deploys.state, database: appDatabase, sleep: this.services.sleep,
         changed: (now) => this.eachView((v) => v.databaseChanged(now === 'moving')),
@@ -107,6 +118,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
 
   async refresh(): Promise<void> {
     if (!this.deploys) this.start();
+    await this.deploys?.signIn.read().catch((e) => ui.notice((e as Error).message, { kind: 'error' }));
     this.changed();
     await this.bringAllBack();
   }
@@ -140,6 +152,10 @@ export default class DeployPlugin extends Plugin implements ViewHost {
   }
 
   async update(o: Online): Promise<void> {
+    // What Sign-in lacks is asked for here, one thing after the other.
+    for (let lacks = await this.deploys!.signIn.lacks(o); lacks; lacks = await this.deploys!.signIn.lacks(o)) {
+      if (!(await (lacks.what === 'people' ? this.addPerson() : this.changeClient()))) return;
+    }
     // The row and the line above the list say why.
     await this.send(o).catch(() => {});
   }
@@ -159,16 +175,29 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     return this.deploys && runFix(output, { deploys: this.deploys, update: (o, heard) => this.send(o, heard), open: (state) => openDeploy(this.app, state) });
   }
 
-  async choosePeople(o: Online): Promise<void> {
-    const me = o.account.toLowerCase();
-    const others = (o.people ?? []).filter((p) => p !== me);
-    await ui.form(this.app, {
-      title: `Who can open ${o.source.name}`,
-      message: `${this.deploys!.provider(o.provider).form.signIn}. ${o.account} can always open it. Leave this empty for only you.`,
-      fields: [{ id: 'emails', kind: 'text', label: 'Their emails, separated by commas', value: others.join(', ') }],
-      action: 'Save',
-      onSubmit: (v) => this.deploys!.setPeople(o, [me, ...parseEmails(String(v.emails ?? '')).filter((e) => e !== me)]),
-    });
+  choosePeople(o: Online): Promise<void> {
+    return askWho(this.app, this.deploys!, o);
+  }
+  async addPerson(): Promise<boolean> {
+    return this.thenApply(await askPerson(this.app, this.deploys!));
+  }
+  async dropPerson(person: string): Promise<boolean> {
+    return this.thenApply(await askDrop(this.app, this.deploys!, person));
+  }
+  async changeClient(): Promise<boolean> {
+    return this.thenApply(await askClient(this.app, this.deploys!, this));
+  }
+  /** The rows say how far it is, and which app could not be changed. */
+  private thenApply(saved: boolean): boolean {
+    if (saved) void this.deploys!.signIn.apply().catch((e) => ui.notice((e as Error).message, { kind: 'error' }));
+    return saved;
+  }
+  async applySignIn(): Promise<void> {
+    if (await this.deploys!.signIn.needsSecret()) await this.changeClient();
+    else this.thenApply(true);
+  }
+  async checkDoor(o: Online): Promise<void> {
+    await this.deploys!.signIn.checkDoor(o).catch((e) => ui.notice((e as Error).message, { kind: 'error' }));
   }
 
   async changeSecret(o: Online, secret: Secret): Promise<boolean> {

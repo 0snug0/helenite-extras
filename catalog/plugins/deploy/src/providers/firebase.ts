@@ -230,7 +230,7 @@ export const firebase: Provider = {
   signIn: `${TOOL} login`,
   script,
   form: {
-    signIn: 'They sign in with Google',
+    signIn: 'They sign in with Google', method: 'Google',
     emails: 'Their Google emails',
     project: { label: 'Project', hint: 'Your Firebase project' },
     files: 'Anyone can download',

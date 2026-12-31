@@ -21,3 +21,7 @@
 .deploy-provider .hel-list-row-actions { opacity: 1; visibility: visible; pointer-events: auto; }
 .deploy-form .hel-code-block, .deploy-form pre, .deploy-fix pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .deploy-form .setting-item-description.mod-warning { color: var(--text-error); }
+.deploy-body > .hel-heading { margin-top: var(--size-4-4); }
+.deploy-body > .hel-heading:first-child { margin-top: 0; }
+.deploy-rows .setting-item-name { overflow-wrap: anywhere; }
+.deploy-address .setting-item-info { min-width: 0; overflow-wrap: anywhere; }

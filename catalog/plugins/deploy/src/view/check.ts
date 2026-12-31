@@ -22,8 +22,10 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
   const account = d.account ?? tool.value.account;
   const isApp = source.kind === 'app';
   const isWorker = source.kind === 'worker';
-  const open = source.kind === 'site' || isWorker || !!d.anyone;
-  const request: Request = { source, provider: d.provider, account, project: d.project, newProject: d.newProject, extra: d.extra, people: open ? null : [account.toLowerCase(), ...d.others] };
+  const takesPart = !!s.deploys.signInPaths(source);
+  const open = source.kind === 'site' || (isWorker && (!takesPart || !!d.who)) || !!d.anyone;
+  const request: Request = { source, provider: d.provider, account, project: d.project, newProject: d.newProject, extra: d.extra, people: open ? null : isWorker ? d.others : [account.toLowerCase(), ...d.others], ...(d.who && !d.anyone ? { who: d.who } : isWorker && takesPart ? { who: 'own' as const } : {}) };
+  const { people: listed } = s.deploys.signIn.now;
   const got = s.load('check', () => s.deploys.check(request));
   if (got.state === 'loading') return void ui.loadingState(body, 'Checking…');
   if (got.state === 'failed') return void ui.errorState(body, got.error, () => (s.forget(), s.redraw()));
@@ -35,11 +37,12 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
     { key: 'Where', value: provider.newProject || provider.form.account ? `${provider.name}, project ${c.project ?? d.project}` : provider.form.project.pick ? `${provider.name}, ${c.project ?? d.project}` : provider.name },
     ...provider.form.fields.map((f) => ({ key: f.label, value: d.extra[f.id] || f.empty })),
     ...(account ? [{ key: 'Signed in as', value: account }] : []),
-    { key: 'Who can open it', value: request.people ? request.people.join(', ') : isWorker ? 'Its own sign-in' : 'Anyone' },
+    { key: 'Who can open it', value: request.who === 'none' ? 'No one' : request.who === 'list' ? `Everyone in Sign-in${listed.length ? `: ${[...new Set([...(request.people ?? []), ...listed])].join(', ')}` : ''}` : request.people ? request.people.join(', ') : isWorker ? 'Its own sign-in' : 'Anyone' },
   ]);
   for (const f of c.first ?? []) ui.callout(box, { tone: 'danger', text: f.text, action: { variant: 'icon', icon: 'arrow-up-right', label: 'Open the page', onClick: () => s.host.openUrl(f.url) } });
   if (c.takesOver) ui.callout(box, { tone: 'warning', text: `A Worker called ${c.takesOver} is online in this account. Deploy replaces its code and settings. Its address, data and secrets stay.` });
-  if (isWorker) ownSignIn(box, source);
+  if (isWorker && !takesPart) ownSignIn(box, source);
+  if (c.lacks) ui.callout(box, { tone: 'danger', text: c.lacks.message, action: { text: 'Open Sign-in', onClick: () => s.go({ screen: 'sign-in' }) } });
   for (const cost of c.costs) ui.callout(box, { tone: 'warning', text: cost });
   if (c.found?.length) {
     ui.sectionHeading(box, { title: 'Found in your account, and kept', level: 3 });
@@ -74,7 +77,7 @@ export function drawCheck(body: HTMLElement, s: Screen, d: Draft, sent: () => vo
   const end = ui.toolbar(box);
   end.addClass('deploy-end');
   // Something has to be set up first: look again when it is.
-  if (c.first?.length) return void ui.button(end, { text: 'Check again', variant: 'primary', onClick: () => (s.forget(), s.redraw()) });
+  if (c.first?.length || c.lacks) return void ui.button(end, { text: 'Check again', variant: 'primary', onClick: () => (s.forget(), s.redraw()) });
   const b = ui.button(end, { text: c.takesOver ? 'Complete' : 'Put online', variant: 'primary', onClick: () => {
     b.setDisabled(true);
     sent();

@@ -41,6 +41,19 @@ if (command.startsWith('secret put ')) {
   s.secrets[args[2]] = `kept, ${value.length} long`;
   say('Success! Uploaded secret\n');
 }
+if (command === 'secret bulk') {
+  const values = JSON.parse(fs.readFileSync(0, 'utf8'));
+  if (s.failSecret === true || s.failSecret === config.name) fail(`Could not save ${JSON.stringify(values)}. [code: 10021]`);
+  if (!s.workers[config.name]) fail('That would make an empty Worker.');
+  for (const [name, value] of Object.entries(values)) {
+    if (value === null && !(name in s.secrets)) fail(`${name} is not there`);
+    if (value === null) delete s.secrets[name];
+    // Who may sign in is no secret of the tests.
+    else s.secrets[name] = name === 'SIGN_IN_PEOPLE' ? value : `kept, ${value.length} long`;
+  }
+  s.calls.push(`set ${Object.keys(values).join(' ')}`);
+  say('Finished processing secrets file\n');
+}
 if (command.startsWith('secret delete ')) (delete s.secrets[args[2]], say('Success! Deleted secret\n'));
 if (command === 'd1 list') say(JSON.stringify(Object.entries(s.d1).map(([name, d]) => ({ uuid: d.id, name })), null, 2));
 if (command.startsWith('d1 create ')) {
