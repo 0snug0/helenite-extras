@@ -1,13 +1,16 @@
 // An app that brings its own Cloudflare Worker. Its wrangler.jsonc says what it is made of; this plugin finds those things
-// by name in the account, makes what is missing, and puts the Worker online. It needs only Wrangler's own sign-in.
+// by name in the account, makes what is missing, and puts the Worker online. It needs only Wrangler's own sign-in; an
+// address in the user's own domain needs a token too (worker-domain.ts).
 import fs from 'node:fs';
 import path from 'node:path';
 import { runLine, ToolError } from '../run';
+import type { Services } from '../services';
 import { FOUND, holds, MADE, notOurs } from './cloudflare-made';
 import { LOCATION } from './cloudflare-session';
 import { deleteWorker, OTHER_SIGN_INS, signedIn, StorageOff, Things } from './cloudflare-tool';
 import type { Online, Plan, Provider, Session, ToolState } from './types';
 import { readWorker, realSettings, secretNotes, type WorkerConfig } from './worker-config';
+import { openDomain } from './worker-domain';
 
 const dash = (account: string, page: string) => `https://dash.cloudflare.com/${account}${page}`;
 const STORAGE_OFF = 'File storage (R2) is off in this account. Turn it on once. Cloudflare asks for a payment card.';
@@ -45,7 +48,7 @@ class WorkerSession implements Session {
   private config: WorkerConfig | null = null;
   private ids = new Map<string, string>();
 
-  constructor(private record: Online, private saved: () => Promise<void>, private dir: string) {
+  constructor(private record: Online, private saved: () => Promise<void>, private dir: string, private services: Services) {
     this.things = new Things(record.project, record.id);
   }
 
@@ -145,9 +148,16 @@ class WorkerSession implements Session {
     }
   }
 
-  /** The Worker, and its secrets with it. Its data is never deleted. */
+  /** The user's own address first, then the Worker, and its secrets with it. Its data is never deleted. */
   async remove(step: (text: string) => void): Promise<void> {
     if (notOurs(this.record)) return;
+    const { domain } = this.record;
+    if (domain) {
+      step(`Taking ${domain.host} off…`);
+      await (await openDomain(this.services, this.record)).remove(domain.host);
+      delete this.record.domain;
+      await this.saved();
+    }
     step('Deleting the Worker…');
     if ((await this.things.secrets()) !== null) await deleteWorker(this.record.project, this.record.id);
   }
@@ -173,7 +183,7 @@ class WorkerSession implements Session {
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Cloudflare, for an app with its own Worker. `base` is the provider it stands in for. */
-export function cloudflareWorker(base: Pick<Provider, 'id' | 'name' | 'install' | 'signIn' | 'script' | 'pages'>): Provider {
+export function cloudflareWorker(base: Pick<Provider, 'id' | 'name' | 'install' | 'signIn' | 'script' | 'pages'>, services: Services): Provider {
   return {
     ...base,
     kinds: ['worker'],
@@ -225,10 +235,11 @@ export function cloudflareWorker(base: Pick<Provider, 'id' | 'name' | 'install' 
       const who = await signedIn();
       if (!who) throw new ToolError(`Wrangler is signed out. Run ${base.signIn} in a terminal.`, 'signed-out');
       if (!who.accounts.some((a) => a.id === record.project)) throw new ToolError(`Wrangler is signed in as ${who.email}, which does not reach the Cloudflare account ${record.id} is in. Sign in to that one with: ${base.signIn}`);
-      return new WorkerSession(record, saved, dir);
+      return new WorkerSession(record, saved, dir, services);
     },
 
-    leaves: (record) => holds(record).map((h) => `the ${h.what} ${h.name}`),
+    leaves: (record) => [...holds(record).map((h) => `the ${h.what} ${h.name}`), ...(record.domain && record.domain.state !== 'adding' ? [`the certificate for ${record.domain.host}`] : [])],
+    domain: (record) => openDomain(services, record),
     secretNotes: (dir) => secretNotes(readWorker(dir)),
   };
 }

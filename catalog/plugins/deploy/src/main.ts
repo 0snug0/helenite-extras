@@ -6,6 +6,8 @@ import { Databases } from './db/databases';
 import { appDatabase } from './db/helenite';
 import { supabaseDb } from './db/supabase';
 import { Deploys, type Secret } from './deploys';
+import type { Look, Problem } from './domains';
+import { askReplace, askRemoveDomain } from './view/domain-dialogs';
 import { openDeploy, parseEmails, VIEW_DEPLOY } from './nav';
 import { providers } from './providers';
 import { supabase } from './providers/supabase';
@@ -195,6 +197,13 @@ export default class DeployPlugin extends Plugin implements ViewHost {
     });
   }
 
+  confirmReplace(o: Online, look: Look): Promise<boolean> {
+    return askReplace(this.app, o, look);
+  }
+  removeDomain(o: Online): Promise<Problem | null> {
+    return askRemoveDomain(this.app, this.deploys!.domains, o);
+  }
+
   /** An app with its own Worker: its data always stays, and a Worker this plugin never replaced does too. */
   private async removeWorker(o: Online): Promise<void> {
     const provider = this.deploys!.provider(o.provider, o.source.kind);
@@ -206,7 +215,7 @@ export default class DeployPlugin extends Plugin implements ViewHost {
         ? `Deploy did not take over ${o.id}. It stays online as it is.${stay}`
         : notOurs(o)
           ? `Deploy has not put it online.${stay}`
-          : `The Worker ${o.id} and its secrets are deleted. ${o.url ? `${o.url} stops working for good, and so does everything that uses it.` : 'Everything that uses it stops working.'} The app in this project stays.${stay}`,
+          : `The Worker ${o.id} and its secrets are deleted. ${o.url ? `${o.domain ? `${o.url} and https://${o.domain.host} stop` : `${o.url} stops`} working for good, and so does everything that uses ${o.domain ? 'them' : 'it'}.` : 'Everything that uses it stops working.'} The app in this project stays.${stay}`,
       action: 'Remove',
       danger: !notOurs(o),
       onConfirm: async () => {

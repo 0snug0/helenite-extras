@@ -59,6 +59,7 @@ function checkKeys(value: unknown, rule: Rule, at: string): void {
     if (!isObj(value)) throw bad(`${at || 'the file'} has to be a list of names and values.`);
     for (const [key, v] of Object.entries(value)) {
       const full = at ? `${at}.${key}` : key;
+      if (full === 'routes' || full === 'route') throw bad('Deploy does not use routes, as they can take over an address in use. Put the app online, then choose Add your own domain in its menu.');
       if (!Object.hasOwn(rule, key)) throw bad(`Deploy does not know the setting ${full}, so it does not put this online.`);
       checkKeys(v, rule[key]!, full);
     }

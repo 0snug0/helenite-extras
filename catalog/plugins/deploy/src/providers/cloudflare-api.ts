@@ -1,6 +1,6 @@
 // Cloudflare's web API, through the token Helenite keeps (accounts.ts). Read from Cloudflare's OpenAPI description,
 // https://github.com/cloudflare/api-schemas, in December 2026.
-import type { ApiRequest } from '../cloudflare-token';
+import { permissionText, type ApiRequest } from '../cloudflare-token';
 import { ToolError } from '../run';
 import type { Services } from '../services';
 
@@ -38,7 +38,8 @@ export class CloudflareApi {
       const errors: Json[] = Array.isArray(said?.errors) ? said.errors : [];
       const why = errors.map((e) => e.message).filter(Boolean).join(' ') || `it answered ${res.status}`;
       const e = new ApiError(why, res.status, errors.map((x) => Number(x.code)));
-      if (e.refused) e.message = `Cloudflare refused the token for ${path.split('/').slice(1, 3).join(' ')}: ${why}. Check its permissions, or change it under Providers.`;
+      // 401 without the code of a missing permission: the token itself is no longer good.
+      if (e.refused) e.message = res.status === 401 && !e.codes.includes(10000) ? `Cloudflare does not accept the token any more: ${why}. Change it under Providers.` : permissionText(method, path);
       throw e;
     }
   }

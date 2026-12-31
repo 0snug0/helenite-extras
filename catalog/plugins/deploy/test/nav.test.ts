@@ -16,3 +16,9 @@ test('the form is opened with an app picked', () => {
   expect(parseState({ screen: 'new', folder: 3 })).toEqual({ screen: 'new' });
   expect(parseState({ screen: 'online', folder: 'Apps/Media' })).toEqual({ screen: 'online' });
 });
+
+test('an address of the user’s own has its form and its Check', () => {
+  expect(parseState({ screen: 'domain', id: 'media-sync' })).toEqual({ screen: 'domain', id: 'media-sync' });
+  expect(parseState({ screen: 'domain', id: 'media-sync', host: 'tools.example.com' })).toEqual({ screen: 'domain', id: 'media-sync', host: 'tools.example.com' });
+  expect(parseState({ screen: 'domain' })).toEqual({ screen: 'online' });
+});
