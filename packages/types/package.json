@@ -4,7 +4,8 @@
   "description": "Types for the `helenite` module plugins import: `import { ui, version } from 'helenite'`.",
   "types": "helenite.d.ts",
   "files": [
-    "helenite.d.ts"
+    "helenite.d.ts",
+    "app-api.d.ts"
   ],
   "scripts": {
     "build": "node build.mjs",

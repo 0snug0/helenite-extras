@@ -6,8 +6,10 @@
 //
 // At a Helenite address the app runs in a sealed frame: an opaque origin, with no storage and no address of its own. The
 // page around it keeps both, and the shim asks it by message (`framed` below). The messages are written down in Helenite's
-// packages/relay-protocol/README.md, "The app's frame". Everywhere else the shim uses the browser itself.
+// packages/relay-protocol/README.md, "The app's frame". Everywhere else the shim uses the browser itself. The app's
+// database (`api.db`) and who is there (`api.visitor()`) come from that page too, and from nowhere else.
 
+import { databaseOf, visitorOf } from "./db.js";
 import { framed, placeOf } from "./frame.js";
 import { followLinks, pathOfPage } from "./links.js";
 import { menuOf } from "./menu.js";
@@ -48,6 +50,9 @@ export function webApi({ win = window, config, base = "/", icons = async () => (
 	return {
 		...notesApi(win, base),
 		settings: Object.freeze({ ...config.settings }),
+		db: databaseOf(win, around),
+		/** Who has the page open: `{ email, owner }`. */
+		visitor: visitorOf(around),
 		net: { fetch: unavailable },
 		secrets: { status: async () => ({}), prompt: unavailable, import: unavailable },
 		view: {
