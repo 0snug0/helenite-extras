@@ -21,6 +21,8 @@ The page opens with a section named **All projects**, for what is set up for all
 | Setting | What it changes | Default |
 | --- | --- | --- |
 | **Queue running** | Start agent sessions on Ready tickets by themselves. Turning it off for all projects stops the queue everywhere. | Off |
+| **Backlog autopilot** | Move the next ready ticket from Backlog to Up next, one at a time, while there is room and weekly use is on pace. See [Backlog autopilot](/ship/queue#backlog-autopilot). The plane button on the board sets this project only; this row follows the [usual rule](#set-a-value-for-one-project). | Off |
+| **Room in Up next** | Autopilot stops when Up next holds this many cards. An initiative counts as one. You can always add more yourself. 1 to 6, 8, 10, 15 or 20. | 5 |
 | **Sessions at once per repository** | **Auto (fit this computer)** runs as many as fit: a heavy ticket takes more room than a light one, and fewer run while the computer is busy. Or a number from 1 to 5. | Auto |
 | **Worker agent** | The agent that work and design sessions run as. Its model, effort and permission mode come from the agent. | `queue-worker` |
 | **Manager agent** | The agent that reviews the queue and judges tickets at triage. | `queue-manager` |

@@ -120,10 +120,11 @@ export class Move {
       });
       this.state = 'done';
     } catch (e) {
-      this.state = 'failed';
       this.error = (e as Error)?.message ?? String(e);
       await o.db('hold', { id: this.hold, seconds: 0 }).catch(() => {});
       if (!o.to) await o.db('unstage').catch(() => {});
+      // Said only now: a second try must not start while this one is still cleaning up.
+      this.state = 'failed';
     } finally {
       fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
       o.changed();

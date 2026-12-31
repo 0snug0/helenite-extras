@@ -69,6 +69,8 @@ test.each(['exportTo', 'stage', 'stagedExport', 'switch'])('back to this Mac, st
   await t.move('cloudflare');
   const before = await t.helenite.rows();
   t.helenite.fail[op] = 'The disk is full.';
+  // A slow cleanup: the move must not be over before it is.
+  t.helenite.hook = async (called) => { if (called === 'unstage') await new Promise((r) => setTimeout(r, 50)); };
   const m = await t.move('here');
   expect([m.state, at(), t.helenite.staged]).toEqual(['failed', 'cloudflare', null]);
   expect((await t.cloudflare.store.meta()).hold).toBeFalsy();

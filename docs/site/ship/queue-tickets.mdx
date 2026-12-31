@@ -92,6 +92,8 @@ A waiting `P3` or `P4` ticket is taken as one level more urgent after it has wai
 
 The queue takes tickets in this order: tickets you asked to **Start now**, then by priority, then by their place in the lane, then by id number. Drag a card up or down in **Up next** to change its place among tickets of the same priority.
 
+Moving a ticket from **Backlog** to **Up next** yourself also approves its design, if it has one [to approve](/ship/queue-review#approve-a-design). [Backlog autopilot](/ship/queue#backlog-autopilot) can do the moving for you: its moves approve nothing.
+
 ## Line up several tickets by asking Claude
 
 In a session you started, name the tickets you want worked, for example "put the calendar tickets in Up next". Claude asks once, on one permission card titled, for example, **Move 5 tickets to Up next?** Helenite writes the card from the tickets themselves and lists them in the order the queue would start them.

@@ -24,7 +24,7 @@ The board has four lanes. Work flows from left to right.
 
 | Lane | What is in it |
 | --- | --- |
-| **Backlog** | Ideas. The queue does not start these, unless one blocks a ticket in Up next. |
+| **Backlog** | Ideas, in two groups: **Ready** and **To approve**. The queue does not start these, unless one blocks a ticket in Up next. [Backlog autopilot](#backlog-autopilot) can move ready ones to Up next. |
 | **Up next** | Tickets you approved, in the order they will run. They are prepared here. |
 | **Working** | Tickets with a session building them, or in testing. |
 | **Done** | Finished tickets. |
@@ -34,6 +34,13 @@ The board has four lanes. Work flows from left to right.
 Each card shows the ticket's priority, a strip of the stages of its track, and a condition such as **Queued**, **Writing spec**, **Ready to build**, **Running**, **Waiting for room**, **Blocked**, **Paused for load**, **Sent back**, **Asked you** or **Out of retries**.
 
 A ticket that needs you does not move to a lane of its own. It stays where it is, marked **Needs you**, and also shows in the [Inbox](/agents/inbox).
+
+Backlog, on the board and in the list, is split in two:
+
+- **Ready**: tickets with nothing for you to approve, including those with no design.
+- **To approve**: tickets whose design you have not approved, or that changed since you did. You [approve it where it is](/ship/queue-review#approve-a-design).
+
+An approval that waits in Backlog does not show in the [Inbox](/agents/inbox). Once the ticket is in **Up next** it stays in place, marked **Needs you**, with "Waits for your approval".
 
 ## Follow the life of a ticket
 
@@ -66,9 +73,37 @@ To run one ticket without waiting, open it and click **Start now**. This works e
 
 Only the queue moves a ticket into **Working**. A ticket in Working can only be moved to Done or Dropped.
 
+## Backlog autopilot
+
+Autopilot fills **Up next** from **Backlog**, so the queue does not run dry. It is off by default and set per project.
+
+Turn it on with the plane button in the **Backlog** heading, or in **Settings**, **Work queue**, [**Backlog autopilot**](/ship/queue-settings#main-settings). Every 10 minutes it moves at most one ready ticket to Up next, across all projects. It never starts a ticket, approves a design or moves a ticket out of Up next.
+
+A card it moved has a small plane, and its activity says why. While it is on, the **Up next** count shows the cards against **Room in Up next**, such as `2 / 5`.
+
+### What the line under Backlog says
+
+| Line | What it means |
+| --- | --- |
+| **Next:** an id, and the minutes | This ticket moves at the next look. |
+| **Up next is full** | Up next holds as many cards as **Room in Up next** (default 5). An initiative counts as one. |
+| **Weekly use …, over …** | Weekly use is more than 1.1 times the share of the week that has passed. It says until when. The share counts as at least 5% of the week, and the session window does not count. |
+| **Weekly … use …, over …** | The same, for a model with a weekly limit of its own. |
+| **Weekly use is not known** | It waits for a reading. |
+| **Waits for the queue to start** | The queue is paused or stopped. |
+| **Nothing ready** | There is no ticket it may take. The line also counts those to approve. |
+
+### What it passes over
+
+- Tickets that wait for your approval, are blocked, are `P5` or are marked **Maybe no longer needed**.
+- Tickets offered to another project.
+- Tickets you moved to Backlog. **Let autopilot take it** in the card's menu undoes that.
+
+Under **All projects** there is no switch and no `2 / 5`. A plane in the Backlog heading names the projects that have autopilot on.
+
 ## Arrange the board
 
-- **Configure board** sets a **Sort** and a **Group by** for each lane. This changes only how this project shows the lane, not the order the queue works in. **Done**, **Dropped** and **Archived** start sorted by **Recently finished**, with the latest to finish or be dropped on top; **Archived** also goes by finish date, not archive date. The other lanes start in queue order. **Reset to defaults** restores this.
+- **Configure board** sets a **Sort** and a **Group by** for each lane. This changes only how this project shows the lane, not the order the queue works in. **Done**, **Dropped** and **Archived** start sorted by **Recently finished**, with the latest to finish or be dropped on top; **Archived** also goes by finish date, not archive date. **Backlog** starts grouped by **Approval**, the **Ready** and **To approve** groups, which only it has. The other lanes start in queue order. **Reset to defaults** restores this.
 - The layout switch shows the tickets as a board or as a list.
 - **Search descriptions** makes the search look in ticket descriptions as well as titles.
 
@@ -86,7 +121,7 @@ See [Queue settings](/ship/queue-settings).
 
 - Desktop only. The queue needs the Agents plugin: its worker and manager are [reusable agents](/agents/reusable).
 - There is one queue for the whole app. A window that cannot find your Helenite folder shows no queue.
-- Dragging does not reorder a lane that is sorted or grouped in **Configure board**. That includes **Done**, **Dropped** and **Archived** unless they are set to **Queue order**. Dragging a ticket into them still moves it there.
+- Dragging reorders a lane only when it is sorted by **Queue order** and not grouped, or grouped by **Priority** or **Approval**. **Done**, **Dropped** and **Archived** do not start that way. Dragging a ticket into any of them still moves it there.
 
 ## See what finished on a day
 
