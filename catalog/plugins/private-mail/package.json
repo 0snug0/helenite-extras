@@ -9,6 +9,8 @@
     "test": "node ../../../scripts/build-plugin.mjs private-mail && vitest run"
   },
   "devDependencies": {
+    "@types/jsdom": "^21.1.7",
+    "jsdom": "^26.0.0",
     "obsidian": "1.14.4"
   },
   "dependencies": {

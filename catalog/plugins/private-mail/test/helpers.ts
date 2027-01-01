@@ -14,6 +14,7 @@ export class FakeRelay {
   mails: { mail: Waiting; raw: Uint8Array }[] = [];
   calls: string[] = [];
   blocked = false;
+  addresses = [{ alias: null, address: 'lugo@helenite.app', on: true }];
   /** Runs before a call answers; throw to make it fail. */
   before: (call: string, arg?: unknown) => void | Promise<void> = () => {};
 
@@ -41,7 +42,7 @@ export class FakeRelay {
       this.mails = this.mails.filter((m) => !ids.includes(m.mail.id));
       return before - this.mails.length;
     },
-    info: async () => (await this.call('info'), { blocked: this.blocked, waiting: this.mails.length }),
+    info: async () => (await this.call('info'), { blocked: this.blocked, waiting: this.mails.length, addresses: this.addresses }),
   } as unknown as Relay;
 }
 

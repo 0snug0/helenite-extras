@@ -6,6 +6,9 @@ import { parseMail } from './parse';
 /** helenite.app's limit for one `kept` call. */
 const KEPT_AT_ONCE = 100;
 
+/** The `meta` key for how many addresses were on at the last check. */
+export const ADDRESSES_ON = 'addresses-on';
+
 const codeOf = (e: unknown) => (e as { code?: unknown } | null)?.code;
 const OWN_STATE: readonly unknown[] = ['signed-out', 'offline', 'blocked'] satisfies CheckState[];
 
@@ -57,8 +60,9 @@ export class Fetcher {
     try {
       problem = await this.take(await relay.waiting());
       if (this.stopped) return;
-      const { blocked } = await relay.info();
+      const { blocked, addresses } = await relay.info();
       if (this.stopped) return;
+      store.setMeta(ADDRESSES_ON, String(addresses.filter((a) => a.on).length));
       if (blocked) problem ??= Object.assign(new Error('helenite.app has stopped the mail of this account.'), { code: 'blocked' });
     } catch (e) {
       problem = e;

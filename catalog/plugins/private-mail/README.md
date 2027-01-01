@@ -1,11 +1,17 @@
 # Private Mail
 
-A private email address in Helenite. Design: [Private Mail](../../../Designs/Private%20Mail.md). Spec: [HELENITEEX-223](../../../docs/design/HELENITEEX-223.md). Being built: the screens are placeholders.
+A private email address in Helenite. Design: [Private Mail](../../../Designs/Private%20Mail.md). Spec: [HELENITEEX-223](../../../docs/design/HELENITEEX-223.md). Being built: writing and settings are placeholders.
 
 - **View** `private-mail`, state `{ screen, id? }` (`src/route.ts`). Move with `go(route)`, never by redrawing from a handler.
 - **Screens** are drawn by `src/ui/{inbox,message,compose,settings}`.
 - **Parts** each have a `setup(plugin)` that `main.ts` calls: fill your own folder.
-- **Slots** (`src/slots.ts`): `plugin.slots.message.add({ id, order: MESSAGE_ORDER.thread, draw })` for the message screen, `plugin.slots.newsletters` under the Newsletters bundle.
+- **Slots** (`src/slots.ts`): `plugin.slots.message.add({ id, order: MESSAGE_ORDER.thread, draw })` for the message screen, `plugin.slots.row` under each message in the list, `plugin.slots.newsletters` under the Newsletters bundle.
+- **Redraws**: a screen that returns a `ScreenHandle` is told of every change and draws itself again in place. One that returns nothing is drawn again only when it calls `ctx.redraw()`.
+- **Bundles** (`src/bundles.ts`): `bundleOf(message, rules)`, `bundleRules(store)` and `isUnread` are worked out each time, so a new rule also sorts old mail. `message.bundle` overrides them.
+
+## Mail HTML
+
+Only `src/ui/message/frame.ts` shows it, in a sandboxed frame whose policy loads nothing. Never put it, or anything else from a message, in the page as HTML. The sample "A hostile message" tries scripts, handlers, redirects and remote loads at `127.0.0.1:47123`: listen there with any small server. It must see nothing until you click the pictures button, and then only `picture.png`, `css.png`, `style.png` and `svg.png`.
 
 ## Mail on this Mac
 
@@ -27,4 +33,4 @@ A private email address in Helenite. Design: [Private Mail](../../../Designs/Pri
 
 A test copy does not turn a new plugin on. Copy `dist/` to `.helenite/plugins/private-mail` in your worktree (remove it afterwards), pass that folder to `scratch_open`, then in Settings → Plugins switch on Private Mail and press Allow.
 
-A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 12 messages, check ok`. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.
+A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 13 messages, check ok`. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.

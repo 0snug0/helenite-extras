@@ -21,18 +21,19 @@ import { PrivateMailView, VIEW_TYPE } from './view';
 import { setup as setupWidget } from './widget';
 
 export default class PrivateMailPlugin extends Plugin {
-  readonly slots: Slots = { message: new Slot<MessageContext>(), newsletters: new Slot<NewslettersContext>() };
+  readonly slots: Slots = { message: new Slot<MessageContext>(), row: new Slot<MessageContext>(), newsletters: new Slot<NewslettersContext>() };
   /** Set by `store` and `sync`, which are set up first. */
   mailbox!: Mailbox;
   mailSettings!: MailSettings;
   fetcher!: Fetcher;
 
   async onload(): Promise<void> {
-    this.registerView(VIEW_TYPE, (leaf: WorkspaceLeaf) => new PrivateMailView(leaf, this.slots));
     this.addRibbonIcon('mail', 'Private Mail', () => void this.openView());
     this.addCommand({ id: 'open', name: 'Open Private Mail', callback: () => void this.openView() });
     const parts = [setupStore, setupSync, setupInbox, setupMessage, setupCompose, setupSend, setupSettings, setupCommands, setupSteps, setupAi, setupWidget];
     for (const setup of parts) await setup(this);
+    // Last: a view that Helenite restores is drawn at once, and needs the mail.
+    this.registerView(VIEW_TYPE, (leaf: WorkspaceLeaf) => new PrivateMailView(leaf, this));
   }
 
   async saveMailSettings(): Promise<void> {

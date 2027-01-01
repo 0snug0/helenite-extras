@@ -156,6 +156,34 @@ export class MailStore {
     return this.db.prepare(`SELECT ${COLUMNS} FROM message WHERE ${where.join(' AND ')} ORDER BY at DESC, id`).all().map(toMessage);
   }
 
+  /**
+   * The newest messages that hold every word of `query` in their sender, subject, text or addresses, done and snoozed mail
+   * too. Spam has a list of its own.
+   */
+  search(query: string, most = 200): Message[] {
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const found: Message[] = [];
+    if (!words.length) return found;
+    // Read one by one, so a large mailbox is never all in memory, and SQLite knows no upper case but that of A to Z.
+    for (const row of this.db.prepare(`SELECT ${COLUMNS} FROM message WHERE spam = 0 ORDER BY at DESC, id`).iterate()) {
+      const m = toMessage(row);
+      const people = [...m.from, ...m.to, ...m.cc].flatMap((p) => [p.name, p.address]);
+      const all = [m.subject, m.sentTo, ...people, m.text].join('\n').toLowerCase();
+      if (words.every((w) => all.includes(w)) && found.push(m) === most) break;
+    }
+    return found;
+  }
+
+  /** The messages that are commands, with how each went. */
+  commands(): Map<string, { kind: string; state: string; reason: string | null }> {
+    const rows = this.db.prepare('SELECT id, kind, state, reason FROM command').all() as Row[];
+    return new Map(rows.map((r) => [r.id, { kind: r.kind, state: r.state, reason: r.reason }]));
+  }
+
+  hasMail(): boolean {
+    return !!this.db.prepare('SELECT 1 FROM message WHERE spam = 0 LIMIT 1').get();
+  }
+
   /** The messages of a thread, oldest first. */
   thread(threadId: string): Message[] {
     return this.db.prepare(`SELECT ${COLUMNS} FROM message WHERE thread_id = ? ORDER BY at, id`).all(threadId).map(toMessage);

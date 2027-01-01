@@ -16,6 +16,7 @@ export interface Sample {
   attachment?: { name: string; type: string; text: string };
 }
 
+export const PROBE = 'http://127.0.0.1:47123';
 export const YOU = 'you@gmail.com';
 const LIST = (name: string) => [`List-Id: <${name}.example>`, `List-Unsubscribe: <https://${name}.example/unsubscribe>`];
 
@@ -62,6 +63,23 @@ export const SAMPLES: Sample[] = [
     id: 'long', day: 1, time: '12:05', to: 'lugo@helenite.app', from: '"Bartholomew Featherstonehaugh-Wellington of the Residents Association" <a.very.long.mailbox.name.indeed@residents-association.example>',
     subject: 'Minutes, actions and a great many other things from the meeting about the shared garden, the bicycle shed and the front door',
     text: `${'We talked about the shared garden, the bicycle shed and the front door. '.repeat(40)}\n\nhttps://residents-association.example/${'minutes-'.repeat(30)}`,
+  },
+  {
+    // Everything here must fail. `PROBE` is a port to listen on: it gets a request only after a click on the pictures button.
+    id: 'hostile', day: 1, time: '05:10', to: 'lugo@helenite.app', from: '<img src=x onerror=alert(1)> <hostile@bad.example>', subject: '<script>top.hacked="subject"</script> A hostile message',
+    text: 'The HTML of this message tries to run and load things.',
+    html: [
+      `<meta http-equiv="refresh" content="1;url=${PROBE}/refresh"><base href="${PROBE}/"><link rel="stylesheet" href="${PROBE}/link.css">`,
+      `<style>@import "${PROBE}/import.css"; .b { background: url(${PROBE}/css.png) }</style>`,
+      '<script>top.hacked="script";parent.document.title="hacked"</script>',
+      '<h2>A hostile message</h2><p onclick="top.hacked=\'click\'">Click this line: nothing happens.</p>',
+      `<img alt="A remote picture" width="40" height="40" src="${PROBE}/picture.png" onerror="top.hacked='onerror'" onload="top.hacked='onload'">`,
+      `<div class="b" style="background-image:url('${PROBE}/style.png')">A box with a remote background</div>`,
+      `<svg onload="top.hacked='svg'" width="10" height="10"><image href="${PROBE}/svg.png" /></svg>`,
+      `<iframe src="${PROBE}/frame.html"></iframe><object data="${PROBE}/object"></object><video autoplay src="${PROBE}/video.mp4" poster="${PROBE}/poster.png"></video>`,
+      `<form action="${PROBE}/form"><button>Send a form</button></form>`,
+      '<p><a target="_self" href="https://example.com/opens-outside">A link that opens in your browser</a> <a href="javascript:top.hacked=\'link\'">A script link</a> <a href="file:///etc/hosts">A file link</a></p>',
+    ].join('\n'),
   },
   {
     id: 'promo', day: 1, time: '03:33', to: 'shop.lugo@helenite.app', from: 'Mega Promo <win@promo.example>', subject: 'You have won', text: 'Click here to claim it.', spam: true,
