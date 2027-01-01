@@ -94,6 +94,8 @@ const parts = [
   '  export const ui: typeof heleniteModule.ui;',
   '  /** What waits on the user: mount it cut down to your own items, or publish your own kinds of item to it. */',
   '  export const inbox: typeof heleniteModule.inbox;',
+  '  /** Mail to the user\'s Helenite addresses: turn them on, read what waits, and say what you have saved. */',
+  '  export const mail: typeof heleniteModule.mail;',
   `  export type { ${typeNames.join(', ')} } from '${idOf(ENTRY)}';`,
   '}',
   ...[...blocks].map(([key, body]) => `\ndeclare module '${idOf(key)}' {\n${indent(body)}\n}`),
