@@ -161,7 +161,7 @@
 /* A board that ui.responsive draws is one level down: the block takes the board's place in the column. */
 .hel-board-page > .hel-responsive:has(> .hel-board) { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
 .hel-board-page > .hel-responsive > .hel-board { flex: 1 1 0; }
-.hel-board-lane { display: flex; flex-direction: column; flex: 0 0 var(--hel-board-lane-width, 280px); min-height: 0; }
+.hel-board-lane { display: flex; flex-direction: column; flex: 0 0 var(--hel-board-lane-width, 280px); min-width: 0; min-height: 0; overflow-wrap: anywhere; } /* min-width: a long one-line row never widens its lane */
 .hel-board-lane-head { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--size-4-2); min-height: var(--input-height); margin-bottom: var(--size-4-2); }
 .hel-board-lane-head:empty { display: none; }
 .hel-board-lane-head > .hel-toolbar-end { margin-inline-start: auto; }
@@ -196,6 +196,8 @@
 .hel-board-card .hel-status-dot { flex: none; } /* a title that wraps must not squash a dot beside it */
 .hel-board-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--size-4-1); }
 .hel-board-card-meta:empty { display: none; }
+:is(.hel-board-card-meta, .hel-board-lane-head, .hel-board-lane-footer) > * { max-width: 100%; } /* a long chip or button stays inside its lane */
+.hel-board-lane button.hel-button { height: auto; min-height: var(--input-height); padding-block: var(--size-2-2); } /* a label that wraps makes its button taller */
 /* The card's row: checkbox, content, actions. The side parts are one line tall, so they sit level with the first line. */
 .hel-board-card > .hel-card-head:empty + .hel-card-body { padding-top: var(--size-4-2); }
 .hel-board-card-row { display: flex; align-items: flex-start; gap: var(--size-4-2); line-height: var(--line-height-normal); }
