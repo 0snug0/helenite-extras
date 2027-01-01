@@ -7,8 +7,9 @@
 // 0snug0/helenite-extras and release.yml as its trusted publisher on npmjs.com); a NODE_AUTH_TOKEN, if set, is the
 // fallback. Without either, or when publishing fails, the tarballs are only attached to the GitHub release (a warning,
 // not a failure). --vendor packs only VENDORED into create-helenite's vendor/packages/ instead, before the release is tagged.
-// The version is written into the checkout's package.json files and never committed. In the workspace the packages
-// keep resolving src/*.ts: only a packed copy uses dist/.
+// The version is written into the checkout's package.json files while it runs and taken out again, also when a step
+// fails: nothing tracked is left changed. In the workspace the packages keep resolving src/*.ts: only a packed copy uses
+// dist/. Helenite's packaging runs --vendor in its extras submodule, on macOS and Windows.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -86,34 +87,45 @@ export function buildDist(dir) {
   if (missing.length) throw new Error(`${dir}: publishConfig names ${missing.join(', ')}, which the build did not write`);
 }
 
+/** Writes `version` into each package.json of `files`, runs `work`, and puts the files back as they were, also when it throws. */
+export function withVersion(files, version, work) {
+  const original = files.map((file) => [file, readFileSync(file, 'utf8')]);
+  try {
+    for (const [file, text] of original) writeFileSync(file, `${JSON.stringify({ ...JSON.parse(text), version }, null, 2)}\n`);
+    return work();
+  } finally {
+    for (const [file, text] of original) writeFileSync(file, text);
+  }
+}
+
+/** Runs pnpm. On Windows it is a .cmd file, which only a shell starts, and a shell needs each argument quoted. */
+function pnpm(args, options) {
+  if (process.platform === 'win32') execFileSync('pnpm', args.map((a) => `"${a}"`), { ...options, stdio: 'inherit', shell: true });
+  else execFileSync('pnpm', args, { ...options, stdio: 'inherit' });
+}
+
 function main() {
   const [version] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   if (!version || !/^\d+\.\d+\.\d+$/.test(version)) {
     console.error('usage: node scripts/release-packages.mjs X.Y.Z [--publish | --vendor]');
     process.exit(1);
   }
+  withVersion(PUBLISHED.map((dir) => join(root, 'packages', dir, 'package.json')), version, () => pack(version));
+}
+
+function pack(version) {
   const out = join(root, 'out/packages');
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
 
   const vendor = process.argv.includes('--vendor');
   const packing = vendor ? VENDORED : PUBLISHED;
-  const original = {};
-  for (const dir of PUBLISHED) {
-    const file = join(root, 'packages', dir, 'package.json');
-    original[file] = readFileSync(file, 'utf8');
-    const pkg = JSON.parse(original[file]);
-    pkg.version = version;
-    writeFileSync(file, JSON.stringify(pkg, null, 2) + '\n');
-  }
   for (const dir of BUILT.filter((d) => packing.includes(d))) buildDist(dir);
   // create-helenite's prepack (vendor.mjs) records the packages' version in vendor/packages.json: this one.
   const env = { ...process.env, HELENITE_EXTRAS_VERSION: version };
-  for (const dir of packing) execFileSync('pnpm', ['pack', '--pack-destination', out], { cwd: join(root, 'packages', dir), stdio: 'inherit', env });
+  for (const dir of packing) pnpm(['pack', '--pack-destination', out], { cwd: join(root, 'packages', dir), env });
   console.log(`packed ${readdirSync(out).join(', ')}`);
   if (vendor) {
-    // Before the release is tagged: the package.json files go back to main's (release.mjs tags a clean checkout).
-    for (const [file, text] of Object.entries(original)) writeFileSync(file, text);
     const dest = join(root, 'packages/create-helenite/vendor/packages');
     rmSync(dest, { recursive: true, force: true });
     mkdirSync(dest, { recursive: true });
@@ -136,7 +148,7 @@ function main() {
             console.log(`${name}@${version} is already on npm`);
             continue;
           }
-          execFileSync('pnpm', ['publish', '--access', 'public', '--no-git-checks'], { cwd, stdio: 'inherit', env });
+          pnpm(['publish', '--access', 'public', '--no-git-checks'], { cwd, env });
         }
         published = true;
       } catch (e) {

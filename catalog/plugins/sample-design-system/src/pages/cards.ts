@@ -89,6 +89,16 @@ export function drawCards(el: HTMLElement): () => void {
   built.reactions([{ emoji: '👍', count: 1, mine: true, label: 'You' }]);
   ui.threadText(room.message({ side: 'end', author: 'You', face: { text: 'You' }, meta: '9:40 AM' }).body, 'Keep the old page until this is done.');
 
+  // What a message names, a choice between drawings, and a long text cut to its first lines.
+  ui.linkCard(el, { icon: 'list-todo', title: 'APP-12 Show the packing list', meta: 'Working', onClick: () => ui.notice('Opens the ticket') });
+  ui.pictureChoice(el, {
+    label: 'Which layout?',
+    options: ['One list', 'A card per person'].map((label) => ({ label, draw: (at) => void ui.card(at, { title: label, compact: true }).body.append('Tent, stove, map') })),
+    onPick: (i) => ui.notice(i ? 'A card per person' : 'One list'),
+  });
+  const long = el.createDiv({ text: 'Each person has a card with what they carry. '.repeat(20) });
+  ui.clip(long, { lines: 3 });
+
   // An address bar: a location at rest, a box with grouped results once clicked.
   const shelfNames = ['Reading list', 'Ideas'];
   const bar = ui.omnibox(ui.settings.section(el, 'Address bar'), {

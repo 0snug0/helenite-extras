@@ -11,7 +11,7 @@ export * from "./components/rolling-example";
 export {
   STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, drawer, floatingButton, floatingBox, FLOATING_PANEL_SIZE, FORMATS,
   button, splitButton, joinMenu, segmented, projectFilter, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid,
-  field, textInput, searchInput, slider, sliderFill, sliderValue, toggle, dropdown, selectMenu, once, tabs, toolbar, callout, hero, card, disclosure, checkList, choiceList, listRow, listGroup,
+  field, textInput, searchInput, slider, sliderFill, sliderValue, toggle, dropdown, selectMenu, once, tabs, toolbar, callout, hero, card, disclosure, checkList, choiceList, listRow, listGroup, linkCard, pictureChoice, clip,
   popover, peek, toc, breadcrumbs, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, diff, meter, barChart, chat, omnibox, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,
   installTooltips, showTooltip, hideTooltip, tooltipText, tooltipPosition, tooltipContent, TOOLTIP_DELAY,
 } from "@helenite/ui";
@@ -20,7 +20,7 @@ export type {
   ErrorStateOptions, LoadingStateOptions, LoadingStateElement, LoadingLine, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions,
   SliderOptions, SliderValue, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, IconRenderer,
   CalloutOptions, CalloutHandle, CalloutTone, HeroOptions, HeroHandle, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle,
-  ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowElement, ListRowPicture, ListRowAction, ListRowChip, ListGroupAction, ListGroupOptions, ComposerOptions, ComposerHandle,
+  ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowElement, ListRowPicture, ListRowAction, ListRowChip, ListGroupAction, ListGroupOptions, LinkCardOptions, PictureOption, PictureChoiceOptions, PictureChoiceHandle, ClipOptions, ComposerOptions, ComposerHandle,
   TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions,
   KeyValueRow, CodeBlockOptions, DiffLine, DiffLineAction, DiffLineKind, DiffOptions, DiffPlace, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, MenuRenderer, DrawnFields,
   ActionId, PaneHeaderAction, ListDensity, Pane, PaneRegion, PaneOptions, PaneWatch,
