@@ -405,3 +405,8 @@ input.hel-omnibox-input, input.hel-omnibox-input:hover, input.hel-omnibox-input:
 .hel-omnibox-list .hel-list-row.has-sub > .hel-list-row-sub { margin-inline-end: 0; }
 .hel-omnibox-star.is-active { color: var(--text-accent); }
 .hel-omnibox-star.is-active svg { fill: currentColor; }
+
+/* The snooze picker's own date and time (HEL-12): the box takes what the button leaves. */
+[data-snooze-custom] { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: var(--size-4-2); padding-block-start: var(--size-4-2); }
+[data-snooze-custom] > input.hel-input { flex: 1 1 17em; min-width: 0; }
+[data-snooze-picker] { min-width: min(20rem, calc(100vw - var(--size-4-4))); }
