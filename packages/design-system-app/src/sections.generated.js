@@ -955,6 +955,11 @@ ui.table(el, {
   rows: [{ model: 'sonnet', share: 100 }, { model: 'llama3', share: 35 }],
 });
 } },
+{ id: "pie", title: "Pie chart", row: false, code: "const slices = [{ label: 'Opus 5.5', value: 14.1, text: '$14.10' }, { label: 'Sonnet 5.6', value: 6.6, text: '$6.60' }, { label: 'Haiku 5.5', value: 0.7, text: '$0.70' }];\nui.pie(el, { label: 'Share of the cost by model', slices }); // hover a slice\nui.statTiles(el, [{ value: '$21.40', label: 'Cost', art: (tile) => ui.pie(tile, { label: 'Share of the cost by model', slices }) }, { value: '2h 52m', label: 'Active' }]);", run: (ui, el) => {
+const slices = [{ label: 'Opus 5.5', value: 14.1, text: '$14.10' }, { label: 'Sonnet 5.6', value: 6.6, text: '$6.60' }, { label: 'Haiku 5.5', value: 0.7, text: '$0.70' }];
+ui.pie(el, { label: 'Share of the cost by model', slices }); // hover a slice
+ui.statTiles(el, [{ value: '$21.40', label: 'Cost', art: (tile) => ui.pie(tile, { label: 'Share of the cost by model', slices }) }, { value: '2h 52m', label: 'Active' }]);
+} },
 { id: "bar-chart", title: "Bar chart", row: false, code: "const costs = [1.2, 3.4, 2.1, 0, 4.8, 6.3, 0.01, 2.9, 5.5, 3.1, 7.2, 4.4, 0, 1.8];\nui.barChart(el, {\n  label: 'Cost per day',\n  buckets: costs.map((value, i) => ({ key: 'Nov ' + (12 + i), value, title: 'Nov ' + (12 + i) + ': $' + value.toFixed(2) })),\n});", run: (ui, el) => {
 const costs = [1.2, 3.4, 2.1, 0, 4.8, 6.3, 0.01, 2.9, 5.5, 3.1, 7.2, 4.4, 0, 1.8];
 ui.barChart(el, {

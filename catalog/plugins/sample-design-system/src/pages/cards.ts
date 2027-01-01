@@ -56,6 +56,9 @@ export function drawCards(el: HTMLElement): () => void {
   const heading = ui.sectionHeading(el, { title: 'Collection', extra: '3 items', level: 3 });
   ui.button(heading.actions, { text: 'Refresh', onClick: () => void ui.notice('Up to date') });
   ui.statTiles(el, [{ value: '3', label: 'Items', onClick: () => void ui.notice('3 items') }, { value: '1', label: 'Unread' }]);
+  const shares = [{ label: 'Notes', value: 12, text: '12 items' }, { label: 'Links', value: 4, text: '4 items' }];
+  ui.pie(el, { label: 'Share of items by kind', slices: shares });
+  ui.statusText(el, shares.map((s, i) => `${s.label}: ${ui.pieColor(i)}`).join(', '));
   const grid = ui.mediaGrid(el, { minWidth: 120 });
   for (const title of ['Reading list', 'Ideas']) {
     const item = ui.mediaCard(grid, { art: { title }, title });

@@ -84,6 +84,8 @@ export interface StatTile {
   title?: string;
   /** Makes the tile a button (to list what is behind the number). */
   onClick?: () => void;
+  /** Draws beside the number, such as a small chart: it goes first, the number and its name after it. */
+  art?: (tile: HTMLElement) => void;
 }
 
 /** A row of headline numbers, each over its name. */
@@ -97,8 +99,14 @@ export function statTiles(parent: HTMLElement, tiles: readonly StatTile[]): HTML
       tile.addEventListener("click", t.onClick);
     }
     if (t.title) tile.title = t.title;
-    make(tile, "span", ["hel-stat-value"], t.value);
-    make(tile, "span", ["hel-stat-label"], t.label);
+    let text = tile;
+    if (t.art) {
+      tile.classList.add("has-art");
+      t.art(tile);
+      text = make(tile, "span", ["hel-stat-text"]);
+    }
+    make(text, "span", ["hel-stat-value"], t.value);
+    make(text, "span", ["hel-stat-label"], t.label);
   }
   return el;
 }

@@ -109,6 +109,7 @@ ui.disclosure(document.body, {});
 lane.card({ title: 'No id' });
 const costs: BarChartOptions = { label: 'Cost per day', buckets: [{ key: 'Nov 25', value: 2, title: '$2.00' }] };
 const chart: HTMLElement = ui.barChart(rowEl, costs);
+const shares: HTMLElement = ui.pie(chart, { label: 'Share', slices: [{ label: 'Opus', value: 1, text: '$1.00' }] });
 // @ts-expect-error: a bucket needs its value.
 ui.barChart(chart, { label: 'Cost per day', buckets: [{ key: 'Nov 25' }] });
 const multi: Field = { id: 'caps', kind: 'multi', label: 'Capabilities', options: [{ value: 'read', label: 'Read' }] };

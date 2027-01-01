@@ -279,6 +279,10 @@ describe("Finesse board styling", () => {
     expect(rule(".hel-board {")).toContain("overflow-x: auto");
     expect(rule(".hel-board {")).toContain("min-height: 0");
     expect(rule(".hel-board-lane {")).toContain("flex: 0 0 var(--hel-board-lane-width, 280px)");
+    // Exactly that width: without min-width a flex item grows to its widest unbreakable line (HELENITEEX-217).
+    for (const d of ["min-width: 0", "overflow-wrap: anywhere"]) expect(rule(".hel-board-lane {")).toContain(d);
+    expect(css).toContain(":is(.hel-board-card-meta, .hel-board-lane-head, .hel-board-lane-footer) > * { max-width: 100%; }");
+    expect(css).toContain(".hel-board-lane button.hel-button { height: auto; min-height: var(--input-height);");
     expect(rule(".hel-board-list {")).toContain("overflow-y: auto");
     expect(rule(".hel-board-list > * {")).toContain("flex: none");
     expect(rule(".hel-board-page {")).toContain("flex-direction: column");
