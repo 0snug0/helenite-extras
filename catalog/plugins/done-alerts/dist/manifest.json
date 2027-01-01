@@ -1,0 +1,11 @@
+{
+  "id": "done-alerts",
+  "name": "Tell me when done",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A notification on your Mac when a session you started finishes, while Helenite is not in front.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}

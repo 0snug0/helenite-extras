@@ -1,0 +1,28 @@
+.finished-view { container-type: inline-size; display: flex; flex-direction: column; gap: var(--size-4-3); padding: var(--size-4-3); overflow: hidden; }
+.finished-top { display: flex; flex: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--size-4-2); }
+.finished-top:empty { display: none; }
+.finished-nav { display: flex; align-items: center; gap: var(--size-4-2); margin-inline-start: auto; }
+.finished-month-name { min-width: 10em; text-align: center; white-space: nowrap; }
+.finished-cols { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: var(--size-4-4); overflow-y: auto; }
+.finished-month, .finished-list { flex: none; min-width: 0; }
+.finished-cols.is-off > .finished-month { display: none; }
+.finished-list .hel-list-row-title, .finished-list .hel-list-row-sub { min-width: 0; }
+
+@container (min-width: 700px) {
+  .finished-cols { flex-direction: row; overflow: hidden; }
+  .finished-month, .finished-list { flex: 1 1 0; }
+  .finished-month { align-self: flex-start; }
+  .finished-list { overflow-y: auto; }
+}
+
+/* In a narrow pane the month takes the first row and the project filter the second. */
+@container (max-width: 419px) {
+  .finished-nav { order: -1; flex: 1 0 100%; justify-content: space-between; }
+}
+
+/* A Helenite from before `ui.monthGrid` had `picked` and `oneLine` (view.ts adds the classes there). */
+/* hel-ignore restyle: the part's own rule, for a Helenite that does not have it yet */
+.finished-view .hel-month-day.is-picked { background: var(--background-modifier-active-hover); }
+.finished-view .hel-month.is-one-line { --hel-month-slot: calc(var(--hel-month-line) + 6px); }
+/* hel-ignore restyle: the part's own rule, for a Helenite that does not have it yet */
+.finished-view .is-one-line .hel-month-event-title { display: block; white-space: nowrap; text-align: center; font-variant-numeric: tabular-nums; }
