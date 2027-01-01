@@ -11,7 +11,7 @@ declare module 'helenite' {
   export const inbox: typeof heleniteModule.inbox;
   /** Mail to the user's Helenite addresses: turn them on, read what waits, and say what you have saved. */
   export const mail: typeof heleniteModule.mail;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarColor, AvatarOptions, SwatchOptions, SwatchKind, QrCodeOptions, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, SizeBoxOptions, SizeBoxHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, FloatingBoxOptions, FloatingBoxHandle, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, MailAddress, MailInfo, MailRule, MailResult, WaitingMail, MailToSend, MailSent, MailErrorCode, MailCallError } from 'helenite/internal/obsidian-api/src/helenite-module';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarColor, AvatarOptions, SwatchOptions, SwatchKind, QrCodeOptions, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, SizeBoxOptions, SizeBoxHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, FloatingBoxOptions, FloatingBoxHandle, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, MailAddress, MailInfo, MailRule, MailResult, WaitingMail, MailToSend, MailSent, MailErrorCode, MailCallError, GmailApi, GmailAccount, GmailDraftInput, GmailDraft, GmailErrorCode, GmailCallError } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
@@ -48,6 +48,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   export type { VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
   export type { InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, } from 'helenite/internal/obsidian-api/src/inbox';
   export type { MailAddress, MailInfo, MailRule, MailResult, WaitingMail, MailToSend, MailSent, MailErrorCode, MailCallError } from 'helenite/internal/obsidian-api/src/mail';
+  export type { GmailApi, GmailAccount, GmailDraftInput, GmailDraft, GmailErrorCode, GmailCallError } from 'helenite/internal/obsidian-api/src/accounts-gmail';
   export const HELENITE_VERSION = "0.1.0";
   /** The running Helenite version, compared against a manifest's `"helenite"` range. */
   export const version: string;
@@ -4069,4 +4070,68 @@ declare module 'helenite/internal/obsidian-api/src/mail' {
       /** Calls `cb` when mail came, or waits after a reconnect. It says nothing about the mail: ask `waiting()`. Returns a function that stops it. */
       onArrive: (cb: () => void) => (() => void);
   }>;
+}
+
+declare module 'helenite/internal/obsidian-api/src/accounts-gmail' {
+  /** A Google account this project may make drafts in. */
+  export interface GmailAccount {
+      /** Save this one: the user can change the label. */
+      id: string;
+      label: string;
+      /** The Gmail address. */
+      address: string;
+      /** Its sign-in ended: a draft is refused with `reconnect` until the user signs in again in Settings → Accounts. */
+      needsReconnect: boolean;
+  }
+  export interface GmailDraftInput {
+      /** An account's id or label. It may be left out when `accounts()` lists exactly one. */
+      account?: string;
+      /** At least one address. */
+      to: string[];
+      cc?: string[];
+      subject: string;
+      /** Plain text. */
+      text: string;
+      /** The Message-ID of the message this answers, in angle brackets. That message need not be in Gmail. */
+      inReplyTo?: string;
+      /** The ids of the thread, in angle brackets, with one space between two. Left out, it is `inReplyTo`. */
+      references?: string;
+  }
+  /** `webUrl` opens the draft in Gmail: `window.open(webUrl)`. `account` is the label of the account it is in. */
+  export interface GmailDraft {
+      webUrl: string;
+      account: string;
+  }
+  /**
+   * `no-account`: none is connected for this project, or none has that name. `not-allowed`: this project may not use it.
+   * `no-draft`: it may not create drafts. `choose-account`: several fit, so name one. `reconnect`: its sign-in ended.
+   * `offline`: Google could not be reached; the draft may have been made all the same. `google`: Google refused.
+   * `bad-request`: a field is missing, unknown or of the wrong type. `unavailable`: this window has no Gmail drafts.
+   */
+  export type GmailErrorCode = 'no-account' | 'not-allowed' | 'no-draft' | 'choose-account' | 'reconnect' | 'offline' | 'google' | 'bad-request' | 'unavailable';
+  /** What each call rejects with: `message` is a sentence for the user. */
+  export interface GmailCallError extends Error {
+      code: GmailErrorCode;
+  }
+  /** `app.accounts.gmail`. */
+  export interface GmailApi {
+      /** The Google accounts this project may use that may create drafts. Empty: none is ready. */
+      accounts(): Promise<GmailAccount[]>;
+      /** Makes a draft. Nothing is sent: open `webUrl`, and the user presses Send in Gmail. */
+      createDraft(draft: GmailDraftInput): Promise<GmailDraft>;
+  }
+  type Reply = {
+      ok: true;
+      value: unknown;
+  } | {
+      ok: false;
+      code: string;
+      message: string;
+  };
+  /** `window.helenite.accounts.gmail`. */
+  export interface GmailBridge {
+      call(method: keyof GmailApi, args?: unknown): Promise<Reply>;
+  }
+  /** Reads the bridge at call time (the preload may attach it late). */
+  export function windowGmailApi(get: () => GmailBridge | undefined): GmailApi;
 }

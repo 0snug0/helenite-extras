@@ -1,6 +1,7 @@
 // Compiled against helenite.d.ts and the DOM libs only (tsconfig.json): what a plugin author sees.
 import { mail, ui, version } from 'helenite';
 import type { MailCallError, MailRule, MailSent, WaitingMail } from 'helenite';
+import type { GmailAccount, GmailApi, GmailCallError, GmailDraft } from 'helenite';
 import type { ButtonOptions, Field, MenuItemSpec, ActionId } from 'helenite';
 import type { DropdownHandle, FieldHandle, Tone, ToggleHandle } from 'helenite';
 import type { TableHandle, CardHandle, DisclosureHandle, CheckListHandle, FieldValues, MeterOptions, BarChartOptions, Thread, ThreadEntry, BoardCardHandle, AvatarOptions, SwatchOptions, QrCodeOptions, PopoverHandle, ProjectFilterValue, OnlyHereHandle } from 'helenite';
@@ -27,6 +28,13 @@ stopMail();
 const mailRules: MailRule[] = [{ from: '*@promo.example', list: true, then: 'spam' }, { to: null, then: 'forward' }];
 void mail.setForward('ana@example.com').then(({ forward }) => (forward?.verified ? mail.setRules(mailRules) : null));
 void mail.send({ from: 'shop.ana@helenite.app', subject: 'Done', text: 'It is.', inReplyTo: '<a@example.com>' }).then((s: MailSent) => s.messageId);
+
+// Drafts in the user's Gmail. Obsidian's `App` has no `accounts`, so a plugin says what it holds.
+declare const app: { accounts: { gmail: GmailApi } };
+void app.accounts.gmail.accounts().then(([a]: GmailAccount[]) => app.accounts.gmail.createDraft({ account: a.id, to: ['ana@example.com'], subject: 'Re: Hi', text: 'Hello', inReplyTo: '<a@example.com>' }))
+  .then((d: GmailDraft) => window.open(d.webUrl), (e: GmailCallError) => e.code === 'reconnect');
+// @ts-expect-error: nothing here sends.
+void app.accounts.gmail.send;
 
 // The public types are exported type-only.
 const opts: ButtonOptions = { text: 'Save', variant: 'primary' };
