@@ -11,7 +11,7 @@ declare module 'helenite' {
   export const inbox: typeof heleniteModule.inbox;
   /** Mail to the user's Helenite addresses: turn them on, read what waits, and say what you have saved. */
   export const mail: typeof heleniteModule.mail;
-  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarColor, AvatarOptions, SwatchOptions, SwatchKind, QrCodeOptions, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, SizeBoxOptions, SizeBoxHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, FloatingBoxOptions, FloatingBoxHandle, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, MailAddress, MailInfo, MailRule, MailResult, WaitingMail, MailErrorCode, MailCallError } from 'helenite/internal/obsidian-api/src/helenite-module';
+  export type { ButtonOptions, ButtonHandle, TableOptions, TableColumn, TableGroup, TableHandle, Field, Tone, StateVariant, ErrorStateOptions, CountBadgeOptions, CountBadgeHandle, CountBadgeTone, ChipOptions, FieldOptions, FieldHandle, TextInputOptions, SearchInputOptions, SliderOptions, ToggleOptions, ToggleHandle, DropdownOptions, DropdownHandle, TabSpec, TabsOptions, TabsHandle, FieldValues, CalloutOptions, CalloutHandle, CalloutTone, CardOptions, CardHandle, CardTone, DisclosureOptions, DisclosureHandle, CheckOption, CheckListOptions, CheckListHandle, ChoiceOption, ChoiceListOptions, ChoiceListHandle, ListRowOptions, ListRowAction, ListRowChip, ListGroupOptions, ComposerOptions, ComposerHandle, KeyValueRow, CodeBlockOptions, DiffLine, DiffLineKind, DiffOptions, MeterOptions, BarChartOptions, BarChartBucket, ThreadOptions, Thread, ThreadEntry, Chat, ChatFold, ChatFoldOptions, ChatMessage, ChatMessageOptions, ChatOptions, ChatReaction, ChatRepliesOptions, OmniboxRow, OmniboxGroup, OmniboxScope, OmniboxOptions, OmniboxOpenOptions, OmniboxHandle, BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, AvatarColor, AvatarOptions, SwatchOptions, SwatchKind, QrCodeOptions, PickerOption, PickerGridOptions, PickerGridHandle, ProjectFilterOptions, ProjectFilterValue, PopoverAnchor, PopoverCloseReason, PopoverOptions, PopoverHandle, PeekOptions, PeekHandle, TocItem, TocVariant, TocOptions, TocHandle, BreadcrumbItem, BreadcrumbsOptions, BreadcrumbsHandle, LoadingStateOptions, LoadingStateElement, LoadingLine, TableSort, ArtworkOptions, MediaGridOptions, MediaCardOptions, MediaCardHandle, Figure, FiguresOptions, RatingOptions, StatTile, SectionHeadingOptions, SectionHeadingHandle, MonthEvent, MonthGridOptions, Pane, PaneRegion, PaneOptions, PaneWatch, Formats, DefaultFormat, FormatOptions, FormatWatch, ResponsiveOptions, ResponsiveHandle, ColumnGridOptions, MasterDetailOptions, MasterDetailHandle, DrawerOptions, DrawerHandle, SizeBoxOptions, SizeBoxHandle, FloatingCorner, FloatingState, FloatingOptions, FloatingTitle, FloatingPanel, FloatingPeekOptions, FloatingPeek, FloatingHandle, FloatingSize, FloatingBoxOptions, FloatingBoxHandle, ConfirmOptions, PromptOptions, ChooseOptions, FormOptions, DialogOptions, DialogAction, DialogContext, DialogSidePanel, MarkdownFieldOptions, MarkdownFieldHandle, MarkdownFieldInput, MenuItemSpec, MenuOptions, MenuButtonOptions, MenuHandle, NoticeOptions, NoticeHandle, ActionId, ActionOptions, PaneHeaderAction, SubpageLink, SettingsCardOptions, SettingsCardHandle, SettingsCardStatus, OnlyHereOptions, OnlyHereState, OnlyHereHandle, VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle, InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, MailAddress, MailInfo, MailRule, MailResult, WaitingMail, MailToSend, MailSent, MailErrorCode, MailCallError } from 'helenite/internal/obsidian-api/src/helenite-module';
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
@@ -47,7 +47,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   export type { OnlyHereOptions, OnlyHereState, OnlyHereHandle } from 'helenite/internal/obsidian-api/src/ui/design/only-here';
   export type { VaultScope, VaultScopeKind, VaultScopeOptions, VaultScopeHandle } from 'helenite/internal/obsidian-api/src/ui/design/vault-scope';
   export type { InboxSource, InboxOrigin, InboxAsk, InboxRowAction, InboxAnswer, InboxItem, InboxFilter, InboxKind, InboxProvider, InboxMountOptions, InboxHandle, InboxBackend, } from 'helenite/internal/obsidian-api/src/inbox';
-  export type { MailAddress, MailInfo, MailRule, MailResult, WaitingMail, MailErrorCode, MailCallError } from 'helenite/internal/obsidian-api/src/mail';
+  export type { MailAddress, MailInfo, MailRule, MailResult, WaitingMail, MailToSend, MailSent, MailErrorCode, MailCallError } from 'helenite/internal/obsidian-api/src/mail';
   export const HELENITE_VERSION = "0.1.0";
   /** The running Helenite version, compared against a manifest's `"helenite"` range. */
   export const version: string;
@@ -301,6 +301,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           waiting: () => Promise<import("helenite/internal/obsidian-api/src/mail").WaitingMail[]>;
           read: (id: string) => Promise<Uint8Array>;
           kept: (ids: string[]) => Promise<number>;
+          send: (message: import("helenite/internal/obsidian-api/src/mail").MailToSend) => Promise<import("helenite/internal/obsidian-api/src/mail").MailSent>;
           onArrive: (cb: () => void) => (() => void);
       }>;
   }>;
@@ -3973,7 +3974,13 @@ declare module 'helenite/internal/obsidian-api/src/mail' {
           waitingBytes: number;
           perDay: number;
           days: number;
+          sentPerDay: number;
       };
+      /** Who gets what `send` sends, and how many more may be sent today. Null: nothing can be sent. */
+      send: {
+          to: string;
+          left: number;
+      } | null;
       /** helenite.app stopped this account's mail: nothing arrives, and the addresses cannot be changed. */
       blocked: boolean;
   }
@@ -4004,11 +4011,30 @@ declare module 'helenite/internal/obsidian-api/src/mail' {
       /** A rule says to forward it, and that could not be done, so it waits here instead. */
       unforwarded?: true;
   }
+  export interface MailToSend {
+      /** One of the user's Helenite addresses, in full, that is turned on. */
+      from: string;
+      /** 1 to 200 characters, without line breaks. */
+      subject: string;
+      /** With `html`, 256 KiB at most. */
+      text: string;
+      html?: string;
+      /** The Message-ID of the message this answers, in angle brackets. */
+      inReplyTo?: string;
+      /** The ids of the thread, in angle brackets, with one space between two. */
+      references?: string;
+  }
+  /** `messageId`: a reply names it in In-Reply-To. `to`: the address it went to. `left`: how many more may be sent today. */
+  export interface MailSent {
+      messageId: string;
+      to: string;
+      left: number;
+  }
   /**
    * `signed-out`: nobody is signed in under Settings → Publishing. `offline`: helenite.app could not be reached.
    * `unavailable`: this Helenite has no mail. The others are helenite.app's own answers.
    */
-  export type MailErrorCode = 'signed-out' | 'offline' | 'unavailable' | 'unauthorized' | 'bad-request' | 'not-found' | 'bad-alias' | 'reserved' | 'too-many-aliases' | 'blocked' | 'bad-rules' | 'not-your-address' | 'unverified' | 'no-forwarding' | 'not-configured' | 'upstream';
+  export type MailErrorCode = 'signed-out' | 'offline' | 'unavailable' | 'unauthorized' | 'bad-request' | 'not-found' | 'bad-alias' | 'reserved' | 'too-many-aliases' | 'blocked' | 'bad-rules' | 'not-your-address' | 'unverified' | 'no-forwarding' | 'not-configured' | 'upstream' | 'no-sending' | 'bad-sender' | 'no-recipient' | 'send-limit' | 'suppressed';
   /** What each call rejects with: `message` is a sentence for the user. */
   export interface MailCallError extends Error {
       code: MailErrorCode;
@@ -4034,6 +4060,12 @@ declare module 'helenite/internal/obsidian-api/src/mail' {
       read: (id: string) => Promise<Uint8Array>;
       /** These are saved, so helenite.app deletes them: say it only once they are. At most 100 at a time. Answers how many it deleted. */
       kept: (ids: string[]) => Promise<number>;
+      /**
+       * Sends to the Google address the user signs in to Helenite with, and to nobody else: there is no recipient to give, and
+       * any other field is refused. The sender shows as "Helenite". 50 a day (`send-limit`), failed ones included. It is not
+       * tried again: after `offline` the message may have gone out.
+       */
+      send: (message: MailToSend) => Promise<MailSent>;
       /** Calls `cb` when mail came, or waits after a reconnect. It says nothing about the mail: ask `waiting()`. Returns a function that stops it. */
       onArrive: (cb: () => void) => (() => void);
   }>;
