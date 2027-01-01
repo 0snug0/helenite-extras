@@ -40,7 +40,7 @@ export const DS_SECTIONS = {
 	page: "Page spacing", responsive: "Responsive layouts", "master-detail": "List and item", drawer: "Drawer", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
 	month: "Month grid", "frame-dialog": "Frame dialog", popovers: "Popovers", peeks: "Peeks", toc: "Table of contents", "toc-groups": "Contents with groups", breadcrumbs: "Breadcrumbs", "check-lists": "Check lists",
 	"choice-lists": "Choice lists", "list-rows": "List rows and groups", "pane-header": "Pane header", composer: "Composer",
-	"key-value": "Key-value lists", "code-block": "Code blocks", diff: "Added and removed lines", meters: "Meters", "bar-chart": "Bar chart",
+	"key-value": "Key-value lists", "code-block": "Code blocks", diff: "Added and removed lines", meters: "Meters", "bar-chart": "Bar chart", pie: "Pie chart",
 	threads: "Comment threads", boards: "Boards", "card-grid": "Card grid", "poster-row": "Poster row", picker: "Picker",
 	"calendar-strip": "Calendar strip", "plugin-only": "Plugin-only parts", "copy-text": "Copy to clipboard",
 	"secret-prompt": "Secret prompt", "loading-line": "Loading line", "pane-context": "Pane context",
@@ -63,7 +63,7 @@ export const PARTS = {
 	rating: "figures", statTiles: "figures", sectionHeading: "headings", monthGrid: "month", frameDialog: "frame-dialog",
 	popover: "popovers", peek: "peeks", toc: "toc", breadcrumbs: "breadcrumbs", markdownField: "plugin-only", checkList: "check-lists", choiceList: "choice-lists", listRow: "list-rows", listGroup: "list-rows", linkCard: "link-cards", pictureChoice: "link-cards", clip: "link-cards",
 	paneHeader: "pane-header", densityAction: "pane-header", paneContext: "pane-context", watchPane: "pane-context", responsive: "responsive", watchFormat: "watch-format", columnGrid: "responsive", masterDetail: "master-detail", drawer: "drawer", composer: "composer", keyValue: "key-value", codeBlock: "code-block", diff: "diff",
-	meter: "meters", barChart: "bar-chart", thread: "threads", threadText: "threads", chat: "threads", board: "boards", cardGrid: "card-grid",
+	meter: "meters", barChart: "bar-chart", pie: "pie", pieColor: "pie", thread: "threads", threadText: "threads", chat: "threads", board: "boards", cardGrid: "card-grid",
 	posterRow: "poster-row", picker: "picker", calendarStrip: "calendar-strip", settings: "plugin-only",
 };
 

@@ -58,6 +58,8 @@ export { meter } from "./meter";
 export type { MeterOptions } from "./meter";
 export { barChart } from "./bar-chart";
 export type { BarChartOptions, BarChartBucket } from "./bar-chart";
+export { pie, pieColor } from "./pie";
+export type { PieOptions, PieSlice } from "./pie";
 export { avatar } from "./avatar";
 export type { AvatarColor, AvatarOptions } from "./avatar";
 export { swatch } from "./swatch";

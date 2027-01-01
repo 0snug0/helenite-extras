@@ -42,6 +42,7 @@ Open Settings, **Design system**. It draws every part, live in the current theme
 | An address to open on a phone | `ui.qrCode`, beside the address as text |
 | How full something is (context, a quota, a budget), on one line, stacked, as a bare bar or as a small ring | `ui.meter` |
 | Amounts compared across days, weeks or other buckets | `ui.barChart` |
+| A small share-out of one total between a few things | `ui.pie` |
 | What a change added to a text and removed from it, line by line | `ui.diff` |
 | Things with a poster or cover (films, books) | `ui.mediaCard` in a `ui.mediaGrid`; the picture alone: `ui.artwork` |
 | Small figures with icons, a star rating, headline numbers | `ui.figures`, `ui.rating`, `ui.statTiles` |

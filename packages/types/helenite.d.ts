@@ -13,7 +13,7 @@ declare module 'helenite' {
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
-  import { avatar, badge, barChart, board, breadcrumbs, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, qrCode, table, tabs, textInput, chat, clip, linkCard, pictureChoice, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
+  import { avatar, badge, barChart, pie, pieColor, board, breadcrumbs, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, qrCode, table, tabs, textInput, chat, clip, linkCard, pictureChoice, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
@@ -98,6 +98,8 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       diff: typeof diff;
       meter: typeof meter;
       barChart: typeof barChart;
+      pie: typeof pie;
+      pieColor: typeof pieColor;
       chat: typeof chat;
       clip: typeof clip;
       linkCard: typeof linkCard;
@@ -212,6 +214,8 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           diff: typeof diff;
           meter: typeof meter;
           barChart: typeof barChart;
+          pie: typeof pie;
+          pieColor: typeof pieColor;
           chat: typeof chat;
           clip: typeof clip;
           linkCard: typeof linkCard;
@@ -346,6 +350,8 @@ declare module 'helenite/internal/ui/src/index' {
   export type { MeterOptions } from "helenite/internal/ui/src/meter";
   export { barChart } from "helenite/internal/ui/src/bar-chart";
   export type { BarChartOptions, BarChartBucket } from "helenite/internal/ui/src/bar-chart";
+  export { pie, pieColor } from "helenite/internal/ui/src/pie";
+  export type { PieOptions, PieSlice } from "helenite/internal/ui/src/pie";
   export { avatar } from "helenite/internal/ui/src/avatar";
   export type { AvatarColor, AvatarOptions } from "helenite/internal/ui/src/avatar";
   export { swatch } from "helenite/internal/ui/src/swatch";
@@ -1782,6 +1788,29 @@ declare module 'helenite/internal/ui/src/bar-chart' {
   export function barChart(parent: HTMLElement, o: BarChartOptions): HTMLElement;
 }
 
+declare module 'helenite/internal/ui/src/pie' {
+  export interface PieSlice {
+      /** What the slice is ("Opus 5.5"). */
+      label: string;
+      /** Its size. Zero, negative or non-finite draws no slice (it still takes its colour). */
+      value: number;
+      /** The amount as written ("$5.10"), shown with its share on the hovered slice. */
+      text?: string;
+  }
+  export interface PieOptions {
+      /** What is shared out ("Share of the cost by model"). The chart's accessible name. */
+      label: string;
+      slices: readonly PieSlice[];
+  }
+  /** The colour of the slice at `i`, for a legend: four colours, then grey for the rest. */
+  export const pieColor: (i: number) => string;
+  /**
+   * A small pie of each slice's share. Hovering, focusing or tapping a slice brings that one slice forward, a little
+   * larger than the pie, with its name, amount and share beside it; the pie itself does not change.
+   */
+  export function pie(parent: HTMLElement, o: PieOptions): HTMLElement;
+}
+
 declare module 'helenite/internal/ui/src/avatar' {
   /** A theme colour to tint an avatar with, so several people are told apart at a glance. */
   export type AvatarColor = "red" | "orange" | "yellow" | "green" | "cyan" | "blue" | "purple" | "pink";
@@ -2296,6 +2325,8 @@ declare module 'helenite/internal/ui/src/figures' {
       title?: string;
       /** Makes the tile a button (to list what is behind the number). */
       onClick?: () => void;
+      /** Draws beside the number, such as a small chart: it goes first, the number and its name after it. */
+      art?: (tile: HTMLElement) => void;
   }
   /** A row of headline numbers, each over its name. */
   export function statTiles(parent: HTMLElement, tiles: readonly StatTile[]): HTMLElement;
