@@ -283,6 +283,7 @@ export const CLASSES = [
 	"hel-month-weekday",
 	"hel-notice",
 	"hel-notice-action",
+	"hel-notice-dismiss",
 	"hel-notice-text",
 	"hel-omnibox",
 	"hel-omnibox-group",
