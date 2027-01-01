@@ -629,6 +629,7 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-notice` | The message element of the notice made by `ui.notice` (inside Obsidian's `notice`, which draws the bar). Kinds: `is-info`, `is-success`, `is-error`, shown as a small leading dot in the kind's colour (`--hel-notice-tone`). `is-clickable` when it has `onClick` (lighter on hover). Finesse Snackbars: `--hel-snackbar-bg` with `--hel-snackbar-fg` text, 6px corners, `--shadow-l`. |
 | `hel-notice-text` | The notice's text, when it has an action. |
 | `hel-notice-action` | The notice's action button (a `hel-button`): pushed to the end, flat, semibold, a light wash on hover. |
+| `hel-notice-dismiss` | The dismiss button (`x`, a `hel-button` `is-icon`) at the end of every notice, beside `notice-message`, on a plugin's `new Notice()` too: in the bar's own text colour, with a light wash on hover. |
 
 | Class | What it is |
 | --- | --- |
