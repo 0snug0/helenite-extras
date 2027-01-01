@@ -764,6 +764,10 @@ export const GUIDES = [
 									"`ui.barChart`"
 								],
 								[
+									"A small share-out of one total between a few things",
+									"`ui.pie`"
+								],
+								[
 									"What a change added to a text and removed from it, line by line",
 									"`ui.diff`"
 								],
@@ -997,6 +1001,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "bar-chart",
 						"title": "Bar chart"
+					},
+					{
+						"kind": "section",
+						"id": "pie",
+						"title": "Pie chart"
 					},
 					{
 						"kind": "section",
@@ -1949,15 +1958,51 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-pie-piecolor",
+				"title": "ui.pie, pieColor",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "ui.pie(el, { label: 'Share of the cost by model', slices: [{ label: 'Opus 5.5', value: 5.1, text: '$5.10' }, { label: 'Sonnet 5.6', value: 1.3, text: '$1.30' }] });",
+						"lang": "ts"
+					},
+					{
+						"text": "A small pie (56px; set `--hel-pie-size` for another) of each slice's share. Hovering, focusing or tapping a slice brings only that slice forward, 10% bigger than the pie, with its `label`, `text` and share beside it. Each slice is focusable and named for a screen reader. Slices are coloured by their place: four colours, then grey. `pieColor(i)` gives the colour of slice `i`, for a legend (`ui.swatch`). A value of zero draws no slice and keeps its place's colour. It does not update: redraw it when the figures change. Returns the element."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "pie",
+						"title": "Pie chart"
+					},
+					{
+						"kind": "section",
+						"id": "swatches",
+						"title": "Swatches"
+					},
+					{
+						"kind": "tokens",
+						"title": "Tokens"
+					}
+				]
+			},
+			{
 				"id": "ui-figures-ui-rating-ui-stattiles",
 				"title": "ui.figures, ui.rating, ui.statTiles",
 				"level": 3,
 				"blocks": [
 					{
-						"text": "`figures(el, [{ text, label, icon, onClick }], { columns: 2 })` draws small figures such as ratings, each with a Lucide icon name or a node, linked when it has `onClick`. `rating(el, { value, max })` is a read-only star rating. `statTiles(el, [{ value, label, title, onClick }])` is a row of headline numbers."
+						"text": "`figures(el, [{ text, label, icon, onClick }], { columns: 2 })` draws small figures such as ratings, each with a Lucide icon name or a node, linked when it has `onClick`. `rating(el, { value, max })` is a read-only star rating. `statTiles(el, [{ value, label, title, onClick, art }])` is a row of headline numbers; `art(tile)` draws something beside a number, such as a `pie`."
 					}
 				],
-				"links": []
+				"links": [
+					{
+						"kind": "section",
+						"id": "pie",
+						"title": "Pie chart"
+					}
+				]
 			},
 			{
 				"id": "ui-sectionheading",
@@ -3554,7 +3599,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, linkCard, pictureChoice, clip, composer, keyValue, codeBlock, diff, meter, board, barChart, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open."
+						"text": "The parts that draw into the page (button, segmented, table, the states, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid, field and the input parts, tabs, toolbar, callout, card, disclosure, checkList, choiceList, listRow, listGroup, linkCard, pictureChoice, clip, composer, keyValue, codeBlock, diff, meter, board, barChart, pie, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid) are the same functions as in `helenite`: they take the element and the same options as above, and work directly inside the app's frame. Every app frame loads the design-system stylesheet, which carries the button variants (primary, danger, icon) itself, so the parts look the same as in plugins without any CSS from the app. It also carries a copy of Obsidian's switch and input looks for the form controls, since a frame has no Obsidian stylesheet (the frame's base stylesheet styles `select`, so a dropdown keeps a plain select look there). Importing `@helenite/ui-kit` installs an icon renderer that takes any Lucide name and draws it as inline SVG. The standard action icons, `more-horizontal`, `chevron-right` and a few more (`check`, `plus`, `search`, `chevron-down`, and `align-justify` and `rows-2` for `densityAction`) are inside the kit and draw at once; the rest are asked of the host over the bridge (call `setBridge`) and draw when it answers, so an app does not bundle the icon set. A name the host does not know is only set as `data-icon` on the icon element. ui-kit's own parts (cardGrid, posterRow, picker and calendarStrip) also need `@helenite/ui-kit/ui-kit.css` in the app's `view.css`. Prefer `mediaGrid` and `mediaCard` for posters. For content a host modal cannot show (a table with its own buttons), `frameDialog({ label, onClose })` draws a large dialog in the frame: lift the frame with `api.ui.overlay(true)` while it is open."
 					},
 					{
 						"text": "An app that inherits the theme (the default) gets the host's resolved theme variables on its frame's `body`, so they match the host exactly, and the theme's and snippets' CSS restyle the parts (see [STYLING.md](./STYLING.md)). The frame's page background always stays transparent, whatever a theme or snippet paints on `html` or `body`; to paint a background, style an element inside the app."
@@ -8094,6 +8139,41 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-pie-piecolor-ui-pie-piecolor",
+		"title": "ui.pie, pieColor",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "ui.pie(el, { label: 'Share of the cost by model', slices: [{ label: 'Opus 5.5', value: 5.1, text: '$5.10' }, { label: 'Sonnet 5.6', value: 1.3, text: '$1.30' }] });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-pie-piecolor",
+		"links": [
+			{
+				"kind": "section",
+				"id": "pie",
+				"title": "Pie chart"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-pie-piecolor-ui-pie-piecolor-app",
+		"title": "ui.pie, pieColor",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { pie } from \"./ui-kit.js\";\n\npie(el, { label: 'Share of the cost by model', slices: [{ label: 'Opus 5.5', value: 5.1, text: '$5.10' }, { label: 'Sonnet 5.6', value: 1.3, text: '$1.30' }] });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-pie-piecolor",
+		"links": [
+			{
+				"kind": "section",
+				"id": "pie",
+				"title": "Pie chart"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-monthgrid-ui-monthgrid",
 		"title": "ui.monthGrid",
 		"kind": "plugin",
@@ -9911,6 +9991,7 @@ export const DS_SECTIONS = {
 	"diff": "Added and removed lines",
 	"meters": "Meters",
 	"bar-chart": "Bar chart",
+	"pie": "Pie chart",
 	"threads": "Comment threads",
 	"boards": "Boards",
 	"card-grid": "Card grid",
