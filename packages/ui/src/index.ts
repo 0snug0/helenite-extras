@@ -54,6 +54,8 @@ export { composer } from "./composer";
 export type { ComposerOptions, ComposerHandle, ComposerField, ComposerAttachment, SlashCommand } from "./composer";
 export { board } from "./board";
 export type { BoardOptions, BoardHandle, BoardLaneOptions, BoardLaneHandle, BoardCardOptions, BoardCardHandle, BoardCardCheck } from "./board";
+export { sizeBox, SIZE_BOX_MS } from "./size-box";
+export type { SizeBoxOptions, SizeBoxHandle } from "./size-box";
 export { meter } from "./meter";
 export type { MeterOptions } from "./meter";
 export { barChart } from "./bar-chart";

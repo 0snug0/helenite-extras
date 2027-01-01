@@ -204,6 +204,15 @@ ui.meter(el, { layout: 'stacked', label: 'Session', value: 64, text: '64% used',
 
 How full something is: a quota, a budget, a context window. `value` is 0 to 100 (clamped); `tone` colours the fill (`default` is muted). `layout` is `inline` (the default: the label, a short bar, the reading on one line), `stacked` (label and reading above a full-width bar), `bar` (only the full-width bar, for a table cell) or `ring` (only a small ring, for an icon-sized place). `sub` adds a faint line under an inline or stacked meter. `mark` (0 to 100, clamped) draws a tick across the bar at another share of it, such as how much of a quota's time has passed; say what it means in `markText`, which a screen reader hears after the reading. A ring has no mark. With a value the bar is a `progressbar` for screen readers, named by the label and read as the `text`; without one there is no bar, only the words (a `bar` with no value draws nothing, a `ring` an empty ring named by the label and `text`). Returns the element. It does not update: redraw it when the reading changes. For work in progress use `ui.loadingState` with `progress`.
 
+### ui.sizeBox
+
+```ts
+const box = ui.sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: smaller, onLarger: larger, onReset: reset });
+box.show('18', { atMin: false, atMax: false });
+```
+
+The small box over a page or a note that says its size, with a button to make it smaller, one to make it larger and Reset. It sits in the top end corner of the element `parent` returns (which gets the class `hel-size-box-host`). `show` draws it (or keeps it) and starts its time again: it goes after 2 seconds, and stays while the pointer is on it. `atMin` and `atMax` turn a button off at the end of a range. The handle has `el` (the box while shown), `show` and `remove`: call `remove` when the page it speaks of changes or closes.
+
 ### ui.board
 
 ```ts
