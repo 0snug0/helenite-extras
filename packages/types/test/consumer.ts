@@ -1,6 +1,6 @@
 // Compiled against helenite.d.ts and the DOM libs only (tsconfig.json): what a plugin author sees.
 import { mail, ui, version } from 'helenite';
-import type { MailCallError, WaitingMail } from 'helenite';
+import type { MailCallError, MailRule, WaitingMail } from 'helenite';
 import type { ButtonOptions, Field, MenuItemSpec, ActionId } from 'helenite';
 import type { DropdownHandle, FieldHandle, Tone, ToggleHandle } from 'helenite';
 import type { TableHandle, CardHandle, DisclosureHandle, CheckListHandle, FieldValues, MeterOptions, BarChartOptions, Thread, ThreadEntry, BoardCardHandle, AvatarOptions, SwatchOptions, QrCodeOptions, PopoverHandle, ProjectFilterValue, OnlyHereHandle } from 'helenite';
@@ -24,6 +24,8 @@ const stopMail: () => void = mail.onArrive(() => void mail.waiting().then(async 
   if (raw.length && m.auth.dmarc === 'pass') await mail.kept([m.id]);
 }, (e: MailCallError) => e.code === 'offline'));
 stopMail();
+const mailRules: MailRule[] = [{ from: '*@promo.example', list: true, then: 'spam' }, { to: null, then: 'forward' }];
+void mail.setForward('ana@example.com').then(({ forward }) => (forward?.verified ? mail.setRules(mailRules) : null));
 
 // The public types are exported type-only.
 const opts: ButtonOptions = { text: 'Save', variant: 'primary' };

@@ -37,6 +37,8 @@ Helenite implements the Obsidian plugin API (clean room). A plugin is a folder w
 
 - A message waits at helenite.app until a plugin says it has it, 30 days at most. `mail.waiting()` lists, `mail.read(id)` gives the raw bytes and deletes nothing. Call `mail.kept([id])` only after the message is saved: it deletes it there.
 - `mail.onArrive(cb)` says that something came, and can miss one: also ask `waiting()` on start and now and then. Unsubscribe in `onunload`.
+- **Filters** run at helenite.app, also while the Mac is off. `mail.setRules([{ to: 'shop', then: 'forward' }, { from: '*@promo.example', then: 'spam' }])` replaces the whole list; the first rule that fits decides and everything else is kept. Conditions: `to`, `from`, `subject`, `list: true` (a mailing list). `drop` cannot be undone, so save rules only after the user approved them. A waiting message says `spam: true` when a rule marked it.
+- **Forwarding** goes only to the Google address the user signs in to Helenite with. `mail.setForward(address)` makes Cloudflare write to it; once the user opened the link there, call it again and `forward.verified` is true. Until then a `forward` rule is refused with `unverified`. A message that could not be forwarded waits with `unforwarded: true`.
 - To trust who sent it, ask for `auth.dmarc === 'pass'`, or a `dkim` pass whose `domain` is the one in From. A DKIM pass alone proves nothing: anyone can sign with their own domain.
 - A call rejects with a `code`; `signed-out` and `offline` are the usual ones, and `message` is a sentence to show.
 
