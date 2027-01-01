@@ -554,9 +554,10 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | `hel-chat-fold-toggle` | The button that opens the fold, with a `hel-chat-fold-chevron` that turns when it is open. |
 | `hel-chat-fold-chevron` | The fold's chevron. |
 | `hel-chat-fold-body` | What the fold holds: a chat of its own. |
-| `hel-link-card` | `ui.linkCard`: one line in a box that opens what it names. |
+| `hel-link-card` | `ui.linkCard`: one line in a box that opens what it names. `is-wrapped` lets the name take more lines. |
 | `hel-link-card-icon` | Its icons: `is-kind` at the start, `is-open` (the arrow) at the end. |
-| `hel-link-card-title` | The name, cut to one line. |
+| `hel-link-card-title` | The name, cut to one line unless the card is `is-wrapped`. |
+| `hel-link-card-lead` | What stands bold before the name, such as a ticket's id. |
 | `hel-link-card-meta` | The muted words at the end. |
 | `hel-picture-choice` | `ui.pictureChoice`: a grid of pictures to pick from. |
 | `hel-picture-choice-cell` | One picture and its enlarge button. |
@@ -628,6 +629,8 @@ With `obsidianClass: 'tree-item'` a row also carries Obsidian's `tree-item-self 
 | --- | --- |
 | `hel-notice` | The message element of the notice made by `ui.notice` (inside Obsidian's `notice`, which draws the bar). Kinds: `is-info`, `is-success`, `is-error`, shown as a small leading dot in the kind's colour (`--hel-notice-tone`). `is-clickable` when it has `onClick` (lighter on hover). Finesse Snackbars: `--hel-snackbar-bg` with `--hel-snackbar-fg` text, 6px corners, `--shadow-l`. |
 | `hel-notice-text` | The notice's text, when it has an action. |
+| `hel-notice-icon` | The notice's `icon`, before its text. With a body it takes the kind's colour and the place of the dot. |
+| `hel-notice-body` | The rows, text and buttons under the heading of a notice with `render` (`has-body` on the `notice`, 320px wide). Link cards and buttons in it are drawn in the bar's own text colour. |
 | `hel-notice-action` | The notice's action button (a `hel-button`): pushed to the end, flat, semibold, a light wash on hover. |
 | `hel-notice-dismiss` | The dismiss button (`x`, a `hel-button` `is-icon`) at the end of every notice, beside `notice-message`, on a plugin's `new Notice()` too: in the bar's own text colour, with a light wash on hover. |
 

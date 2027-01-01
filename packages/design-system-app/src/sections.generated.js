@@ -144,11 +144,14 @@ const timer = setInterval(() => {
 }, 400);
 return () => clearInterval(timer); // a demo may return its cleanup
 } },
-{ id: "notices", title: "Notices", row: true, code: "// the host draws a notice\nfor (const kind of ['info', 'success', 'error']) {\n  ui.button(el, { text: kind, onClick: () => ui.notice('This is a ' + kind + ' notice.', { kind }) });\n}", run: (ui, el) => {
+{ id: "notices", title: "Notices", row: true, code: "// the host draws a notice\nfor (const kind of ['info', 'success', 'error']) {\n  ui.button(el, { text: kind, onClick: () => ui.notice('This is a ' + kind + ' notice.', { kind }) });\n}\nui.button(el, { text: 'With a body', onClick: () => ui.notice('Created APP-12', { kind: 'success', icon: 'circle-check', timeoutMs: 0, render: (body, n) => {\n  ui.linkCard(body, { icon: 'list-todo', lead: 'APP-12', title: 'Show the packing list for the trip', meta: 'Up next', wrap: true, onClick: () => n.hide() });\n} }) });", run: (ui, el) => {
 // the host draws a notice
 for (const kind of ['info', 'success', 'error']) {
   ui.button(el, { text: kind, onClick: () => ui.notice('This is a ' + kind + ' notice.', { kind }) });
 }
+ui.button(el, { text: 'With a body', onClick: () => ui.notice('Created APP-12', { kind: 'success', icon: 'circle-check', timeoutMs: 0, render: (body, n) => {
+  ui.linkCard(body, { icon: 'list-todo', lead: 'APP-12', title: 'Show the packing list for the trip', meta: 'Up next', wrap: true, onClick: () => n.hide() });
+} }) });
 } },
 { id: "controls", title: "Form controls", row: false, code: "const name = ui.field(el, { label: 'Name', hint: 'Shown in the sidebar.' });\nui.textInput(name.control, { value: 'Research', onInput: (v) => name.setError(v.trim() ? null : 'Enter a name.') });\nconst key = ui.field(el, { label: 'API key', fill: true }); // the control takes the full width\nui.textInput(key.control, { secret: true, placeholder: 'Paste the key' });\nconst notes = ui.field(el, { label: 'Notes', fill: true });\nui.textInput(notes.control, { multiline: true, rows: 3, placeholder: 'Several lines' });\nconst kind = ui.field(el, { label: 'Kind', inline: true });\nui.dropdown(kind.control, { options: [{ value: 'local', text: 'Local' }, { value: 'synced', text: 'Synced' }], value: 'local', onChange: (v) => {} });\nconst size = ui.field(el, { label: 'Font size', inline: true });\nui.slider(size.control, { min: 10, max: 30, value: 16, label: 'Font size', onChange: (v) => {} });\nconst startup = ui.field(el, { label: 'Open on startup', inline: true });\nui.toggle(startup.control, { value: true, label: 'Open on startup', onChange: (v) => {} });\nconst off = ui.field(el, { label: 'Unavailable', inline: true });\nui.toggle(off.control, { value: false, label: 'Unavailable', disabled: true });\nconst bar = ui.toolbar(el, { label: 'Filters' });\nui.searchInput(bar, { placeholder: 'Filter plugins', onSearch: (q) => {} });\nui.dropdown(bar, { options: [{ value: 'all', text: 'All' }, { value: 'on', text: 'On' }], value: 'all', compact: true, label: 'Show' });\nui.button(bar, { text: 'Refresh' });", run: (ui, el) => {
 const name = ui.field(el, { label: 'Name', hint: 'Shown in the sidebar.' });

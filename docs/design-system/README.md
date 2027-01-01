@@ -701,7 +701,7 @@ ui.linkCard(el, { icon: 'list-todo', title: 'APP-12 Show the packing list', meta
 ui.linkCard(el, { icon: 'file-text', title: 'Packing lists.md', tooltip: 'Designs/Packing lists.md', onClick: openDoc });
 ```
 
-One line in a box that opens the ticket or document a message names. `meta` is a muted word or two at the end, such as where it stands; `tooltip` is for what the line does not show, such as the whole path. A title too long for the line is cut and its hover shows it whole. For a list of things use `ui.listRow` in a `ui.listGroup`.
+One line in a box that opens the ticket or document a message names. `meta` is a muted word or two at the end, such as where it stands; `tooltip` is for what the line does not show, such as the whole path. A title too long for the line is cut and its hover shows it whole; `wrap: true` lets it take the lines it needs. `lead` is bold before the title, such as a ticket's id. For a list of things use `ui.listRow` in a `ui.listGroup`.
 
 ### ui.pictureChoice
 
@@ -880,6 +880,9 @@ ui.notice('Imported 12 notes', { kind: 'success' });  // kind: info (default), s
 const n = ui.notice('2 items need review.', { timeoutMs: 0, action: { text: 'Review', onClick: openReview } });
 n.setText('3 items need review.');
 n.hide();
+ui.notice('Created APP-12', { kind: 'success', icon: 'circle-check', timeoutMs: 0, render: (body) => {
+  ui.linkCard(body, { icon: 'list-todo', lead: 'APP-12', title: 'Show the packing list', meta: 'Up next', wrap: true, onClick: openTicket });
+} });
 ```
 
 It returns a handle with `setText` and `hide`. `action` adds a button after the text; a click runs it and hides the notice. `onClick` runs when the notice itself is clicked (which also hides it).
@@ -888,6 +891,7 @@ It returns a handle with `setText` and `hide`. `action` adds a button after the 
 - While the pointer or the keyboard focus is on a notice, no notice in its stack times out. When it leaves, each starts its full time again.
 - Every notice has a dismiss button at its end, which closes it without running `onClick` or an action.
 - The text can be selected. A click that has just selected text does not close the notice or run `onClick`.
+- `render(body, n)` draws rows, text and buttons under the text, which becomes the heading. Such a notice closes only with its dismiss button, `n.hide()` or its time: a click inside it does not close it. To change what it says, empty `body` and draw again. Use it for a receipt with something to open or undo, not for a form.
 - Screen readers read it out (`role="status"`, an error `role="alert"`).
 
 A plugin's `new Notice()` gets the same hold, dismiss button and selectable text, with no change.

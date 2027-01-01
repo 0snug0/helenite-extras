@@ -17,6 +17,13 @@ describe("linkCard", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(linkCard(host(), { icon: "x", title: "A", onClick }).querySelector(".hel-link-card-meta")).toBeNull();
   });
+
+  it("puts a bold lead before the title, and wraps when asked", () => {
+    const el = linkCard(host(), { icon: "list-todo", lead: "TRIP-31", title: "Packing lists", wrap: true, onClick: vi.fn() });
+    expect(el.querySelector(".hel-link-card-lead")!.textContent).toBe("TRIP-31");
+    expect(el.querySelector(".hel-link-card-title")!.textContent).toBe("TRIP-31 Packing lists");
+    expect(el.classList.contains("is-wrapped")).toBe(true);
+  });
 });
 
 describe("pictureChoice", () => {

@@ -2843,7 +2843,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "One line in a box that opens the ticket or document a message names. `meta` is a muted word or two at the end, such as where it stands; `tooltip` is for what the line does not show, such as the whole path. A title too long for the line is cut and its hover shows it whole. For a list of things use `ui.listRow` in a `ui.listGroup`."
+						"text": "One line in a box that opens the ticket or document a message names. `meta` is a muted word or two at the end, such as where it stands; `tooltip` is for what the line does not show, such as the whole path. A title too long for the line is cut and its hover shows it whole; `wrap: true` lets it take the lines it needs. `lead` is bold before the title, such as a ticket's id. For a list of things use `ui.listRow` in a `ui.listGroup`."
 					}
 				],
 				"links": [
@@ -3190,7 +3190,7 @@ export const GUIDES = [
 				"level": 3,
 				"blocks": [
 					{
-						"code": "ui.notice('Imported 12 notes', { kind: 'success' });  // kind: info (default), success, error; timeoutMs optional\nconst n = ui.notice('2 items need review.', { timeoutMs: 0, action: { text: 'Review', onClick: openReview } });\nn.setText('3 items need review.');\nn.hide();",
+						"code": "ui.notice('Imported 12 notes', { kind: 'success' });  // kind: info (default), success, error; timeoutMs optional\nconst n = ui.notice('2 items need review.', { timeoutMs: 0, action: { text: 'Review', onClick: openReview } });\nn.setText('3 items need review.');\nn.hide();\nui.notice('Created APP-12', { kind: 'success', icon: 'circle-check', timeoutMs: 0, render: (body) => {\n  ui.linkCard(body, { icon: 'list-todo', lead: 'APP-12', title: 'Show the packing list', meta: 'Up next', wrap: true, onClick: openTicket });\n} });",
 						"lang": "ts"
 					},
 					{
@@ -3202,6 +3202,7 @@ export const GUIDES = [
 							"While the pointer or the keyboard focus is on a notice, no notice in its stack times out. When it leaves, each starts its full time again.",
 							"Every notice has a dismiss button at its end, which closes it without running `onClick` or an action.",
 							"The text can be selected. A click that has just selected text does not close the notice or run `onClick`.",
+							"`render(body, n)` draws rows, text and buttons under the text, which becomes the heading. Such a notice closes only with its dismiss button, `n.hide()` or its time: a click inside it does not close it. To change what it says, empty `body` and draw again. Use it for a receipt with something to open or undo, not for a form.",
 							"Screen readers read it out (`role=\"status\"`, an error `role=\"alert\"`)."
 						]
 					},
@@ -3214,6 +3215,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "notices",
 						"title": "Notices"
+					},
+					{
+						"kind": "section",
+						"id": "link-cards",
+						"title": "Link cards, pictures and long text"
 					},
 					{
 						"kind": "section",
@@ -9576,7 +9582,7 @@ export const EXAMPLES = [
 		"title": "ui.notice",
 		"kind": "plugin",
 		"lang": "ts",
-		"code": "ui.notice('Imported 12 notes', { kind: 'success' });  // kind: info (default), success, error; timeoutMs optional\nconst n = ui.notice('2 items need review.', { timeoutMs: 0, action: { text: 'Review', onClick: openReview } });\nn.setText('3 items need review.');\nn.hide();",
+		"code": "ui.notice('Imported 12 notes', { kind: 'success' });  // kind: info (default), success, error; timeoutMs optional\nconst n = ui.notice('2 items need review.', { timeoutMs: 0, action: { text: 'Review', onClick: openReview } });\nn.setText('3 items need review.');\nn.hide();\nui.notice('Created APP-12', { kind: 'success', icon: 'circle-check', timeoutMs: 0, render: (body) => {\n  ui.linkCard(body, { icon: 'list-todo', lead: 'APP-12', title: 'Show the packing list', meta: 'Up next', wrap: true, onClick: openTicket });\n} });",
 		"guide": "parts",
 		"guideTitle": "Helenite design system",
 		"section": "ui-notice",
@@ -9585,6 +9591,11 @@ export const EXAMPLES = [
 				"kind": "section",
 				"id": "notices",
 				"title": "Notices"
+			},
+			{
+				"kind": "section",
+				"id": "link-cards",
+				"title": "Link cards, pictures and long text"
 			}
 		]
 	},
