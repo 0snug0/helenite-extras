@@ -1828,6 +1828,27 @@ export const GUIDES = [
 				]
 			},
 			{
+				"id": "ui-sizebox",
+				"title": "ui.sizeBox",
+				"level": 3,
+				"blocks": [
+					{
+						"code": "const box = ui.sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: smaller, onLarger: larger, onReset: reset });\nbox.show('18', { atMin: false, atMax: false });",
+						"lang": "ts"
+					},
+					{
+						"text": "The small box over a page or a note that says its size, with a button to make it smaller, one to make it larger and Reset. It sits in the top end corner of the element `parent` returns, which must be positioned (`position: relative`). `show` draws it (or keeps it) and starts its time again: it goes after 2 seconds, and stays while the pointer is on it. `atMin` and `atMax` turn a button off at the end of a range. The handle has `el` (the box while shown), `show` and `remove`: call `remove` when the page it speaks of changes or closes."
+					}
+				],
+				"links": [
+					{
+						"kind": "section",
+						"id": "size-box",
+						"title": "Size box"
+					}
+				]
+			},
+			{
 				"id": "ui-board",
 				"title": "ui.board",
 				"level": 3,
@@ -7977,6 +7998,41 @@ export const EXAMPLES = [
 		"derived": true
 	},
 	{
+		"id": "parts-ui-sizebox-ui-sizebox",
+		"title": "ui.sizeBox",
+		"kind": "plugin",
+		"lang": "ts",
+		"code": "const box = ui.sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: smaller, onLarger: larger, onReset: reset });\nbox.show('18', { atMin: false, atMax: false });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-sizebox",
+		"links": [
+			{
+				"kind": "section",
+				"id": "size-box",
+				"title": "Size box"
+			}
+		]
+	},
+	{
+		"id": "parts-ui-sizebox-ui-sizebox-app",
+		"title": "ui.sizeBox",
+		"kind": "app",
+		"lang": "js",
+		"code": "import { sizeBox } from \"./ui-kit.js\";\n\nconst box = sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: smaller, onLarger: larger, onReset: reset });\nbox.show('18', { atMin: false, atMax: false });",
+		"guide": "parts",
+		"guideTitle": "Helenite design system",
+		"section": "ui-sizebox",
+		"links": [
+			{
+				"kind": "section",
+				"id": "size-box",
+				"title": "Size box"
+			}
+		],
+		"derived": true
+	},
+	{
 		"id": "parts-ui-board-ui-board",
 		"title": "ui.board",
 		"kind": "plugin",
@@ -9991,6 +10047,7 @@ export const DS_SECTIONS = {
 	"diff": "Added and removed lines",
 	"meters": "Meters",
 	"bar-chart": "Bar chart",
+	"size-box": "Size box",
 	"pie": "Pie chart",
 	"threads": "Comment threads",
 	"boards": "Boards",

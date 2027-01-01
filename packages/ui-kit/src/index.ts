@@ -9,7 +9,7 @@ export * from "./components/frame-dialog";
 export * from "./components/preview";
 export * from "./components/rolling-example";
 export {
-  STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, drawer, floatingButton, floatingBox, FLOATING_PANEL_SIZE, FORMATS,
+  STANDARD_ACTIONS, ACTION_CONFIRMS, paneHeader, densityAction, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, drawer, floatingButton, floatingBox, sizeBox, SIZE_BOX_MS, FLOATING_PANEL_SIZE, FORMATS,
   button, splitButton, joinMenu, segmented, projectFilter, table, emptyState, errorState, loadingState, loadingLine, badge, statusDot, statusText, countBadge, chip, avatar, swatch, qrCode, pickerGrid,
   field, textInput, searchInput, slider, sliderFill, sliderValue, toggle, dropdown, selectMenu, once, tabs, toolbar, callout, hero, card, disclosure, checkList, choiceList, listRow, listGroup, linkCard, pictureChoice, clip,
   popover, peek, toc, breadcrumbs, composer, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, keyValue, codeBlock, diff, meter, barChart, pie, pieColor, chat, omnibox, thread, threadText, board, setIconRenderer, renderIcon, setMenuRenderer, openMenu, drawFields,

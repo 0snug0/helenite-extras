@@ -40,7 +40,7 @@ export const DS_SECTIONS = {
 	page: "Page spacing", responsive: "Responsive layouts", "master-detail": "List and item", drawer: "Drawer", media: "Posters and media cards", figures: "Figures, ratings and stat tiles", headings: "Section headings",
 	month: "Month grid", "frame-dialog": "Frame dialog", popovers: "Popovers", peeks: "Peeks", toc: "Table of contents", "toc-groups": "Contents with groups", breadcrumbs: "Breadcrumbs", "check-lists": "Check lists",
 	"choice-lists": "Choice lists", "list-rows": "List rows and groups", "pane-header": "Pane header", composer: "Composer",
-	"key-value": "Key-value lists", "code-block": "Code blocks", diff: "Added and removed lines", meters: "Meters", "bar-chart": "Bar chart", pie: "Pie chart",
+	"key-value": "Key-value lists", "code-block": "Code blocks", diff: "Added and removed lines", meters: "Meters", "bar-chart": "Bar chart", "size-box": "Size box", pie: "Pie chart",
 	threads: "Comment threads", boards: "Boards", "card-grid": "Card grid", "poster-row": "Poster row", picker: "Picker",
 	"calendar-strip": "Calendar strip", "plugin-only": "Plugin-only parts", "copy-text": "Copy to clipboard",
 	"secret-prompt": "Secret prompt", "loading-line": "Loading line", "pane-context": "Pane context",
@@ -52,7 +52,7 @@ export const DS_SECTIONS = {
 
 /** A part's name (as `ui.<name>` in a plugin or `<name>` from ui-kit in an app) to the Design System section that shows it. */
 export const PARTS = {
-	omnibox: "omnibox", floatingButton: "floating-button", floatingBox: "floating-box", hero: "hero", tooltip: "tooltips", installTooltips: "tooltips", showTooltip: "tooltips", hideTooltip: "tooltips",
+	omnibox: "omnibox", floatingButton: "floating-button", floatingBox: "floating-box", sizeBox: "size-box", hero: "hero", tooltip: "tooltips", installTooltips: "tooltips", showTooltip: "tooltips", hideTooltip: "tooltips",
 	button: "buttons", action: "actions", STANDARD_ACTIONS: "actions", copyText: "copy-text", segmented: "segmented", projectFilter: "project-filter",
 	menu: "menus", moreButton: "menus", menuButton: "menus", splitButton: "menus", confirm: "modals", prompt: "modals", choose: "modals", form: "modals", promptSecret: "secret-prompt",
 	dialog: "plugin-only", modal: "modals", table: "tables", emptyState: "states", loadingState: "states", loadingLine: "loading-line", errorState: "states",

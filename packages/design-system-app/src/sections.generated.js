@@ -534,6 +534,17 @@ ui.button(el, { text: 'Open frame dialog', onClick: async () => {
   });
 } });
 } },
+{ id: "size-box", title: "Size box", row: false, code: "const stage = el.createDiv();\nstage.style.position = 'relative';\nstage.style.flexBasis = '100%';\nstage.style.height = 'var(--size-4-12)';\nlet size = 16;\nconst show = (to) => { size = to; box.show(String(size), { atMin: size <= 12, atMax: size >= 24 }); };\nconst box = ui.sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: () => show(size - 1), onLarger: () => show(size + 1), onReset: () => show(16) });\nui.button(el, { text: 'Show the box', onClick: () => show(size) });\nshow(size);", run: (ui, el) => {
+const stage = el.createDiv();
+stage.style.position = 'relative';
+stage.style.flexBasis = '100%';
+stage.style.height = 'var(--size-4-12)';
+let size = 16;
+const show = (to) => { size = to; box.show(String(size), { atMin: size <= 12, atMax: size >= 24 }); };
+const box = ui.sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: () => show(size - 1), onLarger: () => show(size + 1), onReset: () => show(16) });
+ui.button(el, { text: 'Show the box', onClick: () => show(size) });
+show(size);
+} },
 { id: "popovers", title: "Popovers", row: true, code: "const open = ui.button(el, { text: 'Popover at a button', onClick: () => {\n  const p = ui.popover(open.el, { title: 'plugins/core-chats/src/a/very/long/path/that/never/breaks/on/its/own/selection.ts', icon: 'message-circle-question', quote: 'The text the popover is about.' });\n  ui.textInput(p.body, { placeholder: 'Add a note' });\n  ui.button(p.footer, { text: 'Save', variant: 'primary', onClick: () => p.close() });\n  ui.button(p.footer, { text: 'Cancel', onClick: () => p.close() });\n} });\nui.button(el, { text: 'Popover at the pointer', onClick: (e) => { // a point or a caret's rectangle; Escape or an outside click closes it\n  ui.popover({ x: e.clientX, y: e.clientY }, { label: 'Where you clicked', width: 220 }).body.append('Opened where you clicked.');\n} });", run: (ui, el) => {
 const open = ui.button(el, { text: 'Popover at a button', onClick: () => {
   const p = ui.popover(open.el, { title: 'plugins/core-chats/src/a/very/long/path/that/never/breaks/on/its/own/selection.ts', icon: 'message-circle-question', quote: 'The text the popover is about.' });
