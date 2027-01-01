@@ -73,6 +73,7 @@
 .private-mail-settings { gap: var(--size-4-3); }
 .private-mail-settings .hel-card { flex: none; }
 .private-mail-settings .hel-card-body { display: flex; flex-direction: column; gap: var(--size-4-3); }
+.private-mail-settings .hel-field { margin: 0; }
 .private-mail-region { display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; }
 .private-mail-region:empty { display: none; }
 .private-mail-region > * { margin: 0; }

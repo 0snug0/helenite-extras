@@ -1,6 +1,6 @@
 # Private Mail
 
-A private email address in Helenite. Design: [Private Mail](../../../Designs/Private%20Mail.md). Spec: [HELENITEEX-223](../../../docs/design/HELENITEEX-223.md). Being built: settings are a placeholder.
+A private email address in Helenite. Design: [Private Mail](../../../Designs/Private%20Mail.md). Spec: [HELENITEEX-223](../../../docs/design/HELENITEEX-223.md). Being built.
 
 - **View** `private-mail`, state `{ screen, id? }` (`src/route.ts`). Move with `go(route)`, never by redrawing from a handler.
 - **Screens** are drawn by `src/ui/{inbox,message,compose,settings}`.
@@ -53,8 +53,16 @@ The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 - **Codes**: `off`, `no-harness`, `signed-out`, `limit`, `timeout` (120 s), `bad-answer`, `stopped` (the plugin was switched off), `failed`.
 - One job runs at a time and the rest wait. With AI off every job is refused, also one that was waiting.
 
+## Settings and filters
+
+`plugin.settingsModel` (`src/ui/settings/model.ts`) holds what helenite.app says about the addresses, filters and forwarding, and makes every change there, one call at a time. The cards only draw it.
+
+- **Proposed filters** wait in `proposals`. Nothing is saved before `approve(id)`: a mail filter then goes to `mail.setRules`, a bundle rule to the `bundle_rule` table.
+- **A filter's line is written by `readsAs`** (`rules.ts`) from the rule itself, never by the agent, so what the user approves is what applies.
+- **`region(parent)(key, draw)`** (`parts.ts`) draws a part of a card again only when its key changes, and keeps the keyboard where it was. Text boxes stay outside it.
+
 ## Check it in a test copy
 
 A test copy does not turn a new plugin on. Copy `dist/` to `.helenite/plugins/private-mail` in your worktree (remove it afterwards), pass that folder to `scratch_open`, then in Settings → Plugins switch on Private Mail and press Allow.
 
-A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 13 messages, check ok`. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.
+A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 13 messages, check ok`. It also answers a request for filters with three samples, refuses the alias `abuse`, and confirms forwarding at the second try. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.

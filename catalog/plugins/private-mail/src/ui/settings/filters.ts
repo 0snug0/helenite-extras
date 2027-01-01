@@ -27,9 +27,9 @@ export function drawFilters(parent: HTMLElement, { plugin, model }: CardContext)
   return () => {
     const { info, errors } = model;
     const rules = model.rules();
+    card.el.toggle(!!info || rules.length > 0);
     saved([model.version, rules, !!info, errors.filters, !!model.proposals.length], (el) => {
       if (!rules.length && info) hint(el, 'No filters yet.');
-      if (!rules.length && !info) hint(el, 'Your filters show here once helenite.app answers.');
       for (const rule of rules) {
         const { text, icon } = readsAs(rule, own());
         iconButton(item(el, { text, icon }), `remove ${text}`, 'trash-2', 'Remove this filter', async () => {
@@ -62,8 +62,9 @@ export function drawForward(parent: HTMLElement, { model }: CardContext): Refres
   const draw = region(card.body);
   return () => {
     const { info, errors } = model;
+    card.el.toggle(!!info);
     draw([model.version, info?.forward, info?.send?.to, !!info, errors.forward], (el) => {
-      if (!info) return void hint(el, 'Shows here once helenite.app answers.');
+      if (!info) return;
       const { forward, send } = info;
       const to = forward?.address ?? send?.to;
       if (!to) return void hint(el, 'Mail can be forwarded only to the Google address you sign in to Helenite with, and there is none now.');

@@ -180,7 +180,7 @@ describe('the states', () => {
   it('signed out: says where to sign in, and looks again when the window is back', async () => {
     await open({ prepare: (a) => (a.fails.all = err('signed-out')) });
     expect(callouts()[0]).toMatch(/not signed in.*Settings → Publishing/);
-    expect([switches(), card('Filters').querySelector<HTMLElement>('.hel-composer')!.style.display]).toEqual([[], 'none']);
+    expect(['Addresses', 'Filters', 'Gmail forwarding', 'Commands'].map((c) => card(c).style.display)).toEqual(['none', 'none', 'none', '']);
     account.fails = {};
     window.dispatchEvent(new Event('focus'));
     await settled();

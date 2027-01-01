@@ -3,7 +3,7 @@ import { ui } from 'helenite';
 import type { Home } from '../../store/home';
 import { openSettings, PUBLISHING } from '../open-settings';
 import type { Problem } from './model';
-import { addField, hint, iconButton, item, region, undo, type CardContext, type Refresh } from './parts';
+import { addField, iconButton, item, region, undo, type CardContext, type Refresh } from './parts';
 
 export interface State {
   tone: 'info' | 'warning' | 'danger';
@@ -53,8 +53,10 @@ export function drawAddresses(parent: HTMLElement, { model }: CardContext): Refr
     const { info, problem, errors } = model;
     const blocked = !!info?.blocked || problem?.code === 'blocked';
     plus.disabled = !info || blocked;
+    // The note above the cards says why there is nothing.
+    card.el.toggle(!!info || !problem);
     draw([model.version, info?.addresses, blocked, !!problem, errors.addresses], (el) => {
-      if (!info) return void (problem ? hint(el, 'Your addresses show here once helenite.app answers.') : ui.loadingState(el, 'Loading…'));
+      if (!info) return void ui.loadingState(el, 'Loading…');
       if (!info.addresses.some((a) => a.on)) ui.callout(el, { tone: 'warning', text: 'Every address is off, so no mail arrives. Turn one on to use it.' });
       for (const { alias, address, on } of info.addresses) {
         const end = item(el, { text: address, sub: on ? 'On' : 'Off: gets no mail' });
