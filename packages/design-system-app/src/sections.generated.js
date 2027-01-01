@@ -534,9 +534,8 @@ ui.button(el, { text: 'Open frame dialog', onClick: async () => {
   });
 } });
 } },
-{ id: "size-box", title: "Size box", row: false, code: "const stage = el.createDiv();\nstage.style.position = 'relative';\nstage.style.flexBasis = '100%';\nstage.style.height = 'var(--size-4-12)';\nlet size = 16;\nconst show = (to) => { size = to; box.show(String(size), { atMin: size <= 12, atMax: size >= 24 }); };\nconst box = ui.sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: () => show(size - 1), onLarger: () => show(size + 1), onReset: () => show(16) });\nui.button(el, { text: 'Show the box', onClick: () => show(size) });\nshow(size);", run: (ui, el) => {
+{ id: "size-box", title: "Size box", row: false, code: "const stage = el.createDiv();\nstage.style.flexBasis = '100%';\nstage.style.height = 'var(--size-4-12)';\nlet size = 16;\nconst show = (to) => { size = to; box.show(String(size), { atMin: size <= 12, atMax: size >= 24 }); };\nconst box = ui.sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: () => show(size - 1), onLarger: () => show(size + 1), onReset: () => show(16) });\nui.button(el, { text: 'Show the box', onClick: () => show(size) });\nshow(size);", run: (ui, el) => {
 const stage = el.createDiv();
-stage.style.position = 'relative';
 stage.style.flexBasis = '100%';
 stage.style.height = 'var(--size-4-12)';
 let size = 16;

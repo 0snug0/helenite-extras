@@ -1742,7 +1742,7 @@ declare module 'helenite/internal/ui/src/size-box' {
       }): void;
       remove(): void;
   }
-  /** The box goes in `parent`, which is asked each time it is drawn and must be a positioned element (`position: relative`). */
+  /** The box goes in the top end corner of `parent`, which is asked each time it is drawn and is made a positioned element. */
   export function sizeBox(parent: () => HTMLElement, o: SizeBoxOptions): SizeBoxHandle;
 }
 

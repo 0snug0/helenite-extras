@@ -24,7 +24,7 @@ export interface SizeBoxHandle {
   remove(): void;
 }
 
-/** The box goes in `parent`, which is asked each time it is drawn and must be a positioned element (`position: relative`). */
+/** The box goes in the top end corner of `parent`, which is asked each time it is drawn and is made a positioned element. */
 export function sizeBox(parent: () => HTMLElement, o: SizeBoxOptions): SizeBoxHandle {
   let el: HTMLElement | null = null;
   let value!: HTMLElement;
@@ -49,7 +49,9 @@ export function sizeBox(parent: () => HTMLElement, o: SizeBoxOptions): SizeBoxHa
   };
   const draw = (): HTMLElement => {
     remove();
-    const box = make(parent(), "div", ["hel-size-box"]);
+    const host = parent();
+    host.classList.add("hel-size-box-host");
+    const box = make(host, "div", ["hel-size-box"]);
     box.setAttribute("role", "group");
     box.setAttribute("aria-label", o.label);
     smaller = button(box, { variant: "icon", icon: "minus", label: o.smallerLabel, onClick: () => o.onSmaller() });

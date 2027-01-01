@@ -211,7 +211,7 @@ const box = ui.sizeBox(() => stage, { label: 'Text size', smallerLabel: 'Smaller
 box.show('18', { atMin: false, atMax: false });
 ```
 
-The small box over a page or a note that says its size, with a button to make it smaller, one to make it larger and Reset. It sits in the top end corner of the element `parent` returns, which must be positioned (`position: relative`). `show` draws it (or keeps it) and starts its time again: it goes after 2 seconds, and stays while the pointer is on it. `atMin` and `atMax` turn a button off at the end of a range. The handle has `el` (the box while shown), `show` and `remove`: call `remove` when the page it speaks of changes or closes.
+The small box over a page or a note that says its size, with a button to make it smaller, one to make it larger and Reset. It sits in the top end corner of the element `parent` returns (which gets the class `hel-size-box-host`). `show` draws it (or keeps it) and starts its time again: it goes after 2 seconds, and stays while the pointer is on it. `atMin` and `atMax` turn a button off at the end of a range. The handle has `el` (the box while shown), `show` and `remove`: call `remove` when the page it speaks of changes or closes.
 
 ### ui.board
 

@@ -374,6 +374,7 @@ export const CLASSES = [
 	"hel-setting-tip",
 	"hel-settings-card",
 	"hel-size-box",
+	"hel-size-box-host",
 	"hel-size-box-value",
 	"hel-slider",
 	"hel-spin",

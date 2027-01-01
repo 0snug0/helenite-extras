@@ -172,6 +172,7 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-meter-text` | The reading in words, in tabular figures; smaller, muted and right-aligned when stacked. |
 | `hel-meter-head` | A stacked meter's first line: the label, and the reading at the end. |
 | `hel-meter-sub` | The faint line under a meter (the `sub` option): smaller, muted text. |
+| `hel-size-box-host` | The element `ui.sizeBox` draws in, made the box's frame (`position: relative`). |
 | `hel-size-box` | `ui.sizeBox`: the box in the top end corner of a page or a note that says its size, with its buttons. |
 | `hel-size-box-value` | The size in words or figures, in tabular figures. |
 | `hel-bar-chart` | `ui.barChart`: a column chart, the plot over its axis labels. |

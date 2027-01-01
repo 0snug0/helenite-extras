@@ -56,6 +56,18 @@ export function drawStatus(el: HTMLElement): void {
   ui.meter(inline('Inline, nearly full'), { label: 'Quota', value: 75, text: '75%', tone: 'warning' });
   ui.meter(readings, { layout: 'stacked', label: 'Monthly budget', value: 96, text: '$48 of $50', sub: 'resets in 3 days', tone: 'danger' });
 
+  const sized = ui.settings.section(el, 'Size box');
+  // A Helenite from before this part does not have it.
+  if (ui.sizeBox) {
+    let size = 16;
+    const show = (to: number): void => {
+      size = to;
+      box.show(String(size), { atMin: size <= 12, atMax: size >= 24 });
+    };
+    const box = ui.sizeBox(() => sized, { label: 'Text size', smallerLabel: 'Smaller text', largerLabel: 'Larger text', onSmaller: () => show(size - 1), onLarger: () => show(size + 1), onReset: () => show(16) });
+    ui.button(sized, { text: 'Show the size box', onClick: () => show(size) });
+  }
+
   const added = [2, 5, 3, 0, 6, 8, 4, 7, 1, 9].map((value, i) => ({ day: `Nov ${i + 12}`, value }));
   const chart = ui.settings.section(el, 'Bar chart');
   ui.barChart(chart, {

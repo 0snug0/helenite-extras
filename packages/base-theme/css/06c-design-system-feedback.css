@@ -433,5 +433,6 @@ button.hel-button.is-armed, button.hel-button.is-armed:hover:not(:disabled) { ba
 .hel-toggle.is-pill.is-checked > .hel-toggle-check svg { visibility: visible; }
 .hel-toggle.is-pill.is-disabled { opacity: 0.5; cursor: default; }
 /* size box (ui.sizeBox): the size of a page or a note's text, over the top corner of its parent. */
+.hel-size-box-host { position: relative; }
 .hel-size-box { position: absolute; z-index: var(--layer-cover); top: var(--size-4-2); inset-inline-end: var(--size-4-3); display: flex; align-items: center; gap: var(--size-4-1); padding: var(--size-4-1) var(--size-4-2); background: var(--background-primary); color: var(--text-normal); font-family: var(--font-interface); font-size: var(--font-ui-small); border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-m); box-shadow: var(--shadow-s); }
 .hel-size-box-value { min-width: 3em; text-align: center; font-variant-numeric: tabular-nums; }
