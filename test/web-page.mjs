@@ -44,6 +44,8 @@ export async function online(migrations, app = 'app') {
       net: 'up',
       /** What the next calls meet instead, one each. */
       once: [],
+      /** What reached the relay of `api.db.request`. */
+      asked: [],
       /** Every message from the app, `calls` only those about the database. */
       sent: [],
       calls: () => b.sent.filter((m) => m.method?.startsWith('db.')).map((m) => m.method),
@@ -57,6 +59,10 @@ export async function online(migrations, app = 'app') {
       if (net === 'silent') return new Promise(() => {});
       if (net === 'offline' || net === 'lost') return refused(net);
       if (typeof net === 'object') return refused(net.code, net.message);
+      if (method === 'request') {
+        b.asked.push(args[0]);
+        return net === 'kept' ? refused('lost') : { ok: true, value: { id: args[0].id } };
+      }
       const got = await gateway(method.slice(3), args[0], who);
       return net === 'kept' ? refused('lost') : got;
     }

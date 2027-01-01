@@ -276,5 +276,26 @@ test('visitor() says who has it open, and always answers', { skip }, async () =>
     [{ email: 'eric@example.com', owner: true }, { email: 'eric@example.com', owner: true }],
     [{ email: null, owner: false }, { email: null, owner: false }],
     [null, { email: null, owner: false }],
+    [{ email: 'ann@example.com', owner: false, role: 'respond' }, { email: 'ann@example.com', owner: false, role: 'respond' }],
   ]) assert.deepEqual(await (await site.browser({ who })).api.visitor(), answer);
+});
+
+test('request() asks the computer behind an app with roles: sent again under its own id when no answer came', { skip }, async (t) => {
+  clock(t); // the next look is never due
+  const site = await online(SQL);
+  const b = await open(site);
+  b.api.db.onChange((c) => b.changes.push(c.tables));
+  await settle();
+  const r = { id: 'request-1', kind: 'comment', ticket: 'Q-1', data: { text: 'hi' } };
+  await b.api.db.request(r);
+  assert.deepEqual([b.asked.splice(0), b.changes.splice(0)], [[r], [['requests']]]);
+  b.once = ['kept'];
+  await b.api.db.request(r);
+  assert.deepEqual(b.asked.splice(0), [r, r]);
+  b.once = [{ code: 'not-allowed', message: 'Your role here does not allow this.' }];
+  await assert.rejects(b.api.db.request(r), { code: 'failed', message: 'Your role here does not allow this.' });
+  assert.equal(strip(b), null);
+  b.net = 'offline';
+  await assert.rejects(b.api.db.request(r), { code: 'unavailable', message: 'No connection. Nothing was saved.' });
+  assert.equal(strip(b).text, OFFLINE);
 });
