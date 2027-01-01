@@ -1,0 +1,12 @@
+{
+  "id": "worktrees",
+  "name": "Worktrees",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "The folders agents worked in and left behind: how large each is, what still holds it, and a button to remove those that hold nothing.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0",
+  "permissions": ["shell"]
+}
