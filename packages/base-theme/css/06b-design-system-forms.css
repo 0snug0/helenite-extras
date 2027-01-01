@@ -408,4 +408,4 @@ input.hel-omnibox-input, input.hel-omnibox-input:hover, input.hel-omnibox-input:
 
 /* The snooze picker's own date and time (HEL-12): the box takes what the button leaves. */
 [data-snooze-custom] { display: flex; align-items: center; gap: var(--size-4-2); padding-block-start: var(--size-4-2); }
-[data-snooze-custom] > input.hel-input { flex: 1; min-width: 0; }
+[data-snooze-custom] > input.hel-input { flex: 1; min-width: min(17em, 70vw); }
