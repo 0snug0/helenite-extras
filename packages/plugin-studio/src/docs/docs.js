@@ -3194,7 +3194,19 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "It returns a handle with `setText` and `hide`. `action` adds a button after the text; a click runs it and hides the notice. `onClick` runs when the notice itself is clicked (a click always hides it). `timeoutMs: 0` keeps it until then."
+						"text": "It returns a handle with `setText` and `hide`. `action` adds a button after the text; a click runs it and hides the notice. `onClick` runs when the notice itself is clicked (which also hides it)."
+					},
+					{
+						"list": [
+							"It shows for 5 seconds, an error for 10. `timeoutMs` sets another time; 0 keeps it until the user closes it or you hide it.",
+							"While the pointer or the keyboard focus is on a notice, no notice in its stack times out. When it leaves, each starts its full time again.",
+							"Every notice has a dismiss button at its end, which closes it without running `onClick` or an action.",
+							"The text can be selected. A click that has just selected text does not close the notice or run `onClick`.",
+							"Screen readers read it out (`role=\"status\"`, an error `role=\"alert\"`)."
+						]
+					},
+					{
+						"text": "A plugin's `new Notice()` gets the same hold, dismiss button and selectable text, with no change."
 					}
 				],
 				"links": [

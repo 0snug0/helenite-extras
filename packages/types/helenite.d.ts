@@ -3635,7 +3635,7 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/floating' {
 declare module 'helenite/internal/obsidian-api/src/ui/design/notice' {
   export interface NoticeOptions {
       kind?: 'info' | 'success' | 'error';
-      /** How long it shows (5000 ms); 0 keeps it until clicked or hidden. */
+      /** How long it shows (5000 ms, 10000 for an error); 0 keeps it until dismissed, clicked or hidden. */
       timeoutMs?: number;
       /** A Lucide icon before the text; `spin` turns it while work runs (the `is-spinning` class). */
       icon?: string;

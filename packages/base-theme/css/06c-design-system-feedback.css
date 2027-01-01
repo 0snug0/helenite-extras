@@ -225,6 +225,14 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .hel-notice-action + .hel-notice-action { margin-left: 0; }
 .hel-notice button.hel-notice-action { height: auto; padding: var(--size-2-1) var(--size-2-3); background: transparent; box-shadow: none; color: inherit; font-weight: var(--font-semibold); }
 .hel-notice button.hel-notice-action:hover { background-color: color-mix(in srgb, var(--hel-snackbar-fg) 14%, transparent); box-shadow: none; }
+/* Every notice, a plugin's too: its text can be selected and copied, and the dismiss button sits at its end. */
+.notice:has(> .hel-notice-dismiss) { display: flex; align-items: center; gap: var(--size-4-2); }
+.notice > .notice-message { flex: 1; min-width: 0; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }
+/* The usual selection colour cannot be seen on the dark bar of the light theme. */
+.notice-message::selection, .notice-message ::selection { background-color: color-mix(in srgb, var(--hel-snackbar-fg) 32%, transparent); }
+.notice .clickable-icon.hel-notice-dismiss { flex: none; height: auto; padding: var(--size-2-1); background: transparent; box-shadow: none; color: inherit; opacity: 1; }
+.notice .clickable-icon.hel-notice-dismiss:hover { background-color: color-mix(in srgb, currentColor 14%, transparent); box-shadow: none; color: inherit; }
+.notice .clickable-icon.hel-notice-dismiss:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 .menu-item.is-danger { color: var(--text-error); }
 .menu-item.is-danger .menu-item-icon { color: var(--text-error); }
 
