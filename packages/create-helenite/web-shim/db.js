@@ -42,7 +42,7 @@ export function databaseOf(win, page) {
 	};
 	if (!page) {
 		const none = async () => { throw failed("unavailable", "This app's data can only be opened at its Helenite address, or in Helenite."); };
-		return { query: none, run: none, batch: none, onChange: () => () => {}, ...own };
+		return { query: none, run: none, batch: none, request: none, onChange: () => () => {}, ...own };
 	}
 
 	const doc = win.document;
@@ -201,6 +201,23 @@ export function databaseOf(win, page) {
 		});
 	}
 
+	/**
+	 * In an app whose people have roles, what someone asks of its owner's computer: the relay checks the role and writes the
+	 * row. One that got no answer is sent again under its own id, which counts once.
+	 */
+	async function request(asked) {
+		if (problem) await look();
+		if (problem) throw refusal(true);
+		const once = () => inTurn(() => ask("request", asked, CALL_MS));
+		try {
+			await once().catch((e) => { if (e.code !== "lost") throw e; return once(); });
+		} catch (e) {
+			throw said(e, true);
+		}
+		if (seen) seen.requests = (seen.requests ?? 0) + 1;
+		tell(["requests"]);
+	}
+
 	const send = async (statements, use) => {
 		const planned = planOf(statements, use);
 		return planned.changed.length ? change(planned) : read(planned.statements);
@@ -209,6 +226,7 @@ export function databaseOf(win, page) {
 		query: async (sql, params) => (await send([[sql, params]], "query"))[0],
 		run: async (sql, params) => (await send([[sql, params]], "run"))[0],
 		batch: (statements) => send(statements, "batch"),
+		request,
 		onChange(cb) {
 			if (typeof cb !== "function") return () => {};
 			listeners.add(cb);
@@ -230,8 +248,8 @@ function uuid(crypto) {
 	return hex.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
 }
 
-/** `api.visitor()`: always an answer, so an app never has to check for nothing. */
+/** `api.visitor()`: always an answer, so an app never has to check for nothing. `role` only where people have one. */
 export const visitorOf = (page) => async () => {
 	const who = await page?.call("visitor").catch(() => null);
-	return { email: who?.email ?? null, owner: who?.owner === true };
+	return { email: who?.email ?? null, owner: who?.owner === true, ...(who?.role ? { role: who.role } : {}) };
 };

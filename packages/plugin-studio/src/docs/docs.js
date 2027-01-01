@@ -5552,13 +5552,21 @@ export const GUIDES = [
 								[
 									"`visitor`",
 									"",
-									"`{ email, owner }`. `email` is null for someone who came by an invite link. The whole answer is null when nobody is signed in"
+									"`{ email, owner }`. `email` is null for someone who came by an invite link. The whole answer is null when nobody is signed in. In an app with roles also `role`"
+								],
+								[
+									"`request`",
+									"`[{ id, kind, ticket, data }]`",
+									"`{ id }`. Only in an app with roles, below"
 								]
 							]
 						}
 					},
 					{
 						"text": "The app's side is the web shim, which makes `api.db` and `api.visitor()` of these: `packages/create-helenite/web-shim/db.js`. What an app sees of it is in [Database, Online](vault-apps.md#online)."
+					},
+					{
+						"text": "**An app with roles** is one whose people may not all do the same. So far that is the Work queue alone, which Helenite puts online itself. Its people can only read the database: any other statement from them is `not-allowed` (403). What they want done they ask for with `request` (`api.db.request` in the shim), which the page posts to `<app>/_relay/request`. The relay checks that their role allows that `kind`, and writes the row in the app's `requests` table itself, with their address and role. The owner's computer does it or refuses it, in the same row."
 					},
 					{
 						"text": "The page posts the call to `<app>/_relay/db`, with the visitor's session. The relay checks on every call that `Origin` is the address itself, that the session stands, and that the app still lets this person in. `you.name` in `state` is the email, or empty. These answers come only here:"
