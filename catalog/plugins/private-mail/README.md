@@ -42,6 +42,17 @@ Only `src/ui/message/frame.ts` shows it, in a sandboxed frame whose policy loads
 
 The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 
+## Asking the agent
+
+`plugin.runAi({ instructions, untrusted, schema?, tools?, deny?, cwd?, model? })` (`src/ai/run.ts`) runs `claude -p` once. Nothing else may run a model.
+
+- **It never throws.** The answer is `{ ok: true, value }` or `{ ok: false, code, message }`. Show `message`: it is a sentence, never what the program printed.
+- **`value` is `unknown`**: JSON with a `schema`, else text. Check it before you use it, since a mail may have steered it.
+- **Mail text goes in `untrusted`**, never in `instructions`.
+- **No tools** unless you name them. File tools then stay inside `cwd`. For a run in the project folder pass `deny: ['Read(.helenite/**)']`, which keeps the other mail out of reach of Read, Grep and Glob.
+- **Codes**: `off`, `no-harness`, `signed-out`, `limit`, `timeout` (120 s), `bad-answer`, `stopped` (the plugin was switched off), `failed`.
+- One job runs at a time and the rest wait. With AI off every job is refused, also one that was waiting.
+
 ## Check it in a test copy
 
 A test copy does not turn a new plugin on. Copy `dist/` to `.helenite/plugins/private-mail` in your worktree (remove it afterwards), pass that folder to `scratch_open`, then in Settings → Plugins switch on Private Mail and press Allow.

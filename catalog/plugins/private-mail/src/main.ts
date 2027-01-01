@@ -2,6 +2,7 @@
 // Each part of the plugin has a `setup` in its own folder, so work on one does not touch another.
 import { Plugin, type WorkspaceLeaf } from 'obsidian';
 import { setup as setupAi } from './ai/digest';
+import { setup as setupRunner, type RunAi } from './ai/run';
 import { setup as setupSteps } from './ai/steps';
 import { setup as setupCommands } from './commands';
 import type { Route } from './route';
@@ -29,11 +30,13 @@ export default class PrivateMailPlugin extends Plugin {
   fetcher!: Fetcher;
   /** Set by `send`. */
   outbox!: Outbox;
+  /** Set by `ai/run`: the only way to a model. */
+  runAi!: RunAi;
 
   async onload(): Promise<void> {
     this.addRibbonIcon('mail', 'Private Mail', () => void this.openView());
     this.addCommand({ id: 'open', name: 'Open Private Mail', callback: () => void this.openView() });
-    const parts = [setupStore, setupSync, setupInbox, setupMessage, setupCompose, setupSend, setupSettings, setupCommands, setupSteps, setupAi, setupWidget];
+    const parts = [setupStore, setupRunner, setupSync, setupInbox, setupMessage, setupCompose, setupSend, setupSettings, setupCommands, setupSteps, setupAi, setupWidget];
     for (const setup of parts) await setup(this);
     // Last: a view that Helenite restores is drawn at once, and needs the mail.
     this.registerView(VIEW_TYPE, (leaf: WorkspaceLeaf) => new PrivateMailView(leaf, this));
