@@ -20,7 +20,7 @@ flowchart LR
   a --> o[Helenite answers you] --> g
 ```
 
-Filtering and forwarding happen at the relay, so they work while your Mac is off. Commands run when your Mac is awake, and their answers go only to the Google address you sign in to Helenite with. Mail you write to other people takes another way: see [[#Sending]].
+Filtering and forwarding happen at the relay, so they work while your Mac is off. Commands run when your Mac is awake, and their answers go only to the Google address you sign in to Helenite with. Mail you write to other people takes another way: see [Sending](#sending).
 
 ## Inbox
 
