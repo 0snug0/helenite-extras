@@ -5,5 +5,5 @@
     "types": ["node"],
     "paths": { "helenite": ["../../../packages/types/helenite.d.ts"] }
   },
-  "include": ["../../../packages/types/helenite-api.d.ts", "src/**/*.ts"]
+  "include": ["../../../packages/types/helenite-api.d.ts", "src/**/*.ts", "test/seed-plugin/src/**/*.ts"]
 }

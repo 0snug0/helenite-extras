@@ -7,6 +7,24 @@ A private email address in Helenite. Design: [Private Mail](../../../Designs/Pri
 - **Parts** each have a `setup(plugin)` that `main.ts` calls: fill your own folder.
 - **Slots** (`src/slots.ts`): `plugin.slots.message.add({ id, order: MESSAGE_ORDER.thread, draw })` for the message screen, `plugin.slots.newsletters` under the Newsletters bundle.
 
+## Mail on this Mac
+
+`plugin.mailbox` (`src/store/mailbox.ts`) is set before any other part's `setup` runs.
+
+- **`mailbox.store`**: the database, or null when this project never kept mail (`mailbox.error` says why it cannot be opened). `list()`, `get(id)`, `thread(id)`, `raw(id)`, `setPinned`, `snooze`, `setDone`, `setOpened`, `status()`. HTML and attachments are not columns: parse `raw(id)` with `postal-mime`.
+- **Your own table** (`src/store/schema.ts` has them all): use `store.db`, then call `store.changed()`. Do not use `store.transaction` inside another one. Until the first release, edit the schema in place; after it, add a migration.
+- **`mailbox.onChange(cb)`**: mail, a mark or the last check changed. It also fires after each check, every 5 minutes, so a redraw must keep what the user typed.
+- **`mailbox.relay`**: Helenite's `mail`. Call this one, never `mail` itself, so tests and the sample mail can replace it.
+- **`mailbox.home()`**: `none`, `here` or `other` (with its name). `plugin.keepMailHere()` makes this project the one that fetches: call it for **Keep mail here** and when an address is turned on.
+- **`plugin.mailSettings`** and `saveMailSettings()`: the settings (`src/store/settings.ts`).
+- **Threads**: a reply gets the thread of the message or answer it names. Anyone can name one, so a thread proves nothing about who wrote.
+
+`src/sync/` fetches. It calls `kept` only for messages that are on the disk, because helenite.app then deletes the only other copy.
+
+`import … from 'node:sqlite'` fails in Helenite, whose loader drops `node:`. Use `process.getBuiltinModule`, as `src/store/db.ts` does.
+
 ## Check it in a test copy
 
 A test copy does not turn a new plugin on. Copy `dist/` to `.helenite/plugins/private-mail` in your worktree (remove it afterwards), pass that folder to `scratch_open`, then in Settings → Plugins switch on Private Mail and press Allow.
+
+A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 12 messages, check ok`. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.
