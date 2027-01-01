@@ -1,6 +1,6 @@
 # Private Mail
 
-A private email address in Helenite. Design: [Private Mail](../../../Designs/Private%20Mail.md). Spec: [HELENITEEX-223](../../../docs/design/HELENITEEX-223.md). Being built: writing and settings are placeholders.
+A private email address in Helenite. Design: [Private Mail](../../../Designs/Private%20Mail.md). Spec: [HELENITEEX-223](../../../docs/design/HELENITEEX-223.md). Being built: settings are a placeholder.
 
 - **View** `private-mail`, state `{ screen, id? }` (`src/route.ts`). Move with `go(route)`, never by redrawing from a handler.
 - **Screens** are drawn by `src/ui/{inbox,message,compose,settings}`.
@@ -28,6 +28,19 @@ Only `src/ui/message/frame.ts` shows it, in a sandboxed frame whose policy loads
 `src/sync/` fetches. It calls `kept` only for messages that are on the disk, because helenite.app then deletes the only other copy.
 
 `import … from 'node:sqlite'` fails in Helenite, whose loader drops `node:`. Use `process.getBuiltinModule`, as `src/store/db.ts` does.
+
+## Writing to other people
+
+`plugin.outbox` (`src/send/outbox.ts`) sends what the compose screen wrote, by `plugin.mailSettings.send.via`: `none` (not set up), `resend` or `gmail`. Helenite's own `mail.send` is never used here.
+
+- **Draft ids**, for `go({ screen: 'compose', id })` (`src/send/drafts.ts`): none is the new message being written, `replyId(messageId)` and `forwardId(messageId)` the one reply and forward of a message, `out:…` one that went out.
+- **A reply with a text**, for a suggestion: `startReply(store, messageId, text)`, then open the id it gives.
+- **Gmail** makes a draft and opens it. It is never called sent.
+- **Resend**: `src/accounts.ts` is an account type (`RESEND_TYPE`), so the key stays in Helenite's main process. Helenite loads account types only from plugins that are installed and on for **all projects**.
+- **A mail is never put in a request as it is.** Helenite fills `{{secret:KEY}}` in a request's body too, so `bodyOf` breaks up every `{{`. Otherwise a mail that quotes it would carry the key out.
+- **No answer from Resend** means it may have been sent. The same message goes with the same idempotency key, so a second try within a day does not send it twice.
+
+The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 
 ## Check it in a test copy
 

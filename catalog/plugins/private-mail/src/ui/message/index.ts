@@ -2,6 +2,7 @@
 import { ui } from 'helenite';
 import type PrivateMailPlugin from '../../main';
 import type { ScreenContext, ScreenHandle } from '../../screen';
+import { forwardId, replyId } from '../../send/drafts';
 import type { MailStore } from '../../store/db';
 import type { Message } from '../../store/types';
 import { letterOf } from '../inbox/rows';
@@ -80,6 +81,12 @@ function drawHead(el: HTMLElement, ctx: ScreenContext, store: MailStore, m: Mess
   if (address && address !== name) who.createSpan({ cls: 'private-mail-from-address', text: address });
   const at = new Date(m.at).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   lines.createDiv({ cls: 'private-mail-from-to', text: `${at} · to ${m.sentTo}` });
+  // In the sender's row: with five buttons beside it, a long subject has no room in a narrow pane.
+  for (const [action, icon, label, id] of [['reply', 'reply', 'Reply', replyId(m.id)], ['forward', 'forward', 'Forward', forwardId(m.id)]] as const) {
+    const button = ui.button(from, { icon, label, variant: 'icon', onClick: () => ctx.go({ screen: 'compose', id }) });
+    button.el.dataset.action = action;
+    if (action === focused) button.el.focus({ preventScroll: true });
+  }
 }
 
 function themeOf(el: HTMLElement): Theme {

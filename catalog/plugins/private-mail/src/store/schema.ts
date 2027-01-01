@@ -63,17 +63,20 @@ export const MIGRATIONS: readonly string[] = [
     at INTEGER NOT NULL
   ) STRICT;
 
-  -- Messages being written (HELENITEEX-227).
+  -- Messages being written, and what became of them (HELENITEEX-227). The ids are in send/drafts.ts.
   CREATE TABLE draft (
     id TEXT PRIMARY KEY,
-    kind TEXT NOT NULL,                  -- new, reply or forward
+    key TEXT NOT NULL UNIQUE,            -- this message alone: Resend sends one key once
+    kind TEXT NOT NULL CHECK (kind IN ('new', 'reply', 'forward')),
     source_id TEXT REFERENCES message (id),   -- the message it replies to or forwards
     to_line TEXT NOT NULL,
-    cc_line TEXT NOT NULL,
     subject TEXT NOT NULL,
     text TEXT NOT NULL,
+    state TEXT NOT NULL CHECK (state IN ('draft', 'gmail', 'sent')),  -- gmail: a draft there, which the user sends
+    web_url TEXT,                        -- where Gmail shows it
     updated_at INTEGER NOT NULL
   ) STRICT;
+  CREATE INDEX draft_source ON draft (source_id);
 
   -- Next steps offered under a message (HELENITEEX-230).
   CREATE TABLE suggestion (

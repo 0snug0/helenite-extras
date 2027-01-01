@@ -7,6 +7,7 @@ import { setup as setupCommands } from './commands';
 import type { Route } from './route';
 import type { MessageContext, NewslettersContext, Slots } from './screen';
 import { setup as setupSend } from './send';
+import type { Outbox } from './send/outbox';
 import { Slot } from './slots';
 import { setup as setupStore } from './store';
 import type { Mailbox } from './store/mailbox';
@@ -26,6 +27,8 @@ export default class PrivateMailPlugin extends Plugin {
   mailbox!: Mailbox;
   mailSettings!: MailSettings;
   fetcher!: Fetcher;
+  /** Set by `send`. */
+  outbox!: Outbox;
 
   async onload(): Promise<void> {
     this.addRibbonIcon('mail', 'Private Mail', () => void this.openView());

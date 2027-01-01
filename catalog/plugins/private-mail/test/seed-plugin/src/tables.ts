@@ -1,6 +1,12 @@
-// What the later parts would have saved for the samples: marks, a command with its answer, suggestions and a digest.
+// What the later parts would have saved for the samples: marks, a command with its answer, messages written, suggestions and a digest.
 // The JSON in `args` and `picks` is a guess until HELENITEEX-230 and HELENITEEX-231 settle it: change it with them.
 import type { MailStore } from '../../../src/store/db';
+
+/** What was written: one draft in Gmail, and one that was sent. */
+const WRITTEN: [id: string, kind: string, source: string, to: string, subject: string, text: string, state: string, url: string | null][] = [
+  ['bike', 'reply', 'bike', 'orders@bikes.example', 'Re: Your order', 'Can it come on Friday instead?', 'gmail', 'https://mail.google.com/mail/#drafts'],
+  ['bandcamp', 'forward', 'bandcamp', 'a-long-address-for-the-bookkeeping@accounting.example, maya@example.com', 'Fwd: Your receipt', 'For the books.', 'sent', null],
+];
 
 const STEPS: [source: string, kind: string, args: object][] = [
   ['maya', 'lookup', { label: 'Look up restaurants near me', query: 'restaurants near me' }],
@@ -23,6 +29,8 @@ export function fillTables(store: MailStore): void {
     ).run(now);
     const step = db.prepare('INSERT INTO suggestion (source_id, position, kind, args, at) VALUES (?, ?, ?, ?, ?)');
     STEPS.forEach(([source, kind, args], i) => step.run(`sample-${source}`, i, kind, JSON.stringify(args), now));
+    const written = db.prepare('INSERT INTO draft (id, key, kind, source_id, to_line, subject, text, state, web_url, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    for (const [key, kind, source, ...rest] of WRITTEN) written.run(`out:sample-${key}`, `sample-${key}`, kind, `sample-${source}`, ...rest, now);
     const picks = [
       { id: 'sample-weekly-build', why: 'has a piece on plugin APIs' },
       { id: 'sample-synth-digest', why: 'reviews a small sampler' },
