@@ -5,8 +5,8 @@ export interface TextInputOptions {
   placeholder?: string;
   /** A password-style input whose text is hidden. */
   secret?: boolean;
-  /** `date` and `month` draw the browser's picker; the value is `YYYY-MM-DD` or `YYYY-MM`, or "" while incomplete. */
-  type?: "text" | "number" | "date" | "month";
+  /** `date`, `month` and `datetime-local` draw the browser's picker; the value is `YYYY-MM-DD`, `YYYY-MM` or `YYYY-MM-DDTHH:mm` (local time), or "" while incomplete. */
+  type?: "text" | "number" | "date" | "month" | "datetime-local";
   /** The accessible name, when there is no visible label (a field's label names it otherwise). */
   label?: string;
   onInput?: (v: string) => void;
