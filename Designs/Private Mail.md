@@ -17,10 +17,10 @@ flowchart LR
   f -- keep --> h[Held until your Mac fetches it]
   h --> p[Inbox in Helenite]
   p -- from you, checks pass --> a[Ticket or agent]
-  a --> o[Sending service] --> g
+  a --> o[Helenite answers you] --> g
 ```
 
-Filtering and forwarding happen at the relay, so they work while your Mac is off. Commands run when your Mac is awake.
+Filtering and forwarding happen at the relay, so they work while your Mac is off. Commands run when your Mac is awake, and their answers go only to the Google address you sign in to Helenite with. Mail you write to other people takes another way: see [[#Sending]].
 
 ## Inbox
 
@@ -116,16 +116,16 @@ It looks things up, drafts and files. It never buys, books, or sends anything; a
 ```mockup
 title: The settings screen
 width: 620
-height: 540
+height: 640
 <div style="display:flex; flex-direction:column; gap: var(--size-4-3)">
   <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Addresses</div></div><div class="hel-card-body">lugo@helenite.app · on<br>shop.lugo@helenite.app · on<br>news.lugo@helenite.app · off</div></div>
   <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Filters</div></div><div class="hel-card-body">Mail to shop: forward to Gmail<br>From *@promo.example: spam<br><br><div class="hel-composer is-card"><textarea class="hel-composer-input" placeholder="Tell the agent: send receipts to my Gmail, drop newsletters"></textarea></div></div></div>
-  <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Commands</div></div><div class="hel-card-body">Only from: you@gmail.com<br>"ticket:" in the subject files a ticket; anything else asks the agent</div></div>
-  <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Sending</div></div><div class="hel-card-body"><select class="hel-select dropdown"><option>Helenite (nothing to set up)</option><option>Resend (your key)</option><option>Your Gmail</option></select></div></div>
+  <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Commands</div></div><div class="hel-card-body">Only from: you@gmail.com<br>"ticket:" in the subject files a ticket; anything else asks the agent<br>Answers go to you@gmail.com</div></div>
+  <div class="hel-card"><div class="hel-card-head"><div class="hel-card-title">Sending</div></div><div class="hel-card-body"><div class="hel-field"><label class="hel-field-label" for="via">For new messages and replies to other people</label><div class="hel-field-control"><select id="via" class="hel-select dropdown"><option>Not set up</option><option>Resend (your key)</option><option>Your Gmail (opens a draft)</option></select></div></div></div></div>
 </div>
 ```
 
-The agent proposes filter rules and you approve them before they apply.
+The agent proposes filter rules and you approve them before they apply. When answers cannot be sent, the Commands card says "Answers cannot be emailed now" in place of the address.
 
 ## Widget (small)
 
@@ -140,15 +140,80 @@ With no mail it says "No unread mail". If the relay cannot be reached it says so
 
 ## Sending
 
-You asked for an easy sending service. The plugin has one choice with three options.
+There are two separate things, and no default between them. Helenite never writes to other people.
 
-| Option | Setup | Cost |
+| What | How | Goes to |
 | --- | --- | --- |
-| Helenite (default) | None for users. You turn on Cloudflare Email Sending once | About $5 a month for the Workers plan, 3,000 sends included, then $0.35 per 1,000 |
-| Resend, your own key | Make an account, verify a domain, paste the key | Free up to 3,000 a month and 100 a day |
-| Your Gmail | Already connected accounts | Free, but the mail shows your Gmail address |
+| Answers to commands | Helenite. Nothing to set up, 50 a day | Only the Google address you sign in with |
+| New messages and replies | Resend with your key, or a draft in your Gmail | Anyone |
 
-Prices come from third-party pages, so check them on the vendors' pages before turning this on.
+### New message and reply
+
+The setting has three values and starts at **Not set up**.
+
+| Setting | Setup | What the button does | Cost |
+| --- | --- | --- | --- |
+| Not set up | None | **Set up sending** opens the settings screen | None |
+| Resend | Make an account, verify a domain of your own, paste the key | **Send** sends it | Free up to 3,000 a month and 100 a day |
+| Your Gmail | Connect your Google account | **Open in Gmail** makes a draft there and opens it; you press Send in Gmail | Free, but the mail shows your Gmail address |
+
+```mockup
+title: Writing when sending is not set up
+width: 620
+height: 480
+<style>
+.c{display:flex;flex-direction:column;gap:var(--size-4-3)}
+.c textarea{width:100%;min-height:140px;resize:vertical}
+.foot{display:flex;justify-content:flex-end}
+</style>
+<div class="c">
+<div class="hel-field is-fill"><label class="hel-field-label" for="to">To</label><div class="hel-field-control"><input id="to" type="text" class="hel-input" value="maya@example.com"></div></div>
+<div class="hel-field is-fill"><label class="hel-field-label" for="su">Subject</label><div class="hel-field-control"><input id="su" type="text" class="hel-input" value="Re: Dinner on Saturday?"></div></div>
+<div class="hel-field is-fill"><label class="hel-field-label" for="ms">Message</label><div class="hel-field-control"><textarea id="ms" class="hel-input is-multiline">Saturday works. There is a small Thai place two streets from me, shall I book for seven?</textarea></div></div>
+<div class="hel-callout callout is-info" data-callout="info"><div class="hel-callout-text">To write to other people, connect your Gmail or add a Resend key.</div></div>
+<div class="foot"><button class="hel-button mod-cta">Set up sending</button></div>
+</div>
+```
+
+```mockup
+title: The same, narrow
+width: 340
+height: 500
+<style>
+.c{display:flex;flex-direction:column;gap:var(--size-4-3)}
+.c textarea{width:100%;min-height:140px;resize:vertical}
+.foot{display:flex;justify-content:flex-end}
+</style>
+<div class="c">
+<div class="hel-field is-fill"><label class="hel-field-label" for="to">To</label><div class="hel-field-control"><input id="to" type="text" class="hel-input" value="maya@example.com"></div></div>
+<div class="hel-field is-fill"><label class="hel-field-label" for="su">Subject</label><div class="hel-field-control"><input id="su" type="text" class="hel-input" value="Re: Dinner on Saturday?"></div></div>
+<div class="hel-field is-fill"><label class="hel-field-label" for="ms">Message</label><div class="hel-field-control"><textarea id="ms" class="hel-input is-multiline">Saturday works. There is a small Thai place two streets from me, shall I book for seven?</textarea></div></div>
+<div class="hel-callout callout is-info" data-callout="info"><div class="hel-callout-text">To write to other people, connect your Gmail or add a Resend key.</div></div>
+<div class="foot"><button class="hel-button mod-cta">Set up sending</button></div>
+</div>
+```
+
+Look at the callout and the button: you can write at once, and the draft is kept while you set up sending.
+
+- **Resend:** From is an address on your own domain, never `@helenite.app`, because receivers would refuse that (its DMARC record says `p=reject`). Reply-To is the Helenite address the message came to, so answers come back to this inbox. For a new message it is `<username>@helenite.app`, and it is left out when that address is off.
+- **Gmail:** the message shows as a draft in Gmail, not as sent.
+- **A failure** is shown, and the draft is kept.
+
+Resend's price comes from third-party pages, so check it on Resend's own page.
+
+### Answers to commands
+
+- The answer comes from the address you sent the command to, with "Re:" and your subject, in the same thread.
+- It is saved in the thread before it is sent. If sending fails it stays there with "Not sent" and the reason. If helenite.app could not be reached it says "May have been sent". Nothing is sent again by itself.
+- A command from another address on your list is still answered at your Google address.
+
+### Replies to an answer
+
+When you reply to an answer, the reply joins its thread and goes to the agent with the whole thread. It passes the same sender checks as a command. It never files a second ticket, although its subject reads "Re: ticket: …".
+
+### Loops
+
+A message marked as automatic (an `Auto-Submitted` header with any value but `no`, an empty one included) runs nothing and gets no answer. It is still kept in the inbox. This stops a mailbox that replies or forwards by itself from going round in circles with the agent.
 
 ## Address
 
@@ -156,9 +221,12 @@ Addresses are on `helenite.app` for now, for example `lugo@helenite.app`. A shor
 
 ## Decisions
 
-- **Yours:** plugin, Helenite hosted, inbox, Gmail forwarding, agent filters, commands by email, several aliases, reactive, small widget, a sending service.
+- **Yours:** plugin, Helenite hosted, inbox, Gmail forwarding, agent filters, commands by email, several aliases, reactive, small widget, an easy way to send.
+- **Yours** (1 January 2027): Helenite sends only to the Google address you sign in with. Cloudflare's [terms](https://www.cloudflare.com/service-specific-terms-developer-platform/#cloudflare-email-service) allow only mail that answers or updates our own users. So mail to other people needs your Resend key or your Gmail.
+- **Mine:** with Gmail, Helenite makes a draft and you press Send there. Helenite has no way to send through your Gmail, on purpose, and this keeps it so.
+- **Mine:** mail marked as automatic never runs a command, so two mailboxes cannot answer each other forever.
 - **Mine:** the relay keeps a message only until your Mac fetches it, and 30 days at most. Today it stores no content apart from hosted sites, so the privacy wording changes.
-- **Mine:** a command runs only if the mail passes DKIM or DMARC and comes from a listed address. All other mail text is treated as untrusted, and agents never follow it.
+- **Mine:** a command runs only if its whole From address is on your list and the mail passes DMARC, or DKIM for the same domain as in From. A DKIM pass for another domain does not count, because anyone can sign with their own. All other mail text is treated as untrusted, and agents never follow it.
 - **Mine:** aliases look like `shop.lugo@`, each can be switched off, 10 free. Names such as `abuse` and `postmaster` are reserved.
 - **Mine:** pin, snooze, done and bundles are part of the inbox; bundles are sorted by rules, and the agent adds rules when you ask.
 - **Yours:** action suggestions and a newsletter summary; no booking or buying.
@@ -172,10 +240,10 @@ Your mail is kept in a small database inside your project, on this Mac; the Hele
 
 ## What you need to do
 
-- Nothing to buy: `helenite.app` is live with Cloudflare mail routing on. Existing rules there are left alone.
-- Turn on Cloudflare Email Sending (Workers paid plan).
+- No domain to buy: `helenite.app` is live with Cloudflare mail routing on. Existing rules there are left alone.
+- Your cost as the owner: Cloudflare's Workers plan, about $5 a month with 3,000 sends included, then $0.35 per 1,000. Sending is already on. The price comes from third-party pages, so check it on Cloudflare's own page.
 - The relay work happens in the `helenite` repository, the plugin here.
 
 ## Not in the first version
 
-Calendar invites, reading your existing Gmail, custom domains for mail, and sending newsletters.
+Calendar invites, reading your existing Gmail, receiving mail on your own domain, and sending newsletters.
