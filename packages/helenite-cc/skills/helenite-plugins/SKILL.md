@@ -33,6 +33,13 @@ Helenite implements the Obsidian plugin API (clean room). A plugin is a folder w
 
 **Icons over words.** A common action is an icon-only Lucide button with a tooltip (`plus` new, `pencil` edit, `play` run, `arrow-up-right` open), New is always the last button at the top right, and headline numbers sit in one row or one per line: `rules/build-rules.md` in helenite-extras.
 
+**Mail to the user's Helenite addresses.** `import { mail } from 'helenite'` reads mail sent to `<username>@helenite.app` and its aliases, with the account of Settings → Publishing. Every address is off until `mail.setAddress(alias, true)` (`alias: null` is `<username>@`); `mail.info()` lists them with the limits.
+
+- A message waits at helenite.app until a plugin says it has it, 30 days at most. `mail.waiting()` lists, `mail.read(id)` gives the raw bytes and deletes nothing. Call `mail.kept([id])` only after the message is saved: it deletes it there.
+- `mail.onArrive(cb)` says that something came, and can miss one: also ask `waiting()` on start and now and then. Unsubscribe in `onunload`.
+- To trust who sent it, ask for `auth.dmarc === 'pass'`, or a `dkim` pass whose `domain` is the one in From. A DKIM pass alone proves nothing: anyone can sign with their own domain.
+- A call rejects with a `code`; `signed-out` and `offline` are the usual ones, and `message` is a sentence to show.
+
 ## Code rules
 
 Write modules, not one big file: no hand-written source file over 500 lines; split before it grows past that. Generated and built files, tests, fixtures, type declarations and vendored code are exempt. The one definition is `rules/code-rules.json` in helenite-extras (`extras/` in the app's repository), explained in `docs/dev/code-rules.md`. Edit the source, never a built file: a TypeScript project's `src/`, not its bundled `main.js` (a single-file plugin's `main.js` is its source). Before saying a change is done, run `npm run check:size` in a project made by `create-helenite` (it copies the rules and the checker in), or `node <create-helenite>/vendor/scripts/check-file-size.mjs <src folder>` for anything else (`scripts/check-file-size.mjs` in a helenite-extras checkout; skill helenite-app-frameworks says where `<create-helenite>` is).

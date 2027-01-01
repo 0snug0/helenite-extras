@@ -1,5 +1,6 @@
 // Compiled against helenite.d.ts and the DOM libs only (tsconfig.json): what a plugin author sees.
-import { ui, version } from 'helenite';
+import { mail, ui, version } from 'helenite';
+import type { MailCallError, WaitingMail } from 'helenite';
 import type { ButtonOptions, Field, MenuItemSpec, ActionId } from 'helenite';
 import type { DropdownHandle, FieldHandle, Tone, ToggleHandle } from 'helenite';
 import type { TableHandle, CardHandle, DisclosureHandle, CheckListHandle, FieldValues, MeterOptions, BarChartOptions, Thread, ThreadEntry, BoardCardHandle, AvatarOptions, SwatchOptions, QrCodeOptions, PopoverHandle, ProjectFilterValue, OnlyHereHandle } from 'helenite';
@@ -16,6 +17,13 @@ void ui.confirm({}, { title: 'Delete note', message: 'Delete it?', action: 'Dele
 
 // @ts-expect-error: not a standard action id.
 ui.action(document.body, 'explode', { onClick: () => undefined });
+
+// Mail: read what waits, then say that it is saved.
+const stopMail: () => void = mail.onArrive(() => void mail.waiting().then(async ([m]: WaitingMail[]) => {
+  const raw: Uint8Array = await mail.read(m.id);
+  if (raw.length && m.auth.dmarc === 'pass') await mail.kept([m.id]);
+}, (e: MailCallError) => e.code === 'offline'));
+stopMail();
 
 // The public types are exported type-only.
 const opts: ButtonOptions = { text: 'Save', variant: 'primary' };
