@@ -7,9 +7,11 @@
 .private-mail-bar { position: sticky; top: calc(-1 * var(--size-4-3)); z-index: 1; display: flex; flex: none; align-items: center; gap: var(--size-4-2); margin-block: calc(-1 * var(--size-4-2)); padding-block: var(--size-4-2); background: var(--background-primary); }
 .private-mail-bar > .search-input-container { flex: 1; min-width: 0; margin: 0; }
 
-.private-mail-day { margin-top: var(--size-4-2); color: var(--text-muted); }
+.private-mail-day { margin-block: var(--size-4-2) 0; }
+.private-mail-day > h3 { color: var(--text-muted); }
 .private-mail-group { flex: none; overflow: hidden; border: 1px solid var(--background-modifier-border); border-radius: var(--radius-l); background: var(--background-primary); }
-.private-mail-empty { display: flex; flex-direction: column; align-items: center; }
+.private-mail-empty { display: flex; flex-direction: column; align-items: center; gap: var(--size-4-3); }
+.private-mail-empty > :first-child { align-self: stretch; }
 
 /* A row: the circle, two lines, and the time, which gives its place to the actions. */
 .private-mail-row { display: flex; align-items: center; gap: var(--size-4-3); padding: var(--size-4-2) var(--size-4-3); cursor: var(--cursor-link); }
@@ -39,8 +41,8 @@
 
 /* The message fills the pane. Its frame cannot tell how tall it is, so it takes the room there is and scrolls by itself. */
 .private-mail-message { flex: 1 0 auto; gap: var(--size-4-3); }
-.private-mail-subject { align-items: flex-start; }
-.private-mail-subject :is(h1, h2) { min-width: 0; overflow-wrap: anywhere; unicode-bidi: isolate; }
+.private-mail-subject { flex-wrap: nowrap; align-items: flex-start; margin-block: 0 var(--size-4-2); }
+.private-mail-subject > h2 { flex: 1; min-width: 0; overflow-wrap: anywhere; unicode-bidi: isolate; }
 .private-mail-from { display: flex; align-items: center; gap: var(--size-4-3); }
 .private-mail-from-lines { flex: 1; min-width: 0; font-size: var(--font-ui-small); color: var(--text-muted); }
 .private-mail-from-who { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--size-4-2); }
@@ -48,6 +50,7 @@
 .private-mail-from-name { color: var(--text-normal); font-size: var(--font-ui-medium); font-weight: var(--font-semibold); }
 .private-mail-from-to { overflow-wrap: anywhere; }
 .private-mail-body { display: flex; flex: 1 0 auto; flex-direction: column; gap: var(--size-4-3); min-width: 0; }
+.private-mail-note > * { margin: 0; }
 .private-mail-paper { display: flex; flex: 1 0 320px; }
 .private-mail-frame { flex: 1; min-width: 0; border: 0; border-radius: var(--radius-m); }
 .private-mail-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: var(--line-height-normal); user-select: text; }

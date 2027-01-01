@@ -78,7 +78,7 @@ export const SAMPLES: Sample[] = [
       `<svg onload="top.hacked='svg'" width="10" height="10"><image href="${PROBE}/svg.png" /></svg>`,
       `<iframe src="${PROBE}/frame.html"></iframe><object data="${PROBE}/object"></object><video autoplay src="${PROBE}/video.mp4" poster="${PROBE}/poster.png"></video>`,
       `<form action="${PROBE}/form"><button>Send a form</button></form>`,
-      '<p><a target="_self" href="https://example.com/opens-outside">A link that opens in your browser</a> <a href="javascript:top.hacked=\'link\'">A script link</a> <a href="file:///etc/hosts">A file link</a></p>',
+      `<p><a target="_self" href="${PROBE}/opens-outside">A link that opens in your browser</a> <a href="javascript:top.hacked='link'">A script link</a> <a href="file:///etc/hosts">A file link</a></p>`,
     ].join('\n'),
   },
   {

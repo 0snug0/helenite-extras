@@ -22,7 +22,7 @@ describe('the frame of a message', () => {
     expect(doc.querySelectorAll('script, base, link, iframe, object, video, [http-equiv=refresh]')).toHaveLength(0);
     expect([...doc.querySelectorAll('*')].flatMap((e) => [...e.attributes]).filter((a) => /^on|^action$|^ping$/.test(a.name))).toEqual([]);
     const links = [...doc.querySelectorAll('a')];
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['https://example.com/opens-outside', null, null]);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['http://127.0.0.1:47123/opens-outside', null, null]);
     expect(links[0]!.target).toBe('_blank');
   });
 

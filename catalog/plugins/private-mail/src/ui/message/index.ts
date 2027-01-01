@@ -60,7 +60,7 @@ export function drawMessage(el: HTMLElement, ctx: ScreenContext): ScreenHandle {
 function drawHead(el: HTMLElement, ctx: ScreenContext, store: MailStore, m: Message): void {
   const focused = el.contains(el.ownerDocument.activeElement) ? (el.ownerDocument.activeElement as HTMLElement).dataset.action : undefined;
   el.empty();
-  const { el: title, actions } = ui.sectionHeading(el, { title: subjectOf(m), level: 1 });
+  const { el: title, actions } = ui.sectionHeading(el, { title: subjectOf(m), level: 2 });
   title.addClass('private-mail-subject');
   for (const mark of marksFor(store, [m], () => ctx.go({ screen: 'inbox' }))) {
     const button = ui.button(actions, {
@@ -98,13 +98,14 @@ function themeOf(el: HTMLElement): Theme {
 function drawBody(el: HTMLElement, plugin: PrivateMailPlugin, m: Message, content: Content): void {
   let used = new Set<string>();
   if (content.html) {
-    const note = el.createDiv();
+    const note = el.createDiv({ cls: 'private-mail-note' });
     const place = el.createDiv({ cls: 'private-mail-paper' });
     const show = (pictures: boolean) => {
       const made = frameDocument({ html: content.html, pictures, inline: content.inline, theme: themeOf(place) });
       place.empty();
       drawFrame(place, made.srcdoc);
       note.empty();
+      note.toggle(made.remote && !pictures);
       if (made.remote && !pictures) {
         ui.callout(note, {
           text: 'Pictures from the internet are not loaded: they can tell the sender that you read this.',

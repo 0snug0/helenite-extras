@@ -11,7 +11,7 @@ A private email address in Helenite. Design: [Private Mail](../../../Designs/Pri
 
 ## Mail HTML
 
-Only `src/ui/message/frame.ts` shows it, in a sandboxed frame whose policy loads nothing. Never put it, or anything else from a message, in the page as HTML. The sample "A hostile message" tries scripts, handlers, redirects and remote loads at `127.0.0.1:47123`: listen there with any small server. It must see nothing until you click the pictures button, and then only `picture.png`, `css.png`, `style.png` and `svg.png`.
+Only `src/ui/message/frame.ts` shows it, in a sandboxed frame whose policy loads nothing. Never put it, or anything else from a message, in the page as HTML. The sample "A hostile message" tries scripts, handlers, redirects and remote loads at `127.0.0.1:47123`: listen there with any small server. It must see nothing until you click the pictures button, and then only `.png` files. Its one working link opens `/opens-outside` in your browser.
 
 ## Mail on this Mac
 
