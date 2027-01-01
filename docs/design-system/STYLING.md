@@ -202,6 +202,9 @@ Cell states: `is-fit` (a `fit: true` column, header and cells: as wide as its co
 | `hel-rating-base` / `hel-rating-fill` | The empty stars and the filled ones laid over them. |
 | `hel-stats` | `ui.statTiles`: a ringed row of tiles, none narrower than `--hel-stat-min` (110px). |
 | `hel-stat` / `hel-stat-value` / `hel-stat-label` | One tile (a button, `is-clickable`, when it has `onClick`), its number (`--hel-stat-size`, 24px) and what it counts. |
+| `hel-stat.has-art` / `hel-stat-text` | A tile with `art`: the drawing beside its number and label, which `hel-stat-text` stacks. |
+| `hel-pie` / `hel-pie-chart` | `ui.pie`: a small inline pie, `--hel-pie-size` (56px) square, one path per slice. |
+| `hel-pie-zoom` / `hel-pie-slice` / `hel-pie-label` | The hovered, focused or tapped slice, a little larger in the top layer, with its name, amount and share beside it. |
 | `hel-heading` | `ui.sectionHeading`: a title line. `is-level-1` (a page title), `is-level-2`, `is-level-3`. |
 | `hel-heading-title` / `hel-heading-extra` / `hel-heading-actions` | The heading, the faint note after it, and the buttons at the end of the line (not shown while empty). |
 | `hel-heading-icon` | A `ui.sectionHeading`'s `icon`: a muted Lucide icon before the title. The heading then carries `has-icon` and centres its line. |
