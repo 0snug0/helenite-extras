@@ -1,0 +1,44 @@
+.view-content.pdf-viewer { display: flex; flex-direction: column; position: relative; padding: 0; overflow: hidden; container: pdf-viewer / inline-size; }
+.pdf-viewer-body { flex: 1; min-height: 0; position: relative; background: var(--background-secondary); }
+.pdf-viewer-scroller { position: absolute; inset: 0; overflow: auto; }
+.pdf-viewer-scroller:focus { outline: none; }
+.pdf-viewer-scroller.is-coming { visibility: hidden; }
+.pdf-viewer-sheet { position: relative; }
+/* hel-ignore colour: a page is paper, white in every theme, as printed (docs/design/heleniteex-196.md) */
+.pdf-viewer-page { position: absolute; overflow: hidden; background: white; box-shadow: var(--shadow-s); --scale-round-x: 1px; --scale-round-y: 1px; }
+.pdf-viewer-page > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* The words over the picture, there to be selected. pdf.js sets the custom properties of each piece. */
+.pdf-viewer-text { position: absolute; inset: 0; overflow: clip; color-scheme: only light; line-height: 1; text-align: initial; letter-spacing: normal; word-spacing: normal; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; --min-font-size: 1; --text-scale-factor: calc(var(--total-scale-factor) * var(--min-font-size)); --min-font-size-inv: calc(1 / var(--min-font-size)); }
+.pdf-viewer-text[data-main-rotation="90"] { transform: rotate(90deg) translateY(-100%); }
+.pdf-viewer-text[data-main-rotation="180"] { transform: rotate(180deg) translate(-100%, -100%); }
+.pdf-viewer-text[data-main-rotation="270"] { transform: rotate(270deg) translateX(-100%); }
+.pdf-viewer-text :is(span, br) { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; user-select: text; }
+.pdf-viewer-text > span { z-index: 1; --font-height: 0; --scale-x: 1; --rotate: 0deg; font-size: calc(var(--text-scale-factor) * var(--font-height)); transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(var(--min-font-size-inv)); }
+.pdf-viewer-text ::selection { background: var(--text-selection); color: transparent; }
+.pdf-viewer-text br::selection { background: transparent; }
+.pdf-viewer-text-end { position: absolute; inset: 100% 0 0; cursor: default; user-select: none; }
+.pdf-viewer-text.is-selecting .pdf-viewer-text-end { top: 0; }
+.pdf-viewer-link { position: absolute; z-index: 2; border-radius: var(--radius-s); }
+.pdf-viewer-link:hover { background: var(--text-selection); }
+::highlight(pdf-viewer-find) { background-color: var(--text-highlight-bg); color: transparent; }
+::highlight(pdf-viewer-find-now) { background-color: var(--text-highlight-bg-active); color: transparent; }
+
+.pdf-viewer-note { position: absolute; inset: 0; display: flex; padding: var(--size-4-4); overflow: auto; }
+.pdf-viewer-note:empty { display: none; }
+.pdf-viewer-note > * { margin: auto; }
+.pdf-viewer-message { display: flex; flex-direction: column; align-items: center; gap: var(--size-4-2); text-align: center; }
+.pdf-viewer-message .hel-input { width: 100%; }
+.pdf-viewer-info { flex: none; display: flex; justify-content: center; gap: var(--size-4-3); padding: var(--size-4-2); overflow: hidden; white-space: nowrap; color: var(--text-muted); font-size: var(--font-ui-small); font-variant-numeric: tabular-nums; border-top: 1px solid var(--background-modifier-border); }
+.pdf-viewer-info:empty { display: none; }
+
+/* The find bar sits over the top right. In a narrow tab it takes the whole width and the pages start below it. */
+.pdf-viewer-find-frame { position: relative; z-index: var(--layer-popover); flex: none; }
+.pdf-viewer-find { position: absolute; top: var(--size-4-2); right: var(--size-4-3); display: flex; align-items: center; gap: var(--size-4-1); box-sizing: border-box; width: 340px; padding: var(--size-4-1) var(--size-4-2); border: var(--border-width) solid var(--background-modifier-border); border-radius: var(--radius-m); background: var(--background-primary); box-shadow: var(--shadow-s); }
+.pdf-viewer-find > .hel-input { flex: 1; width: auto; min-width: 0; }
+.pdf-viewer-find > button { flex: none; }
+.pdf-viewer-find-count { flex: none; margin-inline: var(--size-4-1); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pdf-viewer-find-count:empty { display: none; }
+@container pdf-viewer (max-width: 480px) {
+  .pdf-viewer-find { position: static; width: auto; margin: var(--size-4-2) var(--size-4-3); }
+}
