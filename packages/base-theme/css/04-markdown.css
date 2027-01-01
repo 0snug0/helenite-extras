@@ -234,6 +234,11 @@ input[type=checkbox].task-list-item-checkbox:checked::after {
 .edit-block-button { position: absolute; top: var(--size-2-3); right: var(--size-2-3); opacity: 0; }
 .cm-embed-block:hover .edit-block-button { opacity: 1; }
 
+/* Pictures in a note: never wider than the text, in reading and editing. A click opens a marked one larger. */
+.markdown-rendered img, .markdown-source-view .image-embed img { max-width: 100%; }
+img.hel-zoomable { cursor: zoom-in; }
+.internal-embed.mod-empty { color: var(--text-muted); }
+
 /* Embeds & footnotes */
 .markdown-embed {
   padding: var(--embed-padding); background-color: var(--embed-background);

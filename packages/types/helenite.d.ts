@@ -18,6 +18,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
   import { avatar, badge, barChart, pie, pieColor, board, breadcrumbs, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, qrCode, table, tabs, textInput, chat, clip, linkCard, pictureChoice, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, sizeBox } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
+  import { imagePreview } from 'helenite/internal/obsidian-api/src/ui/design/image-preview';
   import { markdownField } from 'helenite/internal/obsidian-api/src/ui/design/markdown-field';
   import { menu, menuButton, moreButton } from 'helenite/internal/obsidian-api/src/ui/design/menu';
   import { densityAction, paneHeader } from 'helenite/internal/obsidian-api/src/ui/design/pane-header';
@@ -129,6 +130,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       choose: typeof choose;
       form: typeof form;
       dialog: typeof dialog;
+      imagePreview: typeof imagePreview;
       menu: typeof menu;
       moreButton: typeof moreButton;
       menuButton: typeof menuButton;
@@ -246,6 +248,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           choose: typeof choose;
           form: typeof form;
           dialog: typeof dialog;
+          imagePreview: typeof imagePreview;
           menu: typeof menu;
           moreButton: typeof moreButton;
           menuButton: typeof menuButton;
@@ -3166,6 +3169,11 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/dialog' {
    * passes to `ctx.close`, or `null` on a cancel (the Cancel button, Escape, the backdrop).
    */
   export function dialog<T>(app: AnyApp, o: DialogOptions<T>): Promise<T | null>;
+}
+
+declare module 'helenite/internal/obsidian-api/src/ui/design/image-preview' {
+  import type { AnyApp } from 'helenite/internal/obsidian-api/src/ui/helpers';
+  export function imagePreview(app: AnyApp, src: string, doc?: Document): void;
 }
 
 declare module 'helenite/internal/obsidian-api/src/ui/design/markdown-field' {
