@@ -563,6 +563,19 @@
       ]
     },
     {
+      "id": "private-mail",
+      "name": "Private Mail",
+      "kind": "plugin",
+      "description": "A private email address in Helenite: an inbox for the mail sent to it, and commands by email from your own address. Your mail is kept on your computer.",
+      "author": "Helenite",
+      "path": "catalog/plugins/private-mail/dist",
+      "files": [
+        "main.js",
+        "manifest.json",
+        "styles.css"
+      ]
+    },
+    {
       "id": "website-usage",
       "name": "Website usage",
       "kind": "plugin",
