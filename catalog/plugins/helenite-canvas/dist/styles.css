@@ -1,0 +1,95 @@
+.view-content.hcanvas { position: relative; padding: 0; overflow: hidden; container-type: inline-size; }
+
+/* The canvas: a dotted sheet that moves and grows with the cards on it. */
+.hcanvas-surface {
+  position: absolute; inset: 0; overflow: hidden; outline: none; touch-action: none; user-select: none; background-color: var(--background-secondary);
+  --hcanvas-step: calc(20px * max(1, round(up, 0.6 / var(--hcanvas-zoom, 1), 1)) * var(--hcanvas-zoom, 1));
+  background-image: radial-gradient(var(--background-modifier-border-hover) 1px, transparent 1px);
+  background-size: var(--hcanvas-step) var(--hcanvas-step); background-position: var(--hcanvas-x, 0) var(--hcanvas-y, 0);
+}
+.hcanvas-surface:focus-visible:not(:has(.is-selected)) { box-shadow: inset 0 0 0 2px var(--background-modifier-border-focus); }
+.hcanvas-surface.is-busy { cursor: grabbing; }
+.hcanvas-world { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 0; height: 0; transform-origin: 0 0; transform: translate(var(--hcanvas-x, 0), var(--hcanvas-y, 0)) scale(var(--hcanvas-zoom, 1)); --hcanvas-px: calc(1px / var(--hcanvas-zoom, 1)); }
+/* An app's frame would keep the pointer for itself, so it lets go of it while something moves. */
+.hcanvas-surface:is(.is-busy, .is-dropping, .is-wheeling) iframe { pointer-events: none; }
+
+.hcanvas-card, .hcanvas-group { position: absolute; box-sizing: border-box; }
+.hcanvas-face { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; background: var(--background-primary); border: 1px solid var(--background-modifier-border-hover); border-radius: var(--radius-m); box-shadow: var(--shadow-s); }
+.hcanvas-card.is-app .hcanvas-face { border-inline-start: 3px solid var(--interactive-accent); }
+.is-coloured > .hcanvas-face { border-color: var(--hcanvas-colour); }
+.is-coloured > .hcanvas-face > .hcanvas-head { background: color-mix(in srgb, var(--hcanvas-colour) 18%, var(--background-secondary)); }
+.hcanvas-card:is(.is-selected, .is-target) .hcanvas-face { border-color: var(--interactive-accent); box-shadow: 0 0 0 var(--hcanvas-px) var(--interactive-accent), var(--shadow-s); }
+
+.hcanvas-head { flex: none; box-sizing: border-box; height: 25px; display: flex; align-items: center; gap: var(--size-4-1); padding: 0 var(--size-4-2); color: var(--text-muted); font-size: var(--font-ui-smaller); background: var(--background-secondary); cursor: grab; }
+.hcanvas-icon { display: flex; flex: none; }
+.hcanvas-icon svg { width: var(--icon-xs); height: var(--icon-xs); }
+.hcanvas-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.hcanvas-face > .hcanvas-body { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; user-select: text; cursor: auto; }
+.hcanvas-content { box-sizing: border-box; min-height: 100%; padding: var(--size-4-2) var(--size-4-3); overflow-wrap: anywhere; }
+.hcanvas-content .markdown-rendered { font-size: var(--font-text-size); }
+.hcanvas-content .markdown-rendered > :first-child, .hcanvas-content .markdown-rendered > :first-child > :first-child { margin-block-start: 0; }
+.hcanvas-content .markdown-rendered > :last-child, .hcanvas-content .markdown-rendered > :last-child > :last-child { margin-block-end: 0; }
+.hcanvas-content.is-picture { height: 100%; padding: 0; display: flex; align-items: center; justify-content: center; }
+.hcanvas-content.is-picture > :is(img, video) { width: 100%; height: 100%; object-fit: contain; }
+.hcanvas-content.is-picture > audio { width: 100%; margin: var(--size-4-2); }
+
+/* An app fills its card, whatever height it asks for in a note. */
+.is-app .hcanvas-content { height: 100%; padding: 0; }
+.is-app .hcanvas-content :is(.markdown-rendered, .markdown-rendered > div, .block-language-helenite-app) { height: 100%; margin: 0; }
+.is-app .hcanvas-content .helenite-app-frame.helenite-app-embed { height: 100% !important; }
+
+/* hel-ignore restyle: the box is the card itself while it is written in, not a field on a form */
+.hcanvas-editor.hel-input.is-multiline { position: absolute; inset: 25px 0 0; width: 100%; height: auto; max-height: none; box-sizing: border-box; resize: none; border: 0; border-radius: 0; box-shadow: none; padding: var(--size-4-2) var(--size-4-3); background: var(--background-primary); color: var(--text-normal); font-family: var(--font-text); font-size: var(--font-text-size); line-height: var(--line-height-normal); user-select: text; }
+
+/* A group lies under its cards and lets the canvas through: only its name and its edge take the pointer. */
+.hcanvas-group { pointer-events: none; border: 1px dashed var(--text-faint); border-radius: var(--radius-l); }
+.hcanvas-group.is-coloured { border-color: var(--hcanvas-colour); background: color-mix(in srgb, var(--hcanvas-colour) 8%, transparent); }
+.hcanvas-group:is(.is-selected, .is-target) { border: 1px solid var(--interactive-accent); }
+.hcanvas-group > .hcanvas-head { position: absolute; inset-block-end: 100%; inset-inline-start: 0; max-width: 100%; padding: 0 var(--size-4-1); background: none; font-size: var(--font-ui-small); font-weight: var(--font-semibold); pointer-events: auto; }
+.hcanvas-group > .hcanvas-head > .hcanvas-icon { display: none; }
+.hcanvas-group > .hcanvas-body { position: absolute; inset: 0; border-radius: inherit; background: center / cover no-repeat; }
+.hcanvas-group > .hcanvas-body[data-fit="ratio"] { background-size: contain; }
+.hcanvas-group > .hcanvas-body[data-fit="repeat"] { background-size: auto; background-repeat: repeat; }
+.hcanvas-group > .hcanvas-edge { pointer-events: auto; }
+
+/* Edges to resize by, as wide on screen at any zoom. */
+.hcanvas-edge { position: absolute; --w: calc(8 * var(--hcanvas-px)); }
+.hcanvas-edge:is(.is-n, .is-s) { inset-inline: 0; height: var(--w); cursor: ns-resize; }
+.hcanvas-edge:is(.is-e, .is-w) { inset-block: 0; width: var(--w); cursor: ew-resize; }
+.hcanvas-edge:is(.is-ne, .is-se, .is-sw, .is-nw) { width: calc(1.6 * var(--w)); height: calc(1.6 * var(--w)); }
+.hcanvas-edge:is(.is-n, .is-ne, .is-nw) { top: calc(-0.75 * var(--w)); }
+.hcanvas-edge:is(.is-s, .is-se, .is-sw) { bottom: calc(-0.75 * var(--w)); }
+.hcanvas-edge:is(.is-e, .is-ne, .is-se) { right: calc(-0.75 * var(--w)); }
+.hcanvas-edge:is(.is-w, .is-nw, .is-sw) { left: calc(-0.75 * var(--w)); }
+.hcanvas-edge:is(.is-ne, .is-sw) { cursor: nesw-resize; }
+.hcanvas-edge:is(.is-nw, .is-se) { cursor: nwse-resize; }
+
+/* A dot on each side, to pull a line from. */
+.hcanvas-dot { position: absolute; --d: calc(12 * var(--hcanvas-px)); width: var(--d); height: var(--d); box-sizing: border-box; border: calc(2 * var(--hcanvas-px)) solid var(--background-primary); border-radius: 50%; background: var(--interactive-accent); opacity: 0; cursor: crosshair; pointer-events: none; }
+:is(.hcanvas-card:hover, .hcanvas-group:hover, .is-selected) > .hcanvas-dot { opacity: 1; pointer-events: auto; }
+.hcanvas-surface.is-busy .hcanvas-dot, .is-broken .hcanvas-dot { opacity: 0; }
+.hcanvas-dot:is(.is-top, .is-bottom) { left: calc(50% - var(--d) / 2); }
+.hcanvas-dot:is(.is-left, .is-right) { top: calc(50% - var(--d) / 2); }
+.hcanvas-dot.is-top { top: calc(var(--d) / -2); }
+.hcanvas-dot.is-bottom { bottom: calc(var(--d) / -2); }
+.hcanvas-dot.is-left { left: calc(var(--d) / -2); }
+.hcanvas-dot.is-right { right: calc(var(--d) / -2); }
+
+.hcanvas-lines { position: absolute; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.hcanvas-line { --line: var(--text-faint); }
+.hcanvas-line.is-coloured { --line: var(--hcanvas-colour); }
+.hcanvas-line:hover { --line: var(--text-muted); }
+.hcanvas-line.is-selected { --line: var(--interactive-accent); }
+.hcanvas-path, .hcanvas-pulled { fill: none; stroke: var(--line); stroke-width: max(2px, calc(1.2 * var(--hcanvas-px))); }
+.hcanvas-line.is-selected .hcanvas-path { stroke-width: max(3px, calc(2 * var(--hcanvas-px))); }
+.hcanvas-pulled { --line: var(--interactive-accent); }
+.hcanvas-arrow { fill: var(--line); }
+.hcanvas-hit { fill: none; stroke: transparent; stroke-width: calc(14 * var(--hcanvas-px)); pointer-events: stroke; cursor: pointer; }
+.hcanvas-label { position: absolute; translate: -50% -50%; width: max-content; max-width: 240px; padding: 0 var(--size-4-1); overflow-wrap: anywhere; text-align: center; color: var(--text-muted); background: var(--background-secondary); border-radius: var(--radius-s); font-size: var(--font-ui-small); }
+
+/* Over the canvas */
+.hcanvas > .hcanvas-bar { position: absolute; inset-block-start: var(--size-4-2); inset-inline-end: var(--size-4-3); z-index: 1; width: auto; margin: 0; padding: var(--size-2-1); flex-wrap: nowrap; background: var(--background-primary); border: 1px solid var(--background-modifier-border); border-radius: var(--radius-m); box-shadow: var(--shadow-s); }
+.is-broken > :is(.hcanvas-bar, .hcanvas-surface) { visibility: hidden; }
+.hcanvas-empty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: var(--size-4-4); pointer-events: none; }
+.hcanvas-error { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: var(--size-4-2); padding: var(--size-4-4); }
