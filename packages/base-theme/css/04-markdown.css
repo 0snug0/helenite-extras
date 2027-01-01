@@ -236,7 +236,7 @@ input[type=checkbox].task-list-item-checkbox:checked::after {
 
 /* Pictures in a note: never wider than the text, in reading and editing. A click opens a marked one larger. */
 .markdown-rendered img, .markdown-source-view .image-embed img { max-width: 100%; }
-img.hel-zoomable { cursor: zoom-in; }
+img.is-zoomable { cursor: zoom-in; }
 .internal-embed.mod-empty { color: var(--text-muted); }
 
 /* Embeds & footnotes */

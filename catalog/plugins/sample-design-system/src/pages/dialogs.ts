@@ -41,6 +41,11 @@ export function drawDialogs(el: HTMLElement, plugin: SampleDesignSystemPlugin, h
       actions: [{ text: 'Export', variant: 'primary', onClick: (ctx) => ctx.close('exported') }],
     }),
   });
+  // One picture large over the window.
+  ui.button(modals, {
+    text: 'Image preview',
+    onClick: () => ui.imagePreview(app, 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="gray"/></svg>'),
+  });
 
   const items = (): MenuItemSpec[] => [
     { title: 'Rename', icon: 'pencil', onClick: () => void ui.notice('Rename') },
