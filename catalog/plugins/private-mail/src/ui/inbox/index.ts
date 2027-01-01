@@ -6,6 +6,7 @@ import type { ScreenContext, ScreenHandle } from '../../screen';
 import type { MailStore } from '../../store/db';
 import type { Message } from '../../store/types';
 import { ADDRESSES_ON } from '../../sync/fetcher';
+import { openSettings, PUBLISHING } from '../open-settings';
 import { startOfDay } from '../words';
 import { groupMail, inInbox } from './groups';
 import { drawGroups, type RowsContext } from './rows';
@@ -55,7 +56,7 @@ export function drawInbox(el: HTMLElement, ctx: ScreenContext): ScreenHandle {
     settings: { text: 'Turn on an address', onClick: () => ctx.go({ screen: 'settings' }) },
     keep: { text: 'Keep mail here', onClick: () => plugin.keepMailHere() },
     check: { text: 'Check again', onClick: () => plugin.fetcher.run() },
-    'sign-in': { text: 'Open Settings', onClick: () => openPublishing(plugin) },
+    'sign-in': { text: 'Open Settings', onClick: () => openSettings(plugin, PUBLISHING) },
   };
 
   const drawState = (parent: HTMLElement, s: State) => {
@@ -139,10 +140,4 @@ function focusIn(page: HTMLElement): (() => void) | null {
     const target = (same && action && same.querySelector<HTMLElement>(`[data-action="${action}"]`)) || next;
     target?.focus({ preventScroll: true });
   };
-}
-
-function openPublishing(plugin: PrivateMailPlugin): void {
-  const { setting } = plugin.app as unknown as { setting?: { open(): void; openTabById(id: string): unknown } };
-  setting?.open();
-  setting?.openTabById('core-publish');
 }

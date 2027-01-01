@@ -19,6 +19,7 @@ import { setup as setupCompose } from './ui/compose';
 import { setup as setupInbox } from './ui/inbox';
 import { setup as setupMessage } from './ui/message';
 import { setup as setupSettings } from './ui/settings';
+import type { SettingsModel } from './ui/settings/model';
 import { PrivateMailView, VIEW_TYPE } from './view';
 import { setup as setupWidget } from './widget';
 
@@ -32,6 +33,8 @@ export default class PrivateMailPlugin extends Plugin {
   outbox!: Outbox;
   /** Set by `ai/run`: the only way to a model. */
   runAi!: RunAi;
+  /** Set by `ui/settings`: the addresses, filters and forwarding at helenite.app, and the filters that wait for approval. */
+  settingsModel!: SettingsModel;
 
   async onload(): Promise<void> {
     this.addRibbonIcon('mail', 'Private Mail', () => void this.openView());

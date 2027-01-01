@@ -68,3 +68,20 @@
 .private-mail-compose-notes:empty { display: none; }
 .private-mail-compose-notes > * { margin: 0; }
 .private-mail-foot { display: flex; align-items: center; justify-content: flex-end; gap: var(--size-4-2); }
+
+/* Settings. */
+.private-mail-settings { gap: var(--size-4-3); }
+.private-mail-settings .hel-card { flex: none; }
+.private-mail-settings .hel-card-body { display: flex; flex-direction: column; gap: var(--size-4-3); }
+.private-mail-region { display: flex; flex-direction: column; gap: var(--size-4-2); min-width: 0; }
+.private-mail-region:empty { display: none; }
+.private-mail-region > * { margin: 0; }
+.private-mail-add { margin-inline-start: auto; }
+.private-mail-item { display: flex; align-items: center; gap: var(--size-4-2); min-width: 0; }
+.private-mail-item-icon { display: inline-flex; flex: none; color: var(--text-muted); }
+.private-mail-item-icon .svg-icon { width: var(--icon-s); height: var(--icon-s); }
+.private-mail-item-lines { flex: 1; min-width: 0; }
+.private-mail-item-text { overflow-wrap: anywhere; unicode-bidi: isolate; }
+.private-mail-item-end { display: flex; flex: none; align-items: center; gap: var(--size-4-2); }
+.private-mail-hint { color: var(--text-muted); font-size: var(--font-ui-small); overflow-wrap: anywhere; }
+.private-mail-suffix { color: var(--text-muted); overflow-wrap: anywhere; }

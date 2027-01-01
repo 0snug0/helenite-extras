@@ -24,7 +24,7 @@ export interface RowsContext extends ScreenContext {
 export const letterOf = (name: string): string => name.match(/[\p{L}\p{N}]/u)?.[0]?.toUpperCase() ?? '?';
 
 /** How a command went, as its row's icon and line. */
-function commandLook({ kind, state, reason }: { kind: string; state: string; reason: string | null }): { icon: string; text: string } {
+export function commandLook({ kind, state, reason }: { kind: string; state: string; reason: string | null }): { icon: string; text: string } {
   if (state === 'done') return { icon: 'check', text: kind === 'ticket' ? 'Ticket created' : 'Answered' };
   if (state === 'running') return { icon: 'loader-circle', text: 'Running' };
   return { icon: 'x', text: reason || 'Did not finish' };

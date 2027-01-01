@@ -6,14 +6,16 @@ import { drawWritten } from '../ui/compose/written';
 import { Outbox } from './outbox';
 import { RESEND_TYPE, type ResendAnswer } from './resend';
 
-interface Accounts {
+export interface Accounts {
   gmail: GmailApi;
   list(type: string): Promise<{ id: string }[]>;
   call(o: { account: string; method: string; args?: unknown }): Promise<unknown>;
 }
 
+export const accountsOf = (plugin: PrivateMailPlugin): Accounts => (plugin.app as unknown as { accounts: Accounts }).accounts;
+
 export function setup(plugin: PrivateMailPlugin): void {
-  const accounts = () => (plugin.app as unknown as { accounts: Accounts }).accounts;
+  const accounts = () => accountsOf(plugin);
   plugin.outbox = new Outbox({
     store: () => plugin.mailbox.store,
     settings: () => plugin.mailSettings.send,

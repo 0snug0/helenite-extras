@@ -27,6 +27,16 @@ export function bundleRules(store: MailStore): BundleRule[] {
   return rows.map((r) => ({ bundle: r.bundle, from: r.from_like, subject: r.subject_like, sentTo: r.sent_to, list: r.list === null ? null : !!r.list }));
 }
 
+/** Saves the whole list, in the order the rules are tried. */
+export function saveBundleRules(store: MailStore, rules: readonly BundleRule[]): void {
+  store.transaction(() => {
+    store.db.exec('DELETE FROM bundle_rule');
+    const add = store.db.prepare('INSERT INTO bundle_rule (position, bundle, from_like, subject_like, sent_to, list) VALUES (?, ?, ?, ?, ?, ?)');
+    rules.forEach((r, i) => add.run(i, r.bundle, r.from, r.subject, r.sentTo, r.list === null ? null : Number(r.list)));
+  });
+  store.changed();
+}
+
 /** Whether `pattern` is in one of the values; with a `*` it must fit a whole value. Without regard to case. */
 function like(pattern: string, values: string[]): boolean {
   const p = pattern.trim().toLowerCase();

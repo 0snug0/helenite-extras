@@ -25,6 +25,8 @@ export function sampleRelay(mails: { mail: Waiting; raw: Uint8Array }[], you: st
   return {
     info: async () => now(),
     setAddress: async (alias, on) => {
+      if (alias === 'abuse') throw Object.assign(new Error('That name is reserved.'), { code: 'reserved' });
+      if (alias && !/^[a-z0-9-]+$/.test(alias)) throw Object.assign(new Error('Use letters, digits and dashes.'), { code: 'bad-alias' });
       const found = info.addresses.find((a) => a.alias === alias);
       if (found) found.on = on;
       else info.addresses.push({ alias, address: address(alias), on });
@@ -32,7 +34,8 @@ export function sampleRelay(mails: { mail: Waiting; raw: Uint8Array }[], you: st
     },
     removeAddress: async (alias) => ((info.addresses = info.addresses.filter((a) => a.alias !== alias)), now()),
     setRules: async (rules) => ((info.rules = rules), now()),
-    setForward: async (to) => ((info.forward = to ? { address: to, verified: false } : null), now()),
+    // The second time it is asked, the link was opened.
+    setForward: async (to) => ((info.forward = to ? { address: to, verified: info.forward !== null } : null), now()),
     waiting: async () => waiting.map((m) => m.mail),
     read: async (id) => {
       const found = waiting.find((m) => m.mail.id === id);
