@@ -208,13 +208,16 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
     input.setAttribute("aria-describedby", describedby);
   }
 
-  const setBusy = (b: boolean): void => {
+  /** `pressed` is the one of two send buttons that spins; the other is only off. */
+  const setBusy = (b: boolean, pressed?: ReturnType<typeof button> | null): void => {
     busy = b;
     el.classList.toggle("is-busy", b);
     // Read-only while busy, so text typed during a send is not wiped when the box clears.
     input.readOnly = b;
-    send.setBusy(b);
-    alternate?.setBusy(b);
+    for (const one of [send, alternate]) {
+      one?.setBusy(b && (!pressed || one === pressed));
+      one?.setDisabled(b && !!pressed && one !== pressed);
+    }
     const busyText = o.busyText ?? "Sending…";
     if (hint && busyText) hint.textContent = b ? busyText : (o.hint ?? "");
   };
@@ -238,7 +241,7 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
       return;
     }
     if (result && typeof (result as PromiseLike<unknown>).then === "function") {
-      setBusy(true);
+      setBusy(true, other ? alternate : send);
       (result as PromiseLike<unknown>).then(
         (r) => {
           setBusy(false);
