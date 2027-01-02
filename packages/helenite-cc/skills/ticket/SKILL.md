@@ -20,7 +20,8 @@ The queue tools are the Helenite MCP tools `mcp__helenite__queue_*`. Never write
 
 Call `mcp__helenite__queue_new_ticket` with `prompt` set to the whole of the arguments (leave it out when there are none). Helenite drafts and files the ticket from that text straight away, as the New ticket dialog's Add does, without opening the dialog. With no arguments it opens the New ticket dialog for the user to fill in.
 
-- It returns `{ "id": "…" }`: say "Added <id>." and stop.
+- It returns `{ "id", "title", "status" }`, always a new ticket: say "Created <id>: <title>." and stop.
+- With `similar` as well: also say "It may be the same work as <similar.id>: <similar.title>. That one was not changed." Do not merge them, or move text from one to the other: the user does that with Merge into <similar.id> in the app.
 - It returns `"cancelled"`: say the dialog was closed and nothing was added.
 - The tool is missing (a session an agent started does not get it): say tickets are created this way only from the user's own sessions, or from the work queue's New ticket button. Do not file the ticket another way.
 

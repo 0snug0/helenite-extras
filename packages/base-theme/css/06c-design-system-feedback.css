@@ -225,6 +225,18 @@ pre.hel-code-block:focus-visible { outline: none; box-shadow: var(--hel-ring-foc
 .hel-notice-action + .hel-notice-action { margin-left: 0; }
 .hel-notice button.hel-notice-action { height: auto; padding: var(--size-2-1) var(--size-2-3); background: transparent; box-shadow: none; color: inherit; font-weight: var(--font-semibold); }
 .hel-notice button.hel-notice-action:hover { background-color: color-mix(in srgb, var(--hel-snackbar-fg) 14%, transparent); box-shadow: none; }
+/* A notice with a body (ui.notice render): a heading, then rows, text and buttons, on the dark bar in both themes. */
+.notice.has-body { flex-wrap: wrap; row-gap: var(--size-4-2); box-sizing: border-box; width: min(320px, calc(100vw - 2 * var(--size-4-3))); max-height: calc(100vh - 2 * var(--size-4-8)); padding: var(--size-4-3); overflow-y: auto; backdrop-filter: blur(12px); }
+.notice.has-body > .hel-notice { font-weight: var(--font-semibold); }
+.notice.has-body > .hel-notice::before { display: none; }
+.notice.has-body .hel-notice-icon { margin: 0; color: var(--hel-notice-tone); }
+.hel-notice-body { display: flex; flex: 1 0 100%; flex-direction: column; align-items: flex-start; gap: var(--size-4-2); min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.hel-notice-body > p { margin: 0; }
+.hel-notice-body button.hel-link-card { border-color: color-mix(in srgb, var(--hel-snackbar-fg) 24%, transparent); background: transparent; color: inherit; }
+.hel-notice-body button.hel-link-card:hover { background: color-mix(in srgb, var(--hel-snackbar-fg) 10%, transparent); }
+.hel-notice-body :is(.hel-link-card-icon, .hel-link-card-meta) { color: color-mix(in srgb, var(--hel-snackbar-fg) 72%, transparent); }
+.hel-notice-body .hel-button { max-width: 100%; height: auto; min-height: var(--input-height); background: color-mix(in srgb, var(--hel-snackbar-fg) 14%, transparent); box-shadow: none; color: inherit; white-space: normal; text-align: start; }
+.hel-notice-body .hel-button:hover { background: color-mix(in srgb, var(--hel-snackbar-fg) 22%, transparent); color: inherit; }
 /* Every notice, a plugin's too: its text can be selected and copied, and the dismiss button sits at its end. */
 .notice:has(> .hel-notice-dismiss) { display: flex; align-items: center; gap: var(--size-4-2); }
 .notice > .notice-message { flex: 1; min-width: 0; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; }

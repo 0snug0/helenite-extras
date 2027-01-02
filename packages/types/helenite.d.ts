@@ -2071,13 +2071,17 @@ declare module 'helenite/internal/ui/src/link-card' {
       /** A Lucide icon for what it is, such as `list-todo` for a ticket or `file-text` for a document. */
       icon: string;
       title: string;
+      /** Bold before the title: a ticket's id. */
+      lead?: string;
+      /** The title takes as many lines as it needs, where nothing else shows it whole. The default is one line, cut. */
+      wrap?: boolean;
       /** One muted word or two at the end: where it stands, or where it is. */
       meta?: string;
       /** What a hover adds, such as the whole path. A title cut short already shows whole. */
       tooltip?: string;
       onClick: (e: MouseEvent) => void;
   }
-  /** One line in a box that opens the thing it names: a ticket or a document, under the message that is about it. */
+  /** A box, one line high unless `wrap` is set, that opens the thing it names: a ticket or a document, under the message that is about it. */
   export function linkCard(parent: HTMLElement, o: LinkCardOptions): HTMLButtonElement;
 }
 
@@ -3662,6 +3666,11 @@ declare module 'helenite/internal/obsidian-api/src/ui/design/notice' {
       }[];
       /** Runs when the notice itself is clicked (which also hides it). */
       onClick?: () => void;
+      /**
+       * Draws rows, text and buttons under `text`, which is then the heading. A click inside does not close the notice: a
+       * button that is to close it calls `hide`, and the user has the dismiss button. To change it, empty `body` and draw again.
+       */
+      render?: (body: HTMLElement, n: NoticeHandle) => void;
       /** Hover text for the whole notice, for when `text` summarises something longer. */
       title?: string;
       /** `bottom` shows it centred over the bottom of the window, wrapping at 520 px; the default is the top-right stack. */
