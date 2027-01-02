@@ -1,0 +1,77 @@
+{
+  "id": "deploy",
+  "name": "Deploy",
+  "version": "0.6.0",
+  "minAppVersion": "1.4.0",
+  "description": "Puts an app, a site or a server online with the cloud provider you already use, for only the people you name. One list shows what is online, who can open it and what needs an update.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": {
+    "version": "^0.1.0",
+    "settings": {
+      "signIn": "global"
+    },
+    "provides": {
+      "calls": {
+        "online": {
+          "description": "Read what is online, with its use of today and its running jobs",
+          "args": {
+            "type": "object",
+            "properties": { "app": { "type": "string" } },
+            "additionalProperties": false
+          },
+          "result": { "type": "array", "items": { "type": "object" } }
+        },
+        "report": {
+          "description": "Show how far a long job of this app is",
+          "args": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "done": { "type": "number", "minimum": 0 },
+              "total": { "type": "number", "minimum": 0 },
+              "unit": { "type": "string" },
+              "state": { "enum": ["running", "paused", "failed", "done"] },
+              "until": { "type": "string" },
+              "text": { "type": "string" }
+            },
+            "required": ["id", "name", "state"],
+            "additionalProperties": false
+          },
+          "result": {}
+        }
+      }
+    },
+    "accounts": {
+      "main": "accounts.js",
+      "accountTypes": [
+        {
+          "type": "cloudflare",
+          "name": "Cloudflare",
+          "hosts": [
+            "https://api.cloudflare.com"
+          ],
+          "secrets": [
+            "TOKEN"
+          ],
+          "capabilities": [
+            {
+              "id": "apps.manage",
+              "label": "Set who can open your online apps, and reach their notes",
+              "risk": "high"
+            }
+          ],
+          "methods": {
+            "account": "apps.manage",
+            "request": "apps.manage"
+          }
+        }
+      ]
+    }
+  },
+  "permissions": [
+    "shell"
+  ]
+}
