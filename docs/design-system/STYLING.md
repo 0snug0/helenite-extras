@@ -431,6 +431,9 @@ Obsidian's classes, made by `SuggestModal` and `FuzzySuggestModal` (the command 
 | `hel-choice-badge` | The option's `badge` at the end of the row (a `hel-badge`). |
 | `hel-choice-item` | The wrapper of an option that has a `trailing` slot: it draws the row's ring (the 2px accent ring when its option is selected), around the option and the slot. |
 | `hel-choice-extra` | The `trailing` slot beside the option (outside the `role=option` element). |
+| `hel-choice-pick` | A list whose options have `lines`: the wrapper of one option, with its indicator outside the card. A press on it picks. |
+| `hel-choice-box` | The card in a `hel-choice-pick`: the option and its lines. It draws the ring, 2px in the accent while its option is selected. |
+| `hel-choice-lines` | The option's `lines` inside the card, each a `hel-link-card` without its border, beside the `role=option` element. |
 
 ### File and folder trees
 
