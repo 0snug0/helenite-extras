@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clip, linkCard, pictureChoice } from "../src";
+import { clip, clipNow, linkCard, pictureChoice } from "../src";
 
 const host = () => document.body.appendChild(document.createElement("div"));
 afterEach(() => {
@@ -71,5 +71,30 @@ describe("clip", () => {
     el.append("shorter");
     await new Promise((r) => setTimeout(r, 0));
     expect([el.dataset.clip, more.hidden]).toEqual(["fits", true]);
+  });
+
+  it("measures those drawn with `later` together: all reads, then all writes", () => {
+    const log: string[] = [];
+    const els = [1, 2, 3].map(() => {
+      const el = host();
+      el.style.lineHeight = "20px";
+      Object.defineProperty(el, "scrollHeight", { configurable: true, get: () => (log.push(`read ${el.dataset.clip ?? "-"}`), 1000) });
+      return el;
+    });
+    for (const el of els) clip(el, { later: true });
+    expect([log, els.map((el) => el.dataset.clip)]).toEqual([[], [undefined, undefined, undefined]]);
+    clipNow();
+    expect(log).toEqual(["read -", "read -", "read -"]);
+    expect(els.map((el) => [el.dataset.clip, (el.nextElementSibling as HTMLElement).hidden])).toEqual(Array(3).fill(["cut", false]));
+    clipNow();
+    expect(log).toHaveLength(3);
+  });
+
+  it("measures a `later` one by the next frame if nobody else does", async () => {
+    const el = host();
+    long(el, 1000);
+    clip(el, { lines: 10, later: true });
+    await new Promise((r) => requestAnimationFrame(r));
+    expect(el.dataset.clip).toBe("cut");
   });
 });

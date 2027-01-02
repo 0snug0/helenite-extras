@@ -71,7 +71,7 @@ export type { QrCodeOptions } from "./qr-code";
 export { pickerGrid } from "./picker-grid";
 export type { PickerOption, PickerGridOptions, PickerGridHandle } from "./picker-grid";
 export { chat } from "./chat";
-export { clip } from "./clip";
+export { clip, clipNow } from "./clip";
 export type { ClipOptions } from "./clip";
 export { linkCard } from "./link-card";
 export type { LinkCardOptions } from "./link-card";

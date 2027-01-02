@@ -2915,7 +2915,7 @@ export const GUIDES = [
 						"lang": "ts"
 					},
 					{
-						"text": "Cuts an element to its first lines, with \"Show all\" under it. It is measured as it is drawn, as it grows and as the pane changes width, so what fits has no button. Call it after the element is in the page. `open` starts it open, for a redraw."
+						"text": "Cuts an element to its first lines, with \"Show all\" under it. It is measured as it is drawn, as it grows and as the pane changes width, so what fits has no button. Call it after the element is in the page. `open` starts it open, for a redraw. Drawing many at once, give each `later: true` and call `ui.clipNow()` after: they are measured in one pass, and the page is laid out once instead of once for each. One nobody measures is measured by the next frame."
 					}
 				],
 				"links": [
@@ -4764,7 +4764,7 @@ export const GUIDES = [
 					},
 					{
 						"list": [
-							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `qrCode`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `linkCard`, `pictureChoice`, `clip`, `toc`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
+							"**The parts that draw into the page** are the same functions as `ui.*` in plugins, with the same `(parent, options)` signatures: `button`, `segmented`, `table`, `emptyState`, `errorState`, `loadingState`, `badge`, `statusDot`, `statusText`, `countBadge`, `chip`, `avatar`, `swatch`, `qrCode`, `pickerGrid`, `field`, `textInput`, `searchInput`, `slider`, `toggle`, `dropdown`, `tabs`, `toolbar`, `callout`, `card`, `disclosure`, `checkList`, `choiceList`, `listRow`, `listGroup`, `linkCard`, `pictureChoice`, `clip`, `clipNow`, `toc`, `composer`, `keyValue`, `codeBlock`, `meter`, `barChart`, `thread`, `threadText`, `board`. Every frame loads the design-system stylesheet, so they need no CSS from the app.",
 							"**Posters, scores, calendars and big dialogs** are `mediaGrid` and `mediaCard`, `figures`, `rating`, `statTiles`, `sectionHeading`, `monthGrid` and the kit's `frameDialog`, all styled by the design system, so an app needs no CSS for them. The movie-tv template's Media app is the worked example.",
 							"**The kit's own parts** (`cardGrid`, `posterRow`, `picker`, `calendarStrip`) need `packages/ui-kit/src/ui-kit.css`: copy it into the app and `@import` it from `view.css`.",
 							"**Icons**: any Lucide name works (`icon: \"terminal\"`, or `renderIcon(el, \"file-text\")`). A frame has no Obsidian icon set, so the kit carries the standard action icons and a few more, which draw at once, and asks the host for any other name (`api.ui.icons`), which draws a moment later: call `setBridge(api)`. A name the host does not know only sets `data-icon`. An app made before this gets it by taking a new `ui-kit.js` (or, built with Vite, by `npm update`). `setIconRenderer` replaces the renderer.",
