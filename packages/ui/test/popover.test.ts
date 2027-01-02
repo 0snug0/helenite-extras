@@ -105,6 +105,21 @@ describe("popover: trigger", () => {
   });
 });
 
+describe("popover: setAnchor", () => {
+  it("goes on at an anchor drawn again", () => {
+    const first = button();
+    const p = make(first);
+    const next = button();
+    next.getBoundingClientRect = () => new DOMRect(200, 100, 40, 20);
+    first.remove();
+    p.setAnchor(next);
+    p.update();
+    expect(p.el.style.left).toBe("200px");
+    mousedown(next);
+    expect(p.el.isConnected).toBe(true);
+  });
+});
+
 describe("popover: placement", () => {
   it("opens under a point, left edges aligned", () => {
     layout(300, 200);

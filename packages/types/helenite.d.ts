@@ -1115,6 +1115,8 @@ declare module 'helenite/internal/ui/src/popover' {
       titleEl: HTMLElement | null;
       /** Places it again. Its content, the window's size and scrolling (with an element anchor) are followed without this. */
       update(): void;
+      /** Its element anchor was drawn again: go on at the new one. Placed on the next `update()`. */
+      setAnchor(el: Element): void;
       close(): void;
   }
   /** The space kept between the popover and the window's edges, and between it and its anchor. */
@@ -1130,8 +1132,6 @@ declare module 'helenite/internal/ui/src/popover' {
       bound?: boolean;
   }
   export interface PanelHandle extends PopoverHandle {
-      /** The anchor was drawn again: go on at the new one. Placed on the next `update()`. */
-      setAnchor(el: Element): void;
       /** `keep` leaves the element in the page, for its caller to remove. */
       close(o?: {
           keep?: boolean;
