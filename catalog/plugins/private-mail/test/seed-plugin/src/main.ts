@@ -44,6 +44,7 @@ export default class SeedPlugin extends Plugin {
       const schema = JSON.stringify(job.schema ?? '');
       if (schema.includes('"bundle"')) return { ok: true, value: PROPOSED };
       if (schema.includes('"check_day"')) return { ok: true, value: { steps: [] } };
+      if (schema.includes('"picks"')) return { ok: true, value: { picks: [{ number: 2, why: 'reviews a small sampler' }], reason: 'you opened a newsletter on music gear' } };
       await new Promise((resolve) => setTimeout(resolve, 3000));
       return { ok: true, value: job.tools?.includes('WebSearch') ? FOUND : REPLY };
     };

@@ -38,6 +38,8 @@
 /* What other parts draw under a row, in line with its text. */
 .private-mail-under { padding: 0 var(--size-4-3) var(--size-4-3); }
 .private-mail-under > .private-mail-section { margin-inline-start: calc(var(--size-4-8) + var(--size-4-3)); }
+/* Under an open bundle, after its last message. */
+.private-mail-group > .is-inside + .private-mail-under:not(.is-inside) { padding-top: var(--size-4-2); }
 
 /* The message fills the pane. Its frame cannot tell how tall it is, so it takes the room there is and scrolls by itself. */
 .private-mail-message { flex: 1 0 auto; gap: var(--size-4-3); }
@@ -97,6 +99,10 @@
 .private-mail-answer { line-height: var(--line-height-normal); user-select: text; }
 .private-mail-answer-actions { display: flex; gap: var(--size-4-1); margin-inline-start: auto; }
 .private-mail-section > .private-mail-day { margin-block: 0 var(--size-4-2); }
+
+/* The newsletter digest. */
+.private-mail-digest { overflow-wrap: anywhere; line-height: var(--line-height-tight); }
+.private-mail-digest b { unicode-bidi: isolate; }
 
 /* Suggested next steps. What a long one is cut off of is in its tooltip. */
 .private-mail-steps { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }

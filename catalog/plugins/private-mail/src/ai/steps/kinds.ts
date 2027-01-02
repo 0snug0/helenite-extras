@@ -54,8 +54,8 @@ export function timeOf(date: unknown, time = '00:00'): number | null {
 
 const clockTime = (v: unknown): string | undefined => (typeof v === 'string' && timeOf('2027-01-01', v) !== null ? v : undefined);
 
-/** One line with no web address in it: no step takes the user where the mail says. */
-function words(v: unknown, most: number): string {
+/** One line with no web address in it: nothing the agent wrote takes the user where the mail says. */
+export function words(v: unknown, most: number): string {
   const line = oneLine(v, most);
   return /:\/\/|\bwww\./i.test(line) ? '' : line;
 }

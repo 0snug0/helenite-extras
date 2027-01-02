@@ -7,7 +7,7 @@ import type { MailStore } from '../../store/db';
 import type { Message } from '../../store/types';
 import { marksFor, under } from '../marks';
 import { dayAndTime, lineOf, mailboxOf, senderName, shortTime, subjectOf } from '../words';
-import { bundleLine, type Group, type Item } from './groups';
+import { bundleLine, PINNED, type Group, type Item } from './groups';
 
 export type Commands = ReturnType<MailStore['commands']>;
 
@@ -142,7 +142,7 @@ function drawBundle(parent: HTMLElement, ctx: RowsContext, item: Item): void {
 }
 
 export function drawGroups(parent: HTMLElement, ctx: RowsContext, groups: readonly Group[]): void {
-  // The digest is about the newest newsletters, so it shows once, also when other days have some.
+  // The digest shows once, under the newest newsletters that have one.
   let digest = !ctx.searching;
   for (const group of groups) {
     const heading = ui.sectionHeading(parent, { title: group.title, level: 3 });
@@ -152,11 +152,11 @@ export function drawGroups(parent: HTMLElement, ctx: RowsContext, groups: readon
       // One message needs no fold: a click on it opens it.
       if (item.messages.length > 1) drawBundle(box, ctx, item);
       else drawMail(box, ctx, item.messages[0]!, false);
-      if (!digest || item.bundle !== NEWSLETTERS) continue;
-      digest = false;
+      if (!digest || item.bundle !== NEWSLETTERS || group.title === PINNED) continue;
       const extra = box.createDiv({ cls: 'private-mail-under' });
-      ctx.slots.newsletters.draw(extra, { go: ctx.go, redraw: ctx.redraw });
-      if (!extra.hasChildNodes()) extra.remove();
+      ctx.slots.newsletters.draw(extra, { ids: item.messages.map((m) => m.id), go: ctx.go, redraw: ctx.redraw });
+      if (extra.hasChildNodes()) digest = false;
+      else extra.remove();
     }
   }
 }

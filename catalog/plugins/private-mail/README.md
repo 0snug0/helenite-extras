@@ -75,6 +75,16 @@ The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 - **A receipt's note** (`note.ts`) holds the mail in a code block, so nothing in it is a link, a picture or a query in the user's notes.
 - **AI off** hides the steps and makes none.
 
+## The newsletter digest
+
+`src/ai/digest/` writes the lines under the Newsletters bundle: what it picked, why, and how many it skipped.
+
+- **It is picked from this inbox alone** (`history.ts`): per sender, how many newsletters came and how many the user opened, pinned and marked done. With none of those it says "Nothing to go on yet" and asks no agent.
+- **Made** (`maker.ts`) when the newest day has newsletters that no digest covers, after 10 quiet seconds, at most once an hour, also when the last try failed. It covers the newsletters of that day.
+- **The agent picks by number** (`job.ts`) and writes only what stands after a newsletter's name and after "Because". The names and the count come from the plugin.
+- **One shows** (`section.ts`), under the newest bundle that holds a message it covers. A pick that is done or pinned since is left out.
+- **AI off** hides it and makes none.
+
 ## Settings and filters
 
 `plugin.settingsModel` (`src/ui/settings/model.ts`) holds what helenite.app says about the addresses, filters and forwarding, and makes every change there, one call at a time. The cards only draw it.

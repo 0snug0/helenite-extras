@@ -17,6 +17,9 @@ export interface Group {
   items: Item[];
 }
 
+/** The title of the first group. */
+export const PINNED = 'Pinned';
+
 /** When a message counts as having come: a snoozed one comes back at the time it was snoozed to. */
 export const cameAt = (m: Message): number => Math.max(m.at, m.snoozedUntil ?? 0);
 
@@ -45,9 +48,9 @@ export function groupMail(messages: readonly Message[], { now, rules, isCommand 
   const when = flat ? (m: Message) => m.at : cameAt;
   const groups = new Map<string, Map<string, Item>>();
   const sorted = [...messages].sort((a, b) => when(b) - when(a) || (a.id < b.id ? -1 : 1));
-  if (!flat && sorted.some((m) => m.pinned)) groups.set('Pinned', new Map());
+  if (!flat && sorted.some((m) => m.pinned)) groups.set(PINNED, new Map());
   for (const m of sorted) {
-    const title = m.pinned && !flat ? 'Pinned' : dayTitle(when(m), now);
+    const title = m.pinned && !flat ? PINNED : dayTitle(when(m), now);
     const items = groups.get(title) ?? new Map<string, Item>();
     groups.set(title, items);
     const bundle = flat || isCommand(m.id) ? null : bundleOf(m, rules);

@@ -10,8 +10,10 @@ export interface MessageContext {
   redraw(): void;
 }
 
-/** For the section under the Newsletters bundle of the inbox. */
+/** For the section under a Newsletters bundle of the inbox. */
 export interface NewslettersContext {
+  /** The messages in the bundle. */
+  ids: string[];
   go(route: Route): void;
   redraw(): void;
 }

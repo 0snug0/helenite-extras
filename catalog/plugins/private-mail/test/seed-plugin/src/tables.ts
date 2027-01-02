@@ -1,6 +1,6 @@
 // What the later parts would have saved for the samples: marks, a command with its answer, messages written, suggestions and a digest.
-// The JSON in `picks` is a guess until HELENITEEX-231 settles it: change it with that.
 import { isoDay, type Step } from '../../../src/ai/steps/kinds';
+import type { Pick } from '../../../src/ai/digest/job';
 import type { MailStore } from '../../../src/store/db';
 import { startOfDay } from '../../../src/ui/words';
 
@@ -56,12 +56,12 @@ export function fillTables(store: MailStore): void {
     STEPS.forEach(([source, { kind, ...args }], i) => step.run(`sample-${source}`, i, kind, JSON.stringify(args), now));
     const written = db.prepare('INSERT INTO draft (id, key, kind, source_id, to_line, subject, text, state, web_url, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     for (const [key, kind, source, ...rest] of WRITTEN) written.run(`out:sample-${key}`, `sample-${key}`, kind, `sample-${source}`, ...rest, now);
-    const picks = [
+    const picks: Pick[] = [
       { id: 'sample-weekly-build', why: 'has a piece on plugin APIs' },
       { id: 'sample-synth-digest', why: 'reviews a small sampler' },
     ];
     const covers = ['weekly-build', 'synth-digest', 'city-weekly', 'garden-notes', 'deal-letter'].map((id) => `sample-${id}`);
-    db.prepare('INSERT INTO digest (at, picks, reason, covers) VALUES (?, ?, ?, ?)').run(now, JSON.stringify(picks), 'Because you open most posts on plugins and music gear.', JSON.stringify(covers));
+    db.prepare('INSERT INTO digest (at, picks, reason, covers) VALUES (?, ?, ?, ?)').run(now, JSON.stringify(picks), 'you open most posts on plugins and music gear', JSON.stringify(covers));
   });
   store.changed();
 }
