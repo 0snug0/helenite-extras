@@ -1,0 +1,19 @@
+{
+  "name": "@helenite/private-mail",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../../scripts/build-plugin.mjs private-mail",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node ../../../scripts/build-plugin.mjs private-mail && vitest run"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^21.1.7",
+    "jsdom": "^26.0.0",
+    "obsidian": "1.14.4"
+  },
+  "dependencies": {
+    "postal-mime": "4.3.1"
+  }
+}

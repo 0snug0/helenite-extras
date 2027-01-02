@@ -1,0 +1,27 @@
+{
+  "id": "private-mail",
+  "name": "Private Mail",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "A private email address in Helenite: an inbox for the mail sent to it, and commands by email from your own address. Your mail is kept on your computer.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": {
+    "version": "^0.1.0",
+    "accounts": {
+      "main": "accounts.js",
+      "accountTypes": [
+        {
+          "type": "resend",
+          "name": "Resend",
+          "hosts": ["https://api.resend.com"],
+          "secrets": ["KEY"],
+          "capabilities": [{ "id": "mail.send", "label": "Send mail from your own domain", "risk": "high" }],
+          "methods": { "send": "mail.send" }
+        }
+      ]
+    }
+  },
+  "permissions": ["fs:vault", "shell", "net:api.resend.com"]
+}

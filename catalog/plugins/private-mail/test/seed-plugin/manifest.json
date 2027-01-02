@@ -1,0 +1,11 @@
+{
+  "id": "private-mail-seed",
+  "name": "Private Mail sample mail",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "For tests only: fills Private Mail with the sample mail of its design. Never ship or install it.",
+  "author": "Helenite",
+  "isDesktopOnly": true,
+  "main": "main.js",
+  "helenite": "^0.1.0"
+}
