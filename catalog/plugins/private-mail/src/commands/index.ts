@@ -1,32 +1,15 @@
 // Commands by email: `ticket:` in the subject files a ticket, anything else asks the agent, and the answer is emailed back.
 import type { FileSystemAdapter } from 'obsidian';
 import type PrivateMailPlugin from '../main';
+import { hasClaude, otherPlugin, whenUp } from '../others';
 import { MESSAGE_ORDER } from '../slots';
 import { Commands } from './runner';
 import { drawAnswers, drawThread } from './sections';
 import { canFile } from './ticket';
 
-/** How long a command waits after a start for the work queue and Claude Code. Mail is fetched before other plugins are up. */
-const START_MS = 30_000;
-
-type Plugins = { getPlugin(id: string): unknown } | undefined;
-
 export function setup(plugin: PrivateMailPlugin): void {
-  const other = (id: string) => (plugin.app as unknown as { plugins?: Plugins }).plugins?.getPlugin(id) ?? null;
-  const queue = () => other('core-work-queue');
-  const up = () => canFile(queue()) && !!(other('core-terminal') as { harnesses?: { get(id: string): unknown } } | null)?.harnesses?.get('claude');
-  const ready = new Promise<void>((resolve) => {
-    plugin.app.workspace.onLayoutReady(() => {
-      if (up()) return resolve();
-      const until = Date.now() + START_MS;
-      const timer = window.setInterval(() => {
-        if (!up() && Date.now() < until) return;
-        window.clearInterval(timer);
-        resolve();
-      }, 500);
-      plugin.registerInterval(timer);
-    });
-  });
+  const queue = () => otherPlugin(plugin, 'core-work-queue');
+  const ready = whenUp(plugin, () => canFile(queue()) && hasClaude(plugin));
   const commands = new Commands({
     store: () => plugin.mailbox.store,
     settings: () => plugin.mailSettings,

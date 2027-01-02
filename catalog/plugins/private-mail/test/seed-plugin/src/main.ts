@@ -14,6 +14,11 @@ const PROPOSED = {
   ],
 };
 
+const FOUND = `Trattoria Nona: small, open until 23:00, book ahead. https://nona.example/book
+Green Table: vegetarian, quiet, a garden at the back. https://greentable.example
+Harbour Grill: fish, loud on weekends. https://harbour.example/${'a-long-address-'.repeat(8)}`;
+const REPLY = 'Hi Maya,\n\n[Yes, Saturday works / Saturday does not work for me.] I can look for a place near me. What time suits you?';
+
 export default class SeedPlugin extends Plugin {
   private timer = 0;
 
@@ -34,9 +39,14 @@ export default class SeedPlugin extends Plugin {
       return;
     }
     mailbox.relay = sampleRelay(SAMPLES.map((s) => toMail(s)), YOU);
-    // Filters are proposed without a model, which a test copy does not have.
-    const { runAi } = target;
-    target.runAi = async (job) => (JSON.stringify(job.schema ?? '').includes('"bundle"') ? { ok: true, value: PROPOSED } : runAi(job));
+    // A test copy has no model. The steps themselves are in `fillTables`.
+    target.runAi = async (job) => {
+      const schema = JSON.stringify(job.schema ?? '');
+      if (schema.includes('"bundle"')) return { ok: true, value: PROPOSED };
+      if (schema.includes('"check_day"')) return { ok: true, value: { steps: [] } };
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+      return { ok: true, value: job.tools?.includes('WebSearch') ? FOUND : REPLY };
+    };
     await target.keepMailHere();
     if (mailbox.store) fillTables(mailbox.store);
     console.log(`private-mail-seed: ${mailbox.store?.list().length ?? 0} messages, check ${mailbox.store?.status().state}`);

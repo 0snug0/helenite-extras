@@ -10,18 +10,23 @@ export interface Attached {
   content: Uint8Array;
 }
 
+/** Where a new file goes: makes the folder, and a name from a stranger into a safe one that is free. */
+export async function freePath(app: App, into: string, name: string): Promise<string> {
+  const { adapter } = app.vault;
+  let folder = '';
+  for (const part of into.split('/')) {
+    folder = normalizePath(`${folder}/${part}`);
+    if (!(await adapter.exists(folder))) await app.vault.createFolder(folder);
+  }
+  const taken = new Set((await adapter.list(folder)).files.map((f) => f.slice(f.lastIndexOf('/') + 1).toLowerCase()));
+  return `${folder}/${freeName(fileName(name), (n) => taken.has(n.toLowerCase()))}`;
+}
+
 async function save(app: App, file: Attached): Promise<void> {
   try {
-    const { adapter } = app.vault;
-    let folder = '';
-    for (const part of FOLDER.split('/')) {
-      folder = normalizePath(`${folder}/${part}`);
-      if (!(await adapter.exists(folder))) await app.vault.createFolder(folder);
-    }
-    const taken = new Set((await adapter.list(folder)).files.map((f) => f.slice(f.lastIndexOf('/') + 1).toLowerCase()));
-    const name = freeName(fileName(file.name), (n) => taken.has(n.toLowerCase()));
-    await app.vault.createBinary(`${folder}/${name}`, Uint8Array.from(file.content).buffer);
-    ui.notice(`Saved to ${folder}/${name}`, { kind: 'success' });
+    const path = await freePath(app, FOLDER, file.name);
+    await app.vault.createBinary(path, Uint8Array.from(file.content).buffer);
+    ui.notice(`Saved to ${path}`, { kind: 'success' });
   } catch (e) {
     ui.notice(`“${file.name}” could not be saved: ${e instanceof Error ? e.message : String(e)}`, { kind: 'error' });
   }

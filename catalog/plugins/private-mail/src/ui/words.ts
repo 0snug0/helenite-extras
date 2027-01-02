@@ -41,3 +41,6 @@ export function lineOf(m: Message): string {
 
 /** `shop.lugo` of `shop.lugo@helenite.app`. */
 export const mailboxOf = (address: string): string => address.split('@', 1)[0]!;
+
+/** Text from a stranger or a model as one short line, without control characters or marks that turn text around. */
+export const oneLine = (v: unknown, most: number): string => (typeof v === 'string' ? v.replace(/[\s\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, most).replace(/[\ud800-\udbff]$/, '') : '');

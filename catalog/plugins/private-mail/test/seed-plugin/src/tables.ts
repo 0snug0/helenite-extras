@@ -1,6 +1,8 @@
 // What the later parts would have saved for the samples: marks, a command with its answer, messages written, suggestions and a digest.
-// The JSON in `args` and `picks` is a guess until HELENITEEX-230 and HELENITEEX-231 settle it: change it with them.
+// The JSON in `picks` is a guess until HELENITEEX-231 settles it: change it with that.
+import { isoDay, type Step } from '../../../src/ai/steps/kinds';
 import type { MailStore } from '../../../src/store/db';
+import { startOfDay } from '../../../src/ui/words';
 
 /** What was written: one draft in Gmail, and one that was sent. */
 const WRITTEN: [id: string, kind: string, source: string, to: string, subject: string, text: string, state: string, url: string | null][] = [
@@ -22,12 +24,19 @@ const ANSWERS: [command: string, text: string, messageId: string | null, state: 
   ['ask-unsent', `Three things are left:\n\n${['Print the minutes of the last meeting', 'Ask the city about the fence', `Read https://residents-association.example/${'plans-'.repeat(20)}`].map((t) => `- ${t}`).join('\n')}\n\nNobody said they would bring the plans.`, null, 'failed', 'You can send 50 messages a day. Try again tomorrow (UTC).'],
 ];
 
-const STEPS: [source: string, kind: string, args: object][] = [
-  ['maya', 'lookup', { label: 'Look up restaurants near me', query: 'restaurants near me' }],
-  ['maya', 'check_day', { label: 'Check my Saturday', day: 'Saturday' }],
-  ['maya', 'draft_reply', { label: 'Draft a reply' }],
-  ['bike', 'track', { label: 'Track the package', number: '3SABC0123456789' }],
-  ['bandcamp', 'save_note', { label: 'Save the receipt' }],
+/** The day `days` from now, and the next Saturday after today. */
+const day = (days: number) => isoDay(startOfDay(Date.now(), days));
+const SATURDAY = ((5 - new Date().getDay() + 7) % 7) + 1;
+
+const STEPS: [source: string, step: Step][] = [
+  ['library', { kind: 'calendar_add', title: 'Pick up The Left Hand of Darkness', date: day(3), time: '18:00', place: 'Main Street desk' }],
+  ['maya', { kind: 'lookup', query: 'restaurants near me' }],
+  ['maya', { kind: 'check_day', date: day(SATURDAY) }],
+  ['maya', { kind: 'draft_reply' }],
+  ['bike', { kind: 'track', number: '3SABC0123456789' }],
+  ['bandcamp', { kind: 'save_note' }],
+  ['long', { kind: 'lookup', query: 'rules for a shared garden, a bicycle shed and the front door of a residents association' }],
+  ['long', { kind: 'draft_reply' }],
 ];
 
 export function fillTables(store: MailStore): void {
@@ -44,7 +53,7 @@ export function fillTables(store: MailStore): void {
     );
     for (const [id, text, messageId, state, reason] of ANSWERS) answer.run(text, messageId, state, reason, `sample-${id}`);
     const step = db.prepare('INSERT INTO suggestion (source_id, position, kind, args, at) VALUES (?, ?, ?, ?, ?)');
-    STEPS.forEach(([source, kind, args], i) => step.run(`sample-${source}`, i, kind, JSON.stringify(args), now));
+    STEPS.forEach(([source, { kind, ...args }], i) => step.run(`sample-${source}`, i, kind, JSON.stringify(args), now));
     const written = db.prepare('INSERT INTO draft (id, key, kind, source_id, to_line, subject, text, state, web_url, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     for (const [key, kind, source, ...rest] of WRITTEN) written.run(`out:sample-${key}`, `sample-${key}`, kind, `sample-${source}`, ...rest, now);
     const picks = [

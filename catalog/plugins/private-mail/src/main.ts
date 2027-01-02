@@ -39,8 +39,8 @@ export default class PrivateMailPlugin extends Plugin {
   async onload(): Promise<void> {
     this.addRibbonIcon('mail', 'Private Mail', () => void this.openView());
     this.addCommand({ id: 'open', name: 'Open Private Mail', callback: () => void this.openView() });
-    // `commands` is before `sync`: it must hear of the first message too.
-    const parts = [setupStore, setupRunner, setupCommands, setupSync, setupInbox, setupMessage, setupCompose, setupSend, setupSettings, setupSteps, setupAi, setupWidget];
+    // `commands` and `steps` are before `sync`: they must hear of the first message too.
+    const parts = [setupStore, setupRunner, setupCommands, setupSteps, setupSync, setupInbox, setupMessage, setupCompose, setupSend, setupSettings, setupAi, setupWidget];
     for (const setup of parts) await setup(this);
     // Last: a view that Helenite restores is drawn at once, and needs the mail.
     this.registerView(VIEW_TYPE, (leaf: WorkspaceLeaf) => new PrivateMailView(leaf, this));

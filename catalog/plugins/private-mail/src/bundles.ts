@@ -77,13 +77,15 @@ const NO_REPLY = /^(?:no|do-?not|donot)[-_.]?reply\b/i;
 /** Sent by a program. An `Auto-Submitted` of "no" says a person did; a comment, or a parameter after it, does not matter. */
 export const isAutomatic = (m: Message): boolean => m.autoSubmitted.some((v) => v.replace(/\([^()]*\)/g, '').replace(/[;(].*$/s, '').trim().toLowerCase() !== 'no');
 
+export const isNoReply = (m: Message): boolean => m.from.some((p: Person) => NO_REPLY.test(p.address));
+
 /** The bundle of a message: the first that fits. Null: it has a row of its own, as people do. Never ask it about a command. */
 export function bundleOf(m: Message, rules: readonly BundleRule[] = []): string | null {
   const own = m.bundle ?? rules.find((r) => fits(r, m))?.bundle;
   if (own) return own;
   if ([m.subject, ...sender(m)].some((v) => PURCHASE.test(v))) return PURCHASES;
   if (m.list) return NEWSLETTERS;
-  if (isAutomatic(m) || m.from.some((p: Person) => NO_REPLY.test(p.address))) return UPDATES;
+  if (isAutomatic(m) || isNoReply(m)) return UPDATES;
   return null;
 }
 

@@ -3,7 +3,7 @@
 import type { MailAddress, MailRule } from 'helenite';
 import { bundleIcon, type BundleRule } from '../../bundles';
 import type { Message } from '../../store/types';
-import { mailboxOf } from '../words';
+import { mailboxOf, oneLine as line } from '../words';
 
 /** A rule at helenite.app, or one that sorts the inbox on this Mac. */
 export type AnyRule = { at: 'relay'; rule: MailRule } | { at: 'inbox'; rule: BundleRule };
@@ -71,8 +71,6 @@ export function sendersIn(messages: readonly Message[], most = 60): string {
   }
   return [...lines].join('\n');
 }
-
-const line = (v: unknown, most: number): string => (typeof v === 'string' ? v.replace(/[\s\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, most) : '');
 
 /** helenite.app compares a whole address, so a bare name or domain gets its stars. */
 function wholeAddress(from: string): string {

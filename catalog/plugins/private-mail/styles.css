@@ -97,3 +97,9 @@
 .private-mail-answer { line-height: var(--line-height-normal); user-select: text; }
 .private-mail-answer-actions { display: flex; gap: var(--size-4-1); margin-inline-start: auto; }
 .private-mail-section > .private-mail-day { margin-block: 0 var(--size-4-2); }
+
+/* Suggested next steps. What a long one is cut off of is in its tooltip. */
+.private-mail-steps { display: flex; flex-wrap: wrap; gap: var(--size-4-2); }
+.private-mail-steps > .hel-button { max-width: 100%; }
+.private-mail-steps .hel-button-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.private-mail-steps + .hel-card { margin-top: var(--size-4-2); }

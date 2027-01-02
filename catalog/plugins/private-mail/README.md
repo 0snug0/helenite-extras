@@ -64,6 +64,17 @@ The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 - **Who wrote what** (`text.ts`): only the user's own words are instructions. Quoted and forwarded text is data, and so is the thread, of which only commands and answers are given.
 - **Answers** go out with `mailbox.relay.send`, which has no recipient: helenite.app sends them to the Google address the user signs in with.
 
+## Suggested next steps
+
+`src/ai/steps/` offers up to three steps under a message, in the list and on its screen. A step runs only when the user clicks it, and none sends, buys or books.
+
+- **The agent only picks.** `readSteps` (`kinds.ts`) checks its answer: one of the six kinds, at most one of each, no web address in any field, a day that exists and is near, a tracking number that is in the mail. What does not fit is left out. A new kind needs a case in `toStep`, `lookOf` and `Clicks.run`.
+- **The plugin writes every label and tooltip** (`look.ts`) and every page address (`pageOf`), from the checked step.
+- **Made once, when a message arrives** (`maker.ts`), not for newsletters, spam or mail from an address that may send commands. It asks for the next job only when the last is over, so a command never waits behind a week of mail. Mail still waiting when Helenite closes gets no steps.
+- **Clicks** (`clicks.ts`): only `lookup` has a tool, `WebSearch`, and its query is data too. `draft_reply` has none. `track`, `check_day` and `calendar_add` open a page and run no agent.
+- **A receipt's note** (`note.ts`) holds the mail in a code block, so nothing in it is a link, a picture or a query in the user's notes.
+- **AI off** hides the steps and makes none.
+
 ## Settings and filters
 
 `plugin.settingsModel` (`src/ui/settings/model.ts`) holds what helenite.app says about the addresses, filters and forwarding, and makes every change there, one call at a time. The cards only draw it.
@@ -76,4 +87,4 @@ The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 
 A test copy does not turn a new plugin on. Copy `dist/` to `.helenite/plugins/private-mail` in your worktree (remove it afterwards), pass that folder to `scratch_open`, then in Settings → Plugins switch on Private Mail and press Allow.
 
-A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 17 messages, check ok`. It also answers a request for filters with three samples, refuses the alias `abuse`, and confirms forwarding at the second try. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.
+A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 17 messages, check ok`. It also answers a request for filters with three samples, a look-up and a draft after three seconds, refuses the alias `abuse`, and confirms forwarding at the second try. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.

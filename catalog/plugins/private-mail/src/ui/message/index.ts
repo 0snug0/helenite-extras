@@ -11,6 +11,7 @@ import { senderName, subjectOf } from '../words';
 import { drawAttachments } from './attachments';
 import { readContent, type Content } from './content';
 import { drawFrame, frameDocument, type Theme } from './frame';
+import { linkText } from './links';
 
 export function setup(_plugin: PrivateMailPlugin): void {}
 
@@ -123,16 +124,7 @@ function drawBody(el: HTMLElement, plugin: PrivateMailPlugin, m: Message, conten
     };
     used = show(false);
   } else if (m.unreadable) ui.emptyState(el, 'This message cannot be read. It is kept as it came: save it to open it in another mail app.');
-  else if (m.text) drawText(el, m.text);
+  else if (m.text) linkText(el.createDiv({ cls: 'private-mail-text' }), m.text);
   else ui.emptyState(el, 'This message has no text.');
   drawAttachments(el, plugin.app, content.files.filter((f) => !f.contentId || !used.has(f.contentId)));
-}
-
-/** Plain text as text, with its web addresses as links. */
-function drawText(el: HTMLElement, text: string): void {
-  const box = el.createDiv({ cls: 'private-mail-text' });
-  for (const [i, part] of text.split(/(https?:\/\/[^\s<>"“”]*[^\s<>"“”.,:;!?'’)\]])/gi).entries()) {
-    if (i % 2) box.createEl('a', { text: part, href: part, attr: { target: '_blank', rel: 'noopener noreferrer' } });
-    else if (part) box.appendText(part);
-  }
 }

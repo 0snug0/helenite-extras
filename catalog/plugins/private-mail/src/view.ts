@@ -84,7 +84,9 @@ export class PrivateMailView extends ItemView {
     const top = this.contentEl.scrollTop;
     if (!this.screen) return this.draw(top);
     this.refreshedAt = Date.now();
+    const step = (this.contentEl.ownerDocument.activeElement as HTMLElement | null)?.dataset.step;
     this.screen.refresh();
+    if (step) this.contentEl.querySelector<HTMLElement>(`[data-step="${step}"]`)?.focus({ preventScroll: true });
     this.contentEl.scrollTop = top;
   }
 
