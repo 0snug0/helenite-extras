@@ -1392,6 +1392,7 @@ declare module 'helenite/internal/ui/src/check-list' {
 }
 
 declare module 'helenite/internal/ui/src/choice-list' {
+  import { type LinkCardOptions } from "helenite/internal/ui/src/link-card";
   import { type Tone } from "helenite/internal/ui/src/states";
   export interface ChoiceOption<T> {
       value: T;
@@ -1419,6 +1420,13 @@ declare module 'helenite/internal/ui/src/choice-list' {
        * is the row's sibling, not inside the option, so it is reached by Tab and not read as part of the option.
        */
       trailing?: (el: HTMLElement) => void;
+      /** What a hover on the option's text adds, such as an explanation that is not worth a line. */
+      tooltip?: string;
+      /**
+       * Things the option is about (a ticket), one line each that opens it. One option with a line draws the whole list as
+       * cards: the indicator outside each card, the lines inside it, beside the option so a press on one never picks.
+       */
+      lines?: Omit<LinkCardOptions, "wrap">[];
   }
   interface ChoiceListBase<T> {
       options: ChoiceOption<T>[];
@@ -1451,6 +1459,25 @@ declare module 'helenite/internal/ui/src/choice-list' {
   /** Option rows to pick from inline, with an optional detail, icon, tag and key hint. Arrow keys move; Enter or Space picks. */
   export function choiceList<T>(parent: HTMLElement, o: ChoiceListSingleOptions<T>): ChoiceListHandle<T>;
   export function choiceList<T>(parent: HTMLElement, o: ChoiceListMultiOptions<T>): ChoiceListHandle<T>;
+}
+
+declare module 'helenite/internal/ui/src/link-card' {
+  export interface LinkCardOptions {
+      /** A Lucide icon for what it is, such as `list-todo` for a ticket or `file-text` for a document. */
+      icon: string;
+      title: string;
+      /** Bold before the title: a ticket's id. */
+      lead?: string;
+      /** The title takes as many lines as it needs, where nothing else shows it whole. The default is one line, cut. */
+      wrap?: boolean;
+      /** One muted word or two at the end: where it stands, or where it is. */
+      meta?: string;
+      /** What a hover adds, such as the whole path. A title cut short already shows whole. */
+      tooltip?: string;
+      onClick: (e: MouseEvent) => void;
+  }
+  /** A box, one line high unless `wrap` is set, that opens the thing it names: a ticket or a document, under the message that is about it. */
+  export function linkCard(parent: HTMLElement, o: LinkCardOptions): HTMLButtonElement;
 }
 
 declare module 'helenite/internal/ui/src/list-row' {
@@ -2066,25 +2093,6 @@ declare module 'helenite/internal/ui/src/clip' {
   export function clip(el: HTMLElement, o?: ClipOptions): {
       setOpen(open: boolean): void;
   };
-}
-
-declare module 'helenite/internal/ui/src/link-card' {
-  export interface LinkCardOptions {
-      /** A Lucide icon for what it is, such as `list-todo` for a ticket or `file-text` for a document. */
-      icon: string;
-      title: string;
-      /** Bold before the title: a ticket's id. */
-      lead?: string;
-      /** The title takes as many lines as it needs, where nothing else shows it whole. The default is one line, cut. */
-      wrap?: boolean;
-      /** One muted word or two at the end: where it stands, or where it is. */
-      meta?: string;
-      /** What a hover adds, such as the whole path. A title cut short already shows whole. */
-      tooltip?: string;
-      onClick: (e: MouseEvent) => void;
-  }
-  /** A box, one line high unless `wrap` is set, that opens the thing it names: a ticket or a document, under the message that is about it. */
-  export function linkCard(parent: HTMLElement, o: LinkCardOptions): HTMLButtonElement;
 }
 
 declare module 'helenite/internal/ui/src/picture-choice' {

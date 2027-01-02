@@ -2535,7 +2535,7 @@ export const GUIDES = [
 						"text": "`checkList` is a group of checkboxes, each with an optional `detail` line and `disabled`. In a field, the field's label names the group; otherwise pass `label`. `setValue` does not call `onChange`."
 					},
 					{
-						"text": "In a field, the field's label names a `choiceList` or a `segmented` too. `choiceList` is a list of option rows to pick from inline: one (`onChange` gets the value) or, with `multi: true`, any number (`onChange` gets the values in option order). A row can have a `detail`, `icon`, `tag` and `key`; the arrow keys move between rows, Enter or Space picks, and an option's `key` picks it while the list has focus. `ui.choose` draws its rows with it. The handle has `setValue`, which does not call `onChange`. `indicator: 'radio'` (or `'check'` for a multi list) draws a radio dot or a checkbox before each row, for a list whose pick is a setting rather than an action (the default, `'none'`, suits a list where a pick acts at once, as in `ui.choose`). An option's `preview` draws more about it under its detail (a rendered example of what it would make), inside the row, so it must hold nothing to act on. An option's `badge` (`{ text, tone }`) goes at the end of its row; its `trailing` draws something to act on (a link) in a slot beside the option, outside it, so Tab reaches it and it is not read as part of the option."
+						"text": "In a field, the field's label names a `choiceList` or a `segmented` too. `choiceList` is a list of option rows to pick from inline: one (`onChange` gets the value) or, with `multi: true`, any number (`onChange` gets the values in option order). A row can have a `detail`, `icon`, `tag` and `key`; the arrow keys move between rows, Enter or Space picks, and an option's `key` picks it while the list has focus. `ui.choose` draws its rows with it. The handle has `setValue`, which does not call `onChange`. `indicator: 'radio'` (or `'check'` for a multi list) draws a radio dot or a checkbox before each row, for a list whose pick is a setting rather than an action (the default, `'none'`, suits a list where a pick acts at once, as in `ui.choose`). An option's `preview` draws more about it under its detail (a rendered example of what it would make), inside the row, so it must hold nothing to act on. An option's `badge` (`{ text, tone }`) goes at the end of its row; its `trailing` draws something to act on (a link) in a slot beside the option, outside it, so Tab reaches it and it is not read as part of the option. An option's `tooltip` shows on a hover of its text. An option's `lines` are things it is about (a ticket), each a one-line `ui.linkCard` (`icon`, `title`, `meta`, `tooltip`, `onClick`) that opens it: when any option has one, the whole list is drawn as cards, with the indicator outside each card and the lines inside it, beside the option, so a press on a line opens and does not pick, while a press anywhere else on the card, or on its indicator, picks."
 					}
 				],
 				"links": [
@@ -2561,6 +2561,11 @@ export const GUIDES = [
 					},
 					{
 						"kind": "section",
+						"id": "link-cards",
+						"title": "Link cards, pictures and long text"
+					},
+					{
+						"kind": "section",
 						"id": "segmented",
 						"title": "Segmented control"
 					},
@@ -2568,6 +2573,11 @@ export const GUIDES = [
 						"kind": "section",
 						"id": "badges",
 						"title": "Badges and status dots"
+					},
+					{
+						"kind": "section",
+						"id": "tooltips",
+						"title": "Tooltips"
 					}
 				]
 			},

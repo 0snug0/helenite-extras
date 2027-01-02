@@ -257,6 +257,22 @@
 .hel-choice-item > .hel-choice:focus-visible { box-shadow: var(--hel-ring-focus); }
 .hel-choice-item:has(> .hel-choice.is-selected) { box-shadow: 0 0 0 2px var(--interactive-accent); }
 .hel-choice-extra { flex: none; display: flex; align-items: center; gap: var(--size-4-2); }
+/* a list whose options have lines: each is a card, its indicator outside it and its lines inside */
+.hel-choice-pick { display: flex; align-items: center; gap: var(--size-4-3); cursor: pointer; }
+.hel-choice-box { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; border-radius: var(--radius-m); box-shadow: var(--hel-ring); background-color: var(--background-primary); }
+.hel-choice-pick:hover > .hel-choice-box { box-shadow: var(--hel-ring-hover); }
+.hel-choice-pick:has(> .hel-choice-box > .hel-choice.is-selected) > .hel-choice-box { box-shadow: 0 0 0 2px var(--interactive-accent); }
+.hel-choice-pick:has(> .hel-choice-box > .hel-choice.is-selected) > .hel-choice-indicator { background-color: var(--interactive-accent); box-shadow: none; }
+.hel-choice-pick:has(> .hel-choice-box > .hel-choice.is-selected) > .hel-choice-indicator.is-radio::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background-color: var(--text-on-accent); }
+.hel-choice-pick:has(> .hel-choice-box > .hel-choice.is-selected) > .hel-choice-indicator.is-check::after { content: ""; position: absolute; inset: 0; background-color: var(--text-on-accent); -webkit-mask: no-repeat center / 70% url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'); mask: no-repeat center / 70% url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'); }
+.hel-card.is-attention .hel-choice-pick > .hel-choice-box > .hel-choice, .hel-choice-box > .hel-choice { padding: var(--size-4-2) var(--size-4-3); border-color: transparent; box-shadow: none; background: transparent; }
+.hel-choice-box > .hel-choice:focus-visible, .hel-card.is-attention .hel-choice-box > .hel-choice:focus-visible { box-shadow: var(--hel-ring-focus); }
+.hel-choice-lines { display: flex; flex-direction: column; min-width: 0; padding: 0 var(--size-4-3) var(--size-4-2); cursor: default; }
+.hel-choice-lines > button.hel-link-card { padding: var(--size-2-1) 0; border: 0; background: none; color: var(--text-muted); }
+.hel-choice-lines > button.hel-link-card:hover { background: none; }
+.hel-choice-lines > button.hel-link-card:hover .hel-link-card-title { text-decoration: underline; }
+.hel-choice-lines .hel-link-card-title { color: var(--text-normal); }
+.hel-choice-box > .hel-choice-extra { padding: 0 var(--size-4-3) var(--size-4-2); }
 
 /* list rows and groups (sidebar panes). With obsidianClass a row also carries Obsidian's tree classes; the :where()
    looks below then lose to base.css and to a theme. */
