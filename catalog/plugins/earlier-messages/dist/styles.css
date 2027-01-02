@@ -1,0 +1,4 @@
+/* A message is a sentence, not a command: the normal font, cut to one line, with its time kept whole beside it. */
+/* hel-ignore restyle: the approved design has sentences in the normal font; the part draws command names only */
+.earlier-messages-list .hel-composer-menu-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-interface); }
+.earlier-messages-list .hel-composer-menu-desc { flex: none; }
