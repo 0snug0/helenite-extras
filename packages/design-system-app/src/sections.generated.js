@@ -2,7 +2,7 @@
 // edit: change the gallery or scripts/design-system-app/, then run `node scripts/design-system-app.mjs` (a test fails while this is stale).
 // Each demo is a real function (the frame blocks eval) plus the same code as text. A demo may return its cleanup.
 export const SECTIONS = [
-{ id: "buttons", title: "Buttons", row: true, code: "ui.button(el, { text: 'Default' });\nui.button(el, { text: 'Primary', variant: 'primary' });\nui.button(el, { text: 'Danger', variant: 'danger' });\nui.button(el, { text: 'Link', variant: 'link' });\nui.button(el, { variant: 'icon', icon: 'settings', label: 'Icon' });\nui.button(el, { text: 'Pressed', pressed: true });\nui.button(el, { text: 'Disabled', disabled: true });\n// A draggable button is a chip to drop somewhere: a grab cursor, dimmed while dragged. The data is yours to set.\nui.button(el, { text: 'Drag me', draggable: true }).el.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', 'Dragged'));", run: (ui, el) => {
+{ id: "buttons", title: "Buttons", row: true, code: "ui.button(el, { text: 'Default' });\nui.button(el, { text: 'Primary', variant: 'primary' });\nui.button(el, { text: 'Danger', variant: 'danger' });\nui.button(el, { text: 'Link', variant: 'link' });\nui.button(el, { variant: 'icon', icon: 'settings', label: 'Icon' });\nui.button(el, { text: 'Pressed', pressed: true });\nui.button(el, { text: 'Disabled', disabled: true });\nui.button(el, { text: 'Busy', variant: 'primary' }).setBusy(true); // as while an async onClick runs\n// A draggable button is a chip to drop somewhere: a grab cursor, dimmed while dragged. The data is yours to set.\nui.button(el, { text: 'Drag me', draggable: true }).el.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', 'Dragged'));", run: (ui, el) => {
 ui.button(el, { text: 'Default' });
 ui.button(el, { text: 'Primary', variant: 'primary' });
 ui.button(el, { text: 'Danger', variant: 'danger' });
@@ -10,6 +10,7 @@ ui.button(el, { text: 'Link', variant: 'link' });
 ui.button(el, { variant: 'icon', icon: 'settings', label: 'Icon' });
 ui.button(el, { text: 'Pressed', pressed: true });
 ui.button(el, { text: 'Disabled', disabled: true });
+ui.button(el, { text: 'Busy', variant: 'primary' }).setBusy(true); // as while an async onClick runs
 // A draggable button is a chip to drop somewhere: a grab cursor, dimmed while dragged. The data is yours to set.
 ui.button(el, { text: 'Drag me', draggable: true }).el.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', 'Dragged'));
 } },

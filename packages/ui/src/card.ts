@@ -35,7 +35,7 @@ export interface CardHandle {
   /** The title element (`hel-card-title`), or null when the card has no title. */
   titleEl: HTMLElement | null;
   setTone(t: CardTone): void;
-  /** Dims the card and ignores the pointer while something it started runs (`aria-busy`). */
+  /** Ignores the pointer while something it started runs (`aria-busy`). The card is not faded: its busy button spins. */
   setBusy(b: boolean): void;
   /** Pulses the card's outline a few times to draw the eye. Nothing moves under reduced motion. */
   pulse(): void;

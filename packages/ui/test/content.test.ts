@@ -103,7 +103,7 @@ describe("card", () => {
     expect(card(host(), {}).el.className).toBe("hel-card");
   });
 
-  it("attention and sticky are classes; setBusy dims it with aria-busy; pulse adds is-pulse for a while", () => {
+  it("attention and sticky are classes; setBusy sets is-busy with aria-busy; pulse adds is-pulse for a while", () => {
     vi.useFakeTimers();
     try {
       const c = card(host(), { title: "Claude is asking you", tone: "accent", attention: true, sticky: true });
@@ -317,6 +317,22 @@ describe("composer", () => {
     expect(c.input.value).toBe("two");
     expect(err).toHaveBeenCalled();
     err.mockRestore();
+  });
+
+  it("while busy the hint says busyText, announced politely; none without a hint", () => {
+    const c = composer(host(), { hint: "Enter sends", onSubmit: () => {} });
+    const hint = c.el.querySelector<HTMLElement>(".hel-composer-hint")!;
+    expect(hint.getAttribute("aria-live")).toBe("polite");
+    c.setBusy(true);
+    expect(hint.textContent).toBe("Sending…");
+    c.setBusy(false);
+    expect(hint.textContent).toBe("Enter sends");
+    const own = composer(host(), { hint: "Enter sends", busyText: "Saving…", onSubmit: () => {} });
+    own.setBusy(true);
+    expect(own.el.querySelector(".hel-composer-hint")!.textContent).toBe("Saving…");
+    const bare = composer(host(), { onSubmit: () => {} });
+    bare.setBusy(true);
+    expect(bare.el.querySelector(".hel-composer-hint")).toBeNull();
   });
 
   it("setBusy, clear, focus and rows; in a field the label names it", () => {

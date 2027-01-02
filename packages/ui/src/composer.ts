@@ -59,6 +59,8 @@ export interface ComposerOptions {
   submitOn?: "enter" | "mod-enter";
   /** A line under the box, such as the key that sends. */
   hint?: string;
+  /** Shown, and announced politely, in the hint's place while busy. Default "Sending…"; "" keeps the hint. */
+  busyText?: string;
   /** Sends an empty box too, for a send button that starts something whose text is optional. */
   allowEmpty?: boolean;
   /**
@@ -197,8 +199,10 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   };
   relabel();
   if (footer) measureFooter(el, footer);
+  let hint: HTMLElement | null = null;
   if (o.hint !== undefined) {
-    const hint = make(el, "div", ["hel-composer-hint"], o.hint);
+    hint = make(el, "div", ["hel-composer-hint"], o.hint);
+    hint.setAttribute("aria-live", "polite");
     hint.id = `hel-composer-${++composerCounter}-hint`;
     const describedby = [input.getAttribute("aria-describedby"), hint.id].filter(Boolean).join(" ");
     input.setAttribute("aria-describedby", describedby);
@@ -211,6 +215,8 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
     input.readOnly = b;
     send.setBusy(b);
     alternate?.setBusy(b);
+    const busyText = o.busyText ?? "Sending…";
+    if (hint && busyText) hint.textContent = b ? busyText : (o.hint ?? "");
   };
   const clear = (): void => {
     input.value = "";
