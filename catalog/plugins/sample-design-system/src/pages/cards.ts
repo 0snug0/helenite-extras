@@ -101,6 +101,9 @@ export function drawCards(el: HTMLElement): () => void {
   });
   const long = el.createDiv({ text: 'Each person has a card with what they carry. '.repeat(20) });
   ui.clip(long, { lines: 3 });
+  // Many drawn at once are measured together: `later` on each, then one `clipNow`.
+  for (const who of ['Sam', 'Alex']) ui.clip(el.createDiv({ text: `${who} packs the rest. `.repeat(30) }), { lines: 2, later: true });
+  ui.clipNow();
 
   // An address bar: a location at rest, a box with grouped results once clicked.
   const shelfNames = ['Reading list', 'Ideas'];
