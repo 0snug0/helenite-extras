@@ -1,6 +1,31 @@
 # Private Mail
 
-A private email address in Helenite. Design: [Private Mail](../../../Designs/Private%20Mail.md). Spec: [HELENITEEX-223](../../../docs/design/HELENITEEX-223.md). Being built.
+A private email address in Helenite, such as `you@helenite.app`: an inbox for the mail sent to it, and commands by email from your own address. Your mail is kept in a small database inside one project, on your computer.
+
+- **Inbox:** bundles (Purchases, Newsletters, Updates), day groups, pin, snooze, done and search. Back and Forward walk the screens.
+- **Your agent:** up to three next steps under a message, one newsletter digest, and filters you approve. It looks up, drafts and files only when you click, and never sends, buys or books. **The agent reads mail** turns it off.
+- **Commands:** mail from an address you list runs as a command, and the answer is emailed to you. `ticket:` in the subject files a ticket.
+- **Small widget:** the unread count and the newest unread message, in the side panel or a note.
+
+## Get started
+
+1. Install it: the **Community plugins** icon, **Plugins** tab, **Private Mail**, **Install**, then **Turn on** for **All projects**.
+2. Sign in to Helenite under **Settings → Publishing**.
+3. Open Private Mail and its **Filters and addresses** button. Turn on your address under **Addresses**. The project you do this in keeps your mail.
+4. Send a message to the address from another mailbox.
+
+| To | Do |
+|---|---|
+| Forward mail to your Gmail | Turn on **Gmail forwarding**, open the link Cloudflare sends you, then tell the agent under **Filters** what to forward and approve the rule |
+| Send commands | Add your address under **Commands**, then email your Helenite address from it |
+| Write to other people with Resend | Verify a domain at Resend, add the key under **Settings → Accounts**, then choose **Resend** under **Sending** and fill in **From address** |
+| Write to other people with Gmail | Connect your Google account under **Settings → Accounts**, then choose **Your Gmail** under **Sending**. Helenite makes a draft and you press Send in Gmail |
+
+Helenite's relay holds a message only until this computer has fetched it, 30 days at most. Filtering and forwarding happen at the relay, so they work while your computer is off. Commands run when Helenite is open, and their answers go only to the Google address you sign in with.
+
+## For developers
+
+Design: [Private Mail](../../../Designs/Private%20Mail.md). Spec: [HELENITEEX-223](../../../docs/design/HELENITEEX-223.md).
 
 - **View** `private-mail`, state `{ screen, id? }` (`src/route.ts`). Move with `go(route)`, never by redrawing from a handler.
 - **Screens** are drawn by `src/ui/{inbox,message,compose,settings}`.
