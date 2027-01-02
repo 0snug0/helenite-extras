@@ -729,7 +729,7 @@ const cut = ui.clip(text, { lines: 12, onToggle: (open) => remember(open) });
 cut.setOpen(true);
 ```
 
-Cuts an element to its first lines, with "Show all" under it. It is measured as it is drawn, as it grows and as the pane changes width, so what fits has no button. Call it after the element is in the page. `open` starts it open, for a redraw.
+Cuts an element to its first lines, with "Show all" under it. It is measured as it is drawn, as it grows and as the pane changes width, so what fits has no button. Call it after the element is in the page. `open` starts it open, for a redraw. Drawing many at once, give each `later: true` and call `ui.clipNow()` after: they are measured in one pass, and the page is laid out once instead of once for each. One nobody measures is measured by the next frame.
 
 ### ui.floatingButton
 

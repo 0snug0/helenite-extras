@@ -15,7 +15,7 @@ declare module 'helenite' {
 }
 
 declare module 'helenite/internal/obsidian-api/src/helenite-module' {
-  import { avatar, badge, barChart, pie, pieColor, board, breadcrumbs, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, qrCode, table, tabs, textInput, chat, clip, linkCard, pictureChoice, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, sizeBox } from 'helenite/internal/ui/src/index';
+  import { avatar, badge, barChart, pie, pieColor, board, breadcrumbs, button, splitButton, callout, card, checkList, choiceList, chip, codeBlock, composer, countBadge, diff, disclosure, dropdown, emptyState, errorState, field, keyValue, listGroup, listRow, loadingLine, loadingState, meter, pickerGrid, projectFilter, searchInput, segmented, slider, statusDot, statusText, swatch, qrCode, table, tabs, textInput, chat, clip, clipNow, linkCard, pictureChoice, omnibox, thread, threadText, toc, toggle, toolbar, hero, artwork, mediaGrid, mediaCard, figures, rating, statTiles, sectionHeading, monthGrid, paneContext, watchPane, responsive, watchFormat, columnGrid, masterDetail, sizeBox } from 'helenite/internal/ui/src/index';
   import { choose, confirm, form, prompt } from 'helenite/internal/obsidian-api/src/ui/design/modals';
   import { dialog } from 'helenite/internal/obsidian-api/src/ui/design/dialog';
   import { imagePreview } from 'helenite/internal/obsidian-api/src/ui/design/image-preview';
@@ -108,6 +108,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
       pieColor: typeof pieColor;
       chat: typeof chat;
       clip: typeof clip;
+      clipNow: typeof clipNow;
       linkCard: typeof linkCard;
       pictureChoice: typeof pictureChoice;
       floatingButton: typeof floatingButton;
@@ -226,6 +227,7 @@ declare module 'helenite/internal/obsidian-api/src/helenite-module' {
           pieColor: typeof pieColor;
           chat: typeof chat;
           clip: typeof clip;
+          clipNow: typeof clipNow;
           linkCard: typeof linkCard;
           pictureChoice: typeof pictureChoice;
           floatingButton: typeof floatingButton;
@@ -385,7 +387,7 @@ declare module 'helenite/internal/ui/src/index' {
   export { pickerGrid } from "helenite/internal/ui/src/picker-grid";
   export type { PickerOption, PickerGridOptions, PickerGridHandle } from "helenite/internal/ui/src/picker-grid";
   export { chat } from "helenite/internal/ui/src/chat";
-  export { clip } from "helenite/internal/ui/src/clip";
+  export { clip, clipNow } from "helenite/internal/ui/src/clip";
   export type { ClipOptions } from "helenite/internal/ui/src/clip";
   export { linkCard } from "helenite/internal/ui/src/link-card";
   export type { LinkCardOptions } from "helenite/internal/ui/src/link-card";
@@ -2085,7 +2087,11 @@ declare module 'helenite/internal/ui/src/clip' {
       lines?: number;
       open?: boolean;
       onToggle?: (open: boolean) => void;
+      /** Leave the first measure to `clipNow()`, for many drawn at once. It runs by the next frame if nobody calls it. */
+      later?: boolean;
   }
+  /** Measures every `later` clip that waits: all reads, then all writes, so the page is laid out once for all of them. */
+  export function clipNow(): void;
   /**
    * Cuts `el` to its first lines, with "Show all" right after it. Measured as it is drawn and as it grows, so what fits
    * has no button. It keeps to attributes, so the caller may set `el`'s classes and children anew.
