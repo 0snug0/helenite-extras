@@ -219,3 +219,43 @@ describe("frame safety (choice parts)", () => {
     for (const el of parent.querySelectorAll("*")) expect(el.ownerDocument).toBe(doc);
   });
 });
+
+describe("choiceList with lines", () => {
+  const draw = (onChange = vi.fn(), open = vi.fn()) => ({
+    onChange, open,
+    c: choiceList(host(), {
+      indicator: "radio", onChange,
+      options: [
+        { value: "join", text: "Add to initiative", tooltip: "One pull request", key: "1", lines: [{ icon: "layers", title: "HEL-29 Messages answers", meta: "Building", onClick: open }] },
+        { value: "apart", text: "Keep it separate", key: "2" },
+      ],
+    }),
+  });
+  it("draws every option as a card with its indicator outside and its lines beside the option", () => {
+    const { c } = draw();
+    const cards = [...c.el.querySelectorAll<HTMLElement>(".hel-choice-pick")];
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card.querySelector(":scope > .hel-choice-indicator.is-radio")).not.toBeNull();
+      expect(card.querySelector("[role=option] .hel-choice-indicator, [role=option] button")).toBeNull();
+    }
+    const line = cards[0].querySelector(".hel-choice-box > .hel-choice-lines > button.hel-link-card")!;
+    expect(line.textContent).toBe("HEL-29 Messages answersBuilding");
+    expect(cards[0].querySelector<HTMLElement>(".hel-choice-text")!.title).toBe("One pull request");
+    expect(cards[1].querySelector(".hel-choice-lines")).toBeNull();
+  });
+  it("opens from a line without picking, and picks from the indicator, the card and the option's key", () => {
+    const { c, onChange, open } = draw();
+    const cards = [...c.el.querySelectorAll<HTMLElement>(".hel-choice-pick")];
+    cards[0].querySelector<HTMLElement>(".hel-link-card")!.click();
+    expect(open).toHaveBeenCalledOnce();
+    expect(onChange).not.toHaveBeenCalled();
+    cards[1].querySelector<HTMLElement>(".hel-choice-indicator")!.click();
+    expect(onChange).toHaveBeenLastCalledWith("apart");
+    cards[0].querySelector<HTMLElement>("[role=option]")!.click();
+    expect(onChange).toHaveBeenLastCalledWith("join");
+    expect(onChange).toHaveBeenCalledTimes(2);
+    key(cards[0].querySelector("[role=option]")!, "2");
+    expect(onChange).toHaveBeenLastCalledWith("apart");
+  });
+});

@@ -1,4 +1,5 @@
 import { renderIcon } from "./icons";
+import { linkCard, type LinkCardOptions } from "./link-card";
 import { badge, make, type Tone } from "./states";
 
 /** A detail longer than this is clamped to one line with a chevron to expand it. */
@@ -33,6 +34,13 @@ export interface ChoiceOption<T> {
    * is the row's sibling, not inside the option, so it is reached by Tab and not read as part of the option.
    */
   trailing?: (el: HTMLElement) => void;
+  /** What a hover on the option's text adds, such as an explanation that is not worth a line. */
+  tooltip?: string;
+  /**
+   * Things the option is about (a ticket), one line each that opens it. One option with a line draws the whole list as
+   * cards: the indicator outside each card, the lines inside it, beside the option so a press on one never picks.
+   */
+  lines?: Omit<LinkCardOptions, "wrap">[];
 }
 
 interface ChoiceListBase<T> {
@@ -96,18 +104,25 @@ export function choiceList<T>(parent: HTMLElement, o: ChoiceListOptions<T>): Cho
   };
 
   const indicator = o.indicator ?? "none";
+  const cards = o.options.some((x) => x.lines?.length);
   for (const opt of o.options) {
     // An option with something beside it sits with that in a plain wrapper; the option itself holds nothing to act on.
-    const holder = opt.trailing ? make(el, "div", ["hel-choice-item"]) : el;
+    const card = cards ? make(el, "div", ["hel-choice-pick"]) : null;
+    if (card && indicator !== "none") make(card, "span", ["hel-choice-indicator", `is-${indicator}`]).setAttribute("aria-hidden", "true");
+    const holder = card ? make(card, "div", ["hel-choice-box"]) : opt.trailing ? make(el, "div", ["hel-choice-item"]) : el;
     const row = make(holder, "div", ["hel-choice"]);
     row.setAttribute("role", "option");
     row.dataset.value = String(opt.value);
     row.tabIndex = opt.disabled ? -1 : 0;
-    if (indicator !== "none") make(row, "span", ["hel-choice-indicator", `is-${indicator}`]).setAttribute("aria-hidden", "true");
+    if (!card && indicator !== "none") make(row, "span", ["hel-choice-indicator", `is-${indicator}`]).setAttribute("aria-hidden", "true");
     if (opt.icon) renderIcon(make(row, "span", ["hel-choice-icon"]), opt.icon);
     const body = make(row, "div", ["hel-choice-body"]);
     const title = make(body, "div", ["hel-choice-title"]);
-    make(title, "span", ["hel-choice-text"], opt.text);
+    const text = make(title, "span", ["hel-choice-text"], opt.text);
+    if (opt.tooltip) {
+      text.title = opt.tooltip;
+      row.setAttribute("aria-description", opt.tooltip);
+    }
     if (opt.tag) badge(title, opt.tag, "accent").classList.add("hel-choice-tag");
     if (opt.detail) {
       const detail = make(body, "div", ["hel-choice-detail"], opt.detail);
@@ -127,12 +142,18 @@ export function choiceList<T>(parent: HTMLElement, o: ChoiceListOptions<T>): Cho
     if (opt.preview) opt.preview(make(body, "div", ["hel-choice-preview"]));
     if (opt.badge) badge(row, opt.badge.text, opt.badge.tone).classList.add("hel-choice-badge");
     if (opt.key) make(row, "kbd", ["hel-choice-key"], opt.key);
+    if (opt.lines?.length) {
+      const lines = make(holder, "div", ["hel-choice-lines"]);
+      for (const line of opt.lines) linkCard(lines, line);
+    }
     if (opt.trailing) opt.trailing(make(holder, "div", ["hel-choice-extra"]));
     if (opt.disabled) {
       row.classList.add("is-disabled");
       row.setAttribute("aria-disabled", "true");
     }
-    row.addEventListener("click", () => pick(opt));
+    // A card is pressed anywhere, its indicator included, but not on something in it that acts by itself.
+    if (card) card.addEventListener("click", (e) => { if (!(e.target as Element).closest("button, a, input")) pick(opt); });
+    else row.addEventListener("click", () => pick(opt));
     rows.push([opt, row]);
   }
   el.addEventListener("keydown", (e) => {
