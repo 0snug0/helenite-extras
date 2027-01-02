@@ -109,3 +109,12 @@
 .private-mail-steps > .hel-button { max-width: 100%; }
 .private-mail-steps .hel-button-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .private-mail-steps + .hel-card { margin-top: var(--size-4-2); }
+
+/* The small widget: a card that opens the inbox. Long names and subjects are cut to one line. */
+.private-mail-widget-view { padding: var(--size-4-3); }
+.private-mail-widget { cursor: var(--cursor-link); border-radius: var(--radius-l); }
+.private-mail-widget > .hel-card { margin: 0; }
+.private-mail-widget:hover { box-shadow: 0 0 0 1px var(--background-modifier-border-hover); }
+.private-mail-widget:focus-visible { outline: 2px solid var(--background-modifier-border-focus); outline-offset: 2px; }
+.private-mail-widget-who, .private-mail-widget-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; unicode-bidi: isolate; }
+.private-mail-widget-note { color: var(--text-muted); font-size: var(--font-ui-small); overflow-wrap: anywhere; }

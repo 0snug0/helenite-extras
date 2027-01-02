@@ -93,6 +93,10 @@ The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 - **A filter's line is written by `readsAs`** (`rules.ts`) from the rule itself, never by the agent, so what the user approves is what applies.
 - **`region(parent)(key, draw)`** (`parts.ts`) draws a part of a card again only when its key changes, and keeps the keyboard where it was. Text boxes stay outside it.
 
+## The small widget
+
+`src/widget/` shows the unread count and the newest unread message, in the side panel (view `private-mail-widget`, added by the command **Add the Private Mail widget to the side panel**) or in a note (a `private-mail-widget` code block). It reads the store and fetches nothing; a click opens the inbox.
+
 ## Check it in a test copy
 
 A test copy does not turn a new plugin on. Copy `dist/` to `.helenite/plugins/private-mail` in your worktree (remove it afterwards), pass that folder to `scratch_open`, then in Settings → Plugins switch on Private Mail and press Allow.
