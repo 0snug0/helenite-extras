@@ -20,6 +20,7 @@ Only `src/ui/message/frame.ts` shows it, in a sandboxed frame whose policy loads
 - **`mailbox.store`**: the database, or null when this project never kept mail (`mailbox.error` says why it cannot be opened). `list()`, `get(id)`, `thread(id)`, `raw(id)`, `setPinned`, `snooze`, `setDone`, `setOpened`, `status()`. HTML and attachments are not columns: parse `raw(id)` with `postal-mime`.
 - **Your own table** (`src/store/schema.ts` has them all): use `store.db`, then call `store.changed()`. Do not use `store.transaction` inside another one. Until the first release, edit the schema in place; after it, add a migration.
 - **`mailbox.onChange(cb)`**: mail, a mark or the last check changed. It also fires after each check, every 5 minutes, so a redraw must keep what the user typed.
+- **`mailbox.onArrive(cb)`**: this message was just saved here, once for each. Ask for it in a `setup` that `main.ts` calls before `sync`, or the first ones are missed.
 - **`mailbox.relay`**: Helenite's `mail`. Call this one, never `mail` itself, so tests and the sample mail can replace it.
 - **`mailbox.home()`**: `none`, `here` or `other` (with its name). `plugin.keepMailHere()` makes this project the one that fetches: call it for **Keep mail here** and when an address is turned on.
 - **`plugin.mailSettings`** and `saveMailSettings()`: the settings (`src/store/settings.ts`).
@@ -53,6 +54,16 @@ The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 - **Codes**: `off`, `no-harness`, `signed-out`, `limit`, `timeout` (120 s), `bad-answer`, `stopped` (the plugin was switched off), `failed`.
 - One job runs at a time and the rest wait. With AI off every job is refused, also one that was waiting.
 
+## Commands by email
+
+`src/commands/` runs what the user emails from an address on `mailSettings.senders`. `ticket:` in front of the subject files a ticket; anything else, and every reply to an answer, goes to the agent.
+
+- **`check.ts` decides**, and every doubt is a no: AI on, one From address that is on the list, DMARC or a DKIM signature of its own domain, not automatic, sent to the address it arrived at, dated within 48 hours, a Message-ID that never ran. The console says why a mail from a listed address did not run.
+- **No header that matters may be there twice.** A signature covers only the last one, so a signed mail that is sent again could carry a new Date, Message-ID or Subject on top.
+- **Once.** The `command` row is written before anything runs, and the `answer` row before it is sent. What was at work at a restart is marked as stopped (`recover`), never started again. Nothing is sent a second time.
+- **Who wrote what** (`text.ts`): only the user's own words are instructions. Quoted and forwarded text is data, and so is the thread, of which only commands and answers are given.
+- **Answers** go out with `mailbox.relay.send`, which has no recipient: helenite.app sends them to the Google address the user signs in with.
+
 ## Settings and filters
 
 `plugin.settingsModel` (`src/ui/settings/model.ts`) holds what helenite.app says about the addresses, filters and forwarding, and makes every change there, one call at a time. The cards only draw it.
@@ -65,4 +76,4 @@ The tests use the stand-ins for `helenite` and `obsidian` in `test/stubs`.
 
 A test copy does not turn a new plugin on. Copy `dist/` to `.helenite/plugins/private-mail` in your worktree (remove it afterwards), pass that folder to `scratch_open`, then in Settings → Plugins switch on Private Mail and press Allow.
 
-A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 13 messages, check ok`. It also answers a request for filters with three samples, refuses the alias `abuse`, and confirms forwarding at the second try. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.
+A test copy has no sign-in, so its mail is empty. `test/seed-plugin` puts the design's sample mail in it, through the real fetching. Build it with `node scripts/build-plugin.mjs private-mail/test/seed-plugin`, copy its `dist/` to `.helenite/plugins/private-mail-seed`, pass both folders, and switch on both. The console then says `private-mail-seed: 17 messages, check ok`. It also answers a request for filters with three samples, refuses the alias `abuse`, and confirms forwarding at the second try. Switch it off and Private Mail off and on to see the signed-out state. Never use it in a real project.

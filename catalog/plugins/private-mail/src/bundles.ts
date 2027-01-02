@@ -74,8 +74,8 @@ function fits(rule: BundleRule, m: Message): boolean {
 const PURCHASE = /\b(receipts?|orders?|invoices?|shipped|deliver(?:y|ies)|tracking)\b/i;
 const NO_REPLY = /^(?:no|do-?not|donot)[-_.]?reply\b/i;
 
-/** Sent by a program. An `Auto-Submitted` of "no" says a person did; a comment or a parameter after it does not matter. */
-export const isAutomatic = (m: Message): boolean => m.autoSubmitted.some((v) => v.replace(/[;(].*$/s, '').trim().toLowerCase() !== 'no');
+/** Sent by a program. An `Auto-Submitted` of "no" says a person did; a comment, or a parameter after it, does not matter. */
+export const isAutomatic = (m: Message): boolean => m.autoSubmitted.some((v) => v.replace(/\([^()]*\)/g, '').replace(/[;(].*$/s, '').trim().toLowerCase() !== 'no');
 
 /** The bundle of a message: the first that fits. Null: it has a row of its own, as people do. Never ask it about a command. */
 export function bundleOf(m: Message, rules: readonly BundleRule[] = []): string | null {

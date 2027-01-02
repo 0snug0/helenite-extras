@@ -60,6 +60,16 @@ export const SAMPLES: Sample[] = [
     id: 'command', day: 1, time: '18:20', to: 'lugo@helenite.app', from: `You <${YOU}>`, subject: 'ticket: fix the login page', text: 'The button does nothing on a phone.',
   },
   {
+    id: 'command-reply', day: 0, time: '08:40', to: 'lugo@helenite.app', from: `You <${YOU}>`, subject: 'Re: ticket: fix the login page',
+    headers: ['In-Reply-To: <answer@helenite.app>', 'References: <command@sample.example> <answer@helenite.app>'],
+    text: 'Which file is that button in?\n\nOn Fri, 1 Jan 2027 at 18:21, Helenite <lugo@helenite.app> wrote:\n> Created DEMO-12.',
+  },
+  {
+    id: 'ask-unsent', day: 0, time: '08:20', to: 'lugo@helenite.app', from: `You <${YOU}>`, subject: 'What is left to do before the garden meeting, and who said they would bring the plans for the bicycle shed?', text: 'I need it for tonight.',
+  },
+  { id: 'ask-running', day: 0, time: '10:30', to: 'lugo@helenite.app', from: `You <${YOU}>`, subject: 'Sum up my notes of this week', text: 'Five lines at most.' },
+  { id: 'ask-stopped', day: 1, time: '19:02', to: 'lugo@helenite.app', from: `You <${YOU}>`, subject: 'When does the library close?', text: 'The one on Main Street.' },
+  {
     id: 'long', day: 1, time: '12:05', to: 'lugo@helenite.app', from: '"Bartholomew Featherstonehaugh-Wellington of the Residents Association" <a.very.long.mailbox.name.indeed@residents-association.example>',
     subject: 'Minutes, actions and a great many other things from the meeting about the shared garden, the bicycle shed and the front door',
     text: `${'We talked about the shared garden, the bicycle shed and the front door. '.repeat(40)}\n\nhttps://residents-association.example/${'minutes-'.repeat(30)}`,

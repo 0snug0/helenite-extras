@@ -1,7 +1,7 @@
 // Places other parts of the plugin draw into, so that each adds its section from its own folder.
 
-/** Where a message screen section stands: lower first. */
-export const MESSAGE_ORDER = { thread: 10, answers: 20, suggestions: 30, reply: 40 } as const;
+/** Where a message screen section stands: lower first. The answer to a message comes right under it, then the rest of its thread. */
+export const MESSAGE_ORDER = { answers: 10, thread: 20, suggestions: 30, reply: 40 } as const;
 
 export interface Section<C> {
   id: string;

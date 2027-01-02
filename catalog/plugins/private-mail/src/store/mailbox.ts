@@ -20,6 +20,7 @@ export class Mailbox {
   store: MailStore | null = null;
   error = '';
   private listeners = new Set<() => void>();
+  private arrivals = new Set<(id: string) => void>();
 
   constructor(private places: Places, public relay: Relay) {
     // A project that is no longer the one keeps the mail it has.
@@ -67,10 +68,28 @@ export class Mailbox {
     return () => void this.listeners.delete(cb);
   }
 
+  /**
+   * Calls `cb` once for each message that was just saved here, and never for one that was here already. Ask for it before
+   * `sync` is set up, or the first ones are missed. Returns a function that stops it.
+   */
+  onArrive(cb: (id: string) => void): () => void {
+    this.arrivals.add(cb);
+    return () => void this.arrivals.delete(cb);
+  }
+
+  /** For the fetcher: this message is new, and on the disk. */
+  arrived(id: string): void {
+    this.tell(this.arrivals, id);
+  }
+
   private emit(): void {
-    for (const cb of [...this.listeners]) {
+    this.tell(this.listeners);
+  }
+
+  private tell<A extends unknown[]>(listeners: Set<(...args: A) => void>, ...args: A): void {
+    for (const cb of [...listeners]) {
       try {
-        cb();
+        cb(...args);
       } catch (e) {
         console.error('private-mail: a listener failed', e);
       }
@@ -79,6 +98,7 @@ export class Mailbox {
 
   close(): void {
     this.listeners.clear();
+    this.arrivals.clear();
     this.store?.close();
     this.store = null;
   }

@@ -89,7 +89,7 @@ export class Fetcher {
           const raw = await relay.read(mail.id);
           const parsed = await parseMail(raw);
           if (this.stopped) return problem;
-          store.add(mail, parsed, raw);
+          if (store.add(mail, parsed, raw)) this.mailbox.arrived(mail.id);
         }
         saved.push(mail.id);
       } catch (e) {

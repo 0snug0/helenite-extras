@@ -8,6 +8,20 @@ const WRITTEN: [id: string, kind: string, source: string, to: string, subject: s
   ['bandcamp', 'forward', 'bandcamp', 'a-long-address-for-the-bookkeeping@accounting.example, maya@example.com', 'Fwd: Your receipt', 'For the books.', 'sent', null],
 ];
 
+const COMMANDS: [id: string, kind: string, state: string, reason: string | null, ticket: string | null][] = [
+  ['command', 'ticket', 'done', null, 'DEMO-12'],
+  ['command-reply', 'reply', 'done', null, null],
+  ['ask-unsent', 'ask', 'done', null, null],
+  ['ask-running', 'ask', 'running', null, null],
+  ['ask-stopped', 'ask', 'failed', 'Stopped before it finished', null],
+];
+
+const ANSWERS: [command: string, text: string, messageId: string | null, state: string, reason: string | null][] = [
+  ['command', 'Created DEMO-12.', '<answer@helenite.app>', 'sent', null],
+  ['command-reply', 'In src/login/form.ts, line 42. The click handler is only added for a mouse.', '<answer-2@helenite.app>', 'sent', null],
+  ['ask-unsent', `Three things are left:\n\n${['Print the minutes of the last meeting', 'Ask the city about the fence', `Read https://residents-association.example/${'plans-'.repeat(20)}`].map((t) => `- ${t}`).join('\n')}\n\nNobody said they would bring the plans.`, null, 'failed', 'You can send 50 messages a day. Try again tomorrow (UTC).'],
+];
+
 const STEPS: [source: string, kind: string, args: object][] = [
   ['maya', 'lookup', { label: 'Look up restaurants near me', query: 'restaurants near me' }],
   ['maya', 'check_day', { label: 'Check my Saturday', day: 'Saturday' }],
@@ -22,11 +36,13 @@ export function fillTables(store: MailStore): void {
     const { db } = store;
     if (db.prepare('SELECT 1 FROM command').get()) return;
     db.prepare("UPDATE message SET pinned = 1 WHERE id = 'sample-library'").run();
-    db.prepare("INSERT INTO command (id, message_id, kind, state, ticket_id, at) VALUES ('sample-command', '<command@sample.example>', 'ticket', 'done', 'DEMO-12', ?)").run(now);
-    db.prepare(
-      `INSERT INTO answer (thread_id, command_id, from_address, subject, text, message_id, state, at)
-       VALUES ('sample-command', 'sample-command', 'lugo@helenite.app', 'Re: ticket: fix the login page', 'Created DEMO-12: Fix the login page.', '<answer@helenite.app>', 'sent', ?)`,
-    ).run(now);
+    const command = db.prepare('INSERT INTO command (id, message_id, kind, state, reason, ticket_id, at) VALUES (?, ?, ?, ?, ?, ?, ?)');
+    for (const [id, kind, state, reason, ticket] of COMMANDS) command.run(`sample-${id}`, `<${id}@sample.example>`, kind, state, reason, ticket, now);
+    const answer = db.prepare(
+      `INSERT INTO answer (thread_id, command_id, from_address, subject, text, message_id, state, reason, at)
+       SELECT thread_id, id, sent_to, 'Re: ' || subject, ?, ?, ?, ?, at + 60000 FROM message WHERE id = ?`,
+    );
+    for (const [id, text, messageId, state, reason] of ANSWERS) answer.run(text, messageId, state, reason, `sample-${id}`);
     const step = db.prepare('INSERT INTO suggestion (source_id, position, kind, args, at) VALUES (?, ?, ?, ?, ?)');
     STEPS.forEach(([source, kind, args], i) => step.run(`sample-${source}`, i, kind, JSON.stringify(args), now));
     const written = db.prepare('INSERT INTO draft (id, key, kind, source_id, to_line, subject, text, state, web_url, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
