@@ -20,7 +20,8 @@ fs.appendFileSync(${JSON.stringify(join(dir, 'log'))}, JSON.stringify({ args: pr
 ${body}`);
   chmodSync(command, 0o755);
   const runner = new Runner({ aiOn: o.aiOn ?? (() => true), claude: async () => ({ command, env: process.env }), limitMs: o.limitMs });
-  const calls = () => (existsSync(join(dir, 'log')) ? readFileSync(join(dir, 'log'), 'utf8').trim().split('\n').map((l) => JSON.parse(l) as { args: string[]; input: string; cwd: string; at: number }) : []);
+  // What stands after the last line break is still being written.
+  const calls = () => (existsSync(join(dir, 'log')) ? readFileSync(join(dir, 'log'), 'utf8').split('\n').slice(0, -1).map((l) => JSON.parse(l) as { args: string[]; input: string; cwd: string; at: number }) : []);
   return { runner, calls, dir };
 }
 const says = (out: string, exit = 0) => `process.stdout.write(${JSON.stringify(out)}, () => process.exit(${exit}));`;
