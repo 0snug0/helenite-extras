@@ -69,7 +69,7 @@ const save = ui.button(el, { text: 'Save', variant: 'primary', onClick: async ()
 save.setDisabled(true);
 ```
 
-Variants: `default`, `primary`, `danger`, `link`, `icon`. An icon button needs a `label` (it becomes the accessible name). When `onClick` returns a promise, the button shows busy until it settles and ignores clicks meanwhile. The handle has `setText`, `setDisabled`, `setBusy` and `setPressed`.
+Variants: `default`, `primary`, `danger`, `link`, `icon`. An icon button needs a `label` (it becomes the accessible name). When `onClick` returns a promise, the button shows busy until it settles and ignores clicks meanwhile. A busy button keeps its colour and size, and after 200 ms a spinner takes the place of its icon and text. The handle has `setText`, `setDisabled`, `setBusy` and `setPressed`.
 
 ### ui.segmented
 
@@ -410,7 +410,7 @@ c.setTone('warning');
 
 A bordered block with a head (icon and title; hidden when there is neither) and a `body` you draw into. Add actions or a status to `head`. Tones: `default`, `accent`, `warning`, `muted` (a finished or inactive item). `compact` has less padding.
 
-`attention: true` is for a card that waits on the user, such as an agent's question: a thick border and a tint in its tone (`accent`, or `warning` for a permission), the icon in the tone's colour, the interface font at a readable size (set on the card, so a terminal or editor font around it never leaks in; code inside stays monospace), roomier choice-list rows with a tinted pick and key hints in muted text that brighten when a row is hovered, focused or picked, and a focus ring while focus is inside. `sticky: true` keeps it at the top of its scrolling pane, raised by a shadow. `prose: true` is for reading text, such as a section of a guide: the body at the text size on roomier lines, its paragraphs, lists, headings and code blocks spaced evenly, and inline `code` drawn as chips. The handle's `titleEl` is the title element (null without a title); `pulse()` pulses the outline a few times to draw the eye (nothing moves under reduced motion), and `setBusy(true)` dims the card and ignores the pointer while something it started runs.
+`attention: true` is for a card that waits on the user, such as an agent's question: a thick border and a tint in its tone (`accent`, or `warning` for a permission), the icon in the tone's colour, the interface font at a readable size (set on the card, so a terminal or editor font around it never leaks in; code inside stays monospace), roomier choice-list rows with a tinted pick and key hints in muted text that brighten when a row is hovered, focused or picked, and a focus ring while focus is inside. `sticky: true` keeps it at the top of its scrolling pane, raised by a shadow. `prose: true` is for reading text, such as a section of a guide: the body at the text size on roomier lines, its paragraphs, lists, headings and code blocks spaced evenly, and inline `code` drawn as chips. The handle's `titleEl` is the title element (null without a title); `pulse()` pulses the outline a few times to draw the eye (nothing moves under reduced motion), and `setBusy(true)` ignores the pointer while something it started runs (the card is not faded; the busy button spins).
 
 ### ui.popover
 
@@ -595,7 +595,7 @@ const box = ui.composer(el, {
 box.focus();
 ```
 
-A text box with a send button. `submitOn: 'enter'` (default) sends on Enter; `'mod-enter'` sends on Cmd/Ctrl+Enter and leaves Enter for new lines. Blank text is not sent. When `onSubmit` returns a promise, the composer is busy until it settles. The box is cleared once `onSubmit` returns or its promise resolves; when it throws or rejects, or returns (or resolves to) `false` because nothing was sent, the text stays. An IME's Enter never sends. `allowEmpty: true` sends an empty box too, for a send button that starts something whose text is optional. Other options: `rows` (3), `submitLabel` ("Send"), `submitIcon` (an icon button instead of a text one). The handle has `input`, `setBusy`, `focus` and `clear`.
+A text box with a send button. `submitOn: 'enter'` (default) sends on Enter; `'mod-enter'` sends on Cmd/Ctrl+Enter and leaves Enter for new lines. Blank text is not sent. When `onSubmit` returns a promise, the composer is busy until it settles: Send spins and the `hint` line says `busyText` ("Sending…"; `""` keeps the hint). A composer with no hint gets only the spinner. The box is cleared once `onSubmit` returns or its promise resolves; when it throws or rejects, or returns (or resolves to) `false` because nothing was sent, the text stays. An IME's Enter never sends. `allowEmpty: true` sends an empty box too, for a send button that starts something whose text is optional. Other options: `rows` (3), `submitLabel` ("Send"), `submitIcon` (an icon button instead of a text one). The handle has `input`, `setBusy`, `focus` and `clear`.
 
 `alternate: { label, icon?, emptyLabel?, tooltip?, onSubmit }` adds a second button after Send that sends another way, such as "send, and move the ticket on". Cmd/Ctrl+click on Send and Cmd/Ctrl+Shift+Enter run it too. It takes an empty box, and while the box is empty it reads `emptyLabel` (without the icon) when you give one. Set `box.alternate.hidden` where it does not apply: Send and the keys then do what they do without it.
 

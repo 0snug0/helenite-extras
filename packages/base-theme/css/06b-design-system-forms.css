@@ -87,7 +87,7 @@
 .hel-card.is-attention:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 45%, transparent); }
 .hel-card.is-sticky { position: sticky; top: 0; z-index: 6; box-shadow: 0 4px 18px color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
 .hel-card.is-sticky.is-attention:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 45%, transparent), 0 4px 18px color-mix(in srgb, var(--interactive-accent) 30%, transparent); }
-.hel-card.is-busy { opacity: 0.6; pointer-events: none; }
+.hel-card.is-busy { pointer-events: none; }
 .hel-card.is-pulse { animation: hel-card-pulse 0.8s ease-in-out 3; }
 @keyframes hel-card-pulse { 50% { box-shadow: 0 0 0 8px color-mix(in srgb, var(--interactive-accent) 35%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .hel-card.is-pulse { animation: none; } }

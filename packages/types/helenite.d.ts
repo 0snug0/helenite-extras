@@ -1326,7 +1326,7 @@ declare module 'helenite/internal/ui/src/card' {
       /** The title element (`hel-card-title`), or null when the card has no title. */
       titleEl: HTMLElement | null;
       setTone(t: CardTone): void;
-      /** Dims the card and ignores the pointer while something it started runs (`aria-busy`). */
+      /** Ignores the pointer while something it started runs (`aria-busy`). The card is not faded: its busy button spins. */
       setBusy(b: boolean): void;
       /** Pulses the card's outline a few times to draw the eye. Nothing moves under reduced motion. */
       pulse(): void;
@@ -1616,6 +1616,8 @@ declare module 'helenite/internal/ui/src/composer' {
       submitOn?: "enter" | "mod-enter";
       /** A line under the box, such as the key that sends. */
       hint?: string;
+      /** Shown, and announced politely, in the hint's place while busy. Default "Sending…"; "" keeps the hint. */
+      busyText?: string;
       /** Sends an empty box too, for a send button that starts something whose text is optional. */
       allowEmpty?: boolean;
       /**

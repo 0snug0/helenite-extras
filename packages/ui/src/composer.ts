@@ -59,6 +59,8 @@ export interface ComposerOptions {
   submitOn?: "enter" | "mod-enter";
   /** A line under the box, such as the key that sends. */
   hint?: string;
+  /** Shown, and announced politely, in the hint's place while busy. Default "Sending…"; "" keeps the hint. */
+  busyText?: string;
   /** Sends an empty box too, for a send button that starts something whose text is optional. */
   allowEmpty?: boolean;
   /**
@@ -197,20 +199,27 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
   };
   relabel();
   if (footer) measureFooter(el, footer);
+  let hint: HTMLElement | null = null;
   if (o.hint !== undefined) {
-    const hint = make(el, "div", ["hel-composer-hint"], o.hint);
+    hint = make(el, "div", ["hel-composer-hint"], o.hint);
+    hint.setAttribute("aria-live", "polite");
     hint.id = `hel-composer-${++composerCounter}-hint`;
     const describedby = [input.getAttribute("aria-describedby"), hint.id].filter(Boolean).join(" ");
     input.setAttribute("aria-describedby", describedby);
   }
 
-  const setBusy = (b: boolean): void => {
+  /** `pressed` is the one of two send buttons that spins; the other is only off. */
+  const setBusy = (b: boolean, pressed?: ReturnType<typeof button> | null): void => {
     busy = b;
     el.classList.toggle("is-busy", b);
     // Read-only while busy, so text typed during a send is not wiped when the box clears.
     input.readOnly = b;
-    send.setBusy(b);
-    alternate?.setBusy(b);
+    for (const one of [send, alternate]) {
+      one?.setBusy(b && (!pressed || one === pressed));
+      one?.setDisabled(b && !!pressed && one !== pressed);
+    }
+    const busyText = o.busyText ?? "Sending…";
+    if (hint && busyText) hint.textContent = b ? busyText : (o.hint ?? "");
   };
   const clear = (): void => {
     input.value = "";
@@ -232,7 +241,7 @@ export function composer(parent: HTMLElement, o: ComposerOptions): ComposerHandl
       return;
     }
     if (result && typeof (result as PromiseLike<unknown>).then === "function") {
-      setBusy(true);
+      setBusy(true, other ? alternate : send);
       (result as PromiseLike<unknown>).then(
         (r) => {
           setBusy(false);

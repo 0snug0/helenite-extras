@@ -83,7 +83,13 @@ button.hel-button:disabled, button.hel-button[aria-disabled="true"] { opacity: 0
 button.hel-button.is-menu > .hel-button-text::after { content: ""; display: inline-block; width: 0.9em; height: 0.9em; margin-inline-start: var(--size-2-2); vertical-align: -0.1em; background-color: currentColor; opacity: 0.6; -webkit-mask: no-repeat center / contain url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>'); mask: no-repeat center / contain url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>'); }
 .hel-button.clickable-icon:active { background-color: var(--background-modifier-active-hover, var(--background-modifier-hover)); }
 .hel-button.clickable-icon:disabled { opacity: 0.4; cursor: default; background: transparent; }
-.hel-button.is-busy { cursor: progress; opacity: 0.7; }
+/* A busy button keeps its colour and size; after 200 ms a spinner takes the place of its icon and text. */
+:where(.hel-button.is-busy) { position: relative; }
+.hel-button.is-busy, button.hel-button.is-busy:disabled { opacity: 1; cursor: progress; }
+.hel-button.is-busy > :is(.hel-button-icon, .hel-button-text, .svg-icon) { animation: hel-busy-hide 0s linear 200ms forwards; }
+.hel-button.is-busy::after { content: ""; position: absolute; inset: 0; margin: auto; box-sizing: border-box; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; border-radius: 50%; animation: hel-spin 0.8s linear infinite, hel-busy-show 0s linear 200ms backwards; }
+@keyframes hel-busy-hide { to { visibility: hidden; } }
+@keyframes hel-busy-show { from { visibility: hidden; } }
 .hel-button-icon:empty { display: none; }
 .hel-button-icon { display: inline-flex; align-items: center; }
 .hel-button-icon + .hel-button-text { margin-left: var(--size-2-2); }
@@ -142,7 +148,7 @@ button:where(.hel-button).mod-warning:hover { background-color: color-mix(in srg
 .hel-loading.is-determinate .hel-spinner { display: none; }
 .hel-progress-fill { height: 100%; width: 0; border-radius: inherit; background-color: var(--hel-progress-fill, var(--interactive-accent)); transition: width 0.2s ease-out; }
 .hel-loading.is-inline, .hel-loading.is-pane { justify-content: flex-start; }
-@media (prefers-reduced-motion: reduce) { .hel-spinner { animation-duration: 2.4s; } .hel-progress-fill { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .hel-spinner { animation-duration: 2.4s; } .hel-button.is-busy::after { animation-duration: 2.4s, 0s; } .hel-progress-fill { transition: none; } }
 /* Dropdown: frameless (HELENITE-536), no fill or ring at rest, as wide as the chosen option, a wash on hover, the focus
    ring on keyboard focus, 6px corners. --dropdown-* set the look; is-framed (or a fill field) brings back the filled,
    ringed box. Under :where() so a theme's .dropdown wins. The fallbacks are for app frames, which may lack the tokens. */

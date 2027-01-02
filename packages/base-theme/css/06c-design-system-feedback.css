@@ -441,6 +441,7 @@ button.hel-button.is-armed, button.hel-button.is-armed:hover:not(:disabled) { ba
 .hel-composer.is-card .hel-composer-send.clickable-icon { width: var(--hel-composer-button-size, 28px); height: var(--hel-composer-button-size, 28px); padding: 0; border-radius: var(--radius-m); background-color: var(--interactive-accent); color: var(--text-on-accent); }
 .hel-composer.is-card .hel-composer-send.clickable-icon:hover:not(:disabled) { background-color: var(--interactive-accent-hover); color: var(--text-on-accent); }
 .hel-composer.is-card .hel-composer-send.clickable-icon:disabled { opacity: 0.5; }
+.hel-composer.is-card .hel-composer-send.clickable-icon.is-busy:disabled { opacity: 1; }
 /* Toggle as a checkbox pill: a small rounded box and its label, for a row of compact options. */
 .hel-toggle.is-pill { position: relative; display: inline-flex; align-items: center; gap: var(--size-2-3); height: var(--hel-pill-height, 26px); padding: 0 var(--size-4-2); border-radius: var(--hel-control-radius, 6px); font-size: var(--font-ui-smaller); color: var(--text-muted); white-space: nowrap; cursor: var(--cursor, pointer); transition: background-color 0.12s ease-in-out, color 0.12s ease-in-out; }
 .hel-toggle.is-pill:hover:not(.is-disabled) { background-color: var(--background-modifier-hover); color: var(--text-normal); }
